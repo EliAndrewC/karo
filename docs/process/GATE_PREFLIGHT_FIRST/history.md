@@ -92,3 +92,18 @@
 - **Rejected**: the step lines and the kept output written after the run has answered: 0.1 s, and a stopped run would lose them.
 - **Rejected**: the last reading of the tree left out: it alone shows that nothing moved while the checks read.
 - **Reopens**: a median of 0.6 s (GUESS) or above from the end of `run-start` to the start of `base` over a day's runs.
+
+## The pick left out for crates whose whole tests are short, turned down (2026-12-29, S2413)
+
+- **Weighed**: a further attempt after S2366, S2374 and S2898, not enough because other: S2374 left the pick near what it spares, by its length alone, and
+  asked for it to be weighed by crate. A crate whose kept whole test time is below the pick's run whole with no pick; what each source says kept by its content.
+- **Taken**: neither, `builder_checks_cheap_first` served and unchanged. The pick runs beside the checks that compile nothing, so what it costs a builder is its
+  end past theirs, not its length.
+- **Measurements**: the event log's lines of 2026-12-29 to 20:57Z, 292 runs with a pick. It ended before the last check in 242 of them, and all 292 waited
+  1.7 min for it. The 113 since 18:30Z, when the build with S2898 stood: a median 0.93 s and 0.81 processor seconds (4.7 and 2.6 on 2026-12-28).
+  Each crate's whole time taken as the median of its last 40 whole runs, every crate named was shorter than the pick in 15 of 114 runs: these waited 0.1 min
+  for it in all. The filters saved 4.4 min of tests by the clock over 115 runs, a median 0.7 s and a ninth tenth of 10.1.
+- **Rejected**: the pick left out by crate: it would spare the scan alone, as the change and the crate's key are read to ask for a standing green, and would
+  need each crate's whole time kept and right under any load.
+- **Rejected**: each source's words kept by its content: S2366 keeps them, for all trees where many files moved.
+- **Reopens**: the pick ending 1 s or more after the last check in one run in five over a day (27 of 292 today; the share a GUESS).

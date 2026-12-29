@@ -45,6 +45,9 @@ pub(super) const FLAG: &str = "--reaching";
 // one is an input of a crate the run tests, as its test key reads them, or none is told, the tests are picked afresh over what stands now, and otherwise the pick stands: 45 of 175 runs read the tree twice for a
 // list of a process decision, 3.8 s each and nothing beside it (2026-12-28).
 // Anything else, a pipe closed by a killed run too, is no leave to go on.
+// A crate whose whole tests take less than the pick is picked for all the same: the pick mostly ends before those checks do, so leaving
+// it out would save a builder nothing (S2413).
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 const AFTER: &str = "--after";
 // The variable that names the list of what they wrote. The list has a file of its own, since a build older than it takes any other words of
 // the pipe for a red.
