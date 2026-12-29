@@ -162,7 +162,7 @@ pub(in crate::plan) fn settle(
     let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default();
     let field = rule::of_line(line).unwrap_or_default();
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     let asked = |l: &Value| against(l).any(|d| OF_RULE.iter().any(|id| d["id"] == *id));
     let judged = standing(&record, task)
         .filter(|l| l["verdict"] == "BLOCKED")
@@ -258,7 +258,7 @@ pub(in crate::plan) fn settle_plan(
     task: &str,
     section: &str,
 ) -> Result<Option<String>, String> {
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     let Some((verdict, was, now, mut to)) = reviewed(spec_dir, &record, task, section) else {
         return Ok(None);
     };
@@ -275,7 +275,7 @@ pub(in crate::plan) fn settle_plan(
 // is judged whole, as the rest of the MANIFEST says.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round
 pub(in crate::plan) fn second_look(spec_dir: &Path, keys: &[(String, Option<String>)]) -> String {
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     let rows = record["block_reviews"].as_array();
     let harmful = |d: &Value| harm(d).is_some();
     let (mut open, mut new): (Map<String, Value>, Vec<&str>) = (Map::new(), Vec::new());

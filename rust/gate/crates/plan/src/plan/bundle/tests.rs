@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 
 use super::super::tests::{git, repo};
 use super::{
-    build, delta_prompt, expand_ranges, measured, paragraphs, request_sections, requirements,
-    spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, QUALIFIED,
+    build, delta_prompt, expand_ranges, measured, opens_id, paragraphs, request_sections,
+    requirements, spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, QUALIFIED,
 };
 use crate::checks::scratch;
 
@@ -1008,4 +1008,28 @@ fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own(
     let name = task_one.file_name().unwrap().to_string_lossy().into_owned();
     let hex = name.strip_prefix("plan-999-x-T02-").unwrap();
     assert!(hex.len() == 8 && hex.chars().all(|c| c.is_ascii_hexdigit()));
+}
+
+// Catches a line that may hold an id kept from the pattern, and a numbered answer or a word in D, most of the plan's lines, put to it.
+#[test]
+fn a_line_is_put_to_the_id_patterns_where_an_id_may_open_it() {
+    for held in [
+        "### D7 - the well",
+        "- **D7. The well.**",
+        "- D7 - the well",
+        "**FR-007** a bath",
+        "  - **SC-005a** a bath",
+        "- **T306-D2, the drain**",
+    ] {
+        assert!(opens_id(held), "{held}");
+    }
+    for held in [
+        "1. **Which rule?**",
+        "- **Decided**: a well, as T3-D1 says",
+        "- **Taken**: a tub",
+        "S12 has a tub",
+        "",
+    ] {
+        assert!(!opens_id(held), "{held}");
+    }
 }

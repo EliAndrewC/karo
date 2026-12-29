@@ -127,3 +127,21 @@ fn main_prints_the_reply_and_ends_the_process_on_its_code() {
 }
 
 mod door;
+
+// Would catch `karo-gate`, which has a `main` of its own and comes in by `cli_os`, telling no step of a walked verb: 85 runs of `make decide`
+// left no line of it (2026-12-29, S2789).
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+// Asserts TARGET_TIME_RATCHETED.steps_walked.
+#[test]
+fn a_walked_verb_s_steps_are_told_whichever_program_answers_it() {
+    let events = karo_os::tempdir::TempDir::new("walked-by-any");
+    karo_text::env::set("KARO_EVENTS_DIR", events.path());
+    let args = ["plan", "decide"].map(OsString::from);
+    let _ = cli_os("p", &args, &|_| None);
+    let files = std::fs::read_dir(events.path()).unwrap().flatten();
+    let all: String = files
+        .filter_map(|f| std::fs::read_to_string(f.path()).ok())
+        .collect();
+    let told = ["decide:start", "decide:read"].map(|s| all.contains(s));
+    assert_eq!(told, [true; 2], "{all}");
+}

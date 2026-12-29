@@ -103,3 +103,16 @@
 - **Rejected**: a wait booked by the pid to what it waited on. No line of a log names the pid of an own script.
 - **Rejected**: a command that runs a script and waits for it told as the script. A wait stays a wait, as with a `sleep` loop.
 - **Reopens**: a look whose reader finds under `files-min` a call that waited on, or ran, a run of its builder's own.
+
+## 2026-12-29: `make decide` reads each thing once, and its steps are told (S2789)
+
+- **Weighed**: a first attempt at the cost of this step inside its program; S2304 cut what it asks of git and which lines it searches, S2361 the two ends of
+  every run. The largest part by instructions: 20% cutting documents into paragraphs, 18% four parses of the review record, 11% the earlier attempts
+  made twice. So: each made once a call; or a kept index of the documents, a second store to keep true.
+- **Taken**: `steps_walked`, unchanged: the first. 7.58 G instructions before and 3.83 G after, the printed answer the same byte for byte; 1.44 processor
+  seconds in the program at the median of five runs (measured 2026-12-29, callgrind and the step lines, one finished task's section decided again).
+- **Taken**: the row's `should` has the two ends in it, 1.25, and its `takes` 1.96. The ends took 0.28 and 0.24 at the median of 85 runs of that day, not the
+  1.8 the look told of.
+- **Taken**: a verdict stored within the call drops what was held of the record, so what follows reads it anew.
+- **Rejected**: here, what costs most now: patterns compiled by the lint, digests, histories read whole, some 0.8 G together. The step is under twice its sum.
+- **Reopens**: `make decide` at 3 processor seconds or above at the median of a day, its ends in it, or a verdict just stored that the same call did not see.

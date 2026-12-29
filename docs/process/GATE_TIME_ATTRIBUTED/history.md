@@ -152,3 +152,12 @@
 - **Rejected**: each step opened by name: every step's site changed, for a name the last line already gives.
 - **Rejected**: here, the stretches inside `make builder-checks` and past a hand-in's `end`: S2940.
 - **Reopens**: a stopped hand-in or landing with a minute that no line names, S2915 landed.
+
+## The steps of a walked command are told by whichever program answers it (2026-12-29, S2789)
+
+- **Weighed**: a further attempt after S2893, not enough because of a plain bug: the steps were told by the `main` that the small programs share, and
+  `karo-gate`, develop's kept build that answers nearly every such command, has one of its own. 85 runs of `make decide` left no step line (measured
+  2026-12-29, 18:50Z to 20:56Z, the event log).
+- **Taken**: `parts_with_total`: the steps are told from `cli_os`, which both come through, and a test holds it there.
+- **Rejected**: the same call put into the second `main` too: a third program would lack it again.
+- **Reopens**: a day's runs of `make decide`, `make split-count` or `make task-add` with no step line.

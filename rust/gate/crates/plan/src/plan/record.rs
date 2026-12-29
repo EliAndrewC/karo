@@ -148,7 +148,9 @@ pub(super) fn starting_record(spec_dir: &Path) -> (Value, Value) {
 
 // What `out` changes of `was` written into the feature's record, outside git ([`review_record::store`]).
 pub(super) fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Stop> {
-    review_record::store(spec_dir, was, out).or_else(refused)
+    review_record::store(spec_dir, was, out).or_else(refused)?;
+    super::once::record_moved(spec_dir);
+    Ok(())
 }
 
 // A round's row with the review that writes it and the digest of the text it judged, its blocks' keys and digests: a verdict that the same

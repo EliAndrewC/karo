@@ -20,9 +20,7 @@ mod places;
 mod scope;
 mod stubs;
 mod unbegun;
-#[cfg(test)]
-pub(super) use kept::parsed;
-pub(super) use kept::{at_texts, reviewed, reviewed_text, Read};
+pub(super) use kept::{at_texts, parsed, reviewed, reviewed_text, written, Read, RECORD_MADE};
 use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, rewritten_scope, scope_of, Scope};

@@ -61,6 +61,10 @@ pub fn box_suffix(host: &str) -> String {
 pub fn built_inside_box(line: &str) -> Option<&str> {
     static END: LazyLock<Regex> =
         LazyLock::new(|| re(r"^[ \t]*- \[[xX]\] .* built inside ([ST][0-9]+[a-z]?)[ \t\r\n]*$"));
+    // asked first: the pattern reads a closed task's whole line, and `make decide` asks it of every one (S2789)
+    if !line.contains(" built inside ") {
+        return None;
+    }
     let found = END.captures(line).ok().flatten()?;
     found.get(1).map(|m| m.as_str())
 }

@@ -144,6 +144,21 @@ pub(super) fn tasks_done(dir: &Path) -> String {
     whole.as_ref().clone()
 }
 
+// `dir`'s review record as it is written, parsed; null where it is missing or no JSON. Another task's entry, or one on another text, stands in
+// it as it is, where [`record`] gives the entries at this plan's digests.
+pub(super) fn written_record(dir: &Path) -> Rc<Value> {
+    match super::status::written(dir).as_ref() {
+        Some(Ok(record)) => Rc::clone(record),
+        _ => Rc::default(),
+    }
+}
+
+// `dir`'s review record, written by this call, read again by the next that asks for it.
+pub(super) fn record_moved(dir: &Path) {
+    let path = karo_records::features::review_record::path(dir);
+    karo_base::held::forget(&path, dir, &super::status::RECORD_MADE);
+}
+
 // `dir`'s review record, parsed (an empty object where it is missing or no JSON).
 pub(super) fn record(dir: &Path) -> Rc<Value> {
     match super::status::reviewed(dir).as_ref() {

@@ -43,7 +43,7 @@ use super::super::record::{
 use super::super::rule::{self, Said};
 use super::super::sections::{digest, re, strip_archive};
 use super::super::status::text_of;
-use super::super::{bundle, checklist, inside, procedure, today};
+use super::super::{bundle, checklist, inside, once, procedure, today};
 use super::{findings, marked, rounds, split, FOUND};
 
 pub(in crate::plan) mod mended;
@@ -102,7 +102,7 @@ fn host_of(spec_dir: &Path, task: &str) -> Option<inside::Host> {
 
 // The text that holds the answers of `task` on its process rule: its host's section where it was built inside one, else its own.
 pub(in crate::plan) fn answered_in(spec_dir: &Path, task: &str) -> String {
-    let own = || super::super::once::sections(spec_dir).get(task).cloned();
+    let own = || once::sections(spec_dir).get(task).cloned();
     let host = host_of(spec_dir, task).map(|h| h.section);
     host.or_else(own).unwrap_or_default()
 }
@@ -111,7 +111,7 @@ pub(in crate::plan) fn answered_in(spec_dir: &Path, task: &str) -> String {
 // task that is not there, or was built inside another.
 #[must_use]
 pub fn answers_now(spec_dir: &Path, task: &str) -> Option<String> {
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task)?;
     let own = host_of(spec_dir, task).is_none();
     own.then(|| answers_sha(line, &answered_in(spec_dir, task)))
@@ -127,7 +127,7 @@ pub fn owed(
     section: Option<&str>,
     changed: &[String],
 ) -> Option<String> {
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| super::judged(l))?;
     let root = karo_records::features::lookup::place_of(spec_dir).0;
     if !knobs::review_tier_at(&root).at_builder() {
@@ -151,7 +151,7 @@ pub fn owed(
     if checklist::judged_landed(section) {
         return unanswered(task, line, section);
     }
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     // one judged already, under the name of old or before the setting moved, still answers its verdict
     if standing(&record, task).is_none() && !in_lot(&root, drawn_by(&record, task)) {
         return unanswered(task, line, section);
@@ -343,9 +343,9 @@ pub(in crate::plan) fn prompt(
     task: &str,
     section: &str,
 ) -> Result<String, String> {
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default();
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     let last = standing(&record, task);
     let sha = answers_sha(line, section);
     let read = |l: &Value| text_of(l, "answers_sha256") == Some(&sha) && l["verdict"] == "CLEAR";
@@ -446,7 +446,7 @@ pub(in crate::plan) fn record(
             "this is the second read's verdict: record it with RULE=2".to_owned(),
         ));
     }
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
     let section = answered_in(spec_dir, task);
     let sha = answers_sha(&line, &section);
@@ -488,7 +488,7 @@ pub(in crate::plan) fn accept(
     trigger: &str,
     day: &str,
 ) -> Vec<String> {
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let mut done = Vec::new();
     for task in tasks {
         let Some(was) = standing(out, task) else {
@@ -514,7 +514,7 @@ pub(in crate::plan) fn cleared(record: &Value, task: &str) -> bool {
 
 // Is that verdict of `task`'s answers as `section` has them?
 pub(in crate::plan) fn holds(record: &Value, spec_dir: &Path, task: &str, section: &str) -> bool {
-    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let boxes = once::text(&spec_dir.join("tasks.md"));
     let sha = answers_sha(line_of(&boxes, task).unwrap_or_default(), section);
     standing(record, task).is_some_and(|was| text_of(&was, "answers_sha256") == Some(&sha))
 }

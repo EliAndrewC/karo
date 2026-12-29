@@ -127,14 +127,23 @@ fn item_end(window: &str) -> usize {
 // would judge it without its bullets. Each match runs to the next match or the next heading; one written as a list item (`- **FR-NNN**`,
 // `- **D7**`, an indented `  - **FR-005a**`) stops sooner, at a blank line its own indented lines do not follow.
 fn paragraphs(text: &str, pattern: &Regex) -> Map<String, Value> {
-    // a decision's, a requirement's or a numbered item's id, after its mark or a task's label
-    let opens = |line: &str| {
-        let own = line.trim_start_matches([' ', '\t', '#', '-', '*']);
-        own.starts_with(|c: char| c == 'D' || c.is_ascii_digit())
-            || own.starts_with("FR-")
-            || own.starts_with("SC-")
-            || own.contains("-D")
-    };
+    paragraphs_at(text, opens_id, pattern)
+}
+
+// Could `line` open with a decision's or a requirement's id, after its mark and a task's label? The patterns ask the rest. The answers of a
+// section's numbered questions are most of the plan's lines and hold none: letting them through was a fifth of `make decide` (S2789).
+fn opens_id(line: &str) -> bool {
+    let own = line.trim_start_matches([' ', '\t', '#', '-', '*']);
+    let numbered = |rest: &str| rest.starts_with(|c: char| c.is_ascii_digit());
+    let labeled = |rest: &str| numbered(rest) && rest.contains("-D");
+    own.strip_prefix('D').is_some_and(numbered)
+        || own.starts_with("FR-")
+        || own.starts_with("SC-")
+        || own.strip_prefix(['S', 'T']).is_some_and(labeled)
+}
+
+// [`paragraphs`], `pattern` asked of the lines `opens` lets through.
+fn paragraphs_at(text: &str, opens: impl Fn(&str) -> bool, pattern: &Regex) -> Map<String, Value> {
     let starts: Vec<(usize, String)> = in_lines(text, opens, pattern)
         .map(|(at, c)| (at, c[1].to_owned()))
         .collect();

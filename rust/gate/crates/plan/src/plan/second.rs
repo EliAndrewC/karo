@@ -8,7 +8,7 @@
 use std::borrow::Cow;
 use std::path::Path;
 
-use karo_records::features::review_record::{self, PLAN_REVIEW, PLAN_SECONDS};
+use karo_records::features::review_record::{PLAN_REVIEW, PLAN_SECONDS};
 use serde_json::{json, Value};
 
 use super::history::History;
@@ -84,7 +84,7 @@ pub(super) fn prompts(
     task: &str,
     (stands, note): (bool, &str),
 ) -> Result<String, String> {
-    let record = review_record::value(spec_dir).unwrap_or_default();
+    let record = once::written_record(spec_dir);
     let mut out = Vec::new();
     if !stands {
         let asked = bundle::task_prompt(spec_dir, out_root, task, false)?;

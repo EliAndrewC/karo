@@ -1,6 +1,6 @@
 // A hold reads each file once, a hold inside it joins it, and a hold ends with its call, a panic's unwinding included.
 
-use super::{files, held, made, makes, read, reads, text};
+use super::{files, forget, held, made, makes, read, reads, text};
 
 #[test]
 fn a_hold_reads_once_joins_an_inner_hold_and_ends_with_its_call() {
@@ -54,4 +54,24 @@ fn a_thing_is_made_once_a_directory_in_a_hold_and_each_time_outside_it() {
     });
     assert!(unwound.is_err());
     assert_eq!(len(a, 9), 9);
+}
+
+// Catches a text or what was made of it still served after the call that holds it wrote the file, and another directory's or another
+// thing's dropped with it.
+#[test]
+fn what_a_held_call_writes_is_read_and_made_again() {
+    let root = crate::tempdir::TempDir::new("held-forget");
+    let (path, dir) = (root.join("a.txt"), std::path::Path::new("a"));
+    let other = std::path::Path::new("b");
+    std::fs::write(&path, "one").unwrap();
+    let of = |what: &'static str, dir: &std::path::Path, n: usize| *made(what, dir, || n);
+    held(|| {
+        assert_eq!(read(&path).as_deref(), Some("one"));
+        let _ = (of("size", dir, 1), of("size", other, 1), of("name", dir, 1));
+        std::fs::write(&path, "two").unwrap();
+        forget(&path, dir, &["size"]);
+        assert_eq!(read(&path).as_deref(), Some("two"));
+        let again = (of("size", dir, 2), of("size", other, 2), of("name", dir, 2));
+        assert_eq!(again, (2, 1, 1));
+    });
 }

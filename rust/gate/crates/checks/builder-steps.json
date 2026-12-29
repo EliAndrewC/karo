@@ -1608,9 +1608,15 @@
         "make decide"
       ],
       "logged_only": true,
-      "should": 0.5,
-      "should_sum": "one git status 0.25, one diff 0.05, some 100 KB of the task's file and its rule read, a bundle of 35 KB written, and the launcher's start, 0.2 (GUESS from measured parts, S2227 taken apart, 2026-12-28)",
-      "takes": 1.6,
+      "should": 1.25,
+      "should_sum": {
+        "1 git status of 44,767 files": 0.25,
+        "1 diff of the work, some 20 files": 0.05,
+        "the launcher's start, some 100 KB of the task's file and its rule read, a bundle of 35 KB written (GUESS from measured parts, S2227 taken apart, 2026-12-28)": 0.2,
+        "run-start, 1 a run, as builder-checks' own row counts it": 0.4,
+        "run-keep, 1 a run, as builder-checks' own row counts it (takes: S2789, 2026-12-29, 1.44 at the median of 5 runs, the two ends 0.52 at the median of 85)": 0.35
+      },
+      "takes": 1.96,
       "judged": {
         "verdict": "adopt",
         "by": "a8857759e39c40a4c",

@@ -32,8 +32,7 @@ pub fn close_owed(d: &Path) -> Result<Vec<String>, String> {
 pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
     karo_gate_core::program::started();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    let reply =
-        karo_gate_core::own_tool::run(|| walked::by_name(&args, || cli_os(name, &args, dispatch)));
+    let reply = karo_gate_core::own_tool::run(|| cli_os(name, &args, dispatch));
     print!("{}", reply.stdout);
     eprint!("{}", reply.stderr);
     std::process::exit(reply.code);
@@ -41,9 +40,17 @@ pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
 
 // The command line as the process was given it: `log guard` takes its arguments as bytes, because a gate's detail is `head -c 400` of its
 // output, which can cut a character in two. Every other subcommand takes UTF-8, and an argument that is not is refused with exit 101,
-// the code of a Rust panic. An operation started outside this project's make is refused here, before its verb runs (`via_make`).
+// the code of a Rust panic. An operation started outside this project's make is refused here, before its verb runs (`via_make`). The steps of
+// a walked verb are told from here, which `karo-gate` itself comes through too: it runs develop's kept build, so nearly every such command,
+// and told none of them while [`main`] alone walked (S2789).
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// PROCESS: TARGET_TIME_RATCHETED.steps_walked
 #[must_use]
 pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
+    walked::by_name(args, || by_bytes(name, args, dispatch))
+}
+
+fn by_bytes(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
     if let [verb, sub, rest @ ..] = args {
         if verb == "log" && sub == "guard" {
             return logs::guard::cli(rest, &mut std::io::stdin(), &karo_os::log::dir());

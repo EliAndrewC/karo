@@ -198,6 +198,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row"
     },
     {
+      "file": "rust/gate/programs/common/src/lib.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked"
     },
@@ -328,6 +332,8 @@
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+    "rust/gate/programs/common/src/lib.rs",
+    "rust/gate/programs/common/src/tests.rs",
     "rust/guard/shared/lane_facts/src/call_time.rs",
     "rust/guard/shared/lane_facts/src/call_time/tests.rs",
     "rust/guard/shared/lane_facts/src/figure.rs",
@@ -402,6 +408,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2326"
     },
     {
@@ -411,6 +421,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2341"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2361"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -471,6 +485,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2787"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2789"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -931,6 +949,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2787"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2789"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
@@ -1509,6 +1531,14 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "rust/gate/programs/common/src/lib.rs",
+      "rule": "TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
+      "file": "rust/gate/programs/common/src/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.steps_walked"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",

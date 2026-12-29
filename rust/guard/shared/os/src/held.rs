@@ -85,6 +85,13 @@ pub fn made<T: 'static>(what: &'static str, dir: &Path, make: impl FnOnce() -> T
     new
 }
 
+// The text of `path`, which the held call has just written, and what it made of it, the `whats` of `dir`, dropped: the next reader reads
+// it again.
+pub fn forget(path: &Path, dir: &Path, whats: &[&'static str]) {
+    HELD.with_borrow_mut(|h| h.as_mut().and_then(|t| t.remove(path)));
+    MADE.with_borrow_mut(|m| m.retain(|(what, of), _| of != dir || !whats.contains(what)));
+}
+
 // The text of `path`, or "".
 #[must_use]
 pub fn text(path: &Path) -> String {

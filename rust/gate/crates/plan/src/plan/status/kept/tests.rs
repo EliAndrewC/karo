@@ -85,14 +85,14 @@ fn a_checked_in_record_is_not_read_at_the_tree() {
 #[test]
 fn a_record_alone_is_read_as_it_is() {
     let unasked = || -> [String; 2] { unreachable!("no other entry to give way to") };
-    let text = |s: &str| Some(s.to_owned());
+    let text = |s: &str| Some(parsed(s.to_owned()));
     assert_eq!(at_texts(None, unasked), None);
     assert_eq!(at_texts(text("own"), unasked), Some(Err("own".to_owned())));
     assert_eq!(at_texts(text("{ }"), unasked), Some(Ok(Rc::new(json!({})))));
     let plan = || [PLAN.to_owned(), String::new()];
     let shared = on(&at("## Shared"), "CLEAR");
     let own = json!({"earlier": {"blocks": {"## Shared": [shared.clone()]}}});
-    let read = at_texts(Some(own.to_string()), plan).unwrap().unwrap();
+    let read = at_texts(text(&own.to_string()), plan).unwrap().unwrap();
     assert_eq!(read["blocks"], json!({"## Shared": shared}));
 }
 
@@ -116,10 +116,30 @@ fn a_held_call_parses_the_record_once_for_every_question() {
         let second = super::super::super::second::owed(&dir, "T05", Some(section));
         assert_eq!(second, None);
         assert_eq!(super::super::super::once::record(&dir).as_ref(), &blocked);
+        let own = super::super::super::once::written_record(&dir);
+        assert_eq!(own.as_ref(), &blocked);
         assert_eq!(reviewed_text(&dir), Some(blocked.to_string()));
     });
     assert_eq!(PARSES.get(), 1);
     std::fs::write(&path, "no json").unwrap();
     assert_eq!(reviewed_text(&dir).as_deref(), Some("no json"));
     assert!(super::super::owed(&dir).unwrap().1.contains("is not JSON"));
+}
+
+// Catches a verdict that a held call has written and its next reader does not see: `make decide` clears a mended rule, then asks whether that
+// rule is still owed its review. No record reads as null.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.
+#[test]
+fn a_record_written_in_a_held_call_is_read_again() {
+    use super::super::super::once::{held_reads, record, written_record};
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN), None, "243-x");
+    let own = json!({"tasks": {"T05": {"verdict": "CLEAR"}}});
+    held_reads(|| {
+        assert_eq!(written_record(&dir).as_ref(), &Value::Null);
+        assert_eq!(record(&dir).as_ref(), &json!({}));
+        super::super::super::record::store(&dir, &json!({}), &own).unwrap();
+        assert_eq!(written_record(&dir)["tasks"], own["tasks"]);
+        assert_eq!(record(&dir)["tasks"], own["tasks"]);
+    });
 }

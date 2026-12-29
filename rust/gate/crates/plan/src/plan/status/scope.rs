@@ -3,12 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::super::sections::{block_digest, blocks, leading_task, task_sections};
-
-// A ticked box of tasks.md or tasks-done.md and its id.
-static TICKED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    super::super::sections::re(r"(?m)^\s*- \[[xX]\] ([ST]\d+[a-z]?)\b")
-});
+use super::super::sections::{block_digest, blocks, boxed, leading_task, task_sections};
 
 // What a judgment answers for: the tasks in its scope, and those of them closed with nothing decided in their own section ([`scope_of`]).
 pub(in super::super) struct Scope {
@@ -53,7 +48,8 @@ pub(super) fn held_here(root: &Path, number: &str) -> Option<BTreeSet<String>> {
 // that names it and has no other owner is answered for as any ticked task's is, and so is a removed block of its own that was NOT the
 // unfilled stub (a box written by hand in that form, its filled section deleted).
 pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
-    let ticked = |l: &str| TICKED.captures(l).ok().flatten().map(|c| c[1].to_owned());
+    // read by [`boxed`], no pattern: 6,000 lines at 80,000 instructions each (S2789)
+    let ticked = |l: &str| boxed(l).filter(|b| !b.0).map(|(_, t)| t.to_owned());
     let boxes = tasks.lines().filter_map(|l| ticked(l).map(|t| (t, l)));
     let (mut all, mut withdrawn) = (BTreeSet::new(), BTreeSet::new());
     for (task, line) in boxes {

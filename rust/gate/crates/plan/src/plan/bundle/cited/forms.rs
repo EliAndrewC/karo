@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::super::super::sections::re;
-use super::super::{paragraphs, read, HEADING};
+use super::super::{paragraphs_at, read, HEADING};
 use super::{
     dir_of, key_for, moved_to, no_section, not_found, section_name, section_of, whose_name,
 };
@@ -90,7 +90,8 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     });
     let whose = whose_name(&format!("{no} {task}"));
     let header = format!("<!-- {whose}, Decision {k} -->\n");
-    paragraphs(list, &NUMBERED)
+    let opens = |l: &str| l.trim_start().starts_with(|c: char| c.is_ascii_digit());
+    paragraphs_at(list, opens, &NUMBERED)
         .get(k)
         .and_then(|v| v.as_str())
         .map_or_else(

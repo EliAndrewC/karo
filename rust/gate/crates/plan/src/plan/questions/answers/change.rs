@@ -6,6 +6,7 @@
 // There is no escape, as for the other lists: `not settled: <what is missing>` is an answer.
 
 use std::path::Path;
+use std::rc::Rc;
 
 use super::super::super::approach::tooling_line;
 use super::super::super::lint::task_line::line_of;
@@ -106,7 +107,8 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         )),
         (unnamed, asked) => unnamed.or(asked),
     };
-    let left = left(root, dir, task, host).and_then(|l| l.refusal(task));
+    let left = left(root, dir, task, host);
+    let left = left.as_ref().as_ref().and_then(|l| l.refusal(task));
     let whys: Vec<String> = owed.into_iter().chain(left).collect();
     (!whys.is_empty()).then(|| whys.join("\n"))
 }
@@ -158,7 +160,16 @@ fn unanswered(
 
 // What the answers of `task` leave out of its rules' earlier attempts, all of them where it has no answers yet; None for one that names no
 // rule.
-fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_out::Left> {
+//
+// Made once in a call that holds its reads: `make decide` asks it for its refusal and again for its note.
+fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Rc<Option<left_out::Left>> {
+    let whose = dir.join(host.unwrap_or(task)).join(task);
+    once::made("attempts left out", &whose, || {
+        read_left(root, dir, task, host)
+    })
+}
+
+fn read_left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_out::Left> {
     let boxes = once::text(&dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
     let Said::Rules(named) = rule::of_line(line).map(rule::read)?.ok()? else {
@@ -181,7 +192,10 @@ fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
 #[must_use]
 pub fn change_note(root: &Path, dir: &Path, task: &str) -> String {
-    left(root, dir, task, None).map_or_else(String::new, |l| l.note(task))
+    let left = left(root, dir, task, None);
+    left.as_ref()
+        .as_ref()
+        .map_or_else(String::new, |l| l.note(task))
 }
 
 // What `make plan-section` shows of the earlier attempts at the rule of `task`, whose section or stub is `section`; "" for a finished task and for

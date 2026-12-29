@@ -106,6 +106,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/gate/programs/common/src/lib.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/programs/common/src/walked.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -190,6 +194,8 @@
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/programs/common/src/lib.rs",
+    "rust/gate/programs/common/src/tests.rs",
     "rust/gate/programs/common/src/walked.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
@@ -270,6 +276,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S2751"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2789"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -1271,6 +1281,14 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/programs/common/src/lib.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/programs/common/src/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
