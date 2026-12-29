@@ -721,6 +721,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "rust/guard/shared/hooks"
     },
     {
@@ -825,6 +829,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2767"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2821"
     },
     {
@@ -854,6 +862,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2912"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2915"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
