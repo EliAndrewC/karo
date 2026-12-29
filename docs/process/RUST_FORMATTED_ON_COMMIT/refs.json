@@ -219,6 +219,10 @@
       "name": "477 T658"
     },
     {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/looks.jsonl",
+      "name": "S2904"
+    },
+    {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
       "name": "rust/gate/crates/lane"
     },
