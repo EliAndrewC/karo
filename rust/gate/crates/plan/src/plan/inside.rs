@@ -181,7 +181,7 @@ fn hosted_in(
     let review = if archived {
         karo_records::features::archive::review(
             &karo_records::features::archive::files(dir),
-            super::status::reviewed(dir),
+            super::status::reviewed_text(dir),
             &host,
         )
     } else {

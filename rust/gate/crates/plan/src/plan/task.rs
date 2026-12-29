@@ -489,7 +489,7 @@ fn held_row(root: &Path, base: Option<&str>, reference: &str, feature: &str) -> 
     let history = History::new(&root.join(feature).join("plan.md"), reference);
     let held = judge_held(
         plan,
-        now.review.as_deref(),
+        now.review.clone(),
         Some(&history),
         &now.done,
         Some(&scope),
@@ -515,7 +515,7 @@ fn rewritten_held(
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let how = format!("the archived section of {} is not the one that was reviewed: put the reviewed text back there, or put the section back in plan.md, have it reviewed by `make plan-delta` and archive it as reviewed", names.join(", "));
     let scope = rewritten_scope(scope, tasks);
-    let review = now.review.as_deref();
+    let review = now.review.clone();
     let (rule, reason, keys) = judge_held(
         Some(text.as_bytes()),
         review,

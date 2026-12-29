@@ -52,7 +52,7 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     let path = review_record::path(&dir);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, own.to_string()).unwrap();
-    let read: Value = serde_json::from_str(&reviewed(&dir).unwrap()).unwrap();
+    let read: Value = serde_json::from_str(&reviewed_text(&dir).unwrap()).unwrap();
     assert_eq!(read["blocks"]["## D4 - another"]["verdict"], "CLEAR");
     assert_eq!(read["blocks"]["## D3 - a rule"]["verdict"], "CLEAR");
     assert_eq!(read["blocks"]["## Shared"]["verdict"], "BLOCKED");
@@ -74,7 +74,10 @@ fn a_checked_in_record_is_not_read_at_the_tree() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "243-x");
     std::fs::write(dir.join(review_record::FILE), "{\"blocks\": {}}").unwrap();
-    assert_eq!(reviewed(&dir), None);
+    assert_eq!(
+        (reviewed(&dir).as_ref(), reviewed_text(&dir)),
+        (&None, None)
+    );
 }
 
 // Catches a record read through its plan where nothing asks it, one that is no JSON hidden, and a map the record lacks.
@@ -84,12 +87,39 @@ fn a_record_alone_is_read_as_it_is() {
     let unasked = || -> [String; 2] { unreachable!("no other entry to give way to") };
     let text = |s: &str| Some(s.to_owned());
     assert_eq!(at_texts(None, unasked), None);
-    assert_eq!(at_texts(text("own"), unasked), text("own"));
-    assert_eq!(at_texts(text("{ }"), unasked), text("{ }"));
+    assert_eq!(at_texts(text("own"), unasked), Some(Err("own".to_owned())));
+    assert_eq!(at_texts(text("{ }"), unasked), Some(Ok(Rc::new(json!({})))));
     let plan = || [PLAN.to_owned(), String::new()];
     let shared = on(&at("## Shared"), "CLEAR");
     let own = json!({"earlier": {"blocks": {"## Shared": [shared.clone()]}}});
-    let read = at_texts(Some(own.to_string()), plan).unwrap();
-    let read: Value = serde_json::from_str(&read).unwrap();
+    let read = at_texts(Some(own.to_string()), plan).unwrap().unwrap();
     assert_eq!(read["blocks"], json!({"## Shared": shared}));
+}
+
+// Catches the record, 12 MB for the standalone tasks, parsed again by each question that one tick asks of it, and a reader of its text
+// given another reading; a record that is no JSON is still said by its text.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.
+#[test]
+fn a_held_call_parses_the_record_once_for_every_question() {
+    let root = repo();
+    let blocked = json!({"blocks": {"### T05 the bath": on("old", "BLOCKED")}, "tasks": {}});
+    let dir = feature_at(&root, Some(PLAN), None, "243-x");
+    let path = review_record::path(&dir);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, blocked.to_string()).unwrap();
+    let section = &task_sections(PLAN)["T05"];
+    PARSES.set(0);
+    super::super::super::once::held_reads(|| {
+        assert!(super::super::owed_for(&dir, &["T05"]).is_some());
+        assert!(super::super::owed(&dir).is_some());
+        assert!(super::super::section_blocked(&dir, section));
+        let second = super::super::super::second::owed(&dir, "T05", Some(section));
+        assert_eq!(second, None);
+        assert_eq!(super::super::super::once::record(&dir).as_ref(), &blocked);
+        assert_eq!(reviewed_text(&dir), Some(blocked.to_string()));
+    });
+    assert_eq!(PARSES.get(), 1);
+    std::fs::write(&path, "no json").unwrap();
+    assert_eq!(reviewed_text(&dir).as_deref(), Some("no json"));
+    assert!(super::super::owed(&dir).unwrap().1.contains("is not JSON"));
 }

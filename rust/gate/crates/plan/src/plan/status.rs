@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::rc::Rc;
 
 use serde_json::{json, Map, Value};
 
@@ -19,7 +20,9 @@ mod places;
 mod scope;
 mod stubs;
 mod unbegun;
-pub(super) use kept::{at_texts, reviewed};
+#[cfg(test)]
+pub(super) use kept::parsed;
+pub(super) use kept::{at_texts, reviewed, reviewed_text, Read};
 use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, rewritten_scope, scope_of, Scope};
@@ -369,7 +372,8 @@ fn removed_blocks(
     owed
 }
 
-// (rule, reason) when a feature owes a plan review, from the plan's bytes and the record's text.
+// (rule, reason) when a feature owes a plan review, from the plan's bytes and the record's text: the tests' form.
+#[cfg(test)]
 pub(super) fn judge(
     plan: Option<&[u8]>,
     review_text: Option<&str>,
@@ -661,22 +665,18 @@ pub(super) fn decided_here(spec_dir: &Path) -> Option<BTreeSet<String>> {
 // held for it.
 fn read_base(spec_dir: &Path, delta: bool) -> Base {
     let plan = super::once::plan_bytes(spec_dir);
-    let mut review = reviewed(spec_dir);
-    let parsed = |review: &Option<String>| {
-        review
-            .as_deref()
-            .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok())
-    };
+    let mut review = reviewed(spec_dir).as_ref().clone();
     // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
     let unbegun = review.is_none() && karo_records::features::lookup::is_home_dir(spec_dir);
-    if (delta || unbegun) && !parsed(&review) {
-        review = Some("{}".to_owned());
+    if (delta || unbegun) && !matches!(review, Some(Ok(_))) {
+        review = Some(Ok(Rc::new(json!({}))));
     }
     let done = super::once::plan_done(spec_dir);
-    base(plan.as_deref(), review.as_deref(), &done)
+    base(plan.as_deref(), review, &done)
 }
 
 // [`judge`], the blocks read only as far as `scope` reaches ([`in_scope`]); None reads every block.
+#[cfg(test)]
 pub(super) fn judge_in(
     plan: Option<&[u8]>,
     review_text: Option<&str>,
@@ -684,7 +684,8 @@ pub(super) fn judge_in(
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<(&'static str, String)> {
-    judge_held(plan, review_text, history, done, scope).map(|(rule, reason, _)| (rule, reason))
+    let read = review_text.map(|r| parsed(r.to_owned()));
+    judge_held(plan, read, history, done, scope).map(|(rule, reason, _)| (rule, reason))
 }
 
 // (rule, reason, the blocks the judgment listed): every key owed a review under `plan-review-stale`, every BLOCKED key under
@@ -693,15 +694,15 @@ pub(super) fn judge_in(
 // honored escape.
 pub(super) type Held = (&'static str, String, Vec<String>);
 
-// [`judge_in`] with the blocks it listed.
+// What a plan and its record hold a feature for, with the blocks listed, read only as far as `scope` reaches.
 pub(super) fn judge_held(
     plan: Option<&[u8]>,
-    review_text: Option<&str>,
+    review: Read,
     history: Option<&History>,
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<Held> {
-    finish(&base(plan, review_text, done), history, scope)
+    finish(&base(plan, review, done), history, scope)
 }
 
 // What a judgment reads before its scope: a plan or record missing (its answer whatever the scope), or the record, the plan's
@@ -709,7 +710,7 @@ pub(super) fn judge_held(
 pub(super) enum Base {
     Missing(Held),
     Judged {
-        review: Value,
+        review: Rc<Value>,
         text: String,
         // the plan's task sections, parsed once for the judgment and its scoped asks
         sections: BTreeMap<String, String>,
@@ -724,21 +725,22 @@ pub(super) enum Base {
 }
 
 // [`Base`] of a plan, its record and plan-done.md.
-fn base(plan: Option<&[u8]>, review_text: Option<&str>, done: &str) -> Base {
+fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
     #[cfg(test)]
     JUDGED.with(|n| n.set(n.get() + 1));
     let Some(plan) = plan else {
         return Base::Missing(("plan-missing", format!("no plan.md - the plan stage is owed before its review can be (spec D5); then {HOW}"), Vec::new()));
     };
     let text = String::from_utf8_lossy(plan).into_owned();
-    let Ok(mut review) = serde_json::from_str::<Value>(review_text.unwrap_or("{}")) else {
+    let begun = read.is_some();
+    let Ok(mut review) = read.unwrap_or_else(|| Ok(Rc::new(json!({})))) else {
         return Base::Missing((
             "plan-review-missing",
             format!("the plan review's record is not JSON - {HOW}"),
             Vec::new(),
         ));
     };
-    let unbegun = Unbegun::of(review_text.map(|_| &review), &text, done);
+    let unbegun = Unbegun::of(begun.then_some(&*review), &text, done);
     if !review.get("blocks").is_some_and(Value::is_object)
         && text_of(&review, "plan_text").is_none()
         && text_of(&review, "plan_sha256") == Some(digest(plan).as_str())
@@ -748,7 +750,7 @@ fn base(plan: Option<&[u8]>, review_text: Option<&str>, done: &str) -> Base {
             .into_iter()
             .map(|(k, b, _)| (k, json!({"sha256": block_digest(&b), "verdict": verdict})))
             .collect();
-        review["blocks"] = Value::Object(whole);
+        Rc::make_mut(&mut review)["blocks"] = Value::Object(whole);
     }
     let sections = task_sections(&text);
     let whole = (text.clone(), done.to_owned());
@@ -959,14 +961,10 @@ fn stale_reason(owed: &[String], text: &str) -> String {
 pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
     let plan = super::once::plan_bytes(spec_dir);
-    let review = reviewed(spec_dir);
     let done = karo_records::features::archive::plan_done(spec_dir);
-    judge(
-        plan.as_deref(),
-        review.as_deref(),
-        Some(&History::new(&plan_path, "HEAD")),
-        &done,
-    )
+    let read = base(plan.as_deref(), reviewed(spec_dir).as_ref().clone(), &done);
+    let held = finish(&read, Some(&History::new(&plan_path, "HEAD")), None);
+    held.map(|(rule, reason, _)| (rule, reason))
 }
 
 // How many whole plans ([`Base`]) read to be judged by this thread, for the tests.

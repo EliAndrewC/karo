@@ -9,7 +9,7 @@ use karo_records::features::{archive, review_record, spec_dir, task_view, tasks:
 
 use super::super::git_line;
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
-use super::super::status::{at_texts, only_opened, scope_of};
+use super::super::status::{at_texts, only_opened, scope_of, Read};
 use super::{range_base, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
@@ -19,7 +19,7 @@ pub(super) struct Side {
     pub(super) plan: String,
     // the archived plan sections
     pub(super) done: String,
-    pub(super) review: Option<String>,
+    pub(super) review: Read,
     // the tasks that are files of their own
     files: Vec<karo_records::features::task_file::Listed>,
 }
@@ -250,9 +250,7 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
         .filter(|feature| {
             listed(root, reference, feature) && {
                 let side = Side::at(root, reference, feature);
-                let unbegun = side
-                    .review
-                    .is_none_or(|r| serde_json::from_str(&r).is_ok_and(|r| only_opened(&r)));
+                let unbegun = side.review.is_none_or(|r| r.is_ok_and(|r| only_opened(&r)));
                 unbegun && super::has_ticked(&side.tasks)
             }
         })

@@ -6,6 +6,7 @@
 // is written here.
 
 use std::path::Path;
+use std::rc::Rc;
 
 use karo_records::features::review_record::{earlier, path, KEYED};
 use serde_json::Value;
@@ -13,43 +14,62 @@ use serde_json::Value;
 use super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::text_of;
 
-// `dir`'s record, its entries at the digests of its plan and its plan's archive; None where it has none, its text as it is where that is
-// no JSON.
+// A record as it is read: parsed, or its text as it is where that is no JSON; None where there is none.
+pub(in super::super) type Read = Option<Result<Rc<Value>, String>>;
+
+// `dir`'s record, its entries at the digests of its plan and its plan's archive. ONE PARSE A HELD CALL: the standalone tasks' record is 12 MB,
+// and a hand-in's tick read it through five parses and wrote it out as text once, some 1.5 of its 15.9 billion instructions (S2910).
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree
-pub(in super::super) fn reviewed(dir: &Path) -> Option<String> {
-    let read = || {
+pub(in super::super) fn reviewed(dir: &Path) -> Rc<Read> {
+    super::super::once::made("review record", dir, || {
         let own = karo_base::held::read(&path(dir));
         at_texts(own, || {
             let plan = super::super::once::text(&dir.join("plan.md"));
             [plan, super::super::once::plan_done(dir)]
         })
-    };
-    super::super::once::made("review text", dir, read)
-        .as_ref()
-        .clone()
+    })
+}
+
+// [`reviewed`] as text, for a reader that joins it to a review's archived parts.
+pub(in super::super) fn reviewed_text(dir: &Path) -> Option<String> {
+    let text = super::super::once::made("review text", dir, || {
+        let read = reviewed(dir).as_ref().clone()?;
+        Some(read.map_or_else(|text| text, |record| record.to_string()))
+    });
+    text.as_ref().clone()
 }
 
 // The same of a record's text, `own`. `texts`, the plan and its archive, are asked only where an entry has another to give way to.
-pub(in super::super) fn at_texts(
-    own: Option<String>,
-    texts: impl FnOnce() -> [String; 2],
-) -> Option<String> {
-    let own = own?;
-    let Ok(mut record) = serde_json::from_str::<Value>(&own) else {
-        return Some(own);
-    };
-    if record.get("earlier").is_none() {
-        return Some(own);
-    }
-    for text in texts() {
-        for (key, body, _) in blocks(&text) {
-            take(&mut record, KEYED[0], &key, || block_digest(&body));
-        }
-        for (task, section) in task_sections(&text) {
-            take(&mut record, KEYED[1], &task, || digest(section.as_bytes()));
+pub(in super::super) fn at_texts(own: Option<String>, texts: impl FnOnce() -> [String; 2]) -> Read {
+    let mut read = parsed(own?);
+    if let Ok(record) = &mut read {
+        if record.get("earlier").is_some() {
+            let record = Rc::make_mut(record);
+            for text in texts() {
+                for (key, body, _) in blocks(&text) {
+                    take(record, KEYED[0], &key, || block_digest(&body));
+                }
+                for (task, section) in task_sections(&text) {
+                    take(record, KEYED[1], &task, || digest(section.as_bytes()));
+                }
+            }
         }
     }
-    Some(record.to_string())
+    Some(read)
+}
+
+// A record's text parsed, or itself where it is no JSON.
+pub(in super::super) fn parsed(own: String) -> Result<Rc<Value>, String> {
+    #[cfg(test)]
+    PARSES.with(|n| n.set(n.get() + 1));
+    serde_json::from_str(&own).map(Rc::new).map_err(|_| own)
+}
+
+// How many records this thread has parsed, for the tests.
+#[cfg(test)]
+thread_local! {
+    // PROCESS: NONE
+    pub(in super::super) static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 // The entry on the text of digest `at` as `record[map][key]`, where the one there is on another text or there is none. The digest is made

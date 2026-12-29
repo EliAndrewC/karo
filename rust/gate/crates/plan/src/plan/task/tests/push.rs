@@ -154,8 +154,8 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     );
     let held = |was: Option<(&str, &str)>| {
         let scope = push_scope(&tasks, &plan, "", was, "375");
-        judge_held(Some(plan.as_bytes()), Some(&review), None, "", Some(&scope))
-            .map(|(.., keys)| keys)
+        let review = Some(crate::plan::status::parsed(review.clone()));
+        judge_held(Some(plan.as_bytes()), review, None, "", Some(&scope)).map(|(.., keys)| keys)
     };
     assert_eq!(
         held(None),

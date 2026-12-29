@@ -146,11 +146,10 @@ pub(super) fn tasks_done(dir: &Path) -> String {
 
 // `dir`'s review record, parsed (an empty object where it is missing or no JSON).
 pub(super) fn record(dir: &Path) -> Rc<Value> {
-    made("review record", dir, || {
-        super::status::reviewed(dir)
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_else(|| json!({}))
-    })
+    match super::status::reviewed(dir).as_ref() {
+        Some(Ok(record)) => Rc::clone(record),
+        _ => Rc::new(json!({})),
+    }
 }
 
 #[cfg(test)]

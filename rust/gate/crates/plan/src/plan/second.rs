@@ -41,7 +41,7 @@ fn unread(spec_dir: &Path, record: &Value, task: &str) -> bool {
 #[must_use]
 pub fn owed(spec_dir: &Path, task: &str, section: Option<&str>) -> Option<String> {
     let task = lead_of(section?, task);
-    let record = review_record::value(spec_dir)?;
+    let record = once::record(spec_dir);
     if record["tasks"][&task]["declared"] != PLAN_REVIEW {
         return None;
     }
