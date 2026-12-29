@@ -216,6 +216,144 @@ fn an_advisors_call_and_a_scratch_directorys_session_are_in_the_hour() {
     assert_eq!(of("claude-fable-5-2", "turns"), json!(1));
     assert_eq!(of("unknown", "fresh"), json!(9));
     assert_eq!(sources[OTHER]["claude-opus-5-5"]["turns"], json!(1));
+    // the medical notes' session is another project's, apart and not dropped
+    assert_eq!(
+        sources[OTHER_PROJECTS]["claude-opus-5-5"]["turns"],
+        json!(1)
+    );
+}
+
+// Catches a folder that no rule names left out of the hour, as sessions under `/ext/builds/scratch` were, and one of ours by its old name.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
+#[test]
+fn every_folders_session_is_in_the_hour_and_another_projects_is_told_apart() {
+    let dir = TempDir::new("usage-folders");
+    let common = dir.join("git");
+    let put_in = |folder: &str, id: &str, head: Option<String>| {
+        let rows = head
+            .into_iter()
+            .chain([message(NOW + 60, id, 5, "cli")])
+            .collect::<Vec<_>>();
+        let path = dir
+            .join("projects")
+            .join(folder)
+            .join(format!("{id}.jsonl"));
+        put(&path, &rows.join("\n"));
+    };
+    let brief = || Some(brief_at(NOW + 30, "494", "T1"));
+    put_in("-ext-builds-scratch-x", "a", None);
+    put_in("-ext-builds-scratch-y", "b", brief());
+    put_in("-a-folder-never-seen", "c", None);
+    put_in("-diagram", "d", None);
+    put_in("-diagram--worktrees-coordinator", "e", None);
+    // the transcript copied to the new name, counted once
+    put_in("-karo", "d", None);
+    put_in("-home-eli-whoadude", "f", brief());
+    put_in("-gm-assistant", "g", None);
+    after::sweep(&common, &homes(&dir), NOW + 4200);
+    let rows = every(&common);
+    let sources = &rows.last().unwrap()["sources"];
+    let turns = |s: &str| sources[s]["claude-opus-5-5"]["turns"].clone();
+    let by = [COORDINATOR, BUILDERS, OTHER, OTHER_PROJECTS].map(turns);
+    assert_eq!(by, [2, 1, 2, 2].map(|n| json!(n)));
+    assert!(rows.last().unwrap().get(HOUR_UNKNOWN).is_none());
+}
+
+// Catches an hour of work whose transcripts were not where they were looked for, logged as one that spent nothing, as 18:00Z of
+// 2026-12-29 was, and one written so that is never mended.
+// Asserts TASK_USAGE_LOGGED.unread_is_unknown.
+#[test]
+fn an_hour_with_a_task_and_no_sessions_answers_is_unknown_until_they_are_found() {
+    let dir = TempDir::new("usage-unknown-hour");
+    let common = dir.join("git");
+    let task =
+        json!({"utc": utc(NOW + 1800), "feature": "standalone", "tasks": ["S1"], "parts": []});
+    put(&common.join(FILE), &format!("{task}\n"));
+    let at = |p: &str| dir.join("projects/-karo").join(p);
+    // an agent's answers alone, the session's not found
+    put(
+        &at("co/subagents/agent-r.jsonl"),
+        &message(NOW + 60, "r", 5, "cli"),
+    );
+    let sweep = |t: u64| {
+        after::sweep(&common, &homes(&dir), t);
+        let rows = every(&common);
+        let of = |r: &&Value| r["hour"] == json!(utc(NOW));
+        let mine: Vec<Value> = rows.iter().filter(of).cloned().collect();
+        mine
+    };
+    let first = sweep(NOW + 4200);
+    assert_eq!((first.len(), &first[0][HOUR_UNKNOWN]), (1, &json!(true)));
+    assert_eq!(
+        first[0]["sources"][SUBAGENTS]["claude-opus-5-5"]["turns"],
+        1
+    );
+    // still not found, with the next hour's line written: no second line
+    assert_eq!(sweep(NOW + 7800).len(), 1);
+    put(&at("co.jsonl"), &message(NOW + 90, "c", 5, "cli"));
+    // found, and no other hour owed: left to the next
+    assert_eq!(sweep(NOW + 8000).len(), 1);
+    let mended = sweep(NOW + 11_400);
+    assert_eq!(mended.len(), 2);
+    assert!(mended[1].get(HOUR_UNKNOWN).is_none());
+    assert_eq!(
+        mended[1]["sources"][COORDINATOR]["claude-opus-5-5"]["turns"],
+        1
+    );
+    assert_eq!(sweep(NOW + 15_000).len(), 2);
+    // `make usage-fill` reads an unknown hour again with none lacking
+    let all: Vec<Value> = every(&common);
+    let kept = all.iter().filter(|r| **r != mended[1]);
+    let kept: Vec<String> = kept.map(Value::to_string).collect();
+    put(&common.join(FILE), &format!("{}\n", kept.join("\n")));
+    // last written as the hour began, so that it is one the transcripts tell of
+    let began = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW);
+    let file = std::fs::File::options().write(true).open(at("co.jsonl"));
+    file.unwrap().set_modified(began).unwrap();
+    assert!(after::fill(&common, &homes(&dir), NOW + 15_000).unwrap().0 >= 1);
+    let last = every(&common);
+    let last = last.iter().rfind(|r| r["hour"] == json!(utc(NOW))).unwrap();
+    assert!(last.get(HOUR_UNKNOWN).is_none() && last["filled"] == json!(true));
+}
+
+// Catches an hour's line written again with less than it held, and one written for an hour not over.
+// Asserts TASK_USAGE_LOGGED.filled_and_marked.
+#[test]
+fn given_hours_are_written_again_unless_transcripts_of_them_are_gone() {
+    let dir = TempDir::new("usage-again");
+    let common = dir.join("git");
+    let one = |p: &str, id: &str| {
+        let path = dir.join("projects").join(p);
+        put(&path, &message(NOW + 60, id, 5, "cli"));
+        path
+    };
+    one("-karo/co.jsonl", "a");
+    after::sweep(&common, &homes(&dir), NOW + 4200);
+    let again = |hours: &[f64]| {
+        let rows = super::super::log(&common);
+        let projects = dir.join("projects");
+        super::again((&common, &projects), &rows, hours, NOW + 4200)
+    };
+    let hour = secs(NOW);
+    let at = utc(NOW);
+    let second = one("-ext-builds-scratch-x/s.jsonl", "b");
+    assert_eq!(
+        again(&[hour]).unwrap(),
+        [format!("{at}: 1 turns before, 2 now")]
+    );
+    let last = |rows: Vec<Value>| rows.last().unwrap().clone();
+    let written = last(every(&common));
+    assert_eq!(
+        (&written["hour"], &written["filled"]),
+        (&json!(at), &json!(true))
+    );
+    std::fs::remove_file(second).unwrap();
+    let kept = [format!("{at}: 2 turns kept, since 1 are found now")];
+    assert_eq!(again(&[hour]).unwrap(), kept);
+    assert_eq!(last(every(&common)), written);
+    for bad in [hour + 60.0, hour + HOUR] {
+        assert!(again(&[bad]).unwrap_err().contains("is not the start of"));
+    }
 }
 
 // Catches a hook's short read, which leaves no transcript, left out of its hour, put in another, or opening an hour of a filled log.

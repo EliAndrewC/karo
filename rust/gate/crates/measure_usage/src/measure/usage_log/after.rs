@@ -356,6 +356,18 @@ pub fn fill(common: &Path, homes: &Homes, now: u64) -> Result<(usize, Vec<String
     fill_within(common, homes, now, LOCK_S)
 }
 
+// The transcripts' directory, and the lock of whoever writes the log, waited for `wait` seconds.
+fn held<'a>(common: &Path, homes: &'a Homes, wait: f64) -> Result<(&'a Path, impl Sized), String> {
+    let projects = homes
+        .projects
+        .as_deref()
+        .ok_or("no HOME, so no transcripts")?;
+    let lock = karo_os::tool::flock_within(&common.join(LOCK), wait)
+        .map_err(|e| e.to_string())?
+        .ok_or("the sampler is writing the log - run it again")?;
+    Ok((projects, lock))
+}
+
 // [`fill`], waiting `wait` seconds for the lock.
 fn fill_within(
     common: &Path,
@@ -363,13 +375,7 @@ fn fill_within(
     now: u64,
     wait: f64,
 ) -> Result<(usize, Vec<String>), String> {
-    let projects = homes
-        .projects
-        .as_deref()
-        .ok_or("no HOME, so no transcripts")?;
-    let _lock = karo_os::tool::flock_within(&common.join(LOCK), wait)
-        .map_err(|e| e.to_string())?
-        .ok_or("the sampler is writing the log - run it again")?;
+    let (projects, _lock) = held(common, homes, wait)?;
     let rows = log(common);
     let index = Index::new(projects, 0.0);
     // a transcript's first rows may be a day before its last write
@@ -437,30 +443,52 @@ fn fill_within(
     Ok((pass.lines, open))
 }
 
-// `karo-gate measure usage-fill --root <tree>`, `make usage-fill`.
+// The lines of the finished hours `hours`, each its start, words apart, written again ([`sources::again`]): what is said of each.
+//
+// # Errors
+//
+// As [`fill`], or an hour that cannot be read or is not over.
+// PROCESS: TASK_USAGE_LOGGED.filled_and_marked
+fn hours_again(common: &Path, homes: &Homes, hours: &str, now: u64) -> Result<Vec<String>, String> {
+    let hours: Vec<f64> = hours.split_whitespace().map(ts).collect::<Result<_, _>>()?;
+    let (projects, _lock) = held(common, homes, LOCK_S)?;
+    sources::again((common, projects), &log(common), &hours, now)
+}
+
+// `karo-gate measure usage-fill --root <tree> [--hours "<utc> ..."]`, `make usage-fill [HOURS=]`.
 #[must_use]
 pub fn cli(args: &[String], var: &dyn Fn(&str) -> String, now: u64) -> Reply {
-    let [flag, root] = args else {
-        let usage = "usage: karo-gate measure usage-fill --root <tree>\n";
-        return super::super::reply(String::new(), usage.to_owned(), 2);
+    let (root, hours) = match args {
+        [root, at] if root == "--root" => (at, None),
+        [root, at, hours, given] if root == "--root" && hours == "--hours" => (at, Some(given)),
+        _ => {
+            let usage =
+                "usage: karo-gate measure usage-fill --root <tree> [--hours \"<utc> ...\"]\n";
+            return super::super::reply(String::new(), usage.to_owned(), 2);
+        }
+    };
+    let homes = Homes::of(var);
+    let write = |common: PathBuf| {
+        let file = common.join(FILE).display().to_string();
+        if let Some(hours) = hours {
+            let said = hours_again(&common, &homes, hours, now)?;
+            return Ok(format!("{}\nin {file}\n", said.join("\n")));
+        }
+        let (lines, open) = fill(&common, &homes, now)?;
+        let named = if open.is_empty() {
+            "none".to_owned()
+        } else {
+            open.join("; ")
+        };
+        Ok(format!(
+            "{lines} line(s) filled in, marked `filled`, in {file}\nbriefed, and no finished hand-in in their transcripts, so no line: {named}\n"
+        ))
     };
     let done = karo_text::layout::common_dir(Path::new(root))
-        .filter(|_| flag == "--root")
-        .ok_or_else(|| format!("{flag} {root} names no repository"))
-        .and_then(|common| fill(&common, &Homes::of(var), now).map(|got| (common, got)));
+        .ok_or_else(|| format!("--root {root} names no repository"))
+        .and_then(write);
     match done {
-        Ok((common, (lines, open))) => {
-            let named = if open.is_empty() {
-                "none".to_owned()
-            } else {
-                open.join("; ")
-            };
-            let said = format!(
-                "{lines} line(s) filled in, marked `filled`, in {}\nbriefed, and no finished hand-in in their transcripts, so no line: {named}\n",
-                common.join(FILE).display()
-            );
-            super::super::reply(said, String::new(), 0)
-        }
+        Ok(said) => super::super::reply(said, String::new(), 0),
         Err(why) => super::super::reply(String::new(), format!("usage-fill: {why}\n"), 1),
     }
 }

@@ -1,4 +1,4 @@
-// `make week-usage SINCE=<utc> [UNTIL=<utc>]`: how many points of the week's usage rose an hour in a stretch of time, from the usage log
+// `make week-usage SINCE=<utc> [UNTIL=<utc>] [BUSIEST=<n>]`: how many points of the week's usage rose an hour in a stretch of time, from the usage log
 // alone, its last line `NUMBER <points an hour> WORK <tasks finished>`.
 //
 // A READING counts at the moment it was read, not when its line was written, and none after UNTIL is used, so a past stretch gives what
@@ -8,6 +8,15 @@
 // A LOWER READING than the one before is one of two things. Two sessions, one holding an old figure, log turn about, for hours: such a
 // figure is left out. Or the week was set back before its end, and what rises from there is new use. It is an old figure where the next
 // reading, or one within [`TURNS_S`], stands nearer the level before the fall than the low one.
+//
+// A RISE IS NOT ALWAYS ITS MOMENT'S ([`Rise`]). After an hour or more with no reading it is spread evenly from the reading before. And the figure
+// itself stands still at times: from 2026-12-26T20:57Z to 12-27T01:57Z it was read as 86 at every hand-in, with 1,000 builders' turns an
+// hour, and then as 98 at once. A point comes every quarter of an hour at the most, so two or more read at once are spread from when the figure last
+// moved.
+//
+// WITH `BUSIEST=<n>` the number is the mean of the n clock hours of most points, so that idle hours cannot lower it, and WORK is the pace
+// of `make busy-spend` ([`super::busy_spend::Worked`]), which cutting tasks up cannot raise. The hours hold the spread rises. One with no reading and
+// no part of a rise is unknown, and under n known hours there is no number. Without `BUSIEST` a rise stands at the hour it was read in.
 //
 // UNKNOWN IS NEVER 0: with no reading in the stretch, or the last one [`OLD_S`] before its end, there is no `NUMBER` line and the exit is 1.
 
@@ -21,7 +30,9 @@ use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
 use super::super::super::shared::iso_of;
 use super::super::sources::{hour_of, BUILDERS, HOUR};
-use super::super::{log, secs, utc_of};
+use super::super::{log, secs, utc_of, UNKNOWN};
+use super::busy_spend::{count, Changed, Commits, Key, Worked};
+use super::token_spend::{lines, whole, NO_HOUR};
 use super::{common_of, head, key_of, line, millions, read_at, text, Row, Week, SOURCES};
 use crate::Reply;
 
@@ -31,12 +42,41 @@ const TURNS_S: f64 = 1800.0;
 // How long before the end the last reading may stand, and before the start the one a rise is counted from without a word.
 // PROCESS: GUESS (a working pool logs a line every few minutes)
 const OLD_S: f64 = HOUR;
+// How many points read at once are no moment's rise.
+// PROCESS: NONE (one more than the one point a rise read in time brings)
+const AT_ONCE: f64 = 2.0;
+// From how much of a point on the week is said to rise in an hour.
+// PROCESS: GUESS (the larger part of a point: a spread rise leaves crumbs in the hours beside it)
+const STIRS: f64 = 0.5;
 // Under how many hours the report warns of the whole points.
 // PROCESS: GUESS (a point over 3 hours is a third of a point an hour, half of a week spread evenly)
 const SHORT_H: f64 = 3.0;
 // A week, in hours.
 // PROCESS: NONE (the length of the weekly limit)
 const WEEK_H: f64 = 168.0;
+
+// A rise of the week.
+pub(super) struct Rise {
+    // From when it may have come (this file's header).
+    since: f64,
+    // When it was read.
+    pub(super) at: f64,
+    pub(super) points: f64,
+}
+
+impl Rise {
+    // Its points between `lo` and `hi`, spread evenly over its time.
+    fn within(&self, (lo, hi): (f64, f64)) -> f64 {
+        let time = self.at - self.since;
+        if time <= 0.0 {
+            // two readings of one moment
+            let here = self.at > lo && self.at <= hi;
+            return if here { self.points } else { 0.0 };
+        }
+        let both = self.at.min(hi) - self.since.max(lo);
+        self.points * both.max(0.0) / time
+    }
+}
 
 // One account's week as the stretch left it.
 pub(super) struct Course<'a> {
@@ -48,8 +88,8 @@ pub(super) struct Course<'a> {
     unseen: bool,
     // The level at the end, and when it was last read.
     to: (f64, f64),
-    // Each rise in the stretch, at its moment.
-    pub(super) rises: Vec<(f64, f64)>,
+    // Each rise read in the stretch.
+    pub(super) rises: Vec<Rise>,
 }
 
 impl Course<'_> {
@@ -59,8 +99,8 @@ impl Course<'_> {
 }
 
 // The points of `rises`; a sum of none is -0, and would be printed so.
-fn added<'a>(rises: impl Iterator<Item = &'a (f64, f64)>) -> f64 {
-    rises.fold(0.0, |sum, r| sum + r.1)
+fn added<'a>(rises: impl Iterator<Item = &'a Rise>) -> f64 {
+    rises.fold(0.0, |sum, r| sum + r.points)
 }
 
 // Whether the reading at `i`, under `level`, is another session's old figure (this file's header).
@@ -87,6 +127,9 @@ fn course<'a>(
     let mut level = if fresh { 0.0 } else { read[0].1 };
     let mut from = (level, None);
     let mut rises = Vec::new();
+    // when the figure was last read, and when it last moved
+    let mut last = if fresh { begins } else { read[0].0 };
+    let mut moved = last;
     for (i, (at, percent)) in read.iter().copied().enumerate() {
         if i == inside {
             from.0 = level;
@@ -94,10 +137,19 @@ fn course<'a>(
         if i < inside {
             from.1 = Some(at);
         } else if percent > level {
-            rises.push((at, percent - level));
+            let points = percent - level;
+            let stood = points >= AT_ONCE && at - last <= OLD_S;
+            rises.push(Rise {
+                since: if stood { moved } else { last },
+                at,
+                points,
+            });
         }
         if percent >= level || !old_figure(read, i, level) {
-            level = percent;
+            if percent > level || percent < level {
+                moved = at;
+            }
+            (level, last) = (percent, at);
         }
     }
     Some(Course {
@@ -159,6 +211,17 @@ fn tokens(all: &mut Week, row: &Row) -> [String; 2] {
     [builders, others].map(millions)
 }
 
+// Whether the hour that began at `hour` saw work by the log's `rows`: a task finished, or the week's figure risen.
+pub(in super::super) fn stirred(rows: &[Row], hour: f64) -> bool {
+    let span = (hour, hour + HOUR);
+    let risen = || {
+        let weeks = courses(rows, span);
+        let rises = weeks.iter().flat_map(|w| &w.rises);
+        rises.map(|r| r.within(span)).sum::<f64>() >= STIRS
+    };
+    !finished(rows, span).is_empty() || risen()
+}
+
 // A line for each clock hour the stretch touches.
 fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course], tasks: &[f64]) {
     out.push_str(
@@ -167,16 +230,17 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
     );
     let columns = "hour,points risen,tasks finished,builders' tokens,all others' tokens";
     head(out, &columns.split(',').collect::<Vec<_>>());
+    let held = lines(rows);
     let mut all = Week::default();
     let mut hour = hour_of(lo);
     while hour < hi {
         // a moment on the hour closes the hour before it, as the stretch's own end does
         let within = |at: f64| at > hour && at <= hour + HOUR;
         let rises = weeks.iter().flat_map(|w| &w.rises);
-        let points = fixed(added(rises.filter(|r| within(r.0))), 0);
+        let points = fixed(added(rises.filter(|r| within(r.at))), 0);
         let done = tasks.iter().filter(|at| within(**at)).count();
         let at = utc_of(hour);
-        let row = rows.iter().rfind(|r| text(r, "hour") == at);
+        let row = held.get(at.as_str());
         let none = || ["-", "-"].map(str::to_owned);
         let [builders, others] = row.map_or_else(none, |r| tokens(&mut all, r));
         line(out, &[at, points, done.to_string(), builders, others]);
@@ -213,6 +277,117 @@ fn told(out: &mut String, weeks: &[Course], lo: f64) {
     }
 }
 
+// Why the week's rise is unknown at the end `hi` of the stretch, where it is.
+fn unread(weeks: &[Course], hi: f64) -> Option<String> {
+    let Some(last) = weeks.last() else {
+        let why = "the usage log holds no reading of the week in the stretch: its rise is unknown";
+        return Some(why.to_owned());
+    };
+    let at = last.to.1;
+    (at < hi - OLD_S).then(|| {
+        let at = iso_of(at);
+        format!("the last reading, at {at}, is over an hour before the end of the stretch: what rose after it is unknown")
+    })
+}
+
+// The mean of the `n` largest of `each`.
+fn mean_of_most(each: impl Iterator<Item = f64>, n: usize) -> f64 {
+    let mut each: Vec<f64> = each.collect();
+    each.sort_by(|a, b| b.total_cmp(a));
+    each.truncate(n);
+    each.iter().sum::<f64>() / count(n)
+}
+
+// What the `n` hours of most points give in a day that rises evenly by `rate` points an hour, each read as it comes in whole points.
+fn even(rate: f64, n: usize) -> f64 {
+    let day = (0..n.max(24)).map(|h| ((count(h) + 1.0) * rate).floor() - (count(h) * rate).floor());
+    mean_of_most(day, n)
+}
+
+// The report of the `n` hours of most points of the stretch at `now`, `changed` finding the tasks' commits, and why it gives no number where
+// it gives none.
+fn busiest(
+    rows: &[Row],
+    changed: &dyn Fn(&str, &[Key]) -> Commits,
+    (lo, hi): (f64, f64),
+    (n, now): (usize, f64),
+) -> (String, Option<String>) {
+    let weeks = courses(rows, (lo, hi));
+    let read: Vec<f64> = read_at(rows).into_iter().map(|r| r.1).collect();
+    let mut out = format!(
+        "# The week's usage in its {n} busiest hours, {} to {}\n\nThe whole account's, other projects' use with it, from the percentages in \
+         the usage log. A rise after an hour or more with no reading is spread over the time since the reading before it, and one of {AT_ONCE} \
+         points or more at once over the time since the figure last moved: both are marked `spread`. `unknown` is an hour with no \
+         reading.\n\n",
+        iso_of(lo),
+        iso_of(hi)
+    );
+    // each clock hour the stretch touches: its start, its points in the stretch where they are known, whether a part of them is spread
+    let mut hours: Vec<(f64, Option<f64>, bool)> = Vec::new();
+    let mut hour = hour_of(lo);
+    while hour < hi {
+        let span = (hour.max(lo), (hour + HOUR).min(hi));
+        let rises = weeks.iter().flat_map(|w| &w.rises);
+        let rises: Vec<&Rise> = rises.filter(|r| r.within(span) > 0.0).collect();
+        let points: f64 = rises.iter().map(|r| r.within(span)).fold(0.0, |a, b| a + b);
+        let seen = !rises.is_empty() || read.iter().any(|at| *at > span.0 && *at <= span.1);
+        let spread = rises.iter().any(|r| r.at - r.since > OLD_S);
+        hours.push((hour, seen.then_some(points), spread));
+        hour += HOUR;
+    }
+    let mut most: Vec<(f64, f64)> = hours.iter().filter_map(|h| Some((h.1?, h.0))).collect();
+    most.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let known = most.len();
+    most.truncate(n);
+    head(
+        &mut out,
+        &["hour", "points risen", "", "one of the busiest"],
+    );
+    for (hour, points, spread) in &hours {
+        let taken = most.iter().any(|m| m.1.total_cmp(hour).is_eq());
+        let cells = [
+            utc_of(*hour),
+            points.map_or_else(|| UNKNOWN.to_owned(), |p| fixed(p, 2)),
+            if *spread { "spread" } else { "" }.to_owned(),
+            if taken { "yes" } else { "" }.to_owned(),
+        ];
+        line(&mut out, &cells);
+    }
+    out.push('\n');
+    told(&mut out, &weeks, lo);
+    if let Some(why) = unread(&weeks, hi) {
+        return (out, Some(why));
+    }
+    if known < n {
+        let why = format!("{known} hours of the stretch have a reading, under the {n} the figure is the mean of: ask for a longer one");
+        return (out, Some(why));
+    }
+    let figure = mean_of_most(most.iter().map(|m| m.0), n);
+    let days =
+        [0.75, 1.0, 1.25, 1.5, 2.0].map(|rate| format!("{rate} gives {}", fixed(even(rate, n), 2)));
+    let _ = writeln!(
+        out,
+        "\n{} points an hour in the {n} hours of most, of {known} known. A percentage is read in whole points, so an even day reads high \
+         here: by points an hour, {}. Where each point is read about the turn of an hour, 1 can give as much as 2.00. A week spread evenly \
+         is {}.\n",
+        fixed(figure, 2),
+        days.join(", "),
+        fixed(100.0 / WEEK_H, 2)
+    );
+    let span = whole((lo, hi), now);
+    if span.0 >= span.1 {
+        return (out, Some(NO_HOUR.to_owned()));
+    }
+    let work = Worked::read(rows, changed, span).and_then(|w| w.pace(&mut out));
+    match work {
+        Ok(work) => {
+            let _ = writeln!(out, "NUMBER {} WORK {}", fixed(figure, 2), fixed(work, 1));
+            (out, None)
+        }
+        Err(why) => (out, Some(why)),
+    }
+}
+
 // The report of the log's `rows` over the stretch, and why it gives no number where it gives none.
 fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     let weeks = courses(rows, (lo, hi));
@@ -224,15 +399,10 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     );
     hours(&mut out, rows, (lo, hi), &weeks, &tasks);
     told(&mut out, &weeks, lo);
-    let Some(last) = weeks.last() else {
-        let why = "the usage log holds no reading of the week in the stretch: its rise is unknown";
-        return (out, Some(why.to_owned()));
-    };
-    if last.to.1 < hi - OLD_S {
-        let at = iso_of(last.to.1);
-        let why = format!("the last reading, at {at}, is over an hour before the end of the stretch: what rose after it is unknown");
+    if let Some(why) = unread(&weeks, hi) {
         return (out, Some(why));
     }
+    let last = &weeks[weeks.len() - 1];
     let span = (hi - lo) / HOUR;
     let rate = weeks.iter().map(Course::risen).sum::<f64>() / span;
     // a point for each week read
@@ -309,11 +479,24 @@ pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> 
     }
 }
 
-// `karo-gate measure week-usage [--root <tree>] --since <utc> [--until <utc>]`.
+// `karo-gate measure week-usage [--busiest <n>] [--root <tree>] --since <utc> [--until <utc>]`, `changed` finding the tasks' commits.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
-pub fn cli(args: &[String], now: u64) -> Reply {
-    stretch("week-usage", args, now, &|_, rows, span| render(rows, span))
+pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
+    let name = "week-usage";
+    let Some(i) = args.iter().position(|a| a == "--busiest") else {
+        return stretch(name, args, now, &|_, rows, span| render(rows, span));
+    };
+    let n = args.get(i + 1).and_then(|n| n.parse::<usize>().ok());
+    let Some(n) = n.filter(|n| *n > 0) else {
+        let why = format!("{name}: BUSIEST=<how many hours> is a number from 1 up\n");
+        return reply(String::new(), why, 2);
+    };
+    let rest = [&args[..i], &args[i + 2..]].concat();
+    stretch(name, &rest, now, &|common, rows, span| {
+        let changed = |since: &str, tasks: &[Key]| changed(common, since, tasks);
+        busiest(rows, &changed, span, (n, secs(now)))
+    })
 }
 
 #[cfg(test)]

@@ -44,9 +44,9 @@ const BACK_S: f64 = 24.0 * HOUR;
 const MAIN: &str = "main";
 
 // A task: its feature and its ids.
-type Key = (String, Vec<String>);
+pub(super) type Key = (String, Vec<String>);
 // Each task's commits with the lines each changed, none for a task whose commits are not found (`karo_gate_pace`'s `changed`).
-type Commits = Result<Vec<Option<Vec<(String, usize)>>>, String>;
+pub(super) type Commits = Result<Vec<Option<Vec<(String, usize)>>>, String>;
 // What finds them in the clone whose git directory is given, since a moment.
 pub type Changed<'a> = &'a dyn Fn(&Path, &str, &[Key]) -> Commits;
 
@@ -55,14 +55,98 @@ struct Hour<'a> {
     at: String,
     row: Option<&'a Row>,
     tokens: f64,
+    did: Did,
+    busiest: bool,
+}
+
+// What was done in an hour: the tasks finished and the lines they changed.
+#[derive(Clone, Default)]
+struct Did {
     tasks: usize,
     lines: usize,
     // a task whose commits are not found was finished in it
     unread: bool,
-    busiest: bool,
 }
 
-fn count(n: usize) -> f64 {
+// The work of the whole hours of a stretch, which `make week-usage BUSIEST=` gives as its WORK too.
+pub(super) struct Worked {
+    // Each hour's, in order.
+    each: Vec<Did>,
+    // The tasks whose commits are not found, by name, and how many of the others there are.
+    unread: Vec<String>,
+    known: usize,
+    // The tasks that changed no line of code or tests, and the repairs, which are no tasks.
+    documents: usize,
+    repairs: usize,
+}
+
+impl Worked {
+    // That of the whole hours `lo` to `hi`, from the log's `rows` and the commits that `changed` finds.
+    //
+    // # Errors
+    // The commits cannot be read.
+    pub(super) fn read(
+        rows: &[Row],
+        changed: &dyn Fn(&str, &[Key]) -> Commits,
+        (lo, hi): (f64, f64),
+    ) -> Result<Self, String> {
+        let (tasks, repairs) = tasks_in(rows, (lo, hi));
+        let keys: Vec<Key> = tasks.iter().map(|t| t.1.clone()).collect();
+        let commits = changed(&iso_of(lo - BACK_S), &keys)
+            .map_err(|why| format!("the tasks' commits cannot be read: {why}"))?;
+        let mut out = Self {
+            each: Vec::new(),
+            unread: Vec::new(),
+            known: 0,
+            documents: 0,
+            repairs,
+        };
+        let mut seen = BTreeSet::new();
+        let mut start = lo;
+        while start < hi {
+            let mut did = Did::default();
+            let within = |at: f64| at > start && at <= start + HOUR;
+            for ((_, (feature, ids)), own) in
+                tasks.iter().zip(&commits).filter(|(t, _)| within(t.0))
+            {
+                did.tasks += 1;
+                if let Some(own) = own {
+                    out.known += 1;
+                    out.documents += usize::from(own.iter().all(|c| c.1 == 0));
+                    let new = own.iter().filter(|c| seen.insert(c.0.as_str()));
+                    did.lines += new.map(|c| c.1).sum::<usize>();
+                } else {
+                    did.unread = true;
+                    out.unread.push(format!("{feature} {}", ids.join(",")));
+                }
+            }
+            out.each.push(did);
+            start += HOUR;
+        }
+        Ok(out)
+    }
+
+    fn lines(&self) -> usize {
+        self.each.iter().map(|d| d.lines).sum()
+    }
+
+    // The lesser of the two paces, tasks an hour, both told in `out`.
+    //
+    // # Errors
+    // A task's commits are not found, so its lines are unknown.
+    pub(super) fn pace(&self, out: &mut String) -> Result<f64, String> {
+        if !self.unread.is_empty() {
+            let tasks = self.unread.join("; ");
+            return Err(format!(
+                "no commit is found of {tasks}, so the lines changed are unknown"
+            ));
+        }
+        let tasks = self.each.iter().map(|d| d.tasks).sum();
+        Ok(paces(out, tasks, self.lines(), count(self.each.len())))
+    }
+}
+
+pub(super) fn count(n: usize) -> f64 {
     i64::try_from(n).map_or(0.0, float)
 }
 
@@ -121,48 +205,23 @@ fn render(
         iso_of(lo),
         iso_of(hi)
     );
-    let (tasks, repairs) = tasks_in(rows, (lo, hi));
-    let keys: Vec<Key> = tasks.iter().map(|t| t.1.clone()).collect();
-    let commits = match changed(&iso_of(lo - BACK_S), &keys) {
-        Ok(commits) => commits,
-        Err(why) => {
-            return (
-                out,
-                Some(format!("the tasks' commits cannot be read: {why}")),
-            )
-        }
+    let worked = match Worked::read(rows, changed, (lo, hi)) {
+        Ok(worked) => worked,
+        Err(why) => return (out, Some(why)),
     };
     let held = lines(rows);
-    let (mut seen, mut unread) = (BTreeSet::new(), Vec::new());
-    let (mut known, mut documents) = (0, 0);
     let mut hours = Vec::new();
     let mut start = lo;
-    while start < hi {
+    for did in &worked.each {
         let at = utc_of(start);
         let row = held.get(at.as_str()).copied();
-        let mut hour = Hour {
+        hours.push(Hour {
             tokens: row.map_or(0.0, |r| weight(&mut Week::default(), r)),
             at,
             row,
-            tasks: 0,
-            lines: 0,
-            unread: false,
+            did: did.clone(),
             busiest: false,
-        };
-        let within = |at: f64| at > start && at <= start + HOUR;
-        for ((_, (feature, ids)), own) in tasks.iter().zip(&commits).filter(|(t, _)| within(t.0)) {
-            hour.tasks += 1;
-            if let Some(own) = own {
-                known += 1;
-                documents += usize::from(own.iter().all(|c| c.1 == 0));
-                let new = own.iter().filter(|c| seen.insert(c.0.as_str()));
-                hour.lines += new.map(|c| c.1).sum::<usize>();
-            } else {
-                hour.unread = true;
-                unread.push(format!("{feature} {}", ids.join(",")));
-            }
-        }
-        hours.push(hour);
+        });
         start += HOUR;
     }
 
@@ -189,8 +248,8 @@ fn render(
         let cells = [
             h.at.clone(),
             told(h.row.is_some(), millions(h.tokens)),
-            h.tasks.to_string(),
-            told(!h.unread, h.lines.to_string()),
+            h.did.tasks.to_string(),
+            told(!h.did.unread, h.did.lines.to_string()),
             if h.busiest { "yes" } else { "" }.to_owned(),
         ];
         line(&mut out, &cells);
@@ -198,12 +257,12 @@ fn render(
         h.row.map(|r| weight(&mut all, r));
     }
     by_source(&mut out, &six);
-    let changed: usize = hours.iter().map(|h| h.lines).sum();
+    let (documents, known, repairs) = (worked.documents, worked.known, worked.repairs);
     let _ = writeln!(
         out,
         "{documents} of the tasks changed no line of code or tests: each counts as a task and brings no line. The {known} tasks whose \
          commits are found changed {} lines each on average. Left out as no tasks: {repairs} repairs of `main` or of a batch.",
-        fixed(count(changed) / count(known.max(1)), 0)
+        fixed(count(worked.lines()) / count(known.max(1)), 0)
     );
     all.name_unpriced(&mut out);
     let missing = hours.iter().filter(|h| h.row.is_none());
@@ -218,14 +277,10 @@ fn render(
         );
         return (out, Some(why));
     }
-    if !unread.is_empty() {
-        let why = format!(
-            "no commit is found of {}, so the lines changed are unknown",
-            unread.join("; ")
-        );
-        return (out, Some(why));
-    }
-    let work = paces(&mut out, tasks.len(), changed, count(hours.len()));
+    let work = match worked.pace(&mut out) {
+        Ok(work) => work,
+        Err(why) => return (out, Some(why)),
+    };
     let _ = writeln!(
         out,
         "NUMBER {} WORK {}",

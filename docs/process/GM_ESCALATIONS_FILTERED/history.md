@@ -131,3 +131,17 @@
 - **Rejected**: its words mended: each wrong hold costs the GM the whole message a second time, and a right one closes nothing.
 - **Measurements**: read in the session's transcript from 2026-12-27 to 2026-12-29T20:34Z: 6 holds, all 6 wrong.
 - **Reopens**: the GM told that a complaint is mended while its row stands open, and misled by it.
+
+## The complaint of the week's usage has a fifth number, the points of the six busiest hours (2026-12-29, S2918)
+
+- **Weighed**: a further attempt after S2584, S2733, S2780 and S2823, not enough because other: idle hours lower S2584's, and a plain bug: sessions run
+  under `/ext/builds/scratch` were in no hour line, which the other three read. All four passed while the week rose 3.79 points an hour.
+- **Taken**: `complaint_proved` served: `make week-usage BUSIEST=6`, the mean of the six clock hours of most points, WORK that of `make busy-spend`.
+- **Taken**: every transcript folder is in the hour lines and other projects' are named, in place of ours; an hour of work with no session found is
+  `unknown`, and no report gives a number over it.
+- **Taken**: two points or more read at once are spread over the time since the figure last moved: it was read as 86 for five busy hours, then as 98.
+- **Rejected**: such hours called unknown: 5 of the third stretch's busiest would be out of the mean, and its figure lower.
+- **Rejected**: an hour with no reading called 0, or left out without a word.
+- **Measurements**: measured 2026-12-29 by `make week-usage BUSIEST=6`, over the 24 hours to each: 3.11 and 12.1 tasks an hour to 2026-12-28T17:41Z, 3.41 and
+  15.3 to 12-29T04:02Z, 2.34 and 8.3 to 12-27T21Z, 2.59 and 10.5 to 12-29T19Z.
+- **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.

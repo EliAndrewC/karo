@@ -56,7 +56,7 @@ pub fn since(
         return None;
     }
     let rises = weeks.iter().flat_map(|w| &w.rises);
-    let risen = rises.fold(0.0, |sum, r| sum + r.1);
+    let risen = rises.fold(0.0, |sum, r| sum + r.points);
     let in_time = |r: &&Row| ts(text(r, "utc")).is_ok_and(|t| t > from && t <= now);
     let mut ours = BTreeSet::new();
     let mut finished = BTreeSet::new();

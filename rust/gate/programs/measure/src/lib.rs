@@ -3,7 +3,7 @@
 // of the gate does not rebuild it. `karo-gate` answers the same verbs, through [`dispatch`].
 
 use karo_gate_core::Reply;
-use karo_gate_measure::measure::usage_log::report::busy_spend;
+use karo_gate_measure::measure::usage_log::report::{busy_spend, rate};
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed::changed};
 use karo_gate_split::{count, rename};
@@ -38,6 +38,10 @@ pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
         "measure" => |a| match a.split_first() {
             Some((word, rest)) if word == "pace" => paced(rest),
+            // the points of the week's usage risen an hour, whose WORK reads those lines too
+            Some((word, rest)) if word == "week-usage" => {
+                rate::cli(rest, measure::now_secs(), &changed)
+            }
             // the tokens of the busiest hours beside the work done, whose lines `pace` reads
             Some((word, rest)) if word == "busy-spend" => {
                 busy_spend::cli(rest, measure::now_secs(), &changed)

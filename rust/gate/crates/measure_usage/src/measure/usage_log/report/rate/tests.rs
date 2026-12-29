@@ -215,7 +215,7 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
     let ask = |at: &str, args: &[&str]| {
         let root = dir.join(at).display().to_string();
         let args = ["--root", &root].into_iter().chain(args.iter().copied());
-        cli(&args.map(str::to_owned).collect::<Vec<_>>(), NOW)
+        cli(&args.map(str::to_owned).collect::<Vec<_>>(), NOW, &no_lines)
     };
     let (hour, two, late) = (utc(NOW - 3600), utc(NOW - 7200), utc(NOW + 1));
     let got = ask("repo", &["--since", &two]);
@@ -255,4 +255,207 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
         assert!(got.code == *code && got.stderr.starts_with("week-usage: "));
         assert!(got.stderr.contains(why), "{}", got.stderr);
     }
+}
+
+// Every task's commits found, of no line.
+#[allow(clippy::unnecessary_wraps)]
+fn no_lines(_: &Path, _: &str, tasks: &[Key]) -> Commits {
+    Ok(tasks.iter().map(|_| Some(Vec::new())).collect())
+}
+
+// The report of the six busiest of the last `hours` of the log `each`, every task of 329 lines.
+fn six(hours: u64, each: &[Value]) -> (String, Option<String>) {
+    let rows: Vec<Row> = each
+        .iter()
+        .map(|r| r.as_object().unwrap().clone())
+        .collect();
+    let changed = |_: &str, tasks: &[Key]| {
+        let own = |(_, ids): &Key| Some(vec![(ids[0].clone(), 329)]);
+        Ok(tasks.iter().map(own).collect())
+    };
+    let span = (secs(NOW - hours * 3600), secs(NOW));
+    busiest(&rows, &changed, span, (6, secs(NOW + 900)))
+}
+
+fn last((out, why): (String, Option<String>)) -> String {
+    assert_eq!(why, None, "{out}");
+    out.lines().next_back().unwrap().to_owned()
+}
+
+// The readings of a day, every 20 minutes, in which each of `points` rises in its hour, half past, the oldest first.
+fn day(points: &[u64]) -> Vec<Value> {
+    let mut out = vec![at(points.len() as u64 * 3600 + 60, "Eli", RUNNING, 10)];
+    let mut level = 10;
+    for (i, n) in points.iter().enumerate() {
+        let start = (points.len() - i) as u64 * 3600;
+        for minute in [10, 25, 30, 40, 55] {
+            // up to three points in an hour, one at a reading
+            let risen = match minute {
+                10 => 0,
+                25 => 1,
+                30 => 2,
+                _ => 3,
+            };
+            out.push(at(
+                start - minute * 60,
+                "Eli",
+                RUNNING,
+                level + risen.min(*n),
+            ));
+        }
+        level += n;
+    }
+    out
+}
+
+// Catches a mean that idle hours lower, and a busy hour left out of the six.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn six_busy_hours_and_eighteen_idle_read_as_the_busy_six() {
+    let mut points = [0; 24];
+    points[2..8].fill(3);
+    let mut log = day(&points);
+    log.extend([task(9000, "S1"), task(8000, "S2")]);
+    assert_eq!(last(six(24, &log)), "NUMBER 3.00 WORK 0.1");
+    assert_eq!(number(24, &log), "NUMBER 0.75 WORK 2");
+    points[2] = 0;
+    points[23] = 1;
+    let (out, _) = six(24, &day(&points));
+    assert!(out.ends_with("NUMBER 2.67 WORK 0.0\n"), "{out}");
+    let row = |ago: u64, rest: &str| format!("| {} | {rest} |", utc(NOW - ago * 3600));
+    for wanted in [
+        row(1, "1.00 |  | yes"),
+        row(2, "0.00 |  | "),
+        row(21, "3.00 |  | yes"),
+    ] {
+        assert!(out.contains(&wanted), "{wanted}\n{out}");
+    }
+}
+
+// Catches the points risen since the reading before laid to the one hour they were read in: after a gap, and at a figure that stood still
+// while it was read, as 86 did for five hours before it read 98.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_rise_after_a_gap_or_a_figure_that_stood_still_is_not_laid_to_one_hour() {
+    let eli = |ago, percent| at(ago, "Eli", RUNNING, percent);
+    let hours = 3600;
+    // 12 points in the last hour but two, the reading before it six hours older
+    let gap = [eli(9 * hours, 10), eli(3 * hours, 22), eli(60, 22)];
+    let (out, why) = six(9, &gap);
+    assert_eq!(why, None);
+    assert!(out.ends_with("NUMBER 2.00 WORK 0.0\n"), "{out}");
+    assert_eq!(out.matches("| 2.00 | spread | yes |").count(), 6, "{out}");
+    let held = format!("| {} | unknown |  |  |", utc(NOW - 3 * hours));
+    assert!(out.contains(&held), "{out}");
+    // the same, the old figure read every quarter of an hour
+    let mut stood: Vec<Value> = (13..=36).map(|n| eli(n * 900, 10)).collect();
+    stood.extend([eli(3 * hours, 22), eli(60, 22)]);
+    assert!(last(six(9, &stood)).starts_with("NUMBER 2.00"));
+    // one session's old figure between is no move of the week's
+    let mut old = stood.clone();
+    old.push(eli(13 * 900 + 60, 4));
+    assert!(last(six(9, &old)).starts_with("NUMBER 2.00"));
+    // what rose before the stretch is not in it, and two readings of one moment lose no point
+    let (out, why) = six(6, &gap);
+    assert_eq!(out.matches("| 2.00 | spread |").count(), 3, "{out}");
+    assert!(why.unwrap().starts_with("4 hours of the stretch"));
+    let one = Rise {
+        since: 50.0,
+        at: 50.0,
+        points: 1.0,
+    };
+    assert_eq!(
+        [(0.0, 50.0), (50.0, 90.0)].map(|s| one.within(s).total_cmp(&1.0).is_eq()),
+        [true, false]
+    );
+}
+
+// Catches an hour with no reading taken for one of no points, and a mean over fewer hours than asked for.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn under_six_known_hours_there_is_no_number() {
+    let none = |(out, why): (String, Option<String>), said: &str| {
+        assert!(why.as_ref().is_some_and(|w| w.contains(said)), "{why:?}");
+        assert!(!out.contains("NUMBER"), "{out}");
+    };
+    none(
+        six(5, &day(&[1; 5])),
+        "5 hours of the stretch have a reading, under the 6",
+    );
+    // ten hours, read in five of them alone
+    let read = [10, 8, 6, 4, 1].map(|ago| at(ago * 3600 - 60, "Eli", RUNNING, 10));
+    none(six(10, &read), "5 hours of the stretch have a reading");
+    none(six(10, &[]), "holds no reading of the week");
+    let rows: Vec<Row> = day(&[1; 9])
+        .iter()
+        .map(|r| r.as_object().unwrap().clone())
+        .collect();
+    let fails = |_: &str, _: &[Key]| Err("git: gone".to_owned());
+    let span = (secs(NOW - 9 * 3600), secs(NOW));
+    none(
+        busiest(&rows, &fails, span, (6, secs(NOW + 900))),
+        "git: gone",
+    );
+    // no whole hour to take the work of
+    let short = (secs(NOW - 1800), secs(NOW));
+    none(
+        busiest(&rows, &fails, short, (1, secs(NOW + 900))),
+        "no whole finished hour",
+    );
+}
+
+// Catches the line on whole points saying other than what the report gives for such a day.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_day_that_rises_evenly_reads_as_the_report_says() {
+    let (out, _) = six(24, &day(&[1; 24]));
+    assert!(out.ends_with("NUMBER 1.00 WORK 0.0\n"), "{out}");
+    let said = "0.75 gives 1.00, 1 gives 1.00, 1.25 gives 2.00, 1.5 gives 2.00, 2 gives 2.00.";
+    assert!(out.contains(said), "{out}");
+    let quarter: Vec<u64> = (1..=24).map(|h| h * 5 / 4 - (h - 1) * 5 / 4).collect();
+    assert!(last(six(24, &day(&quarter))).starts_with("NUMBER 2.00"));
+    // a point an hour, read just after one turn of the hour and just before the next
+    let turns: Vec<u64> = (0..24).map(|h| if h % 2 == 0 { 2 } else { 0 }).collect();
+    assert!(last(six(24, &day(&turns))).starts_with("NUMBER 2.00"));
+}
+
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_command_takes_how_many_hours_the_mean_is_of() {
+    let dir = TempDir::new("week-usage-busiest");
+    let log: Vec<String> = day(&[0, 3, 1, 0]).iter().map(Value::to_string).collect();
+    put(&dir.join(".git").join(FILE), &log.join("\n"));
+    put(&dir.join(".git/HEAD"), "ref: refs/heads/main\n");
+    let (root, since) = (dir.display().to_string(), utc(NOW - 4 * 3600));
+    let ask = |n: &[&str]| {
+        let args = ["--root", &root].into_iter().chain(n.iter().copied());
+        let args = args.chain(["--since", &since]);
+        cli(&args.map(str::to_owned).collect::<Vec<_>>(), NOW, &no_lines)
+    };
+    let got = ask(&["--busiest", "2"]);
+    assert!(got.code == 0 && got.stdout.ends_with("NUMBER 2.00 WORK 0.0\n"));
+    for bad in ["0", "six"] {
+        let got = ask(&["--busiest", bad]);
+        assert!(got.code == 2 && got.stderr.contains("a number from 1 up"));
+    }
+}
+
+// Asserts TASK_USAGE_LOGGED.unread_is_unknown.
+#[test]
+fn an_hour_is_stirred_by_a_task_or_by_the_larger_part_of_a_point() {
+    let hour = secs(NOW - 3600);
+    let ask = |each: &[Value]| {
+        let rows: Vec<Row> = each
+            .iter()
+            .map(|r| r.as_object().unwrap().clone())
+            .collect();
+        stirred(&rows, hour)
+    };
+    assert!(!ask(&[]) && ask(&[task(60, "S1")]) && !ask(&[task(3600, "S1")]));
+    assert!(ask(&day(&[0, 1])) && !ask(&day(&[1, 0])));
+    // a point that came some time in four hours
+    assert!(!ask(&[
+        at(14_400, "Eli", RUNNING, 10),
+        at(60, "Eli", RUNNING, 11)
+    ]));
 }

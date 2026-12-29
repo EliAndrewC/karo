@@ -23,7 +23,7 @@ use serde_json::Value;
 use super::super::super::events::ts;
 use super::super::super::shared::iso_of;
 use super::super::after::QUIET_S;
-use super::super::sources::{hour_of, HOUR};
+use super::super::sources::{hour_of, HOUR, HOUR_UNKNOWN};
 use super::super::{secs, utc_of};
 use super::rate::{courses, finished, stretch};
 use super::{by_source, head, line, millions, text, Row, Week, BASE, FILL, SOURCES};
@@ -45,7 +45,7 @@ const FEW: f64 = 10.0;
 const DAY: f64 = 24.0 * HOUR;
 // What spends and is in no hour line, as it was looked for on 2026-12-28.
 const LEFT_OUT: &str = "In no figure here: a short read of `claude -p` stopped at its time limit, or made before S2735 landed, since \
-                        none was kept till then, and other projects' sessions, which raise the week's percentage too.\n";
+                        none was kept till then. Other projects' sessions are in no total either, and raise the week's percentage too.\n";
 
 // A start on a key: its moment and its account.
 type Start = (f64, String);
@@ -69,14 +69,18 @@ fn starts(common: &Path, home: &Path) -> Vec<Start> {
 
 // The weight of every source in the hour's line `row`, added to `all`.
 pub(super) fn weight(all: &mut Week, row: &Row) -> f64 {
+    all.apart(row);
     let each = SOURCES.map(|name| all.source(row, name));
     each.iter().sum()
 }
 
-// The hour lines by the hour's start, a rewritten hour's last.
+// The hour lines by the hour's start, a rewritten hour's last; none for an hour whose last says that its transcripts were not found.
+// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 pub(super) fn lines(rows: &[Row]) -> BTreeMap<&str, &Row> {
     let held = rows.iter().filter(|r| r.contains_key("hour"));
-    held.map(|r| (text(r, "hour"), r)).collect()
+    let mut held: BTreeMap<&str, &Row> = held.map(|r| (text(r, "hour"), r)).collect();
+    held.retain(|_, r| !r.contains_key(HOUR_UNKNOWN));
+    held
 }
 
 // The starts on a key in the hours `lo` to `hi`, by account.
@@ -115,8 +119,8 @@ fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
             };
             tokens += weight(&mut Week::default(), row);
             let rises = weeks.iter().flat_map(|w| &w.rises);
-            let rises = rises.filter(|r| r.0 > hour && r.0 <= hour + HOUR);
-            points += rises.map(|r| r.1).sum::<f64>();
+            let rises = rises.filter(|r| r.at > hour && r.at <= hour + HOUR);
+            points += rises.map(|r| r.points).sum::<f64>();
         }
         if points >= FEW {
             each.push((tokens / points, utc_of(from)[..10].to_owned()));
@@ -161,7 +165,7 @@ pub(super) fn whole((since, until): (f64, f64), now: f64) -> (f64, f64) {
 // Why no number is given where the log has no line for the hours `missing`.
 pub(super) fn unlogged(missing: &[String]) -> String {
     let missing = missing.join(", ");
-    format!("the usage log has no line for {missing}, so what was spent is unknown ({FILL})")
+    format!("the usage log has no line for {missing}, or one whose transcripts were not found, so what was spent is unknown ({FILL})")
 }
 
 // The report of the log's `rows` over the stretch at `now`, and why it gives no number where it gives none.

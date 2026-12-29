@@ -224,23 +224,22 @@ fn flow(path: &Path) -> Option<&Path> {
 impl Index {
     // The project's transcripts under `projects` last written at or after `since`.
     pub fn new(projects: &Path, since: f64) -> Self {
-        Self::opening(&["-karo"], projects, since)
+        Self::opening("-karo", projects, since)
     }
 
-    // Those, and the ones of sessions its trials started in a scratch directory. For tokens alone: a trial's prompt may quote a task's
-    // brief.
-    pub fn with_scratch(projects: &Path, since: f64) -> Self {
-        let ours = ["-karo", "-tmp-", "-home-agent--claude-jobs-"];
-        Self::opening(&ours, projects, since)
+    // Every transcript under `projects`, whatever its folder is called: whose it is, [`super::sources`] tells. For tokens alone: a
+    // trial's prompt may quote a task's brief.
+    pub fn every(projects: &Path, since: f64) -> Self {
+        Self::opening("", projects, since)
     }
 
-    // The transcripts under `projects` of the directories whose names open with one of `ours`.
-    fn opening(ours: &[&str], projects: &Path, since: f64) -> Self {
+    // The transcripts under `projects` of the directories whose names open with `ours`.
+    fn opening(ours: &str, projects: &Path, since: f64) -> Self {
         let mut all = Vec::new();
         for project in std::fs::read_dir(projects).into_iter().flatten().flatten() {
             let name = project.file_name();
             let name = name.to_string_lossy();
-            if ours.iter().any(|o| name.starts_with(o)) {
+            if name.starts_with(ours) {
                 walk(&project.path(), since, &mut all);
             }
         }

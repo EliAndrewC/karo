@@ -564,9 +564,18 @@ struct Week {
     // The finished hours with no line, and those not finished.
     missing: Vec<String>,
     open: Vec<String>,
+    // What other projects' sessions took, in no sum here: turns and weight.
+    apart: (i64, f64),
 }
 
 impl Week {
+    // Adds what other projects' sessions took in the hour's line `row`, apart from the rest.
+    fn apart(&mut self, row: &Row) {
+        let mut theirs = Self::default();
+        self.apart.1 += theirs.source(row, sources::OTHER_PROJECTS);
+        self.apart.0 += theirs.sums.values().map(|s| s.0[0]).sum::<i64>();
+    }
+
     // The weight of `name`'s models in the hour's line `row`, added to its sum.
     fn source(&mut self, row: &Row, name: &'static str) -> f64 {
         let models = row.get("sources").and_then(|s| s[name].as_object());
@@ -652,8 +661,7 @@ fn week(out: &mut String, rows: &[Row], window: (f64, f64), now: f64) {
     readings.sort_by_key(|r| r.utc);
     owned(&mut readings);
     let named = accounts(&readings, (&utc_of(window.0), &utc_of(window.1)));
-    let held = rows.iter().filter(|r| r.contains_key("hour"));
-    let held: BTreeMap<&str, &Row> = held.map(|r| (text(r, "hour"), r)).collect();
+    let held = token_spend::lines(rows);
     let mut columns: Vec<String> = ["hour"]
         .into_iter()
         .chain(SOURCES)
@@ -671,6 +679,7 @@ fn week(out: &mut String, rows: &[Row], window: (f64, f64), now: f64) {
         let (at, end) = (utc_of(hour), utc_of(hour + HOUR));
         hour += HOUR;
         if let Some(row) = held.get(at.as_str()) {
+            all.apart(row);
             let each = SOURCES.map(|name| all.source(row, name));
             let mut cells = vec![at];
             cells.extend(each.map(millions));
@@ -708,6 +717,14 @@ fn by_source(out: &mut String, all: &Week) {
         let kinds = [n[1], n[2] + n[3], n[4], n[5]];
         cells.extend(kinds.map(|x| millions(float(x))));
         line(out, &cells);
+    }
+    if all.apart.0 > 0 {
+        let _ = writeln!(
+            out,
+            "\nOther projects' sessions took {} million more in {} turns: in no figure here.",
+            millions(all.apart.1),
+            all.apart.0
+        );
     }
     out.push('\n');
 }

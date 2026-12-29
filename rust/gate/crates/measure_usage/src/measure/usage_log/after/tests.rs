@@ -348,6 +348,12 @@ fn the_command_says_what_it_filled_in_and_refuses_what_it_cannot() {
         "{}",
         said.stdout
     );
+    // given hours alone written again
+    let hour = utc((NOW / 3600 - 1) * 3600);
+    let said = ask(&["--root", &at, "--hours", &hour]);
+    assert!(said.stdout.starts_with(&format!("{hour}: ")), "{said:?}");
+    let bad = ask(&["--root", &at, "--hours", "soon"]);
+    assert!(bad.code == 1 && bad.stderr.starts_with("usage-fill: "));
 }
 
 // A hand-in the session ran for a builder: its output cut, its commit on `staging` the proof.

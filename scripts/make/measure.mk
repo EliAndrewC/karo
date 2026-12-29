@@ -79,8 +79,8 @@ prompt-head:    ## [project] each transcript's task head, one line a transcript:
 
 .PHONY: usage-fill
 # PROCESS: TASK_USAGE_LOGGED.filled_and_marked
-usage-fill:     ## [project] the usage log's lines for the tasks that have none, or none of what their work went on, and for the finished hours that have none: written from the transcripts that still stand (kept 10 days), each marked filled; it names the tasks briefed with no finished hand-in, and a second run adds nothing (494 T87)
-	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure usage-fill --root "$$root"
+usage-fill:     ## [project] the usage log's lines for the tasks that have none, or none of what their work went on, and for the finished hours that have none: written from the transcripts that still stand (kept 10 days), each marked filled; it names the tasks briefed with no finished hand-in, and a second run adds nothing (494 T87); HOURS= writes the lines of those hours alone again, whatever they hold, and keeps one whose transcripts are deleted (S2918)   [HOURS="<utc of an hour's start> ..."]
+	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure usage-fill --root "$$root" $(if $(HOURS),--hours "$(HOURS)",)
 
 .PHONY: pre-review-figures
 # PROCESS: BUILDER_PRE_REVIEW.five_figures
@@ -103,8 +103,8 @@ task-time:      ## [project] the task time breakdown: each task landed in the wi
 
 .PHONY: week-usage
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-week-usage:  ## [project] the points of the week's usage risen an hour over any stretch, every account's added, from the percentages in the usage log alone: a line for each hour (points risen, tasks finished, builders' and all others' tokens weighted by price), how far off the rate can be, where the week would stand at its reset, then `NUMBER <points an hour> WORK <tasks finished>`; no NUMBER line where the log does not tell (S2584)   SINCE=<utc> [UNTIL=<utc>, now]
-	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure week-usage --root "$$root" --since "$(SINCE)" $(if $(UNTIL),--until "$(UNTIL)",)
+week-usage:  ## [project] the points of the week's usage risen an hour over any stretch, every account's added, from the percentages in the usage log alone: a line for each hour (points risen, tasks finished, builders' and all others' tokens weighted by price), how far off the rate can be, where the week would stand at its reset, then `NUMBER <points an hour> WORK <tasks finished>`; no NUMBER line where the log does not tell (S2584); BUSIEST=6 gives instead the points an hour in the six clock hours of most points, a rise read late spread over the time it may have come in, and as WORK the pace of make busy-spend: no NUMBER line under six hours with a reading (S2918)   SINCE=<utc> [UNTIL=<utc>, now] [BUSIEST=<hours>]
+	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure week-usage --root "$$root" --since "$(SINCE)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(BUSIEST),--busiest "$(BUSIEST)",)
 
 .PHONY: token-spend
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

@@ -175,3 +175,24 @@ fn the_command_reads_the_log_and_both_records_of_starts_on_a_key() {
                 .starts_with("token-spend: the usage log has no line")
     );
 }
+
+// Catches a number over an hour whose transcripts were not found, and another project's tokens in ours or in no line at all.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn an_unknown_hour_gives_no_number_and_other_projects_are_told_apart() {
+    let model = "claude-opus-5-5";
+    let whole = hour(1, &[("builders", model, 2), ("other-projects", model, 5)]);
+    let mut unknown = whole.clone();
+    unknown["unknown"] = json!(true);
+    let over = |each: &[Value]| over((HOUR_S, 0), each, &[]);
+    let (out, why) = over(&[unknown.clone(), whole.clone()]);
+    assert_eq!(why, None);
+    let told = "Other projects' sessions took 5.00 million more in 1 turns: in no figure here.";
+    let held = out.contains(told) && out.ends_with("NUMBER 2.00 WORK 0\n");
+    assert!(held, "{out}");
+    let (out, why) = over(&[whole, unknown]);
+    assert!(why
+        .unwrap()
+        .contains("or one whose transcripts were not found"));
+    assert!(!out.contains("NUMBER"), "{out}");
+}

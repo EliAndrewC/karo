@@ -120,8 +120,6 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("usage-fill") => usage_log::after::cli(rest, &karo_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
         Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
-        // the points of the week's usage risen an hour, from that log
-        Some("week-usage") => usage_log::report::rate::cli(rest, now_secs()),
         // the tokens spent an hour, whichever account or key paid, from that log
         Some("token-spend") => usage_log::report::token_spend::cli(rest, now_secs(), &home()),
         // the tokens spent in six builder-hours, from that log and the builders' transcripts
