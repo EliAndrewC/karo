@@ -1,0 +1,5 @@
+refusals 45
+refused only since turns of other tools went unseen 3
+2026-12-24T21:59 agent-a927a5 2 3
+2026-12-23T00:36 agent-ad66bc 0 3
+2026-12-23T08:00 agent-add7b5 2 3

@@ -168,3 +168,14 @@
 - **Reopens**: over half of the notices of a week still falling on messages of several calls (a GUESS).
 - **Measurements**:
   - `measurements/results/2026-12-29T22-00-00Z/`: 42 notices, 36 of them on messages of several calls.
+
+## 2026-12-29: the guard sees every tool's turn (S1307)
+
+- **Weighed**: the guard's matcher widened to every tool, or the four lookup tools kept and the rule's text cut to what they show. This
+  answers what 519 T84 and T91 filed, a first attempt.
+- **Taken**: every tool, `bare_read_counted` and `bar_rearmed` unchanged. The suite had passed on the fault, since `karo-guard --only` gave
+  the guard a matcher of every tool; it now keeps the guard's own.
+- **Rejected**: the text cut to the code: a session was refused for reads that lay any number of turns of other work behind it.
+- **Reopens**: sessions seen sending single reads they already knew they needed with a lone Edit or WebFetch between each.
+- **Measurements**:
+  - `measurements/results/2026-12-29T21-48-00Z/`: 45 refusals in the transcripts kept, 3 of them resting on turns of other tools unseen, all three of agents.

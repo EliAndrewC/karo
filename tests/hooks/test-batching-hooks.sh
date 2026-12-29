@@ -289,6 +289,12 @@ H=$("$HOOK" status <<<"$(ev Read)" | sed 's/.*history=\([01]*\).*/\1/')
 serial_turn; serial_turn; serial_turn         # three bare reads re-arm it: "000111"
 bash_turn "grep -n foo settlement.py"; check "a naked single grep IS blocked" blocked $?
 teardown
+# S1307: a turn of a tool that is no lookup reaches the guard too; replayed 2026-12-24, five WebFetch turns left the window at "111"
+setup
+serial_turn; serial_turn; serial_turn
+for T in WebFetch Agent WebFetch Edit; do tick 750; "$HOOK" pretool <<<"$(ev $T)" >/dev/null 2>&1; "$HOOK" posttool <<<"$(ev $T)" >/dev/null 2>&1; done
+serial_turn; check "a bare read after four turns of other tools passes" ok $?
+teardown
 }
 
 case_14() {  # 5 s measured alone 2026-10-12

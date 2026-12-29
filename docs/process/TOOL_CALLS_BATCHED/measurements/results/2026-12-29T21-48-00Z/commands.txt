@@ -1,0 +1,32 @@
+# run by S1307 on 2026-12-29 over every transcript kept that holds a batching refusal: the refusals where the last 6 turns held under 3 single lookups,
+# yet the last 6 turns that a guard blind to other tools sees held 3 or more
+grep -rlF --include='*.jsonl' 'BLOCKED (batching):' ~/.claude/projects > files.txt
+python3 -I scan.py 2026-12-01 files.txt > counts.txt
+# scan.py:
+import json,glob,os,sys,collections as C
+since=sys.argv[1]
+K={'Read','Grep','Glob','Bash'}
+c=C.Counter(); rows=[]
+for f in open(sys.argv[2]).read().split('\n')[:-1]:
+    msgs=C.OrderedDict(); ref={}
+    for l in open(f,errors='replace'):
+        if '"tool_use"' not in l and 'BLOCKED (batching)' not in l: continue
+        try:d=json.loads(l)
+        except: continue
+        m=d.get('message') or {}
+        for b in m.get('content') if isinstance(m.get('content'),list) else []:
+            if not isinstance(b,dict): continue
+            if b.get('type')=='tool_use': msgs.setdefault(m.get('id'),{})[b['id']]=b['name']
+            if b.get('type')=='tool_result' and b.get('is_error') and 'BLOCKED (batching):' in json.dumps(b.get('content')): ref[b['tool_use_id']]=d.get('timestamp','')
+    turns=[list(t.items()) for t in msgs.values()]
+    for i,t in enumerate(turns):
+        hit=[ref[x] for x,_ in t if x in ref]
+        if not hit or hit[0]<since: continue
+        c['refusals']+=1
+        single=lambda ts: sum(len(x)==1 and x[0][1] in K for x in ts)
+        real=single(turns[max(0,i-6):i])
+        seen=[[y for y in x if y[1] in K] for x in turns[:i]]; seen=[x for x in seen if x][-6:]
+        own=single(seen)
+        if real<3 and own>=3: c['refused only since turns of other tools went unseen']+=1; rows.append((hit[0][:16],os.path.basename(f)[:12],real,own))
+for k,v in c.items(): print(k,v)
+for r in rows: print(*r)

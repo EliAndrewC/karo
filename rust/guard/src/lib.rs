@@ -155,7 +155,8 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
             };
             let named = |name: &str| -> Vec<Guard> {
                 let one = all.iter().filter(|g| g.name == name);
-                one.map(|g| Guard { matcher: "*", ..*g }).collect()
+                // its own matcher kept: a suite that hands it a tool it never sees in a session is answered as the session is, by nothing
+                one.map(|g| Guard { ..*g }).collect()
             };
             let mut one = named(name);
             // one that is not built in here is a listed program's, which is told which of its guards to ask
@@ -557,6 +558,15 @@ mod tests {
             .code,
             2
         );
+        // a tool outside the guard's matcher is answered by nothing, as in a session: a suite cannot pass on a call its guard never sees
+        let bash_only = [Guard {
+            matcher: "Bash",
+            ..g[0]
+        }];
+        let edit = r#"{"tool_name": "Edit", "tool_input": {}}"#;
+        let only = args(&["--only", "x-hooks", "PreToolUse"]);
+        assert_eq!(cli(&only, input, &bash_only).code, 2);
+        assert_eq!(cli(&only, edit, &bash_only).code, 0);
         // one that is not built in is asked of the guard that starts the project's programs
         let listed = [Guard {
             name: "listed-hooks",

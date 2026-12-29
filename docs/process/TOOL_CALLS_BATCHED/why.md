@@ -20,14 +20,12 @@ An image is looking at a result. A background launch returns in milliseconds, so
 alone it would read as the quickest lookup of all. The 2 s is a GUESS: past it a call is taken for real work, a slow grep included.
 The 3 s is a GUESS that falls between calls of one message, milliseconds apart, and separate turns, a round trip apart. The Bash
 shapes are a list of words looked for; why a pipe is not among them no source explains, so a piped command is a bare read.
-The guard takes the calls of Read, Grep, Glob and Bash alone, so a `WebFetch`, or any other tool's call, is never counted or refused,
-and `lookups_together` holds for such a fetch by the written rule alone. Why the guard stops at those four tools no source explains.
+The guard sees every tool's call and counts or refuses as a lookup those of Read, Grep, Glob and Bash alone: a turn of any other tool
+ages the window, and `lookups_together` holds for a `WebFetch` by the written rule alone. Why no other tool counts no source explains.
 
-The guard falls short of `bare_read_counted` in two ways, faults of the code. It looks for those words in the whole hook event and not in
+The guard falls short of `bare_read_counted` in one way, a fault of the code. It looks for those words in the whole hook event and not in
 the command, so a Bash lookup whose output has two lines or more, or whose description holds a `;`, is taken for a fold and not
-counted. A run of such greps is never refused. And a call of any tool but those four never reaches it, so a turn of one `Edit` or one
-`WebFetch` neither ages the window nor lowers the bar as `bar_rearmed` asks: after three bare reads with such turns between them the
-next bare read is refused, however many such turns there were. A read sent in one message with such a call still counts as bare.
+counted. A run of such greps is never refused.
 
 `notice_first` exists because a refusal spends the round trip it is there to save and a notice on an allowed call spends none. It speaks on
 any shape and on every single-call turn from there up, since a session that folded on hearing it stayed at the bar, heard nothing more

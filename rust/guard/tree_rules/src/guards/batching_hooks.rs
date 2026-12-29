@@ -17,7 +17,9 @@ use karo_os::session::Session;
 pub const GUARD: Guard = Guard {
     name: "batching-hooks",
     events: &["PreToolUse", "PostToolUse", "PostToolUseFailure", "status"],
-    matcher: "Read|Grep|Glob|Bash",
+    // PROCESS: TOOL_CALLS_BATCHED.bare_read_counted
+    // every tool: a turn of an Edit or a WebFetch ages the window and lowers the bar, though only a lookup is ever refused
+    matcher: "*",
     decide,
 };
 
@@ -244,6 +246,11 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
         if st.hist.len() > c.window {
             st.hist = st.hist.split_off(st.hist.len() - c.window);
         }
+    } else {
+        // no longer alone in its turn, whatever its first call was taken for: this one may fail, and no result would say so
+        // PROCESS: TOOL_CALLS_BATCHED.bare_read_counted
+        st.hist.pop();
+        st.hist.push('0');
     }
     let hist = st.hist.clone();
     st.write(c.now_ms, &hist);

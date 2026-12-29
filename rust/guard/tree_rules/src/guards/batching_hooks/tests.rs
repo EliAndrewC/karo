@@ -4,8 +4,8 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{decide, judge, Config};
-use karo_hooks::protocol::{Answer, Event};
+use super::{decide, judge, Config, GUARD};
+use karo_hooks::protocol::{run, Answer, Event};
 use karo_os::session::Session;
 
 fn dir(tag: &str) -> karo_os::tempdir::TempDir {
@@ -270,4 +270,50 @@ fn each_agent_of_a_session_keeps_a_window_of_its_own() {
     turn(&d, &of("a1"), 60_000);
     assert!(refused(&fire(&d, "PreToolUse", &of("a1"), 70_000)));
     assert!(refused(&fire(&d, "PreToolUse", &read(), 70_100)));
+}
+
+// Would catch the guard never called for a tool that is no lookup: a turn of an Edit or a WebFetch that does not age the window, and a
+// Read sent beside one still counted as bare. `run` asks the guard's matcher, which `judge` does not.
+// Asserts TOOL_CALLS_BATCHED.bare_read_counted.
+// Asserts TOOL_CALLS_BATCHED.bar_rearmed.
+#[test]
+fn a_turn_of_any_other_tool_ages_the_window_and_lowers_the_bar() {
+    let d = dir("others");
+    let clock = d.join("clock");
+    karo_text::env::set("BATCH_STATE_DIR", d.display().to_string());
+    karo_text::env::set("BATCH_CLOCK", clock.display().to_string());
+    let hook = |name: &str, tool: &str, at: u64| {
+        std::fs::write(&clock, at.to_string()).unwrap();
+        let mut e = Event {
+            name: name.to_owned(),
+            input: json!({"session_id": "s", "tool_name": tool, "tool_input": {}}),
+        };
+        run(&mut e, &[GUARD]).code
+    };
+    let state = || std::fs::read_to_string(d.join("s.state3")).unwrap();
+    // three bare reads, the bar at 6 after an earlier refusal
+    std::fs::write(d.join("s.state3"), "1 1 6 111\n").unwrap();
+    for (i, tool) in ["Edit", "WebFetch", "Agent", "Write"]
+        .into_iter()
+        .enumerate()
+    {
+        let at = 10_000 * (i as u64 + 1);
+        assert_eq!(hook("PreToolUse", tool, at), 0);
+        assert_eq!(hook("PostToolUse", tool, at + 5), 0);
+    }
+    let line = state();
+    let words: Vec<&str> = line.split_whitespace().collect();
+    assert_eq!(words[2..4], ["3", "110000"]);
+    // a read whose message holds an edit too is a batch, whichever of the two came back first
+    hook("PreToolUse", "Read", 50_000);
+    hook("PostToolUse", "Read", 50_005);
+    hook("PreToolUse", "Edit", 50_010);
+    hook("PostToolUse", "Edit", 50_015);
+    assert_eq!(state().split_whitespace().nth(3), Some("100000"));
+    // and so where the edit fails, with no result of its own to say it was there
+    hook("PreToolUse", "Read", 60_000);
+    hook("PostToolUse", "Read", 60_005);
+    hook("PreToolUse", "Edit", 60_010);
+    hook("PostToolUseFailure", "Edit", 60_015);
+    assert_eq!(state().split_whitespace().nth(3), Some("000000"));
 }

@@ -103,6 +103,14 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
       "citation": "// PROCESS: TOOL_CALLS_BATCHED.notice_first"
     },
     {
@@ -188,6 +196,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S1307"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "S2167"
     },
     {
@@ -252,6 +264,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "scripts/hooks/karo-hook"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "tests/hooks/test-wake-calls-hooks.sh"
     },
     {
@@ -265,6 +281,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "S1306"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S1307"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
@@ -285,6 +305,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-29T16-45-00Z/commands.txt",
       "name": "S1294"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-29T21-48-00Z/commands.txt",
+      "name": "S1307"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-29T22-00-00Z/commands.txt",
