@@ -64,5 +64,12 @@ run a1 PostToolUse posttool 'make decide T=T06 2>&1 | grep fix'
 ok says 'the finding'
 ok grep -rqF 'red-read-again' "$W/log"
 
+# --- a run that must be KILLed leaves its step no word, so the sender writes a line before the KILL
+# Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+asked_to_log=$(bash -c 'eval "$(sed -n "/^stopped() {/,/^}/p" "$1")"; lives() { :; }; line_of() { line=4242; }; flock() { return 1; }; kill() { :; }
+  logged() { echo "$2" >> "$0"; }; hand=; stopped d; cat "$0"' "$W/killed" "$HERE/../../scripts/gates/last-run.sh" 2>&1)
+OUT=$asked_to_log RC=0
+ok grep -qE '^killed:[0-9.]+:[0-9.]+:137$' <<< "$asked_to_log"
+
 echo "test-last-run-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

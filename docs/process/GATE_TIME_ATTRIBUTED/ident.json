@@ -23,7 +23,8 @@
     {
       "kind": "event",
       "case": "more than a tenth of a task's compile lines have no count of cargo's in more than 20 of the last 200 landed tasks (10%, a GUESS), or one of a run that exited 0 has none, or a misbooked figure is filed as a bug"
-    }
+    },
+    {"kind": "looks", "task": "S2915", "rule": "parts_with_total", "figures": {"works": {"by_hand": "the session: hand-in lines of <git common dir>/karo-events/*.jsonl since the landing whose step is found:make or ready:kept, against its end lines; a day with end lines and no found:make is a miss", "no_command": "make task-time prints a part only for one finished task, none over a day's hand-ins"}, "unbroken": {"by_hand": "the session: Phase lines since the landing holding cut true and code 137, or a step opening after-, whose run also has a later end line of code 0 (a finished run read as stopped); above 0 is a miss", "no_command": "no command joins a cut line to its run's end"}, "used": {"by_hand": "the session: Phase lines holding cut true whose step opens after- or is killed, by grep and jq; 0 before the change, a count only", "no_command": "no command counts cut lines by step"}}}
   ],
   "enforcement": [
     {

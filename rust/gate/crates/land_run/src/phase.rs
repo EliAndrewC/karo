@@ -21,14 +21,14 @@
 // - `after-push`: the push's tail, after the `end` - the fresh block's start and the work-budget view. An error there is this
 //   line's code, and the landing's `end` stands.
 //
-// A step that did not run writes no line (a refused first pass writes `cheap` and `end`). A stopped landing (`make land-stop`,
-// TERM) writes none past its last finished step: its handler exits at once ([`super::stop`]), and a signal handler must not write
-// files.
+// A step that did not run writes no line (a refused first pass writes `cheap` and `end`). A hand-in or a landing that INT or TERM
+// stops writes `after-<step>` from its last step's line to the signal, marked `cut` ([`rest`]).
 
+use std::cell::RefCell;
 use std::path::Path;
 use std::time::SystemTime;
 
-use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps};
 use karo_text::env::Rooted;
 use serde_json::{json, Value};
 
@@ -58,6 +58,16 @@ impl Land {
             row(&self.root, step, began, code, &self.make_target, &tasks),
             self.root.reader(),
         );
+        let mut fields = serde_json::Map::new();
+        fields.extend(tasks.first().map(|t| ("task".to_owned(), json!(t))));
+        rest(step, || {
+            steps::writer(
+                &Rooted::process(&*self.root),
+                "land",
+                &self.make_target,
+                fields,
+            )
+        });
     }
 
     // The landing of `tasks`, its `end` line written whatever it comes to - at the push, where it went out ([`Land::end_now`]), else at
@@ -91,6 +101,7 @@ impl Land {
     // The landing's `end` line, now, once: its code, the tasks asked, and whether its push went out.
     pub(super) fn end_now(&self, code: i32) {
         self.ended.set(true);
+        REST.take();
         let began = self.began.get().unwrap_or_else(SystemTime::now);
         let tasks = self.landing_tasks.borrow();
         let mut line = row(&self.root, "end", began, code, &self.make_target, &tasks);
@@ -134,6 +145,9 @@ impl Land {
 // name, and `push-checks`. The parts of `records` have a line each inside its span: `records:rows`, `records:carries` and
 // `records:known`. They are written under `land` (above).
 //
+// Two stretches no step holds are written as parts of the step after or before them, outside its span: `found:make`, from the start of
+// the make to the program's reading of its arguments, and `ready:kept`, the scratch files set aside and the work kept as a commit.
+//
 // Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
 // step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:
 // - `apply:scratch` (the commit the work was kept in made the scratch commit, or everything staged and one made), `apply:detach` (the
@@ -168,6 +182,14 @@ pub fn hand_in_line(
         karo_os::cpu::since(began),
         code,
     );
+    rest(step, || {
+        let fields = serde_json::Map::from_iter([
+            ("task".to_owned(), json!(tasks.first())),
+            ("feature".to_owned(), Value::from(feature)),
+        ]);
+        let make = run_target(Path::new("/proc"), std::process::id());
+        steps::writer(root, HAND_IN, &make, fields)
+    });
 }
 
 // [`hand_in_line`] of a span already ended: a step's part, timed where it ran. `cpu` is the processor seconds the span took, its
@@ -186,6 +208,20 @@ pub fn hand_in_span(
     row.insert("feature".into(), Value::from(feature));
     row.extend(cpu.map(|s| ("cpu".to_owned(), Value::from(s))));
     let _ = append_row_with(root, Some(feature), row, root.reader());
+}
+
+thread_local! {
+    // the step held for a signal since the last step's line
+    static REST: RefCell<Option<karo_os::steps::Held>> = const { RefCell::new(None) };
+}
+
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// `step`'s line is written: until the next one, a signal writes `after-<step>`. Nothing is held past the last lines of a run.
+fn rest(step: &str, write: impl FnOnce() -> karo_os::steps::Write) {
+    let last = ["end", "lane-start", "after-push"].contains(&step);
+    let held =
+        (!last).then(|| karo_os::steps::open(&format!("after-{step}"), SystemTime::now(), write()));
+    REST.set(held);
 }
 
 impl Land {

@@ -142,3 +142,13 @@
   call to the run's first line and past its last is outside the run.
 - **Rejected**: the stretches made shorter: S2905 took out most of S2751's the same day, and the rows now say where the rest is.
 - **Reopens**: a row `after <step>` among a median task's five largest whose place in the code its name does not tell.
+
+## A hand-in or landing cut off leaves its line, and a KILL is said by its sender (2026-12-29, S2915)
+
+- **Weighed**: a further attempt after S2893, not enough because it held the steps of the checks and three commands alone. So: each step of a
+  hand-in and a landing opened by name where it begins; or one step held open after each line written.
+- **Taken**: `parts_with_total`: the one held step, at the one place their lines are written: INT or TERM writes `after-<step>`, `cut`.
+  `last-run.sh` writes `killed`, code 137, `cut`, before its KILL. A hand-in writes `found:make` and `ready:kept`.
+- **Rejected**: each step opened by name: every step's site changed, for a name the last line already gives.
+- **Rejected**: here, the stretches inside `make builder-checks` and past a hand-in's `end`: S2940.
+- **Reopens**: a stopped hand-in or landing with a minute that no line names, S2915 landed.

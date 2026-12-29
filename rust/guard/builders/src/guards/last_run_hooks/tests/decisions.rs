@@ -347,8 +347,10 @@ fn an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands() {
     );
 }
 
-// The run's own watch ends it only where no call follows it and its code moved, and never signals group 0 or 1.
+// The run's own watch ends it only where no call follows it and its code moved, and never signals group 0 or 1. A run that must be
+// KILLed leaves no word of itself, so a `killed` line is written for it first: one missing, or written after the KILL, is caught.
 // Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
 #[test]
 fn a_run_is_stopped_only_unread_and_moved_and_by_its_own_group() {
     check(
@@ -358,6 +360,7 @@ fn a_run_is_stopped_only_unread_and_moved_and_by_its_own_group() {
         [ "$(type -t kill)" = function ] || exit
         mkdir run
         flock() { return "$held"; }
+        logged() { echo "logged $1 ${2%%:*} ${2##*:}"; }
         lives() { [ -n "$live" ]; }
         live=1 held=0
         for pid in 0 1 -5 x ''; do echo "$pid" > run/pid; stopped run; done
@@ -378,6 +381,7 @@ fn a_run_is_stopped_only_unread_and_moved_and_by_its_own_group() {
             "kill -TERM -- -99999999",
             "holds on",
             "kill -TERM -- -99999999",
+            "logged 0,0 killed 137",
             "kill -KILL -- -99999999",
             "looks",
             "stopped",
