@@ -14,8 +14,9 @@
 use std::path::Path;
 
 use karo_lane::pool_hold::designated;
+use karo_queue::builder_queue::builders;
 use karo_queue::builder_queue::policy::goal::{open_to, serving, Serving};
-use karo_queue::builder_queue::{builders, policy};
+use karo_queue::handout::idle::outside::designated_over;
 use serde_json::{json, Value};
 
 use super::{dry, said_once, WHY};
@@ -39,7 +40,7 @@ pub fn said(common: &Path, now: &str, (lights, keyed): (usize, bool), moved: boo
     let Some(r) = said_once::ranking(common, &clone, moved) else {
         return Vec::new();
     };
-    let set = policy::designated::standing(&clone).unwrap_or_default();
+    let set = designated_over(common).unwrap_or_default();
     let open = d.goal.as_ref().map_or_else(Vec::new, |g| {
         open_to(serving(&clone, &r, &g.words), &set, g)
     });

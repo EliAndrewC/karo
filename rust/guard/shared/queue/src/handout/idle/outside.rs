@@ -12,9 +12,11 @@ use karo_text::layout::Layout;
 
 use super::stopped::{briefs_of, empty, Stopped};
 use super::PROC;
+use crate::builder_queue::lasting::{self, Lasting};
 use crate::builder_queue::memo;
 use crate::builder_queue::policy::designated::{self, Set};
-use crate::builder_queue::policy::{kept, Ground};
+use crate::builder_queue::policy::{self, kept, Ground};
+use crate::builder_queue::staging_start::{DEVELOP, STAGING};
 
 // How long a ranking made while such a tree may yet come free of its builder is kept, in seconds: a builder's end moves no file the
 // kept ranking's print holds. A GUESS, the runner's own bound.
@@ -27,10 +29,25 @@ pub fn trees(common: &Path, proc: &Path) -> Vec<PathBuf> {
     left(common, proc, designated_over(common).as_ref())
 }
 
-// The set over the coordinator's clone of `common`; none where nothing is designated.
-fn designated_over(common: &Path) -> Option<Set> {
+// The set over the coordinator's clone of `common`, for a reader that asks what is in it and not what it waits for ([`over`]); none where
+// nothing is designated.
+#[must_use]
+pub fn designated_over(common: &Path) -> Option<Set> {
     karo_lane::pool_hold::designated::read(common)?;
-    designated::standing(&Layout::from_common(common).coordinator())
+    let clone = Layout::from_common(common).coordinator();
+    over(common, &clone, karo_lane::lane_log::tail::on())
+}
+
+// The set over `clone`, whose git common directory is `common`; kept where `held`, by the lane's runner, which asks this of its stopped trees
+// some eight times a pass. The print is the one a sweep keeps its ranking by (`policy::sweep`): not the logs, which move at every start and
+// change here only what the set waits for. A hold the log alone tells of is read within
+// [`kept::HELD_SECS`].
+pub(crate) fn over(common: &Path, clone: &Path, held: bool) -> Option<Set> {
+    static SET: Lasting<Option<Set>> = Lasting::new();
+    let refs = [STAGING, DEVELOP];
+    let files = || policy::sweep::files(common).collect::<Vec<_>>();
+    let print = || lasting::print(clone, &refs, &files());
+    SET.get((clone, held), print, || designated::standing(clone))
 }
 
 // [`trees`] for the ranking over the ground `g`, whose set is `all`.

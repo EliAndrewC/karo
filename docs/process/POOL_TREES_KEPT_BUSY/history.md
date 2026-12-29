@@ -1,3 +1,12 @@
+## Two answers the runner made again at every ask (2026-12-29, S850, `runner_dispatches`)
+
+- **Weighed**: a further attempt at the sweeps' processor time after 477 T733, S1751, S2641 and S2648, not enough because each kept the part
+  it had timed and a memo ends with its ask. The runner's threads took 101.8 s of it in 100 s, measured 2026-12-29 (S850's plan section).
+- **Rejected**: the designated set kept by the logs too: they move some seven times a minute and change here only what the set waits for.
+- **Taken**: the set and the open repairs kept in the runner while the branches and files they are read from stand, 60 s at most. S2698 turned
+  that down between commands, minutes apart; the runner asks again within seconds.
+- **Reopens**: the live runner's threads above 60 s in 100 s (a GUESS), which S2998 reads first.
+
 ## Passes slowed by the tasks held off (2026-12-29, S2648, `runner_dispatches`)
 
 - **Weighed**: a further attempt after S1751 and S2641, not enough because of a plain bug in what neither timed: each task held off was read

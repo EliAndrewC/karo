@@ -389,8 +389,28 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 }
 
 // The open repair entries under the git common directory `common`, every one (the module's OPEN), in the order filed.
+//
+// A process that keeps its logs, the lane's runner, keeps these too while no log, no entry and no branch moves ([`super::lasting`]): its
+// threads ask them several times a poll.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
+    open_as(common, karo_lane::lane_log::tail::on())
+}
+
+// [`open`], kept where `held`.
+fn open_as(common: &Path, held: bool) -> Vec<Repair> {
+    static OPEN: super::lasting::Lasting<Vec<Repair>> = super::lasting::Lasting::new();
+    let files = || {
+        let dir = karo_text::names::lane_dir(common);
+        let pool = common.join(karo_text::names::POOL_LOG);
+        [dir.join(FILE), dir.join(karo_text::names::LANE_LOG), pool]
+    };
+    let print = || super::lasting::print(common, &[], &files());
+    OPEN.get((common, held), print, || open_afresh(common))
+}
+
+// [`open`] read now.
+fn open_afresh(common: &Path) -> Vec<Repair> {
     let _tips = karo_os::ref_tips::Reading::begin(); // each entry asks the same of the two branches
     open_with(
         common,

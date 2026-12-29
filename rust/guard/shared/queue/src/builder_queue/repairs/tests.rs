@@ -646,6 +646,7 @@ mod featureless;
 mod held;
 // a joined lane repair's hand-in gives its own entry's tasks, never a `:r<n>` with no feature
 mod joined_lane;
+mod kept;
 // a named path's unit names the crates holding its failing files, never its words
 mod named;
 mod runner;

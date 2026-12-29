@@ -1,0 +1,69 @@
+use super::{print, Lasting};
+use karo_os::testkit::clone_at;
+
+// Would catch: an answer made again at each ask, one kept past a change of what it is read from, or kept where the asker is no runner or git
+// gave no print.
+#[test]
+fn an_answer_is_kept_while_its_print_reads_the_same() {
+    let (kept, made) = (Lasting::new(), std::cell::Cell::new(0));
+    let clone = clone_at("lasting");
+    let ask = |held: bool, p: Option<&str>| {
+        kept.get(
+            (&clone, held),
+            || p.map(str::to_owned),
+            || {
+                made.set(made.get() + 1);
+                made.get()
+            },
+        )
+    };
+    assert_eq!((ask(true, Some("a")), ask(true, Some("a"))), (1, 1));
+    assert_eq!((ask(true, Some("b")), ask(true, Some("b"))), (2, 2));
+    assert_eq!((ask(false, Some("b")), ask(true, None)), (3, 4));
+    let other = kept.get((&clone.join("other"), true), || Some("b".to_owned()), || 9);
+    assert_eq!((other, ask(true, Some("b"))), (9, 2));
+}
+
+// Would catch: a kept answer that outlives the runner's bound, as one made on a git read that failed would.
+#[test]
+fn an_answer_lapses_whatever_its_print_says() {
+    let kept = Lasting::new();
+    let at = std::path::Path::new("/r");
+    let ask = |v: u8| kept.get((at, true), || Some("a".to_owned()), || v);
+    assert_eq!((ask(1), ask(2)), (1, 1));
+    let long = std::time::Duration::from_secs(super::HELD_SECS);
+    let mut held = kept.0.lock().unwrap();
+    let m = held.get_mut(at).unwrap();
+    m.0 = m.0.checked_sub(long).unwrap();
+    drop(held);
+    assert_eq!(ask(3), 3);
+}
+
+// Would catch: a print that a new commit, a moved branch or a line added to a file leaves the same, or one given where git answers nothing.
+#[test]
+fn a_print_moves_with_the_commit_a_branch_and_a_file() {
+    let clone = clone_at("lasting-print");
+    let git = |args: &[&str]| super::git_ok(&clone, args).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = || git(&[&who[..], &["commit", "-q", "--allow-empty", "-m", "more"]].concat());
+    // no commit yet, so no print
+    assert_eq!(print(&clone, &[], &[]), None);
+    commit();
+    let file = clone.join("log");
+    let all = || print(&clone, &[], std::slice::from_ref(&file)).unwrap();
+    let first = all();
+    assert_eq!(all(), first);
+    std::fs::write(&file, "a\n").unwrap();
+    let written = all();
+    assert_ne!(written, first);
+    git(&["update-ref", "refs/heads/more", "HEAD"]);
+    let moved = all();
+    assert_ne!(moved, written);
+    let one = || print(&clone, &["refs/heads/other"], &[]).unwrap();
+    let before = one();
+    git(&["update-ref", "-d", "refs/heads/more"]);
+    assert_eq!(one(), before);
+    commit();
+    assert_ne!(one(), before);
+    assert_eq!(print(&clone.join("none"), &[], &[]), None);
+}

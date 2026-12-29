@@ -143,7 +143,7 @@ pub struct Stat {
 }
 
 // `p` stated, following links as its readers do; none where it is absent.
-pub(super) fn stat(p: &Path) -> Option<Stat> {
+pub(crate) fn stat(p: &Path) -> Option<Stat> {
     use std::os::unix::fs::MetadataExt as _;
     let m = std::fs::metadata(p).ok()?;
     let ns = |s: i64, n: i64| i128::from(s) * 1_000_000_000 + i128::from(n);

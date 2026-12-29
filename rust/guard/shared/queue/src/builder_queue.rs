@@ -27,6 +27,8 @@ pub mod unqueued;
 // one ranking's repeated reads, kept for its length
 pub mod hold_on;
 pub mod memo;
+// an answer the lane's runner keeps between its polls
+pub mod lasting;
 // what the project has wait, asked of its own program
 pub mod parked;
 // a wait on a lane condition, which the tool checks

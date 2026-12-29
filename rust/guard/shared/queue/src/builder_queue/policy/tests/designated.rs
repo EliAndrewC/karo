@@ -205,6 +205,33 @@ fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
     assert!(names(&ranked(&clone, "").work).is_empty());
 }
 
+// Would catch: the runner making the whole set again at each ask of its stopped trees, or keeping one past a filing on the branch or a change
+// of the designation, so that a member's stopped builder is left as outside.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn the_runner_keeps_the_set_until_the_branch_or_the_designation_moves() {
+    use crate::handout::idle::outside::over;
+    let (_dir, clone) = world("designated-kept", "");
+    let git = clone.join(".git");
+    let outside = |held: bool, key: &str| {
+        let set = over(&git, &clone, held).unwrap();
+        set.outside(&tree("b0", key, &["T1"]))
+    };
+    tasks(&clone, "470-dep", "- [ ] T2 a member\n");
+    designate(&clone, &["470"], &[]);
+    assert!(outside(true, "470"));
+    // written, with no commit: a command's own reading tells it, the runner's within its bound
+    tasks(&clone, "470-dep", "- [ ] T1 filed\n- [ ] T2 a member\n");
+    assert!(outside(true, "470") && !outside(false, "470"));
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let filed = ["commit", "-q", "--allow-empty", "-m", "filed"];
+    crate::testkit::git(&clone, &[&who[..], &filed[..]].concat());
+    assert!(!outside(true, "470"));
+    tasks(&clone, "480-other", "- [ ] T1 another\n");
+    designate(&clone, &["470", "480"], &[]);
+    assert!(!outside(true, "480"));
+}
+
 // Would catch: a way of writing a task or a feature read as another, and a filing's place read before its box is on staging.
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]

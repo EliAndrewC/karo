@@ -58,6 +58,15 @@ struct Asked {
     early: Vec<String>,
 }
 
+// The files under `common` that a kept ranking stands on, less those that the sweep's own starts move.
+pub fn files(common: &Path) -> impl Iterator<Item = std::path::PathBuf> + '_ {
+    let own = |f: &&&str| !STARTS_MOVE.contains(*f);
+    super::kept::COMMON
+        .iter()
+        .filter(own)
+        .map(|f| common.join(f))
+}
+
 impl Asked {
     fn read(clone: &Path, logs: &Reading) -> Self {
         let _tips = karo_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
@@ -74,11 +83,7 @@ impl Asked {
         Self {
             head: git_ok(clone, &["rev-parse", "HEAD"]),
             lines: git_ok(clone, &lines),
-            files: super::kept::COMMON
-                .iter()
-                .filter(|f| !STARTS_MOVE.contains(f))
-                .map(|f| super::kept::stat(&common.join(f)))
-                .collect(),
+            files: files(common).map(|f| super::kept::stat(&f)).collect(),
             repairs: ready.into_iter().map(|r| r.id).collect(),
             early: super::early::standing(common, clone, karo_os::iso::now())
                 .into_iter()

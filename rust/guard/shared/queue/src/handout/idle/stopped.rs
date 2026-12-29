@@ -239,12 +239,15 @@ fn marked(l: &Value) -> bool {
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
     let record = karo_lane_facts::launched::path(common);
-    let mut starts = karo_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
+    // its own tree's launches alone are parsed, and the lane's lines only where one is found and shared, not copied
+    let mut starts = karo_lane::lane_log::lines_with(&record, &[&s.brief["tree"].to_string()]);
     starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
     let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let logged = karo_lane::lane_log::lines_with(&log, &["\"run-dispatch\""]);
-    let known = |l: &Value| logged.iter().any(|d| d["agent_log"] == l["agent_log"]);
-    starts.iter().any(known)
+    !starts.is_empty() && {
+        let logged = karo_lane::lane_log::kept::rows_kept(&log, common, &["\"run-dispatch\""]);
+        let mut sent = logged.iter().filter(|d| d["move"] == "run-dispatch");
+        sent.any(|d| starts.iter().any(|l| d["agent_log"] == l["agent_log"]))
+    }
 }
 
 // Whether the runner that made `s`'s last brief died before its builder's start was logged (`proc` is `/proc`). A hand's brief is started

@@ -39,13 +39,12 @@ pub fn working(file: &Path, proc: &Path, tree: &Path) -> Option<Launch> {
     let text = std::fs::read_to_string(file).unwrap_or_default();
     let here = tree.to_string_lossy();
     let s = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-    let lines: Vec<Value> = text
-        .lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect();
-    lines
-        .iter()
+    // the tree as a line writes it: a line without it is parsed for nothing, and the record holds thousands
+    let named = Value::from(here.as_ref()).to_string();
+    text.lines()
         .rev()
+        .filter(|l| l.contains(&named))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|l| l["tree"] == here.as_ref())
         .map(|l| Launch {
             pid: l["pid"].as_u64().unwrap_or(0),
