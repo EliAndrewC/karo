@@ -5,9 +5,8 @@ Load this file when: starting a task tagged `[kind: <kind>/tooling]`, whose plan
 questions on a process change.
 
 **Tooling** here is our whole software factory: the process and its rules, and the tools, hooks, checks, lane, builders and reviews that
-carry it out. Work on the maps themselves, on the engine that draws them or on the research behind them answers the
-[map checklist](approach-checklist.md). Neither is a default: the domain in a task's `KIND=<kind>/<domain>` picks one, and a task that
-names no domain is refused. A fix made by hand, with no plan section, answers [hand-edit-checklist.md](hand-edit-checklist.md).
+carry it out. Work on the maps themselves, on the engine that draws them or on the research behind them is the map project's, and answers a
+checklist there. `make task-add` refuses a task whose `KIND=<kind>/<domain>` names no domain. A fix made by hand, with no plan section, answers [hand-edit-checklist.md](hand-edit-checklist.md).
 
 The [question lists](question-lists/CLAUDE.md) of the task's own types ask the rest. Nothing here is asked again after a failure: tooling
 work owes no part B. The habits of a task at work are in [work-habits.md](work-habits.md).
@@ -16,7 +15,7 @@ work owes no part B. The habits of a task at work are in [work-habits.md](work-h
 <!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->
 
 Answer each in the task's plan section, under its number. One line is enough where one line is true. The numbers are those of the same
-questions in the map checklist.
+questions in the map project's checklist.
 
 1. **The goal, in the world.** What will be so when this is done, and for whom?
 3. **Where each comes from - checked, not remembered.** List each rule, threshold and limit the work is held to, and its source: **G**, a

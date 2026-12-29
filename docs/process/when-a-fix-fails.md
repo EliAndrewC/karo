@@ -1,7 +1,7 @@
 # When a fix fails
 
 Load this file when: a fix did not work and you are about to try another, a measurement surprises you, or part B of
-`docs/process/approach-checklist.md` has sent you to step back. The next step is a measurement, not another guess. Find the shape you
+a checklist has sent you to step back. The next step is a measurement, not another guess. Find the shape you
 are in; each has cost this project days.
 
 ## Did the change run at all?

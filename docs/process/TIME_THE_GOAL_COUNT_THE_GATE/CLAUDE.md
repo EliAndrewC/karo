@@ -1,6 +1,6 @@
 A speed change aims at time, and the count of work is what refuses
 
-**Refused** at a push that carries engine code, by `make work-budget-review`:
+**Refused** at a push that carries engine code, in a project whose Makefile has `work-budget-review`: the map project's has, this one's has not:
 
 - `count_refuses`: a stage of the map engine whose counted work is past its accepted count or past twice its budget, a hamlet stage only once
   it is accepted. No escape. Instead: make the stage do less work; only the GM's own words raise a figure, by

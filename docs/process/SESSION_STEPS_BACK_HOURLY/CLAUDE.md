@@ -8,9 +8,9 @@ an unresearched number, whether a step or a guard is worth a fix, and what the G
 
 - `hour_of_work`: the checkpoint is due after 3,600 s of work on the feature (the GM's figure) since its start or its last checkpoint.
   Waits for the GM are left out, and so is the part past 20 minutes (a GUESS) of any other idle gap. With no live feature there is none.
-- `opened_past_hour`: once it is due, `make done` and every agent dispatch are refused until the step-back is opened. Instead: run
-  `make step-back` and dispatch `round-arbiter` on the bundle it builds. The `round-arbiter` dispatch passes, and so does a dispatch
-  within 5 s (a GUESS) of one admitted, a gate never.
+- `opened_past_hour`: once it is due, the step-back is opened before any `make done` or agent dispatch: run `make step-back` and dispatch
+  `round-arbiter` on the bundle it builds. An instruction here: the guard that refuses the rest is the map project's, and only `tick_held`
+  holds anything in this one.
 - `tick_held`: once it is due, `make tick` holds until the step-back is ruled and each review unit owed when it opened is dispatched, answered or no
   longer owed. Instead: dispatch the round arbiter, then each unit by the prompt `make verify` writes, and tick.
 - `ruling_restarts_hour`: the recorded ruling closes the checkpoint, and the next hour counts from when it was opened.

@@ -1,9 +1,8 @@
 A task's approach is answered in its plan before its tick, and again after a trigger
 
 - `checklist_by_domain`: a task answers the checklist of the domain its kind tag names (`[kind: <kind>/<domain>]`), for every feature's plan.
-  Map work answers all of `docs/process/approach-checklist.md`. Tooling work, on our whole software factory, answers part A of
-  `docs/process/tooling-checklist.md`: the goal, where each constraint comes from, what shows it done, and what is actually wrong. It owes
-  no part B. `make task-add` writes each its own items.
+  Every task of this project is tooling work, on our whole software factory. It answers part A of `docs/process/tooling-checklist.md`: the goal, where each constraint comes from, what shows it done, and what is actually wrong. It owes
+  no part B. `make task-add` writes the items. The checklists of map work are the map project's.
 - `finding_takes_domain`: a finding a tool files takes the domain of the task it names or was found on, else of the files it names, else the
   word its reviewer wrote (`[domain: map]` or `[domain: tooling]`). Where none of these says it, it is not filed: the line that says so
   asks for it by hand, with its kind.
@@ -11,8 +10,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
   section says what changed and why. What a trigger owes is still asked.
 - `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody
   decided is ours, free to move, and is never given to the GM as a finding.
-- `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
-  `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
+- `map_work_questioned`: work on a map answers the questions of its occasion too. That checklist is the map project's: no task here owes it.
 - `mechanical_first`: before reading at length, any task asks whether a tool's output, a search or a script answers it, and reads what that
   leaves. Item 12 of `docs/process/work-habits.md`, which holds for all work; no tool asks it.
 - `line_remedy_weighed`: a remedy or a figure in a task's line that the GM's words do not hold is the session's own. The line says what else
@@ -23,8 +21,8 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 **Refused**, by `make tick` and `make decide`:
 
-- `no_domain_refused`: a task whose line names no domain. Neither checklist is a default. Instead: `kind: <kind>/map` or
-  `kind: <kind>/tooling` in its file's header. `make task-add` refuses such a filing. No escape.
+- `no_domain_refused`: a task whose line names no domain. Instead: `kind: <kind>/tooling` in its file's header. `make task-add` refuses
+  such a filing, no escape; `make tick` and `make decide` ask it only in a tree holding both checklists, so not here.
 - `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves an item of part A it is asked unanswered. A bundle's
   block answers for each task its heading lists.
 - `asked_where_written`: an item the checklist marks `(asked where written)`, only where the block writes its number and leaves it empty.
@@ -35,8 +33,8 @@ A task's approach is answered in its plan before its tick, and again after a tri
 **Owed**:
 
 - `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
-  on main, owes part B, of map work alone. A Decisions block reviewed again after a CLEAR, changed by more than a typo, owes the Approach answered again.
-  The checklist's part B names further triggers; no tool charges them.
+  on main, owes part B, of map work alone: no task here owes one, and nothing here rolls a cohort. A Decisions block reviewed again after a
+  CLEAR, changed by more than a typo, owes the Approach answered again; no tool charges it in a tree without the map checklist, so not here.
 - `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one, tooling work aside, started since the feature's last tick.
 - `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
   those in flight.

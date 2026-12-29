@@ -9,9 +9,9 @@ went in the list: 1 is 1, 2 and 3 there; 2 is 6; 3 is 5; 4 is 10; 5 is 8; 6 is 1
 
 **The tools this page first named counted and timed the Python engine and are gone** (`make perf`, `perf-profile`,
 `perf-fanout`, `phase-calls`, `perf-ab`; feature 444 T39, the names left the Makefile with feature 449 T223). The
-measure for the Rust stages is their counted operations - `make work-budget` (a hamlet stage, 10/20/40/80
-households) and `make budget-sheets` (a stage of the building and compound maps, per pool sheet) against their budgets (feature 443) - and a timing is
-any before-and-after wall time, read with the host's load beside it. The Tools table below says what is live.
+map engine's stages are measured by their counted operations, by targets of the map project (`make work-budget`, `make budget-sheets`); this
+project has neither, and counts its own programs as the Tools table below says. A timing is any before-and-after wall time, read with the
+host's load beside it.
 
 ## The sensibility (the GM, 2026-10-27; feature 435)
 
@@ -21,8 +21,8 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   (`TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next`): what is refused there is the missing name, whatever the figure. A timing depends on the host's load and on which core runs it (not every core here runs at one speed), and waiting
   for a quiet host to measure costs the time the work is meant to save.
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
-- **Counted work is the deterministic measure.** It does not move with load, so it finds where work multiplies (`make
-  work-budget`), and `make work-budget-review`, which refuses a push past a stage's accepted count, catches work creeping back.
+- **Counted work is the deterministic measure.** It does not move with load, so it finds where work multiplies. Nothing in this
+  project refuses on one; in the map project `make work-budget-review` refuses a push past a stage's accepted count.
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
 - **Time is evidence, read with judgment.** Compare under similar conditions where it is convenient - before and after
   alternated, best of a few, the spread shown - and read the totality of what was done. Time falling with
@@ -39,7 +39,7 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   flagged with its caveats (`F375/request.md`, "Amendment 5 (2026-10-11, the same later session)"). His separate ruling of
   2026-08-30 stands beside them: a make target's run past its ceiling fails (`TARGET_TIME_RATCHETED`).
 - **A feature that touches a generator records the counted work of each stage it changes twice**: before it changes anything, and again
-  before it ships (the GM, 2026-08-23; `make work-budget`, `make budget-sheets`). The plan template's table asks it; no check does.
+  before it ships (the GM, 2026-08-23). That is the map project's work, by its `make work-budget` and `make budget-sheets`.
 - **The questions keep the steps; they are not the goal.** Answer each honestly; never tick one to have ticked it, and never let one make
   fewer calls a goal in itself.
 
@@ -94,15 +94,15 @@ Each cost a pass over a slow stage to learn. What a check or a placer owes its s
 
 | question | command |
 |---|---|
-| a hamlet stage's counted operations at 10/20/40/80 households, against its budget | `make work-budget` (`WRITE=1` replaces `docs/generated/work-budget.md`) |
-| the counted operations, per pool sheet, of a stage of the building and compound maps, against its per-sheet budget | `make budget-sheets PHASE=<stage> COUNTS="<sheet>=<ops> ..."` |
-| one hamlet rolled, its wall time printed | `make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json` |
-| N seeds through the Rust driver, the time taken | `make cohort N=<n> SEED=<first>` |
+| a gate tool's instructions at a commit, under callgrind | `make callgrind` |
+| what the shipped guard spends on one ordinary tool call, in instructions | `make call-cost` |
 
-**Two versions compared.** No command compares two versions' times for you: alternate the two by hand on the same spec or seeds, take the
+The counts of a map stage and the rolls of hamlets and seeds are commands of the map project.
+
+**Two versions compared.** No command compares two versions' times for you: alternate the two by hand on the same input, take the
 best of a few, and give the spread of each and the host's load. Time the old code against itself once: a difference no larger than that
-spread shows nothing. Run `make work-budget` on the code before and after; give each version's counts to `make budget-sheets`, which
-counts nothing itself. Iterate on one hamlet or a few seeds, and time the wider set once before landing.
+spread shows nothing. Where instructions are counted, count both versions. Iterate on one small case, and time the wider set once before
+landing.
 
 (Retired with the Python engine, feature 444 T39: `make phase-calls`, `perf-fanout`, `perf-profile`, `perf-ab` and the
 bookends `make perf LABEL=<NNN>-start` / `-end`.)

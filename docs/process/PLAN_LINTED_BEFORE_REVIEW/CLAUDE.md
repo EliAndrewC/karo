@@ -15,7 +15,7 @@ A plan section reaches its review only once what a script can find in it has bee
 - `small_change_unlabeled`: `figures_labeled` is not asked of a small change
   (`QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none`), nor is `block_owed`; every other finding still refuses;
 - `differential_cited`: a differential's case count citing no `diff-run-verify` report;
-- `red_exit_routed`: an Approach block's item 6, where it writes one, naming neither `make arbiter-ask` nor `make budget-change`;
+- `red_exit_routed`: an Approach block's item 6, where it writes one, naming neither `make arbiter-ask` nor `make budget-change` (the map project's);
 - `deferral_formed`: a found-and-left item lacking why it is not fixed here, its filed task or the task it lands before;
 - `class_fix_shown`: a fix of a class of defect not saying how every instance was found.
 
@@ -31,10 +31,10 @@ A plan section reaches its review only once what a script can find in it has bee
 
 - `block_owed`: an open task whose plan section has no Approach block.
 
-**Asked, not refused:**
+**An instruction, not refused:**
 
 - `open_decision_sketched`: a decision left open says in two or three lines what the next session would do: where the change lands, what
-  holds it, and what is left out on purpose. Question 16 of `docs/process/map-work-checklist.md` asks it.
+  holds it, and what is left out on purpose. No question list of this project asks it.
 
 **Escape**: `DEFER_FORM_OK="<reason>"` on either command, for `deferral_formed`, `deferral_open` and `class_fix_shown`; the
 other rules have none.

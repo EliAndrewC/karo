@@ -181,6 +181,10 @@
   ],
   "names": [
     {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/CLAUDE.md",
+      "name": ".settings/project/guards.toml"
+    },
+    {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1309"
     },

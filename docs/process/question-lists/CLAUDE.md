@@ -38,10 +38,6 @@ question's rows before you reword it.
 - `speed-ups-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
 - `token-efficiency.md` - the seven questions for work that lets a session or an agent spend fewer tokens: whose they are, whether it need be
   read, the same reads counted before and after, what is lost, and whether the launches find their opening in the cache. Written on 2026-12-25 (S1816); the GM has not read it yet.
-- `research.md` - the four questions for new research, a search of the internet for new sources (S1578, S1586).
-  Written on 2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
-- `maps.md` - the six questions for work on what the engine draws and on its claims about why, by the kind of change (S1102, not yet seen
-  by the GM).
 - `slow-run.md` - the six questions for the session when `make watchdog` flags a slow run; no task carries it. Written on 2026-12-25 (S1639),
   after the sign-off: the GM has not gone through it.
 - `promotion-red.md` - the four questions a mend of a red promotion answers before it is called one, by `make promotion-mend`; no task carries it.

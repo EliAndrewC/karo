@@ -9,14 +9,13 @@ Work that broke something is not done and does not land until the break is mende
 - `three_exits`: mend it; take the change out, with a written account of why it cannot be mended; or ask the round arbiter for a waiver
   of that one regression (`make arbiter-ask`), after a real attempt. Until then the work stays committed in its tree, unpushed.
 
-**Refused** by `scripts/gates/cohort-gate.sh`, on gated pushes alone:
+**Refused** on a gated push, in a project that has a `scripts/gates/cohort-gate.sh` of its own: `scripts/sync-with-main.sh` asks it. This
+project has none, so nothing here is refused by these four; they are the map project's:
 
-- `cohort_required`: with the port switch at `integrated`, engine work lands only with a cohort rolled on it: seeds 1 to 48 (the GM's
-  number) and the pinned rows. A seed that newly fails, fails worse, or fails with no baseline is refused. A push changing `rust/` has
-  these as notes and needs a passing Rust stage gate record. Nothing writes either record now.
-- `fresh_rate_printed`: 48 seeds from a start that moves with the engine are rolled too; their failure rate is printed, never refused.
-- `off_at_rust_only`: at `rust-only`, as now (`make switches`), no landing owes a cohort.
-- `cohort_escape`: `COHORT_OK="<reason>"` passes this gate; it waives no regression (`three_exits`).
+- `cohort_required`: engine work lands only with a cohort of maps rolled on it, no seed newly failing, failing worse, or failing with no baseline.
+- `fresh_rate_printed`: the failure rate of seeds not rolled before is printed, never refused.
+- `off_at_rust_only`: with the port switch at `rust-only`, no landing owes a cohort.
+- `cohort_escape`: `COHORT_OK="<reason>"` passes that gate; it waives no regression (`three_exits`).
 
 **Asked, not refused**, with no escape:
 

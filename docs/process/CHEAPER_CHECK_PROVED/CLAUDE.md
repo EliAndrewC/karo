@@ -6,8 +6,8 @@ It covers a check that keeps its model and is given less to read, or a script's 
 - `every_candidate_ruled`: the script that runs first lists its candidates, and the check's reply rules on each of them. The reply is compared with
   the list. What the check finds beyond the list is welcome and proves nothing.
 - `same_findings_no_bar`: that two runs find the same things is not asked.
-- `blind_spots_named`: what the list cannot raise is said where the bar is set. The word list for the record sees single words and rare ones,
-  not a term of several words or one the record uses often.
+- `blind_spots_named`: what the list cannot raise is said where the bar is set. A word list that sees single words and rare ones, say,
+  misses a term of several words or one used often.
 
-**Asked, not refused**, so there is no escape: `.claude/agents/record-format.md` asks for a ruling on every candidate. A check made cheaper by
-another road states its own list, or stays as it was.
+**An instruction**, so there is no escape: no check of this project is given a script's list to rule on, so nothing here asks it. Whoever makes
+a check cheaper states its list, or leaves it as it was.

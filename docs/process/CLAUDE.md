@@ -31,18 +31,15 @@ goes, and on reviews, in work done by Claude Code. Take the reasoning and measur
 - `reviews.md` - which review a change to a map owes, and how to start it.
 - `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measurements behind them.
 - `measurement.md` - how to measure the project's own work.
-- `approach-checklist.md` (work on the maps), `tooling-checklist.md` (work on how we build them) - a task's approach block, and the
-  questions on a process change.
+- `tooling-checklist.md` - a task's approach block, and the questions on a process change.
 - `work-habits.md` - the habits of a task of any kind at work: before you run, log or report anything.
 - `performance-checklist.md` - how time and counted work are weighed in speed work
   (its questions: `question-lists/speed-ups.md`).
 - `quiet-times.md` - what each step of a builder takes on a quiet machine, with its day and commit: before you say what a speed-up saves.
 - `placement-checklist.md` - which process ident a concern goes under, or whether it needs a new one.
-- `map-work-checklist.md` - the questions of work on a map: a new kind of thing, a placement rule, a check or probe, a page, the pool.
 - `when-a-fix-fails.md` - before another try at a fix that did not work.
 - `switches.md` - the iteration switches (`make switches`).
 - `diff-run.md` - comparing a port's output with the original's.
-- `work-budget-rubric.md` - deriving a hamlet stage's work budget.
 <!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 - `procedures/` - a task whose line says `[procedure: <name>]` follows the file of that name.
 - `question-lists/` - the questions worth asking of each type of work (its own index): when you answer, attach or write one.
