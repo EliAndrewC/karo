@@ -8,7 +8,8 @@ import json, glob, os, sys, collections as C, datetime as D
 P = lambda s: D.datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp()
 lo, hi = P(sys.argv[1]), P(sys.argv[2]); show = sys.argv[3] if len(sys.argv) > 3 else None
 runs = C.defaultdict(list)
-for f in glob.glob('/home/agent/.claude/projects/-[dk]*/**/*.jsonl', recursive=True):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for f in {os.path.basename(p): p for p in sorted(glob.glob('/home/agent/.claude/projects/-[dk]*/**/*.jsonl', recursive=True))}.values():
     if os.path.getmtime(f) < lo - 3600: continue
     kind = t0 = None; calls = []; seen = set(); m = f[:-6] + '.meta.json'
     if os.path.exists(m):

@@ -866,6 +866,10 @@
       "name": "rust/guard"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2700-moved-messages/count.py",
+      "name": "S2953"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2700-moved-messages/results.md",
       "name": "S2700"
     },

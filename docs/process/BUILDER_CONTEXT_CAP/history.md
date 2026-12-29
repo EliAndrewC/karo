@@ -106,3 +106,15 @@
   day whose transcripts still stand read 2.3% so. Its words cost next to nothing and are used, so they stay. Its looks end here; these take their place.
 - **Reopens**: what the brief bars over 5% of those builders' price (a GUESS).
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md`, "Counted again".
+
+## 2026-12-29: the successors are judged by their opening, and a copied transcript is read once (S2953, `handoff_exit`)
+
+- **Weighed**: a further attempt after S2546, not enough because a plain bug: not in the handoff, in the count of it. S2954, built the same hour,
+  found the double count and mended `why.py`. Left were the other saved scripts that read every folder, and the middle price, kept at 900 k.
+  That line raised; more runs a look; or another figure.
+- **Taken**: the last: the figure `unbroken` of S2954 is the share of the successors' price before their first edit, 16.1% the day before S2546 and
+  10.7% after. And `split.py` and eight more scripts read a transcript that stands in two folders once.
+- **Rejected**: the middle price at any line: it follows the work left. Redrawn, the day before S2546 passes 900 k in 38% of the draws and the day
+  after in 21%, so a third look could file this task again with nothing wrong.
+- **Reopens**: that share above 20%.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md`.

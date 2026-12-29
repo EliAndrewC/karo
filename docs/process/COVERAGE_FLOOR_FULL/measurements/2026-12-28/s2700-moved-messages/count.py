@@ -14,7 +14,8 @@ def words_alone(message):
 
 
 runs = {}
-for path in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for path in {os.path.basename(p): p for p in sorted(glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True))}.values():
     for line in open(path, errors="replace"):
         if "stands on a line of its own, a line that runs" not in line or '"tool_result"' not in line:
             continue

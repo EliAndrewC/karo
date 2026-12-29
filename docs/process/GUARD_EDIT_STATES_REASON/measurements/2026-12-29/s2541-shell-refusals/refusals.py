@@ -2,9 +2,12 @@ import json,os,re,glob,sys,collections
 S="2026-12-28T02:58:23"
 out=[]
 b=0
-for d,_,fs in os.walk(os.path.expanduser('~/.claude/projects')):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+once=set()
+for d,_,fs in sorted(os.walk(os.path.expanduser('~/.claude/projects')),reverse=True):
   for f in fs:
-    if not f.endswith('.jsonl'): continue
+    if not f.endswith('.jsonl') or f in once: continue
+    once.add(f)
     p=os.path.join(d,f)
     if os.path.getmtime(p)<1798426703: continue
     first=None;cmds={};n=0

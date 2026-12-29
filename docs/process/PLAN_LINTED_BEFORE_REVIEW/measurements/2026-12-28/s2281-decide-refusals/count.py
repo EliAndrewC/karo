@@ -12,7 +12,8 @@ def kinds(out):
     for l in re.findall(r'^\(\d+\) .*', out, re.M):
         n = next((n for n, p in KINDS if re.search(p, l[:260])), 'answers, rule or checklist'); k.add(n)
     return k
-files = [f for f in glob.glob(os.path.expanduser('~/.claude/projects/-[dk]*/**/*.jsonl'), recursive=True) if os.path.getmtime(f) >= S(since)]
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+files = [f for f in {os.path.basename(p): p for p in sorted(glob.glob(os.path.expanduser('~/.claude/projects/-[dk]*/**/*.jsonl'), recursive=True))}.values() if os.path.getmtime(f) >= S(since)]
 runs, after, texts = [], [], []
 for f in files:
     seq, calls = [], {}

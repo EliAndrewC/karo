@@ -8,7 +8,8 @@ since, until = sys.argv[1], (sys.argv[2:] or ['9'])[0]
 start = D.fromisoformat(since).replace(tzinfo=Z.utc).timestamp()
 new = lambda: dict(runs=0, hour=0, five=0, gaps=0, after=0, chars=[], denied=0, started=C.Counter())
 rows = C.defaultdict(new)
-for f in glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for f in {os.path.basename(p): p for p in sorted(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')))}.values():
     if not os.path.exists(f) or os.path.getmtime(f) < start: continue
     who, first, seen, last, one = None, None, set(), None, new()
     for l in open(f, errors='replace'):

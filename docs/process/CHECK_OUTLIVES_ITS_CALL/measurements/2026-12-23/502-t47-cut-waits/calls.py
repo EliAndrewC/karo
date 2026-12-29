@@ -9,7 +9,8 @@ lo, hi = at(sys.argv[1]), at(sys.argv[2])
 ROOT = os.path.expanduser("~/.claude/projects/")
 GOAL = re.compile(r"\bmake\b[^|;&\n]*?\b(builder-checks|crate-checks|rust-test|builder-done|decide|plan-delta|process-refs)\b")
 out, nfiles = [], 0
-for path in glob.glob(ROOT + "-[dk]*/**/*.jsonl", recursive=True):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for path in {os.path.basename(p): p for p in sorted(glob.glob(ROOT + "-[dk]*/**/*.jsonl", recursive=True))}.values():
     try:
         if os.path.getmtime(path) < lo: continue
         fh = open(path, errors="replace")

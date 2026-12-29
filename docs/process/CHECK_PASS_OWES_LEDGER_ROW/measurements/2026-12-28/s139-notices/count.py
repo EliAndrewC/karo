@@ -2,7 +2,8 @@
 import json,glob,re,collections,os
 F='2026-12-21'
 tot=collections.Counter();left=collections.Counter();seen={}
-for f in glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'),recursive=True):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for f in {os.path.basename(p): p for p in sorted(glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'),recursive=True))}.values():
     last={}
     for l in open(f,errors='replace'):
         for name,pat in (('ledger',r'ledger-owed: (?:the passes of|\d+ check pass)'),('arbiter',r'ARBITER OWED - rule each')):

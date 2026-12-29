@@ -110,7 +110,9 @@ if __name__ == '__main__':
     import calendar, time
     cut = calendar.timegm(time.strptime(since, '%Y-%m-%dT%H:%M:%S'))
     fs = []
-    for f in glob.glob(P + '/*/**/*.jsonl', recursive=True):
+    # A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+    # PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
+    for f in {os.path.basename(p): p for p in sorted(glob.glob(P + '/*/**/*.jsonl', recursive=True))}.values():
         try:
             if os.path.getmtime(f) >= cut: fs.append(f)
         except FileNotFoundError: pass

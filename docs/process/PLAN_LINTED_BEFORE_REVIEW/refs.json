@@ -590,6 +590,10 @@
       "name": "451 T337"
     },
     {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/count.py",
+      "name": "S2953"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/counts.txt",
       "name": "S2002"
     },

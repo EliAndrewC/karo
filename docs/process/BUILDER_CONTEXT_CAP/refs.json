@@ -180,6 +180,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/split.py",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
@@ -286,6 +287,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S2953"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -526,6 +531,14 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S2953"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -3072,6 +3085,26 @@
       "name": "S2954"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/opening.py",
+      "name": "S2953"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md",
+      "name": "S2953"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md",
+      "name": "S2954"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
       "name": "S1907"
     },
@@ -3168,6 +3201,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/split.py",
+      "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
       "file": "docs/process/audits/builder-read-bar.md",

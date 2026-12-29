@@ -3,7 +3,8 @@
 import glob, json, os, re, sys, collections
 since, until = sys.argv[1:3]
 n = collections.Counter()
-for f in glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'), recursive=True):
+# A transcript that stands in two folders, as the move of 2026-12-29 copied some, is read once, the later folder's (S2953).
+for f in {os.path.basename(p): p for p in sorted(glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'), recursive=True))}.values():
     if os.path.getmtime(f) < __import__('calendar').timegm(__import__('time').strptime(since, '%Y-%m-%dT%H:%MZ')): continue
     calls = {}
     for line in open(f, errors='replace'):
