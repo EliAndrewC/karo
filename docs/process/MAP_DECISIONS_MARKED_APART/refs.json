@@ -150,6 +150,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
@@ -1945,6 +1946,22 @@
     {
       "file": "docs/instructions/CLAUDE.md",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
