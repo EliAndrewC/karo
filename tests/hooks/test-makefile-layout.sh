@@ -171,16 +171,10 @@ unbuilt() { # <what the launcher is to be handed> <make words>...
   ok "make $1" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in *"karo-gate.sh TOOLS=1 STALE_OK=1 '"$want"'"*) true ;; *) false ;; esac'
 }
 unbuilt "arbiter bundle hour:1@1" arbiter-bundle TRIGGER=hour:1@1
-unbuilt "record apply-edits report" apply-edits FROM=report
 unbuilt "record check-bundle" check-bundle Q=0041
-unbuilt "record check-bundle" notes Q=0041 KEYS=a
-unbuilt "record footnote-census" footnote-census
-unbuilt "record fragment-move a b" fragment-move FROM=a TO=b
 unbuilt "research-backlog" research-backlog
-unbuilt "research-claims query 0060" research-claims Q=0060
-unbuilt "research-claims claim 0060" research-claim Q=0060 FEATURE=1
-# every other such line of the Makefile: a new one is unbuilt, or is named here as a judge, a writer of a file a check compares, or the one-time move
-built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-filled|money-|source-tags-contract)|research-claims move'
+# every other such line of the Makefile: a new one is unbuilt, or is named here as a judge. The map project's own recipes stand in its repository (S2932)
+built='arbiter gate-held|record check '
 OUT=$(grep -nE 'karo-gate\.sh"? (arbiter|record|research-[a-z]+) ' <(makefile_text "$SRC") | grep -vF '$(UNBUILT)' | grep -vE "karo-gate\\.sh\"? ($built)")
 RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
 
@@ -191,7 +185,7 @@ answer 0; run "$C" agent-sync
 ok "agent-sync, nothing asked: develop's tools" '[ "$RC" = 0 ] && [ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/karo-gate.sh TOOLS=1 STALE_OK=1 reviews agent-sync" ]'
 KARO_GATE_OWN_BUILD='' run "$C" agent-sync
 ok "...the setting there but empty: the same" '[ "$RC" = 0 ] && [ "$(sort -u "$T/calls" 2>/dev/null)" = "$C/scripts/gates/karo-gate.sh TOOLS=1 STALE_OK=1 reviews agent-sync" ]'
-for how in "agent-sync|reviews agent-sync" "footnote-census|record footnote-census"; do
+for how in "agent-sync|reviews agent-sync" "research-backlog|research-backlog"; do
   answer 0; KARO_GATE_OWN_BUILD=1 run "$C" "${how%%|*}"
   ok "${how%%|*}, the own build asked: left to the launcher" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in "$C/scripts/gates/karo-gate.sh STALE_OK= OWN=1 ${how#*|}"*) true ;; *) false ;; esac'
 done
