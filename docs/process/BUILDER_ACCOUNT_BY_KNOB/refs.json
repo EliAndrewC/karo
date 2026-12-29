@@ -80,6 +80,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/why.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
@@ -197,6 +198,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S1687"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
       "name": "S2780"
     },
     {
@@ -209,6 +214,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
