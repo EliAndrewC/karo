@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file -->"
     },
     {
-      "file": "rust/gate/crates/archive/src/store.rs",
-      "citation": "// PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/config.rs",
       "citation": "// PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file"
     },
@@ -37,8 +33,6 @@
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/container.md",
-    "rust/gate/crates/archive/src/store.rs",
-    "rust/gate/crates/archive/src/store/tests.rs",
     "rust/gate/crates/ci/src/ci/config.rs",
     "rust/gate/crates/ci/src/ci/config/tests.rs",
     "rust/gate/crates/land_base/src/backup.rs",
@@ -64,14 +58,6 @@
     {
       "file": "docs/process/SECRET_NEVER_COMMITTED/history.md",
       "name": "528 T81"
-    },
-    {
-      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
-      "name": "rust/gate/crates/archive/src/store/tests.rs"
-    },
-    {
-      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
-      "name": "rust/gate/crates/archive/src/store/tests/e2e.rs"
     },
     {
       "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
@@ -102,14 +88,6 @@
     {
       "file": "docs/process/container.md",
       "rule": "SECRET_NEVER_COMMITTED.kept_in_ignored_file"
-    },
-    {
-      "file": "rust/gate/crates/archive/src/store.rs",
-      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
-    },
-    {
-      "file": "rust/gate/crates/archive/src/store/tests.rs",
-      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/config.rs",
