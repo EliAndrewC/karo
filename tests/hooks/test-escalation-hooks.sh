@@ -449,6 +449,27 @@ lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message w
 LAPSE_RULED=PASS lapse lapse-3 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a flag the second read passed woke the session" "$(cat "$HOOK_ERR")" || ok "...a flag the second read passes wakes nobody"
 lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
+echo "7b2. a view on a setting told to the GM with the setting's page unread (S2892)"
+# Asserts SETTING_CHANGED_WITHOUT_TASK.view_from_the_page.
+cat > "$BIN/claude" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *'"views"'*) r='{"views":[{"sentence":"More places would not help.","setting":"compiler-places"}]}' ;;
+  *'"problems"'*) r='{"problems":[]}' ;;
+  *) r='{"verdict":"HOLD"}' ;;
+esac
+jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
+EOF
+mkdir -p "$FIX/.settings"
+KNOBS_WAS=$(cat "$FIX/.settings/knobs.json" 2>/dev/null || true)
+printf '{"compiler-places":{"takes":"count","default":"8","sets":"the compilers at once","place":"sheet"}}' > "$FIX/.settings/knobs.json"
+view() { # view <session>
+  jq -nc '{session_id:$ARGS.positional[0],cwd:$ARGS.positional[1],transcript_path:$ARGS.positional[2],background_tasks:[{id:"b1"}],last_assistant_message:"More places would not help."}' --args -- "$1" "$FIX" "$BIN/tr.jsonl" \
+    | ( cd "$FIX" && env -u KARO_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
+rc=0; view view-1 || rc=$?
+[ "$rc" -eq 2 ] && grep -q "SETTING'S PAGE UNREAD" "$HOOK_ERR" && grep -q "make settled SET=compiler-places" "$HOOK_ERR" && ok "a view on a setting with its page unread wakes the session with what to run" || no "a view on a setting passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+if [ -n "$KNOBS_WAS" ]; then printf '%s\n' "$KNOBS_WAS" > "$FIX/.settings/knobs.json"; else rm "$FIX/.settings/knobs.json"; fi
+
 echo "7c. a correction of the GM's with no question of our lists named for it (S1784)"
 # Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
 cat > "$BIN/claude" <<'EOF'

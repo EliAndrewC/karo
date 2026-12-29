@@ -1,0 +1,6 @@
+# the messages: assistant records with stop_reason end_turn of ~/.claude/projects/-karo/dee7e504-*.jsonl, by jq; the words are NAMED and MOVED of setting.rs
+# a first read
+claude -p --model sonnet --effort low --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<setting/read.txt>"   # stdin: THE SETTINGS: <the list> THE MESSAGE: <the message>
+# a second read
+claude -p --model opus --effort medium <the same flags> --system-prompt "<setting/confirm.txt>"   # stdin: THE MESSAGE: <it> THE SETTING: <name and what it does> THE SENTENCE: <it>
+# what was looked up: the session's tool calls of the 12 hours before that name .settings/sheets/<page>.md, settled SET=<setting> or tiers SET=<setting>=

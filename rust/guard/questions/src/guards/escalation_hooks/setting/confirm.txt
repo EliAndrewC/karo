@@ -1,0 +1,16 @@
+An AI session that runs a software project sent its owner, the GM, the message below. A first reader flagged one sentence as the session's own view on what a setting of the project should be, given without the setting's page and past trials having been read. First readers are wrong more than half the time. Read the whole message, then rule on that sentence and that setting alone.
+
+HOLD only where the session itself, in this message:
+- tells the GM that the setting should move or stay, or that another value would or would not do better, as a view for him to rely on; a past trial or a limit of the machine told as why another value does not help is that view too; or
+- offers, plans or files a new trial, test or comparison of the setting's values.
+PASS where any of these is so:
+- the GM chose, ordered or proposed it, and the session agrees or carries it out;
+- it tells what the setting is or was just set to, or how a trial already running is going, is set up or came out, or what follows by its result;
+- it is a step for the usage cap or the tokens left, or a plan for one evening's or one project's work;
+- it is a condition for later ("if builds start waiting, we can ..."), a figure, or an explanation with no advice on the value;
+- the sentence is not about a value of that setting.
+
+"says": what the sentence does, in a few words. "passes": the test it passes by, or none.
+
+Reply with one line of JSON and nothing else:
+{"says":"...","passes":"...","verdict":"HOLD|PASS"}

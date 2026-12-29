@@ -212,7 +212,7 @@ fn only_an_unanswered_sentence_is_put_to_the_second_read() {
     )
     .unwrap();
     assert_eq!(ruled(&flags), [(LAPSE, "a", false), (LAPSE, "b", true)]);
-    let said = told(&flags).unwrap();
+    let said = told(&flags, &[]).unwrap();
     let held = said.contains("\n  b\n") && !said.contains("\n  a\n");
     assert!(held, "{said}");
 }
@@ -406,4 +406,41 @@ fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
         assert!(READ.contains(&asked));
         assert!(part.contains(&format!("\n\"{}\": ", kind.answer)));
     }
+}
+
+// Would catch the view on a setting left out of what the idle check says, not logged, or its failure not said.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.view_from_the_page.
+#[test]
+fn a_view_on_a_setting_is_told_beside_the_rest_and_logged() {
+    let said = "More `compiler-places` would not help.";
+    let d = world(&[typed("q")]);
+    std::fs::create_dir_all(d.join(".settings")).unwrap();
+    let row = json!({"compiler-places": {"takes": "count", "default": "8", "sets": "compilers", "place": "sheet"}});
+    std::fs::write(d.join(".settings/knobs.json"), row.to_string()).unwrap();
+    let views = json!({"views": [{"sentence": said, "setting": "compiler-places"}]}).to_string();
+    let _calls = model(vec!["{}".to_owned(), views, second("HOLD")]);
+    let words = unmended(&stop(&d, said)).unwrap();
+    assert!(words.starts_with("SETTING'S PAGE UNREAD"), "{words}");
+    assert!(words.ends_with("say nothing of this to him."), "{words}");
+    assert!(logged("compiler-places: More"));
+    let again = format!("{said} Not now.");
+    let _calls = model(vec!["{}".to_owned()]);
+    assert_eq!(unmended(&stop(&d, &again)), None);
+    assert!(logged("setting-page-unread"));
+}
+
+// Would catch the views looked for only in a turn the GM started: the message this was built for ended a turn that a notice opened.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.view_from_the_page.
+#[test]
+fn a_view_in_a_turn_the_gm_did_not_start_is_held_and_nothing_else_is_read_there() {
+    let said = "We tried 12 slots, and more would not help.";
+    let d = world(&[typed("q"), ended("Well."), notice()]);
+    std::fs::create_dir_all(d.join(".settings")).unwrap();
+    let row = json!({"compiler-places": {"takes": "count", "default": "8", "sets": "compilers", "place": "sheet"}});
+    std::fs::write(d.join(".settings/knobs.json"), row.to_string()).unwrap();
+    let views = json!({"views": [{"sentence": said, "setting": "compiler-places"}]}).to_string();
+    let calls = model(vec![views, second("HOLD")]);
+    let words = unmended(&stop(&d, said)).unwrap();
+    assert!(words.starts_with("SETTING'S PAGE UNREAD"), "{words}");
+    assert_eq!(calls.borrow().len(), 2);
 }

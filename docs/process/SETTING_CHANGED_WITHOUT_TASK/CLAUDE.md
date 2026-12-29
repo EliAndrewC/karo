@@ -36,6 +36,11 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   runner or the builders stood still are left out of both sides, those given by hand too (`make trials STOOD=`), and the look is put off by as much. The look at
   `compiler-places` also names the next value, up, down or as it is, by what builders waited for a place, and is always told (`make place-waits`). A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
+- `view_from_the_page`: before the session tells the GM that a setting should or should not move, or offers a trial of one, it reads the setting's page
+  under `.settings/sheets/` and asks `make settled SET=<setting>`, both within 12 hours (GUESS); a set of it by `make tiers` stands for both. A
+  message with neither wakes the session some seconds after the turn's end with the page and the command, and is not held back; two models read it.
+  A setting with no page of its own has the general one. What the GM proposed or ordered is no view of the session's. No escape: where the models are wrong, do
+  nothing and say nothing of it. `make task-add` refuses a title that tries a setting, by its full name, and names neither its page nor `make settled`.
 - `result_stands_while_near`: a trial's answer, or a measurement's that something rests on, is kept with the figures it held under: the settings
   beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task. The look keeps them for a
   setting's trial; any other answer is added to `.settings/results.json` by whoever took it. `make settled [SET=<setting> TO=<value>]

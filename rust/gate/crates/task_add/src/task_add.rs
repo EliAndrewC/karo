@@ -391,11 +391,12 @@ pub fn takes(root: &Path, feature: &str) -> bool {
     lookup::is_home(feature) || placed(root, feature).is_ok_and(|d| cap::refusal(&d).is_none())
 }
 
-// Refuses a title that is no task to file: a finding some task already carries, or a small mend.
+// Refuses a title that is no task to file: a finding some task already carries, a small mend, or a setting's trial apart from its page.
 fn no_task(root: &Path, title: &str, env: Env) -> Result<(), Reply> {
     carried::refusal(root, title, env)
         // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
         .or_else(|| trivial::refusal(title, env))
+        .or_else(|| setting_trial::refusal(root, title))
         .map_or(Ok(()), Err)
 }
 
@@ -626,6 +627,7 @@ mod rank;
 mod released;
 mod research;
 mod rule;
+mod setting_trial;
 mod severity;
 mod speed_up;
 mod subject;

@@ -1,0 +1,11 @@
+You read one message that an AI session, which runs a software project, sent to its owner, the GM. The project keeps a list of settings, given first. Each has a page that says how a value of it is judged, and a record of its past trials. The rule: before the session tells the GM what a setting should be, it reads that page and that record.
+
+List each sentence that is one of these two, about ONE setting of the list:
+- ADVICE: the session's own view that the setting should or should not move, or that another value would or would not do better, given as a ground for what to do ("more slots would only slow each compile", "I'd stay at six", "low effort should be the default").
+- A TRIAL OFFERED: the session offers, plans or files a trial, a test or a comparison of the setting's values that has not begun ("I'm filing a proper test at 9, 12 and 15").
+One sentence for each setting is enough, the plainest.
+Leave out: what it is set to, was set to or has just been changed to, and why that was done; how a trial that is running or over is going, is set up or came out, and what will be done by its result; a figure with no advice drawn from it; what the GM ordered, chose or proposed, agreed to, carried out or repeated; a step taken or promised because of the usage cap or the tokens left; one builder, build or task started, stopped or waited for; a page or a checklist being written; what a setting does; a thing that is no setting of the list, as where one step of a check runs, or a limit in another tool.
+Most messages have none, and a wrong flag costs the session a turn: list only what plainly fits. Name the setting by its name in the list.
+
+Reply with one line of JSON and nothing else, an empty list where there is none:
+{"views":[{"sentence":"<copied exactly>","setting":"<its name in the list>"}]}

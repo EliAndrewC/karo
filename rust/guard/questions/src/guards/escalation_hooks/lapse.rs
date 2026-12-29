@@ -13,7 +13,8 @@
 // (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt). The
 // examples in `lapse/read.txt` are of real messages, and none of them is of a message it is tried on.
 //
-// A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise.
+// A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise; for
+// a view on a setting (`setting.rs`) every one with its words is.
 
 use std::path::Path;
 use std::time::Duration;
@@ -22,11 +23,12 @@ use serde_json::Value;
 
 use super::promise::{self, CHANGE};
 use super::{
-    backward, complaint, filtered_since_gm, judge_ask, kept_ids, message_key, miss, top_of,
+    backward, complaint, filtered_since_gm, judge_ask, kept_ids, message_key, miss, setting, top_of,
 };
 use karo_base::state::field;
 use karo_lane_facts::knobs::{clone_of, value};
 use karo_lane_facts::short_reads::{self, Asker};
+use karo_os::iso::now;
 use karo_os::log;
 use karo_os::session::Session;
 use karo_records::gm_questions;
@@ -85,7 +87,7 @@ const KINDS: [Kind; 3] = [
 ];
 
 // The two sizes of reader, which a [`Reader`] is asked for; [`model_of`] says which model each is.
-const SMALL: &str = "small";
+pub(super) const SMALL: &str = "small";
 pub(super) const LARGE: &str = "large";
 
 // The rules two of the kinds are logged under.
@@ -257,7 +259,7 @@ fn judge(
 }
 
 // What the session is told of `flags`, a kind at a time; none where none was held.
-fn told(flags: &[Flag]) -> Option<String> {
+fn told(flags: &[Flag], views: &[setting::View]) -> Option<String> {
     let of = |kind: &Kind| {
         let mine = flags.iter().filter(|f| f.held && f.kind.rule == kind.rule);
         let lines: Vec<String> = mine.map(|f| format!("  {}", f.sentence)).collect();
@@ -265,6 +267,7 @@ fn told(flags: &[Flag]) -> Option<String> {
         (!lines.is_empty()).then(|| format!("{before}:\n{}\n{after}", lines.join("\n")))
     };
     let mut parts: Vec<String> = KINDS.iter().filter_map(of).collect();
+    parts.extend(setting::told(views));
     if parts.is_empty() {
         return None;
     }
@@ -297,6 +300,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page
 #[must_use]
 pub fn unmended(input: &Value) -> Option<String> {
     let id = field(input, "session_id");
@@ -308,7 +312,9 @@ pub fn unmended(input: &Value) -> Option<String> {
     let clone = top_of(Path::new(field(input, "cwd")))?;
     let by_gm = asked_by_gm(field(input, "transcript_path"), said);
     let promises = || promise::detect(&message).iter().any(|h| h.rule == CHANGE);
-    if by_gm.is_none() && judge_ask(input, &clone).is_none() && !promises() {
+    let asked = by_gm.is_some() || judge_ask(input, &clone).is_some() || promises();
+    // a view on a setting is looked for in every message, whoever started the turn: the one it was built for came in none of the GM's
+    if !asked && !setting::speaks(&message) {
         return None;
     }
     if !taken(&clone, id, &message_key(input)) {
@@ -324,12 +330,28 @@ pub fn unmended(input: &Value) -> Option<String> {
     let kept = kept_ids(input, &clone);
     let settled = |s: &str| filtered || kept.iter().any(|k| gm_questions::holds(s, k));
     let mut flags = Vec::new();
-    if let Err(why) = judge(&message, &read, &settled, &mut flags) {
-        fire("failed-open", why, LAPSE);
+    if asked {
+        if let Err(why) = judge(&message, &read, &settled, &mut flags) {
+            fire("failed-open", why, LAPSE);
+        }
     }
     for f in &flags {
         let event = if f.held { "blocked" } else { "permitted" };
         fire(event, &f.sentence, f.kind.rule);
+    }
+    // a view on a setting, told with the setting's page unread
+    let mut views = Vec::new();
+    let from = (&*clone, field(input, "transcript_path"), now());
+    if let Err(why) = setting::judge(&message, from, &read, &mut views) {
+        fire("failed-open", why, setting::RULE);
+    }
+    for v in &views {
+        let event = if v.held { "blocked" } else { "permitted" };
+        fire(
+            event,
+            &format!("{}: {}", v.setting, v.sentence),
+            setting::RULE,
+        );
     }
     // the GM's own words, read beside the session's: a row in a record, or in two, and no wake
     if let Some((wrote, before)) = by_gm {
@@ -341,7 +363,7 @@ pub fn unmended(input: &Value) -> Option<String> {
             fire("failed-open", why, COMPLAINT);
         }
     }
-    told(&flags)
+    told(&flags, &views)
 }
 
 #[cfg(test)]

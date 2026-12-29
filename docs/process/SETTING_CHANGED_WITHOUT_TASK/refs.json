@@ -86,6 +86,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
@@ -148,6 +152,14 @@
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/settled.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/setting.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
@@ -257,6 +269,8 @@
     "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cache_servers.rs",
+    "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+    "rust/gate/crates/task_add/src/task_add/setting_trial/tests.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/known.rs",
     "rust/gate/crates/trials/src/measure/how_sure/pool.rs",
@@ -271,7 +285,10 @@
     "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/setting.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/setting/tests.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -279,7 +296,8 @@
     "rust/guard/shared/lane_facts/src/knobs/list.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "scripts/make/measure.mk",
-    "scripts/make/switches.mk"
+    "scripts/make/switches.mk",
+    "tests/hooks/test-escalation-hooks.sh"
   ],
   "names": [
     {
@@ -364,7 +382,19 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2890"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2891"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2892"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2916"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -592,6 +622,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/setting_trial.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/trials/src/measure/how_sure/tests.rs"
     },
     {
@@ -601,6 +635,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/trials/src/measure/setting_trials/settled.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/setting.rs"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -653,6 +691,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2891"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2892"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -757,6 +799,22 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2626-price-and-reds/results.md",
       "name": "S2626"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-29/s2892-setting-views/commands.txt",
+      "name": ".settings/sheets"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-29/s2892-setting-views/results.md",
+      "name": "S2659"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-29/s2892-setting-views/results.md",
+      "name": "S2890"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-29/s2892-setting-views/results.md",
+      "name": "S2892"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -1049,6 +1107,14 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/setting_trial/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
@@ -1133,8 +1199,24 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/setting.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/setting/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
@@ -1199,6 +1281,10 @@
     {
       "file": "scripts/make/switches.mk",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
     }
   ]
 }

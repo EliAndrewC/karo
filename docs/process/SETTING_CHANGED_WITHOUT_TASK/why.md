@@ -18,6 +18,8 @@ session can turn it when asked.
   takes builders away over a reading of the whole machine.
 - `limit_read_at_each_value`: a limit read off ranges can only fall on the edge of one, so it says how the ranges were drawn and not where the
   thing changes. Many small cases under a limit also hide a bad stretch just below it, which is why it is read at the limit too.
+- `view_from_the_page`: the page exists because load and one old trial mislead, and those are what a session reaches for when it answers from memory.
+  Where it falls short: the value itself is not compared with the one settled, and a view on the GM's own proposal passes.
 - `result_stands_while_near`: an answer is true of the machine it was taken on. That the disk's wait slows nobody was measured at 5 builders and relied
   on at 12, and the GM noticed, not a tool. A trial costs hours of everyone's work, so one is asked for only when something moved.
   - The 24 hours read, the ten minutes of samples needed and most of how far a figure may move are GUESSES; the bounds of the compile minutes and

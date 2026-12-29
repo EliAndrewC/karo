@@ -121,3 +121,16 @@
 - **Rejected**: the disk's wait counted as use: it is what makes the load mislead.
 - **Rejected**: the share as a figure that judges: it explains, as the stall does.
 - **Reopens**: a share over the whole, or a container's above its host's.
+
+## A view on a setting told to the GM comes from its page (2026-12-29, S2892)
+
+- **Weighed**: a further attempt after 529 T11 and S2518, not enough because nothing enforced the rule: the page and `make settled` were there, and the session told the
+  GM twice in one talk what `compiler-places` should be, by load and an old trial, then filed S2890, a replay of its own. The choices: words in the main
+  session's instructions, a Stop that refuses, or a read after the turn. The GM asked whether a hook was needed.
+- **Taken**: `view_from_the_page`: a read after the turn, as S2916 has it, and `make task-add`'s refusal of such a title.
+- **Rejected**: a Stop that refuses, as the task asked: S2916 took the Stop's word patterns out the same day, wrong in 27 of 44 firings, and a model's read is too long for a Stop.
+- **Rejected**: the small model alone: about half of its wakes were wrong. The large one rules on what the small one lists.
+- **Taken**: every final message is looked at, in a turn the GM did not start too. The plan review found that the first build passed over such turns, the case it was built for among them.
+- **Rejected**: settings on the general page left out: with the large model ruling, 1 of 7 views on them is held.
+- **Measurements**: `measurements/2026-12-29/s2892-setting-views/results.md`.
+- **Reopens**: over half of ten wakes read found wrong, or the GM meeting such a view on a setting with a page that nothing flagged.
