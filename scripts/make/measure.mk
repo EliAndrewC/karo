@@ -11,6 +11,10 @@ fix-yield:      ## [project] did each tooling fix save what it was meant to: its
 tool-yield:     ## [project] every tool measured: how often it runs, how often it changed something, its misfires and what the record cannot see yet (feature 406)   [KIND=guard|target|check|step|review]
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure tool-yield --root "$$(git rev-parse --show-toplevel)" $(if $(KIND),--kind "$$KIND")
 
+.PHONY: bash-calls
+bash-calls:     ## [project] the distinct Bash commands of a span that match a pattern, in the transcripts of this project's sessions and agents, the newest first: how often each was called, and its newest call's time, transcript, seconds and result (one past 2,000 characters keeps its two ends); from an index that reads only what the transcripts gained since the last run, its rows kept 14 days; OUT= writes every one whole, a JSON line each (S2471)   PATTERN='<regex>' SINCE=<ISO UTC> [UNTIL=<ISO UTC>] [TOP=20] [OUT=<file>]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure bash-calls --index "$$(git rev-parse --path-format=absolute --git-common-dir)/karo-cache/bash-calls" --pattern "$$PATTERN" $(if $(SINCE),--since "$(SINCE)") $(if $(UNTIL),--until "$(UNTIL)") $(if $(TOP),--top "$(TOP)") $(if $(OUT),--out "$(OUT)")
+
 # PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 .PHONY: builder-context
 builder-context:  ## [project] what the bar on a builder's reads does, over the builders started in a window: the share past 300,000 tokens of context by the bar in force, model and tree, and what is read of the same files in the 5 calls after a refusal (S1508)   SINCE=<ISO UTC> [UNTIL=<ISO UTC>]

@@ -140,7 +140,7 @@ impl Builder {
 }
 
 // A tool result's (or a prompt's) text: a string, or its text blocks joined.
-fn text_of(c: &Value) -> String {
+pub fn text_of(c: &Value) -> String {
     match c {
         Value::String(s) => s.clone(),
         Value::Array(blocks) => blocks

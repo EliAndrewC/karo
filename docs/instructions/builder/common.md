@@ -96,4 +96,5 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.
 - A task you build inside yours: `Built here: T<n> - <what>`, its own line of your plan section; once reviewed, `ALSO=T<n>` at the hand-in.
 - Filing a stall or deadlock you found and a tool missed: `DETECTION=1`.
+- Past Bash commands (a replay, a count) are asked of `make bash-calls PATTERN='<regex>' SINCE=<ISO UTC>`, never searched for in `~/.claude/projects`.
 - Logs, state: `/karo/.git/[bl]*`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.

@@ -1,6 +1,7 @@
 // The session and review half of `measure`. Its modules name each other and what they share by the paths they have in `karo_gate_measure`,
 // so the names they read of `measure`'s own are re-exported here from the crates that hold them.
 
+pub mod bash_calls;
 pub mod builder_context;
 pub mod builder_turns;
 pub mod event_log;

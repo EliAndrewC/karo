@@ -28,7 +28,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 </style>
 <main>
 <h1>make targets</h1>
-<p class=lede>Every target in the karo skill's Makefile, grouped. 330 documented. Generated from the Makefile - edit the target's <code>##</code> line, not this page.</p>
+<p class=lede>Every target in the karo skill's Makefile, grouped. 331 documented. Generated from the Makefile - edit the target's <code>##</code> line, not this page.</p>
 <h2>Tests</h2>
 <p class=sec>The four tiers, cheapest first. Where a test LIVES decides when it runs, so these differ by scope rather than by filter.</p>
 <div class=scroll><table><tr><th>target</th><th>arguments</th><th>what it is</th></tr>
@@ -87,6 +87,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <tr><td class=n>make audit</td><td class=a>&ndash;</td><td>how the gate has actually been used - every run and every bypass</td></tr>
 <tr><td class=n>make audits</td><td class=a>&ndash;</td><td>the audit register (docs/process/audits/): every entry, the overdue first by its cadence, each with its falsifier, threshold and last audit (451 T259)</td></tr>
 <tr><td class=n>make backup</td><td class=a>&ndash;</td><td>save this tree&#x27;s commits to backup/&lt;its directory&#x27;s name&gt; on GitHub without landing them - no gate runs (the GM 2026-11-07: &quot;stop landing things until we&#x27;ve gotten this time down&quot;)</td></tr>
+<tr><td class=n>make bash-calls</td><td class=a>OUT PATTERN SINCE TOP UNTIL</td><td>the distinct Bash commands of a span that match a pattern, in the transcripts of this project&#x27;s sessions and agents, the newest first: how often each was called, and its newest call&#x27;s time, transcript, seconds and result (one past 2,000 characters keeps its two ends); from an index that reads only what the transcripts gained since the last run, its rows kept 14 days; OUT= writes every one whole, a JSON line each (S2471)</td></tr>
 <tr><td class=n>make bug-origins</td><td class=a>SINCE</td><td>which commit brought each bug that was mended, caught up from where the last run stopped and kept as a small file a mend under karo-bug-origins/&lt;day&gt;/ of the shared git directory; run it when the data is wanted, never at a filing or a mend (529 T14)   [SINCE=&lt;YYYY-MM-DD&gt;, the first time]</td></tr>
 <tr><td class=n>make builder-brief</td><td class=a>BLOCKS BUILT_OK CLOSE_OUT CRATE F HOLDER_OK JOBS KIND LOAD MEASURES REPAIR SCHED_OK SIZING_OK SWEEP T WAITS</td><td>the standing block of a builder&#x27;s brief, printed to paste at the brief&#x27;s head: sized first (JOBS at most 3, a measurement&#x27;s MEASURES at most 6, a new mechanism never one fix - each refusal naming the commands to run instead), then the task&#x27;s pool tree taken as make builder-tree takes it, a bundle T=a,b briefed as one builder on the one tree held for it; its first line is the marker the builder-brief guard holds a dispatch to (feature 451 T334)</td></tr>
 <tr><td class=n>make builder-context</td><td class=a>SINCE UNTIL</td><td>what the bar on a builder&#x27;s reads does, over the builders started in a window: the share past 300,000 tokens of context by the bar in force, model and tree, and what is read of the same files in the 5 calls after a refusal (S1508)</td></tr>
