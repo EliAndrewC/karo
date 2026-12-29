@@ -193,6 +193,8 @@
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
@@ -561,6 +563,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S1974"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2436"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
