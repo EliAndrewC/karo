@@ -173,3 +173,13 @@
   what they are blind to.
 - **Reopens**: an agent started on no occasion for 30 days after maps and research are back on.
 - **Measurements**: `measurements/2026-12-28/s2603-check-agents/results.md`: the table of the 51, with `runs.py`.
+
+## 2026-12-29: the hand-in reads for its rows beside its apply (S2927)
+
+- **Weighed**: a first attempt at the time of the write, a median 1.8 s of a hand-in's 18.4 over 148. The part that reads nothing of
+  the tree (`reviews ledger-passes`) took 0.37 to 0.47 s of a write's 1.25 to 1.48 s at load 32 to 38.
+- **Taken**: `row_from_reply`: that part is read on a thread beside the apply (`ledger_passes/ahead.rs`), and read again where the pass
+  log was written since.
+- **Rejected**: the whole write beside the apply: it reads the tree's ledger and records.
+- **Reopens**: a hand-in's commit found without a row it owed for a pass logged before its end.
+

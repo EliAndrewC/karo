@@ -410,6 +410,8 @@ struct Hand<'a> {
     unmoved: String,
     // What the write of the ledger rows said, once this run has written them (`rows.rs`).
     rows: Option<String>,
+    // Their reading, begun beside the apply and taken by the write.
+    reading: Option<rows::Reading>,
     // How many times a lost swap of `staging` was carried onto its new tip in this run.
     tries: usize,
     // Whether the work standing applied is a carried commit's, its first pass already answered.
@@ -618,6 +620,7 @@ fn handed(
         listed: String::new(),
         unmoved: String::new(),
         rows: None,
+        reading: None,
         tries: 0,
         carried: false,
         named,
@@ -683,6 +686,9 @@ fn by_reading<T>(tree: &Path, read: Option<&str>, f: impl FnOnce() -> T) -> T {
 fn scratched(hand: &mut Hand, first: FirstPass, work: Option<&str>) -> Result<Reply, String> {
     let f = hand.f;
     let began = karo_os::cpu::began();
+    if hand.rows.is_none() && hand.reading.is_none() {
+        hand.reading = Some(rows::begun(&hand.tree, hand.named.home));
+    }
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;

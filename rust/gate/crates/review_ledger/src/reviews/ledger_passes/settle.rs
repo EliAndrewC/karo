@@ -43,7 +43,7 @@ pub fn load_passes(path: &Path) -> Result<Vec<Pass>, String> {
 }
 
 // A path's size and mtime, empty where it cannot be read.
-fn stat(path: &Path) -> Vec<Value> {
+pub(super) fn stat(path: &Path) -> Vec<Value> {
     std::fs::metadata(path).map_or_else(
         |_| Vec::new(),
         |m| vec![json!(m.len()), json!(py_mtime(&m))],
@@ -72,7 +72,7 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
 // and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index. So a commit's
 // notice lists nothing where every pass is costed.
 pub(super) struct Transcripts<'a> {
-    root: &'a Path,
+    root: std::borrow::Cow<'a, Path>,
     // each agent's transcripts, in the order listed
     index: Option<HashMap<String, Vec<PathBuf>>>,
     // each check-wave agent's transcript, listed on the first ask for one ([`Transcripts::wave`])
@@ -97,7 +97,7 @@ impl<'a> Transcripts<'a> {
     // The transcripts under `root`, listed on the first lookup.
     pub(super) fn new(root: &'a Path) -> Self {
         Self {
-            root,
+            root: root.into(),
             index: None,
             waves: None,
             known: HashMap::new(),
@@ -116,6 +116,21 @@ impl<'a> Transcripts<'a> {
             facts,
             ..Self::new(root)
         }
+    }
+
+    // As [`Transcripts::with_facts`], the root owned: one that a thread makes and hands on (`ledger_passes/ahead.rs`).
+    pub(super) fn owned(root: PathBuf, kept_file: Option<PathBuf>) -> Transcripts<'static> {
+        let facts = super::facts::Facts::beside(kept_file, &root.to_string_lossy());
+        Transcripts {
+            facts,
+            root: root.into(),
+            ..Transcripts::new(Path::new(""))
+        }
+    }
+
+    // Whether this index is of the transcripts under `root`.
+    pub(super) fn is_under(&self, root: &Path) -> bool {
+        self.root == root
     }
 
     // A plan review's kept entry `key` is the transcript at `path`, its kept reading `quoted` where it has one.
@@ -157,7 +172,7 @@ impl<'a> Transcripts<'a> {
         if let Some(path) = self.known.get(agent) {
             return path.clone();
         }
-        let root = self.root;
+        let root: &Path = &self.root;
         let index = self.index.get_or_insert_with(|| {
             let mut found: HashMap<String, Vec<PathBuf>> = HashMap::new();
             for path in paths(root)
@@ -191,7 +206,7 @@ impl<'a> Transcripts<'a> {
     //
     // The runs are listed once for all: many owed passes can ask, and each listing walks every session.
     pub(super) fn wave(&mut self, agent: &str) -> Option<PathBuf> {
-        let root = self.root;
+        let root = &self.root;
         self.waves
             .get_or_insert_with(|| waves(root))
             .get(agent)

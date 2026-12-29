@@ -151,7 +151,8 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     if hand.rows.is_none() {
         let (feature, tasks) = (hand.f.feature(), hand.f.tasks());
         let began = karo_os::cpu::began();
-        let said = rows::written(&hand.tree, feature, tasks, hand.named.home);
+        let reading = hand.reading.take();
+        let said = rows::written(&hand.tree, feature, tasks, hand.named.home, reading);
         hand.f.part("rows", began);
         hand.rows = Some(said);
     }

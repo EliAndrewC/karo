@@ -42,6 +42,7 @@
 //
 // The escape of the push and of the session's filing is `LEDGER_ROWS_OK="<reason>"` in its environment, each use recorded.
 
+mod ahead;
 mod facts;
 mod left;
 mod on_staging;
@@ -51,6 +52,7 @@ mod rows;
 mod settle;
 mod trace;
 
+pub use ahead::{read_ahead, Ahead};
 pub use left::Lane;
 pub use settle::{line_key, settled, unanswered, RowKey, SETTLED};
 
@@ -246,6 +248,12 @@ fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
 // The command line of `ledger-owed`.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
+    cli_ahead(args, env, None)
+}
+
+// [`cli`], given what [`read_ahead`] read for it.
+#[must_use]
+pub fn cli_ahead(args: &[String], env: &Env, read: Option<Ahead>) -> Reply {
     let specs = [
         Spec::value("--log"),
         Spec::value("--ledger"),
@@ -296,7 +304,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     if !opts.commit.is_empty() && opts.write.is_empty() {
         return usage("--commit commits a --write's rows (467 T42)");
     }
-    run(&opts, env).unwrap_or_else(|why| raised(String::new(), "ledger-owed", &why))
+    run(&opts, env, read).unwrap_or_else(|why| raised(String::new(), "ledger-owed", &why))
 }
 
 // `ledger-passes`: the settled passes as JSON, the one view of them from the shell.
@@ -366,7 +374,7 @@ struct Opts<'a> {
 }
 
 // `ledger-owed`, its arguments read; what the run learned of the owed passes' transcripts is kept for the next (`facts.rs`).
-fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
+fn run(o: &Opts, env: &Env, read: Option<Ahead>) -> Result<Reply, String> {
     let ledger = env.at(o.ledger);
     // the ledger is `.tooling/logs/review-ledger/`, so the repository is three up
     let repo = resolve(&ledger)
@@ -379,30 +387,35 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     // stands under this one, relative where this one is
     let transcripts = py_path(o.transcripts);
     // one index of each agent's transcript for the whole run, since listing them all takes most of its time
-    let mut found = settle::Transcripts::with_facts(&transcripts, env.kept_file());
-    let said = answered(o, env, (&ledger, &repo), &mut found);
+    let (mut found, passes) = match read.and_then(|r| r.taken(o, env, &transcripts)) {
+        Some((found, passes)) => (found, Some(passes)),
+        None => (
+            settle::Transcripts::with_facts(&transcripts, env.kept_file()),
+            None,
+        ),
+    };
+    let said = answered(o, env, (&ledger, &repo), (&mut found, passes));
     found.facts.keep();
     said
 }
 
-// The passes of the log that no row of the ledger answers.
+// The passes of the log that no row of the ledger answers, those `read` ahead where it holds them.
 fn still_owed(
     o: &Opts,
     env: &Env,
     ledger: &Path,
-    found: &mut settle::Transcripts,
+    (found, read): (&mut settle::Transcripts, Option<Vec<Pass>>),
 ) -> Result<Vec<Pass>, String> {
-    let log = if o.log.is_empty() {
-        env.default_log()
+    let passes = if let Some(passes) = read {
+        passes
     } else {
-        env.at(o.log)
+        let log = if o.log.is_empty() {
+            env.default_log()
+        } else {
+            env.at(o.log)
+        };
+        costed_log(&log, env.kept_file().as_deref(), found)?
     };
-    let kept_file = env.kept_file();
-    let passes = settle::distinct_owned(settle::costed(
-        settle::load_passes(&log)?,
-        found,
-        kept_file.as_deref(),
-    )?);
     let text = if ledger.exists() {
         karo_records::ledger::folder::read(ledger)
             .map_err(|e| format!("{}: {e}", ledger.display()))?
@@ -422,14 +435,24 @@ fn still_owed(
     trace::told(owed, found)
 }
 
+// The log's passes, each costed and each once.
+fn costed_log(
+    log: &Path,
+    kept_file: Option<&Path>,
+    found: &mut settle::Transcripts,
+) -> Result<Vec<Pass>, String> {
+    let passes = settle::costed(settle::load_passes(log)?, found, kept_file)?;
+    Ok(settle::distinct_owned(passes))
+}
+
 // What the run was asked, answered: the write of the rows, or the refusal, the listing or the notice of those owed.
 fn answered<'a>(
     o: &Opts,
     env: &Env,
     (ledger, repo): (&Path, &'a Path),
-    found: &mut settle::Transcripts<'a>,
+    (found, read): (&mut settle::Transcripts<'a>, Option<Vec<Pass>>),
 ) -> Result<Reply, String> {
-    let owed = still_owed(o, env, ledger, found)?;
+    let owed = still_owed(o, env, ledger, (&mut *found, read))?;
     let lane = o.refuse && env.lane.runs(repo);
     let landing = landing_of(o, env, lane);
     // a landing's, the lane's or a filing's refusal reads `staging`'s rows too: a row that a landing files goes there, never onto

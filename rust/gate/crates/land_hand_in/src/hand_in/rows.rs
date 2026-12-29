@@ -9,7 +9,17 @@
 
 use std::path::Path;
 
-use karo_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+use karo_gate_review_ledger::reviews::ledger_passes::{cli_ahead, read_ahead, Ahead, Env};
+
+// What a write reads that is not in the tree, being read beside the apply ([`begun`]).
+pub type Reading = std::thread::JoinHandle<Option<Ahead>>;
+
+// The reading begun on its own thread: the pass log and the transcripts its passes are priced from under `home`, so that only the
+// rows themselves wait for the work to stand in `tree`.
+pub fn begun(tree: &Path, home: &str) -> Reading {
+    let (tree, home) = (tree.to_path_buf(), home.to_owned());
+    std::thread::spawn(move || read_ahead(&Env::in_tree(&tree, &home)))
+}
 
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a
 // hand-in that carried its rows from one that did not, whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the
@@ -36,7 +46,13 @@ pub fn stamped(message: &str, wrote: bool) -> String {
 // none did or where the tree holds no spec directory of the feature, which owes no row. The passes are priced from the transcripts
 // under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
-pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> String {
+pub fn written(
+    tree: &Path,
+    feature: &str,
+    tasks: &[String],
+    home: &str,
+    reading: Option<Reading>,
+) -> String {
     let Some(dir) = karo_gate_task_base::place::spec_dir(tree, feature) else {
         return String::new();
     };
@@ -60,7 +76,8 @@ pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> Stri
         &ids,
     ]
     .map(str::to_owned);
-    let said = cli(&args, &Env::in_tree(tree, home));
+    let read = reading.and_then(|r| r.join().ok().flatten());
+    let said = cli_ahead(&args, &Env::in_tree(tree, home), read);
     if said.code == 0 {
         return String::new();
     }

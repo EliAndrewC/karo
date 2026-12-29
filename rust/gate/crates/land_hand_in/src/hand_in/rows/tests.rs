@@ -5,7 +5,7 @@ use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::tests::begun;
-use super::written;
+use super::{begun as reading, written};
 
 fn tree(tag: &str) -> TempDir {
     let dir = TempDir::new(tag);
@@ -35,16 +35,17 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
         &format!("{record}\n"),
     );
     // a tree without the ledger, as a build from before the ledger's move finds it: said, no row written, so no mark either
-    let said = written(&dir, "900", &tasks, "");
+    let said = written(&dir, "900", &tasks, "", None);
     has(&said, "no review ledger at ");
     assert!(!dir.join(karo_records::ledger::folder::DIR).exists());
     with_ledger(&dir);
-    assert_eq!(written(&dir, "900", &tasks, ""), "");
+    let read = Some(reading(&dir, ""));
+    assert_eq!(written(&dir, "900", &tasks, "", read), "");
     let rows =
         karo_records::ledger::folder::read(&dir.join(karo_records::ledger::folder::DIR)).unwrap();
     assert!(rows.contains("task T01"), "{rows}");
     // no specs directory of the feature: nothing asked
-    assert_eq!(written(&dir, "901", &tasks, ""), "");
+    assert_eq!(written(&dir, "901", &tasks, "", None), "");
 }
 
 #[test]
@@ -53,7 +54,7 @@ fn a_write_that_cannot_run_is_said() {
     // a ledger that is no text: the write raises on reading it
     std::fs::create_dir_all(dir.join(".tooling/logs")).unwrap();
     std::fs::write(dir.join(karo_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
-    let said = written(&dir, "900", &["T01".to_owned()], "");
+    let said = written(&dir, "900", &["T01".to_owned()], "", None);
     has(&said, "hand-in: the ledger's rows could not be written: ");
 }
 
