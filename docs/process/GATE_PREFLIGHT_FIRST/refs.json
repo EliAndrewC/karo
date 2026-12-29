@@ -720,6 +720,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S131"
     },
     {
@@ -825,6 +829,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2898"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2912"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
