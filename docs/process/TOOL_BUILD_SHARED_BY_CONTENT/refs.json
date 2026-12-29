@@ -132,7 +132,7 @@
     "docs/generated/make-targets.html",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
-    "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/history/03.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -1307,7 +1307,7 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
     },
     {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/03.md",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
     },
     {

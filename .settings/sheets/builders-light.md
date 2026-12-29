@@ -13,7 +13,7 @@ Load this file when: you set `builders-light`, or judge a value of it.
 | reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
 | what the documentation trees take: GiB a tree and of them all, cores in use | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, its lines by kind of tree, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
-| processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
+| processor stall, its "cpu stall s" and "cpu some avg60", with the speed and the sustained power limit of its processor line; never the load | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, the speed and limit for hours since 2026-12-28T07:42Z | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 
@@ -22,11 +22,11 @@ How the seven are read together, and what a kind put first changes: [CLAUDE.md](
 **What it takes from compiled work: the processor.** Memory does not limit it, by the hours at each count (observed 2026-12-26, method:
 `places.py` beside the results below):
 
-| places | hours | light trees with a process, middle / most | GiB of memory, middle / peak, of 10 | memory full stall | processor stall | load, middle |
-|---|---|---|---|---|---|---|
-| 9 | 6.0 | 1 / 9 | 4.4 / 8.1 | 1.9% | 29% | 42 |
-| 25 | 0.5 | 11 / 21 | 4.9 / 6.2 | 2.9% | 52% | 84 |
-| 15 | 5.5 | 8 / 15 | 4.0 / 7.3 | 1.9% | 42% | 58 |
+| places | hours | light trees with a process, middle / most | GiB of memory, middle / peak, of 10 | memory full stall | processor stall |
+|---|---|---|---|---|---|
+| 9 | 6.0 | 1 / 9 | 4.4 / 8.1 | 1.9% | 29% |
+| 25 | 0.5 | 11 / 21 | 4.9 / 6.2 | 2.9% | 52% |
+| 15 | 5.5 | 8 / 15 | 4.0 / 7.3 | 1.9% | 42% |
 
 A light tree at work uses 0.60 of a processor, of 22, and holds 0.09 GiB at the middle and 0.13 at the 90th percentile (observed 2026-12-26,
 method: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/results.md`; 10 tasks, 0.27 to 0.82 of a processor by task).
@@ -43,7 +43,8 @@ By turns of two hours, the first half hour of each left out as a warm-up (GUESS)
 
 ## Other settings that do affect a trial of it
 
-- `builders`: its tasks use the same processor. At 12 builders in place of 8 the load's middle went from 28 to 32 (2026-12-25).
+- `builders`: its tasks use the same processor. At 12 builders in place of 8 the processor stall went from 17% to 18% of the time (two
+  hours and more a side, 2026-12-26T00:00 to 02:20 and 03:00 to 05:00, by `make sampler-report`).
 - `compiler-places`: two more took the processor stall from 19% to 28% of the time (2026-12-26).
 
 Looked at and left off: `research-trees`. Its sessions compile nothing too, but no past trial shows what they take.
@@ -59,7 +60,7 @@ Rates are tasks an hour: all, compiled, documentation; then the middle minutes o
 | from (UTC) | value | first | what else was set | before | after | word |
 |---|---|---|---|---|---|---|
 | 2026-12-25T04:47 | 9 to 17 | documentation | nothing | not taken | not taken | none: set again after 7 minutes |
-| 2026-12-25T04:54 | 17 to 25 | documentation | nothing | not taken | 19.8, no split | none: 30 minutes; taken back for the load |
+| 2026-12-25T04:54 | 17 to 25 | documentation | nothing | not taken | 19.8, no split | none: 30 minutes; taken back on a load of 114, which shows nothing of the processor; the stall, 52%, was read afterwards |
 | 2026-12-25T05:24 | 9 to 15, the hours between left out | documentation | `research-trees` 9 to 1 at 01:41; the memory limit at 12 GiB for part of the night | 14.7, 8.9, 3.6; 36.9 | 37.1, 8.7, 28.4; 40.8 | all BETTER, documentation BETTER, compiled CANNOT TELL: no squeeze shown |
 
 The last had many short documents waiting, so it shows what 15 places can do and not what they always do. On 2026-12-26 it went to 14 and

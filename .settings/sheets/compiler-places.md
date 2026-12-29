@@ -18,7 +18,7 @@ Load this file when: you set `compiler-places`, or judge a value of it.
 | minutes waited for a first compiler place, its slot-wait minutes a tree-hour | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
-| processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
+| processor stall, its "cpu stall s" and "cpu some avg60", with the speed and the sustained power limit of its processor line; never the load | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, the speed and limit for hours since 2026-12-28T07:42Z | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | compile minutes, and the minutes work was blocked on a compile or a place | explains | `make measure-compare A=<before> B=<after>` | not measured |
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
@@ -67,10 +67,10 @@ Rates are tasks an hour: all, compiled, documentation; then the middle minutes o
 
 | from (UTC) | value | first | what else was set | before | after | word |
 |---|---|---|---|---|---|---|
-| 2026-12-21 | 12, with 8 builders | not said | not read | not taken | compiles took about twice as long, load 44 | none; taken back |
+| 2026-12-21 | 12, with 8 builders | not said | not read | not taken | compiles took about twice as long, load 44 | none; taken back on load alone: it does not show that the processor was short, nor that 12 are too many |
 | 2026-12-24T00:22 | 8 to 10 | not said | `builders` 6 to 9, in three sets | 8.6, 6.5, 2.1; 35.6 | 11.0, 8.9, 2.1; 47.8 | CANNOT TELL, a possible squeeze by the minutes, and no trial of the places alone |
 | 2026-12-24T04:12 to 15:48 | 10 to 2 and back to 8, twelve sets | not said | `builders`, seven sets | not taken | not taken | none; each was set on memory or the disk |
 | 2026-12-26T05:00 | 8 to 10, with 12 builders | none | nothing | 17.4, 12.9, 4.5; 43.0 | 14.2, 11.1, 3.1; 36.2 | CANNOT TELL, on each; 10 kept |
 
 In the last the wait for a place fell by 88 minutes an hour and compile time rose by 66, and the processor stall went from 19% to 28% of the
-time: the processor is the nearer limit from there. The trials before 2026-12-21: `docs/process/audits/build-slot/`.
+time: by the stall the processor is the nearer limit from there, at a speed that was not yet sampled. The trials before 2026-12-21: `docs/process/audits/build-slot/`.

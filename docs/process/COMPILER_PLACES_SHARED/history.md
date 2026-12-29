@@ -1,127 +1,3 @@
-## A builder's gate build first, on trial (2026-12-21, 499 T57)
-
-- **Weighed**: that build in line as any other, or before the tests', lints' and other builds of a builder.
-- **Rejected**: in line: 200 of 208 such builds ran beside others, each a wait of its builder.
-- **Taken**: `gate_build_first`, on trial.
-- **Reopens**: over a day, the gate builds' cargo seconds not under the 213 a build of 2026-12-20 (44,208 s over 208 builds), or the tests',
-  lints' and pre-warms' builds losing more than the gate's gain; a GUESS, which 499 T72 measures.
-
-## The gate build's trial read, and kept (2026-12-25, 499 T72)
-
-- **Weighed**: `gate_build_first` kept, or backed out by the word `off`.
-- **Rejected**: backed out: neither half of the trial's falsifier fired. The gate builds ran 171 s of cargo each, under the 213, and waited
-  a mean 14 s for a place against 131 in the same hours the day before. The builds they passed waited at most 178 s more in all, and
-  those beside them ran 0.98 times as long as beside another tool's build (0.81 to 1.20)
-  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/499-t72-gate-first-day/results.md`).
-- **Taken**: `gate_build_first`, no longer on trial. It covers the whole `l7r-gate` alone: the area programs built from 2026-12-21 to
-  2026-12-24 went in line, and a builder's tree has built one since.
-- **Reopens**: over a day, the waits left to the builds passed adding up to more than the gate builds' own waits fall short of the other
-  long builds'. From 2026-12-24T02:43Z on they were near even, 4,796 s against about 5,200.
-
-## The CPU (2026-12-21 to 2026-12-24, 501 T37, 501 T40)
-
-- **Weighed**: builders' runs level with promotion's, or lowered to a niceness of 10; and, once measured, 10 kept or backed out. It landed
-  at 10: the 5 in 501 T40's line is a slip, as its results file says.
-- **Rejected**: backed out: at like load promotion's builds ran 35% faster and the builders' 4% slower, both ranges wide (501 T40,
-  `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/501-t40-builder-nice/results.md`).
-- **Taken**: `builders_yield_cpu`.
-- **Reopens**: promotion's builds no faster against the builders' at like load over a day, or the builders' build seconds rising by more
-  than promotion's fall.
-
-## The CPU, at 15 (2026-12-26, S1329)
-
-- **Weighed**: 10 kept, or 15 on trial, for `builders_yield_cpu`; and the niceness of a session's autogroup kept beside the process's, or
-  taken out.
-- **Rejected**: 10: it gives promotion 3 times a builder's share of a core, where 9 was intended.
-- **Rejected**: the autogroup's niceness: in the container it changes nothing, two processes on one core sharing it evenly with it and
-  without.
-- **Taken**: `builders_yield_cpu` at 15, by the process's niceness alone, which gives 9.3 times
-  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1329-niceness-share/results.md`).
-- **Reopens**: the builders' build seconds rising by more than promotion's fall, at like load over a day: then back to 10. S1954 measures it.
-
-## The critical two kept back, then one lent as a first place (2026-12-23 and 2026-12-24, 511 T14, 511 T60)
-
-- **Weighed**: the two lent as the short builds' are, one kept back, at most two borrowed by a build, or both kept back. Then, by hand on
-  2026-12-24 with the GM's agreement (`docs/process/audits/build-slot/part-8.md`, no task), one lent once idle.
-- **Rejected**: at most two borrowed by a build: two builds then borrow all four.
-- **Rejected**: place 0 alone kept back: a critical build could still stand on it alone, as check-3636 did for 20 minutes.
-- **Taken**: `critical_first` with both kept, which neither half of its falsifier spoke against after a day (511 T60); then
-  `idle_critical_place_lent`, a build having waited with a place free in 289 of 476 looks. Answers RN-061 with `critical_first`.
-- **Reopens**: a critical build that waits for its first place while an ordinary one stands on place 1.
-
-## Arrival order, one wait a run, no place held idle (2026-12-23 and 2026-12-24, 511 T81, 519 T13)
-
-- **Weighed**: a freed place to whoever looks first, or to the longest waiter; a place taken for each build of a run, or kept between
-  them (by hand, `docs/process/audits/build-slot/part-7.md`, no task); a place held through the wait for a target directory, or given back.
-- **Rejected**: whoever looks first: 24 waits passed 30 minutes in two days, a median of 13 later-come builds served before each (511 T81).
-- **Rejected**: a place for each build: 46 of the 62.5 minutes of one request were waiting.
-- **Rejected**: a place held through that wait: one was, for 1301 s with no CPU used, while a check waited over 1685 s (519 T13).
-- **Taken**: `longest_waiter_first`, `one_wait_a_run` and `no_place_held_idle`. Answers RN-062 with `one_wait_a_run`.
-  Answers RN-208 with `longest_waiter_first`.
-- **Reopens**: a wait over 30 minutes that a later-come build of the same kind passed.
-
-## The count a setting (2026-12-23, 501 T18)
-
-- **Weighed**: the count in the code alone, read from the settings' record by every build, or written beside the places' locks. By hand on
-  the GM's expedited route (`docs/process/audits/build-slot/part-8.md`, no task).
-- **Rejected**: the record read by every build: a kept tool knows no repository, and a suite would read the live count.
-- **Taken**: the file beside the locks, which `make tiers` writes: `one_pool`.
-- **Reopens**: the triggers of the pool's own entry, above.
-
-## Twelve places tried, then ten, and eight kept (2026-12-21 to 2026-12-24, 501 T18)
-
-- **Weighed**: eight, or more. The GM agreed to twelve on 2026-12-21 (499's `request.md`, "2026-12-21: raise the build slots, then the
-  builders"), and on 2026-12-23 to going up a little at a time from eight.
-- **Rejected**: twelve: with eight builders compiles took about twice as long, at a load of 44 on 22 cores
-  (`docs/process/audits/build-slot/part-8.md`). 501 T18 also found less memory room in the hours with more places
-  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/501-t18-third-slot/results.md`). No record says when the count went back.
-- **Rejected**: ten: set that evening, and put back within four hours, when the memory guard killed promotion's runner (commit 65de7902f4).
-- **Taken**: eight, `one_pool`. It was lowered for some hours at a time, after further kills or while the disk stalled, to six, five and four,
-  and once to two, where the build of a hand-in's own fix waited for a place, critical or not (commits f88e1d975e, 1691311f02). It was
-  raised again on the GM's word (`docs/settings/switches.json`, 2026-12-24). Answers RN-061 with `one_pool`. Answers RN-206 with `one_pool`.
-  Answers RN-237 with `one_pool`.
-- **Reopens**: a memory limit over 10 GiB that stays.
-
-## A run's builds joined (2026-12-20 and 2026-12-23, 497 T67, 497 T76, 497 T98)
-
-- **Weighed**: a cargo call for each crate, or one a family, for the crates built on a changed one (497 T67, 497 T76), for a fix-up's lint
-  fix (497 T98), then for whatever a run owes (by hand on the GM's expedited route, `docs/process/audits/build-slot/part-7.md`, no task).
-- **Rejected**: a call for each crate, kept a day earlier by 494 T92, whose line asked for the joined call and whose replay of 12 hours
-  found that it saved nothing (its plan section, and `docs/process/audits/build-slot/part-4.md`). That was before the slots were retired.
-  Over a day 40,843 of the 66,456 s that compiling the dependents took was waiting, and six crates' lint fix took 935 s in turn against 552
-  joined.
-- **Rejected**: every build joined, the short ones too: four short crates took 170 s joined, 134 of them waiting, and 11 in turn.
-- **Rejected**: the two families in one call: the guard's tests turn on features of crates the two share, and cargo would compile those a
-  second way.
-- **Taken**: `builds_joined_by_family`. The dependents' tests took 19.7 s a crate over the day after, against 72.5 the day before.
-- **Reopens**: in more than 10 of the last 50 landed tasks (20%, a GUESS), the builds told alone waiting over 69 s on the mean, half up on
-  the 46 s measured, each wait put to the task that held its tree; or the next five fix-ups of five or more crates taking as long a crate in
-  the lint fix as the one 497 T98 measured.
-
-## The coordinator's build ahead (2026-12-10, 477 T358)
-
-- **Weighed**: the coordinator's tool build in line as any other, or given the next slot.
-- **Rejected**: in line: a slot was waited for 131 s while a message of the GM's stood unread.
-- **Taken**: `coordinator_waits_ahead`.
-- **Reopens**: the coordinator's calls seen waiting for a place, which this rule does not reach.
-
-## An ident of its own (2026-12-25, 528 T06)
-
-- **Weighed**: which decision owns the pool, a question RN-208 had left open: a standing one, this one, or three (pool, order, CPU).
-- **Rejected**: `MEMORY_BOUGHT_WITH_TIME`: it trades a run's time for memory and names no order between builds.
-- **Rejected**: `COMPILER_RUNS_SUPERVISED`: it holds for a run once started.
-- **Rejected**: `MEASURED_MAX_BUILDERS`: it says how many builders there are, and reads this pool's waits to say so.
-- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it says which task is next, and owns the one build that is first for its task's sake.
-- **Rejected**: `TOOL_BUILD_SHARED_BY_CONTENT`: it says when a tool is compiled, not what a compile under way takes of the machine; a refresh that
-  ends for a waiting runner is `TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way`.
-- **Rejected**: three idents: the order and the CPU both rest on `awaited_is_critical`, and the count is weighed again whenever a place is
-  kept for someone.
-- **Taken**: this ident, each rule as the code has it; no behavior changed.
-- **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T06-14-12Z/` - over one day promotion's checks waited 95 minutes in all, 558 s at the longest, and
-    builders' trees 3,404, eight waits over 30 minutes; 34 of 4,698 samples held more than nine compilers, 28 at the most.
-- **Reopens**: a rule on which compile goes first found in the code that this card does not hold.
-
 ## The joined builds placed here (2026-12-25, 528 T34)
 
 - **Weighed**: which decision owns `builds_joined_by_family`: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, or
@@ -229,3 +105,13 @@
   once those have doubled or halved (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`). RN-224's ruling stands and is held there.
 - **Rejected**: both kept: each such landing would ask for a trial, whether or not compiles moved.
 - **Reopens**: a landing that made compiles much cheaper, by any count, with the answer still called SETTLED.
+
+## 2026-12-29: twelve places were refused on load alone (S2891)
+
+- **Weighed**: the refusal of twelve (the entry of 2026-12-21 to 2026-12-24 above) against what it rests on: load 44 on 22 cores and compiles about
+  twice as long. Load counts what waits on the disk too, so it does not show the processor short. The GM, 2026-12-29: "if our checklist is wrong
+  because it is considering load instead of CPU, then the fix is to file a documentation task to fix the checklist".
+- **Rejected**: the stall of that day read now: the kept samples begin on 2026-12-22.
+- **Taken**: `one_pool`, eight as it stands. The sheets and the setting's text read the processor by its stall, speed and power limit, and say of
+  twelve that it was taken back on load alone.
+- **Reopens**: a count of places, or a word on one, resting on load again.

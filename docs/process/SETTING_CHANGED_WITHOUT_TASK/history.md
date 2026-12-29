@@ -98,3 +98,13 @@
 - **Rejected**: the wait as a figure that judges: more places always lower it, whatever they cost in compile time.
 - **Rejected**: the logs alone for the hours stood still: in the move of 2026-12-29 they show 18:51Z to 19:21Z of 17:55Z to 19:24Z, so the rest is given by hand.
 - **Reopens**: an UP followed by a trial called WORSE, or builders that wait while the look says STAYS with memory at rest.
+
+## The processor is read by its stall, not by the load (2026-12-29, S2891)
+
+- **Weighed**: a first attempt: the sheets of `builders`, `builders-light`, `compiler-places` and `research-trees` had one row, "processor stall and load against the
+  cores", and the text of `compiler-places` called the processor its bound on load 44 alone. Load counts what waits on the disk too.
+- **Taken**: `judged_by_kind`, as it stands: the row is the stall, with the speed and the sustained power limit, and each old trial that rests on
+  load alone says so (`.settings/sheets/CLAUDE.md`, "How a value is judged").
+- **Rejected**: the share of the cores in use named now: the sampler does not keep it (S2941).
+- **Rejected**: the old trials' figures filled in from the samples: those of 2026-12-21 are gone, and a figure not taken is never filled in afterwards.
+- **Reopens**: a value of a setting kept or taken back on load alone.

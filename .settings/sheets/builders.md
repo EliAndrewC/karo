@@ -12,7 +12,7 @@ Load this file when: you set `builders`, or judge a value of it.
 | price of a finished task, in thousands of tokens weighed by price | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
-| processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
+| processor stall, its "cpu stall s" and "cpu some avg60", with the speed and the sustained power limit of its processor line; never the load | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, the speed and limit for hours since 2026-12-28T07:42Z | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes waited for a first compiler place, its slot-wait minutes a tree-hour | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
@@ -53,7 +53,7 @@ Which still stand, asked before another trial: `make settled SET=builders TO=<va
 
 Since 529 T11: `make trials SET=builders`. Before it, by hand:
 
-No trial before 2026-12-25 said which kind was put first. Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.
+No word below rests on load. No trial before 2026-12-25 said which kind was put first. Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.
 
 | from (UTC) | value | first | what else was set | before | after | word |
 |---|---|---|---|---|---|---|

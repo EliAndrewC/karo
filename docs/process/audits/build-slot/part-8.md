@@ -31,8 +31,9 @@ over it, eight stands where there is none, and a memory limit under 10 GiB lower
 - **Not the record read by every build**, as 499 T83's unlanded branch had it (`e68999535c`, by `jq`). A kept tool knows its tokens' directory and no repository, and a test suite would read the live count.
   Price: the count stands in two places. `make tiers` says so where they differ, as after the cache is cleared, with the line that mends it.
 
-What bounds it is the processor and not memory alone: 12 places with 8 builders on 2026-12-21 ran at load 44 on 22 cores, and compiles took about
-twice as long. Memory's own line (`mem_limit.rs`) holds 13 at 10 GiB, so a count past that does nothing there.
+What bounds it is read by the processor's stall, speed and power limit, not by load, which counts what waits on the disk too
+(`.settings/sheets/CLAUDE.md`, "How a value is judged"). 12 places with 8 builders on 2026-12-21 were taken back on load alone, 44 on 22 cores, with
+compiles about twice as long: that does not show the processor was short, and the stall of that day is no longer on record. Memory's own line (`mem_limit.rs`) holds 13 at 10 GiB, so a count past that does nothing there.
 
 The default stays eight and is a GUESS, as is any count tried. Judge one after a day by `make task-time`'s compile and waiting minutes together.
 Falsifier: the two together no lower than at the count before, or memguard killing a compiler (GUESS); then set the old count back. A tree
