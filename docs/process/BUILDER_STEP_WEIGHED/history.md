@@ -10,6 +10,15 @@
 - **Rejected**: a date in place of a task: nothing closes on a date, and a guessed one would file a step still needed.
 - **Reopens**: a step taken out late whose row said `for good`, or an ended one filed and put back.
 
+## 2026-12-29: the row of `make decide` says what it saves (S2966)
+
+- **Weighed**: a further attempt after S2256, not enough because other: it judged the row before a program weighed rows, which then asked for the fault counted.
+- **Taken**: by `row_judged`, unchanged: the step stays, its fault the plan ruled BLOCKED while its builder can still mend it, 475 minutes a day saved against
+  314.6 taken (`measurements/2026-12-29/s2966-decide-row/`). The row states the minutes of 2026-12-28 in place of 2026-12-26's.
+- **Rejected**: the step taken out. The plan review reads the bundle it makes, and runs while the builder builds on the GM's word (RN-243).
+- **Rejected**: the refusals of a section's form as the fault counted. They are one part of what the step does, and cost a rerun each.
+- **Reopens**: the step's minutes a day above what it saves, or its row refused by its reader.
+
 ## 2026-12-29: the check of new ties to the map project is taken out (S2901)
 
 - **Weighed**: a further attempt after F532.T06, which put the step in, not enough because other: its row did not say until when it was needed. S2906 has every row say so.
