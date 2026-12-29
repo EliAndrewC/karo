@@ -201,6 +201,17 @@
 - **Rejected**: an agent already on the tier passed over in silence: a set that changes nothing is refused for one, and so for each.
 - **Reopens**: agents set one by one again for one reason.
 
+## A set tried on the tests that read it (2026-12-29, S2887, `set_by_command`)
+
+- **Weighed**: a further attempt after S2880, not enough because other: it mended the one test that a set, 29ba251a5a, had turned red in a promotion,
+  and any other test that reads these files could be the next. S2635 and S2875 had left a set with one scan, held to be all that reads them.
+- **Taken**: the programs of the correctness tier's tree, since the coordinator's tree builds none. The set's files are laid over that
+  tree's in a mount namespace of the run's own, because a test reads the tree its program was built in.
+- **Taken**: a red counts only for a test that is green without the set, since that tree may stand at another commit or move meanwhile.
+- **Rejected**: building the crates anew: it takes minutes, and a set was made to compile nothing.
+- **Rejected**: a set refused where no program stands: it would wait for a promotion again.
+- **Reopens**: a test red on `develop` or in a promotion for a set, or a set refused for a red not its own.
+
 ## Builders that mend failing tests, on Sonnet ahead of their trial (2026-12-29, S2860, the GM)
 
 - **Weighed**: every builder of a red on the session's model, as S2591, S2596 and S2864 left it, against Sonnet where the red is in tests alone. The GM

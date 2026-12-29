@@ -203,6 +203,10 @@
     },
     {
       "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     }
   ],

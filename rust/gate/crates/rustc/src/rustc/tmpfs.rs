@@ -44,7 +44,7 @@ pub(super) fn listing(at: &Path) -> PathBuf {
 pub(super) const WRAP: &str = "KARO_TESTS_TMPFS_WRAP";
 
 // The program that makes the namespaces.
-const UNSHARE: &str = "unshare";
+pub(super) const UNSHARE: &str = "unshare";
 
 // The tmpfs's cap: a GUESS knob. Its pages cost memory only as they are written, and a test that writes past the cap fails with ENOSPC,
 // so the cap is set far above the 4.9 MB that the largest suite measured used.
@@ -70,7 +70,7 @@ extern "C" {
 }
 
 // The caller's uid and gid, as words.
-fn ids() -> (String, String) {
+pub(super) fn ids() -> (String, String) {
     // SAFETY: getuid(2) and getgid(2) always succeed and touch no memory
     unsafe { (getuid().to_string(), getgid().to_string()) }
 }

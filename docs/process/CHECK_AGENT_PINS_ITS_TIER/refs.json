@@ -74,6 +74,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/laid_over.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
@@ -126,6 +130,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/plan/src/plan/second.rs",
     "rust/gate/crates/plan/src/plan/second/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/laid_over.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/laid_over.rs",
     "rust/gate/crates/task_tick/src/wording/rule.rs",
     "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
@@ -283,6 +289,14 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2880"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2887"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "470 T103"
     },
     {
@@ -396,6 +410,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2879"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2887"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1662,6 +1680,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/second/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/laid_over.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/laid_over.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/rule.rs",

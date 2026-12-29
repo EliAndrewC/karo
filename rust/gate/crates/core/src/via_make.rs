@@ -182,6 +182,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("rust test-no-counters", "counters-inert"),
     ("rust test-times", "test-times"),
     ("rust under-load", "under-load"),
+    ("rust laid-over", "agent-model"),
     ("rust check", "builder-checks"),
     ("rust dead", "static"),
     ("pool map", "map"),

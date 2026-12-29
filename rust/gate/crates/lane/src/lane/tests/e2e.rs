@@ -57,6 +57,10 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
     make(&["A=a", "MODEL=sonnet", "WHY=it \"reads\""]);
     let asked = calls(&note);
     let words: Vec<String> = asked.iter().map(|(_, words)| words.join("|")).collect();
+    // the tests that read the files are asked before they are filed
+    let tried = words[3].strip_prefix("rust|laid-over|/").unwrap();
+    assert!(tried.ends_with("|.settings/agent-models.json|.claude/agents/a.md"));
+    let words = [&words[..3], &words[4..]].concat();
     assert_eq!(
         words,
         [
@@ -83,6 +87,19 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
         .1
         .ends_with("b.md .claude/agents/c.md .claude/agents/d.md"));
 
+    // a test that disagrees ends it there, and nothing is filed; any other failure to ask one does not
+    let gate = top.join("scripts/gates/karo-gate.sh");
+    let noted = std::fs::read_to_string(&gate).unwrap();
+    for (code, last) in [(3, "rust"), (2, "lane")] {
+        let text = format!("{noted}[ \"$1\" != rust ] || exit {code}\n");
+        karo_gate_core::write_executable(&gate, &text);
+        let mut make = std::process::Command::new("make");
+        make.args(["agent-model", "A=a", "EFFORT=low", "WHY=cheap"]);
+        let done = make.current_dir(top).output().unwrap();
+        assert_eq!(done.status.success(), code == 2, "{done:?}");
+        assert_eq!(calls(&note).pop().unwrap().1[0], last);
+    }
+
     let dir = held_repo("lane-agent-model");
     let root = dir.path();
     git(root, &["config", "user.name", "Tester"]);
@@ -90,7 +107,7 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
     for file in [".settings/agent-models.json", ".claude/agents/a.md"] {
         karo_gate_core::ci::fixtures::put(&coordinator, file, "set\n");
     }
-    let (msg, words) = &asked[3];
+    let (msg, words) = &asked[4];
     let env = |name: &str| (name == "MSG").then(|| msg.clone());
     let said = cli(&words[1..], &coordinator, Path::new("/no/such"), &env);
     assert_eq!(said.code, 0, "{}", said.stderr);

@@ -175,7 +175,7 @@ fn placed<'a>(found: &'a [PathBuf], goes: Vec<Built<'_>>) -> Built<'a> {
 
 // The variables `cargo test` gives the test binaries of the crate `manifest`, and the file `git` its tests tell of each real `git`
 // they start (`git_starts.rs`).
-fn cargo_s(world: &World, manifest: &Path, git: &Path) -> BTreeMap<String, String> {
+pub(super) fn cargo_s(world: &World, manifest: &Path, git: &Path) -> BTreeMap<String, String> {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let target = world
         .target_override

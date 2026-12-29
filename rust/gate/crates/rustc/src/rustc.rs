@@ -38,6 +38,7 @@ mod git_starts;
 mod given_back;
 mod held_crates;
 mod kept;
+mod laid_over;
 mod left;
 mod light;
 mod lint;
@@ -749,8 +750,13 @@ fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
 }
 
 fn world_here(make: String) -> World {
-    let began = karo_event_log::guards::event_log_hooks::began();
     let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
+    world_in(tree, make)
+}
+
+// The world of the tree at `tree`, whichever tree asks.
+fn world_in(tree: PathBuf, make: String) -> World {
+    let began = karo_event_log::guards::event_log_hooks::began();
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let name = tree
         .file_name()
@@ -922,6 +928,15 @@ pub fn cli(args: &[String]) -> Reply {
         let mut world = world_here(phase::run_target(&taker.run_what, cmd));
         let shared = std::mem::take(&mut world.shared);
         return shared::tool(&world, shared, &args[1..]);
+    }
+    // a set tried on the programs that stand in the correctness tier's tree, which writes no check's directory: no lock
+    if let (laid_over::STEP, Some(here)) = (cmd, args.get(1)) {
+        let here = Path::new(here);
+        let common = karo_text::layout::common_git_dir(here);
+        let trees = karo_text::builder_pool::read_all(&common);
+        let tier = trees.into_iter().find(karo_text::builder_pool::Tree::check);
+        let tier = tier.map(|t| world_in(t.tree, phase::run_target(&taker.run_what, cmd)));
+        return laid_over::run(here, tier.as_ref(), &args[2..]);
     }
     let run = || {
         checks(

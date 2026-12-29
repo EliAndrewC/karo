@@ -21,7 +21,7 @@ port-integrated: ## [project] PORT INTEGRATED - make done rolls the map-rolling 
 port-rust-only: ## [project] PORT RUST-ONLY - the default while any stage is Python: no landing waits on the Python stages after the Rust front, make done rolls no map, make land lands on the Rust stage gate alone (feature 444 FR-023)   REASON="..."
 ##  REASON=<text>  why the port goes rust-only - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=port STATE=rust-only MSG="port rust-only"
-# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
+# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 research-deferred: ## [project] RESEARCH DEFERRED - no research-pass dispatch and no make page-session starts unasked (RESEARCH_OK="<reason>" escapes, recorded); no task whose own work is an internet search for new sources is handed out, one filed later neither, and a search at work ends its page and hands in; work on the record goes on, make page-session WORK=documentation (S1565); a physical task's boxes may be answered `deferred: UNRESEARCHED`; a port stage's end lists its backlog, unsearched (feature 451 T244)   REASON="<the GM's words>"
 ##  REASON=<text>  why research is deferred - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=deferred MSG="research deferred"
@@ -44,7 +44,7 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  exit $$rc
 # A set's two files are committed and filed in the coordinator's tree alone; a builder's go in with its hand-in (S2635).
 # PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command
-agent-model:    ## [project] the model and effort each agent of .claude/agents runs on, from .settings/agent-models.json: with no word every agent, those not yet measured first, then the settings builder-model and builder-effort; with A= alone that agent's row; with WHY= one agent or several set, each one's row and its file's model and effort written together, then in one commit filed onto staging and develop at once from the coordinator's tree, no task owed and nothing compiled (S2635, S2875)   [A="<agent> ..." [MODEL=] [EFFORT=] WHY="<why>" [TRIED=] [WHERE=]]
+agent-model:    ## [project] the model and effort each agent of .claude/agents runs on, from .settings/agent-models.json: with no word every agent, those not yet measured first, then the settings builder-model and builder-effort; with A= alone that agent's row; with WHY= one agent or several set, each one's row and its file's model and effort written together, then in one commit filed onto staging and develop at once from the coordinator's tree, no task owed and nothing compiled (S2635, S2875), once the tests that read them pass on the programs that stand, else put back (S2887)   [A="<agent> ..." [MODEL=] [EFFORT=] WHY="<why>" [TRIED=] [WHERE=]]
 ##  A=<agents>       the agent, by its file's name in .claude/agents; several apart by spaces take the same words, all or none
 ##  MODEL=<model>    opus or sonnet, or session with EFFORT=session: whatever the session runs on; left out, as it is
 ##  EFFORT=<effort>  low, medium, high, xhigh or max; left out, as it is
@@ -56,6 +56,7 @@ agent-model:    ## [project] the model and effort each agent of .claude/agents r
 	  $(UNBUILT) "$$gate" check agent-models set "$$A" "$$MODEL" "$$EFFORT" "$$WHY" "$$TRIED" "$$WHERE" || exit $$?; \
 	  if [ "$$($(UNBUILT) "$$gate" layout coordinator)" != "$$top" ]; then echo "not committed: this is not the coordinator's tree, so both files go in with this tree's own hand-in"; exit 0; fi; \
 	  set -- $$A; who="$$*"; [ $$# -le 3 ] || who="$$# agents"; for a in "$$@"; do set -- "$$@" ".claude/agents/$$a.md"; shift; done; \
+	  $(UNBUILT) "$$gate" rust laid-over "$$top" .settings/agent-models.json "$$@"; [ $$? != 3 ] || exit 1; \
 	  MSG="chore: agent-model $$who $$MODEL $$EFFORT - $$WHY" "$$gate" lane setting-filed .settings/agent-models.json "$$@"
 # PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly
