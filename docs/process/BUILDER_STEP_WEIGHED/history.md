@@ -174,3 +174,11 @@
 - **Taken**: by `own_page_told`, changed: such a row is told of in its builder's tree. Promotion's red was the first word of it.
 - **Rejected**: a refusal that falls once the answers change. A refused row could then be reworded past its reader (S2438).
 - **Reopens**: over 1 in 12 of the changes under the bound sent to a review, or a reader's refusal of the row as it stands now.
+
+## 2026-12-29: `make decide` and `make plan-delta` both stay (S2972)
+
+- **Weighed**: the reader's note that `make plan-delta` does what `make decide` does, its row saying "bundles the changed plan sections for a review".
+- **Taken**: both stay, by `reader_notes_filed`, unchanged. `decide` bundles one named task's whole section; `plan-delta` only the blocks changed or owed
+  since their verdict. No run is doubled: `decide` says when `plan-delta` would add nothing (S2304).
+- **Rejected**: the rows reworded. Their words already say which is which, and an answer changed asks the reader again.
+- **Reopens**: builders that run both on one unchanged section.
