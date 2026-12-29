@@ -167,7 +167,7 @@ fn the_command_reads_the_usage_log_and_the_builders_transcripts() {
         })
         .concat();
     for n in 1..=12 {
-        let path = home.join(format!(".claude/projects/{trees}-b{n}/s.jsonl"));
+        let path = home.join(format!(".claude/projects/{trees}-b{n}/s{n}.jsonl"));
         put(&path, &text);
         let file = std::fs::File::options().write(true).open(&path).unwrap();
         file.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW))
@@ -182,7 +182,7 @@ fn the_command_reads_the_usage_log_and_the_builders_transcripts() {
     // the first of them ended at NOW, so the hour before it is not whole
     let got = ask(NOW);
     assert!(got.code == 1 && got.stderr.contains("kept whole from"));
-    let ended = home.join(format!(".claude/projects/{trees}-light1/s.jsonl"));
+    let ended = home.join(format!(".claude/projects/{trees}-light1/ended.jsonl"));
     put(&ended, &text);
     let file = std::fs::File::options().write(true).open(&ended).unwrap();
     let at = std::time::Duration::from_secs(NOW - HOUR_S);

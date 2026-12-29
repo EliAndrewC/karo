@@ -20,6 +20,7 @@ pub mod runner;
 pub mod session_proc;
 pub mod short_reads;
 pub mod shown;
+pub mod transcripts;
 pub mod tree_memory;
 pub mod turns;
 pub mod wait_cond;

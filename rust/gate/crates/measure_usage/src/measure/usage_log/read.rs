@@ -1,7 +1,7 @@
 // THE TRANSCRIPTS A TASK'S USAGE LINE IS READ FROM: which are the task's ([`Index`]), and what each holds ([`read`]) - its model turns,
 // their tokens and tool calls, and when each call began and ended.
 //
-// A TASK'S are every transcript under `~/.claude/projects/-karo*` whose prompt carries the task's `BUILDER-BRIEF` marker, or opens
+// A TASK'S are every transcript under the project's folders of `~/.claude/projects` whose prompt carries the task's `BUILDER-BRIEF` marker, or opens
 // `CLOSE-OUT <feature> <task>` (its close-out's agents, `.claude/workflows/close-out.js`), and every agent under one of them. A prompt
 // is every text before the first answer: a workflow's agent gets the user's request first and its own task second.
 
@@ -10,6 +10,7 @@ use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
 use karo_base::soft_cap::object;
+use karo_lane_facts::transcripts::{folders, once};
 use karo_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
@@ -204,6 +205,15 @@ fn walk(dir: &Path, since: f64, out: &mut Vec<PathBuf>) {
     }
 }
 
+// The transcripts under each of `dirs` last written at or after `since`.
+fn under_all(dirs: impl IntoIterator<Item = PathBuf>, since: f64) -> Vec<PathBuf> {
+    let mut all = Vec::new();
+    for dir in dirs {
+        walk(&dir, since, &mut all);
+    }
+    all
+}
+
 // When `path` was last written, in epoch seconds; 0 where that cannot be read.
 pub fn written(path: &Path) -> f64 {
     std::fs::metadata(path)
@@ -222,29 +232,23 @@ fn flow(path: &Path) -> Option<&Path> {
 }
 
 impl Index {
-    // The project's transcripts under `projects` last written at or after `since`.
+    // The project's transcripts under `projects` last written at or after `since`, each once.
     pub fn new(projects: &Path, since: f64) -> Self {
-        Self::opening("-karo", projects, since)
+        Self::read(once(under_all(folders(projects), since)))
     }
 
     // Every transcript under `projects`, whatever its folder is called: whose it is, [`super::sources`] tells. For tokens alone: a
-    // trial's prompt may quote a task's brief.
+    // trial's prompt may quote a task's brief. A copy is read too: there each message is counted once by its id.
     pub fn every(projects: &Path, since: f64) -> Self {
-        Self::opening("", projects, since)
+        let all = std::fs::read_dir(projects).into_iter().flatten().flatten();
+        let mut all = under_all(all.map(|d| d.path()), since);
+        all.sort();
+        Self::read(all)
     }
 
-    // The transcripts under `projects` of the directories whose names open with `ours`.
-    fn opening(ours: &str, projects: &Path, since: f64) -> Self {
-        let mut all = Vec::new();
-        for project in std::fs::read_dir(projects).into_iter().flatten().flatten() {
-            let name = project.file_name();
-            let name = name.to_string_lossy();
-            if name.starts_with(ours) {
-                walk(&project.path(), since, &mut all);
-            }
-        }
-        all.sort();
-        let all = all.into_iter().map(|p| (head(&p), p));
+    // Each of `paths` with its head.
+    fn read(paths: Vec<PathBuf>) -> Self {
+        let all = paths.into_iter().map(|p| (head(&p), p));
         Self {
             all: all.map(|(h, p)| (p, h)).collect(),
         }
@@ -252,12 +256,7 @@ impl Index {
 
     // Those of the one project directory `dir`.
     pub fn of_project(dir: &Path, since: f64) -> Self {
-        let mut all = Vec::new();
-        walk(dir, since, &mut all);
-        let all = all.into_iter().map(|p| (head(&p), p));
-        Self {
-            all: all.map(|(h, p)| (p, h)).collect(),
-        }
+        Self::read(under_all([dir.to_path_buf()], since))
     }
 
     // The transcripts the tasks' lines are read from, each last written at or after `since`, a time no transcript of theirs is older

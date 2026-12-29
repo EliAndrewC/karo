@@ -10,6 +10,7 @@
 use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
 
+use karo_lane_facts::transcripts;
 use serde_json::{json, Map, Value};
 
 use super::{first_chars, py_lines, reply};
@@ -91,17 +92,11 @@ fn read_run(transcript: &Path) -> (Value, Value) {
     (meta, fold_usage(&records))
 }
 
-// Every subagent transcript of this repository's sessions: those of `/karo` and of the trees under it, whose project folders are named
-// for their paths.
-fn transcripts(root: &Path) -> Vec<PathBuf> {
+// Every subagent transcript of this repository's sessions, once: those of its checkout and of the trees under it, whose project folders
+// are named for their paths.
+fn agents(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
-    for project in children(root) {
-        if !project
-            .file_name()
-            .is_some_and(|n| n == "-karo" || n.to_string_lossy().starts_with("-karo-"))
-        {
-            continue;
-        }
+    for project in transcripts::folders(root) {
         for session in children(&project) {
             found.extend(
                 children(&session.join("subagents"))
@@ -110,7 +105,7 @@ fn transcripts(root: &Path) -> Vec<PathBuf> {
             );
         }
     }
-    found
+    transcripts::once(found)
 }
 
 // `(one row per agent type, one row per ad-hoc type)`. `since` is inclusive and `until` exclusive, against each run's first timestamp.
@@ -339,7 +334,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     let Some(asked) = parse(args, default_root) else {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
-    let runs: Vec<(Value, Value)> = transcripts(Path::new(&asked.root))
+    let runs: Vec<(Value, Value)> = agents(Path::new(&asked.root))
         .iter()
         .map(|t| read_run(t))
         .collect();

@@ -2,7 +2,7 @@
 // transcript's reads of every `.md` file, ranked (`reads/rank.rs`). It is a subcommand because the analysis is asked for again and
 // again, and a scratch script of it would only be copied each time.
 //
-// A builder is a subagent transcript under a `-karo*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature>
+// A builder is a subagent transcript under a folder of this project's in `--projects` whose first prompt has a `BUILDER-BRIEF <feature>
 // T<n>` line. It is counted where the UTC day of its first timestamp is one of `--day`'s (a comma list) and, with `--before`, where it
 // started before that ISO time. A call counts when a Read's path, a Grep tool's path or glob, or a Bash's command matches a `--name`
 // pattern, or a Bash's command matches `--also` (a command that prints the files' text without naming them, as `make plan-section`
@@ -28,6 +28,7 @@ use fancy_regex::Regex;
 use karo_base::diff::{rows, Row};
 use karo_gate_core::record::args::{given_root, parse, Spec};
 use karo_gate_core::record::bundle::thousands;
+use karo_lane_facts::transcripts::{folders, once};
 use serde_json::Value;
 
 use super::events::re;
@@ -228,13 +229,13 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     out
 }
 
-// Every subagent transcript under the `-karo*` projects of `projects`, one for each file name, in path order.
+// Every subagent transcript under this project's folders of `projects`, one for each file name, in path order.
 #[must_use]
 pub fn transcripts(projects: &Path) -> Vec<PathBuf> {
     every_transcript(projects, |p| p.to_string_lossy().contains("/subagents/"))
 }
 
-// Every transcript under the `-karo*` projects of `projects` that `keep` keeps, one for each file name, in path order.
+// Every transcript under this project's folders of `projects` that `keep` keeps, one for each file name, in path order.
 pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
     fn walk(dir: &Path, keep: &dyn Fn(&Path) -> bool, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -247,15 +248,10 @@ pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<Pa
         }
     }
     let mut all = Vec::new();
-    for e in std::fs::read_dir(projects).into_iter().flatten().flatten() {
-        if e.file_name().to_string_lossy().starts_with("-karo") {
-            walk(&e.path(), &keep, &mut all);
-        }
+    for folder in folders(projects) {
+        walk(&folder, &keep, &mut all);
     }
-    all.sort();
-    let mut seen = HashSet::new();
-    all.retain(|p| seen.insert(p.file_name().map(std::ffi::OsStr::to_os_string)));
-    all
+    once(all)
 }
 
 // The builder of `path`, counted, where it is one in the asked window.

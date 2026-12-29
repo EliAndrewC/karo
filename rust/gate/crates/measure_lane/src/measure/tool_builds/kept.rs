@@ -122,7 +122,7 @@ pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
     out
 }
 
-// Every `*.jsonl` under `dir`, at any depth, changed since `since` (epoch seconds).
+// Every `*.jsonl` under `dir`, at any depth, each transcript once, changed since `since` (epoch seconds).
 #[must_use]
 pub fn transcripts(dir: &Path, since: f64) -> Vec<PathBuf> {
     let floor = UNIX_EPOCH + Duration::from_secs_f64(since.max(0.0));
@@ -142,8 +142,7 @@ pub fn transcripts(dir: &Path, since: f64) -> Vec<PathBuf> {
             }
         }
     }
-    out.sort();
-    out
+    karo_lane_facts::transcripts::once(out)
 }
 
 // The runs of every transcript under `dir` changed since the window began.

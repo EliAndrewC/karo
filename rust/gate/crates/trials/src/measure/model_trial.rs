@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_lane_facts::transcripts;
 use serde_json::{json, Value};
 
 use super::{at, reply};
@@ -257,9 +258,9 @@ impl Trial {
     // their clones stand in.
     fn transcripts_of(&self, agent: &str) -> Vec<PathBuf> {
         let mut found = Vec::new();
-        let projects = children(&self.projects)
+        let projects = transcripts::folders(&self.projects)
             .into_iter()
-            .filter(|p| named(p, "-karo", "") && !p.to_string_lossy().contains("-karo-tmp-kept-"));
+            .filter(|p| !p.to_string_lossy().contains("-tmp-kept-"));
         for entry in projects.flat_map(|p| children(&p)) {
             if named(&entry, "", ".jsonl") && headless_run_of(&entry, agent) {
                 found.push(entry);
@@ -284,7 +285,7 @@ impl Trial {
                 }
             }
         }
-        found
+        transcripts::once(found)
     }
 
     // The recorded runs of a check, newest first, with their verdict words.

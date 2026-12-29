@@ -4,7 +4,7 @@
 //
 // The budgets are each a GUESS, a constant here but the cache's (`KARO_CACHE_BUDGET_GB`): each place's size as once measured, less what
 // the sweep would take of it, with room over it. Their sum is under half the 461 GB disk. Of the session transcripts only this
-// project's, `~/.claude/projects/-karo*`, are counted, since that directory is every container's and the host's; nothing of ours
+// project's, `~/.claude/projects/-karo*` and those of its name before, are counted, since that directory is every container's and the host's; nothing of ours
 // removes them, Claude Code's own `cleanupPeriodDays` does.
 //
 // The places within the clones and the mirror (`sweep/leftovers.rs`) each have a line of their own but are not added to the total
@@ -22,6 +22,7 @@ use std::time::SystemTime;
 use super::super::{sweep, Config};
 use super::{gb, hours};
 use karo_hooks::protocol::Reply;
+use karo_lane_facts::transcripts;
 use karo_text::layout::WORKTREES;
 
 const GB: u64 = 1_000_000_000;
@@ -154,7 +155,8 @@ fn places(c: &Config) -> Vec<Place> {
     let mine = |m: &std::fs::Metadata| m.uid() == c.uid;
     // this project's transcripts alone: the mirror's slug, and every path under it (its clones'), never another project's
     let slug = slug_of(&c.mirror);
-    let ours = |n: &str| n == slug || n.starts_with(&format!("{slug}-"));
+    let names = transcripts::every_name(&slug);
+    let ours = |n: &str| names.iter().any(|own| transcripts::after(n, own).is_some());
     let tmp_root = c.root.clone();
     let own = sweep::layout_trees(c);
     let mut sessions = Vec::new();
@@ -178,8 +180,9 @@ fn places(c: &Config) -> Vec<Place> {
         ),
         place(
             format!(
-                "this project's session transcripts {}/{slug}*",
-                c.projects.display()
+                "this project's session transcripts {}/{}*",
+                c.projects.display(),
+                names.join("*, ")
             ),
             10 * GB,
             dirs(&c.projects, &|n, _| ours(n), &|n| format!("project {n}")),

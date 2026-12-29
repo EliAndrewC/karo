@@ -10,6 +10,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_trials::measure::subagent_cache::commas;
+use karo_lane_facts::transcripts::{folders, once};
 use serde_json::Value;
 
 use super::super::model_trial::{fold_usage, records_of};
@@ -105,18 +106,14 @@ fn part_of(text: &str, feature: &str, task: &str) -> Option<Part> {
         .then_some(Part::Builder(" (fix round)"))
 }
 
-// Every transcript under the checkout's project directories: the sessions', their agents' and their workflows' agents'.
+// Every transcript under the checkout's project directories, once: the sessions', their agents' and their workflows' agents'.
 fn transcripts(projects: &Path) -> Vec<PathBuf> {
     let entries = |dir: &Path| {
         let read = std::fs::read_dir(dir).into_iter().flatten().flatten();
         read.map(|e| e.path()).collect::<Vec<_>>()
     };
     let mut found = Vec::new();
-    let mut left = entries(projects);
-    left.retain(|p| {
-        p.file_name()
-            .is_some_and(|n| n.to_string_lossy().starts_with("-karo"))
-    });
+    let mut left = folders(projects);
     while let Some(path) = left.pop() {
         if path.extension().is_some_and(|e| e == "jsonl") {
             found.push(path);
@@ -124,8 +121,7 @@ fn transcripts(projects: &Path) -> Vec<PathBuf> {
             left.extend(entries(&path));
         }
     }
-    found.sort();
-    found
+    once(found)
 }
 
 fn type_of(transcript: &Path) -> String {

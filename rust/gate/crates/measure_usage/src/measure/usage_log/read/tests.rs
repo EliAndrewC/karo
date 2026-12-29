@@ -9,6 +9,22 @@ fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
     found.iter().map(|(p, _)| stem(p)).collect()
 }
 
+// Catches a task's transcripts of before the project's folder was renamed left out of its line, and a copied one read twice.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_task_s_transcripts_are_found_by_either_name_of_the_project_and_once() {
+    let dir = TempDir::new("usage-read-renamed");
+    for at in [
+        "-diagram--worktrees-b1/old.jsonl",
+        "-diagram--worktrees-b1/both.jsonl",
+        "-karo--worktrees-b1/both.jsonl",
+    ] {
+        put(&dir.join(at), &brief_at(NOW, "494", "T90"));
+    }
+    let index = Index::new(&dir, 0.0);
+    assert_eq!(names(&index.of("494", &tasks(&["T90"]))), ["old", "both"]);
+}
+
 #[test]
 fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     let dir = TempDir::new("usage-read-head");

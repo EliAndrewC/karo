@@ -70,6 +70,23 @@ fn a_builder_is_each_builder_s_transcript_in_a_pool_tree_of_the_clone() {
     assert!(none.stays.is_empty() && none.since.is_infinite());
 }
 
+// Catches the builders of before the project's folder was renamed passed over, as `make throttle-spend` did over every hour before
+// 2026-12-29T19:25Z, and one whose transcript was copied to the new name taken for two.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_builder_is_found_by_either_name_of_the_project_and_once() {
+    let dir = TempDir::new("at-work-renamed");
+    put(&dir, "-diagram--worktrees-b1/old.jsonl", "builder", (0, 50));
+    put(&dir, "-diagram--worktrees-b2/on.jsonl", "builder", (60, 90));
+    put(&dir, "-karo--worktrees-b2/on.jsonl", "builder", (60, 90));
+    put(&dir, "-karo--worktrees-b1/new.jsonl", "builder", (100, 150));
+    let got = read(Path::new("/karo/.git"), &dir.join("projects"));
+    let trees: Vec<(&str, f64)> = got.stays.iter().map(|s| (&*s.tree, s.from)).collect();
+    let want = [("b1", after(0)), ("b2", after(60)), ("b1", after(100))];
+    assert_eq!(trees, want);
+    assert!((got.since - after(50 + LATE)).abs() < 1e-9);
+}
+
 // Catches a tree counted twice at one time, and time outside the stretch counted.
 #[test]
 fn a_tree_counts_once_at_a_time_and_only_inside_the_stretch() {

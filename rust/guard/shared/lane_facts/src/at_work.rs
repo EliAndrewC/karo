@@ -2,7 +2,7 @@
 // nobody in it. The one reading for whatever counts builders at work in the past (`make throttle-spend`).
 //
 // A BUILDER IS ITS TRANSCRIPT: a session that Claude Code started as the agent [`BUILDER`] in a pool tree writes one `<session>.jsonl`
-// under the tree's directory of `~/.claude/projects`. Its first dated line is the start, its last dated line the end. So a builder counts
+// under the tree's directory of `~/.claude/projects`, by either name the project has had ([`transcripts`]). Its first dated line is the start, its last dated line the end. So a builder counts
 // whoever launched it, and one that was killed ends where it stopped. The file's own time is not the end: undated lines are written to it
 // later, 47 minutes after two builders killed on 2026-12-27.
 //
@@ -18,13 +18,15 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use karo_os::iso;
 use karo_text::builder_pool::is_light;
 use karo_text::layout::WORKTREES;
 use serde_json::Value;
+
+use crate::transcripts;
 
 // The agent a builder is started as (`.claude/agents/builder.md`).
 const BUILDER: &str = "builder";
@@ -105,26 +107,33 @@ fn ended(path: &Path) -> Option<f64> {
 #[must_use]
 pub fn read(common: &Path, projects: &Path) -> Read {
     let trees = common.with_file_name(WORKTREES).display().to_string();
-    let trees = format!("{}-", trees.replace(['/', '.'], "-"));
+    let trees = transcripts::every_name(&format!("{}-", trees.replace(['/', '.'], "-")));
     let under = |dir: &Path| std::fs::read_dir(dir).into_iter().flatten().flatten();
-    let (mut stays, mut since) = (Vec::new(), f64::INFINITY);
+    let tree_of = |dir: &str| {
+        let tree = trees.iter().find_map(|t| dir.strip_prefix(t))?;
+        pooled(tree).then(|| tree.to_owned())
+    };
+    let mut found = Vec::new();
     for dir in under(projects) {
-        let name = dir.file_name().to_string_lossy().into_owned();
-        let Some(tree) = name.strip_prefix(&trees).filter(|t| pooled(t)) else {
-            continue;
-        };
-        stays.extend(under(&dir.path()).filter_map(|file| {
-            let path = file.path();
-            let from = path.extension().filter(|e| *e == "jsonl");
-            let from = from.and_then(|_| started(&path))?;
-            let to = ended(&path)?;
-            let written = file.metadata().ok()?.modified().ok()?;
-            let written = written.duration_since(UNIX_EPOCH).ok()?.as_secs_f64();
-            since = since.min(written);
-            let tree = tree.to_owned();
-            Some(Stay { tree, from, to })
-        }));
+        if tree_of(&dir.file_name().to_string_lossy()).is_some() {
+            found.extend(under(&dir.path()).map(|file| file.path()));
+        }
     }
+    found.retain(|path| path.extension().is_some_and(|e| e == "jsonl"));
+    let mut since = f64::INFINITY;
+    let stay = |path: PathBuf| {
+        let tree = tree_of(&path.parent()?.file_name()?.to_string_lossy())?;
+        let from = started(&path)?;
+        let to = ended(&path)?;
+        let written = std::fs::metadata(&path).ok()?.modified().ok()?;
+        let written = written.duration_since(UNIX_EPOCH).ok()?.as_secs_f64();
+        since = since.min(written);
+        Some(Stay { tree, from, to })
+    };
+    let mut stays: Vec<Stay> = transcripts::once(found)
+        .into_iter()
+        .filter_map(stay)
+        .collect();
     stays.sort_by(|a, b| a.from.total_cmp(&b.from));
     Read { stays, since }
 }

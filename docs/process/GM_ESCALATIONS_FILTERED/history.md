@@ -156,3 +156,14 @@
 - **Measurements**: read 2026-12-29: 88,796 records in both copies, 0 in the old one alone, 819 in the new one alone; 110 turns printed for 55;
   the kept days of 2026-12-17 to 28 each twice what a recount gives.
 - **Reopens**: a turn printed twice by `make screen-turns`, or a record of the session's in no count.
+
+## The readers of builders' and tasks' transcripts know the project folder's old name too (2026-12-29, S2960)
+
+- **Weighed**: a first attempt. Each reader held the folder's name `-karo` for itself, so after the rename (F532.T40) `make throttle-spend` gave no `NUMBER`
+  over any stretch before 2026-12-29T19:25Z. The name added at each reader, or one module that all ask.
+- **Taken**: `complaint_proved` served: `rust/guard/shared/lane_facts/src/transcripts.rs` holds both names and gives each transcript once, of the copies by one
+  file name the longest. Nine readers ask it, and `make tool-builds`, which read every folder and counted a copy twice.
+- **Rejected**: each record by its id, as S2928 has it: these readers count by file, and every shorter copy was the beginning of the longer.
+- **Measurements**: measured 2026-12-29: 1,597 transcripts in two folders or more, all the same but one; `make throttle-spend` gives 53.2 and 19.2 builder-hours over
+  2026-12-28 12Z to 17Z and 23Z to 04Z, the very hours of S2780, and 95.5 over the 24 hours to 12-29T19Z.
+- **Reopens**: a stretch whose transcripts still stand and that gives no `NUMBER`, or a transcript counted twice. From 2027-01-09 the old name can go.

@@ -13,7 +13,7 @@
 // - (2) counts the `finding` lines that name the change.
 // - (3) is the changes over the window's hours, and over the last changes' span from the first landing to the last (N-1 over it), each
 //   cut to 2 places as the baseline's `bc` cut it.
-// - (4) and (5): a BUILDER is a transcript under a `-karo*` project of `--projects` whose first user prompt carries a `BUILDER-BRIEF
+// - (4) and (5): a BUILDER is a transcript under a folder of this project's in `--projects` whose first user prompt carries a `BUILDER-BRIEF
 //   <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it. Its wall minutes are its last
 //   timestamp less its first, to the second, cut to a tenth; its tokens are `measure spent`'s fold. A TASK's figure sums its builders by
 //   the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and is left out of the task rows.

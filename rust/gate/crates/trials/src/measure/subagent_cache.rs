@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_lane_facts::transcripts;
 use serde_json::Value;
 
 use super::reply;
@@ -149,8 +150,11 @@ fn truthy_object(v: &Value) -> bool {
 }
 
 fn runs(root: &Path, since: &str) -> Vec<Run> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(root)
-        .into_iter()
+    let name = root.file_name().unwrap_or_default().to_string_lossy();
+    // by each name the project's folder has had
+    let roots = transcripts::every_name(&name).into_iter();
+    let files: Vec<PathBuf> = roots
+        .filter_map(|n| std::fs::read_dir(root.with_file_name(n)).ok())
         .flatten()
         .flatten()
         .flat_map(|s| {
@@ -166,8 +170,7 @@ fn runs(root: &Path, since: &str) -> Vec<Run> {
             n.starts_with("agent-") && n.ends_with(".jsonl")
         })
         .collect();
-    files.sort();
-    let mut out: Vec<Run> = files
+    let mut out: Vec<Run> = transcripts::once(files)
         .iter()
         .filter_map(|f| run_of(f))
         .filter(|r| r.start.as_str() >= since)

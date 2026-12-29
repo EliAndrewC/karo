@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{cli, newest_run, report};
+use super::{cli, newest_run, other_sessions, report};
 
 fn agent(d: &Path, id: &str, start: &str, read: i64, written: i64, meta: &Value) {
     std::fs::create_dir_all(d).unwrap();
@@ -107,6 +107,26 @@ fn a_workflow_wave_against_the_last_hand_launched_one() {
         Path::new("/nonexistent"),
     );
     assert!(by_root.stdout.contains("wf_1"));
+}
+
+// Catches a wave of before the project's folder was renamed not found, and a copy of the run's own session taken for another.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_session_under_the_project_s_old_name_is_found() {
+    let root = crate::checks::scratch("wave-renamed");
+    let put = |at: &str| {
+        let path = root.join(at);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "{}").unwrap();
+        path
+    };
+    let main = put("-karo/s1.jsonl");
+    put("-diagram/s1.jsonl");
+    let old = put("-diagram/s0.jsonl");
+    assert_eq!(other_sessions(&root, &main), [old]);
+    let run = root.join("-diagram/s0/subagents/workflows/wf_0");
+    std::fs::create_dir_all(&run).unwrap();
+    assert_eq!(newest_run(&root.join("-karo")), Some(run));
 }
 
 #[test]

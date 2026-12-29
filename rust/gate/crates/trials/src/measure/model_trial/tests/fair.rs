@@ -242,10 +242,16 @@ fn the_catalog_lists_a_headless_run_and_no_trial_s_own() {
         0,
         json!({"type": "agent-setting", "agentSetting": "rule-check"}),
     );
-    for project in ["-karo-x", "-karo--git-karo-tmp-kept-builders-trial"] {
+    // a trial's under either name of the project, and the run's copy under the old
+    for (project, name) in [
+        ("-karo-x", "s1"),
+        ("-diagram-x", "s1"),
+        ("-karo--git-karo-tmp-kept-builders-trial", "s2"),
+        ("-diagram--git-l7r-tmp-kept-builders-trial", "s3"),
+    ] {
         let dir = t.projects.join(project);
         std::fs::create_dir_all(&dir).unwrap();
-        lines(&dir.join("s1.jsonl"), &records);
+        lines(&dir.join(format!("{name}.jsonl")), &records);
     }
     let got = cli(&words(&["catalog", "rule-check"]), &t);
     assert_eq!(

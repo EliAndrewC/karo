@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_lane_facts::transcripts;
 use serde_json::Value;
 
 use super::{commas, median, reply};
@@ -224,11 +225,13 @@ fn modified(p: &Path) -> std::time::SystemTime {
 
 // Every other session of the project, newest first.
 fn other_sessions(projects: &Path, main: &Path) -> Vec<PathBuf> {
-    let mut all: Vec<PathBuf> = children(projects, |n| n.starts_with("-karo"))
+    let all = transcripts::folders(projects)
         .iter()
         .flat_map(|d| children(d, |n| crate::checks::has_ext(n, "jsonl")))
-        .filter(|p| p != main)
         .collect();
+    let mut all = transcripts::once(all);
+    // by its name: a copy of the run's own session is that session
+    all.retain(|p| p.file_name() != main.file_name());
     all.sort_by_key(|p| std::cmp::Reverse(modified(p)));
     all
 }
@@ -315,7 +318,8 @@ fn report(run: &Path) -> String {
 fn newest_run(root: &Path) -> Option<PathBuf> {
     let name = root.file_name()?.to_string_lossy().into_owned();
     let parent = root.parent()?;
-    let projects = children(parent, |n| n.starts_with(&name));
+    let names = transcripts::every_name(&name);
+    let projects = children(parent, |n| names.iter().any(|own| n.starts_with(own)));
     let runs = projects
         .iter()
         .flat_map(|p| children(p, |_| true))

@@ -382,6 +382,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/transcripts.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -529,8 +533,11 @@
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/kept/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/wave_report/tests.rs",
+    "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate.rs",
@@ -542,6 +549,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+    "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
+    "rust/gate/crates/trials/src/record/agent_census/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs",
@@ -573,8 +582,10 @@
     "rust/guard/shared/lane/src/owed_due/news.rs",
     "rust/guard/shared/lane/src/owed_due/tests.rs",
     "rust/guard/shared/lane/src/stop_pass.rs",
+    "rust/guard/shared/lane_facts/src/at_work/tests.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
+    "rust/guard/shared/lane_facts/src/transcripts.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
     "scripts/make/gm.mk",
@@ -593,6 +604,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "rust/guard/shared/lane_facts/src/at_work.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "rust/guard/shared/lane_facts/src/transcripts.rs"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -697,6 +712,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2945"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2960"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1263,6 +1282,10 @@
       "name": "S2945"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2960"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -1809,11 +1832,23 @@
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/wave_report/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -1858,6 +1893,14 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/record/agent_census/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -2061,12 +2104,20 @@
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/at_work/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/transcripts.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "rust/guard/shared/records/src/ledger.rs",

@@ -63,6 +63,28 @@ fn it_refuses_no_transcript_a_flag_and_a_missing_path() {
     );
 }
 
+// Catches a builder of before the project's folder was renamed left out of its task's cost, and a copied one counted twice.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_builder_under_the_project_s_old_name_is_summed_once() {
+    let home = crate::checks::scratch("measure-spent-renamed");
+    for at in [
+        "-diagram--worktrees-b1/a.jsonl",
+        "-diagram--worktrees-b1/b.jsonl",
+        "-karo--worktrees-b1/b.jsonl",
+    ] {
+        let path = home.join(at);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let task = "BUILDER-BRIEF 522 T5 KIND=fix\nBlocks: none";
+        let user = json!({"type": "user", "message": {"content": task}});
+        let usage = json!({"input_tokens": 1000, "output_tokens": 1});
+        let spent = json!({"type": "assistant", "message": {"id": at, "usage": usage}});
+        std::fs::write(&path, format!("{user}\n{spent}\n")).unwrap();
+    }
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home).stdout;
+    assert!(got.contains("= 2,002 tokens in 2 calls"), "{got}");
+}
+
 // One conversion's transcripts among others: a builder's own session, a fix round's, stages of a defined type, a stand-in's and one with
 // no type on record. Catches one found by a mention further down, by an id that opens alike, or outside the checkout's own.
 #[test]

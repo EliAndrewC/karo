@@ -678,6 +678,9 @@ fn the_transcripts_are_walked_for_those_that_carry_the_line() {
     std::fs::write(dir.join("p/subagents/a.jsonl"), transcript()).unwrap();
     std::fs::write(dir.join("p/b.jsonl"), "no line here").unwrap();
     std::fs::write(dir.join("p/c.txt"), transcript()).unwrap();
+    // a copy in the folder of the project's other name is read once
+    std::fs::create_dir_all(dir.join("q/subagents")).unwrap();
+    std::fs::write(dir.join("q/subagents/a.jsonl"), transcript()).unwrap();
     assert_eq!(kept::transcripts(&dir, 0.0).len(), 2);
     assert!(kept::transcripts(&dir, 9.0e9).is_empty());
     let runs = kept::read(&dir, window());

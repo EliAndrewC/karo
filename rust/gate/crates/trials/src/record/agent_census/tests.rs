@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{cli, parse, read_run, rounded, rows, transcripts, Asked};
+use super::{agents, cli, parse, read_run, rounded, rows, Asked};
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -85,13 +85,32 @@ fn projects(tag: &str) -> karo_os::tempdir::TempDir {
 #[test]
 fn the_transcripts_are_this_repositorys_only() {
     let root = projects("ac-find");
-    let names: Vec<String> = transcripts(&root)
+    let names: Vec<String> = agents(&root)
         .iter()
         .map(|p| p.strip_prefix(&root).unwrap().display().to_string())
         .collect();
     assert_eq!(names.len(), 5);
     assert!(names[0].starts_with("-karo/s2"), "{names:?}");
-    assert!(transcripts(&root.join("no-such")).is_empty());
+    assert!(agents(&root.join("no-such")).is_empty());
+}
+
+// Catches the runs of before the project's folder was renamed left out of the census, and a copied one counted twice.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_run_under_the_project_s_old_name_is_counted_once() {
+    let root = crate::checks::scratch("ac-renamed");
+    for at in [
+        "-diagram/s/subagents/agent-1.jsonl",
+        "-diagram/s/subagents/agent-2.jsonl",
+        "-karo/s/subagents/agent-2.jsonl",
+    ] {
+        put(&root, at, &turn("a", "m", 1));
+    }
+    let want = [
+        "-diagram/s/subagents/agent-1.jsonl",
+        "-karo/s/subagents/agent-2.jsonl",
+    ];
+    assert_eq!(agents(&root), want.map(|at| root.join(at)));
 }
 
 #[test]

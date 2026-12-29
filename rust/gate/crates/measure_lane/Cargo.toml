@@ -23,6 +23,7 @@ karo_tree_walk = { path = "../../../guard/shared/tree_walk" }
 # the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
 karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
 karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 memchr = { workspace = true }
 serde_json = { workspace = true }
 

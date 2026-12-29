@@ -57,7 +57,7 @@ impl Builder {
     }
 }
 
-// Every builder under the `-karo*` projects of `projects` last written at or after `from` and starting before `until`.
+// Every builder under this project's folders of `projects` last written at or after `from` and starting before `until`.
 pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
     let since = UNIX_EPOCH + Duration::from_secs_f64(from.max(0.0));
     let fresh = |p: &Path| {
@@ -72,8 +72,8 @@ pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
         .collect()
 }
 
-// Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under the
-// `-karo*` projects of `projects`, however long ago last written: a task whose first builder ended before the window was still
+// Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under this
+// project's folders of `projects`, however long ago last written: a task whose first builder ended before the window was still
 // briefed before it. Each transcript is read only to its first user prompt.
 pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     let mut first: BTreeMap<String, f64> = BTreeMap::new();

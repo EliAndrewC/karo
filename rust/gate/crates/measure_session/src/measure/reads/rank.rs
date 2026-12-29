@@ -5,7 +5,7 @@
 // and dropped. What is kept of a transcript is a pending call's file names and its events' byte counts, never a result's text; what
 // the run keeps is counts by file, and each line-matched file's lines as 64-bit hashes.
 //
-// WHAT IS READ: every `*.jsonl` transcript under a `-karo*` project of `--projects`, a session's or a subagent's, with a record
+// WHAT IS READ: every `*.jsonl` transcript under a folder of this project's in `--projects`, a session's or a subagent's, with a record
 // timestamped in [`--since`, `--until`). A file last written before `--since` is not opened; a record timestamped outside the window is
 // skipped, and one with no timestamp is read.
 //

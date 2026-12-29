@@ -282,8 +282,11 @@ fn a_builder_in_the_window_is_counted() {
     // the same file name under another project is read once
     std::fs::create_dir_all(dir.join("-karo-y/subagents")).unwrap();
     std::fs::write(dir.join("-karo-y/subagents/agent-a.jsonl"), "").unwrap();
+    // one written before the project's folder was renamed is read too
+    std::fs::create_dir_all(dir.join("-diagram/s/subagents")).unwrap();
+    std::fs::write(dir.join("-diagram/s/subagents/agent-old.jsonl"), "").unwrap();
     let found = transcripts(&dir);
-    assert_eq!(found.len(), 2, "{found:?}");
+    assert_eq!(found.len(), 3, "{found:?}");
     let (a, known) = (ask(true), lines());
     let b = builder(&sub.join("agent-a.jsonl"), &a, &known).unwrap();
     assert_eq!((b.task.as_str(), b.calls.len()), ("472 T05", 2));

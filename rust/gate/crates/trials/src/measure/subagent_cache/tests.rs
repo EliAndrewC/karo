@@ -139,6 +139,27 @@ fn a_run_counts_each_request_once_and_keeps_its_first_manifest_and_back_to_back_
     assert!(!pairs.contains_key("general-purpose"));
 }
 
+// Catches the runs of before the project's folder was renamed left out, and a copied one counted twice.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_run_under_the_project_s_old_name_is_counted_once() {
+    let d = crate::checks::scratch("subagent-cache-renamed");
+    for (folder, name) in [("-diagram", "a"), ("-diagram", "b"), ("-karo", "b")] {
+        let calls = [(0, 9000, 100)];
+        let at = d.join(folder);
+        run(
+            &at,
+            "s1",
+            name,
+            "modal-form",
+            "2026-10-17T11:00:00Z",
+            &calls,
+            "",
+        );
+    }
+    assert_eq!(runs(&d.join("-karo"), "2026-10-10").len(), 2);
+}
+
 #[test]
 fn repeated_lines_are_counted_and_the_read_tool_s_numbers_dropped() {
     let line = "x".repeat(50);
