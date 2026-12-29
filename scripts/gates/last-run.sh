@@ -125,12 +125,14 @@ among() {
 # `git status` reads the index's untracked cache, where `git ls-files --others` opened every directory each time: five such scans held a
 # check 112 to 215 s each on a busy disk (502 T21, 2026-12-22; the Rust callers' reader is `karo_base::untracked`). It names a directory with no
 # tracked file once, so those alone are listed. A file whose index alone moved is no line, so `git add` moves no key.
+# Each git says its exit after its last line, never by `wait $!`: bash 5.3 lists the child of a `<(...)` a moment after it starts it, and one
+# that ends in between, on a busy machine, is "not a child of this shell" to `wait`: a good look was then read as none (S2949).
 look() (
   set -o pipefail
   LC_ALL=C head='' found=() dirs=() new=() plain=() ids=() lines=()
   top=${top:-$(git rev-parse --show-toplevel)} && [ -n "$top" ] && cd "$top" || exit 1
-  mapfile -d '' -t found < <(git --no-optional-locks status --porcelain=v2 -z --branch --no-ahead-behind --no-renames --untracked-files=normal)
-  wait $! || exit 1
+  mapfile -d '' -t found < <(git --no-optional-locks status --porcelain=v2 -z --branch --no-ahead-behind --no-renames --untracked-files=normal; printf %s $?)
+  [ "${found[*]: -1}" = 0 ] && unset 'found[-1]' || exit 1
   # a path's line but for its content's name, and in `plain` each path whose content git is to name
   one() {
     if [ "$2" = 000000 ]; then lines+=("$1"$'\t'"$2")
@@ -153,8 +155,8 @@ look() (
   done
   [[ $head =~ ^[0-9a-f]+$ ]] || exit 1
   if [ ${#dirs[@]} -gt 0 ]; then
-    mapfile -d '' -t -O ${#new[@]} new < <(git ls-files -z --others --exclude-standard -- "${dirs[@]}")
-    wait $! || exit 1
+    mapfile -d '' -t -O ${#new[@]} new < <(git ls-files -z --others --exclude-standard -- "${dirs[@]}"; printf %s $?)
+    [ "${new[*]: -1}" = 0 ] && unset 'new[-1]' || exit 1
   fi
   for f in "${new[@]}"; do
     [[ $f != *.log || $f == rust/* ]] || continue
@@ -163,8 +165,8 @@ look() (
     one "$f" "$mode" ''
   done
   if [ ${#plain[@]} -gt 0 ]; then
-    mapfile -t ids < <(printf '%s\n' "${plain[@]}" | git hash-object --stdin-paths)
-    wait $! && [ ${#ids[@]} -eq ${#plain[@]} ] || exit 1
+    mapfile -t ids < <(printf '%s\n' "${plain[@]}" | git hash-object --stdin-paths; printf %s $?)
+    [ "${ids[*]: -1}" = 0 ] && unset 'ids[-1]' && [ ${#ids[@]} -eq ${#plain[@]} ] || exit 1
     for i in "${!plain[@]}"; do
       [ "${modes[i]} ${ids[i]}" = "${was[i]}" ] || lines+=("${plain[i]}"$'\t'"${modes[i]} ${ids[i]}")
     done

@@ -256,7 +256,8 @@ fn a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it
 }
 
 // Kept: what a repository's change does to the code's hash and to that of what stands beside it is git's to say. `decisions` takes both
-// as given. One shell sources the script and names what moved after each change.
+// as given. One shell sources the script and names what moved after each change. Catches too a good look read as none where bash lost the
+// child of a `<(...)` and `wait` answers 127 (S2949), and a git that says its lines and then fails taken for a good one.
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 // Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
@@ -306,6 +307,9 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         g merge -q ours > merged 2>&1; rm merged; moved 'a conflict'
         echo both > rust/z.rs; moved 'the conflict resolved'
         g add rust/z.rs; moved 'and staged'
+        wait() { return 127; }; mkdir rust/late; echo n > rust/late/n.rs; moved 'a child bash lost'
+        git() { command git "$@"; [ "$1" != ls-files ]; }; moved 'a listing that fails at its end'
+        git() { command git "$@"; [ "$1 $2" != 'hash-object --stdin-paths' ]; }; moved 'names that fail at their end'
         git() { return 128; }; moved 'a git that fails'
     "#;
     let body = format!("source '{}'\n{steps}", script.display());
@@ -339,6 +343,9 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         "a conflict: code",
         "the conflict resolved: code",
         "and staged: nothing",
+        "a child bash lost: code",
+        "a listing that fails at its end: unread",
+        "names that fail at their end: unread",
         "a git that fails: unread",
     ];
     assert_eq!(said.lines().collect::<Vec<_>>(), expected);
