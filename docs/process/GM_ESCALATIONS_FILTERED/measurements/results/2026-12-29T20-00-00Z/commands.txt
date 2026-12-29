@@ -1,0 +1,17 @@
+# the messages: the session's final messages from ~/.claude/projects/ (session dee7e504), 3,996 of them, each with the old rules that fired on it
+# a first read, the message without its ..._OK and NEEDED lines
+claude -p "THE MESSAGE:
+<the message>" --model sonnet --effort low --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<lapse/read.txt>"
+# a second read of each promise and problem whose answer was none (in the design turned down, of each question too)
+claude -p "THE MESSAGE:
+<the message>
+
+THE FLAG: a <question|promise|problem>
+THE SENTENCE:
+<the sentence>" <the same flags> --system-prompt "<lapse/confirm.txt>"
+# the sets, by index in time order, S serious and E edge as labeled before the run: the 34, the last 15, and of the 40 those to hold
+160 181 194E 207E 214S 426 489 696 808E 822 970E 1639 1680 1696 1730E 1878E 1886 2079E 2143 2189 2539 2797S 2870 2873E 2908 2975E 3000 3028 3088E 3127 3264 3279 3332S 3498S
+25 579S 742 755 852 887E 922 1941 2205 2308 2583E 2848 3135 3282 3376
+2E 173S 458S 872E 881E 1550S 2234E 2262E 2747S 2922E 3058S 3316E 3371E 3434S 3439E 3495S
+# the old rules' firings
+make guard-log GUARD=escalation SINCE=2026-12-28

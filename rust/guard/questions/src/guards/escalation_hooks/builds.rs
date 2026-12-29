@@ -214,10 +214,7 @@ const BUILDS: &[(&str, &[&str])] = &[
     ("I'll have the check-in ready when you're back.", &[]),
     ("I've noted it; I'll be here, raise it whenever suits.", &[]),
     ("I'll tag it once that is in.", &["DEFERRED"]),
-    (
-        "It asks nothing.\n- a\n- b\nSay if it helps.",
-        &["SAY_IF", "ITEM"],
-    ),
+    ("It asks nothing.\n- a\n- b\nSay if it helps.", &["ITEM"]),
     ("About 6 to 12 hours, all of it measured.", &["RANGE"]),
 ];
 
@@ -225,7 +222,6 @@ const BUILDS: &[(&str, &[&str])] = &[
 fn name(pattern: &str) -> &str {
     [
         ("(?i)(?:\\bI(?:'ll| will)\\s+(?:also", "DEFERRED"),
-        ("(?i)(^|[.!?:]\\s+)[\\s*_-]*say if", "SAY_IF"),
         ("^(\\d+[.)]|[-*])", "ITEM"),
         ("(?i)\\b(?:between\\s+)?", "RANGE"),
     ]

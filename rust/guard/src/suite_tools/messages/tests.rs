@@ -37,27 +37,31 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
         (
             "escalation-hooks",
             "refuse",
-            format!("{head} UNFILTERED: your final message puts it to the GM:\n  {line}\n{tail}"),
+            format!("{head}: your final message puts it to the GM:\n  {line}\n{tail}"),
         )
     };
     put(
         &c,
         "a.jsonl",
         &[
-            said("QUESTION", "Shall I file it?", "Dispatch the check."),
             said(
-                "QUESTION",
+                "QUESTION WITHOUT ITS REASON",
+                "Shall I file it?",
+                "Dispatch the check.",
+            ),
+            said(
+                "QUESTION WITHOUT ITS REASON",
                 "It is waiting on your budget answer, the longer line.",
                 "Dispatch the check.",
             ),
-            said("OFFER", "I can revert it.", "Dispatch the check."),
+            said("NO FIX NAMED", "I can revert it.", "Dispatch the check."),
             said(
-                "OFFER",
+                "NO FIX NAMED",
                 "Say if you want them moved.",
                 "Dispatch the check.",
             ),
             said(
-                "QUESTION",
+                "QUESTION WITHOUT ITS REASON",
                 "Shall I file it?",
                 "Dispatch the check, then go on.",
             ),
@@ -78,9 +82,10 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
     assert!(got.values().any(|m| m.text.contains("the longer line")));
     let masks = &*super::MASKS;
     assert_eq!(
-        masks
-            .wording("QUESTION UNFILTERED: no check has read it:\n  Shall I file 3?\nDispatch it."),
-        "QUESTION UNFILTERED: no check has read it: <the line> Dispatch it."
+        masks.wording(
+            "QUESTION WITHOUT ITS REASON: no reason stands by it:\n  Shall I file 3?\nDispatch it."
+        ),
+        "QUESTION WITHOUT ITS REASON: no reason stands by it: <the line> Dispatch it."
     );
     // the promise rules' quoted line is masked the same way
     assert_eq!(
@@ -105,8 +110,10 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
         "OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>"
     );
     assert_eq!(
-        masks.wording("STANDING PROMISE, ITS CHECK NOT BACK: no ruling on:\n  From now on, I check.\nDispatch it."),
-        "STANDING PROMISE, ITS CHECK NOT BACK: no ruling on: <the line> Dispatch it."
+        masks.wording(
+            "PROMISE WITH NOTHING TO HOLD IT: it is:\n  From now on, I check.\nDispatch it."
+        ),
+        "PROMISE WITH NOTHING TO HOLD IT: it is: <the line> Dispatch it."
     );
 }
 

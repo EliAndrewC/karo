@@ -125,14 +125,6 @@ fn written_since(row: &Value, start: &str) -> bool {
     utc.as_str() >= start
 }
 
-// The rulings recorded at or after `start`.
-pub(crate) fn rulings_since(clone: &Path, start: &str) -> Vec<Value> {
-    let all = rows(&rulings_file(clone));
-    all.into_iter()
-        .filter(|r| written_since(r, start))
-        .collect()
-}
-
 fn secs(row: &Value, key: &str) -> u64 {
     row.get(key).and_then(Value::as_u64).unwrap_or(0)
 }

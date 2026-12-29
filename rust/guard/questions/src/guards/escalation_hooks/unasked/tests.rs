@@ -184,11 +184,12 @@ fn no_hook_stands_between_the_session_s_words_and_the_screen() {
     assert!(settings["hooks"]["MessageDisplay"].is_null());
 }
 
-// Would catch a hook's wake that shows the GM nothing of what came or asks for no verdict, or asks for one beside an end in a word, and one asked where a job's
-// end opened the turn. A wake that comes while a turn runs is said on the screen, and asks for none.
+// Would catch a hook's wake that shows the GM nothing of what came or asks the session for a line on whether it was needed, which
+// would stand on the screen too. A wake that comes while a turn runs is said on the screen, and asks for nothing.
 // Asserts GM_ESCALATIONS_FILTERED.wake_said.
 #[test]
-fn a_hooks_wake_is_said_to_the_gm_and_judged_by_the_session() {
+fn a_hooks_wake_is_said_to_the_gm_and_asks_for_no_verdict() {
+    assert!(shown::VERDICTS.iter().all(|v| !JUDGE.contains(v)));
     let t = Told::new("unasked-wake");
     let wake = "<task-notification>\n<summary>Stop hook feedback</summary>\n</task-notification>\n<system-reminder>\nStop hook blocking \
                 error from command \"Stop\": watchdog: a tree is free\n</system-reminder>";
@@ -201,20 +202,6 @@ fn a_hooks_wake_is_said_to_the_gm_and_judged_by_the_session() {
     assert_eq!(t.prompt(wake), [shown]);
     std::fs::write(&t.at, format!("{}\n", ended())).unwrap();
     assert_eq!(t.prompt(NOTICE), [plain()]);
-}
-
-// Would catch an offer passed because the GM did not start the turn that made it: they are shown it.
-// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
-#[test]
-fn an_offer_in_a_turn_they_did_not_start_is_judged() {
-    let t = Told::new("unasked-stop");
-    t.prompt(NOTICE);
-    let more = json!({"last_assistant_message": "It is in. I can revert it if you want."});
-    let held = t.event("Stop", more);
-    let [Answer::Refuse(why)] = &held[..] else {
-        unreachable!("{held:?}")
-    };
-    assert!(why.starts_with("OFFER UNFILTERED"));
 }
 
 // Would catch the line taken by the count of turns for that of the days when texts were held, which would count none of them as shown.

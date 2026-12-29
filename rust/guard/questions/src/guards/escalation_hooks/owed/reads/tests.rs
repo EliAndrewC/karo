@@ -165,7 +165,7 @@ fn each_rule_of_the_stop_is_timed_by_its_name() {
     judge(&e, &karo_os::session::Session::from_input(&e.input), &d);
     let timed: Vec<&str> = parts().into_iter().map(|(name, _)| name).collect();
     for rule in [
-        "owed", "standing", "defer", "estimate", "underway", "landing", "unfiled",
+        "owed", "defer", "estimate", "underway", "landing", "unfiled",
     ] {
         assert!(timed.contains(&rule), "{rule}: {timed:?}");
     }

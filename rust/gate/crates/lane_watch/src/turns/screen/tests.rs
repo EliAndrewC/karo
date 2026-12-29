@@ -152,6 +152,42 @@ fn a_wake_s_line_ends_with_the_session_s_word_on_it() {
     assert!(first.ends_with("0 tool calls, NOT NEEDED: a job does it"));
 }
 
+// Would catch a hook's wake that the session wrote no word on counted as neither, one that had it do nothing taken for needed, one answered in words taken for needless, and a job's end
+// judged as a wake.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_wake_with_no_word_on_it_is_judged_by_what_its_turn_did() {
+    let wake = "<task-notification><summary>Stop hook feedback</summary> \"Stop\": watchdog: a tree is empty";
+    let d = world(
+        "screen-judged",
+        &[
+            at(1, sent(wake)),
+            at(1, call()),
+            at(2, sent(wake)),
+            at(2, wrote("Steady.")),
+            at(3, sent(wake)),
+            at(3, wrote("No rule covers it: I looked in the card.")),
+            at(4, sent(JOB)),
+        ],
+    );
+    let said = cli(&d, (NOON, "2026-12-25T13:00:00Z"), "");
+    let ends: Vec<&str> = said
+        .stdout
+        .lines()
+        .take(4)
+        .map(|l| l.split_once(" tool calls").unwrap().1)
+        .collect();
+    assert_eq!(
+        ends,
+        [
+            ", NEEDED: 1 tool calls",
+            ", NOT NEEDED: it did and told nothing",
+            ", NEEDED: 9 words told",
+            ""
+        ]
+    );
+}
+
 // Would catch a rate over other hours than those asked, and a turn that began before them counted.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]

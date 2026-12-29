@@ -1,4 +1,4 @@
-Findings, questions and offers reach the GM only after an independent check has filtered them
+Findings reach the GM through a check, and a question, offer, promise or fault with its reason or fix beside it
 
 - `review_filtered`: a `settlement-review`, `building-review` or `size-audit` the session dispatches owes the filter, an
   `escalation-check` dispatched on the draft. Once the review is back, the turn's end is refused, once a review, until the filter
@@ -6,13 +6,14 @@ Findings, questions and offers reach the GM only after an independent check has 
 - `disposed_review_passes`: a returned review whose own ledger rows dispose of every finding owes no filter. A row from
   2026-10-11 on says how each was disposed: fixed, verified, accepted with a reason, filed, or nothing found (the row
   names no finding, or its verdict is clean). One left for the GM still owes the filter.
-- `question_filtered`: a final message that puts a question or a decision to the GM, no filter dispatched since his last message,
-  is refused, once a message. Dispatch `escalation-check` on it and send what it keeps; no escape. A table's cell or a list's label that
-  only describes a kind of question (`Something needs your answer`) passes, and so does a line
-  that names an `urgent` question by its id: it is said first and judged after.
-- `offer_significant`: an offer to change a decision already made is no question. A final message carrying only offers, no filter
-  dispatched since his last message, is refused, once a message, with the significance test: the filter keeps an offer only where
-  the decision might otherwise have been put to him as a question. A line on the usage cap that asks for a new number is no offer. No escape.
+- `question_filtered`: a question or a choice put to the GM says beside it why the session could not decide it: the decision or rule it looked up, by
+  its name, that does not cover it, or what they authorized that does not reach it. "I'd say yes" is no reason. A final message that asks with none
+  wakes the session some seconds after the turn's end, once a message, and is not held back. A message that answers the GM is read, and of the
+  others one whose words may ask, offer or promise. Not read for it: a question `escalation-check` read this turn, or one named by the id of a kept
+  or an `urgent` question. A model reads. No
+  escape: where they are wrong, do nothing and say nothing of it.
+- `offer_significant`: an offer to undo or change what is decided is read as a question is, and says why the session could not settle it; else tell the
+  decision as made. A line on the usage cap that asks for a new number is no offer. No escape.
 - `required_fix_cut`: the filter cuts an item whose only choice is whether to carry out a fix the work cannot move on without;
   the session carries it out. No escape.
 - `answered_question_cut`: the filter cuts a question that our documentation or history already answers; the session does as they
@@ -29,14 +30,11 @@ Findings, questions and offers reach the GM only after an independent check has 
   closes by `make owed-done ID= ANSWERED="<their words>"`: two words or more of a message of theirs since it came, or all of one, looked up in the
   transcripts; or, answered in another session, words of that session's message that name the GM. `NOTE=` alone is refused. Once due it is named
   first at every prompt, and holds a Stop once an hour.
-- `standing_change_ruled`: a promised change in how the session works (`from now on I ...`) is held until `escalation-check`
-  (`MODE: PROMISE`) has ruled it and `make promise-ruled` recorded that, one recorded ruling ending the hold for every
-  promise then open; ruled NOT ENFORCED, the message says it is an intention and no guarantee. No such change in
-  the line: `PROMISE_OK: <why>`.
-- `lapse_mended`: a final message that answers the GM, admits a lapse of the session's own, or names a fault of a tool or a
-  process, and says nothing that mends it is held, once a message, some seconds after the turn's end: the session is woken with the
-  sentence. Models read for it. Tell him the fix in hand, the task that holds it, or why nothing is owed; where they are wrong, go on
-  and say nothing of it. No escape.
+- `standing_change_ruled`: a promised lasting change in how the session works (`from now on I ...`) names what holds it, a task, a tool, a setting or
+  a written rule, or says that it is an intention and no guarantee. One that does neither wakes the session as a question does. What ends, or
+  belongs to one job, is no such promise.
+- `lapse_mended`: a final message that admits a lapse of the session's own, or names a fault of a tool or a process, and says nothing that mends it
+  wakes the session with the sentence. A second read rules on each such sentence and each promise first, and what it passes wakes nobody and is logged. Tell him the fix in hand, the task that holds it, or why nothing is owed. No escape.
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
   ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
   starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`
@@ -55,10 +53,9 @@ Findings, questions and offers reach the GM only after an independent check has 
   (`complaint-count`, `complaint-read`) and wakes nobody. A final message that calls an open one done is refused, once a message; no escape.
 - `unasked_turn_quiet`: the GM is shown everything the session writes, in a turn they did not start (a job's end, a hook's wake, a timer, a
   message of another session or of a helper) as in their own: no hook takes a word off the screen. Where such a turn opens, the prompt
-  hook tells the session so, and to say only what is news to them, else to end in a word (a hook's wake: in its verdict, below). The Stop rules here judge every such message. Its
+  hook tells the session so, and to say only what is news to them, else to end in a word. The Stop rules here judge every such message. Its
   quiet is made by fewer wakes: `make screen-turns` counts the turns an hour that drew a line, `make session-turns` the words
   (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).
 - `wake_said`: where a hook wakes the session (the bare "Stop hook feedback" on the screen), the prompt hook shows the GM what came,
-  `Woken: <the first thing its text asks>`, cut at 160 characters (GUESS), the rest counted. The session is asked for one line on it,
-  `NEEDED: <what it had it do>` or `NOT NEEDED: <why>`, under 120 characters (GUESS). `make session-turns` counts both kinds, on
-  whichever line of a text the verdict stands.
+  `Woken: <the first thing its text asks>`, cut at 160 characters (GUESS), the rest counted. The session writes no
+  line on whether the wake was needed. `make screen-turns` tells it by what the turn did: one that called no tool and told nothing past a word was not needed.

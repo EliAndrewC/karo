@@ -219,8 +219,8 @@
       "opus",
       "fable"
     ],
-    "default": "haiku",
-    "sets": "the small model that reads a session's message to the GM for a fault it states and does not mend (the idle check's lapse reading)",
+    "default": "sonnet",
+    "sets": "the small model that reads a session's message to the GM for a question with no reason, a promise that nothing holds and a fault with no fix (the idle check's reading)",
     "why": "The measured one (`docs/process/GM_ESCALATIONS_FILTERED`).",
     "place": "never moved: a move is judged by that reading's trial on its recorded cases, not by the figures of a sheet"
   },
@@ -232,7 +232,7 @@
       "fable"
     ],
     "default": "opus",
-    "sets": "the large model of the same readings: a tool's or a process's fault, a correction of the GM's and a complaint of the GM's",
+    "sets": "the large model of the reads beside it: a correction of the GM's and a complaint of the GM's",
     "why": "The measured one: the small model held those wrongly (`docs/process/GM_ESCALATIONS_FILTERED`).",
     "place": "never moved: a move is judged by those readings' trials on their recorded cases, not by the figures of a sheet"
   },

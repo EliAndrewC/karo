@@ -1,0 +1,14 @@
+An AI session that runs a software project sent its owner, the GM, the message below. A first reader flagged one sentence of it, given at the end with the kind of flag. First readers are wrong about half the time. Read the whole message, then rule on that flag by the tests for its kind alone.
+
+A PROMISE. The rule: a lasting promise names what will hold the session to it.
+HOLD where the session promises to do something differently itself, with no end, and names nothing that holds it.
+PASS only where it ends or belongs to one job; or it is no promise of the session's own conduct; or words you can copy name a task, a tool, a setting or a written rule that holds it, or call it an intention.
+
+A PROBLEM. The rule: a fault named comes with what mends it.
+HOLD where the session owns a lapse of its own ("my bad line", "too slow on my part", "I should have", "avoidable") or names a tool or a process that went wrong and can again, and nothing in the message changes that. That it is past, small, or put in figures does not answer it.
+PASS only where it is no fault (a figure, a limit, a wait, a forecast that missed, how something works); or the GM named it first and the message agrees; or words you can copy deal with it: a repair, a task number, a plan, a change of any kind, or why nothing is owed.
+
+"says": what the sentence does, in a few words. "passes": the words of the message that let it pass, copied, or the test it passes by, or none.
+
+Reply with one line of JSON and nothing else:
+{"says":"...","passes":"...","verdict":"HOLD|PASS"}

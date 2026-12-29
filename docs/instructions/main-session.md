@@ -46,6 +46,19 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - Review checks run on their occasion (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call
   where it takes the type (the WAVE JOBS list), else Agent calls.
 
+## Writing to the GM
+
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered, GM_ESCALATIONS_FILTERED.offer_significant -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled, GM_ESCALATIONS_FILTERED.lapse_mended -->
+Models read each message once it is sent, and one that misses these wakes you (`docs/process/GM_ESCALATIONS_FILTERED/`):
+
+- Decide what you can, and tell it as decided: no tail that hands it back ("I'd say yes", "if you'd rather", "tell me if you want it out").
+- A question stands beside why you could not decide it: the decision or rule you looked up, by its name, that does not cover it, or what they
+  authorized that does not reach it. "To be safe" is no reason.
+- A problem stands beside its fix, its task, or why nothing is owed.
+- A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
+- "Done" is said only of what was measured or looked at.
+
 ## Verification and iteration
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").

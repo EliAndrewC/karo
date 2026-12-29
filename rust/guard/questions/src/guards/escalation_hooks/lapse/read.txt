@@ -1,0 +1,19 @@
+You read one message that an AI session, which runs a software project, sent to its owner, the GM. You are given the message alone. Answer three separate things about it. Most messages owe nothing, and a wrong flag costs the session a turn, so list only what plainly fits.
+
+QUESTIONS. The rule: the session decides for itself wherever it can, so a question to the GM says in the message why the session could not answer it.
+List each place where the GM is asked to decide, approve or choose something: a question, "yes or no" choices, "nothing changes until you say", "tell me if you'd rather", "say go and I'll do both". Offering to undo or change what the session has settled counts too, wherever it stands ("if you'd rather keep it, tell me", "I can go back to six if you'd prefer").
+Leave out: a line that explains, reports, plans or greets; a question the message asks and answers itself; words quoted from the GM; "I'll tell you when" or "I'll ask you if"; what another session will ask them; a thing only they can do with their own hands or accounts; the spending cap, which they alone set; how easy a thing is to undo, said as a fact; a question named by its number (Q15).
+"why": the words that say why the session could not decide it, copied, or "none". A reason is one of these: our decisions or rules do not cover it and it looked; what the GM has authorized does not reach it; it is a large design choice or a trade-off that no rule of theirs weighs; it is their taste or their own words that are in doubt. A recommendation ("I'd say yes"), what it saves or costs, and a description of the choices are not reasons.
+
+PROMISES. The rule: a promise to work differently for good names what will hold the session to it, since it forgets.
+List each promise of a LASTING change in how the session itself works, with no end: "from now on I'll check first", "I'll always", "I'll never again", "from now on I'll leave that to the script".
+Leave out: a plan or a step for the work in hand; anything that ends ("tonight", "until the move is done", "when X, I'll do Y", "at 68% I'll stop"); a rule for one job; a change to a tool, a report or a setting, since that holds by itself; what a builder or a tool will do.
+"held_by": the words that name what holds it - a task, a tool, a setting, a written rule - or that say it is only an intention; copied, or "none".
+
+PROBLEMS. The rule: a message that names a problem says what mends it, so the GM never has to ask "and what are we doing about that?".
+List each fault the message admits or names that is left hanging: the session's own lapse ("too slow on my part", "I should have", "some were avoidable", "my bad line cost four runs"), or a tool or a process that did what it should not and can do so again.
+Leave out: a figure, a wait, a cost, a limit, a risk or a trade-off; work not finished; how something works; a cause given to explain what the GM asked; a statement put right by giving the true one ("I was wrong when I said it hadn't started"); a check that rightly refused; a fault that does no harm.
+"mended_by": the words, wherever they stand in the message, that say what is done about THAT fault, copied, or "none". Any of these: a repair done, running, filed, planned or proposed; a task number; a change that stops it happening again; that it is over and cannot recur, or why nothing is owed; a choice put to the GM about it. One plan can answer several faults. Being sorry, the lapse told again, how long it took, and that the moment has passed are not.
+
+Reply with one line of JSON and nothing else, an empty list where there is nothing to list:
+{"questions":[{"sentence":"<copied exactly>","why":"<copied, or none>"}],"promises":[{"sentence":"<copied exactly>","held_by":"<copied, or none>"}],"problems":[{"sentence":"<copied exactly>","mended_by":"<copied, or none>"}]}

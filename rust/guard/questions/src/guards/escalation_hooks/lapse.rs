@@ -1,46 +1,95 @@
-// A message to the GM that admits a lapse of the session's own, or names a fault of a tool or a process, and says nothing that mends it
-// is held: the GM should not have to ask what is being done about it. No list of words finds an admitted fault, so models read the message.
+// The session's message to the GM read by a model for three things (S2916): a question or an offer that says not why the session could not
+// decide it, a promise of a lasting change that nothing holds, and a fault named with nothing that mends it. The word patterns that held the first two
+// at the Stop were right 17 times in 44 (2026-12-28T05Z to 12-29T19Z), and each wrong hold was a turn on the GM's screen.
 //
 // It is asked from the Stop's background check (`karo-guard --idle-check`), never at the Stop itself: a read takes some seconds, the
 // Stop's guards together have one (`timing::STOP_BUDGET_SECS`), and the message is before the GM by then either way.
 //
-// The readings must agree. The first lists each problem the message states with the words that answer it. Of each that has none, the same
-// small model is asked twice more whether that sentence stands and whose fault it is, and must say each time that it stands and that the
-// fault is the session's own. Of each such sentence that does not hold, a large model is asked twice whether it names a fault of a tool
-// or a process that nothing in the message answers: the small one held those wrongly. The first lists three problems
-// at most, so where it lists three it is asked again for them all, and the sentences that adds go to the large model alone, since the small
-// one's holds on them were mostly wrong. The prompts, `lapse/first.txt`,
-// `lapse/second.txt` and `lapse/tooling.txt`, and the model each is given to (the default of its setting) are the measured ones, so a change to any is measured again
-// the same way (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`, 2026-12-24T20-55-00Z, 2026-12-25T10-30-00Z and
-// 2026-12-25T18-00-00Z).
+// Two steps, both by the small model at low effort, given the message alone. The first (`lapse/read.txt`) lists what the message says of each of the
+// three with the words that answer it. A question or an offer with none wakes the session. A promise or a fault with none is put to the second
+// (`lapse/confirm.txt`), which rules on that one flag, and what it passes wakes nobody and goes to the guard log. A question is not asked about
+// twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. The prompts, the model and the effort are
+// the measured ones, so a change to any is measured again the same way
+// (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-29T20-00-00Z/`).
+//
+// A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise.
 
 use std::path::Path;
 use std::time::Duration;
 
 use serde_json::Value;
 
-use super::{backward, complaint, message_key, miss, top_of};
+use super::promise::{self, CHANGE};
+use super::{
+    backward, complaint, filtered_since_gm, judge_ask, kept_ids, message_key, miss, top_of,
+};
 use karo_base::state::field;
 use karo_lane_facts::knobs::{clone_of, value};
 use karo_lane_facts::short_reads::{self, Asker};
 use karo_os::log;
 use karo_os::session::Session;
+use karo_records::gm_questions;
 
-const FIRST: &str = include_str!("lapse/first.txt");
-const SECOND: &str = include_str!("lapse/second.txt");
-const TOOLING: &str = include_str!("lapse/tooling.txt");
+const READ: &str = include_str!("lapse/read.txt");
+const CONFIRM: &str = include_str!("lapse/confirm.txt");
 
-// The most problems the first prompt lets a read list.
+// One of the three things a message is read for.
+struct Kind {
+    // its list in the first read's reply, and the field of a row that answers it
+    list: &'static str,
+    answer: &'static str,
+    // what the second read is told the flag is; None for a kind held on the first read alone
+    name: Option<&'static str>,
+    // the rule a hold is logged under
+    rule: &'static str,
+    // what the session is told of the sentences held: before them, and after
+    told: [&'static str; 2],
+}
+
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
-const LISTED: usize = 3;
+const KINDS: [Kind; 3] = [
+    Kind {
+        list: "questions",
+        answer: "why",
+        name: None,
+        rule: QUESTION,
+        told: [
+            "QUESTION WITHOUT ITS REASON: your last message leaves this to the GM and says not why you could not decide it",
+            "Decide it if you can, and tell him it is decided. If you cannot, tell him why: the decision or rule you looked up (its name) that does not cover it, or what he authorized that does not reach it.\nNext time: the reason stands beside the question, and no \"I'd say yes\" or \"if you'd rather\" ends a decision you made.",
+        ],
+    },
+    Kind {
+        list: "promises",
+        answer: "held_by",
+        name: Some("promise"),
+        rule: "promise-unheld",
+        told: [
+            "PROMISE WITH NOTHING TO HOLD IT: your last message promises the GM a lasting change in how you work",
+            "Tell him in a line what holds it: the task, the tool, the setting or the written rule. Nothing does: file one, or say that it is an intention and no guarantee.\nNext time: name what holds it in the same sentence.",
+        ],
+    },
+    Kind {
+        list: "problems",
+        answer: "mended_by",
+        name: Some("problem"),
+        rule: LAPSE,
+        told: [
+            "NO FIX NAMED: your last message to the GM states this and says nothing that mends it",
+            "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nNext time: the fix stands beside the fault.",
+        ],
+    },
+];
 
 // The two sizes of reader, which a [`Reader`] is asked for; [`model_of`] says which model each is.
 const SMALL: &str = "small";
 pub(super) const LARGE: &str = "large";
 
-// The rule a hold is logged under: a lapse of the session's own, or a tool's or a process's fault.
+// The rules two of the kinds are logged under.
+const QUESTION: &str = "question-unreasoned";
 const LAPSE: &str = "lapse-unmended";
-const FAULT: &str = "fault-unmended";
 // The rule of a correction of the GM's that no question is named for.
 const UNNAMED: &str = "question-unnamed";
 // The rule of a complaint of the GM's.
@@ -49,9 +98,7 @@ const COMPLAINT: &str = "complaint-open";
 // The longest a read is waited for, about four times the longest of the trial's.
 // PROCESS: GUESS
 const LIMIT: Duration = Duration::from_secs(60);
-// How much of the GM's words (their end) and of the message (its start) a read is given, in characters.
-// PROCESS: GUESS
-const GM_CHARS: usize = 3_000;
+// How much of the message (its start) a read is given, in characters.
 // PROCESS: GUESS
 const MESSAGE_CHARS: usize = 30_000;
 
@@ -59,7 +106,7 @@ const MESSAGE_CHARS: usize = 30_000;
 // measured model where the record does not read.
 fn model_of(tree: &Path, size: &str) -> String {
     let (knob, measured) = if size == SMALL {
-        ("lapse-small-model", "haiku")
+        ("lapse-small-model", "sonnet")
     } else {
         ("lapse-large-model", "opus")
     };
@@ -140,24 +187,24 @@ fn object(reply: &str) -> Option<Value> {
 }
 
 // One read by `model`, its tokens kept for the clone holding `tree` ([`short_reads`]).
-fn claude(tree: &Path, model: &str, system: &str, prompt: &str) -> Option<Value> {
+fn claude(tree: &Path, size: &str, system: &str, prompt: &str) -> Option<Value> {
     let by = Asker {
         name: "message-read",
-        model,
-        // no setting: the effort is the measured one of every reading here, with its prompts, and no one moves it alone
-        effort: Some("medium"),
+        model: &model_of(tree, size),
+        // no setting: the effort is the measured one of each size's readings, with their prompts, and no one moves it alone
+        effort: Some(if size == SMALL { "low" } else { "medium" }),
         limit: LIMIT,
     };
     object(&short_reads::ask(tree, &by, system, prompt)?)
 }
 
-// The problems of a first read that nothing in the message answers, in its order, each once.
-fn unanswered(read: &Value) -> Vec<String> {
+// The sentences of a first read's list of `kind` that nothing in the message answers, in its order, each once.
+fn unanswered(read: &Value, kind: &Kind) -> Vec<String> {
     let mut bare: Vec<String> = Vec::new();
-    let problems = read.get("problems").and_then(Value::as_array);
-    for p in problems.into_iter().flatten() {
-        let answer = field(p, "answer").trim().trim_end_matches('.');
-        let sentence = field(p, "sentence").trim();
+    let listed = read.get(kind.list).and_then(Value::as_array);
+    for row in listed.into_iter().flatten() {
+        let answer = field(row, kind.answer).trim().trim_end_matches('.');
+        let sentence = field(row, "sentence").trim();
         let open = answer.is_empty() || answer.eq_ignore_ascii_case("none");
         if open && !sentence.is_empty() && !bare.iter().any(|b| b == sentence) {
             bare.push(sentence.to_owned());
@@ -168,62 +215,63 @@ fn unanswered(read: &Value) -> Vec<String> {
 
 pub(super) const FAILED: &str = "a read failed or gave no JSON";
 
-fn holds(said: &Value) -> bool {
-    field(said, "verdict") == "HOLD"
+// A sentence the first read flagged: its kind, and whether it is held.
+struct Flag {
+    kind: &'static Kind,
+    sentence: String,
+    held: bool,
 }
 
-fn holds_own(said: &Value) -> bool {
-    holds(said) && field(said, "whose") == "session"
-}
-
-// Whether two reads both hold, the second asked only where the first does; an Err where one failed.
-fn twice(ask: &dyn Fn() -> Option<Value>, held: fn(&Value) -> bool) -> Result<bool, &'static str> {
-    Ok(held(&ask().ok_or(FAILED)?) && held(&ask().ok_or(FAILED)?))
-}
-
-// The first read's prompt asking for every problem, not the three worst.
-fn every() -> String {
-    FIRST.replace(
-        "at most the three worst problems,",
-        "every problem in the order they stand,",
-    )
-}
-
-// Puts in `held` each sentence to hold `message` for, with the rule that holds it; an Err where a read failed, what was held kept.
+// Puts in `flags` each sentence of `message` flagged and ruled on, but the questions that `settled` names; an Err where a read failed, what
+// was ruled on before it kept.
 fn judge(
-    gm: &str,
     message: &str,
     read: Reader,
-    held: &mut Vec<(&'static str, String)>,
+    settled: &dyn Fn(&str) -> bool,
+    flags: &mut Vec<Flag>,
 ) -> Result<(), &'static str> {
-    let skip = gm.chars().count().saturating_sub(GM_CHARS);
-    let gm: String = gm.chars().skip(skip).collect();
-    let given = format!("THE GM WROTE:\n{gm}\n\nTHE MESSAGE:\n{message}");
-    let about = |s: &str| format!("{given}\n\nTHE SENTENCE:\n{s}");
-    let first = read(SMALL, FIRST, &given).ok_or(FAILED)?;
-    let mut bare = unanswered(&first);
-    // before the longer list adds to `bare`: the small model's holds on what that adds were mostly wrong
-    for s in &bare {
-        if twice(&|| read(SMALL, SECOND, &about(s)), holds_own)? {
-            held.push((LAPSE, s.clone()));
-        }
-    }
-    // a list as long as the first read may make it can have left a tool's fault out
-    let listed = first.get("problems").and_then(Value::as_array);
-    if listed.is_some_and(|l| l.len() >= LISTED) {
-        for s in unanswered(&read(SMALL, &every(), &given).ok_or(FAILED)?) {
-            if !bare.contains(&s) {
-                bare.push(s);
+    let given = format!("THE MESSAGE:\n{message}");
+    let first = read(SMALL, READ, &given).ok_or(FAILED)?;
+    for kind in &KINDS {
+        for sentence in unanswered(&first, kind) {
+            if kind.rule == QUESTION && settled(&sentence) {
+                continue;
             }
-        }
-    }
-    for s in bare {
-        let named = held.iter().any(|(_, h)| *h == s);
-        if !named && twice(&|| read(LARGE, TOOLING, &about(&s)), holds)? {
-            held.push((FAULT, s));
+            let held = match kind.name {
+                None => true,
+                Some(name) => {
+                    let about = format!("{given}\n\nTHE FLAG: a {name}\nTHE SENTENCE:\n{sentence}");
+                    let said = read(SMALL, CONFIRM, &about).ok_or(FAILED)?;
+                    field(&said, "verdict") == "HOLD"
+                }
+            };
+            flags.push(Flag {
+                kind,
+                sentence,
+                held,
+            });
         }
     }
     Ok(())
+}
+
+// What the session is told of `flags`, a kind at a time; none where none was held.
+fn told(flags: &[Flag]) -> Option<String> {
+    let of = |kind: &Kind| {
+        let mine = flags.iter().filter(|f| f.held && f.kind.rule == kind.rule);
+        let lines: Vec<String> = mine.map(|f| format!("  {}", f.sentence)).collect();
+        let [before, after] = kind.told;
+        (!lines.is_empty()).then(|| format!("{before}:\n{}\n{after}", lines.join("\n")))
+    };
+    let mut parts: Vec<String> = KINDS.iter().filter_map(of).collect();
+    if parts.is_empty() {
+        return None;
+    }
+    parts.push(
+        "A model read the message. Where it is wrong, do nothing and say nothing of this to him."
+            .to_owned(),
+    );
+    Some(parts.join("\n\n"))
 }
 
 // Whether the session's message `key` is taken to be read now, once each: the last is kept in `<git common dir>/lapse-read/<session>`.
@@ -242,6 +290,9 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
 }
 
 // The block for the Stop `input`, or None. Its caller, the idle check, has passed over a sub-agent's Stop and a headless session's.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
@@ -253,41 +304,43 @@ pub fn unmended(input: &Value) -> Option<String> {
     if id.is_empty() || message.is_empty() {
         return None;
     }
-    let (wrote, before) = asked_by_gm(field(input, "transcript_path"), said)?;
-    let texts: Vec<&str> = wrote.iter().map(|(_, w)| w.as_str()).collect();
-    let gm = texts.join("\n");
     let clone = top_of(Path::new(field(input, "cwd")))?;
+    let by_gm = asked_by_gm(field(input, "transcript_path"), said);
+    let promises = || promise::detect(&message).iter().any(|h| h.rule == CHANGE);
+    if by_gm.is_none() && judge_ask(input, &clone).is_none() && !promises() {
+        return None;
+    }
     if !taken(&clone, id, &message_key(input)) {
         return None;
     }
     let session = Session::from_input(input);
-    let fire = |event, detail, rule| {
+    let fire = |event, detail: &str, rule| {
         log::fire("escalation", event, detail, rule, input, &session);
     };
-    let read = |size: &str, system: &str, prompt: &str| {
-        claude(&clone, &model_of(&clone, size), system, prompt)
-    };
-    let mut held = Vec::new();
-    if let Err(why) = judge(&gm, &message, &read, &mut held) {
+    let read = |size: &str, system: &str, prompt: &str| claude(&clone, size, system, prompt);
+    // `escalation-check` has read this turn's questions, or kept the one a sentence names
+    let filtered = filtered_since_gm(field(input, "transcript_path"));
+    let kept = kept_ids(input, &clone);
+    let settled = |s: &str| filtered || kept.iter().any(|k| gm_questions::holds(s, k));
+    let mut flags = Vec::new();
+    if let Err(why) = judge(&message, &read, &settled, &mut flags) {
         fire("failed-open", why, LAPSE);
     }
-    for (rule, _) in &held {
-        fire("blocked", "stop", rule);
-    }
-    let mut told = Vec::new();
-    if !held.is_empty() {
-        let named: Vec<&str> = held.iter().map(|(_, s)| s.as_str()).collect();
-        let named = named.join("\n  ");
-        told.push(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."));
+    for f in &flags {
+        let event = if f.held { "blocked" } else { "permitted" };
+        fire(event, &f.sentence, f.kind.rule);
     }
     // the GM's own words, read beside the session's: a row in a record, or in two, and no wake
-    if let Err(why) = miss::heard(&clone, &gm, &before, &read) {
-        fire("failed-open", why, UNNAMED);
+    if let Some((wrote, before)) = by_gm {
+        let texts: Vec<&str> = wrote.iter().map(|(_, w)| w.as_str()).collect();
+        if let Err(why) = miss::heard(&clone, &texts.join("\n"), &before, &read) {
+            fire("failed-open", why, UNNAMED);
+        }
+        if let Err(why) = complaint::heard::heard(&clone, &wrote, &before, &read) {
+            fire("failed-open", why, COMPLAINT);
+        }
     }
-    if let Err(why) = complaint::heard::heard(&clone, &wrote, &before, &read) {
-        fire("failed-open", why, COMPLAINT);
-    }
-    (!told.is_empty()).then(|| told.join("\n\n"))
+    told(&flags)
 }
 
 #[cfg(test)]

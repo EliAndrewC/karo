@@ -4,10 +4,8 @@
 //
 // - a DEFERRED ONE-OFF (`I'll file X once the landing finishes`) is held until `make owe` has written it to the owed list
 //   ([`super::owed`]), and a later Stop is held over an open item that is due, at most once in each hold interval;
-// - a STANDING CHANGE in how the session works (`What I'll change, starting now`) is held, across turns, until `escalation-check`
-//   (its MODE PROMISE) was dispatched for it and its ruling recorded (`make promise-ruled`); a Stop passes while the check is out,
-//   for `owed::wait_minutes` and no longer; a NOT ENFORCED ruling also owes the final message the plain words that it is an
-//   intention and no guarantee.
+// - a STANDING CHANGE in how the session works (`What I'll change, starting now`) is read here by its words and held by no Stop: a message
+//   that holds one is read by a model after the turn ([`super::lapse`]).
 //
 // A FILING DONE IN ITS OWN TURN OWES NOTHING ([`promises`]): `I'll file X after the landing`, then a `make task-add` or `make claim`
 // later in the same turn whose result is no error. `file` is the one verb with a command that does it; a tag, a
@@ -23,9 +21,8 @@
 // the GM's word (`Say go and I'll file ...`). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs
 // (file, tag, add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 // `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to final messages
-// the session wrote (`karo-guard --escalation promise-scan` shows what they read in a transcript); the escapes are a line of the final
-// message that STARTS `PROMISE_OK: <reason>`, two words or more, recorded, and for the owed and the unfiled holds a command,
-// `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
+// the session wrote (`karo-guard --escalation promise-scan` shows what they read in a transcript); the escape of the owed
+// and the unfiled holds is a command, `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
 
 use std::path::Path;
 
@@ -413,7 +410,7 @@ fn gate(
     };
     match escape(token, field(&event.input, "last_assistant_message")) {
         Some(why) if enough(&why) => {
-            // ESCAPE RECORDED HERE: DEFER_OK, ESTIMATE_OK, LANDING_OK, PROMISE_OK, UNDERWAY_OK
+            // ESCAPE RECORDED HERE: DEFER_OK, ESTIMATE_OK, LANDING_OK, UNDERWAY_OK
             fire("escaped", &why, token);
             return Gate::Pass;
         }
@@ -541,87 +538,6 @@ pub(super) fn filter_awaited(state: &Map<String, Value>, now: u64) -> bool {
     filter_since(state).is_some_and(|at| now < at + owed::wait_minutes() * 60)
 }
 
-fn clear(clone: &Path) {
-    let none = String::new;
-    write_fields(
-        clone,
-        &[("promise_open", none()), ("promise_filtered", none())],
-    );
-}
-
-// The promise check: a standing change is OPEN from the turn that makes it - across the turns after, its lines kept in the hook's
-// state - until `escalation-check` was dispatched for it and a ruling recorded since that turn began. While the check is out a
-// Stop passes (its return wakes the session, as a review's does); a NOT ENFORCED ruling also owes the plain words.
-// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
-fn promise_rule(
-    hits: &[Hit],
-    turn: &Turn,
-    event: &Event,
-    session: &Session,
-    clone: &Path,
-) -> Option<String> {
-    let mine: Vec<&Hit> = hits.iter().filter(|h| h.rule == CHANGE).collect();
-    let message = field(&event.input, "last_assistant_message");
-    match gate("promise", "PROMISE_OK", &mine, event, session, clone) {
-        Gate::Refuse(text) => return Some(text),
-        Gate::Pass if escape("PROMISE_OK", message).is_some() => {
-            clear(clone);
-            return None;
-        }
-        Gate::Pass | Gate::Check => {}
-    }
-    let state = read_state(clone);
-    let mut open = get(&state, "promise_open");
-    if !mine.is_empty() && open != listed(&mine) {
-        let at = if open.is_empty() {
-            turn.start.clone()
-        } else {
-            get(&state, "promise_at")
-        };
-        open = listed(&mine);
-        write_fields(clone, &[("promise_open", open.clone()), ("promise_at", at)]);
-    }
-    if open.is_empty() {
-        return None;
-    }
-    let state = read_state(clone);
-    let filtered = turn.filtered || !get(&state, "promise_filtered").is_empty();
-    if turn.filtered {
-        write_fields(clone, &[("promise_filtered", "1".to_owned())]);
-    }
-    let block = |rule: &str, text: String| {
-        log::fire("promise", "blocked", &open, rule, &event.input, session);
-        Some(text)
-    };
-    let ruled = owed::rulings_since(clone, &get(&state, "promise_at"));
-    if ruled.is_empty() && filtered && filter_since(&state).is_some() {
-        if filter_awaited(&state, owed::now()) {
-            return None;
-        }
-        let wait = owed::wait_minutes();
-        return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
-    }
-    // a ruling recorded with no dispatch is named as such: told only that it is not ruled, the session would record the ruling again in
-    // other words, and the hold reads no wording at all
-    if !ruled.is_empty() && !filtered {
-        return block("ruled-unchecked", format!("STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an `escalation-check` dispatch; only the check's ruling counts (re-recording changes nothing):\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each promise line above - a Stop passes while it is out - then record the ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
-    }
-    if ruled.is_empty() || !filtered {
-        return block("promise-unruled", format!("STANDING PROMISE, NOT RULED: you promised a change in how you work, and escalation-check's ruling on it is not recorded:\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each line - a Stop passes while it is out - then record each ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
-    }
-    let plain = matches_any(&INTENTION, message) && matches_any(&NO_GUARANTEE, message);
-    let loose: Vec<String> = ruled
-        .iter()
-        .filter(|r| field(r, "ruling") == "NOT-ENFORCED")
-        .map(|r| format!("  {}", field(r, "promise")))
-        .collect();
-    if loose.is_empty() || plain {
-        clear(clone);
-        return None;
-    }
-    block("not-enforced-unsaid", format!("PROMISE NOT ENFORCED, AND NOT SAID SO: escalation-check ruled that nothing enforces\n{}\nSay so in the final message in plain words: it is an intention and no guarantee.", loose.join("\n")))
-}
-
 // One rule of the Stop: its refusal, or none.
 type Rule = fn(&[Hit], &Turn, &Event, &Session, &Path) -> Option<String>;
 
@@ -646,9 +562,8 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    let rules: [(&'static str, Rule); 7] = [
+    let rules: [(&'static str, Rule); 6] = [
         ("owed", owed_rule),
-        ("standing", promise_rule),
         ("defer", defer::rule),
         ("estimate", estimate::rule),
         ("underway", underway::rule),

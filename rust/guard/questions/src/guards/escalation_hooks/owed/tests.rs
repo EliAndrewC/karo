@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use super::reads::Reads;
-use super::{cli, hold_minutes, list, now, rulings_since};
+use super::{cli, hold_minutes, list, now, rows, rulings_file, written_since};
 use crate::guards::escalation_hooks::run_cli;
 
 fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
@@ -29,6 +29,13 @@ fn the_clock_and_the_knob_have_their_seams() {
     karo_text::env::set("KARO_OWED_NOW", "86400");
     karo_text::env::set("KARO_OWED_HOLD_MINUTES", "5");
     assert_eq!((now(), hold_minutes()), (86400, 5));
+}
+
+// The rulings recorded at or after `start`.
+fn rulings_since(clone: &std::path::Path, start: &str) -> Vec<Value> {
+    let mut all = rows(&rulings_file(clone));
+    all.retain(|r| written_since(r, start));
+    all
 }
 
 // The list is written in the clone's git directory, an item's id its line; a wrong call says what it takes.

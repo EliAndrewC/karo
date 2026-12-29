@@ -389,159 +389,8 @@ fn check_returns(d: &Path) {
     );
 }
 
-// The real sequence: the promise is held; the filter is dispatched (async) and the Stop passes while it is out; its return is a
-// NEW turn, whose plain final message is still held until the ruling is recorded; NOT ENFORCED owes the plain words; then it is closed.
-// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-#[test]
-fn a_standing_change_is_held_across_the_check_s_return() {
-    let d = world("ruled");
-    let last = "**What I'll change, starting now:**\n- amendments go to an agent.";
-    let mut rows = vec![user("1970-01-12T13:46:40Z", "is this right?")];
-    let got = stop(&d, &rows, last);
-    assert!(refused(&got, "STANDING PROMISE, NOT RULED"));
-    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
-    assert!(refused(&got, "make promise-ruled RULING="));
-    // a ruling with no dispatch of the filter is not the filter's
-    run(
-        &d,
-        &[
-            "promise-ruled",
-            "EXTEND",
-            "amendments go to an agent",
-            "set_down_hooks.rs",
-        ],
-    );
-    assert!(refused(&stop(&d, &rows, last), "RULED WITHOUT ITS CHECK"));
-    std::fs::remove_file(d.join(".git/karo-promises.jsonl")).unwrap();
-    dispatch(&d);
-    rows.push(filter());
-    assert!(stop(&d, &rows, last).is_empty());
-    // the check is waited for ten minutes and no longer (killed, it never returns): held again, saying so, until dispatched again
-    karo_text::env::set("KARO_OWED_NOW", "1000599");
-    assert!(stop(&d, &rows, last).is_empty());
-    karo_text::env::set("KARO_OWED_NOW", "1000600");
-    let got = stop(&d, &rows, last);
-    assert!(refused(
-        &got,
-        "STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over 10 minutes ago"
-    ));
-    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
-    karo_text::env::set("KARO_PROMISE_WAIT_MINUTES", "11");
-    assert!(stop(&d, &rows, last).is_empty());
-    karo_text::env::set("KARO_PROMISE_WAIT_MINUTES", "1");
-    assert!(refused(&stop(&d, &rows, last), "over 1 minutes ago"));
-    dispatch(&d);
-    assert!(stop(&d, &rows, last).is_empty());
-    karo_text::env::set("KARO_OWED_NOW", "1000000");
-    dispatch(&d);
-    // another agent's return starts a turn while the check is still out: passed
-    rows.push(user("1970-01-12T13:46:50Z", "<task-notification>"));
-    agent_event(
-        "SubagentStop",
-        json!({"agent_id": "b1", "agent_type": "general-purpose"}),
-        &d,
-    );
-    assert!(stop(&d, &rows, "Carried T77.").is_empty());
-    // the check returns: a new turn, the promise no longer in its text, and still owed its ruling
-    check_returns(&d);
-    rows.push(user("1970-01-12T13:47:00Z", "<task-notification>"));
-    let got = stop(&d, &rows, "The check is back.");
-    assert!(refused(&got, "NOT RULED"));
-    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
-    karo_text::env::set("KARO_OWED_NOW", "1000030");
-    run(
-        &d,
-        &["promise-ruled", "NOT-ENFORCED", "amendments go to an agent"],
-    );
-    let got = stop(&d, &rows, "The check is back.");
-    assert!(refused(&got, "PROMISE NOT ENFORCED, AND NOT SAID SO"));
-    assert!(refused(&got, "  amendments go to an agent\n"));
-    assert!(refused(
-        &stop(&d, &rows, "That is my intention."),
-        "NOT SAID SO"
-    ));
-    assert!(stop(
-        &d,
-        &rows,
-        "This is an intention, not a guarantee: no guard holds it."
-    )
-    .is_empty());
-    // closed: the next Stop asks nothing, and a new promise is not answered by the old ruling
-    assert!(stop(&d, &rows, "Carrying on.").is_empty());
-    rows.push(user("1970-01-12T13:48:00Z", "<task-notification>"));
-    assert!(refused(
-        &stop(&d, &rows, "From now on, I check the lane hourly."),
-        "NOT RULED"
-    ));
-    // a reworded promise while one is open keeps the first's start
-    assert!(refused(
-        &stop(&d, &rows, "From now on, I check the lane daily."),
-        "I check the lane daily."
-    ));
-    // dispatched and ruled inside one turn, before any Stop: passes, any other ruling than NOT ENFORCED owing no words
-    let e = world("one-turn");
-    run(
-        &e,
-        &[
-            "promise-ruled",
-            "ALREADY-ENFORCED",
-            "check the lane hourly",
-            "pool_idle_hooks.rs",
-        ],
-    );
-    let rows = [user("1970-01-12T13:46:40Z", "go"), filter()];
-    assert!(stop(&e, &rows, "From now on, I check the lane hourly.").is_empty());
-}
-
-// The hold reads a ruling by its time, never its words, so a ruling recorded with no `escalation-check` dispatch does not lift it: what
-// is missing, the dispatch, is named, or the session would record the ruling again in other words. The promise is quoted as said, its
-// code spans kept.
-// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-#[test]
-fn a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said() {
-    let d = world("spans");
-    let said = "The watchdog's findings come in `lane:` lines, and my `grep \"^watchdog: \"` was filtering them out. I'll read the whole output from now on.";
-    let mut rows = vec![user("1970-01-12T13:46:40Z", "<task-notification>")];
-    let got = stop(&d, &rows, said);
-    assert!(refused(&got, "STANDING PROMISE, NOT RULED"));
-    assert!(refused(&got, &format!("  {said}\n")));
-    run(&d, &["promise-ruled", "ALREADY-ENFORCED", said, "477 T558"]);
-    let got = stop(&d, &rows, said);
-    assert!(refused(&got, "STANDING PROMISE, RULED WITHOUT ITS CHECK"));
-    assert!(refused(
-        &got,
-        "a ruling was recorded without an `escalation-check` dispatch"
-    ));
-    assert!(refused(&got, &format!("  {said}\n")));
-    assert!(!refused(&got, "NOT RULED"));
-    rows.push(filter());
-    assert!(stop(&d, &rows, said).is_empty());
-}
-
-// `PROMISE_OK` with a reason passes; with none it is held; both rules' refusals come together.
-// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-#[test]
-fn the_promise_escape_takes_a_reason_and_both_rules_answer() {
-    let d = world("promise-ok");
-    let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
-    let last = "From now on, I check the lane hourly.";
-    assert!(refused(
-        &stop(&d, &rows, &format!("{last}\nPROMISE_OK:")),
-        "PROMISE_OK WITH NO REASON"
-    ));
-    assert!(stop(
-        &d,
-        &rows,
-        &format!("{last}\nPROMISE_OK: describes the lane's rule")
-    )
-    .is_empty());
-    let both = stop(&d, &rows, &format!("{last}\nI'll file the gap afterwards."));
-    assert!(
-        matches!(&both[..], [Answer::Refuse(a), Answer::Refuse(b)] if a.contains("NOT OWED") && b.contains("NOT RULED"))
-    );
-}
-
-// Each promise is recorded as detected once, however often its Stop is held, and each hold, escape and ruling is on the guard log.
+// Each deferral is recorded as detected once, however often its Stop is held, and each hold, escape and ruling is on the guard log. A
+// standing change is held by no Stop: a model reads it after the turn.
 #[test]
 fn detections_holds_and_rulings_are_recorded() {
     let d = world("log");
@@ -551,11 +400,6 @@ fn detections_holds_and_rulings_are_recorded() {
     let last = "From now on, I check the lane hourly. I'll file the gap afterwards.";
     stop(&d, &rows, last);
     stop(&d, &rows, last);
-    stop(
-        &d,
-        &rows,
-        &format!("{last}\nPROMISE_OK: the lane's own rule"),
-    );
     run(&d, &["stop-pass", "owed", "filed it already"]);
     run(&d, &["owe", "file the gap", "the landing"]);
     run(&d, &["owed-done", "1", "filed as T150"]);
@@ -585,15 +429,10 @@ fn detections_holds_and_rulings_are_recorded() {
     let want = [
         "owed blocked deferred-one-off",
         "owed blocked deferred-one-off",
-        "owed blocked deferred-one-off",
         "owed detected deferred-one-off",
         "owed done filed as T150",
         "owed escaped stop-pass",
         "owed owed the landing",
-        "promise blocked promise-unruled",
-        "promise blocked promise-unruled",
-        "promise detected standing-change",
-        "promise escaped PROMISE_OK",
         "promise ruled-file 461 T150",
     ];
     assert_eq!(seen, want);

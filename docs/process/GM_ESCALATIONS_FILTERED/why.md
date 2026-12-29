@@ -11,38 +11,37 @@ findings will not be relayed, a confirmation run say. The code falls short of th
 and so a prompt that only mentions it; and it holds one armed review at a time, so a second dispatch replaces the first, which is
 then never held for.
 
-`question_filtered`, `offer_significant`, `one_off_owed` and `standing_change_ruled` hold the coordinating session's Stop alone too.
+`one_off_owed` holds the coordinating session's Stop alone too, and `question_filtered`, `offer_significant`, `standing_change_ruled` and
+`lapse_mended` read its messages alone.
 A session the lane's runner started, or another session's child, passes every rule the Stop holds, because it never talks to the GM.
 Such a child is a session of its own that another session's shell started, as a builder dispatched by `claude -p --agent builder`
 is; its hooks carry no `agent_id` and no runner's marker. The guard knows it by `CLAUDE_CODE_CHILD_SESSION` in the environment of
 its own `claude` process.
-A builder run as a subagent is not held by these four: its end is a `SubagentStop`, at which its message is not read for them. Why
+A builder run as a subagent is held by none of these: its end is a `SubagentStop`, at which its message is not read for them. Why
 its own promises go unread is unexplained.
 
 `disposed_review_passes` exists because a finding fixed, verified, accepted or filed is not going to the GM. The rows read are
 the review's own since its dispatch; none written, or one left open, still owes the filter. The date is where the ledger began to
 ask for the words, older rows having been written before.
 
-`question_filtered` is needed beside the review's rule because questions reached the GM with no review behind them. It reads the final
-message's own lines, outside code, quotations and `>` lines, for an ask's words or a `?` line that names him or the session. On an
-independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages (`history.md`, "A question with no review
-behind it"): a missed one costs what it did before, a false
-one a filter pass. A statement is no ask: that nothing waits on him, a count of the minutes spent waiting, an item of a listed
-content, as in a table's row, a checklist's own questions, a report of an ask, or a request that he finish a message that cut off.
-That a kept question must then be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s; named in the turn of its filter, it meets
-both. Where the refused line puts nothing to him, the session goes on and says nothing of it to him. The code falls short of the card
-here: while a review is armed, out or already refused for, no question or offer is read.
+`question_filtered` is needed beside the review's rule because questions reached the GM with no review behind them. Until 2026-12-29 the Stop held
+every line whose words looked like an ask until `escalation-check` had read it. The words were wrong 19 of 30 times in two days, and each wrong hold was a
+turn on the GM's screen. The GM then said what a question owes: "you must explain why it is that you have ruled out being able to answer it for
+yourself". One message shows whether that is there, so a small model reads the message alone, after the turn, since a read takes some seconds. The
+session names WHERE it looked, because a name can be looked up and "I checked" cannot. The words are still used, to pick which messages of turns
+the GM did not start are read. That a question must be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s.
 
-`question_filtered` and `offer_significant` ask a filter again for a question or an offer kept before his last message. The code goes past
-the card here: a line that names the id of a kept question (`Q7`) passes with no new filter, a question's or an offer's, and the
-refusals say so. No ruling was found that allows that pass, so it is no rule of the card until one does. The id of an `urgent` question passes
-before it is judged, because the GM asked that such a one reach him while it matters
-(`docs/process/GM_REVIEW_AFTER_LANDING/`, `question_judged`).
+A promise or a fault is read twice because about half of what the first read lists of them is wrong, and a flag costs a turn. A question is not: the second read
+let faint offers through past the share of misses that the GM allows, and the GM warned against quiet bought by letting more slip by.
 
-`offer_significant` is refused in words of its own because the filter judges it otherwise: a question by its five tests, an offer
-by whether it changes what ships or what he will see and he could want it the other way. An offer of every decision made is
-overwhelming; there is no cap on their count, and a line that both asks and offers is a question. The code falls short of the card
-here: its refusal says only to dispatch the filter and names no significance test.
+A turn the GM did not start is read only where its words ask, offer or promise. A question put in words that no pattern knows is not read there, as
+it was not before.
+
+A line that names the id of a kept question (`Q7`) has been judged. The id of an `urgent` one passes before it is judged, because the GM asked
+that such a one reach him while it matters (`docs/process/GM_REVIEW_AFTER_LANDING/`, `question_judged`).
+
+`offer_significant` stands apart because an offer of every decision made is overwhelming, and an offer to undo is how a decision that was the session's to
+make is handed back. That the GM may wish otherwise is so of every decision, so it is no reason.
 
 `required_fix_cut` covers a round arbiter's `process-fault` or `continue` ruling and a red the lane needs fixed. The fix's cost, and an
 earlier general instruction of the GM's, shape how it is done, never whether. It stops at the fix: a choice of taste or
@@ -73,21 +72,12 @@ machine date and the day stated in it disagree, the stated day is honored. An ev
 alone lists it. The hour is a GUESS, about a landing's gate, the wait most items are owed across. An item whose work a running agent
 holds passes. When an item may wait on a condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.
 
-`standing_change_ruled` asks a check, because a promise nothing enforces is forgotten, and the check rules which promises deserve
-enforcement: the ruling is that a guard already holds it, that a named one is extended, that a task is filed (and ranked `[bugfix]`,
-so that it does not wait for days), or that nothing should. It stays open across turns until ruled. The hold reads a ruling by its
-time and matches no wording, so it cannot tell which promise a ruling was for. A Stop passes while the check is out, for 10 minutes (a
-GUESS, about five times its longest run found, 110 s among 76 runs on 2026-11-28, `docs/process/audits/owed-hold-interval.md`), and is then
-held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own being a judgment. The
-escape is for a line that promises no change, as one describing a rule that stands.
+`standing_change_ruled` stands because a promise nothing enforces is forgotten. It asked for a check of its own and a recorded ruling until 2026-12-29. In
+the two days before, its 5 holds were all on plans for one time, so the words alone could not tell a lasting promise, and a reader of the message
+can. What holds the promise is named to the GM, who can then see whether anything does.
 
 `lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds
-and the GM has the message by then: what it buys is that the fix follows at once, unasked. On the session's own lapses
-7 of 11 holds were right over one week's 488 messages, and 4 of 5 over the 255 before (measured 2026-12-24). Every problem the first read
-finds unanswered is asked about, since a message may tell of two lapses: 9 of 11 holds beyond the first were right (measured 2026-12-25). A fault of a tool or a
-process is asked of a large model with a prompt of its own, since the small one's 3 holds on them were all wrong; the large one's 7
-were all right, 4 of them on messages the prompt was not written on (measured 2026-12-25). The models are told to pass a message
-where they doubt, and how many faults they pass was not measured. A read that fails holds nothing and leaves a
+and the GM has the message by then: what it buys is that the fix follows at once, unasked. A read that fails holds nothing and leaves a
 `failed-open` row in the guard log. A message written again after a refused Stop is not read: the GM's words are looked for only back
 to the final message before it. Why it stops there is unexplained. It has no escape because it holds nothing back.
 
@@ -106,8 +96,9 @@ bring silence: it costs one line and hides nothing. The harness asks the prompt 
 transcript tells who started the turn: its last turn's end, a timer's mark, or the prompt's own record. A turn that a held Stop sends on asks
 no prompt hook and keeps the owner it had.
 
-`wake_said` has two halves because each knows one thing. The program holds the wake's text and cannot forget to show it; only the session
-knows whether the text had to come. Asked for at every wake, the verdicts are also the list of wakes to mend.
+`wake_said` shows what came because a bare "Stop hook feedback" told the GM nothing. The session was asked for a line on each wake, needed or not, until
+the GM called the lines themselves a bad sign on 2026-12-29: they stood on the screen that the rule was to quiet. What the turn did is a weaker
+witness than the session's word, since a wake looked into and left counts as needed, but it costs no line.
 
 `complaint_proved` exists because the session's chattiness was called done ten times on 2026-12-24 and 25 and was not done once: the GM asked why
 they had to keep asking. Each time nobody had looked at what they see. The bar of the last fix counted words, 15 a turn; it stood nearly

@@ -6,7 +6,8 @@
 // shown with no mark (S2284), so every turn that drew a line counts, one with news too. The screen itself is recorded nowhere, so a line is known by what
 // draws one: the notice that opened the turn, a text shown, a call of a tool.
 //
-// What the session said of a wake, needed or not, stands at the end of its line (the look at finished tasks counts by it, the `pace` crate).
+// Whether a hook's wake was needed stands at the end of its line (the look at finished tasks counts by it, the `pace` crate): what the session
+// said of it, to 2026-12-29, and since then what its turn did, since the line it wrote stood on the GM's screen (S2916).
 //
 // `BY CAUSE` gives the turns of each cause by the hour, every cause named: a change that takes away the wakes of one kind is judged
 // by that kind, since most of all the turns are the ends of the session's own commands, which it cannot move (S2574).
@@ -31,6 +32,9 @@ use crate::watchdog::reply;
 // The causes whose own notice is a line on the screen.
 const DRAWN: [&str; 5] = ["command", "agent", "hook", "watchdog", "news"];
 
+// The causes that are a hook's wake.
+const HOOKS: [&str; 3] = ["hook", "watchdog", "news"];
+
 // A turn the GM did not start.
 #[derive(Debug, Default)]
 struct Turn {
@@ -38,6 +42,8 @@ struct Turn {
     by: &'static str,
     texts: u64,
     calls: u64,
+    // the words of its longest text
+    words: u64,
     held: bool,
     news: bool,
     // what the session said of the wake: needed, or not
@@ -47,6 +53,20 @@ struct Turn {
 impl Turn {
     fn drew(&self) -> bool {
         !self.news && (DRAWN.contains(&self.by) || self.texts + self.calls > 0)
+    }
+
+    // What the session said of the wake; where it said nothing, whether a hook's wake had it do or tell anything: a call of a tool, or a text of
+    // more than the one word it ends in where nothing is news. A wake answered in words alone was needed, as one that asks for a reason or a fix
+    // is; one it looked into and left counts as needed. None where no hook woke it.
+    // PROCESS: GM_ESCALATIONS_FILTERED.wake_said
+    fn judged(&self) -> Option<String> {
+        let did = match (self.calls, self.words) {
+            (0, 0 | 1) => "NOT NEEDED: it did and told nothing".to_owned(),
+            (0, n) => format!("NEEDED: {n} words told"),
+            (n, _) => format!("NEEDED: {n} tool calls"),
+        };
+        let woken = HOOKS.contains(&self.by).then_some(did);
+        self.verdict.clone().or(woken)
     }
 }
 
@@ -85,7 +105,9 @@ impl Seen {
         };
         turn.held |= holds(r);
         if r["type"] == "assistant" {
-            turn.texts += wrote(r, turn.held).1;
+            let (words, texts, _) = wrote(r, turn.held);
+            turn.texts += texts;
+            turn.words = turn.words.max(words);
             turn.calls += commands(r);
             let marked = text(&r["message"]["content"]).is_some_and(|t| shown::marked(&t));
             turn.news |= turn.held && marked;
@@ -179,7 +201,7 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     let ended = |t: &&Turn| ["command", "agent"].contains(&t.by);
     let mut said = String::new();
     for t in &drew {
-        let verdict = t.verdict.as_ref().map(|v| format!(", {v}"));
+        let verdict = t.judged().map(|v| format!(", {v}"));
         let _ = writeln!(
             said,
             "{} {}: {} texts shown, {} tool calls{}",

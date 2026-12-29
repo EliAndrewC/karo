@@ -136,8 +136,9 @@ rc=0; stop_call || rc=$?
 [ "$rc" -eq 2 ] && [ "$(armed_by)" = "settlement-review" ] && ok "a finding left for the GM still owes the filter" || no "an open finding was let through" "(rc=$rc)"
 ( cd "$FIX" && "$HOOK" disarm "$FIX" >/dev/null 2>&1 ); rm -f "$FIX/.tooling/logs/review-ledger/2026-10.md"
 
-echo "9. a QUESTION to the GM with no review behind it is filtered too (feature 429 FR-002)"
+echo "9. a QUESTION, an OFFER or a promise is held by no Stop: a model reads the message after the turn (S2916)"
 # Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 TR="$FIX/../transcript.jsonl"
 gm_said() { printf '{"type":"user","message":{"content":"%s"}}\n' "$1" >> "$TR"; }
 filtered() { printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"escalation-check","prompt":"draft"}}]}}\n' >> "$TR"; }
@@ -145,37 +146,11 @@ final_stop() { # final_stop <last assistant message>
   jq -nc '{"session_id":"t1","transcript_path":$ARGS.positional[0],"last_assistant_message":$ARGS.positional[1]}' --args -- "$TR" "$1" \
     | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" )
 }
-Q417='Everything in my last message stands, including the questions waiting for you:
-1. Should I switch off the settle'"'"'s 16 repair steps one at a time, as I did for the lane web?
-2. For T27, should the track be drawn from where its households'"'"' ways meet it, or should the ways be laid to the track'"'"'s start?'
 : > "$TR"; gm_said "work 417"
-rc=0; final_stop "$Q417" || rc=$?
-[ "$rc" -eq 2 ] && ok "the 2026-10-25 shape (two choices put to the GM, no filter) is refused" || no "the 10-25 shape passed" "(rc=$rc)"
-grep -q "escalation-check" "$HOOK_ERR" && ok "...and the refusal names escalation-check" || no "the refusal does not name the filter"
-rc=0; final_stop "$Q417" || rc=$?
-[ "$rc" -eq 0 ] && ok "the same message is refused once, never a loop" || no "the same message was refused twice" "(rc=$rc)"
-rc=0; final_stop 'Landed on main. To verify: `make maps-moved` prints "no pool manifest moved against HEAD".' || rc=$?
-[ "$rc" -eq 0 ] && ok "a report that asks nothing passes" || no "a report was refused" "(rc=$rc)"
-rc=0; final_stop '## Answers
-- "should we follow the research?": yes - the record answers it, so I followed it.
-> Do you want me to file it?' || rc=$?
-[ "$rc" -eq 0 ] && ok "the GM's own question, quoted, and a block quote pass" || no "a quoted question was refused" "(rc=$rc)"
-filtered
-rc=0; final_stop "Shall I file it as feature 430?" || rc=$?
-[ "$rc" -eq 0 ] && ok "an escalation-check since the GM's last message lets the question through" || no "a filtered question was refused" "(rc=$rc)"
-gm_said "and one more thing"
-rc=0; final_stop "Shall I file it as feature 431?" || rc=$?
-[ "$rc" -eq 2 ] && ok "a filter BEFORE the GM's last message does not count" || no "an old filter let a new question through" "(rc=$rc)"
-rm -f "$TR"
-
-echo "10. an OFFER is not a question, but owes the significance test (feature 429 amendment 1)"
-# Asserts GM_ESCALATIONS_FILTERED.offer_significant.
-: > "$TR"; gm_said "carry on"
-rc=0; final_stop 'I kept the 104 ft homestead ground. I can switch to the attested 75 ft if you would rather.' || rc=$?
-[ "$rc" -eq 2 ] && ok "an offer-only message is refused once" || no "an unfiltered offer passed" "(rc=$rc)"
-grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "offers a decision back" "$HOOK_ERR" && ! grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "...the offer's refusal, not the question one" || no "the offer refusal text" "$(cat "$HOOK_ERR")"
-rc=0; final_stop 'I kept the 104 ft ground; I can switch it if you would rather. Shall I file the lane fix as a new task?' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "a message with an ask and an offer is refused as a question" || no "ask+offer" "(rc=$rc)"
+for s in 'Should I switch off the repair steps one at a time?' 'I can switch to the attested 75 ft if you would rather.' "From now on, I check the lane hourly."; do
+  rc=0; final_stop "$s" || rc=$?
+  [ "$rc" -eq 0 ] && ok "the Stop passes: ${s:0:50}" || no "the Stop was held" "(rc=$rc) $s $(cat "$HOOK_ERR")"
+done
 rm -f "$TR"
 
 echo "11. a question KEPT for the GM is named in the turn's final message (feature 432 FR-002)"
@@ -198,59 +173,8 @@ rc=0; final_stop 'Still landing T04.' || rc=$?
 [ "$rc" -eq 0 ] && ok "named once since the GM's last message is enough; a later message need not repeat it" || no "the check re-demanded a named question" "(rc=$rc) $(cat "$HOOK_ERR")"
 : > "$TR"; printf '{"type":"user","timestamp":"2026-10-26T18:10:00.000Z","message":{"content":"carry on"}}\n' >> "$TR"
 rc=0; final_stop '- **374#0:** Should I redraw the three sheets, or record the deviation?' || rc=$?
-[ "$rc" -eq 0 ] && ok "a kept question, named and asked, is no unfiltered question (escalation-check kept it)" || no "the two Stop checks refused each other" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop 'Should I also redraw the gate house?' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "...a new question beside it still owes the filter" || no "a new question passed" "(rc=$rc)"
+[ "$rc" -eq 0 ] && ok "a kept question, named and asked, passes" || no "the two Stop checks refused each other" "(rc=$rc) $(cat "$HOOK_ERR")"
 rm -rf "$FIX/specs" "$TR" "$FIXG/karo-gm-questions.jsonl"
-
-echo "12. a STATEMENT that nothing waits on the GM is no question (451 T235: 2026-11-16..25's misfirings, each a 70k-token filter run)"
-# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
-: > "$TR"; gm_said "carry on"
-for s in 'Nothing is waiting on you.' 'Nothing else is waiting on you. Page session P3'"'"'s check session is still running in the clone.' \
-  'That lets you see, for example, whether plan reviews cost more in the agent'"'"'s judging, which would mean smaller sections or fewer rounds.' \
-  '- **Waiting on you** is still reported, with its minutes and its share of the whole window.' \
-  'That last message didn'"'"'t ask you anything. The Stop hook read it as a question to you.' \
-  '- **Your waits:** 442 minutes of waiting on you.' '- **Started task:** the marker for the task being worked, which one clone holds once.'; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "a statement passes: ${s:0:50}" || no "a statement was refused as a question" "(rc=$rc) $s"
-done
-rc=0; final_stop '**Waiting on you:** the removal command from my earlier message has not been run.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "...while a decision waiting on the GM still owes the filter" || no "a waiting decision passed" "(rc=$rc)"
-# 451 T272: `what's waiting on you` as one of a list of contents is no ask (the asks beside it were the Rust test's alone until 451 T282 masked the quoted line in the key: a refusal quoting a new line was a new guard message)
-rc=0; final_stop '| Where things stand | this conversation | a morning handoff file in the repo: what landed, what'"'"'s open, what was measured, what'"'"'s waiting on you. Enough for a session with no memory of today. |' || rc=$?
-[ "$rc" -eq 0 ] && ok "a table row listing what's waiting on you among a file's contents passes" || no "a listed content was refused as a question" "(rc=$rc)"
-rc=0; final_stop 'If you agree, I'"'"'ll file it as a 451 task.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "OFFER UNFILTERED" "$HOOK_ERR" && ok "...and an offer on the GM's agreement owes it as an offer" || no "an if-you-agree offer passed" "(rc=$rc)"
-rm -f "$TR"
-
-echo "13. a report of an ask, a check's own question, a checklist's questions and a figure are no question (451 T299, T282: 2026-11-26's misfirings)"
-# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
-: > "$TR"; gm_said "carry on"
-for s in '- **The other case was not a false positive.** `for you to confirm` does ask you for a confirmation, so the hook was right to stop me this morning.' \
-  '- **A check when a builder finishes, and again when I try to end a turn.** It asks: is a pool tree free, and does the queue hold a task that waits on nothing and doesn'"'"'t overlap the files of the tasks in flight?' \
-  'It has six questions that a performance change answers in its plan:
-1. Where does the time go?
-2. Does the change remove work, or only move it?
-3. What do you expect to save?' \
-  '485 minutes of blocking were waiting on you, 27% of the window'"'"'s blocking.' \
-  'From 17:00 to 19:43, six tasks landed. Blocking minutes, with waiting on you kept separate:'; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "a statement passes: ${s:0:50}" || no "a statement was refused as a question" "(rc=$rc) $s"
-done
-# each one's twin that puts something to the GM (the refusal's quoted line is masked in its message's key, so these are no new messages: 451 T282)
-for s in '**The two-builders rule is marked provisional, for you to confirm.**' 'The review asks: are the wider banks acceptable to you?' \
-  'Two questions for you:
-1. Where do I draw the ford?
-2. What do you expect to save?' \
-  '485 minutes of blocking were waiting on you: the budget'"'"'s words.' 'What needs your word: whether round two runs under two-tier checking' \
-  'Do you accept the wider banks as a convention, or should they be drawn true size?'; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "its twin still owes the filter: ${s:0:50}" || no "an ask passed" "(rc=$rc) $s"
-done
-grep -q "say nothing of this to him" "$HOOK_ERR" && ok "...and the refusal says a line that puts nothing to him is no word to him" || no "the refusal does not say how a false firing ends" "$(cat "$HOOK_ERR")"
-rc=0; final_stop 'If you'"'"'d rather it be plain `karo-backlog`, that'"'"'s a one-line change.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "say nothing of this to him" "$HOOK_ERR" && ok "an offer, routine or not, owes it as an offer, and is told the same" || no "an offer passed" "(rc=$rc)"
-rm -f "$TR"
 
 echo "14. a DEFERRED ONE-OFF is held until it is on the owed list, and an open item is named once an interval (461 T143: 2026-11-28's dropped promises)"
 # Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
@@ -380,58 +304,8 @@ jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG
 out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q "closed #4" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
 rm -f "$FIXG/karo-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
 
-echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
-# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-export KARO_OWED_NOW=3000000   # 1970-02-04T17:20:00Z
-: > "$TR"; turn_starts "1970-02-04T17:20:00.000Z"
-for s in "From now on the cache lives on the host and survives a rebuild." "I'll point the installer at the wheel, so the crate finds the library where it always has."; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "no promise of the session's own passes: ${s:0:50}" || no "a statement was held as a promise" "(rc=$rc) $s"
-done
-P="**What I'll change, starting now:**
-- A spec or plan amendment goes to an agent."
-rc=0; final_stop "$P" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, NOT RULED" "$HOOK_ERR" && grep -q "What I'll change, starting now" "$HOOK_ERR" && ok "a standing change is held, its line quoted" || no "a standing change passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "MODE: PROMISE" "$HOOK_ERR" && grep -q "make promise-ruled RULING=" "$HOOK_ERR" && grep -q "PROMISE_OK: <reason: 2+ words, 8+ characters>" "$HOOK_ERR" && ok "...naming the mode, the command and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
-out=$(owe_cmd promise-ruled "$FIX" EXTEND "amendments go to an agent" "set_down_hooks.rs")
-rc=0; final_stop "$P" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, RULED WITHOUT ITS CHECK" "$HOOK_ERR" && ok "a ruling with no escalation-check dispatched this turn is not the filter's, and the refusal names the missing dispatch (477 T559)" || no "a hand ruling passed, or was called not ruled" "(rc=$rc) $out $(cat "$HOOK_ERR")"
-filtered
-rc=0; final_stop "$P" || rc=$?
-[ "$rc" -eq 0 ] && ok "the filter dispatched and its ruling recorded: the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd promise-ruled "$FIX" NOT-ENFORCED "amendments go to an agent")
-rc=0; final_stop "$P" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "PROMISE NOT ENFORCED, AND NOT SAID SO" "$HOOK_ERR" && grep -q "an intention and no guarantee" "$HOOK_ERR" && ok "ruled NOT ENFORCED, the message must say so" || no "an unsaid NOT ENFORCED passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "$P
-This is an intention and no guarantee: nothing holds me to it." || rc=$?
-[ "$rc" -eq 0 ] && ok "...and saying it is an intention and no guarantee passes" || no "the plain words were refused" "(rc=$rc) $(cat "$HOOK_ERR")"
-: > "$TR"; turn_starts "1970-02-04T17:20:01.000Z"
-rc=0; final_stop "Going forward I'll read only the verdicts.
-PROMISE_OK: the brief's own rule, restated" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "PROMISE_OK" "$GUARD_LOG_ROOT" && ok "PROMISE_OK with a reason passes, recorded" || no "the promise escape" "(rc=$rc)"
-rc=0; final_stop "Going forward I'll read only the verdicts.
-PROMISE_OK: no" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "PROMISE_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with one word is held" || no "a one-word PROMISE_OK passed" "(rc=$rc)"
-out=$(owe_cmd promise-ruled "$FIX" FILE "read only the verdicts"); seen out -q "names its guard or its task" && ok "a FILE ruling names its task" || no "an unnamed FILE ruling" "$out"
-grep -rlq '"ruled-extend"' "$GUARD_LOG_ROOT" && grep -rlq '"ruled-not-enforced"' "$GUARD_LOG_ROOT" && grep -rlq '"detected"' "$GUARD_LOG_ROOT" && ok "each detection and each ruling is on the guard log, which make audit counts" || no "the rulings were not recorded"
-echo "15b. the filter runs async: the Stop passes while it is out, and its return - a new turn - still owes the ruling (461 T143)"
-# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-: > "$TR"; turn_starts "1970-02-04T17:30:00.000Z"
-rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
-[ "$rc" -eq 2 ] && ok "the promise is held" || no "a standing change passed" "(rc=$rc)"
-agent escalation-check "MODE: PROMISE" >/dev/null; filtered
-rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
-[ "$rc" -eq 0 ] && ok "the filter dispatched and out: the Stop passes, its return wakes the session" || no "held while the check was out" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; KARO_OWED_NOW=3000600 final_stop "From now on, I check the lane hourly." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "ITS CHECK NOT BACK" "$HOOK_ERR" && grep -q "over 10 minutes ago" "$HOOK_ERR" && ok "a check out past ten minutes is waited for no longer: held, saying it did not return" || no "a lost check passed for ever" "(rc=$rc) $(cat "$HOOK_ERR")"
-returned escalation-check c1; turn_starts "1970-02-04T17:35:00.000Z"
-rc=0; final_stop "The check is back." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NOT RULED" "$HOOK_ERR" && grep -q "I check the lane hourly" "$HOOK_ERR" && ok "back, in a new turn that no longer says it: held until its ruling is recorded, the promise quoted" || no "the promise was dropped at the check's return" "(rc=$rc)"
-KARO_OWED_NOW=3001000 owe_cmd promise-ruled "$FIX" ALREADY-ENFORCED "check the lane hourly" "pool_idle_hooks.rs" >/dev/null
-rc=0; final_stop "The check is back." || rc=$?
-[ "$rc" -eq 0 ] && ok "ruled, the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
 unset KARO_OWED_NOW
-rm -f "$TR" "$FIXG/karo-owed.jsonl" "$FIXG/karo-promises.jsonl"
+rm -f "$TR" "$FIXG/karo-owed.jsonl"
 
 echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
 # Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
@@ -559,8 +433,8 @@ echo "7b. a lapse admitted to the GM with nothing that mends it (526 T43)"
 BIN=$WORLD/lapse; mkdir -p "$BIN"; cat > "$BIN/claude" <<'EOF'
 #!/bin/sh
 case "$*" in
-  *'"problems"'*) r='{"problems":[{"sentence":"That was too slow on my part.","answer":"'$LAPSE_ANSWER'"}]}' ;;
-  *) r='{"verdict":"HOLD","whose":"session"}' ;;
+  *'"problems"'*) r='{"problems":[{"sentence":"That was too slow on my part.","mended_by":"'$LAPSE_ANSWER'"}]}' ;;
+  *) r='{"verdict":"'${LAPSE_RULED:-HOLD}'"}' ;;
 esac
 jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
 EOF
@@ -572,6 +446,7 @@ lapse() { # lapse <session> <the answer the model finds>
 rc=0; lapse lapse-1 none || rc=$?
 [ "$rc" -eq 2 ] && grep -q "NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
+LAPSE_RULED=PASS lapse lapse-3 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a flag the second read passed woke the session" "$(cat "$HOOK_ERR")" || ok "...a flag the second read passes wakes nobody"
 lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
 echo "7c. a correction of the GM's with no question of our lists named for it (S1784)"
@@ -636,13 +511,13 @@ out=$(prompted "<task-notification><task-id>b1</task-id>")
 seen out -q "The GM did not start this turn" && ok "a job's end says it" || no "a job's end said nothing" "$out"
 out=$(prompted "how is it going?")
 seen out -q "The GM did not start this turn" && no "the GM's own prompt was given it" "$out" || ok "...and the GM's own prompt does not"
-# S1832: a hook's wake says on the screen what came, and the session is asked for its one line on it
+# S1832: a hook's wake says on the screen what came, and the session is asked for no line on it (S2916)
 # Asserts GM_ESCALATIONS_FILTERED.wake_said.
 WAKE=$(printf '%s\n' "<task-notification>" "<summary>Stop hook feedback</summary>" "</task-notification>" "<system-reminder>" \
   'Stop hook blocking error from command "Stop": watchdog: a builder tree is free' "</system-reminder>")
 out=$(prompted "$WAKE")
 [ "$(jq -r .systemMessage <<< "$out")" = "Woken: a builder tree is free" ] && ok "a hook's wake shows the GM what came" || no "a hook's wake shows nothing" "$out"
-seen out -q "then end with one line on it" && ok "...and asks the session whether it was needed" || no "no verdict is asked for" "$out"
+seen out -q "No line on whether the wake was needed" && ok "...and asks for no line on whether it was needed" || no "a verdict is asked for" "$out"
 out=$(prompted "Go on")
 [ -z "$out" ] && ok "...and the GM's prompt after it lists nothing as held" || no "the GM's prompt was told of held texts" "$out"
 # Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.

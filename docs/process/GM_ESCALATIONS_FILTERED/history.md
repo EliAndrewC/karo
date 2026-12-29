@@ -81,3 +81,20 @@
   2026-12-28T17Z 20.30 to 19.82 million and its six busiest 34.53 to 33.33; of the 23 to 12-29T04Z 25.14 to 23.30 and 35.93 to 32.94. Entries before this
   one hold the old figures.
 - **Reopens**: a report that names a model with no known price.
+
+## A message is read once for its questions, promises and faults, and nothing is held (2026-12-29, S2916)
+
+- **Weighed**: a further attempt after S1746, S1530 and 467 T22, not enough because the rule was too loose: words like an ask's were held as an ask, wrong 19 of
+  30 times in two days, and the filter then asked for never looked for a reason. The GM: "you must explain why it is that you have ruled out being able to
+  answer it for yourself".
+- **Taken**: `question_filtered`, `offer_significant`, `standing_change_ruled` and `lapse_mended` as they now read: Sonnet at low effort reads the message
+  alone after the turn, one call for all. A question it lists wakes the session; a promise or a fault does after a second read, and what that passes is logged.
+- **Taken**: `wake_said` with no verdict line, at the GM's word on them: "feels like a bad sign". A wake that called no tool and told nothing was not needed.
+- **Rejected**: a second read of every flag: it passed 2 of 10 fainter offers, 3 missed in all, over the bar of 20%. Its price is about 7 more wrong wakes in 182 messages.
+- **Rejected**: no second read at all, as the task asked: about half the flags for faults were wrong.
+- **Rejected**: three calls, one for each thing: twice the price, no more caught. Every message of a turn the GM did not start read, not those alone whose words ask,
+  offer or promise: 526 T81 found that reading, for lapses, not worth its wrong holds.
+- **Measurements**:
+  - `measurements/results/2026-12-29T20-00-00Z/`: 89 fresh messages, 12 of 12 serious cases caught and 18 of 21 edge, 11 of 45 held wrongly; one call against
+    three; the second read of questions.
+- **Reopens**: over a third of the messages held found wrong by one who did not write them, or the GM meeting a question with no reason that nothing flagged.

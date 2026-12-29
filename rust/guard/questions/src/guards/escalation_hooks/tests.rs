@@ -425,16 +425,16 @@ fn a_line_on_the_usage_cap_is_no_offer_and_another_offer_beside_it_is() {
 
 // Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
-fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {
+fn a_question_is_held_by_no_stop_and_a_dispatch_since_the_gm_settles_it() {
     let d = world("ask");
     ledger(&d, "");
     let tr = transcript(&d, &[gm("2026-11-08T01:00:00Z")]);
-    let ask = json!({"transcript_path": tr, "last_assistant_message": "Should I go on?", "cwd": d});
-    assert!(refused(&stop_with(&ask, &d), "QUESTION UNFILTERED"));
-    assert!(stop_with(&ask, &d).is_empty());
-    let offer =
-        json!({"transcript_path": tr, "last_assistant_message": "I can revert it.", "cwd": d});
-    assert!(refused(&stop_with(&offer, &d), "OFFER UNFILTERED"));
+    // the words only pick what a model reads after the turn (`lapse.rs`)
+    for (words, what) in [("Should I go on?", "ask"), ("I can revert it.", "offer")] {
+        let said = json!({"transcript_path": tr, "last_assistant_message": words, "cwd": d});
+        assert_eq!(judge_ask(&said, &d).map(|(w, _)| w), Some(what));
+        assert!(stop_with(&said, &d).is_empty());
+    }
     let tr2 = transcript(&d, &[gm("x"), filter_dispatch()]);
     assert!(filtered_since_gm(&tr2));
     assert!(judge_ask(
@@ -506,8 +506,6 @@ fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
     }
     let ask = said("Should I keep it, 1432#0?");
     assert_eq!(judge_ask(&ask, &d).map(|(w, _)| w), Some("ask"));
-    let got = stop_with(&said("I can revert it."), &d);
-    assert!(refused(&got, "name its id"), "{got:?}");
 }
 
 #[test]

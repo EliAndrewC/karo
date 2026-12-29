@@ -521,15 +521,10 @@ fn gm_last_at(path: &str) -> String {
     at
 }
 
-// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
-// `escalation-check` kept (its id on the line, open in the GM's list) has been filtered: its restatement in a later turn
-// owes the filter nothing. An urgent one is put to him first and judged after.
-// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
-// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
-pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
-    let (asks, offers) = sorted(field(input, "last_assistant_message"));
+// The ids of the questions `escalation-check` kept, or that are urgent, open in the GM's list.
+fn kept_ids(input: &Value, clone: &Path) -> Vec<String> {
     let cwd_given = field(input, "cwd");
-    let kept: Vec<String> = gm_questions::open(if cwd_given.is_empty() {
+    gm_questions::open(if cwd_given.is_empty() {
         clone
     } else {
         Path::new(cwd_given)
@@ -537,7 +532,17 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
     .into_iter()
     .filter(|q| q.status == Status::Kept || q.level == Level::Urgent)
     .map(|q| q.id)
-    .collect();
+    .collect()
+}
+
+// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
+// `escalation-check` kept (its id on the line, open in the GM's list) has been filtered: its restatement in a later turn
+// owes the filter nothing. An urgent one is put to him first and judged after.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
+pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
+    let (asks, offers) = sorted(field(input, "last_assistant_message"));
+    let kept = kept_ids(input, clone);
     let fresh = |v: Vec<(String, String)>| -> Vec<String> {
         v.into_iter()
             .filter(|(_, raw)| !kept.iter().any(|k| gm_questions::holds(raw, k)))
@@ -712,27 +717,6 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
     vec![Answer::Refuse(text)]
 }
 
-// The way past a restatement of what an earlier escalation-check kept: its kept id named on the line.
-const KEPT_BEFORE: &str = "Kept earlier: name its id (`Q7`) on the line. Kept ad hoc:\n`make gm-question Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal|know`, then `make gm-escalated ID=<id> VERDICT=KEEP REASON=\"<the check's reason>\"`.";
-
-// A question with no review behind it is filtered too, refused once per message.
-// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
-// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
-fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    let Some((what, line)) = judge_ask(&event.input, clone) else {
-        return Vec::new();
-    };
-    let key = message_key(&event.input);
-    if get(&read_state(clone), "asked_told") == key {
-        return Vec::new();
-    }
-    write_fields(clone, &[("asked_told", key)]);
-    if what == "offer" {
-        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM, unread by escalation-check:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nNothing offered him: go on and say nothing of this to him."));
-    }
-    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: no escalation-check has read what your final message puts to the GM:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nNothing put to him: go on and say nothing of this to him."))
-}
-
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 // PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
@@ -743,7 +727,7 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let state = read_state(clone);
     let armed = get(&state, "armed_by");
     if armed.is_empty() {
-        return ask_unfiltered(event, session, clone);
+        return Vec::new();
     }
     if all_disposed(clone, &armed, &get(&state, "ledger_rows")) {
         disarm(clone);
