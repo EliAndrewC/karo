@@ -256,6 +256,10 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
       "name": "S72"
     },
     {
