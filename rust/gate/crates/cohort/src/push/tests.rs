@@ -763,3 +763,40 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
     assert_eq!(*ASKED.lock().unwrap(), ["record check record"]);
     assert!(place_free());
 }
+
+// Catches a push of a project with no research record refused for a check that only another project has, and a list that lost its line, or
+// does not read, taken as nothing owed.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_row_of_the_project_s_own_work_is_owed_where_the_project_lists_it() {
+    let root = repo();
+    let owed = || -> Vec<&str> {
+        let rows = CHECKS.iter().filter(|r| super::listed_as(r).is_some());
+        rows.filter(|r| super::asked_of(&root, r))
+            .map(|r| r.0)
+            .collect()
+    };
+    assert_eq!(owed(), Vec::<&str>::new());
+    assert!(CHECKS.iter().any(|r| super::asked_of(&root, r)));
+    let list = |kind: &str, text: &str| {
+        let at = root.join(karo_project::listed::file(kind));
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    list("commands", "# none\n");
+    assert_eq!(owed(), Vec::<&str>::new());
+    list("commands", "record = \"true\"\n");
+    let record = [
+        "downloads selftest",
+        "downloads",
+        "record",
+        "money-candidates",
+        "glossary",
+    ];
+    assert_eq!(owed(), record);
+    list("commands", "# none\n");
+    list("checks", "entry-headings = \"true\"\n");
+    assert_eq!(owed().len(), 5);
+    list("checks", "entry-headings = 3\n");
+    assert_eq!(owed().len(), 5);
+}

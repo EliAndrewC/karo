@@ -214,15 +214,12 @@ expect_out "mirror lock stayed busy"
 }
 
 case_29() {  # 1 s
-echo "Y. render-sync runs the Rust only: every map, then the pool index and the record site, a failing map stopping neither (449 T222)"
-# the REAL Makefile's render-sync, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line,
-# and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
-# Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
+echo "Y. builder-done's coordinator read from the layout resolver (463 T069)"
+# the REAL Makefile's recipe, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line. (render-sync's
+# recipe and its cases are the map project's, S2936.)
 local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/.settings"; makefile_copy "$HERE/../.." "$R"; mkdir -p "$R/.settings" && : > "$R/.settings/switches.toml"
 cat > "$R/scripts/gates/karo-gate.sh" <<'STUB'
 #!/usr/bin/env bash
-# `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`
-case "${1:-} ${2:-}" in "switches map-skip") [ -n "${MAP_OFF:-}" ] || exit 1; echo "map-work off: $3 skipped"; exit 0 ;; esac
 case "${1:-} ${2:-}" in "log "*|"switches "*) exit 0 ;; esac
 # the layout resolver (463 T076), answered from LAYOUT_<NAME> and unlogged; unset, exit 2, as a binary built before T076 answers;
 # `layout shape` is never answered (exit 2, as once R0 drops it): no recipe asks it since 476 T96
@@ -231,53 +228,8 @@ if [ "${1:-}" = layout ]; then
   [ -n "$v" ] || exit 2; echo "$v"; exit 0
 fi
 echo "$*" >> "$(git rev-parse --show-toplevel)/.calls"
-case "$*" in
-  "pool map --all") echo "CACHED       pool/x/a"; [ -z "${MAP_FAILS:-}" ] || { echo "make map: pool/x/b: its engine refused it (exit 1)" >&2; exit 1; } ;;
-  "pool index") echo "pool index: pool/index.html written (2 maps)" ;;
-  "record site-stale"*) echo fresh ;;
-esac
 STUB
 chmod +x "$R/scripts/gates/karo-gate.sh"; git -C "$R" init -q
-local want; want=$(printf 'pool map --all\npool index\nrecord site-stale --root %s' "$R")
-OUT=$(cd "$R" && MAP_FAILS=1 make --no-print-directory render-sync 2>&1); local rc=$?
-[ "$rc" -ne 0 ] && yes_ || no_ "a failed map: render-sync exited 0, so the runner's status would say ok"
-[ "$(cat "$R/.calls" 2>/dev/null)" = "$want" ] && yes_ || no_ "a failed map: the index and the site were not brought up to date after it - the stub was handed: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
-expect_out "pool/x/b: its engine refused it"
-expect_out "render-sync: FAILED"
-rm -f "$R/.calls"
-OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "every map drawn: render-sync exits 0" 0 $?
-[ "$(cat "$R/.calls" 2>/dev/null)" = "$want" ] && yes_ || no_ "render-sync did not run the driver, the index and the site, in that order: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
-expect_out "render-sync: the record's site fresh (research/site/index.html)"
-# the map work off (477 T697): no map drawn, the skip said, the index and the site still brought up to date
-rm -f "$R/.calls"
-OUT=$(cd "$R" && MAP_OFF=1 MAP_FAILS=1 make --no-print-directory render-sync 2>&1); check "map work off: render-sync exits 0" 0 $?
-[ "$(cat "$R/.calls" 2>/dev/null)" = "$(printf 'pool index\nrecord site-stale --root %s' "$R")" ] && yes_ || no_ "map work off: render-sync drew a map or skipped the index or the site: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
-expect_out "map-work off: render-sync's maps (pool map --all) skipped"
-# the main-tree guard: the resolver's main-checkout is main, refused without the GM's override, which sync-with-main.sh sets
-# (476 T54: the old shape's arm, a tree holding .clones/ is main, removed with step 11)
-local RP; RP=$(cd "$R" && pwd -P); rm -f "$R/.calls"; mkdir -p "$R/.clones"
-OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "a tree holding .clones/ is no longer main by it alone: render-sync runs" 0 $?
-rm -rf "$R/.clones" "$R/.calls"; export LAYOUT_MAIN="$RP"
-OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); local rc2=$?
-[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "render-sync ran in a main tree without KARO_ALLOW_MAIN=1 (rc=$rc2)"
-OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync 2>&1); check "main with KARO_ALLOW_MAIN=1: render-sync runs" 0 $?
-# the tree rendered is the one it runs in: render_cache's ARGS are taken where they name it (a clone's sync script not yet merged past
-# T222 still passes them), and refused naming that where they name another tree or anything else
-OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo $R/." 2>&1); check "render-sync ARGS naming its own tree runs" 0 $?
-OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo /elsewhere" 2>&1); check "render-sync ARGS naming another tree refused" 2 $?
-expect_out "renders the tree it runs in"
-OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
-expect_out "which it does not take"
-unset LAYOUT_MAIN
-echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver (463 T069; the shape no longer asked, 476 T96)"
-# the develop branch layout: the main checkout holds no .clones/ once the clones are parked, and is main where the resolver says so;
-# red before T069: the guard read only the .clones/ directory, so the layout's main checkout ran render-sync unrefused; red before
-# 476 T96: the guard took main-checkout only where `layout shape` answered `layout`, and the stub answers no shape (as once R0 drops it)
-rm -f "$R/.calls"
-OUT=$(cd "$R" && LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
-[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without KARO_ALLOW_MAIN=1 (rc=$rc2)"
-OUT=$(cd "$R" && LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
-OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-checkout answer (no binary): render-sync runs" 0 $?
 # builder-done runs the gate of the resolver's coordinator: here the coordinator
 # is not the common directory's parent (the layout's /karo/.worktrees/coordinator); red before T069, which read dirname(common)
 local X=$T/coordinator; mkdir -p "$X/scripts/gates"
@@ -565,18 +517,17 @@ echo "43. the edit hook's sync-in asks every gate query of the binary there is a
 # red before T184: take_develop's `layout coordinator`, the pool index's fallback and state-sync's layout queries ran with neither
 # KARO_GATE_STALE_OK nor KARO_GATE_NO_BUILD, so a stale gate was rebuilt behind a build slot inside the 60 s UserPromptSubmit hook
 # (2026-12-08 12:43:58Z and 12:44:58Z, 477 T180's report). The tree runs its own copy of the script, so its own gate is this logging
-# wrapper; its pool walk fails under STALE_OK alone, as a stale binary's can, so the Makefile's fallback runs too
+# wrapper
 D=$(topology hook-gates)
 local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
 real=$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh
 cat > "$c/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
 printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
-[ "\$*" = "pool index" ] && [ -n "\${KARO_GATE_STALE_OK:-}" ] && [ -z "\${KARO_GATE_NO_BUILD:-}" ] && exit 1
 exec "$real" "\$@"
 EOF
-# the recipe with where its scripts stand (S2834)
-{ echo 'TOOLS_AT = $(CURDIR)'; awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' <(makefile_text "$HERE/../.."); } > "$c/Makefile"  # the recipe starts the gate at TOOLS_AT (S2834)
+# a project's index target, which asks the tree's own gate (the map project's recipe stands in its repository, S2936)
+printf 'pool-index-if-stale:\n\t@scripts/gates/karo-gate.sh pool index\n' > "$c/Makefile"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in" 0 $?

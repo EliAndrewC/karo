@@ -57,6 +57,11 @@ fn the_projects(root: &Path, verb: Option<&str>, rest: &[String]) -> Reply {
             Err(why) => refused(&why),
         };
     }
+    // a project that lists no review of its own work owes none, which the push asks
+    // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+    if all.is_empty() && verb == Some("owed") {
+        return reply(String::new(), String::new(), 0);
+    }
     let names = all.iter().map(|l| format!("|{}", l.name));
     let names: String = names.collect();
     refused(&format!("usage: karo-gate reviews {OWN}{names} ..."))

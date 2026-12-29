@@ -34,6 +34,8 @@
 set -euo pipefail
 
 die() { echo "sync-with-main: $*" >&2; exit 1; }
+# has_target DIR NAME: the Makefile at DIR, or a piece beside it, has a rule for NAME
+has_target() { grep -qsE "^$2[ ]*:" "$1/Makefile" "$1"/scripts/make/*.mk; }
 
 # THE ROOT IS DERIVED, NOT HARDCODED (feature 131, 2026-08-25): main is found from the tree, wherever it is mounted, with no per-repo
 # edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since diverged). CLONE_MAIN stays as the test seam.
@@ -42,8 +44,8 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # asked in the tree, answers `/karo` for a tree under `/karo/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
 # THE TOOLS' SCRIPTS: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838).
-# Exported for the merge drivers below, which git runs in a shell of its own.
-TS=$ROOT/scripts; [ -d "$TS/gates" ] || TS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# Told by the launcher, for a project may hold gates of its own (S2936). Exported for the merge drivers below, which git runs in a shell of its own.
+TS=$ROOT/scripts; [ -f "$TS/gates/karo-gate.sh" ] || TS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export KARO_SCRIPTS=$TS
 # the running build's launcher is told the tree it answers for (S2861): run by hand or by the lane, none has, or has named another
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -445,7 +447,7 @@ sync_in() { # [--hook]
 # GUARD_EDIT_OK: a comment brought up to date, nothing loosened), which rewrites the page only when it differs, so a no-change
 # run writes nothing. Never fatal: a broken index must not stop a sync.
 clone_index_refresh() {
-  [ -f "$ROOT/Makefile" ] || return 0
+  has_target "$ROOT" pool-index-if-stale || return 0   # a project with no maps has no index (S2936)
   ( cd "$ROOT" && built_only_env && make --no-print-directory pool-index-if-stale ) \
     || echo "sync-with-main: WARNING - pool index refresh failed in the clone (run: make pool-index)" >&2
 }
@@ -618,12 +620,15 @@ push_cmd() {
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
   # measured 2026-10-26 (each timed alone, `F430/request.md`) - and the first refusal hid the rest
-# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
   local gates=(entry-gate claims-gate) gdir g failed=()
 # PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
   [ "$route" = GATED ] && gates+=(cohort-gate)
   gdir=$(mktemp -d); GATE_SCRATCH=$gdir   # removed by backup_on_exit too, on an interrupt or a die (feature 449 T101)
-  for g in "${gates[@]}"; do ( "$TS/gates/$g.sh" > "$gdir/$g.log" 2>&1; echo $? > "$gdir/$g.rc" ) & done
+  # GUARD_EDIT_OK: S2936 - these three are the project's own: its tree's script is asked, and a project that has none owes it nothing
+  # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+  local theirs=(); for g in "${gates[@]}"; do [ ! -f "$ROOT/scripts/gates/$g.sh" ] || theirs+=("$g"); done
+  gates=("${theirs[@]}")
+  for g in "${gates[@]}"; do ( "$ROOT/scripts/gates/$g.sh" > "$gdir/$g.log" 2>&1; echo $? > "$gdir/$g.rc" ) & done
   wait
   for g in "${gates[@]}"; do
     cat "$gdir/$g.log"
@@ -643,7 +648,7 @@ push_cmd() {
   # not grow past its accepted figure or twice its budget, nor a pool-sheet stage's past twice its budget on any sheet; a stage
   # nothing counts is printed, never passed silently; nothing to hold on a push with no engine code. No round-arbiter accept clears
   # it - the GM's words through `make budget-change` do. CI_WORK_BUDGET_REVIEW is its fixture seam.
-  if [ -n "$seams" ] && [ -n "${CI_WORK_BUDGET_REVIEW:-}" ]; then bash -c "$CI_WORK_BUDGET_REVIEW"; elif [ -f "$ROOT/Makefile" ]; then ( cd "$ROOT" && make --no-print-directory work-budget-review ROUTE="$route" ); else true; fi \
+  if [ -n "$seams" ] && [ -n "${CI_WORK_BUDGET_REVIEW:-}" ]; then bash -c "$CI_WORK_BUDGET_REVIEW"; elif has_target "$ROOT" work-budget-review; then ( cd "$ROOT" && make --no-print-directory work-budget-review ROUTE="$route" ); else true; fi \
     || die "make work-budget-review refused (or failed to run) - a held stage's work above grew past its figure, or a counting run failed (its reason above); make the stage do less work, or only the GM's words through make budget-change raise it (feature 443)"
   # PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
   # TWO ROUTES TO MAIN, CHOSEN BY THE DELTA, NEVER BY THE SESSION (feature 130, FR-002). The delta
@@ -669,7 +674,6 @@ push_cmd() {
   # GUARD_EDIT_OK: S1336 - the tool that writes the marks clears this push's own, its feature's alone: every tree shares the git common
   # directory they are in, and removing the one file there ended whichever feature's landing had set it. The push has landed, so a
   # failure here never fails it
-  # PROCESS: GLYPH_CHECK_HOURLY.landing_due
   "$TS/gates/karo-gate.sh" reviews owed --root "$ROOT" --landing-mark off >&2 || :
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then
@@ -694,6 +698,8 @@ render_sync() {
   # NO MAKEFILE, NO RENDER-SYNC (feature 131): a leftover of the split, when gm-assistant ran this same
   # script without the karo skill (GUARD_EDIT_OK: comment only - the two copies have since diverged).
   if [ ! -f "$MAIN/Makefile" ]; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
+  # a project with no pictures has no such target (S2936)
+  if ! has_target "$MAIN" render-sync; then echo "sync-with-main: $MAIN has no target render-sync - nothing to draw"; return 0; fi
   # REGENERATE main's karo renders IN PLACE from main's own tip (GM 2026-07-22, replacing the
   # old build-in-clone-then-rsync-copy machinery). Renders now become a pure function of main's
   # committed code - nothing is copied, so nothing can be copied stale (the fragility that copy

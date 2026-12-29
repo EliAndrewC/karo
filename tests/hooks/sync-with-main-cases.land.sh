@@ -3,16 +3,12 @@
 
 case_05() {  # 4 s measured 2026-10-11
 echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no build, mirror follows"
-# Asserts GLYPH_CHECK_HOURLY.landing_due.
 D=$(topology d)
 ( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
-# GUARD_EDIT_OK: feature 375 amendment 9, D55 - a clean push ends the landing: review-gate.sh's glyph-landing mark is removed
-# GUARD_EDIT_OK: S1336 - its own mark alone: another feature's, in the git common directory every tree shares, stays
-echo '{"feature": "", "at": 1}' > "$(common "$D/main/.worktrees/c")/glyph-landing"
-echo '{"feature": "900-x", "at": 1}' > "$(common "$D/main/.worktrees/c")/glyph-landing-900-x"
+# GUARD_EDIT_OK: S2936 - the landing mark is the map project's program's to end: a clean push asks the project's own, once, after it has landed
+sed -i "2i [ \"\$1 \$2\" != 'reviews owed' ] || echo \"\$*\" >> $D/owed" "$D/main/.worktrees/c/scripts/gates/karo-gate.sh"; ( cd "$D/main/.worktrees/c" && git commit -qam "asks logged" ); stamp_hooks "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push" 0 $?
-[ ! -f "$(common "$D/main/.worktrees/c")/glyph-landing" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push left the glyph-landing mark"; FAIL=$((FAIL+1)); }
-[ -f "$(common "$D/main/.worktrees/c")/glyph-landing-900-x" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push ended another feature's landing"; FAIL=$((FAIL+1)); }
+case "$(tail -1 "$D/owed" 2>/dev/null)" in *"--landing-mark off") yes_ ;; *) no_ "a clean push did not end the landing's mark: $(cat "$D/owed" 2>/dev/null)" ;; esac
 [ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  GitHub main did not receive the direct push"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not follow"; FAIL=$((FAIL+1)); }
 expect_out "route DIRECT"
@@ -354,7 +350,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: an 
 expect_out "unknown: towns"
 # GUARD_EDIT_OK: fixing a fixture the tier placeholders (380-382) made wrong - a town-only open feature is now refused
 # outside the town placeholder, so the known-tags case is owed now; nothing loosened.
-( cd "$D/main/.worktrees/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: hamlet, town/' specs/open/features/400-x/spec.md && git add -A && git commit -qm "tagged" )
+( cd "$D/main/.worktrees/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: tooling/' specs/open/features/400-x/spec.md && git add -A && git commit -qm "tagged" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the same spec with known tags -> lands" 0 $?
 }
 
@@ -385,27 +381,35 @@ OUT=$( cd "$D/main/.worktrees/tooling" && CI_ROUTE=DIRECT CI_MERGE="false" CLONE
 }
 
 case_27() {  # 6 s
-echo "W2. THE LANDING COHORT (feature 386): an engine tree with no cohort record is refused on the GATED route, before gated-check; COHORT_OK lands it"
+echo "W2. THE PROJECT'S OWN GATES (S2936): each it holds in scripts/gates/ is asked, the cohort's on the GATED route alone; a refusal stops the push"
+# Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 D=$(topology lc)
-# a real-shaped tree (a Makefile: the seams are off), whose route is GATED and whose gated-check would pass
-( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '[port]\nstate = "integrated"\n' > .settings/switches.toml \
-  && git add -A && git commit -qm engine ); stamp_hooks "$D"
-# (the port switch at integrated: feature 444 FR-023's rust-only, the shipped state while any stage is Python, lands an engine
-# delta on the Rust stage gate alone - its case is W3 below)
-OUT=$(syncmain "$D" push); check "IT FIRES: no landing cohort -> the gated push is refused" 1 $?
+# a real-shaped tree (a Makefile: the seams are off), whose gated-check would pass and whose route is what `.route` says
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@cat %s/route\ngated-check:\n\t@true\nwork-budget-review:\n\t@echo budget >> %s/asked\n' "$D" "$D" > Makefile \
+  && for g in entry-gate claims-gate cohort-gate; do printf '#!/bin/sh\necho %s >> %s/asked\n[ %s != cohort-gate ] || { echo "make cohort-landing"; exit 1; }\n' "$g" "$D" "$g" > "scripts/gates/$g.sh"; chmod +x "scripts/gates/$g.sh"; done \
+  && echo 'def a(): return 7' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
+echo GATED > "$D/route"
+OUT=$(syncmain "$D" push); check "IT FIRES: a gate of the project's refuses -> the gated push is refused" 1 $?
 expect_out "make cohort-landing"
-[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a gated push with no landing cohort landed"; FAIL=$((FAIL+1)); }
-OUT=$(COHORT_OK="a fixture with nothing rolled" syncmain "$D" push); check "COHORT_OK with a reason lands it" 0 $?
+expect_out "refused by cohort-gate"
+[ "$(sort "$D/asked" | paste -sd ' ')" = "claims-gate cohort-gate entry-gate" ] && yes_ || no_ "the project's gates were not each asked once: $(cat "$D/asked")"
+[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "a push that a project's gate refused landed"
+echo DIRECT > "$D/route"; rm -f "$D/asked"
+OUT=$(syncmain "$D" push); check "on the DIRECT route the cohort is not asked -> lands" 0 $?
+[ "$(sort "$D/asked" | paste -sd ' ')" = "budget claims-gate entry-gate" ] && yes_ || no_ "the DIRECT route asked: $(cat "$D/asked")"
 }
 
 case_27b() {  # 6 s
-echo "W3. THE PORT SWITCH (feature 444 FR-023): at rust-only an engine tree with no landing cohort lands on the Rust stage gate alone"
+echo "W3. A PROJECT WITH NO GATES, BUDGET OR PICTURES OF ITS OWN (S2936): the push asks for none of them and lands; its render says there is nothing to draw"
+# Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 D=$(topology lr)
-( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '[port]\nstate = "rust-only"\n' > .settings/switches.toml \
-  && git add -A && git commit -qm engine ); stamp_hooks "$D"
-OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> the gated push lands" 0 $?
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\ngated-check:\n\t@true\n' > Makefile \
+  && echo 'def a(): return 7' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
+OUT=$(syncmain "$D" push); check "STAYS QUIET: the gated push lands" 0 $?
+OUT=$(syncmain "$D" sync-in); check "a sync-in" 0 $?
+case "$OUT" in *"pool index refresh failed"*) no_ "a sync-in asked for an index the project has none of: $OUT" ;; *) yes_ ;; esac
+OUT=$(syncmain "$D" render-sync); check "render-sync exits 0" 0 $?
+expect_out "has no target render-sync - nothing to draw"
 }
 
 case_32() {  # 2 s

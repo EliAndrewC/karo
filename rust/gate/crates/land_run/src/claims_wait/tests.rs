@@ -108,3 +108,24 @@ fn a_passing_gate_over_a_dirty_tree_waits_on_the_tree() {
     let why = fx.land.wait_for_claims(&ticks(), &[]).unwrap();
     assert_eq!(why, "uncommitted changes: ?? loose.txt");
 }
+
+// Catches a landing stopped for want of a gate script that only another project has: the first pass and the wait both ran it by its path. The
+// tools' own gates are asked still.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_project_with_no_claims_gate_and_no_record_gate_is_asked_neither() {
+    let fx = fx("wait-no-gate");
+    for gate in ["claims-gate.sh", "entry-gate.sh"] {
+        std::fs::remove_file(fx.land.script(&format!("gates/{gate}"))).unwrap();
+    }
+    let base = karo_gate_core::ci::fixtures::git(&fx.root, &["rev-parse", "HEAD"]);
+    let plan = format!("{} {base}", tool("gates/plan-gate.sh"));
+    fx.answer(&plan, "rc", "1");
+    let d = fx.root.join("specs/open/features/449-x");
+    assert_eq!(fx.land.wait_for_claims(&ticks(), &[&d]), Ok(String::new()));
+    let stops = fx.land.fixup_refusals(&d, &base).unwrap();
+    let held = stops.iter().any(|s| s.starts_with("plan-gate.sh"));
+    assert!(held, "{stops:?}");
+    let asked = fx.log();
+    assert!(!asked.contains("claims-gate.sh") && !asked.contains("entry-gate.sh"));
+}

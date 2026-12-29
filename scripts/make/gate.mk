@@ -38,7 +38,7 @@ done:         ## [tests] tier 3, the whole gate: lint, the static checks, the re
 	$(if $(FULL),$(MAKE) --no-print-directory bypass-audit || exit 1;,) \
 	T0=$$(date +%s); fail=""; \
 	G=$$(git rev-parse --absolute-git-dir); $(RUNSTATS) start "$$G" 2>/dev/null || true; \
-	statics() { for phase in static format $(if $(filter-out integrated,$(or $(PORT),unreadable)),seeds,); do \
+	statics() { for phase in static format $(if $(filter-out integrated,$(or $(PORT),unreadable)),$(SEEDS_PHASE),); do \
 	  printf '\n\033[1m== %s ==\033[0m\n' "$$phase"; ts=$$(date +%s); \
 	  $(MAKE) --no-print-directory $$phase || { fail="$$fail $$phase"; $(RUNSTATS) fail "$$G" $$phase 2>/dev/null; }; \
 	  $(RUNSTATS) phase "$$G" $$phase $$(( $$(date +%s) - ts )) "$(CURDIR)" 2>/dev/null || true; \
@@ -77,7 +77,6 @@ done:         ## [tests] tier 3, the whole gate: lint, the static checks, the re
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
 # `make map` redrew it held none of the units its new elements owe; the snapshot took that list and dropped the genkan's glyph-check
 # and size-audit and the round-trip's ten. Don't snapshot the first reading once a map was redrawn.
-# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.gate_as_typed
 # THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the coordinator's shared working tree, so three builders' half-done
 # edits turned the 449 T312 bundle's gate red or "tree moved" four times and seven finished verdicts NOT-REVIEWABLE. Both build in a
 # worktree at a temporary commit of the bundle's own files on HEAD (scripts/gates/review-tree.sh, which keeps the redraw rule above);
@@ -90,7 +89,8 @@ verify:        ## [tests] THE PAIRED RUN: the gate and the review snapshot built
 	@printf '\033[1mverify\033[0m: starts the gate and takes the review snapshots; dispatch the reviews once the gate is green (`make verify-wait`).\n'
 	@if [ -z "$(T)" ]; then printf 'make verify: T= is required - the task(s) whose work is reviewed, so the review tree holds their files and no other builder'"'"'s (451 T164): make verify T=<task(s)> [F=<feature>] [FILES="<paths>"]\n' >&2; exit 2; fi
 	@f="$(or $(F),$(SPECIFY_FEATURE))"; [ -n "$$f" ] || { printf 'make verify: F= is required (no SPECIFY_FEATURE exported): make verify F=<feature> T=$(T)\n' >&2; exit 2; }; \
-	  set -f; REVIEW_TREE_OK="$(REVIEW_TREE_OK)" bash "$$(git rev-parse --show-toplevel)/scripts/gates/review-tree.sh" "$$f" "$(T)" $$FILES
+	  rt="$$(git rev-parse --show-toplevel)/scripts/gates/review-tree.sh"; [ -f "$$rt" ] || { printf 'make verify: this project has no review tree (scripts/gates/review-tree.sh): run make done\n' >&2; exit 2; }; \
+	  set -f; REVIEW_TREE_OK="$(REVIEW_TREE_OK)" bash "$$rt" "$$f" "$(T)" $$FILES
 
 verify-wait:    ## [tests] wait for the gate `make verify` started, on ITS OWN log, and print its verdict - run it with run_in_background (exit 0 green, 1 red, 3 no log, 4 timed out, 5 the gate died)
 	@bash "$(TOOLS_AT)/scripts/gates/verify_wait.sh"
@@ -232,6 +232,9 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 
 _reference:
 	@:
+
+# the seed roll of `make done`, where the project has the target (S2936)
+SEEDS_PHASE = $(shell grep -qsE '^seeds[ ]*:' $(MAKEFILE_LIST) && echo seeds)
 
 # PROCESS: IDLE_SESSION_RUNS_TESTS.own_record
 # PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate

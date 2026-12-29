@@ -81,3 +81,19 @@ fn a_verb_the_project_lists_is_its_program_s_to_answer() {
     let held_3 = broken.code == 2 && broken.stderr.contains("cannot be read");
     assert!(held_3, "{broken:?}");
 }
+
+// Catches a push refused, its reviews called unknown, in a project that has no reviews of its own; and one whose list lost the line `owed`
+// taken for such a project.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_project_that_lists_no_reviews_owes_none() {
+    let dir = karo_os::tempdir::TempDir::new("reviews-none");
+    let ask = |verb: &str| the_projects(dir.path(), Some(verb), &["--landing".into()]);
+    let none = ask("owed");
+    assert_eq!((none.code, none.stdout + &none.stderr), (0, String::new()));
+    assert_eq!(ask("prereq").code, 2);
+    let list = dir.path().join(karo_project::listed::file("reviews"));
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(&list, "prereq = \"true\"\n").unwrap();
+    assert_eq!(ask("owed").code, 2);
+}

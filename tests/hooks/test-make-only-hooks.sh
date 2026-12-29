@@ -426,16 +426,10 @@ arrives "through a sub-make: make claims-clean REASON= (the switch's --why)" "$V
 [ "$(cat "$FX/.setting" 2>/dev/null)" = "chore: claims clean - $V" ] && [ ! -e "$FX/ran1" ] \
   && { echo "  ok      ...and inside a longer word: the switch's commit message"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    the switch's commit message is not \"chore: claims clean - <the reason>\""; FAIL=$((FAIL+1)); }
-# A list is split by the shell, one argument a word, with globbing off: the first URL would glob to http:/a.example/p1. A word
-# holds no space, so its backtick and $( create their file by a bare redirection.
-U1='http://a.example/p?'; U2='http://a.example/`>ran1`*?q=$z&r=$(>ran2)'
-arrives "a list of URLs, split unglobbed: make source-pages URLS=" "$U1"$'\n'"$U2"$'\n'"--question" source-pages OUT=out URLS="$U1 $U2" Q=0001
 # A path regex's end anchor before an alternation: make read `$|` in `plan\.md$|x` as its own variable and dropped it, so
 # `make reads NAME=` matched no file and printed "0 distinct lines known" with exit 0 (found by 472 T28).
 R='(^|/)plan\.md$|archive/`>ran1`$(>ran2)'
 arrives "a regex with \$| and the shell's own: make reads NAME= ALSO=" "--name"$'\n'"$R"$'\n'"--day"$'\n'"2026-11-29"$'\n'"--also"$'\n'"$R" reads NAME="$R" DAY=2026-11-29 ALSO="$R"
-M1='a$b.pdf=k1'; M2='c`>ran1`d*.pdf=k2,k3'
-arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "--match"$'\n'"$M1"$'\n'"--match"$'\n'"$M2" archive-inbox MATCH="$M1 $M2"
 # A list of paths a reviewer is told to paste (S2066): a task's `touches` field held `research/site/q/<id>.html`, which three recipes took as
 # $(FILES), so the shell read a redirection ("cannot open id: No such file") and the target never ran. It catches any of them pasting it again.
 # Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
@@ -487,7 +481,8 @@ echo "7. WHAT A RECIPE RUNS EXISTS (feature 449 T218)"
 # rule bears - and a .PHONY name with no rule answers "Nothing to be done" with exit 0, a phase that passes having run nothing;
 # `make map` with no GEN rolled pool/hamlets/inashiro/inashiro.gen.py, gone since the hamlets became spec.json (feature 444).
 # A recipe line naming a script the tree lacks (comments, `: "..."` notes and `##` help are prose, not run):
-gone=$(awk '/^\t/ && !/^\t[ \t]*(#|@?:[ \t])/' "$MK" | grep -oE 'scripts/[A-Za-z0-9_/.-]+\.(py|sh)' | sort -u \
+# (the suites' roster names the hooks of any project, and a recipe that tests for a project's own script by `[ -f` runs none that is missing)
+gone=$(awk '/^\t/ && !/^\t[ \t]*(#|@?:[ \t])/ && !/for h in [$][$]root\/scripts\/hooks/ && !/\[ -f "[$][$]rt" \]/' "$MK" | grep -oE 'scripts/[A-Za-z0-9_/.-]+\.(py|sh)' | sort -u \
   | while read -r p; do [ -e "$HERE/../../$p" ] || echo "$p"; done)
 [ -z "$gone" ] && { echo "  ok      no recipe runs a script the tree lacks"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    a recipe runs a script the tree lacks - delete the target, or point it at what does the job now:"; printf '          %s\n' $gone; FAIL=$((FAIL+1)); }
@@ -516,12 +511,15 @@ ruleless=$(comm -23 <(printf '%s\n' $phony) <(printf '%s\n' $rules) | tr '\n' ' 
 # sources of rust/guard and rust/gate (a `tests.rs`, a `tests/` directory, a `#[cfg(test)]` tail and a `//` comment are not messages)
 # and .claude/agents/*.md (a line that says the command is retired or gone, and a DORMANT agent whose banner says so of every
 # command it names, are records). A glob (`make claims-*`) and English (`make sure`) are not names.
+# The targets of the map project that the tools' text still names stand in `.settings/split/elsewhere.json` (S2936).
+# Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 dead_make_names() {   # dead_make_names ROOT: "file:line: make NAME" for each name ROOT's Makefile has no rule for
   local r=$1 rl
   rl=$(awk '!/^[\t#.]/ && /^[^=]*[^:=]:([^=]|$)/ { s = $0; sub(/[ \t]*##.*/, "", s); i = index(s, ":")
     if (substr(s, i + 1) ~ /=/) next; n = split(substr(s, 1, i - 1), w, /[ \t]+/); for (j = 1; j <= n; j++) if (w[j] != "") print w[j] }' <(makefile_text "$r") | sort -u)
+  rl+=$'\n'$(jq -r '.targets[]' "$r/.settings/split/elsewhere.json" 2>/dev/null)
   {
-    ( cd "$r" && find rust/guard/src rust/gate/crates -name '*.rs' ! -name tests.rs ! -path '*/tests/*' ! -path '*/target/*' | sort ) | while read -r f; do
+    ( cd "$r" && find rust/guard/src rust/gate/crates -name '*.rs' ! -name tests.rs ! -name '*_tests.rs' ! -path '*/tests/*' ! -path '*/target/*' | sort ) | while read -r f; do
       awk -v F="$f" '/^[ \t]*#\[cfg\(test\)\]/ { exit } /^[ \t]*\/\// { next } { print F ":" NR ": " $0 }' "$r/$f"
     done
     ( cd "$r" && ls .claude/agents/*.md ) | while read -r f; do
@@ -547,16 +545,11 @@ printf '%s\n' 'Run `make dead-four` first.' '`make dead-five` left with the Pyth
 got=$(dead_make_names "$S" | sed 's/^[^ ]* //' | tr '\n' ' ')
 [ "$got" = "make dead-one make dead-four " ] && { echo "  ok      the check fires on a message and an agent line, and passes a comment, a test tail, a retired line, a glob and English"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    the dead-name check answered '$got' on its scratch tree (want: make dead-one make dead-four)"; FAIL=$((FAIL+1)); }
-# `make map` with no MAP is refused, naming the forms it takes, before anything runs; the GEN= of the deleted .gen.py files (feature 449
-# T221) is refused naming the MAP= that does its job:
-out=$( cd "$FX" && make --no-print-directory map 2>&1 ); rc=$?
-[ "$rc" = 2 ] && [[ $out == *"MAP= is required"* ]] && [[ $out == *"make map MAP=pool/magistracies/ubame-magistracy"* ]] \
-  && { echo "  ok      make map with no MAP is refused, naming its forms"; PASS=$((PASS+1)); } \
-  || { echo "  FAIL    make map with no MAP (exit $rc) did not refuse naming its forms: $(printf '%s' "$out" | head -3)"; FAIL=$((FAIL+1)); }
-out=$( cd "$FX" && make --no-print-directory map GEN=pool/hamlets/x/x.gen.py 2>&1 ); rc=$?
-[ "$rc" = 2 ] && [[ $out == *"make map MAP=pool/hamlets/x"* ]] \
-  && { echo "  ok      make map GEN= is refused, naming the MAP= that replaced it"; PASS=$((PASS+1)); } \
-  || { echo "  FAIL    make map GEN= (exit $rc) did not refuse naming MAP=: $(printf '%s' "$out" | head -3)"; FAIL=$((FAIL+1)); }
+# a project with no review tree: `make verify` says so, and runs nothing (S2936); the fixture's stub is of the list of paths above
+rm -f "$FX/scripts/gates/review-tree.sh"; out=$( cd "$FX" && make --no-print-directory verify T=T1 F=9 2>&1 ); rc=$?
+[ "$rc" = 2 ] && [[ $out == *"this project has no review tree"* ]] \
+  && { echo "  ok      make verify in a project with no review tree is refused, naming what does its job"; PASS=$((PASS+1)); } \
+  || { echo "  FAIL    make verify with no review tree (exit $rc): $(printf '%s' "$out" | head -3)"; FAIL=$((FAIL+1)); }
 
 # THE SETTING THAT COMPILES A TREE'S OWN TOOL, in a builder's tree (S1591): refused where the task has not changed that tool's code
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused.

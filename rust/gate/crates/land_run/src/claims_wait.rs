@@ -106,11 +106,18 @@ impl Land {
     ) -> Result<String, String> {
         let ticks = tasks.join(" ");
         let gate = self.script("gates/claims-gate.sh");
+        // a project with no claims has no such gate, and waits for none
+        // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+        let there = Path::new(&gate).is_file();
+        let ask = |env| match there {
+            true => self.run(&[&gate], env),
+            false => Ok((0, String::new())),
+        };
         let env = [("KARO_LAND_TICKS", ticks.as_str())];
         let deadline = self.clock.now() + self.claims_wait;
         let mut said = String::new();
         loop {
-            let (mut rc, mut out) = self.run(&[&gate], &env)?;
+            let (mut rc, mut out) = ask(&env)?;
             if !dirs.is_empty()
                 && rc != 0
                 && (out.contains("carry:") || out.contains("known:"))
@@ -119,7 +126,7 @@ impl Land {
                 // a carry is filed, not waited on
                 self.file_batch_carries(dirs)?;
                 self.file_known()?; // ...and a known drift recorded, not ruled on
-                (rc, out) = self.run(&[&gate], &env)?;
+                (rc, out) = ask(&env)?;
             }
             // an escape's record is written to the run records' store, outside the tree, so nothing of the landing's own makes it
             // dirty

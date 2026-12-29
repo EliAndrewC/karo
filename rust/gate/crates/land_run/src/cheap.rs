@@ -38,6 +38,9 @@ const GATES: &[&str] = &[
     "entry-gate.sh",
 ];
 
+// The gates of [`GATES`] that are a project's own: one that has no such script owes nothing to it.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+const PROJECTS: [&str; 2] = [CLAIMS, "entry-gate.sh"];
 // The gate whose refusal a check in flight may still answer.
 const CLAIMS: &str = "claims-gate.sh";
 // The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
@@ -151,7 +154,6 @@ impl Land {
     }
 
     // The carried findings filed as an open task of the feature `d`, and filed onto `staging`; whether the ask passed.
-    // PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
     pub(super) fn file_carries(&self, d: &Path) -> Result<bool, String> {
         let name = name_of(d);
         let num = name.split('-').next().unwrap_or_default();
@@ -185,7 +187,6 @@ impl Land {
 
     // Every known drift the claims gate would refuse as unrecorded, recorded with its task and filed onto
     // `staging`. The claims gate admits a known drift once `make claims-known` has recorded it, so the landing runs that itself.
-    // PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
     pub(super) fn file_known(&self) -> Result<(), String> {
         let (rc, out) = self.claims(&["known"])?;
         // ...not its "no known drift is unrecorded"
@@ -477,6 +478,9 @@ impl Land {
     ) -> Result<(), String> {
         for &gate in GATES {
             let path = self.script(&format!("gates/{gate}"));
+            if PROJECTS.contains(&gate) && !Path::new(&path).is_file() {
+                continue;
+            }
             let mut cmd = vec![path.as_str()];
             // the two gates that take a range are given the hand-in's: the working tree against its base
             if let Some(base) = base.filter(|_| RANGED.contains(&gate)) {
@@ -600,7 +604,6 @@ impl Land {
 
     // A phase task lands with no open claim: it is refused while `make claims-report` lists an open finding in the stage's own
     // code, that is the code its delta changes (`claims`' `seam.rs`, `split`). '' otherwise.
-    // PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean
     fn open_claims_refusal(&self, d: &Path, text: &str, task: &str) -> Result<String, String> {
         if phase_of(d, text, task).is_none() {
             return Ok(String::new());

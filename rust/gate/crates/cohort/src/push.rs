@@ -9,6 +9,7 @@ use std::process::{Command, Stdio};
 
 use karo_base::sha256;
 use karo_os::log::{write as log_write, Entry};
+use karo_project::listed;
 use serde_json::{json, Value};
 
 use crate::plan::{git_line, pretty};
@@ -230,11 +231,8 @@ const CHECKS: &[Row] = &[
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
     Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/.tooling/logs/review-ledger", "--refuse"], "a check's pass has no row in the review ledger, .tooling/logs/review-ledger/ (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
-    // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.selftest_first
     Row("entry-headings selftest", Tool::Gate, &["check", "entry-headings", "--selftest"], "check-entry-headings selftest failed - the guard itself is broken; fix rust/gate/crates/registry/src/headings.rs before pushing", true, "delta:entry-headings"),
-    // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves
     Row("entry-headings", Tool::Gate, &["check", "entry-headings", "{root}"], "a class entry names a research heading that no longer resolves (above) - a rename owes its inbound links, feature 234", false, "delta:entry-headings"),
-    // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
     Row("research-pointers selftest", Tool::Gate, &["check", "research-pointers", "--selftest"], "check-research-pointers selftest failed - the guard itself is broken; fix rust/maps/checks/src/research_pointers.rs before pushing", true, ""),
     Row("research-pointers", Tool::Gate, &["check", "research-pointers", "{root}"], "a pointer to the research does not resolve, or names a built page (above) - feature 301; `make fragment-move` moves a fragment with its pointers", false, ""),
     Row("partial-citations", Tool::Gate, &["check", "partial-citations", "{root}"], "a footnote cites a source no one can wholly read with no confirmed passage (above) - feature 312 FR-020; confirm the passage (quote-check) and record it in research/partial-confirmations.jsonl, or make the note an absence note", false, "delta:partial-citations"),
@@ -245,7 +243,6 @@ const CHECKS: &[Row] = &[
     Row("process-idents", Tool::Gate, &["check", "process-idents", "{root}"], "a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix", false, ""),
     Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/process/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in .tooling/logs/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
     Row("downloads selftest", Tool::Gate, &["record", "downloads", "selftest"], "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing", true, ""),
-    // PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
     Row("downloads", Tool::Gate, &["record", "downloads", "check"], "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry", false, ""),
     Row("spec-lint selftest", Tool::Gate, &["check", "spec-lint", "--selftest"], "spec-lint selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/spec_lint.rs before pushing", true, ""),
     // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
@@ -316,6 +313,27 @@ fn stamps_file(root: &Path, off: bool) -> Option<PathBuf> {
     }
 }
 
+// The kind of the project's list and the name in it that answer `row`, for a row of the project's own work.
+fn listed_as(row: &Row) -> Option<(&'static str, &'static str)> {
+    let Tool::Gate = row.1 else {
+        return None;
+    };
+    match row.2 {
+        ["record", ..] => Some((listed::COMMANDS, "record")),
+        ["check", name @ ("entry-headings" | "partial-citations" | "research-pointers"), ..] => {
+            Some((listed::CHECKS, name))
+        }
+        _ => None,
+    }
+}
+
+// Whether the push of `root` owes `row`: a row of the project's own work is owed only where the project has a list of that kind. A list that
+// is broken or lacks the line leaves the row owed, and its run then says so.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn asked_of(root: &Path, row: &Row) -> bool {
+    listed_as(row).is_none_or(|(kind, name)| !matches!(listed::line(root, kind, name), Ok(None)))
+}
+
 fn holds(root: &Path, needs: &str) -> bool {
     match needs.strip_prefix("delta:") {
         Some(check) => crate::checks::needs_run(check, root),
@@ -366,7 +384,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     rows.extend(CHECKS.iter().map(|row| {
         (
             row.0.to_owned(),
-            (row.5.starts_with("delta:") || holds(root, row.5))
+            (asked_of(root, row) && (row.5.starts_with("delta:") || holds(root, row.5)))
                 .then(|| row_command(&tools, row, root)),
         )
     }));
@@ -424,7 +442,7 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
     let mut failed = String::new();
     let owed: Vec<(&Row, Option<&String>)> = rows
         .iter()
-        .filter(|r| !skips.iter().any(|s| s == r.0) && holds(root, r.5))
+        .filter(|r| !skips.iter().any(|s| s == r.0) && holds(root, r.5) && asked_of(root, r))
         .map(|row| (row, gate.as_ref().filter(|_| row.4)))
         .filter(|(row, key)| !key.is_some_and(|k| stamps[row.0] == k.as_str()))
         .collect();
