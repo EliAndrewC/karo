@@ -28,3 +28,14 @@
 - **Reopens**: estimates worked out by a tool from the plan's steps, which would leave none out.
 - **Measurements**:
   - `measurements/results/2026-12-25T08-19-30Z/`: 5 holds in 20 days and 2 escapes. One hold was on hours already lost, its escape saying so.
+
+## The hold on a range of hours is taken out (2026-12-29, S2945; the GM)
+
+- **Weighed**: a further attempt after 470 T123 and 470 T125, not enough because the rule was too loose: a range of hours is held by its form, whatever it
+  is a range of. The words mended once more, or the hold taken out.
+- **Taken**: out, with `ESTIMATE_OK`, and this decision is retired with nothing in its place. The GM, on such lines: "it feels like we're working around
+  a problem rather than fixing it".
+- **Rejected**: its words mended: the hold still asks for the whole message a second time.
+- **Measurements**: `make guard-log GUARD=estimate SINCE=2026-12-22T00:00:00Z`, 2026-12-29: 1 hold, on a table of an old estimate beside what it took,
+  answered by the escape.
+- **Reopens**: the GM given a range of hours for a feature that left out steps of its plan.

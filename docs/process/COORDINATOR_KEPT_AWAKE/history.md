@@ -113,3 +113,22 @@
 - **Rejected**: every one: a hold for the bound alone names nothing to wait for, and the status line shows its tree empty.
 - **Taken**: `watchdog_idle_wake` as it stands; the watchdog and the status line ask one function whether a held tree waits.
 - **Reopens**: a tree under a named hold said as an orphan, or one whose hold ended left with no builder and not said.
+
+## The hold on a step said to wait on a landing is taken out (2026-12-29, S2945; the GM)
+
+- **Weighed**: a further attempt after 489 T54, not enough because the rule was too loose: a task's landing named in a message is seldom a step of the
+  session's. The words mended, or the hold taken out.
+- **Taken**: out of `wait_for_conditions`, with `LANDING_OK`. `make owe` still refuses a landing said in words, naming its condition.
+- **Rejected**: its words mended: the hold asks for the whole message a second time, and its pass is a line on the GM's screen.
+- **Measurements**: `make guard-log GUARD=landing SINCE=2026-12-22T00:00:00Z`, 2026-12-29: 1 hold, on a line that put no step off, answered by the escape.
+- **Reopens**: a landing the session slept past with its step in its last message alone.
+
+## The lines `LANE_WAIT_OK` and `UNDERWAY_OK` give way to a command (2026-12-29, S2945; the GM)
+
+- **Weighed**: a further attempt after "The line `UNFILED_OK`, and what a running filing is" (2026-12-24), 489 T55 and 477 T385, not enough because the rule was
+  too loose: it moved one hold's line to `make stop-pass` and left the others' on the GM's screen. The two holds taken out, or their lines moved.
+- **Taken**: moved: `make stop-pass RULE=underway` and `RULE=pool-idle`, for `under_way_said_held`, `lane_wait_running`, `owed_dispatch_stop` and `unwoken_stop`.
+  A pass stands while what the hold named stands: the open batch, the owed dispatch, the stall by its clock's start, the owed items.
+- **Rejected**: the holds taken out: they read what runs, not words alone. A reason checked at the Stop: the command refuses it at once.
+- **Measurements**: `make guard-log GUARD=pool-idle SINCE=2026-12-22T00:00:00Z`, 2026-12-29: 4 such lines, one reason in 5 minutes.
+- **Reopens**: a session asleep over work that a pass was given for, or a pass line in a message to the GM.

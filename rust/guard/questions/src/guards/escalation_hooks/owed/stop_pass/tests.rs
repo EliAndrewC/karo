@@ -16,7 +16,11 @@ fn a_pass_is_one_hold_s() {
         assert_ne!(said.code, 0);
         assert!(said.stderr.contains(words), "{}", said.stderr);
     };
-    no("promise", "done this turn", "RULE= is one of owed, unfiled");
+    no(
+        "promise",
+        "done this turn",
+        "RULE= is one of owed, unfiled, underway, pool-idle",
+    );
     no("owed", "done", "two words or more");
     no(
         "owed",
@@ -35,6 +39,14 @@ fn a_pass_is_one_hold_s() {
     );
     assert_eq!(given(&d, "owed", "k2"), None);
     assert_eq!(given(&d, "unfiled", "k1"), None);
+    karo_lane::stop_pass::hold(&d.join(".git"), "owed a review of 464-1");
+    no(
+        "pool-idle",
+        "the runner wakes me later",
+        "a stop the GM asked for",
+    );
+    assert_eq!(pass(&d, "pool-idle", "the GM asked to stop").code, 0);
+    assert!(given(&d, "pool-idle", "owed a review of 464-1").is_some());
     let rows = d.join(".git/karo-stop-passes.jsonl");
     std::fs::remove_file(&rows).unwrap();
     std::fs::create_dir(&rows).unwrap();

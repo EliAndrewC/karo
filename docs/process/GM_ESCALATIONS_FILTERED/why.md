@@ -106,4 +106,5 @@ met, at 19, while they complained four more times, since each wake still drew it
 avoided, and the steps a number is tried by are the answer. It is run at the moments they complained because words a turn calls the hours before
 the last ones good. It is tried for a cheat by another than its author because blanking the words was that cheat, and its author had built it. A
 reader looks at the end beside it, since a number sees only what it counts. The runner carries it because all of this once rested on the session's
-memory. The refusal of the word comes once a message, since repeating it would be more of what they complained of.
+memory. No message is
+held for calling one done: the word closes nothing, and the hold read it wrong 6 times of 6.

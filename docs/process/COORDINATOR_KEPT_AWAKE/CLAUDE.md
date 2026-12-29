@@ -38,11 +38,11 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   agent or background task runs.
 - `owed_dispatch_stop`: a Stop is held over an owed tier review or fix-up check undispatched, whatever runs.
 - `wait_for_conditions`: a promise to act at a stage is `make owe WHEN=`, which returns at once, the watchdog waking the session
-  when its condition holds, or a background `make wait-for COND=`, exiting then or at 90 minutes (GUESS). A final message putting a step off until a named task lands is held until its landing is waited on;
-  `LANDING_OK: <why>` passes. A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), and the Stop is
+  when its condition holds, or a background `make wait-for COND=`, exiting then or at 90 minutes (GUESS). It refuses a landing said in
+  words, naming the condition. A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), and the Stop is
   held over the coordinator's work that `staging` lacks, no filing running (`make stop-pass RULE=unfiled WHY=`).
 - `under_way_said_held`: a final message saying the session's own work goes on past the turn is held while nothing of the session
-  runs but a watcher, and no open owed item it names would wake it. `UNDERWAY_OK: <why>` passes where something else will.
+  runs but a watcher, and no open owed item it names would wake it. `make stop-pass RULE=underway WHY=` passes where something else will.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, and wakes the session on a finding
   once idle a minute (GUESS), on the lane's owed lines at once. Its findings: what the Stop rules hold a stop over, a tree held 10
   minutes (GUESS) with no live builder, whose end no live runner has yet to read, a read of its own failing, and four faults of the status line, which neither the pool's pause
@@ -117,5 +117,4 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
   Claude Code update, one try an update, at a quiet moment with the GM silent for 10 minutes (GUESS). No escape: the knob.
 
-**Escape**: a final-message line `LANE_WAIT_OK: <reason>`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, passes the Stop
-rules, recorded; over an owed dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.
+**Escape**: `make stop-pass RULE=pool-idle WHY=`, never a line of the message, passes the Stop hold standing now while what it names stands; over an owed dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.

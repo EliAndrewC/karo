@@ -194,10 +194,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/complaint/moment.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -330,10 +326,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -372,6 +364,10 @@
     {
       "file": "rust/guard/shared/lane/src/owed_due/news.rs",
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/stop_pass.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
@@ -465,7 +461,9 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
@@ -569,6 +567,7 @@
     "rust/guard/shared/lane/src/owed_due.rs",
     "rust/guard/shared/lane/src/owed_due/news.rs",
     "rust/guard/shared/lane/src/owed_due/tests.rs",
+    "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
@@ -601,6 +600,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1746"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1842"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -677,6 +680,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2939"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2945"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1227,6 +1234,10 @@
       "name": "S2939"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2945"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -1567,6 +1578,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1987,6 +2010,10 @@
     {
       "file": "rust/guard/shared/lane/src/owed_due/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/stop_pass.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",

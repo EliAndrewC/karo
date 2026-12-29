@@ -307,24 +307,12 @@ rm -f "$FIXG/karo-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "
 unset KARO_OWED_NOW
 rm -f "$TR" "$FIXG/karo-owed.jsonl"
 
-echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
-# Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
-# Asserts ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed.
-# Asserts ESTIMATE_LISTS_WHAT_REMAINS.time_left_only.
+echo "16. a final message's words on a defect, on hours, on a landing hold no Stop (S2945: each hold was wrong, and cost the GM a second message)"
+# GUARD_EDIT_OK: S2945 - the holds these cases drove are taken out at the GM's word
 : > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
-rc=0; final_stop "463 is about 6 to 12 hours from done." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "AN HOUR RANGE, NO LIST OF WHAT REMAINS" "$HOOK_ERR" && grep -q "6 to 12 hours from done" "$HOOK_ERR" && ok "an hour range for the work left with no list is held, its line quoted" || no "an unlisted estimate passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "no task box covers" "$HOOK_ERR" && grep -q "ESTIMATE_OK: <reason: 2+ words, 8+ characters>" "$HOOK_ERR" && ok "...naming the unfiled steps and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
-rc=0; final_stop "Roughly 6-12 hours of work remaining:
-- step 9's last unit (T150)
-- step 11, ~68 units no task box covers yet" || rc=$?
-[ "$rc" -eq 0 ] && ok "...and with the remaining pieces listed under it, it passes" || no "a listed estimate was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "463 is about 6 to 12 hours from done.
-ESTIMATE_OK: the GM asked for the range alone" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "ESTIMATE_OK" "$GUARD_LOG_ROOT" && ok "ESTIMATE_OK with a reason passes, recorded" || no "the estimate escape" "(rc=$rc)"
-for s in "The gate took 2 to 3 hours until it finished." "Each landing runs 1 to 2 hours."; do
+for s in "S7 is still open and should be fixed soon." "463 is about 6 to 12 hours from done." "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out."; do
   rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "no estimate of the work left passes: ${s:0:40}" || no "a statement was held as an estimate" "(rc=$rc) $s"
+  [ "$rc" -eq 0 ] && ok "it passes: ${s:0:40}" || no "words alone held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
 done
 rm -f "$TR"
 
@@ -341,31 +329,14 @@ rc=0; listed_stop "$UNDERWAY" '[{"id":"b1","type":"shell","command":"make watchd
 [ "$rc" -eq 2 ] && ok "...and with only a watchdog running" || no "a watchdog passed it" "(rc=$rc)"
 rc=0; listed_stop "$UNDERWAY" '[{"id":"a1","type":"subagent"}]' || rc=$?
 [ "$rc" -eq 0 ] && ok "...and with an agent running, it passes" || no "work that runs was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; listed_stop "$UNDERWAY
-UNDERWAY_OK: a cron of this session wakes it" '[]' || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "UNDERWAY_OK" "$GUARD_LOG_ROOT" && ok "UNDERWAY_OK with a reason passes, recorded" || no "the escape" "(rc=$rc)"
-rc=0; listed_stop "$UNDERWAY
-UNDERWAY_OK:" '[]' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "UNDERWAY_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare escape passed" "(rc=$rc)"
+out=$(owe_cmd stop-pass "$FIX" underway "a cron of this session wakes it") || true; rc=0; listed_stop "$UNDERWAY" '[]' || rc=$?
+[ "$rc" -eq 0 ] && ok "make stop-pass RULE=underway passes it, no line in the message" || no "the pass" "(rc=$rc) $out"
 rm -f "$TR"
 
-echo "18. a STEP put off until a task LANDS is held until its landing is owed (489 T54: 2026-12-18's 35 minutes asleep past 490 T54's landing)"
-# GUARD_EDIT_OK: feature 489 T54 - new cases for the landing-wait rule
-: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
-wait54="I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out."
-rc=0; final_stop "$wait54" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "A STEP WAITS ON A LANDING" "$HOOK_ERR" && grep -qF 'make owe NOTE="<the step>" WHEN="landed:490 T54"' "$HOOK_ERR" && ok "a step waiting on a task's landing is held, its make owe named" || no "a landing's wait passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+echo "18. make owe refuses a LANDING said in words, which nothing would read (489 T54)"
 rc=0; out=$(owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
 [ "$rc" -eq 2 ] && seen out -qF 'WHEN="landed:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no "a landing in words was owed" "(rc=$rc) $out"
 out=$(owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54")
-rc=0; final_stop "$wait54" || rc=$?
-[ "$rc" -eq 0 ] && ok "...and once the landing is owed the Stop passes" || no "an owed landing was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "I'm waiting on 490 T51.
-LANDING_OK:" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "LANDING_OK WITH NO REASON" "$HOOK_ERR" && ok "LANDING_OK with no reason is held" || no "a bare LANDING_OK passed" "(rc=$rc)"
-rc=0; final_stop "I'm waiting on 490 T51.
-LANDING_OK: the runner goes on from it" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "LANDING_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the landing escape" "(rc=$rc)"
 
 echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
 # GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
@@ -496,7 +467,7 @@ out=$(owe_cmd question-day "$FIX" 2026-01-01T00:00:00Z ""); [ -f "$out" ] && gre
 out=$(prompt_call); seen out -q "What the GM corrected of late" && ok "...whose path the next prompt gives the session" || no "the page was not told of" "$out"
 out=$(prompt_call); seen out -q "What the GM corrected of late" && no "the page was told of twice" "$out" || ok "...once"
 
-echo "7d. a complaint of the GM's is not called done before its test passes (S1842)"
+echo "7d. a complaint of the GM's is kept on record until its test passes, and holds no message (S1842, S2945)"
 # Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 cat > "$BIN/claude" <<'EOS'
 #!/bin/sh
@@ -512,13 +483,10 @@ rc=0; lapse complaint-1 none || rc=$?
 [ "$rc" -eq 0 ] && [ ! -s "$HOOK_ERR" ] && ok "a complaint of the GM's wakes nobody" || no "a complaint woke the session" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since .*"still super chatty"' && ok "...and is on record in their words" || no "a complaint left no row" "$out"
 rc=0; final_stop "The chattiness is fixed." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "COMPLAINT NOT PROVED DONE" "$HOOK_ERR" && ok "...a message that calls it done is refused" || no "an open complaint was called done" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "The chattiness is not fixed yet." || rc=$?
-[ "$rc" -eq 0 ] && ok "...and one that says how it stands passes" || no "a true word on a complaint was refused" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 0 ] && ok "...a message that calls it done is not held" || no "words on a complaint held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since' && ok "...and closes nothing: it stays open" || no "a message closed a complaint" "$out"
 out=$(owe_cmd complaint-sources "$FIX" ID=1 "SOURCES=notices=9 S7"); seen out -q "is for one that is tried" && ok "...no fix is chosen before its number stands" || no "a fix was chosen with no number" "$out"
-owe_cmd complaint-verdict "$FIX" ID=1 VERDICT=DROPPED "WHY=the GM said to leave it" > /dev/null
-rc=0; final_stop "So the chattiness is gone." || rc=$?
-[ "$rc" -eq 0 ] && ok "...nor is one the GM dropped held" || no "a dropped complaint held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd complaint-verdict "$FIX" ID=1 VERDICT=DROPPED "WHY=the GM said to leave it"); seen out -q "#1 is dropped" && ok "...until the GM drops it" || no "a complaint could not be dropped" "$out"
 
 echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
 # Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.

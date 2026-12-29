@@ -12,7 +12,7 @@
 // `owed` line ([`Stall::fields`], `why` [`WHY`]) once a ceiling the stall lasts ([`Quiet::said`]: keyed by its clock's start and
 // the ceiling's count), which ends the wait and so wakes the session - unless the lane's log still moves or a hold stands, when the
 // line is marked [`super::INFO`] and wakes no one. The prompt hook shows it, by the read mark. `pool-idle-hooks` holds the Stop
-// while the stall stands, no lane hold does, and neither a `make lane-wait` nor a `make watchdog` of the clone runs, `LANE_WAIT_OK`
+// while the stall stands, no lane hold does, and neither a `make lane-wait` nor a `make watchdog` of the clone runs, `make stop-pass`
 // passing it only on the GM's stop or the soft cap's set-down - never on a claim that the runners will wake the session. The
 // coordinator's watchdog reads the same stall at a bound of its own. The line comes once a ceiling: once a stall would leave a long
 // one unsaid after its first hour, and each poll would wake the session without end.

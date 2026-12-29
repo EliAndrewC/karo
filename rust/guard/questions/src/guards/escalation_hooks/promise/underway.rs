@@ -3,11 +3,11 @@
 // WORK SAID TO BE UNDER WAY WITH NOTHING DOING IT: a final message that says the session's own work goes on past the turn (`I'm
 // checking that now and will report the figures once it closes`) is held while nothing of the session runs and no open owed item the
 // line names would wake it. A session does nothing between its turns, so whoever read those words would wait for work no one is doing.
-// The ways out: start the work, register its wake (`make owe`), or say what is left. A line that STARTS `UNDERWAY_OK: <reason>`, two
-// words or more, recorded, is the escape. `pool_idle_hooks` and the watchdog judge the lane, the builders and the owed list, never the
+// The ways out: start the work, register its wake (`make owe`), or say what is left. `make stop-pass RULE=underway`,
+// recorded, is the escape. `pool_idle_hooks` and the watchdog judge the lane, the builders and the owed list, never the
 // words.
 //
-// Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked, as [`super::estimate`] reads it. Two
+// Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked. Two
 // shapes, the session its own subject: `I'm <a verb of work> ... now` (`currently`, `still`, `at the moment`), and `I'll report ...
 // once <X>` (`tell you`, `let you know`, `get back to you`). Not read: another's work (`the builder will report once`), a hold
 // (`I'm keeping`, `leaving`, `letting`), and a report that waits on the GM's own act (`When you're back, I'll report`).
@@ -20,7 +20,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
+use super::{blank, holds, matches_any, owed, re, said, short, words, Hit, Turn};
 use super::{CODE, FENCE, GAP, ON_THE_GM, QUOTED, TRIGGER};
 use karo_base::state::field;
 use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
@@ -140,7 +140,7 @@ pub(super) fn watches(command: &str) -> bool {
     calls.peek().is_some() && calls.all(watcher)
 }
 
-// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed, promise, defer and hour-range rules).
+// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and unfiled rules).
 pub(crate) fn rule(
     _: &[Hit],
     _: &Turn,
@@ -170,11 +170,8 @@ pub(crate) fn rule(
         })
         .collect();
     let mine: Vec<&Hit> = hits.iter().collect();
-    // ESCAPE RECORDED ELSEWHERE: UNDERWAY_OK
-    match gate("underway", "UNDERWAY_OK", &mine, event, session, clone) {
-        Gate::Pass => return None,
-        Gate::Refuse(text) => return Some(text),
-        Gate::Check => {}
+    if !holds("underway", &mine, event, session, clone) {
+        return None;
     }
     let shown = super::listed(&mine);
     log::fire(
@@ -185,7 +182,7 @@ pub(crate) fn rule(
         &event.input,
         session,
     );
-    Some(format!("WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says you are on it, and no agent or background task of this session runs:\n{shown}\nDo one before the turn ends:\n  - start it: do it now, dispatch an agent, or run it with run_in_background: true\n  - register its wake: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\", its #<id> on that line\n  - reword the line as what is left, not as under way\nSomething else will wake you? Start a line: UNDERWAY_OK: <reason: 2+ words, 8+ characters>"))
+    Some(format!("WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says you are on it, and no agent or background task of this session runs:\n{shown}\nDo one before the turn ends:\n  - start it: do it now, dispatch an agent, or run it with run_in_background: true\n  - register its wake: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\", its #<id> on that line\n  - reword the line as what is left, not as under way\nSomething else will wake you? make stop-pass RULE=underway WHY=\"<2+ words, under 100 characters>\", nothing of it in the message."))
 }
 
 #[cfg(test)]

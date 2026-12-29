@@ -13,7 +13,7 @@
 // - `closed`, or `dropped` by the GM's own word.
 //
 // The lane's runner starts the agents and the tick (`complaints.rs` of the gate's dispatch), so none of it waits on the session. What the
-// GM says is read in `heard.rs`, with the Stop's rule on calling an open one done; a number is run and judged in `number.rs`.
+// GM says is read in `heard.rs`; a number is run and judged in `number.rs`.
 //
 // A row's other fields: `utc`, `words` (the GM's), `called` (the words it goes by), `gone` (what they would see were it gone), `since` (when
 // its state began), `why` (what last moved it), `moments` (each message of

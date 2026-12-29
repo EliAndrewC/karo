@@ -75,6 +75,7 @@ if ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the account'"'"
 rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
 # --- allowed: a builder or any subagent
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
+# GUARD_EDIT_OK: S2945 - a pass is given by a command, never by a line of the message
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's
 # make in the coordinator's tree, the lane's escape with its reason, and the batch landed pass
 P="$W/proc"; mkdir -p "$P/self" "$CM/karo-lane"
@@ -82,9 +83,11 @@ export POOL_IDLE_PROC="$P"
 printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$CM/karo-lane/lane.jsonl"
 expect_block 'an open batch with no wait' "batch 461-1 is open on the lane, and no watchdog of this clone runs"
 expect_block 'with the command to start' "make -C $C watchdog"
-expect_block 'the bare lane escape' 'LANE_WAIT_OK with no reason' 'LANE_WAIT_OK: later'
-expect_allow 'the lane escape' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
-grep -rqs '"rule": *"LANE_WAIT_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the lane escape's use is not in the guard log"; }
+lane_pass() { jq -nc --rawfile key "$CM/karo-lane-stop-held" '{rule:"pool-idle",why:"the GM asked to stop",key:$key}' > "$CM/karo-stop-passes.jsonl"; }
+# Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+expect_block 'a line of the message passes nothing (S2945)' 'make stop-pass RULE=pool-idle' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
+# Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+lane_pass; expect_allow 'the pass of make stop-pass'; rm "$CM/karo-stop-passes.jsonl"
 expect_allow 'a subagent over an open batch' 'done' '{"agent_id": "a1b2"}'
 mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; ln -s /elsewhere "$P/12/cwd"
 expect_block 'a wait of another tree' 'batch 461-1 is open on the lane'
@@ -252,7 +255,8 @@ expect_allow 'an open owed item with the wait running'
 rm -rf "$P/12"
 expect_block 'an open owed item with nothing to wake the session' 'pool-idle: the owed list holds open item(s) #1 (make owed names them), and nothing will wake this session'
 expect_block '...with the watchdog to start' "make -C $C watchdog"
-expect_allow 'the owed rule escaped' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
+# Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
+lane_pass; expect_allow 'the owed rule passed'; rm "$CM/karo-stop-passes.jsonl"
 printf '{"note": "land T384", "when": "T384 reaches develop", "state": "done"}\n' > "$CM/karo-owed.jsonl"
 expect_allow 'every owed item done'
 rm "$CM/karo-owed.jsonl"

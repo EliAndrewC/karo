@@ -57,6 +57,16 @@ fn lane_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, clone, proc)
 }
 
+// `make stop-pass RULE=pool-idle` for what the lane rule last held over, written as the command writes it.
+fn passed(clone: &Path, why: &str) {
+    use karo_lane::stop_pass::{excuses, file, held, LANE};
+    let common = clone.join(".git");
+    let key = held(&common);
+    assert!(!key.is_empty() && excuses(&key, why), "{key}");
+    let row = json!({"rule": LANE, "why": why, "key": key});
+    std::fs::write(file(&common), format!("{row}\n")).unwrap();
+}
+
 // A process of the fake `/proc`: its argv and working directory.
 fn process(proc: &Path, pid: &str, argv: &str, cwd: &Path) {
     let at = proc.join(pid);
@@ -82,7 +92,7 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
             clone: clone.clone()
         }
     );
-    let want = format!("pool-idle: batch 461-1 is open on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: LANE_WAIT_OK: <why not: 2+ words, 8+ characters>\n", clone.display());
+    let want = format!("pool-idle: batch 461-1 is open on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr, nothing of it in the message: make stop-pass RULE=pool-idle WHY=\"<why not: 2+ words, under 100 characters>\"\n", clone.display());
     assert_eq!(lane_refusal(&said), Some(want));
     // no wait: another process, a wait of another clone
     process(&proc, "10", "make\0static\0", &clone);
@@ -112,25 +122,24 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
 // Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
+fn a_subagent_no_clone_a_quiet_lane_and_a_pass_of_the_command_pass() {
     let (_dir, clone, proc) = lane_world("quiet");
     let mut sub = stop("done");
     sub["agent_id"] = json!("a1");
     assert_eq!(judge_lane(&sub, Some(&clone), &proc), Lane::Quiet);
     assert_eq!(judge_lane(&stop("done"), None, &proc), Lane::Quiet);
-    let escaped = judge_lane(
-        &stop("Stopping.\nLANE_WAIT_OK: the GM asked to stop"),
-        Some(&clone),
-        &proc,
+    // a line of the message passes nothing; the command does, for the batch held over and for no other
+    let line = stop("Stopping.\nLANE_WAIT_OK: the GM asked to stop");
+    let held = || judge_lane(&line, Some(&clone), &proc);
+    assert!(matches!(held(), Lane::Held { .. }));
+    passed(&clone, "the runner goes on");
+    assert_eq!(held(), Lane::Quiet);
+    put(
+        &clone.join(".git/karo-lane/lane.jsonl"),
+        "{\"event\": \"batch\", \"batch\": \"461-2\", \"changes\": [\"abcdef1\"]}\n",
     );
-    assert_eq!(escaped, Lane::Escaped("the GM asked to stop".to_owned()));
-    assert_eq!(lane_refusal(&escaped), None);
-    let bare = judge_lane(&stop("LANE_WAIT_OK: later"), Some(&clone), &proc);
-    assert_eq!(bare, Lane::NoReason);
-    assert!(lane_refusal(&bare)
-        .unwrap()
-        .starts_with("pool-idle: LANE_WAIT_OK with no reason. Start a line with: LANE_WAIT_OK: <"));
-    // the batch landed: nothing held, the escape not asked
+    assert!(matches!(held(), Lane::Held { .. }));
+    // the batch landed: nothing held
     put(
         &clone.join(".git/karo-lane/lane.jsonl"),
         "{\"event\": \"batch\", \"batch\": \"461-1\"}\n{\"event\": \"landed\", \"batch\": \"461-1\"}\n",
@@ -165,8 +174,8 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     };
     let lane = ask("done");
     assert!(!lane.contains("builder-brief") && lane.contains("watchdog"));
-    assert!(ask("LANE_WAIT_OK:").contains("LANE_WAIT_OK with no reason"));
-    assert_eq!(ask("LANE_WAIT_OK: the GM asked to stop"), "");
+    passed(&clone, "the GM asked to stop");
+    assert_eq!(ask("done"), "");
     karo_text::env::unset("POOL_IDLE_PROC");
     karo_text::env::unset("POOL_IDLE_ROOT");
 }
@@ -329,8 +338,8 @@ fn stop_in(message: &str, transcript: &Path) -> Value {
 }
 
 // While the lane's open batch awaits a tier review or fix-up check that this session has not dispatched, its Stop is held, naming
-// the dispatch, whether or not a lane-wait runs. `LANE_WAIT_OK` passes it only with a reason that names a stop the GM asked for
-// or the soft cap's set-down.
+// the dispatch, whether or not a lane-wait runs. `make stop-pass` passes it only with a reason that names a stop the GM asked
+// for or the soft cap's set-down.
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or_the_soft_cap() {
@@ -360,24 +369,11 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
     let head = "pool-idle: a tier review dispatch is owed on the lane";
     assert!(block.starts_with(head), "{block}");
     assert!(block.contains("MODE 4, batched: read"), "{block}");
-    // the lane's escape on another ground does not pass it
-    let busy = "Waiting.\nLANE_WAIT_OK: the runner wakes me later";
-    assert!(matches!(
-        judge_lane(&stop_in(busy, &transcript), Some(&clone), &proc),
-        Lane::Owed(_)
-    ));
-    // a stop the GM asked for, or the soft cap's set-down, does
-    for why in [
-        "the GM asked to stop for tonight",
-        "the soft cap fired, setting down",
-    ] {
-        let said = judge_lane(
-            &stop_in(&format!("LANE_WAIT_OK: {why}"), &transcript),
-            Some(&clone),
-            &proc,
-        );
-        assert_eq!(said, Lane::Escaped(why.to_owned()));
-    }
+    // a stop the GM asked for passes it, and no other ground (`stop_pass::excuses`)
+    passed(&clone, "the GM asked to stop for tonight");
+    let again = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
+    assert_eq!(again, Lane::Quiet);
+    std::fs::remove_file(karo_lane::stop_pass::file(&clone.join(".git"))).unwrap();
     // dispatched in this session: quiet
     let call = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "spec-fidelity", "prompt": format!("MODE 4, batched: read {bundle} and reply as it says")}}]}});
     put(&transcript, &format!("{call}\n"));
@@ -495,7 +491,7 @@ fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
 
 // The lane's work kept from `develop` past the heartbeat's ceiling - here `staging` ahead of it - holds the coordinator's Stop
 // where no `make lane-wait` of the clone runs, naming what the lane waits on. It does so even with no batch open and no hand-in
-// waiting, where the lane rule is otherwise quiet. `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down,
+// waiting, where the lane rule is otherwise quiet. `make stop-pass` passes it only on the GM's stop or the soft cap's set-down,
 // never on a claim that the runners will wake the session. A wait running passes it, since it wakes the session each ceiling the
 // stall lasts. Work within the ceiling is quiet, and so is nothing ahead of `develop`, though `origin/main` stands still behind
 // it.
@@ -516,25 +512,13 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
     assert!(block.contains("the runner is not running"), "{block}");
     let wait = block.contains(&format!("make -C {} watchdog", clone.display()));
     assert!(wait, "{block}");
-    // a claim that the runners will wake it is refused while the line stands
-    let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
-    let said = judge_lane(&stop(claim), Some(&clone), &proc);
-    let held = lane_refusal(&said).is_some_and(|b| b.contains("has waited"));
-    assert!(held, "{said:?}");
-    // the GM's stop, or the soft cap's set-down, passes it
-    let gm = "LANE_WAIT_OK: the GM asked to stop for tonight";
-    assert_eq!(
-        judge_lane(&stop(gm), Some(&clone), &proc),
-        Lane::Escaped("the GM asked to stop for tonight".to_owned())
-    );
+    // the GM's stop, or the soft cap's set-down, passes it, for as long as this stall stands
+    passed(&clone, "the GM asked to stop for tonight");
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    std::fs::remove_file(karo_lane::stop_pass::file(&clone.join(".git"))).unwrap();
     // a lane-wait of the clone running passes it: the wait wakes the session each ceiling
     process(&proc, "12", "/x/karo-gate\0lane\0wait\0", &clone);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    // And so does a `LANE_WAIT_OK` of any reason while it runs: the stop is never told to start the wait that already runs.
-    assert_eq!(
-        judge_lane(&stop(claim), Some(&clone), &proc),
-        Lane::Escaped("the runners will wake me when the batch lands".to_owned())
-    );
     // work made within the ceiling: quiet
     let (_d2, fresh, proc2) = stalled_world("fresh", None);
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);

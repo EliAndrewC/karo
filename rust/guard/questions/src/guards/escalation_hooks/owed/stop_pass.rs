@@ -1,15 +1,15 @@
-// A HOLD ANSWERED BY A COMMAND: `make stop-pass RULE=owed|unfiled WHY="<reason>"` passes the hold standing now, and no other. The reason
+// A HOLD ANSWERED BY A COMMAND: `make stop-pass RULE=owed|unfiled|underway|pool-idle WHY="<reason>"` passes the hold standing now, and no other. The reason
 // is the log's and the process reviewer's, never the GM's, so it stands in no message to them; and it is given to one hold, whose
 // lines it is kept with, so it cannot be written ahead of every Stop as the lines `OWED_OK:` and `UNFILED_OK:` were.
 //
 // `karo-stop-passes.jsonl`, in the clone's common git directory, holds one row a pass: `utc`, `rule`, `why`, and `key`, the hash of the
-// lines the rule last held over (the escalation state's `<rule>_seen`). A Stop held over other lines asks again.
+// lines the rule last held over (the escalation state's `<rule>_seen`; of the lane rule, what `karo_lane::stop_pass` keeps). A Stop held over other lines asks again.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use karo_base::escape::enough;
-use karo_base::state::field;
 use karo_hooks::protocol::Reply;
+use karo_lane::stop_pass;
 use serde_json::json;
 
 use super::{dir, no, now, ok, record, rows, stamp, write_rows};
@@ -21,19 +21,11 @@ use crate::guards::escalation_hooks::{get, read_state};
 const LONGEST: usize = 100;
 
 // The rules a pass answers.
-pub(crate) const RULES: [&str; 2] = ["owed", "unfiled"];
-
-fn file(clone: &Path) -> PathBuf {
-    dir(clone).join("karo-stop-passes.jsonl")
-}
+pub(crate) const RULES: [&str; 4] = ["owed", "unfiled", "underway", stop_pass::LANE];
 
 // The reason the hold of `rule` over the lines hashed `key` was passed with, none where it was not.
-// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 pub(crate) fn given(clone: &Path, rule: &str, key: &str) -> Option<String> {
-    rows(&file(clone))
-        .iter()
-        .find(|r| field(r, "rule") == rule && field(r, "key") == key)
-        .map(|r| field(r, "why").to_owned())
+    stop_pass::given(&dir(clone), rule, key)
 }
 
 // `make stop-pass`.
@@ -50,13 +42,20 @@ pub(super) fn pass(clone: &Path, rule: &str, why: &str) -> Reply {
             "make stop-pass: WHY is {long} characters; say it in under {LONGEST}"
         ));
     }
-    let key = get(&read_state(clone), &format!("{rule}_seen"));
+    let key = if rule == stop_pass::LANE {
+        stop_pass::held(&dir(clone))
+    } else {
+        get(&read_state(clone), &format!("{rule}_seen"))
+    };
     if key.is_empty() {
         return no(&format!(
             "make stop-pass: no Stop has been held by the {rule} rule, so there is nothing to pass"
         ));
     }
-    let path = file(clone);
+    if !stop_pass::excuses(&key, why) {
+        return no("make stop-pass: an owed dispatch or a stall passes only for a stop the GM asked for or the soft cap's set-down, which WHY= names");
+    }
+    let path = stop_pass::file(&dir(clone));
     let mut all = rows(&path);
     all.push(json!({"utc": stamp(now()), "rule": rule, "why": why, "key": key}));
     if !write_rows(&path, &all) {

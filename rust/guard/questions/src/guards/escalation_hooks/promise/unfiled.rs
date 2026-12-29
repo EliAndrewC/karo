@@ -195,7 +195,7 @@ fn left_behind(tree: &Path, agents: &[Agent]) -> Option<(String, String)> {
     Some((line, behind::command(&stopping)))
 }
 
-// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and landing rules).
+// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and under-way rules).
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(crate) fn rule(
     _: &[Hit],

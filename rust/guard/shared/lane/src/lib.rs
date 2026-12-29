@@ -17,6 +17,7 @@ pub mod pool_hold;
 pub mod quiet_job;
 pub mod repair_type;
 pub mod respawn;
+pub mod stop_pass;
 pub mod task_refs;
 pub mod tasks_taken;
 pub mod tiers;

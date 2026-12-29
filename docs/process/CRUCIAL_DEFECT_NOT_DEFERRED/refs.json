@@ -1,19 +1,6 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "citation": "// PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "citation": "// PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "citation": "// PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only"
-    }
-  ],
+  "citations": [],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -22,11 +9,13 @@
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
-    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-    "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs"
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json"
   ],
   "names": [
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
+      "name": "S2945"
+    },
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
       "name": "S19"
@@ -34,6 +23,10 @@
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
       "name": "S1859"
+    },
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+      "name": "S2945"
     },
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
@@ -61,41 +54,8 @@
     },
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs"
-    },
-    {
-      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs"
-    },
-    {
-      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
-      "name": "tests/hooks/test-escalation-hooks.sh"
+      "name": "S2945"
     }
   ],
-  "rules": [
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs",
-      "rule": "CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only"
-    }
-  ]
+  "rules": []
 }

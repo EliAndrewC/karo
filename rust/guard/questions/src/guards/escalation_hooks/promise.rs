@@ -17,12 +17,11 @@
 // GM's message or a task notification - so a Stop refused and stopped again is still the same turn, its promise still in view.
 //
 // NOT READ: the next step of the work in hand (`when T125 lands I'll restart the lane`, `I'll brief T129 next`), which the lane rule at
-// the Stop and the watchdog's wakes cover - but a step waiting on a named task's landing is [`landing`]'s - and an offer that waits on
-// the GM's word (`Say go and I'll file ...`). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs
+// the Stop and the watchdog's wakes cover, and an offer that waits on the GM's word (`Say go and I'll file ...`). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs
 // (file, tag, add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 // `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to final messages
-// the session wrote (`karo-guard --escalation promise-scan` shows what they read in a transcript); the escape of the owed
-// and the unfiled holds is a command, `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
+// the session wrote (`karo-guard --escalation promise-scan` shows what they read in a transcript); the way past the owed,
+// the under-way and the unfiled holds is a command, `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
 
 use std::path::Path;
 
@@ -31,7 +30,6 @@ use serde_json::Value;
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
-use karo_base::escape::enough;
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::log;
@@ -371,7 +369,7 @@ pub(crate) fn promises(turn: &Turn, last: &str) -> (Vec<Hit>, Vec<Hit>) {
 
 // The reason after `token` where it starts a line of `message`; None where no line starts with it.
 fn escape(token: &str, message: &str) -> Option<String> {
-    // seven rules ask it at every Stop, each of its own token
+    // several rules ask it at every Stop, each of its own token
     if !message.contains(token) {
         return None;
     }
@@ -382,44 +380,6 @@ fn escape(token: &str, message: &str) -> Option<String> {
 fn listed(hits: &[&Hit]) -> String {
     let lines: Vec<String> = hits.iter().map(|h| format!("  {}", h.said)).collect();
     lines.join("\n")
-}
-
-// What one rule's hits owe before any list or ruling is read: nothing, a refusal, or the check itself.
-enum Gate {
-    Pass,
-    Refuse(String),
-    Check,
-}
-
-// The escape and the once-a-set `detected` record of one rule's hits.
-fn gate(
-    guard: &str,
-    token: &str,
-    hits: &[&Hit],
-    event: &Event,
-    session: &Session,
-    clone: &Path,
-) -> Gate {
-    let fire = |what: &str, detail: &str, rule: &str| {
-        log::fire(guard, what, detail, rule, &event.input, session);
-    };
-    match escape(token, field(&event.input, "last_assistant_message")) {
-        Some(why) if enough(&why) => {
-            // ESCAPE RECORDED HERE: DEFER_OK, ESTIMATE_OK, LANDING_OK, UNDERWAY_OK
-            fire("escaped", &why, token);
-            return Gate::Pass;
-        }
-        Some(_) => {
-            fire("blocked", "no reason", &format!("{token}-no-reason"));
-            return Gate::Refuse(format!("{token} WITH NO REASON: say why on the same line: `{token}: <reason: 2+ words, 8+ characters>`."));
-        }
-        None => {}
-    }
-    if hits.is_empty() {
-        return Gate::Pass;
-    }
-    seen(guard, hits, event, session, clone);
-    Gate::Check
 }
 
 // The hash of the lines `hits` of the rule `guard`, kept as the ones it last held over; a set not seen before is recorded `detected`.
@@ -547,12 +507,9 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    let rules: [(&'static str, Rule); 6] = [
+    let rules: [(&'static str, Rule); 3] = [
         ("owed", owed_rule),
-        ("defer", defer::rule),
-        ("estimate", estimate::rule),
         ("underway", underway::rule),
-        ("landing", landing::rule),
         ("unfiled", unfiled::rule),
     ];
     rules
@@ -566,11 +523,7 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
 }
 
 mod carried;
-mod defer;
-mod estimate;
 mod underway;
-
-pub(crate) mod landing;
 mod unfiled;
 
 #[cfg(test)]

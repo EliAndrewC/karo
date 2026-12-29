@@ -36,7 +36,7 @@ fn now() -> String {
 }
 
 // The lane HELD and the pool PAUSED over work kept from `develop` past the heartbeat's ceiling: the Stop passes, printing the
-// hold's one line, and asks for no watchdog and no `LANE_WAIT_OK`. The pool's pause alone leaves the stall holding, since it
+// hold's one line, and asks for no watchdog and no `make stop-pass`. The pool's pause alone leaves the stall holding, since it
 // stops handouts and not the lane; released, the stall holds again.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
 // Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.

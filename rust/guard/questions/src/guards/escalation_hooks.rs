@@ -768,9 +768,6 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         part("news", || owed::news::said(event, &clone));
         let mut answers = part("filter", || stop(event, session, &clone));
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
-        answers.extend(part("complaint", || {
-            complaint::heard::stop(event, session, &clone)
-        }));
         answers.extend(promise::stop(event, session, &clone));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers

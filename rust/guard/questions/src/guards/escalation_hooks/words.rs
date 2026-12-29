@@ -30,21 +30,13 @@ pub(crate) fn task(text: &str) -> bool {
     each.any(|rest| rest.starts_with(char::is_numeric))
 }
 
-// Whether `text` could give a count of hours: an `h` after a digit or after `more`.
-pub(crate) fn hours(text: &str) -> bool {
-    text.match_indices(['h', 'H']).any(|(at, _)| {
-        let before = text[..at].trim_end();
-        before.ends_with(char::is_numeric) || before.to_lowercase().ends_with("more")
-    })
-}
-
 // Whether `text` holds the word `I`, alone or before an apostrophe.
 pub(crate) fn first_person(text: &str) -> bool {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
         .any(|w| w.eq_ignore_ascii_case("i"))
 }
 
-// Whether `text` holds a word that puts a thing off, as `promise::TRIGGER` and the landing rule's own list name them.
+// Whether `text` holds a word that puts a thing off, as `promise::TRIGGER` names them.
 pub(crate) fn trigger(text: &str) -> bool {
     said(text, &["after", "once", "when", "later", "soon", "until"])
 }

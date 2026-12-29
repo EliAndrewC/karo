@@ -41,7 +41,7 @@ fn the_pools_pause_silences_the_stop() {
     karo_text::env::unset("POOL_IDLE_ROOT");
 }
 
-// Under `make pool-pause SOFT_CAP=1` the coordinator's Stop over an open batch asks for no watchdog and no `LANE_WAIT_OK`, since
+// Under `make pool-pause SOFT_CAP=1` the coordinator's Stop over an open batch asks for no watchdog and no `make stop-pass`, since
 // the session is winding down and would be asked at every stop. Once the pause lifts, the lane rule holds it again. The GM's own
 // pause leaves the lane rule standing (the test above).
 // Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.

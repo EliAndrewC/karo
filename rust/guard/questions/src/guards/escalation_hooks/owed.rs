@@ -21,7 +21,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part};
+use super::promise::{boundary, detect, parts, promises, read, Hit, Part};
 use super::top_of;
 use karo_hooks::protocol::Reply;
 use karo_os::log;
@@ -503,7 +503,7 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
     // a WHEN= that is a condition is checked as written, then read at once; a landing said in words, which nothing reads, is refused
     // with its condition. Nothing waits here: the watchdog reads the list's conditions and wakes the session once one holds, so a
     // wait's own end would be a second wake for the same item
-    let cond = match (wait_cond::parse(when), landing::worded(when)) {
+    let cond = match (wait_cond::parse(when), landed::worded(when)) {
         (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
         (Some(Ok(c)), _) => Some(c),
         (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
@@ -716,6 +716,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
 
 mod built_inside;
 mod filing;
+mod landed;
 pub(crate) mod news;
 #[cfg(test)]
 mod queue_tests;

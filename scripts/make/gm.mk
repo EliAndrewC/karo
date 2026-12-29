@@ -60,7 +60,7 @@ wait-for:       ## [project] the conditional waiter, run with run_in_background:
 owed-done:      ## [project] close an owed item once it is done (461 T143); news for the GM, once they have answered it, by their words, which are looked up in the session's transcripts (S2388)   ID=<n> [NOTE="<what was done>"] | ID=<n> ANSWERED="<two words or more of the GM's, or of another session's message that name the GM; a cut marked [...]>"
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE" "$$ANSWERED"
 # PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
-stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled WHY="<reason>"
+stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled|underway|pool-idle WHY="<reason>"
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation stop-pass "$$root" "$(RULE)" "$$WHY"
 
 # PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question

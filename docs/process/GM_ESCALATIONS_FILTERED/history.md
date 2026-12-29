@@ -121,3 +121,13 @@
   - `measurements/results/2026-12-29T20-45-00Z/`: on S2916's 89 messages 9.7 held against their label where the old prompt held 15.7, no serious one
     missed by either; on 70 new ones 2.7 against 3.3, too close to tell apart.
 - **Reopens**: a serious question or lapse that the old prompt, run on the same message, lists and this one does not.
+
+## A message that calls a complaint done is not held (2026-12-29, S2945; the GM)
+
+- **Weighed**: a further attempt after S1842, not enough because the rule was too loose: a word such as `gone` in one sentence with a complaint's name was
+  taken for a claim that it is mended. The words mended, or the hold taken out.
+- **Taken**: out of `complaint_proved`, whose record, numbers and readers stand: only a reader's `DONE` or the GM's word closes a complaint, so no
+  message can. The GM: "it is already above the threshold of something that we need to fix".
+- **Rejected**: its words mended: each wrong hold costs the GM the whole message a second time, and a right one closes nothing.
+- **Measurements**: read in the session's transcript from 2026-12-27 to 2026-12-29T20:34Z: 6 holds, all 6 wrong.
+- **Reopens**: the GM told that a complaint is mended while its row stands open, and misled by it.

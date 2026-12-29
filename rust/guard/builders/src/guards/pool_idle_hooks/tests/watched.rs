@@ -39,12 +39,6 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
     assert!(matches!(stalled, Lane::Stalled { .. }), "{stalled:?}");
     let watch = hold(&clone, WATCHDOG_LOCK);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    // a claim that the runners will wake the session stands while the watchdog runs, as it does while a lane-wait runs
-    let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
-    assert_eq!(
-        judge_lane(&stop(claim), Some(&clone), &proc),
-        Lane::Escaped("the runners will wake me when the batch lands".to_owned())
-    );
     // A runner alive: the watchdog still passes it, since it writes the heartbeat each ceiling itself.
     let _runner = hold(&clone, RUNNER_LOCK);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);

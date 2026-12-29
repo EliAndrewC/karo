@@ -58,7 +58,7 @@ fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_
     let wait = format!("make -C {} watchdog", clone.display());
     assert!(block.contains(&wait), "{block}");
     assert!(block.contains("run_in_background: true"), "{block}");
-    assert!(block.contains("LANE_WAIT_OK"), "{block}");
+    assert!(block.contains("make stop-pass RULE=pool-idle"), "{block}");
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
@@ -81,15 +81,13 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
     put(&transcript, ended);
     let idle = judge_lane(&stop_in("done", &transcript), Some(&clone), &proc);
     assert!(lane_refusal(&idle).is_some(), "{idle:?}");
-    // a subagent's stop, and the lane's escape with a reason
+    // a subagent's stop, and a pass given by the command
     let mut sub = stop("done");
     sub["agent_id"] = json!("a1");
     assert_eq!(judge_lane(&sub, Some(&clone), &proc), Lane::Quiet);
-    let why = "LANE_WAIT_OK: the GM's prompt will wake this session";
-    assert_eq!(
-        judge_lane(&stop(why), Some(&clone), &proc),
-        Lane::Escaped("the GM's prompt will wake this session".to_owned())
-    );
+    super::passed(&clone, "the GM's prompt will wake this session");
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    std::fs::remove_file(karo_lane::stop_pass::file(&clone.join(".git"))).unwrap();
     // a lane-wait of the clone running wakes it
     process(&proc, "12", "make\0-C\0/c\0lane-wait\0", &clone);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
@@ -159,7 +157,7 @@ fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
 }
 
 // Under the pool's pause an open owed item with nothing to wake the session still holds the Stop. A rightly paused session - the
-// GM stopped the run, nothing owed - is not held, and the lane's escape that names his stop passes the held one.
+// GM stopped the run, nothing owed - is not held, and a pass that names his stop passes the held one.
 // Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -173,8 +171,8 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
     let out = guard_says(&clone, &proc, stop("done"));
     let held = out.contains("\"decision\":\"block\"") && out.contains("watchdog");
     assert!(held, "{out}");
-    let gm = "LANE_WAIT_OK: the GM stopped the run";
-    assert_eq!(guard_says(&clone, &proc, stop(gm)), "");
+    super::passed(&clone, "the GM stopped the run");
+    assert_eq!(guard_says(&clone, &proc, stop("done")), "");
     // the GM stopped the run and nothing is owed: nothing said
     let (_d2, done, proc2) = owed_world("paused-done", &[row("x", "y", "done")]);
     karo_lane::pool_hold::pause(&done.join(".git"), "the GM stopped the run", "t").unwrap();

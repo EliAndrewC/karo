@@ -43,3 +43,13 @@
   open feature, as it was in the two. `make task-tag`, which the refusal prints, takes a standalone task.
 - **Reopens**: what reopens the first entry; or, looked at on 2027-01-09, no hold at all since this entry though a message put such a defect off, or holds on
   more than ten turns in a day (a GUESS).
+
+## The hold on words that put a defect off is taken out (2026-12-29, S2945; the GM)
+
+- **Weighed**: a further attempt after 461 T229, 461 T241 and S1859, not enough because the rule was too loose: words alone cannot tell a defect left
+  lying from one in hand, and the answer it took was a line on the GM's screen. The words mended once more, or the hold taken out.
+- **Taken**: out, with `DEFER_OK`, and this decision is retired. `GM_ESCALATIONS_FILTERED.lapse_mended` reads a message for a fault that nothing mends, after
+  the turn; the queue ranks a repair. The GM: "it feels like we're working around a problem rather than fixing it".
+- **Rejected**: its words mended: S1859 mended which tasks it reads, and its next hold was wrong all the same.
+- **Measurements**: `make guard-log GUARD=defer SINCE=2026-12-22T00:00:00Z`, 2026-12-29: 1 hold, on a note that needed none, answered by the escape.
+- **Reopens**: a crucial defect of the lane or the tools that a final message put off, that `lapse_mended` passed over and that waited unranked.

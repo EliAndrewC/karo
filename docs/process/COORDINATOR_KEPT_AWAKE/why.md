@@ -46,11 +46,11 @@ rule here is either one or a check that one runs. No one layer sees every case.
   stops promotion (`deliberate_stop`) it wakes nobody. Do instead: `make builder-next`.
 - **`unwoken_stop`: an owed item waiting on an event is never due, yet the session must act when the event comes.** Any agent or background
   task of the session's own counts as a wake source for this rule alone, since its case is the session's own wake, which any notice gives;
-  the lane rule keeps the wait or the watchdog, the lane's lines coming through nothing else. A scheduled wakeup is not read; `LANE_WAIT_OK`
+  the lane rule keeps the wait or the watchdog, the lane's lines coming through nothing else. A scheduled wakeup is not read; `make stop-pass`
   is for such a wake, and for the GM's own message promised. Do instead: start the watchdog.
 - **`owed_dispatch_stop`: an owed review is the batch's critical path.** Its gate runs beside the review, so a turn that ends over it
   without the dispatch holds main. So the Stop is held until this session's transcript (read back to the owed line's time) or the event
-  logs, any session's or agent's, hold a dispatch of the bundle. `LANE_WAIT_OK` passes it only for a stop the GM asked for or the soft cap's
+  logs, any session's or agent's, hold a dispatch of the bundle. `make stop-pass` passes it only for a stop the GM asked for or the soft cap's
   set-down, when the batch is meant to wait. Do instead: dispatch the review the block names. Its limit: a dispatch is read by its bundle's
   path, so one made under another name is not seen.
 - **`wait_for_conditions`: a promise read later fails where its condition already held when it was made.** The owed list's conditions are
@@ -58,12 +58,8 @@ rule here is either one or a check that one runs. No one layer sees every case.
   conditions that `make help` lists for `wait-for`. `make owe WHEN=` waits on nothing: the watchdog reads its
   list, and a wait's end was a second wake. At its ceiling, 90 minutes (GUESS, the no-poll guard's), a waiter
   gives up and says so, to be armed again or dropped. A landing owes the lane nothing, so a step waiting on one
-  and written only in a reply wakes no one: the Stop holds a final message that puts the session's own step off until a named task lands
-  (`once it lands, I'll ...`, `I'm waiting on <feature> T<n>`) while that task is off `origin/main` and neither an open owed item nor a
-  running `make wait-for` reads its landing. Do instead: run the `make owe` the block names. `make owe` refuses a landing said in words
-  (`<feature> T<n> landed`), naming the condition. `LANDING_OK: <reason>` on a line of the final message, recorded, is
-  for a task named in passing whose landing the session acts on in nothing. An ejected hand-in has not landed, though main's ancestry holds
-  it. Its limits: a wait said another way, or of a task named with no feature, is not read. A filing (`make task-add`, `file-staged`,
+  and written only in a reply wakes no one: `make owe` takes it, and refuses a landing said in words (`<feature> T<n> landed`), naming the
+  condition. An ejected hand-in has not landed, though main's ancestry holds it. A filing (`make task-add`, `file-staged`,
   `tick`) waits on nothing: it goes onto `staging` beside a running check, gate or landing. `make owe` refuses one its `WHAT=` or `NOTE=`
   names, printing the command to run now, but for a tick whose `WHEN=` is a condition, the one filing with an event to wait on. The Stop is
   held while the coordinator's tree holds a commit whose change `staging` lacks, or an edit of a file the coordinator keeps, and no filing
@@ -143,9 +139,9 @@ rule here is either one or a check that one runs. No one layer sees every case.
   No source names a case for `LANE_WAIT_OK` here, so a session never uses it. Do instead: leave the running one, or where it is wrong stop
   it and start one.
 - **`pause_holds_wake`: the pool's pause stops handouts, not the duty to stay woken.** The pause is for a run the GM stopped, but a session
-  under it may still work his asks and owe the lane. A session the GM stopped with work standing passes by `LANE_WAIT_OK` naming his stop,
+  under it may still work his asks and owe the lane. A session the GM stopped with work standing passes by `make stop-pass` naming his stop,
   recorded. A soft cap's pause is the one set-down the Stop can read: the session is told to wind down, so the Stop asks no watchdog and no
-  `LANE_WAIT_OK`, and names a due owed item once, at a Stop or a prompt.
+  `make stop-pass`, and names a due owed item once, at a Stop or a prompt.
 - **`deliberate_stop`: a hold someone placed is not a stall.** The work it stopped standing still is the hold working. So
   `lane_wait_running` holds no Stop, and the held tier's alarms are silent, promotion's heartbeat owing nothing. A hold names no tier and
   leaves promotion running, so a tier is held until it begins a run after it. Do instead: the coordinator's passing Stop prints the hold's

@@ -33,17 +33,17 @@
 // AN OWED REVIEW DISPATCH: while the lane's open batch awaits a tier review or a fix-up check whose reply is not recorded and neither
 // this session's transcript nor the clone's event logs hold a dispatch of its bundle (`karo_lane::lane_wake::owed`), the Stop is held
 // naming the `owed` line. A `make lane-wait` running does not pass it, since that line was already shown and wakes nothing again, and
-// `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
+// `make stop-pass` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //
 // THE HEARTBEAT: while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to reach `develop` - `staging` ahead of it,
 // a batch open, a hand-in `develop` lacks (`karo_lane::lane_wake::heartbeat`) - the Stop is held naming what the lane waits on, unless a
 // `make watchdog` or a `make lane-wait` of the clone runs (either writes the stall's line again each time `LANE_HEARTBEAT_S` passes, and
-// so wakes the session). `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners
+// so wakes the session). `make stop-pass` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners
 // will wake the session: a lane can stand still for hours with no runner writing a line.
 //
 // THE OWED LIST NEEDS A WAKE SOURCE ([`lane`]'s `unwoken`): where the lane is otherwise quiet and the owed list holds an open item, the
 // Stop is held naming `make watchdog`, unless a wait or watchdog of the clone, or an agent or background task of the session, runs to
-// wake it; else the session would sit idle over the item until someone wrote to it. `LANE_WAIT_OK: <reason>` passes it. It holds under a
+// wake it; else the session would sit idle over the item until someone wrote to it. `make stop-pass: <reason>` passes it. It holds under a
 // pause the GM made and under a lane hold too.
 
 use std::fmt::Write as _;
@@ -95,11 +95,6 @@ fn stale_s() -> f64 {
     karo_text::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(lane_hold::STALE_S)
-}
-
-// The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
-fn reason(escape: &Regex, message: &str) -> Option<String> {
-    karo_base::escape::given(escape, message)
 }
 
 // PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`
@@ -173,13 +168,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     };
     match &lane {
         Lane::Quiet => {}
-        // ESCAPE RECORDED HERE: LANE_WAIT_OK
-        Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),
-        Lane::NoReason => log(
-            "blocked",
-            "LANE_WAIT_OK with no reason",
-            "LANE_WAIT_OK-no-reason",
-        ),
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
         Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),

@@ -5,24 +5,17 @@
 // `pool_idle_hooks.rs` says where this rule stands among the Stop's others.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use serde_json::Value;
 
 #[cfg(test)]
 use super::common_of;
-use super::{launched, re, reason};
-use karo_base::escape::enough;
+use super::launched;
 use karo_base::state::field;
 use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
-use karo_lane::lane_wake;
+use karo_lane::{lane_wake, stop_pass};
 
-// The lane rule's escape, a line of the final message that opens with the token.
-static LANE_ESCAPE: LazyLock<Regex> =
-    // ESCAPE RECORDED ELSEWHERE: LANE_WAIT_OK
-    LazyLock::new(|| re(r"(?m)^[ \t]*LANE_WAIT_OK[ \t]*[=:][ \t]*(.*)$"));
-
+// The escape a command that starts a second wait takes (`again.rs`); a Stop hold is passed by `make stop-pass`.
 pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
 
 // What the lane rule says of one stop. Its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`, its
@@ -31,41 +24,19 @@ pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
 pub(crate) enum Lane {
     // Not held, nothing recorded.
     Quiet,
-    // Not held, recorded: the escape's reason.
-    Escaped(String),
-    // The escape with no reason: held.
-    NoReason,
     // Held: what the lane holds, and the clone whose `make lane-wait` would wake the session.
     Held { why: String, clone: PathBuf },
     // Held: a tier review or a fix-up check is owed and this session has not dispatched it. It holds the lane's `owed` line that
     // names it.
     Owed(String),
     // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`karo_lane::lane_wake::heartbeat`) and nothing
-    // runs that would tell the session, even where a `LANE_WAIT_OK` claims that the runners will wake it. It holds the stall's
+    // runs that would tell the session, whatever says that the runners will wake it. It holds the stall's
     // line and the clone.
     Stalled { line: String, clone: PathBuf },
     // Held: the owed list holds open items and nothing runs to wake the session - no `make lane-wait` or `make watchdog` of the
     // clone, no agent or background task of the session's own. It holds the items' ids and the clone whose watchdog would wake
     // it.
     Unwoken { ids: Vec<usize>, clone: PathBuf },
-}
-
-// Whether a `LANE_WAIT_OK` reason names one of the two grounds that pass an owed dispatch or a stall: a stop the GM asked for, or
-// the soft cap's set-down. Any other reason leaves the work waiting on this session.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
-// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-fn excuses(why: &str) -> bool {
-    let low = why.to_lowercase();
-    why.contains("GM")
-        || [
-            "soft cap",
-            "soft-cap",
-            "set-down",
-            "set down",
-            "setting down",
-        ]
-        .iter()
-        .any(|w| low.contains(w))
 }
 
 // The verdict of the lane rule on one stop of the session whose clone is `clone`, `/proc` at `proc`: [`judge_lane_in`] with a
@@ -99,7 +70,7 @@ pub(super) fn judge_lane_in(
     let (Some(clone), Some(read)) = (clone, read) else {
         return Lane::Quiet;
     };
-    // The owed dispatch is read first: a lane-wait that runs does not pass it, and the escape does only on its two grounds.
+    // The owed dispatch is read first: a lane-wait that runs does not pass it.
     let transcript = Path::new(field(input, "transcript_path"));
     // The dispatch may have been made by another session or by an agent, which this transcript does not show, so the clone's
     // event logs are read too.
@@ -114,14 +85,23 @@ pub(super) fn judge_lane_in(
             !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
                 && !lane_wake::owed::logged(events, &o.bundle, &o.since)
         });
+    // A hold that `make stop-pass` was given for passes; another is kept as what the next pass answers.
+    let over = |key: &str, lane: Lane| {
+        if stop_pass::given(read.common(), stop_pass::LANE, key).is_some() {
+            return Lane::Quiet;
+        }
+        stop_pass::hold(read.common(), key);
+        lane
+    };
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // The block shows the stall's line, so this ceiling is recorded as said and the wait that the block asks for sleeps to
         // the next one. Where the log cannot be written, that wait only wakes the session once more, so the error is ignored.
         let _ = s.record_shown_in(read, karo_os::iso::now());
-        Lane::Stalled {
-            line: s.line(),
-            clone: clone.to_path_buf(),
-        }
+        // its clock's start is its own for as long as it stands, its line's minutes are not
+        let key = stop_pass::stalled(&s.fields()["since"].to_string());
+        let clone = clone.to_path_buf();
+        let line = s.line();
+        over(&key, Lane::Stalled { line, clone })
     };
     // Under a recorded hold the lane rests because someone chose it, so its waiting work is no stall
     // (`COORDINATOR_KEPT_AWAKE.deliberate_stop`). The owed dispatch and the owed list's wake source are still asked for.
@@ -147,21 +127,8 @@ pub(super) fn judge_lane_in(
             })
         })
     };
-    let stall_watched = watched;
-    if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
-        return match owed {
-            _ if !enough(&why) => Lane::NoReason,
-            Some(o) if !excuses(&why) => Lane::Owed(o.line),
-            // While the stall stands, a claim that the runners will wake the session is refused, since none of their lines has
-            // for as long as the ceiling - unless a lane-wait or a watchdog runs, which wakes it each ceiling.
-            None if !excuses(&why) && !waiting() && !stall_watched() => {
-                stall().map_or(Lane::Escaped(why), stalled)
-            }
-            _ => Lane::Escaped(why),
-        };
-    }
     if let Some(o) = owed {
-        return Lane::Owed(o.line);
+        return over(&stop_pass::owed(&o.line), Lane::Owed(o.line));
     }
     // A lane-wait that runs passes the stall too: it writes its line each ceiling that the stall lasts, and so wakes the session.
     // This is one match because a `let ... else` after the checks above would hold a branch that no input reaches.
@@ -170,15 +137,20 @@ pub(super) fn judge_lane_in(
         (!held).then(|| lane_wake::holds_in(read)).flatten(),
     ) {
         // A quiet lane still leaves the owed list to ask of.
-        (None, None) => unwoken(read, clone, transcript, &waiting, &watched),
+        (None, None) => match unwoken(read, clone, transcript, &waiting, &watched) {
+            Lane::Unwoken { ids, clone } => {
+                over(&format!("unwoken {ids:?}"), Lane::Unwoken { ids, clone })
+            }
+            quiet => quiet,
+        },
         _ if waiting() => Lane::Quiet,
-        (Some(_), _) if stall_watched() => Lane::Quiet,
+        (Some(_), _) if watched() => Lane::Quiet,
         (Some(s), _) => stalled(s),
         (None, Some(_)) if watched() => Lane::Quiet,
-        (None, Some(why)) => Lane::Held {
-            why,
-            clone: clone.to_path_buf(),
-        },
+        (None, Some(why)) => {
+            let clone = clone.to_path_buf();
+            over(&why.clone(), Lane::Held { why, clone })
+        }
     }
 }
 
@@ -191,7 +163,7 @@ pub(super) fn judge_lane_in(
 // comes. Without this the session can sit idle for hours over an item that nothing will bring back to it.
 //
 // The cheap reads come first: the list is one file, then the wait, then the transcript. A scheduled wakeup is not read, because
-// `wakeup_hooks` refuses one outside a live `/loop`; a cron is said by `LANE_WAIT_OK`.
+// `wakeup_hooks` refuses one outside a live `/loop`; a cron is said by `make stop-pass`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 fn unwoken(
     read: &lane_wake::Reading,
@@ -255,19 +227,16 @@ pub(super) fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool)
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     match lane {
-        Lane::Quiet | Lane::Escaped(_) => None,
-        Lane::NoReason => Some(format!(
-            "pool-idle: {LANE_TOKEN} with no reason. Start a line with: {LANE_TOKEN}: <why nothing need wake this session: 2+ words, 8+ characters>\n"
-        )),
+        Lane::Quiet => None,
         Lane::Held { why, clone } => Some(format!(
-            "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why not: 2+ words, 8+ characters>\n",
+            "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr, nothing of it in the message: make stop-pass RULE=pool-idle WHY=\"<why not: 2+ words, under 100 characters>\"\n",
             clone.display()
         )),
         Lane::Owed(owed) => Some(format!(
-            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {owed}\nDispatch it before this turn ends. {LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n"
+            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {owed}\nDispatch it before this turn ends. make stop-pass RULE=pool-idle WHY= passes it only for a stop the GM asked for or the soft cap's set-down, which WHY= names.\n"
         )),
         Lane::Stalled { line, clone } => Some(format!(
-            "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the watchdog, which wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} watchdog\n{LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n",
+            "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the watchdog, which wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} watchdog\nmake stop-pass RULE=pool-idle WHY= passes it only for a stop the GM asked for or the soft cap's set-down, which WHY= names.\n",
             clone.display()
         )),
         Lane::Unwoken { ids, clone } => {
@@ -275,7 +244,7 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             Some(format!(
                 // The watchdog alone is named: it takes the wait's steps too, so a lane-wait beside it would only wake the
                 // session twice.
-                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session: 2+ words, 8+ characters>\n",
+                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nOr, nothing of it in the message: make stop-pass RULE=pool-idle WHY=\"<why nothing need wake this session: 2+ words, under 100 characters>\"\n",
                 ids.join(", "),
                 clone.display()
             ))

@@ -215,7 +215,7 @@ const BUILDS: &[(&str, &[&str])] = &[
     ("I've noted it; I'll be here, raise it whenever suits.", &[]),
     ("I'll tag it once that is in.", &["DEFERRED"]),
     ("It asks nothing.\n- a\n- b\nSay if it helps.", &["ITEM"]),
-    ("About 6 to 12 hours, all of it measured.", &["RANGE"]),
+    ("About 6 to 12 hours, all of it measured.", &[]),
 ];
 
 // The name a built pattern goes by in its module, read from the start of its own text; another pattern by its text.
@@ -223,7 +223,6 @@ fn name(pattern: &str) -> &str {
     [
         ("(?i)(?:\\bI(?:'ll| will)\\s+(?:also", "DEFERRED"),
         ("^(\\d+[.)]|[-*])", "ITEM"),
-        ("(?i)\\b(?:between\\s+)?", "RANGE"),
     ]
     .iter()
     .find(|(start, _)| pattern.starts_with(start))

@@ -50,7 +50,7 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   task or why it is left. Once every task is ticked on `develop` the number is taken again by itself; past its bar the row goes back to its
   sources, and within it a reader who built none of it sets out to prove the thing not done. Only that reader's `DONE` closes it, or the GM's own
   word drops it. Raised again after its number passed, it starts over, and that number is refused. The lane's runner starts the two agents
-  (`complaint-count`, `complaint-read`) and wakes nobody. A final message that calls an open one done is refused, once a message; no escape.
+  (`complaint-count`, `complaint-read`) and wakes nobody. No message closes one, and none is held for its words.
 - `unasked_turn_quiet`: the GM is shown everything the session writes, in a turn they did not start (a job's end, a hook's wake, a timer, a
   message of another session or of a helper) as in their own: no hook takes a word off the screen. Where such a turn opens, the prompt
   hook tells the session so, and to say only what is news to them, else to end in a word. The Stop rules here judge every such message. Its

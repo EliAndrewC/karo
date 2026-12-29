@@ -6,14 +6,15 @@
     {"kind": "date", "due": "2027-01-09"},
     {"kind": "event", "case": "a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or DEFER_OK taken in more than 5 of the last 50 landed tasks (a GUESS), a bound from above: each escape logged over the span of those 50 counted as a task of its own"}
   ],
-  "enforcement": [
-    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs holds the session's Stop over the final message"}
-  ],
+  "enforcement": {
+    "none": "retired: its Stop hold was deleted (S2945); GM_ESCALATIONS_FILTERED.lapse_mended reads the message for a fault that nothing mends"
+  },
   "self_assessment": [
-    {"kind": "tool", "what": "make guard-log GUARD=defer counts the holds and the escapes, and the open bugfixes of the tooling domain are counted, recorded under measurements/results/"}
+    {"kind": "tool", "what": "whether code or a document still names the hold or DEFER_OK, by git grep; recorded under measurements/results/"}
   ],
-  "untested_by_design": [
-    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the guard's other holds, each another decision's; no case of the suite puts a defect off, which the unit tests cover"},
-    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs::each_branch_of_a_deferral_passes_its_word_check", "why": "the word check before each pattern is built, a saving of time no card rule states"}
-  ]
+  "retired": {
+    "date": "2026-12-29",
+    "replaced_by": "GM_ESCALATIONS_FILTERED",
+    "why": "taken out by S2945 on the GM's word (2026-12-29): the hold read words alone, asked for the whole message again and for a pass line on the GM's screen; its one hold of that week needed neither. A fault named with no fix is read after the message by lapse_mended, and a repair's rank is the queue's"
+  }
 }

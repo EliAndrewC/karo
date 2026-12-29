@@ -96,7 +96,7 @@ fn a_promise_of_work_with_nothing_running_is_held() {
         "run_in_background",
         "make owe NOTE=",
         "what is left",
-        "UNDERWAY_OK: <reason: 2+ words, 8+ characters>",
+        "make stop-pass RULE=underway",
     ] {
         assert!(got[0].contains(words), "{words}: {}", got[0]);
     }
@@ -195,16 +195,24 @@ fn what_is_not_judged() {
     }
 }
 
-// The escape with a reason passes; with none it is held.
+// `make stop-pass` passes the hold over the lines it named; another line is held again, and no line of the message passes one.
 // Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn the_escape() {
     let d = world("escape");
-    let with = |why: &str| stop(&d, &format!("{SAID}\nUNDERWAY_OK:{why}"), &json!([]));
-    assert_eq!(with(" a cron of this session wakes it"), [""; 0]);
-    let got = with("");
-    assert_eq!(got.len(), 1);
-    assert!(got[0].contains("UNDERWAY_OK WITH NO REASON"), "{got:?}");
+    let line = format!("{SAID}\nUNDERWAY_OK: a cron of this session wakes it");
+    assert_eq!(stop(&d, &line, &json!([])).len(), 1);
+    let args = [
+        "stop-pass",
+        &d.to_string_lossy(),
+        "underway",
+        "a cron wakes it",
+    ];
+    let args = args.map(str::to_owned);
+    assert_eq!(super::owed::cli_held(&args, &|| ()).unwrap().code, 0);
+    assert_eq!(stop(&d, SAID, &json!([])), [""; 0]);
+    let other = "I'm testing the lane now.";
+    assert_eq!(stop(&d, other, &json!([])).len(), 1);
 }
 
 // Each branch of each pattern still matches through its word check.

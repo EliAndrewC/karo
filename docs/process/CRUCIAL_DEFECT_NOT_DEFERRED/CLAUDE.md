@@ -1,5 +1,9 @@
 A crucial defect of the lane or the tools is put ahead of the other work, or the session says why it can wait
 
+RETIRED 2026-12-29: the hold on the final message was deleted (S2945), so nothing fires today and no `DEFER_OK` line is read. A fault named
+with nothing that mends it is `GM_ESCALATIONS_FILTERED.lapse_mended`; a repair's rank is `BUILDER_SCHEDULING_POLICY`'s. The rules as they
+stood until then:
+
 - `deferral_held`: a session's turn does not end on a final message that puts off an open defect of the lane or the tools (`should be
   fixed soon`, `until T58 lands`, `is still open`, `left to the queue`, on a line naming the task). Instead: rank it with the
   `make task-tag ... TAG=blocking` the refusal prints, or give it to a builder with `make builder-brief`. It is held again at each end

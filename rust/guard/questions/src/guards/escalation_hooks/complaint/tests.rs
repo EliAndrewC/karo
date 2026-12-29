@@ -5,14 +5,13 @@ use std::path::Path;
 use std::rc::Rc;
 
 use karo_base::state::field;
-use karo_hooks::protocol::{Answer, Event, Reply};
+use karo_hooks::protocol::Reply;
 use karo_os::iso;
-use karo_os::session::Session;
 use karo_os::tempdir::TempDir;
 use karo_os::testkit;
 use serde_json::{json, Value};
 
-use super::heard::{heard, stop};
+use super::heard::heard;
 use super::{change, cli, file, is, list, rows, said};
 use crate::guards::escalation_hooks::lapse::FAILED;
 
@@ -599,47 +598,6 @@ fn the_gm_s_words_open_a_row_where_two_reads_agree() {
         ),
         Err(FAILED)
     );
-}
-
-// Would catch the session calling done what the GM still sees, and a message held for saying that it is not done, or of another thing.
-// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
-#[test]
-fn an_open_complaint_is_not_called_done() {
-    let d = at("fixing");
-    let said = |message: &str| {
-        let input = json!({"session_id": "s", "last_assistant_message": message});
-        let e = Event {
-            name: "Stop".to_owned(),
-            input,
-        };
-        stop(&e, &Session::from_input(&e.input), &d)
-    };
-    for message in [
-        "The chattiness isn\u{2019}t fixed yet.",
-        "Once S7 lands the chatter is gone.",
-        "S7 is done. The chatter stands at 20 an hour.",
-        "The map is fixed.",
-    ] {
-        assert!(said(message).is_empty(), "{message}");
-    }
-    let lie = "It landed.\nThe chatter is gone, at last!";
-    let held = said(lie);
-    let [Answer::Refuse(why)] = &held[..] else {
-        panic!("{held:?}")
-    };
-    assert!(
-        why.contains("the GM's complaint #1 (\"still super chatty\") done")
-            && why.contains(
-                "  The chatter is gone, at last!\nIts status: the fixes cover 9 of the 12"
-            )
-    );
-    assert!(said(lie).is_empty(), "once a message");
-    right(
-        &d,
-        "complaint-verdict",
-        ["ID=1", "VERDICT=DROPPED", "WHY=the GM said so"],
-    );
-    assert!(said("The chatter is fixed.").is_empty());
 }
 
 // Would catch words of one day set down at another's time, as the first complaint's first moment was: the numbers are then tried at an hour that

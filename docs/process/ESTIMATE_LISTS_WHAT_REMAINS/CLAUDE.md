@@ -1,5 +1,8 @@
 An estimate in hours of the work left lists the pieces that remain
 
+RETIRED 2026-12-29, nothing in its place: the hold on the final message was deleted (S2945), so nothing fires today and no `ESTIMATE_OK` line
+is read. The rules as they stood until then:
+
 - `hour_range_held`: a session's turn does not end on a final message that gives a range of hours for work left (`6 to 12 hours from done`,
   `6-12h remaining`) and lists no remaining pieces. Instead: list them, each step of the plan that no task covers yet among them.
 - `remaining_pieces_listed`: the list that answers it is two items or more, under the estimate itself or under a lead-in that names what
