@@ -68,3 +68,9 @@ state = "low"
 why = "the GM, 2026-12-29: nothing measured says medium is better than low; low for every builder and agent"
 who = "Eli Courtwright"
 utc = "2026-12-29T16:19:42Z"
+
+[run-dispatch]
+state = "runner"
+why = "step 14 of the move: back to what it was before, so that builders' ends do not wake the session"
+who = "Eli Courtwright"
+utc = "2026-12-29T19:23:29Z"
