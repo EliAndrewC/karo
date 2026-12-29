@@ -1,3 +1,12 @@
+## Passes slowed by the tasks held off (2026-12-29, S2648, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S1751 and S2641, not enough because of a plain bug in what neither timed: each task held off was read
+  at `staging` with no memo, up to 19 s ahead of a pass's ranking. Figures: `measurements/2026-12-29/s2648-pass-start/results.md`.
+- **Rejected**: the ranking or the brief cut, as the task was filed: neither has one large part.
+- **Rejected**: the memo begun by the runner's pick alone: each other asker would read as before.
+- **Taken**: the memo begun where the tasks held off are read, and around the stopped trees' reading.
+- **Reopens**: a median past 10 s (a GUESS) from a pass's start to its first brief, over a week.
+
 ## The designated set read everything again for each task (2026-12-28, S2720, `designated_only`)
 
 - **Weighed**: a further attempt after S2698, S2711 and S2718, not enough because each mended the part of the listing's time its timers named.

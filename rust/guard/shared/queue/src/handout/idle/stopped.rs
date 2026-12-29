@@ -139,6 +139,8 @@ impl Stopped {
 // The held trees under `common` whose builder stopped, oldest hold first (the module's doc), read at `now` with `proc` (`/proc`).
 #[must_use]
 pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
+    // each stopped tree asks the tasks held off, whose texts are then made once for them all (S2648)
+    let _memo = crate::builder_queue::memo::Scope::begin();
     let mut out = standing(common, proc, now);
     super::outside::kept_in(common, &mut out);
     for s in out.iter_mut().filter(|s| !marked(&s.brief)) {

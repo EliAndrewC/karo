@@ -127,8 +127,10 @@ impl<'a> Landings<'a> {
 }
 
 // The tasks held off at `now` (epoch seconds) by the lane log's `lines`, `clone` reading what a hold names ([`Landings`]); each with the
-// time it lapses by the clock, where a time bounds it.
+// time it lapses by the clock, where a time bounds it. Its reads are one memo's, whoever asks: each hold's task is read at `staging`, and
+// asked with no scope standing each read asked git where that stands and made the text anew, 11 s of a runner's pass (S2648).
 fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f64>)> {
+    let _memo = crate::builder_queue::memo::Scope::begin();
     let landings = Landings::new(clone);
     let landed = |t: &str| landings.holds(t);
     // the pool's briefs, read once and only where the log holds a move

@@ -76,3 +76,36 @@ fn several_named_tasks_hold_it_till_the_last_lands() {
     );
     assert!(held(&m, at(AT), &|t| t == "r7" || t == "499 T56").is_none());
 }
+
+// Would catch: S2648 of 2026-12-29, each held task's read asking git where `staging` stands again, 11 s of a runner's pass before it could
+// fill a free place. The repository is asked no more for eight held tasks than for two, and each is held still.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn many_held_tasks_ask_git_no_more_than_a_few() {
+    let clone = karo_os::testkit::clone_at("early-asks");
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    let home = clone.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    for n in 1..=8 {
+        let text = format!("---\nid: S{n}\ntitle: task {n}\ntype: Lane\ntouches: none\n---\n");
+        std::fs::write(home.join(format!("S{n}.md")), text).unwrap();
+    }
+    git(&["add", "-A"]);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
+    git(&["update-ref", karo_text::names::STAGING, "HEAD"]);
+    let lines: Vec<Value> = (1..=8)
+        .map(|n| {
+            let name = format!("standalone S{n}");
+            let read = reads(&clone, &name);
+            assert!(read.is_some());
+            json!({"event": "move", "move": EARLY, "utc": AT, "task": name, "reads": read})
+        })
+        .collect();
+    let asked = |lines: &[Value]| {
+        let before = karo_os::spawn::SPAWNED.get();
+        assert_eq!(standing_in(lines, &clone, at(AT)).len(), lines.len());
+        karo_os::spawn::SPAWNED.get() - before
+    };
+    assert_eq!(asked(&lines[..2]), asked(&lines));
+}

@@ -28,7 +28,7 @@ def lines(path):
 
 low, high = secs(sys.argv[1]), secs(sys.argv[2])
 events = []
-for line in lines(COMMON / "l7r-lane/lane.jsonl"):
+for line in lines(COMMON / "karo-lane/lane.jsonl"):
     if line.get("move") == "run-dispatch" and "/light" not in line["builder"]:
         day, h, m, s = re.search(r"-(\d{4}-\d\d-\d\d)T(\d\d)(\d\d)(\d\d)Z", line["agent_log"]).groups()
         events.append((secs(f"{day}T{h}:{m}:{s}Z"), 1, line["builder"]))
