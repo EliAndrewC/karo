@@ -30,7 +30,9 @@ use std::path::{Path, PathBuf};
 use super::kept::{self, declared_readers, depended, rel_dir, Kept};
 use super::only::first_three;
 use super::start::base_of;
-use super::{changed, comments, crates, light, named, phase, shown, start, Ran, Told, World};
+use super::{
+    changed, comments, crates, light, named, phase, shown, start, unwired, Ran, Told, World,
+};
 use crate::Reply;
 
 // The flag: a `test` run's alone.
@@ -361,6 +363,15 @@ fn stands(
     })
 }
 
+// The crates of `found` that the pick `got` leaves to a build; none where it ends the run.
+fn owed_of(found: &[PathBuf], got: &Result<Picks, Unpicked>) -> Option<Vec<PathBuf>> {
+    match got {
+        Ok(picks) => Some(picks.each.iter().map(|(m, _)| m.clone()).collect()),
+        Err(Unpicked::Whole(_)) => Some(found.to_vec()),
+        Err(Unpicked::Unbuilt(_)) => None,
+    }
+}
+
 // A `test --reaching` run: one run over every crate it tests, each with its own filters or none, the crates none of whose tests it runs
 // compiled beside them, so that all they owe is built together and waited for once (`once.rs`). Where no crate has a test to run it is
 // a `check` alone. `part` gives the run's world, `then` runs it.
@@ -380,10 +391,12 @@ fn tested(
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
     let pick = || phase::stretch(world, "reach-pick", &found, || picked(world, &found));
     let first = karo_base::untracked::given(&world.root.var(TREE), pick);
-    let (read, got) = match word(args) {
-        Word::Go => first,
-        Word::Again if stands(world, &found, &first) => first,
-        Word::Again => pick(),
+    // the look for a file no `mod` line names compiles nothing either, so it is over before the checks' word, and stands where the pick does
+    let unnamed = owed_of(&found, &first.1).map(|owed| unwired::walked(world, &owed));
+    let ((read, got), unnamed) = match word(args) {
+        Word::Go => (first, unnamed),
+        Word::Again if stands(world, &found, &first) => (first, unnamed),
+        Word::Again => (pick(), None),
         // the checks beside it said their reds
         Word::Stop => {
             return Reply {
@@ -395,6 +408,7 @@ fn tested(
     };
     let world = World {
         read,
+        unnamed,
         ..part(Vec::new())
     };
     let Picks {

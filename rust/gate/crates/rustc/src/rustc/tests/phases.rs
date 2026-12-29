@@ -351,8 +351,10 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
     edit(&root, "rust/a/src/warm.rs", "    2\n", "    3\n");
     let all = steps_at(Duration::ZERO, &picks);
     let ends = ["shared-began", "times-back", "times-kept"];
-    let first = [&own_lines[..2], &ends[..2]].concat();
-    assert_eq!(all[..4], first, "{all:?}");
+    // the look for a file no `mod` line names stands before the lock, and is made once
+    let first = [own_lines[0], "unwired", own_lines[1], ends[0], ends[1]];
+    assert_eq!(all[..5], first, "{all:?}");
+    assert_eq!(all.iter().filter(|s| *s == "unwired").count(), 1);
     assert_eq!(all.last().unwrap(), ends[2], "{all:?}");
     let picked = phases(&root)
         .into_iter()

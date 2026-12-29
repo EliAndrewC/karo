@@ -151,6 +151,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         own: None,
         cover_next: false,
         read: None,
+        unnamed: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
         shared: super::shared::Shared::default(),
     }
@@ -669,6 +670,7 @@ fn the_real_cargo_tests_a_real_crate() {
         own: None,
         cover_next: false,
         read: None,
+        unnamed: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
         shared: super::shared::Shared::default(),
     };

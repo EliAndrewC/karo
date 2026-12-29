@@ -288,7 +288,15 @@ fn of(manifest: &Path) -> Vec<PathBuf> {
     files
 }
 
-// The refusal of a run over `crates` where one holds such a file, for the commands that run its tests or stand in for them.
+// Every such file of `crates`, looked for as one step of the run.
+pub(super) fn walked(world: &World, crates: &[PathBuf]) -> Vec<PathBuf> {
+    phase::stretch(world, "unwired", crates, || {
+        crates.iter().flat_map(|m| of(m)).collect()
+    })
+}
+
+// The refusal of a run over `crates` where one holds such a file, for the commands that run its tests or stand in for them. A run that
+// has looked already (`World::unnamed`) looks no second time.
 pub(super) fn refused<'a>(
     world: &World,
     cmd: &str,
@@ -299,9 +307,8 @@ pub(super) fn refused<'a>(
     }
     let root: &Path = &world.root;
     let crates: Vec<PathBuf> = crates.cloned().collect();
-    let left = phase::stretch(world, "unwired", &crates, || {
-        crates.iter().flat_map(|m| of(m)).collect::<Vec<_>>()
-    });
+    let ahead = world.unnamed.clone();
+    let left = ahead.unwrap_or_else(|| walked(world, &crates));
     let names: String = left
         .iter()
         .map(|f| format!("  {}\n", f.strip_prefix(root).unwrap_or(f).display()))

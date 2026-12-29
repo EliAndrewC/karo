@@ -705,6 +705,34 @@ fn a_file_no_mod_line_names_is_refused_before_anything_is_built() {
     assert_eq!(reaching(&root, &world, "rust/b").0.code, 0);
 }
 
+// Catches the look for such a file left until the checks beside the run have answered: the file goes as the run opens their pipe, and is
+// named all the same.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_file_no_mod_line_names_is_looked_for_before_the_checks_answer() {
+    let (root, world) = shape();
+    let lone = root.join("rust/b/src/own/tests.rs");
+    write(&root, "rust/b/src/own/tests.rs", "#[test]\nfn it() {}\n");
+    let pipe = world.target.join("pipe");
+    let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+    assert!(made.unwrap().success());
+    let done = std::thread::scope(|s| {
+        s.spawn(|| {
+            // opened only once the run reads it
+            let mut answer = std::fs::OpenOptions::new().write(true).open(&pipe).unwrap();
+            std::fs::remove_file(&lone).unwrap();
+            std::io::Write::write_all(&mut answer, b"go\n").unwrap();
+        });
+        after(&root, &world, "rust/b", Some(&pipe)).0
+    });
+    assert_eq!(done.code, 1);
+    assert!(
+        done.stderr.contains("rust/b/src/own/tests.rs"),
+        "{}",
+        done.stderr
+    );
+}
+
 // S2443's fault: `b` runs `a`'s test file as its own by a `#[path]` on an inline module. An edit of it runs that test in each of them,
 // under the name it bears there, and a crate built on `b` compiles alone. Would catch the crate that loads the file, or one above it,
 // run whole for it, and the file `b` compiles in by an `include!` followed as a module is.

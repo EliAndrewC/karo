@@ -245,6 +245,7 @@
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
@@ -263,10 +264,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "rust/guard/shared/os/src/signal.rs"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S156"
     },
     {
@@ -275,15 +272,7 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S1975"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S1990"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S2077"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -335,23 +324,19 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S2810"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S2821"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S2897"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2898"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "S2912"
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2905"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "497 T36"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -534,6 +519,74 @@
       "name": "528 T62"
     },
     {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "rust/guard/shared/os/src/signal.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S156"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S1975"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2821"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2897"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/04.md",
+      "name": "S2912"
+    },
+    {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs"
     },
@@ -636,6 +689,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2898"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2905"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -1057,6 +1114,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {

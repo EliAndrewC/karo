@@ -50,9 +50,14 @@
 # leaves it the whole run of a crate a filtered run (`make rust-test ONLY=`) was green on, on this very code: it runs every test of it.
 # WHAT COMPILES NOTHING RUNS FIRST, AND ITS RED ENDS THE RUN (497 T36, the GM 2026-12-19: "Shouldn't it be before, since that check is
 # presumably very fast to run, and thus should come first?"): 494 T63's builder read a function 6 lines past the bar and four missing
-# citations at the end of a run of over 20 min. So the format's question, the
-# audit register on its knob, md-size and process-idents all run, each red printed, and one red or more ends it
-# there: no test, no compile, no build slot.
+# citations at the end of a run of over 20 min. So these all run, each red printed, and one red or more ends it there: no test, no
+# compile, no build slot.
+# THEY RUN TOGETHER, AND WHAT FOLLOWS ANOTHER SAYS WHY (S2905; the GM, 2026-12-29: "what else could be parallelized and isn't"):
+# - which build answers (`there`), the base and the reading of the tree come first, since every check is handed all three;
+# - the ask of staging, the format's question, md-size, process-idents, feature-sets and make-lists then start at once. The one that
+#   writes is process-idents, a decision's refs.json, which none of the others judges. The words of each are held and printed in this order;
+# - where process-idents wrote, the tree is read once more, and the test run told which file;
+# - the test run's pick, and its look for a file no `mod` line names, go beside them all, and its first lock or slot waits for them.
 # PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
@@ -122,22 +127,26 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	there() { KARO_GATE_PRINT_FRESH=1 KARO_GATE_AS_BUILT=1 "$$g" "$$1"; }; r=$$(there rust); h=$$(there check); \
 	ran() { p=$$(cat "$${1%/*}/commit" 2>/dev/null); git -C "$$top" rev-parse -q --verify "$${p:-HEAD}^{commit}" || echo HEAD; }; \
 	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; seen; export KARO_GATE_KEPT_SAID=1; \
-	$(if $(strip $(CRATE)),"$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ] || exit 1;) \
+	asks_meets() { "$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ]; }; \
+	asks_format() { q rust format --changed --check $(foreach c,$(CRATE),--crate "$(c)") || { [ $$? -eq 2 ] && printf 'builder-checks: format --changed --check skipped - the karo-rust that ran predates it (S2904)\n'; }; }; \
+	asks_size() { q check md-size --base "$${b:-HEAD}"; }; \
+	asks_idents() { q check process-idents --delta "$$top"; c=$$?; \
+	  if [ $$c -eq 2 ]; then printf 'builder-checks: process-idents --delta skipped - the karo-gate that ran predates it (a usage exit); the landing runs the whole check (477 T292)\n'; \
+	  elif [ $$c -ne 0 ] && { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(CHECKS_HELD) || [ -n "$$(git -C "$$top" ls-files -o --exclude-standard -- $(CHECKS_HELD))" ]; }; then \
+	    printf 'builder-checks: process-idents (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; mend what your change made, and promotion asks it of a fresh build\n' >&2; \
+	  else return $$c; fi; }; \
+	asks_features() { [ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s karo-gate predates it (S1648)\n'; } \
+	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; }; }; \
+	asks_lists() { [ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk' 'rust/gate/programs/*/src/lib.rs' rust/gate/src/tests/operations.rs rust/gate/crates/core/src/via_make.rs)" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s karo-gate predates it (S862)\n'; }; }; \
 	n=0; quick() { [ -n "$$held" ] || held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1; \
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
-	$(if $(strip $(CRATE)),[ $$n -gt 0 ] || q rust format --changed --check $(foreach c,$(CRATE),--crate "$(c)") || { [ $$? -eq 2 ] && printf 'builder-checks: format --changed --check skipped - the karo-rust that ran predates it (S2904)\n'; } || rc=1;) \
-	q check md-size --base "$${b:-HEAD}" || rc=1; \
-	o=$$(q check process-idents --delta "$$top"); c=$$?; [ -z "$$o" ] || printf '%s\n' "$$o"; \
-	case "$$o" in *"written: "*) held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1 ;; esac; \
-	if [ $$c -eq 2 ]; then printf 'builder-checks: process-idents --delta skipped - the karo-gate that ran predates it (a usage exit); the landing runs the whole check (477 T292)\n'; \
-	elif [ $$c -ne 0 ] && { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(CHECKS_HELD) || [ -n "$$(git -C "$$top" ls-files -o --exclude-standard -- $(CHECKS_HELD))" ]; }; then \
-	  printf 'builder-checks: process-idents (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; mend what your change made, and promotion asks it of a fresh build\n' >&2; \
-	elif [ $$c -ne 0 ]; then rc=1; fi; \
-	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s karo-gate predates it (S1648)\n'; } \
-	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; } || rc=1; \
-	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk' 'rust/gate/programs/*/src/lib.rs' rust/gate/src/tests/operations.rs rust/gate/crates/core/src/via_make.rs)" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s karo-gate predates it (S862)\n'; } || rc=1; }; \
+	d=$$(mktemp -d) || exit 1; each="$${once:-} size idents features lists"; \
+	for k in $$each; do { "asks_$$k" > "$$d/$$k.out" 2> "$$d/$$k.err"; echo $$? > "$$d/$$k"; } & done; wait; \
+	for k in $$each; do cat "$$d/$$k.out"; cat "$$d/$$k.err" >&2; [ "$$(cat "$$d/$$k" 2>/dev/null)" = 0 ] || rc=1; done; \
+	o=$$(cat "$$d/idents.out"); rm -rf "$$d"; \
+	case "$$o" in *"written: "*) held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1 ;; esac; }; \
 	told() { [ $$rc -eq 0 ] || { printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
-	case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
+	once='$(if $(strip $(CRATE)),meets format,)'; case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
 	*) exec 3>&1; $(if $(filter 1,$(BUILDER_COVER)),quick; told;) for step in $(if $(filter 1,$(BUILDER_COVER)),"test --cover-next","test --reaching") $(if $(filter 1,$(BUILDER_LINT)),lint,); do case "$$step" in \
 	*--reaching) a=$${r:-1}; [ -z "$${KARO_GATE_OWN_BUILD:-}" ] || a=; v=$$(mktemp) || exit 1; export KARO_CHECKS_WROTE="$$v.wrote"; { quick >&3; echo "$$rc $$held" > "$$v"; case "$$rc$$o" in 0*"written: "*) printf '%s\n' "$$o" | sed -n 's/^check-process-idents: written: \([^ ]*\).*/\1/p' > "$$v.wrote"; echo go again ;; 0*) echo go ;; esac; } \
 	  | KARO_GATE_RUN_AS_BUILT="$$a" KARO_PICK_TREE="$$held $$top" "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") --after /dev/fd/4 4<&0 < /dev/null; t=$$?; read -r rc held < "$$v" || rc=1; rm -f "$$v" "$$v.wrote"; told; \
@@ -148,7 +157,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	while [ $$rc -eq 0 ]; do \
 	  "$(TOOLS_AT)/scripts/gates/builder-green.sh" record "$$held" $(CRATE); c=$$?; [ $$c -ne 0 ] || break; \
 	  if [ $$c -ne 3 ] || [ $$n -ge $(DOCS_AGAIN) ]; then rc=1; printf 'builder-checks: green, but not kept (above) - run this again once the files stand still\n' >&2; \
-	  else n=$$((n + 1)); printf 'builder-checks: the crates keep their green - the checks that compile nothing are asked again, of the documents as they stand now\n'; held=; quick; fi; done; \
+	  else n=$$((n + 1)); printf 'builder-checks: the crates keep their green - the checks that compile nothing are asked again, of the documents as they stand now\n'; held= once=; quick; fi; done; \
 	exit $$rc
 
 # PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form

@@ -290,6 +290,7 @@ cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${KARO_GATE_PRINT_FRESH:-}" ] || { echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
 [ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
+[ ! -e "$T/together" ] || . "$T/together"
 [ "\$1" != check ] || echo "\${KARO_GATE_AS_BUILT:-}" >> "$T/handed"
 case "\$1 \${2:-}" in "check "* | "rust format") echo "\${KARO_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${KARO_TREE_READ:-none} \${KARO_PICK_TREE:-}" > "$T/picked"; echo "\${KARO_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$KARO_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$KARO_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
@@ -306,13 +307,21 @@ while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&
 EOF
 chmod +x "$Q/scripts/gates/karo-gate.sh"
 g init -q "$Q" && g -C "$Q" add -A && g -C "$Q" commit -qm base
+# the steps asked, in order: the quick checks start at once (S2905), so each batch of them is sorted; a check met again begins another
+asked() {
+  local l b=
+  put() { [ -z "$b" ] || sort <<< "${b%$'\n'}"; b=; }
+  { while read -r l; do
+    case $l in "check "* | "rust format") case $'\n'$b in *$'\n'"$l"$'\n'*) put ;; esac; b+=$l$'\n' ;; *) put; echo "$l" ;; esac
+  done < "$T/steps"; put; } 2>/dev/null | paste -sd,
+}
 steps() { # <the exits> [a knob]
   printf '%s\n' "$1" > "$T/exits"; rm -f "$T/steps"
   run "$Q" builder-checks CRATE=rust/gate ${2:+"$2"}
-  ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
+  ASKED=$(asked)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,rust format,check md-size,check process-idents"
+QUICK="rust base,check md-size,check process-idents,rust format"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps ''
@@ -324,6 +333,14 @@ for red in "rust format" "check md-size"; do
   steps "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
+# S2905: would catch a quick check that waits for another: each of three goes on only once the last of them has begun
+rm -f "$T/begun" "$T/alone"; cat > "$T/together" <<EOF
+case "\$1 \${2:-}" in "check md-size" | "check process-idents" | "meets-staging "*) echo "\$1" >> "$T/begun"
+  for i in \$(seq 100); do [ "\$(wc -l < "$T/begun")" -lt 3 ] || break; sleep 0.1; done; [ "\$i" -lt 100 ] || touch "$T/alone" ;; esac
+EOF
+steps '1 check process-idents'; rm "$T/together"
+ok "the quick checks and the ask of staging run together, and one's red still stops the run" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && [ "$(wc -l < "$T/begun")" = 3 ] && [ ! -e "$T/alone" ]'
 # S2225: which build answers is asked once a program and handed on, and the time between the checks told to the event log in one call.
 # Would catch a check that asks again, and a step of the recipe that nothing logs.
 echo "$T/some/karo-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; steps ''; rm "$T/ran"
@@ -433,9 +450,9 @@ ok "a document that never stands still: red after three more looks" '[ "$RC" != 
 rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T/during"; steps ''
 ok "code that moved: red, nothing asked again and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ ! -e "$GREEN" ]'
 rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
-rm -f "$T/steps" "$T/read"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
+rm -f "$T/steps" "$T/read"; run "$Q" builder-checks; ASKED=$(asked)
 ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
-   '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
+   '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/,rust format/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
 ok "...the two checks alone reading the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
 # S2230: a green that still stands is said and nothing runs. Would catch a run of every check for a task's own section, or one left out.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
@@ -469,11 +486,11 @@ echo "case 11: a conflict with staging is told before anything compiles (scripts
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
 told() { case $OUT in *"the conflict"*) true ;; *) false ;; esac; }
 echo 3 > "$T/meets"; steps ''
-ok "make builder-checks refuses at once, no check asked" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && told'
+ok "make builder-checks refuses it beside the quick checks, nothing compiled" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && told && stops'
 rm -f "$T/met"; run "$Q" builder-checks
 ok "a run with no CRATE= is not asked" '[ "$RC" = 0 ] && [ ! -e "$T/met" ]'
 steps '' STAGING_CONFLICT_OK=one
-ok "an escape of one word is no reason" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"two words or more"*) true ;; *) false ;; esac'
+ok "an escape of one word is no reason" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && case $OUT in *"two words or more"*) true ;; *) false ;; esac'
 steps '' STAGING_CONFLICT_OK="measuring it first"
 ok "a stated reason goes on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
 for red in 1 2; do
@@ -481,7 +498,7 @@ for red in 1 2; do
   ok "exit $red is no answer: one line, and the checks go on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ "$(grep -c "not asked whether" <<< "$OUT")" = 1 ]'
 done
 echo 124 > "$T/meets"; steps ''
-ok "no answer in its time is a refusal, which says what the time went to" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"not answered in 10 s. The time went to: starting the program "*" s, a slow step "*" s"*"the coordinating session must look"*) true ;; *) false ;; esac'
+ok "no answer in its time is a refusal, which says what the time went to" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && case $OUT in *"not answered in 10 s. The time went to: starting the program "*" s, a slow step "*" s"*"the coordinating session must look"*) true ;; *) false ;; esac'
 for target in rust-test crate-checks; do
   echo 3 > "$T/meets"; rm -f "$T/met" "$T/steps"; run "$Q" "$target" CRATE=rust/gate
   ok "make $target refuses it too, nothing compiled" '[ "$RC" != 0 ] && told && [ ! -e "$T/steps" ] && [ "$(cat "$T/met")" = "meets-staging compile" ]'

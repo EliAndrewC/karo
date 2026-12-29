@@ -135,6 +135,8 @@ pub struct World {
     cover_next: bool,
     // What a `test --reaching` run read of the tree to pick its tests (`reaching.rs`), so that it reads it no second time.
     read: Option<Kept>,
+    // The files that no `mod` line names, where such a run looked for them before its build (`unwired.rs`).
+    unnamed: Option<Vec<PathBuf>>,
     // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `KARO_TESTS_TMPFS=0` turns it off).
     tmpfs: tmpfs::Tmpfs,
     // The compiler cache the trees share (`shared.rs`).
@@ -797,6 +799,7 @@ fn world_here(make: String) -> World {
         own: None,
         cover_next: false,
         read: None,
+        unnamed: None,
     }
 }
 
