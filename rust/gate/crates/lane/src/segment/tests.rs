@@ -271,6 +271,13 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
     // its checks under way; a queue of none is not mentioned
     lines(root, &[tier("check-1", "snapshot", 0)]);
     assert!(segment(root).starts_with(&reads("checking")));
+    // once its log tells of a crate picked to test, it tests
+    let log = ".git/karo-lane/attempts/check-1.log";
+    let picked =
+        "rust-checks: test RUST_OWN=develop: 4 of 88 crate(s) whose own files changed since x\n";
+    put(root, log, picked);
+    assert!(segment(root).starts_with(&reads("testing")));
+    std::fs::remove_file(root.join(log)).unwrap();
     // red: placing and bisecting, until its ejection or its owed line
     lines(
         root,

@@ -46,6 +46,9 @@ pub const EVENTS: &[&str] = &[
     "snapshot",
     // the correctness tier moved `develop` to a snapshot it ran green: `tier`, `id`, `snapshot`, `from`, `minutes`
     "moved",
+    // `develop` moved to a tip of `staging` that differs from it in records alone, with no batch (`lane_tier/src/snapshot/records.rs`):
+    // `tier`, `snapshot`, `from`, `to`, `changes`
+    "laid",
     // a change ejected by a revert commit: `branch`, `reverted`, `to`, `snapshot`, `with`. It is written before the change's `eject` line
     // and names the change under `reverted`, never `change`, so that the `eject` stays the last line naming it
     "revert",

@@ -69,7 +69,7 @@ impl Kind {
 //   those whose question is younger, `empty` the rest and `empty_why` their tasks, each with why nobody works on it, `queued` the tasks that wait for a builder,
 //   `designated` whether `make designate` stands, when `queued` counts its work alone,
 //   `on_hold` each category of tasks on hold with how many wait for it (`97 research`);
-// - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
+// - `promoting_state` an open snapshot's state (`checking`, `testing`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
 //   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `landed_at` and `landed_minutes` the same of
 //   promotion's last move of `develop`, beside an open snapshot; `promoting_causes` a stuck one's causes, each a
@@ -315,6 +315,7 @@ pub(super) const STATES: [(&str, &[&str]); 5] = [
         "promoting_state",
         &[
             "checking",
+            "testing",
             "finding bad commit",
             "rechecking",
             "stuck",

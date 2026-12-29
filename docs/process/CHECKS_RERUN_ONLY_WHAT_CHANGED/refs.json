@@ -134,6 +134,7 @@
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/CLAUDE.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
@@ -1069,6 +1070,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/CLAUDE.md",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"

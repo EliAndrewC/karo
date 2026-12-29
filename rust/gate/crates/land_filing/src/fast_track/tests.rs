@@ -80,6 +80,8 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "specs/open/features/451-x/plan.md",
         "docs/process/audits/x.md",
         ".tooling/logs/review-ledger/2026-11.md",
+        ".settings/switches.toml",
+        "docs/process/SOME_RULE/measurements/looks.jsonl",
     ] {
         assert!(spec_only(p), "{p}");
     }
@@ -88,7 +90,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "scripts/x.sh",
         "Makefile",
         "map-data/x.py",
-        ".settings/switches.toml",
+        ".settings/knobs.json",
     ] {
         assert!(!spec_only(p), "{p}");
     }
@@ -184,7 +186,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     let said = track(&root, &tip, &files);
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
     assert!(said.said().contains(
-        "files under specs/ or agents' models and efforts alone, so put onto develop at once"
+        "files under specs/, records or agents' models and efforts alone, so put onto develop at once"
     ));
     let got = git(&root, &["diff", "--name-status", &old, DEVELOP]);
     let mut want = vec![
@@ -229,10 +231,10 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
     let done =
         karo_records::features::task_file::with_field(&ahead, "verify", "DONE. built").unwrap();
     let retitled = ahead.replace("title: handed in", "title: filed again");
-    let ledger = ".tooling/logs/review-ledger/2026-12.md";
+    let audit = "docs/process/audits/x.md";
     let carries = |p: &str| format!("it carries {p}, and only files under specs/");
     let cases = [
-        (ledger, "| a row |\n", carries(ledger)),
+        (audit, "x\n", carries(audit)),
         ("rust/x.rs", "fn x() {}\n", carries("rust/x.rs")),
         (
             "specs/closed/standalone-tasks/S5.md",
@@ -734,5 +736,6 @@ mod archived_section;
 mod crossed;
 mod done_files;
 mod moves;
+mod records;
 mod refs;
 // A box develop rolled into a part.

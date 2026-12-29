@@ -204,3 +204,11 @@
   with nothing to tell, as that line asks for one.
 - **Rejected**: all alike: the days before and after could not be set beside each other.
 - **Reopens**: a text the GM saw that the count leaves out.
+
+## Testing said only where a test runs (2026-12-29, S2922)
+
+- **Weighed**: the word `testing` changed for every batch, a state of its own once a test runs, or the state written by the runner in the log.
+- **Taken**: `testing_where_a_test_runs`, by the attempt's log, which has the crates picked already.
+- **Rejected**: the word changed for all: a batch that does test would no longer say so, which the GM asked for on 2026-12-22.
+- **Rejected**: a line of the runner's: the pick is made in the check's own process, and the runner would have to read the same log.
+- **Reopens**: a batch that tests and reads `checking`.

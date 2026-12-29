@@ -11,6 +11,16 @@ fn a_file_under_specs_is_under_no_declared_read() {
             read
         ));
     }
+    for record in [
+        "docs/process/SOME_RULE/measurements/looks.jsonl",
+        "docs/process/SOME_RULE/refs.json",
+        ".tooling/logs/review-ledger/2026-12.md",
+        ".settings/switches.toml",
+    ] {
+        for read in [".", "docs/process/", ".settings/", ".tooling/"] {
+            assert!(!crate::under(record, read), "{record}");
+        }
+    }
     assert!(crate::under("specs.md", ".") && !crate::under("docs/a.md", "rust/"));
 }
 
@@ -25,11 +35,22 @@ fn a_read_that_names_specs_is_known_by_path_or_by_id() {
         "F498.T06",
         "S118",
         "S118.md",
+        ".tooling/logs/",
+        ".settings/switches.toml",
+        "docs/process/SOME_RULE/refs.json",
     ] {
         assert!(crate::specs::named(read), "{read}");
     }
     for read in [
-        ".", "docs/", "Makefile", "scripts/", "F/x", "S", "F12a/x", "",
+        ".",
+        "docs/",
+        "Makefile",
+        "scripts/",
+        "F/x",
+        "S",
+        "F12a/x",
+        "",
+        ".settings/",
     ] {
         assert!(!crate::specs::named(read), "{read}");
     }

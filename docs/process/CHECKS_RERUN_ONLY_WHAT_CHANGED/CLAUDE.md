@@ -34,7 +34,8 @@ In any run of a crate's tests:
   seen to name the tree but not listed refuses the run. Instead: add it to `readers`. No escape. Promotion does not compile a crate
   picked only for such a file: its readers, or all its tests where it names none, run on the test program they last passed whole on.
   It is built, and they run again, only where no such program stands or they go red. That green is not kept.
-- `specs_pick_no_test`: a changed file under `specs/` runs no crate's tests, whatever the crate declares it reads. A `Cargo.toml` whose
+- `specs_pick_no_test`: a changed file under `specs/`, or a record of `FILING_STRAIGHT_TO_DEVELOP.records_laid_at_once`, runs no crate's tests, whatever the crate
+  declares it reads. A `Cargo.toml` whose
   `reads` name a file there is refused. Instead: give the test a fixture, or make what it asks a check of the filing. No escape.
 - `fresh_red_drops_greens`: a crate whose tests go red on a fresh run (`FRESH=1`) loses every kept green of its tests, so its next run
   really runs. A fresh red of another check takes none.

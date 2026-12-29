@@ -57,6 +57,8 @@
 //    Each test that failed in it and passed when run again alone is filed as a task (`again.rs`) beside the next snapshot's run, with
 //    whatever else waits to be filed (`beside.rs`).
 //
+//    Where `staging` is ahead by records alone, `develop` is moved onto it with none of this (`records.rs`).
+//
 // 4a. A green that does not merge with the filings `develop` took meanwhile is kept (`kept.rs`): what conflicts is owed on one
 //     line, and the promotion is tried again on the same run once `develop` moves.
 //
@@ -112,6 +114,7 @@ mod mended;
 mod order;
 pub mod promoted;
 mod questions;
+mod records;
 mod red;
 mod rest;
 mod reverts;
@@ -269,6 +272,11 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
     }
     // the agent files' copies are written first, so that a red they made is asked at the tip that mends it
     let s = copies::synced(&tree, &d, s)?;
+    // PROCESS: FILING_STRAIGHT_TO_DEVELOP.records_start_no_batch
+    if records::laid(t, &tree, &own, (&s, &d))? {
+        *seen = None;
+        return Ok(true);
+    }
     // a red whose repair is open may be mended by now, and what waits for it then goes on
     red::tip::reasked(t, &tree, &chain(&tree, &d, &s))?;
     let (mut own, mut s, mut d) = (lines(t.common), s, d);

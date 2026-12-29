@@ -50,6 +50,10 @@
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.testing_where_a_test_runs"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -72,6 +76,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/format.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests_run.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.testing_where_a_test_runs"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/turns.rs",
@@ -127,6 +135,7 @@
     "rust/gate/crates/lane/src/segment/tests/slots.rs",
     "rust/gate/crates/lane/src/segment/tests/stuck.rs",
     "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
+    "rust/gate/crates/lane/src/segment/tests_run.rs",
     "rust/gate/crates/lane_watch/src/turns.rs",
     "rust/gate/crates/lane_watch/src/turns/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
@@ -165,6 +174,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S2284"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S2922"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -353,6 +366,10 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.testing_where_a_test_runs"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -443,6 +460,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests_run.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.testing_where_a_test_runs"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/turns.rs",

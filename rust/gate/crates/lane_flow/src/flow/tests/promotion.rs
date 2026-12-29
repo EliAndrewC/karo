@@ -589,7 +589,13 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let ends = (moved["from"].as_str(), moved["snapshot"].as_str());
     assert_eq!(ends, (Some(&*before), Some(&*w.tip(STAGING))));
     let three = "\n### T03 (three)\n\n- the snapshot's\n";
-    let snapshot = staged(three);
+    staged(three);
+    // a file beside it that is no record, or no batch would run
+    karo_gate_core::ci::fixtures::put(&w.tree, "docs/beside.md", "beside\n");
+    git(&w.tree, &["add", "docs/beside.md"]);
+    git(&w.tree, &["commit", "-qm", "900: a page beside it"]);
+    let snapshot = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &snapshot]);
     assert!(w.promote_during(&|| {
         let four = "\n### T04 (four)\n\n- put there\n";
         let fix = staged(&format!("{three}{four}"));

@@ -26,7 +26,7 @@ fn the_tracked_format_holds_the_word_of_every_state() {
     }
 }
 
-// The file words promotion's checks as `testing`, `retesting` and, past the first run, `retest #<n>`, whatever the code calls the
+// The file words promotion's checks as `checking`, its tests as `testing`, `retesting` and, past the first run, `retest #<n>`, whatever the code calls the
 // states; validation's words are not changed with them.
 #[test]
 fn promotion_reads_testing_and_retesting() {
@@ -53,7 +53,8 @@ fn promotion_reads_testing_and_retesting() {
     let line = |state: &str| {
         format!("5 + 3doc / 9 builders, 17 queued · 3 promoting since 11:55 ({state}), 2 queued · 6 validating since 11:50 (gate + review)")
     };
-    assert_eq!(reads("checking", 1), line("testing"));
+    assert_eq!(reads("checking", 1), line("checking"));
+    assert_eq!(reads("testing", 1), line("testing"));
     assert_eq!(reads("rechecking", 1), line("retesting"));
     assert_eq!(reads("rechecking", 2), line("retest #2"));
     // stuck says what it is stuck on, whatever its run

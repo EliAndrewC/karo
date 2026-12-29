@@ -147,3 +147,17 @@
 - **Rejected**: an agent's whole file: its words are instructions, which the promotion's checks read.
 - **Rejected**: every file under `.settings/`: a switch is read from the coordinator's tree and is in force as it is set, with no wait to end.
 - **Reopens**: `develop` red in the `agent-models` scan after a set, or a set that waits.
+
+## The records go at once, and nothing left over makes a batch (2026-12-29, S2922, `records_laid_at_once`)
+
+- **Weighed**: a further attempt after 468 T192, 464 T144, 498 T16, S1524, S1644 and S2875, not enough because the rule was too loose: S1524
+  freed `specs/` alone, though its reason, that no test reads it, holds of every record a tool writes. **The cause**: which files no test reads
+  was said in two places, for `specs/` only, and the promotion asked whether `staging` had moved, not whether anything in it had a check to run.
+  One list (`karo_text::work_record`) now answers the filing's door, the choice of tests and the promotion.
+- **Taken**: `records_laid_at_once` and `records_start_no_batch`. The one test that read a record, the live switches by way of a setting's name,
+  asks the name of a tree of its own.
+- **Taken**: the switches too. S2875 left them out since they are in force as they are set; that holds, and the batch they started is what goes.
+- **Rejected**: every file of a decision's `measurements/`: a saved run comes with a hand-in, and a check of the audits reads it.
+- **Rejected**: the audits: a crate's test reads one of them (`rust/gate/crates/wait_reply/Cargo.toml`).
+- **Rejected**: a batch with its checks left out in place of none: it would still hold the promotion's place and be said on the status line.
+- **Reopens**: `develop` red in a check that a record laid at once would have failed, or a batch of records alone.

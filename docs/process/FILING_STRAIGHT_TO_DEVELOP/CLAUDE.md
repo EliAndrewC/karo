@@ -1,15 +1,22 @@
-A filing of `specs/` files alone, or of agents' models and efforts, goes onto `develop` at once, not by promotion
+A filing of `specs/` files, records or agents' models and efforts alone goes onto `develop` at once, unpromoted
 
 It covers every filing `make file-staged` puts on `staging`.
 
 - `specs_alone_laid_at_once`: a filing is laid onto `develop` as a commit of its own, with no run of the promotion's checks, where every
-  file it adds or edits is under `specs/`, or is an agent's tier (`agent_tier_laid_at_once`), and its edits merge cleanly with `develop`'s copies. A filing with any other file, one taken
+  file it adds or edits is under `specs/`, or is a record (`records_laid_at_once`) or an agent's tier (`agent_tier_laid_at_once`), and its edits merge cleanly with `develop`'s copies. A filing with any other file, one taken
   away, or one of the grounds below waits whole for the promotion, but for the features it moves (`move_laid_whole`). A process decision's
   `refs.json`, written beside the filing by its door, holds nothing back: `develop` gets one written from its own tree. A filing that finds
   `develop` moved by another is laid on the tip that stands, up to four times.
 - `agent_tier_laid_at_once`: what `make agent-model` files goes the same way, alone or beside files under `specs/`: `.settings/agent-models.json`
   and, in an agent's file, a change to the `model:` and `effort:` lines alone. Any other word of the file, a new agent's file, or a tier that
   differs from its row waits for the promotion.
+- `records_laid_at_once`: the records of the work outside `specs/` go the same way: a decision's `measurements/looks.jsonl`, any log under
+  `.tooling/logs/` (the review ledger among them) and `.settings/switches.toml`. A new record of a decision that `develop` lacks waits for it.
+  No crate's test is run for a record, and a `Cargo.toml` whose `reads` name one is refused, as `CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test`
+  has it of `specs/`.
+- `records_start_no_batch`: where `staging` is ahead of `develop` by files under `specs/`, records and `refs.json` alone, or by merges that
+  change nothing, `develop` is moved onto it with no batch and no check. A batch is made all the same where a hand-in or a repair's commit is
+  among them, where a snapshot owes a tier review, where the last one did not reach `develop`, or where a task id is used twice or a feature closes with work owed.
 - `move_laid_whole`: a feature closed or reopened, by a filing or by a hand-in, goes onto `develop` at once with its whole folder as `staging`
   has it, earlier commits of the folder included, and with each standalone task those commits filed. Each such move stands apart from the
   others and from the rest of the filing: one that waits holds nothing else back. It waits, and the reply says why, where:
@@ -30,7 +37,7 @@ It covers every filing `make file-staged` puts on `staging`.
 - `green_promoted_over_filings`: a snapshot of `staging` that ran green is promoted although changes of the record alone moved `develop`
   while it ran: the two are merged, `staging` takes the merge and `develop` moves onto it. A feature that `develop` moved meanwhile stands
   in the merge as `develop` has it. The record is any file under `specs/` or
-  `docs/process/audits/`, the review ledger, and a change of agents' models and efforts alone. Where the merge conflicts, the green is kept, the conflict named, and the promotion tried
+  `docs/process/audits/`, the records of `records_laid_at_once`, and a change of agents' models and efforts alone. Where the merge conflicts, the green is kept, the conflict named, and the promotion tried
   again once `develop` moves. Where anything else moved `develop`, the promotion stops and says so, and that green is not kept: the
   promotion, started again by the next filing or hand-in, checks a snapshot anew.
 

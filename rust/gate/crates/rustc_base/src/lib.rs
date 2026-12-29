@@ -168,7 +168,7 @@ pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
         .collect()
 }
 
-// Does `path` lie under a declared read (`"."` the whole tree)? A file under `specs/` lies under none (`specs.rs`). A read
+// Does `path` lie under a declared read (`"."` the whole tree)? A file under `specs/` or another record lies under none (`specs.rs`). A read
 // names a settings file by either of its folder's names ([`karo_text::settings_dir`]).
 #[must_use]
 pub fn under(path: &str, read: &str) -> bool {

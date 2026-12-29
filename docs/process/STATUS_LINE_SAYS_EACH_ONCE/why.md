@@ -47,3 +47,6 @@ he found it saying a thing twice, or counting work that was not at that stage or
   - A day is the machine's local day. With no watchdog running the count stands still, and catches up when one starts.
   - The words are those of the session's text, no thought and no command. A turn that a held Stop sends on stays with whoever started it,
     and a turn that the GM writes into is theirs from there.
+- `testing_where_a_test_runs`: on 2026-12-29 the line said testing of batches that picked no crate, and the GM asked "why it is that we are
+  running tests on our filings". The batch's own log is read, since the crates to test are known only once its check has picked them.
+  `retesting` stands as it was: it follows an ejection, which only a red check brings.

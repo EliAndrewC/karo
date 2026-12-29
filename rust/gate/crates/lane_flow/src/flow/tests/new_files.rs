@@ -172,7 +172,7 @@ fn a_changed_spec_plan_and_task_each_reach_develop_as_they_are_filed() {
     assert_eq!(code(DEVELOP), "");
 }
 
-// A CLOSE FILED WHILE A BATCH RUNS: the feature's report went to `staging` beside a ledger row before the snapshot, and its close comes
+// A CLOSE FILED WHILE A BATCH RUNS: the feature's report went to `staging` beside a reviewer's note before the snapshot, and its close comes
 // during the check. It is on `develop` at once, report and all, and the batch's green is promoted over it.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole, FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
@@ -195,8 +195,8 @@ fn a_feature_closed_while_a_batch_runs_is_on_develop_at_once_and_the_batch_is_pr
             "# Report\n\nDone.\n".to_owned(),
         ),
         (
-            ".tooling/logs/review-ledger/2026-12.md".to_owned(),
-            "| a row |\n".to_owned(),
+            "docs/process/reviewer-notes.md".to_owned(),
+            "a note\n".to_owned(),
         ),
     ];
     committed(&w.coordinator, &at, &files);

@@ -251,6 +251,8 @@ fn every_answer_kept_can_be_read_and_names_figures_there_are() {
     let tree = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let all: Value =
         serde_json::from_str(&std::fs::read_to_string(tree.join(FILE)).unwrap()).unwrap();
+    // the names of the settings are the code's: the live record of what each is set to is not read
+    let none = still("settled-names");
     let answers = all["results"].as_array().unwrap();
     assert!(answers.len() >= 4);
     for a in answers {
@@ -261,7 +263,7 @@ fn every_answer_kept_can_be_read_and_names_figures_there_are() {
                 .iter()
                 .any(|(m, _)| m == name);
             assert!(
-                measured || karo_lane_facts::knobs::knob(&tree, name).is_ok(),
+                measured || karo_lane_facts::knobs::knob(&none.place.tree, name).is_ok(),
                 "{name}"
             );
         }

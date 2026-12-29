@@ -194,9 +194,9 @@ pub fn shown(common: &Path) -> crate::watchdog::line::Shown {
 // [`shown`]'s reading of the fields `f`.
 fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
     // a stage stuck, stopped or with none open is not at work
-    let promoting = f
-        .text("promoting_state")
-        .filter(|s| ["checking", "rechecking", "finding bad commit"].contains(&s.as_str()));
+    let promoting = f.text("promoting_state").filter(|s| {
+        ["checking", "testing", "rechecking", "finding bad commit"].contains(&s.as_str())
+    });
     let steps: Vec<String> = f
         .text("validating_state")
         .into_iter()
@@ -399,7 +399,13 @@ fn promotion(
         Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(MainWaits(c)),
         None => {}
     }
-    promotion_phrase(lines, (asks, queue), &mut repairs, &mut told.rebuilding, f);
+    promotion_phrase(
+        lines,
+        (common, asks, queue),
+        &mut repairs,
+        &mut told.rebuilding,
+        f,
+    );
     told.running.append(&mut repairs.running);
 }
 
@@ -407,7 +413,7 @@ fn promotion(
 // where it is said, `rebuild` is set to that runner's pid.
 fn promotion_phrase(
     lines: &[&str],
-    (asks, queue): (&dyn Asks, &[String]),
+    (common, asks, queue): (&Path, &dyn Asks, &[String]),
     repairs: &mut stuck::Repairs<'_>,
     rebuild: &mut Option<u64>,
     f: &mut Fields,
@@ -455,7 +461,13 @@ fn promotion_phrase(
                     if let Some(at) = rebuilding() {
                         rebuild_fields(f, PROMOTION_REBUILD, at.as_deref(), asks);
                     }
-                    s
+                    // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.testing_where_a_test_runs
+                    let tests = s == "checking" && tests_run::seen(common, &v["id"]);
+                    if tests {
+                        "testing"
+                    } else {
+                        s
+                    }
                 }
             };
             f.count("promoting_run", runs);
@@ -494,7 +506,8 @@ enum Promoting<'a> {
 // The state of snapshot `v` from the tier's lines after it (`newer`, newest first); none once it has moved `develop`. `after`
 // says that an ejection came before it.
 //
-// - `checking`, or `rechecking` after an ejection: its checks run.
+// - `checking`, or `rechecking` after an ejection: its checks run. `checking` is shown as `testing` once one of them runs a test
+//   ([`tests_run`]).
 // - `finding bad commit`: its own run was red, or a line of its bisection stands (`attribute`, `probe`, a prefix's run or move).
 //   An `owed` line marked `unnamed` says that a bisection begins (`lane_tier/src/snapshot/red/unnamed.rs`), so it is this state too.
 // - `rechecking` also once it has ejected a change, the next snapshot being on its way.
@@ -891,6 +904,7 @@ pub(crate) mod kept;
 mod rebuild;
 mod recent;
 mod stuck;
+mod tests_run;
 mod tree_hold;
 pub mod waits;
 mod why;

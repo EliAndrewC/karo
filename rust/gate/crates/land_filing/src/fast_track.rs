@@ -1,5 +1,6 @@
 // A filing of files under `specs/` alone goes onto `develop` at once, new or edited: the promotion would run no check of it that its own
-// filing has not. So does a change of agents' models and efforts alone (`agent_tier.rs`). A handout's tree starts at `develop`, and a
+// filing has not. So do the records that stand elsewhere (`karo_text::work_record`) and a change of agents' models and efforts alone
+// (`agent_tier.rs`). A handout's tree starts at `develop`, and a
 // task `develop` lacks is passed over. Without this, such a task would wait until the correctness tier promotes `staging`, and a red
 // `staging` makes that wait unbounded.
 //
@@ -10,7 +11,7 @@
 //
 // Each feature's move, and the rest of the filing, is a part of its own: one that waits holds no other back, and is said. A part waits
 // for the promotion where:
-// - it carries a file outside `specs/` that is no agent's tier, takes one away, or finishes a task, or is a move with a ground of its own
+// - it carries a file outside `specs/` that is no record and no agent's tier, takes one away, or finishes a task, or is a move with a ground of its own
 //   (`moves.rs`);
 // - `develop` cannot take what it adds or edits as the file of the same task or feature, or not cleanly (`specs_alone.rs`);
 // - it would put a second task line there for one id;
@@ -42,15 +43,17 @@ use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
 use karo_records::features::lookup::Feature;
+use karo_text::work_record;
 use refs::regenerated;
 
-// Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-// ([`karo_paths::coordinator::kept_path`]: the review ledger).
+// Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, another record of the work, or another of the coordinator's own
+// files ([`karo_paths::coordinator::kept_path`]).
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
+        || work_record::holds(path)
         || karo_paths::coordinator::kept_path(path)
 }
 
@@ -158,7 +161,7 @@ impl Track {
             Self::Silent => String::new(),
             Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"),
             Self::Moved { from, to, held, .. } => {
-                let mut said = format!("file-staged: files under specs/ or agents' models and efforts alone, so put onto develop at once, {} -> {}: a new task in it is offered now\n", short(from), short(to));
+                let mut said = format!("file-staged: files under specs/, records or agents' models and efforts alone, so put onto develop at once, {} -> {}: a new task in it is offered now\n", short(from), short(to));
                 for why in held {
                     said.push_str(&format!("file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"));
                 }
@@ -174,6 +177,7 @@ impl Track {
 // A git call that fails.
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.agent_tier_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.records_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
@@ -225,6 +229,15 @@ fn tried(tree: &Path, what: What, [tip, d, to]: [&str; 3]) -> Result<Option<Trac
             short(&now),
             short(d)
         ));
+    }
+    // the correctness tier moves `develop` over records alone, and may have taken this filing with them
+    if tip != to && holds(tree, to, d)? {
+        return Ok(Some(Track::Moved {
+            from: tip.to_owned(),
+            to: d.to_owned(),
+            staging: now,
+            held: Vec::new(),
+        }));
     }
     let homes = [moves::held(tree, tip)?, moves::held(tree, d)?];
     let moving = moves::of(&homes[0], &moves::held(tree, to)?);
@@ -285,7 +298,7 @@ fn rest_of(
 fn laid(tree: &Path, d: &str, to: &str, of: &str) -> Result<String, String> {
     let of = refs::fresh(tree, d, of)?;
     let msg = format!(
-        "file-staged: staging's {} laid onto develop {}, files under specs/ or agents' models and efforts alone",
+        "file-staged: staging's {} laid onto develop {}, files under specs/, records or agents' models and efforts alone",
         short(to),
         short(d)
     );
@@ -310,6 +323,18 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
             short(&stands)
         )),
     }
+}
+
+// Whether `from`..`to` changes nothing, or files that no test reads alone: `specs/` and the records.
+//
+// # Errors
+// A git call that fails.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.records_start_no_batch
+pub fn records_alone(tree: &Path, from: &str, to: &str) -> Result<bool, String> {
+    let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
+    Ok(lines(&names)
+        .iter()
+        .all(|p| p.starts_with("specs/") || work_record::holds(p)))
 }
 
 // Whether `develop`'s move `from` -> `to` changed documents alone, as a filing's does ([`spec_only`]).

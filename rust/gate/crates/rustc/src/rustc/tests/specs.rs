@@ -16,7 +16,7 @@ fn a_manifest_that_declares_a_read_of_specs_is_refused_before_any_cargo() {
     reads("\"docs/\", \"F463/migration.md\", \"specs/open/\"");
     let refused = answer(&world, "test", &[], false);
     assert_eq!(refused.code, 1);
-    assert_eq!(refused.stderr, "rust-checks: these Cargo.toml `reads` name files of specs/, whose changes run no test:\n  rust/a/: F463/migration.md\n  rust/a/: specs/open/\ngive the test a fixture, or make what it asks a check of the filing (`make file-staged`), and take the read out\n");
+    assert_eq!(refused.stderr, "rust-checks: these Cargo.toml `reads` name files of specs/ or other records, whose changes run no test:\n  rust/a/: F463/migration.md\n  rust/a/: specs/open/\ngive the test a fixture, or make what it asks a check of the filing (`make file-staged`), and take the read out\n");
     assert!(calls(&world).is_empty(), "refused before any cargo");
     assert_eq!(answer(&world, "lint", &[], false).code, 0);
     reads("\".\"");
@@ -41,6 +41,12 @@ fn a_changed_file_of_specs_picks_no_crate_though_one_declares_the_whole_tree() {
     git(&root, &["branch", "-f", "base"]);
     std::fs::write(&task, "two\n").unwrap();
     std::fs::write(task.with_file_name("S8.md"), "new\n").unwrap();
+    // and the rows that check-4929 ran four crates for
+    for record in ["measurements/looks.jsonl", "refs.json"] {
+        let at = root.join("docs/process/SOME_RULE").join(record);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, "{}\n").unwrap();
+    }
     let before = calls(&world).len();
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 0, "{}", done.stderr);

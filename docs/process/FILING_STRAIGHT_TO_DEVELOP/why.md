@@ -8,8 +8,16 @@ a new task would wait for `staging` to run green, and a red `staging` makes that
   - A changed line has two versions, `develop`'s and the filing's; where git merges them cleanly both stand, and where not, the merge on
     `staging` says which holds.
   - One file that must wait holds the whole filing back, not its part: a new task filed with it may rest on it.
-  - The review ledger and the audits wait: documents outside `specs/` are read by tests.
+  - The audits wait: a document outside `specs/` that is no record may be read by a test.
   - A decision's `refs.json` is made from the whole tree, so only one written from `develop`'s own tree is right there.
+- `records_laid_at_once`: a row that a tool adds is as little a test's business as a task is. On 2026-12-29 three rows of looks, check-4929, ran the
+  tests of four crates, since three of them declare the whole tree and one all of `docs/process/`; no test read the rows. The GM: "can you
+  explain why it is that we are running tests on our filings? I've asked about this before".
+  - A record of a decision that `develop` lacks would make the decision's directory there without its files, which the check of the decisions refuses.
+- `records_start_no_batch`: `staging` takes a filing's commit by a merge, so each filing leaves it one commit ahead with nothing in it. Four such
+  tips, or nearly such, check-4924 and 4926 to 4928, each took a batch.
+  - A hand-in's promotion is told of and may owe a review, so it is not passed over, whatever its files.
+  - Behind a snapshot that did not reach `develop` a filing may be its cure, and the hold ends with a green run alone.
 - `move_laid_whole`: a close reads as every file of a folder taken away and added elsewhere, so judged file by file it always waited. On
   2026-12-25 27 features stood closed on `staging` and open on `develop`, and the GM asked "What's the hold-up with that?".
   - The folder goes whole because it has one right state: a part of it in each folder would be two features.

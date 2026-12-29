@@ -1,11 +1,13 @@
 // Whether a filing holds files under `specs/` alone, so that it goes onto `develop` at once, and which. No check that compiles reads
 // `specs/` (`rustc_base`'s `under`), so the promotion has nothing to say of such a filing that its own checks have not said.
 //
-// A change of agents' models and efforts alone (`agent_tier.rs`) goes with them, on the same grounds.
+// The records that stand elsewhere (`karo_text::work_record`) and a change of agents' models and efforts alone (`agent_tier.rs`) go with
+// them, on the same grounds.
 //
 // Such a filing waits all the same where:
 // - it takes a file away. A feature moved between the folders, a close or a reopening, is judged by itself, whole (`moves.rs`);
 // - `develop` lacks a file it edits, or holds one it adds: that file's own filing or removal is on `staging` alone;
+// - a process decision it adds a record to is not on `develop`: its first promotion brings the directory;
 // - a feature it adds a file to stands elsewhere on `develop` or not at all: the file would make a second directory of it;
 // - a new feature's directory is added where the layouts of `specs/` differ, the move of it being on `staging` alone: no one path is right
 //   on both. A standalone task's path is one in both layouts;
@@ -19,6 +21,7 @@ use std::path::Path;
 use karo_records::features::lookup::{self, Feature, Folder, Unit};
 use karo_records::features::task_file;
 use karo_records::features::tasks::{all_text_at, ticked_ids};
+use karo_text::work_record;
 
 use super::super::branches::STAGING;
 use super::super::carry::tasks_md;
@@ -32,6 +35,7 @@ use super::{agent_tier, commit, moves::Move, must, refs::regenerated, spec_files
 // # Errors
 // A git call that fails, or a revision that cannot be read.
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.records_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 pub(super) fn files(
     tree: &Path,
@@ -39,6 +43,7 @@ pub(super) fn files(
     homes: [&[Feature]; 2],
     moves: &[Move],
 ) -> Result<Result<Vec<String>, String>, String> {
+    let goes = |p: &str| p.starts_with("specs/") || work_record::holds(p);
     let said = must(tree, &["diff", "--no-renames", "--name-status", tip, to])?;
     let changed: Vec<(&str, &str)> = said
         .lines()
@@ -47,10 +52,10 @@ pub(super) fn files(
         .collect();
     if let Some((_, path)) = changed
         .iter()
-        .find(|(_, p)| !p.starts_with("specs/") && !agent_tier::alone(tree, [tip, to], p))
+        .find(|(_, p)| !goes(p) && !agent_tier::alone(tree, [tip, to], p))
     {
         return Ok(Err(format!(
-            "it carries {path}, and only files under specs/ and agents' models and efforts go there at once"
+            "it carries {path}, and only files under specs/, records and agents' models and efforts go there at once"
         )));
     }
     if let Some((_, path)) = changed.iter().find(|(how, _)| *how == "D") {
@@ -74,7 +79,9 @@ pub(super) fn files(
     let mut files = Vec::new();
     for (how, path) in changed {
         let waits = if how == "A" {
-            kept_off(homes, path).or_else(|| stands(tree, d, path))
+            kept_off(homes, path)
+                .or_else(|| undecided(tree, d, path))
+                .or_else(|| stands(tree, d, path))
         } else {
             edit_waits(tree, [tip, d], path)
         };
@@ -132,6 +139,14 @@ fn kept_off([staging, develop]: [&[Feature]; 2], path: &str) -> Option<String> {
     }
     (!develop.iter().any(|f| f.path == read.home))
         .then(|| format!("develop holds no {} for {path}", read.home))
+}
+
+// Why the new record `path` of a process decision waits: `develop` at `d` lacks the decision.
+fn undecided(tree: &Path, d: &str, path: &str) -> Option<String> {
+    let (name, _) = work_record::of_decision(path)?;
+    let ident = format!("docs/process/{name}/ident.json");
+    let lacks = spec_files::file(tree, d, &ident).is_err();
+    lacks.then(|| format!("develop holds no {ident} for {path}"))
 }
 
 // Why the new file `path` waits for what `develop` at `d` holds.

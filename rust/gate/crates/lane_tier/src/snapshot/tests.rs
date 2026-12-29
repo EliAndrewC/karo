@@ -938,6 +938,7 @@ mod pin;
 mod placed;
 mod promoted;
 mod question;
+mod records;
 mod red_rests;
 mod reported;
 mod rest;

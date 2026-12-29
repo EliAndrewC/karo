@@ -398,7 +398,7 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
     let w = World::new("check-edge-kept");
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
-    let green = w.hand_in(NOTE);
+    let green = w.hand_in_files(&[(NOTE, "x\n"), ("a.rs", "x\n")]);
     let side = w.root.with_file_name("filing");
     let at = side.to_string_lossy().into_owned();
     git(
