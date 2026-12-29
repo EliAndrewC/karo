@@ -29,7 +29,8 @@ Of a pool builder's slow check, held by `scripts/gates/last-run.sh`, which `last
 - `red_output_given_whole`: a red one of these, or a red `make builder-done`, whose call printed only part of it (`tail`, `head`, `grep`, a
   file) has its whole output put in the builder's context after that same call, with a line saying so; past 9,000 bytes (`MOST`, a GUESS)
   its first and last lines and the `sed` for the rest. Instead of asking again to read more: read what was given. An asking again is counted:
-  `make guard-log GUARD=last-run COUNT=red-read-again OF=answered-from-last-run`.
+  `make guard-log GUARD=last-run COUNT=red-read-again OF=answered-from-last-run`. So is a red run again by the escape, over the output kept
+  of it: `COUNT=red-run-again OF=red-output-given`; `kept-run-again` counts a green's too, and `last-run-ok` every escape, a timing's among them.
 
 Of the landing lane's batch, held by `rust/gate/crates/lane_batch/src/run/repeat.rs`:
 

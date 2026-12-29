@@ -63,6 +63,17 @@ asked 'make decide T=T06 2>&1 | grep fix' > /dev/null
 run a1 PostToolUse posttool 'make decide T=T06 2>&1 | grep fix'
 ok says 'the finding'
 ok grep -rqF 'red-read-again' "$W/log"
+# an escape is counted as a run again only over a kept output, and as a red's only over a red (S2935)
+again() { asked "$1 # LAST_RUN_OK: a flaky test again" > /dev/null; run a1 PostToolUse posttool "$1"; }
+run a1 PostToolUse posttool 'make decide T=T06'  # what the escape above left unread
+rm -rf "$W/log"
+again 'make rust-test CRATE=never-asked'
+ok [ "$(grep -rhF 'kept-run-again' "$W/log" | wc -l)" -eq 0 ]
+again 'make rust-test CRATE=a'
+ok grep -rqF 'kept-run-again' "$W/log"
+ok [ "$(grep -rhF 'red-run-again' "$W/log" | wc -l)" -eq 0 ]
+again 'make decide T=T06 2>&1 | tail -1'
+ok grep -rqF 'red-run-again' "$W/log"
 
 # --- a run that must be KILLed leaves its step no word, so the sender writes a line before the KILL
 # Asserts GATE_TIME_ATTRIBUTED.parts_with_total.

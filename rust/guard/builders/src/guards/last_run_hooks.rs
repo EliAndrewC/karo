@@ -111,6 +111,14 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             record("reminded", &text, "answered-from-last-run");
             told.push(Answer::Notice(text));
         }
+        // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole
+        // the escape alone (`last-run-ok`) says nothing of a red: most name a timing, over code that had no output kept
+        for exit in red::run_again(&lines) {
+            record("reminded", cmd, "kept-run-again");
+            if exit != "0" {
+                record("reminded", cmd, "red-run-again");
+            }
+        }
         let reds = red::of(&lines);
         if reds.iter().any(|r| r.again) {
             record("reminded", cmd, "red-read-again");

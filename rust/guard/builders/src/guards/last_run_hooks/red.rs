@@ -32,6 +32,15 @@ pub(super) fn of(lines: &str) -> Vec<Red> {
         .collect()
 }
 
+// The exit of each kept output the call's escape ran again, from the stand-in's lines of three words.
+pub(super) fn run_again(lines: &str) -> Vec<&str> {
+    let words = lines.lines().map(|l| l.split('\t').collect::<Vec<_>>());
+    words
+        .filter(|w| w.len() == 3 && w[0] == "again")
+        .map(|w| w[2])
+        .collect()
+}
+
 // All that the call itself gave the builder: its two streams, or the error of a call that failed.
 pub(super) fn printed(input: &Value) -> String {
     let given = [

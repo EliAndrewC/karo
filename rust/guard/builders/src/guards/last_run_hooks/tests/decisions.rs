@@ -480,9 +480,9 @@ fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
         touch -d 2026-01-02T03:04:05Z K.log
         (kept); echo "$?"
         cat said-toolu_1
-        again=1; (kept); echo "again: $?"
+        again=1; (kept); echo "again: $?"; tail -n 1 said-toolu_1
         hand=1; said 2 K.log; mapfile -t lines < said-toolu_1; echo ${#lines[@]}
-        goals=builder-done; red red 0 K.log; red red 1 K.log; id=''; red red 1 K.log; tail -n +3 said-toolu_1
+        goals=builder-done; red red 0 K.log; red red 1 K.log; id=''; red red 1 K.log; tail -n +4 said-toolu_1
         "#,
         &[
             "none: 0",
@@ -491,7 +491,8 @@ fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
             "rust-test\t2\t2026-01-02T03:04:05Z\t./K.log",
             "read\trust-test\t2\t2026-01-02T03:04:05Z\t./K.log",
             "again: 0",
-            "2",
+            "again\trust-test\t2",
+            "3",
             "red\tbuilder-done\t1\t2026-01-02T03:04:05Z\tK.log",
         ],
     );

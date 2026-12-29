@@ -608,13 +608,18 @@ said() { [ -z "$id" ] || [ -n "$hand" ] || printf '%s\t%s\t%s\t%s\n' "$goals" "$
 # A red this call was answered with, for the guard, which hands over what the call did not print of it: `red`, or `read` for one kept from an
 # earlier call, so asked again on the same code to read it; its goals, its exit $2, when, the output $3. A hand-in too.
 red() { [ -z "$id" ] || [ "$2" = 0 ] || printf "%s\t%s\t%s\t%s\t%s\n" "$1" "$goals" "$2" "$(date -u -r "$3" +%FT%TZ)" "$3" >> "$store/said-$id"; }
-# The call answered from the output kept for its words and code, where there is one.
+# The call answered from the output kept for its words and code, where there is one. A call that asks a new run by the escape is not: the
+# guard is told, in a line of three words, that an output was kept, so that a run asked again is counted apart from an escape over nothing.
 kept() {
-  [ -z "$again" ] && [ -f "$store/$k.log" ] || return 0
+  [ -f "$store/$k.log" ] || return 0
   local line
   line_of "$store/$k.rc"
+  [ -n "$line" ] || return 0
+  if [ -n "$again" ]; then
+    [ -z "$id" ] || printf 'again\t%s\t%s\n' "$goals" "$line" >> "$store/said-$id"
+    return 0
+  fi
   rc=$line
-  [ -n "$rc" ] || return 0
   exec 8>&-
   said "$rc" "$store/$k.log"
   red read "$rc" "$store/$k.log"

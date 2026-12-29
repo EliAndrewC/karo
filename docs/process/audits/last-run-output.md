@@ -6,7 +6,7 @@ measured: 2026-12-18
 measurement: 28 no-edit reruns (2026-12-17T21:00Z to 12-18T15:16Z, 13,179 s) read one by one - 2 were a second look at output the pipe dropped (412 s), 13 the full checks after a filtered run, 6 after a killed run, 4 after an edit the reading missed, 3 of another crate or filter; over the seven days to 12-18T20:40Z, 19 same-command reruns after a finished run read only through a pipe (224 s) and 31 after one whose output was in a log (5,965 s, some after a write the reading does not see)
 command: python3 docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/week.py; make guard-log GUARD=last-run
 falsifier: a builder answered from a last run whose code or environment had changed, so a red or a green it was shown was not its code's; or LAST_RUN_OK taken for anything but a flaky test
-threshold: one wrong answer, or more than one in five answers escaped in thirty days (GUESS)
+threshold: one wrong answer, or more than one kept output run again by the escape (`kept-run-again`, S2935) for each five answers in thirty days (GUESS)
 cost: on a builder's builder-checks, crate-checks or rust-test alone, the key's git reads and hashes before and after the run and around each rewrite of the checks' own, and up to 20 kept outputs (GUESS) in the tree's git directory
 last-audited: 2026-12-18
 cadence-days: 30

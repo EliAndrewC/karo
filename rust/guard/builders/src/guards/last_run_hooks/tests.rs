@@ -164,6 +164,33 @@ fn a_red_s_whole_output_comes_with_its_call() {
     assert_eq!(rules, expected);
 }
 
+// An escape over a kept output is counted, and one over a red apart: a timing over code with nothing kept is neither. Catches every
+// escape taken for a red that its builder did not trust (S2935).
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole.
+#[test]
+fn an_escape_over_a_kept_output_is_counted_and_a_red_apart() {
+    let w = built("last-run-again");
+    let logs = w.base.join("log");
+    karo_text::env::set("GUARD_LOG_DIR", &logs);
+    let said = own_git_dir(&w.tree).join("last-run/said-toolu_1");
+    for lines in [
+        "again\tdecide\t2\n",
+        "again\trust-test\t0\n",
+        "torn\tx\t2\n",
+    ] {
+        put(&said, lines);
+        assert!(ask(&w, "PostToolUse", "a1", CHECK).is_empty());
+    }
+    let mut rules: Vec<String> = std::fs::read_dir(&logs)
+        .unwrap()
+        .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+        .map(|t| serde_json::from_str::<Value>(&t).unwrap()["rule"].to_string())
+        .collect();
+    rules.sort();
+    let kept = "\"kept-run-again\"";
+    assert_eq!(rules, [kept, kept, "\"red-run-again\""]);
+}
+
 // The hand-in's release takes the tree from the registry, and its next ask must still be told how it ended; a check there is no more
 // this builder's.
 // Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
