@@ -3,7 +3,9 @@
 // whose commits on `staging` hold 1 to 10 code lines, tests left out. The figures and their phases are S2211's
 // (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2211-builder-turns/results.md), so that a later count stands beside them; the
 // last four rows are what S2538 set the read bar by. Behind each mean over all stands its standard error, `±`, by which a look at a landed
-// change tells a miss from chance (S2620).
+// change tells a miss from chance (S2620). THE LAST TWO ROWS ARE OF THE BUILDERS WHOSE LAST HAND-IN WENT THROUGH ALONE (S2767): where it was
+// refused or a trial, the work done after it counts in `the last hand-in and after it` too, 17.6 turns a builder on 2026-12-29, which no
+// form of the report can move.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -46,6 +48,19 @@ const ROWS: [&str; COUNTS] = [
     "of 100 builders, those past 300,000 tokens of context",
 ];
 
+// PROCESS: NONE - how many figures are of the hand-in that went through, a row each.
+const THROUGH: usize = 2;
+const THROUGH_ROWS: [&str; THROUGH] = [
+    "a hand-in that went through and after it",
+    "of 100 such hand-ins, those that placed the report",
+];
+// What a hand-in that went through says, one of them; a builder that cuts its output keeps the last.
+const WENT: [&str; 3] = [
+    " committed as ",
+    ", and committed there",
+    "builder-done: the report ",
+];
+
 static BRIEF: LazyLock<Regex> =
     LazyLock::new(|| re(r"BUILDER-BRIEF \S+ ([ST][0-9]+[a-z]?)\S* KIND=fix\b"));
 static EDITS: LazyLock<Regex> =
@@ -58,8 +73,11 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-// What one builder's transcript counts, a figure a row; None where it is no fix builder's, began before `since` or is too short.
-fn one(records: &[Value], since: &str) -> Option<(String, [f64; COUNTS])> {
+// A builder's task, its figures a row, and those of its last hand-in where that went through.
+type Counted = (String, [f64; COUNTS], Option<[f64; THROUGH]>);
+
+// What one builder's transcript counts; None where it is no fix builder's, began before `since` or is too short.
+fn one(records: &[Value], since: &str) -> Option<Counted> {
     let first = records.iter().find(|r| r["type"] == "user")?;
     let brief = BRIEF
         .captures(&text_of(&first["message"]["content"]))
@@ -71,6 +89,8 @@ fn one(records: &[Value], since: &str) -> Option<(String, [f64; COUNTS])> {
     let mut n = [0.0; COUNTS];
     // each call that may read a file by its id, its turn's context beside it; the turn whose read was last refused; the largest context
     let (mut readers, mut refused_at, mut peak) = (BTreeMap::new(), 0, 0);
+    // each hand-in's call by its id, with its turn and whether it places the report; the last one that went through
+    let (mut hand_ins, mut through) = (BTreeMap::new(), None);
     // a transcript also keeps copies of its messages, in the requests it sent (`api-request-blob`)
     for r in records
         .iter()
@@ -91,9 +111,14 @@ fn one(records: &[Value], since: &str) -> Option<(String, [f64; COUNTS])> {
         .sum::<u64>();
         peak = peak.max(context);
         for part in parts.into_iter().flatten() {
+            let at = turns.len().saturating_sub(1);
             if let (true, Some(turn)) = (part["type"] == "tool_use", turns.last_mut()) {
                 let cmd = part["input"]["command"].as_str().unwrap_or_default();
                 let handed = cmd.contains("make builder-done");
+                if handed {
+                    let places = cmd.contains(" REPORT=");
+                    hand_ins.insert(part["id"].to_string(), (at, places));
+                }
                 if part["name"] == "Read" || part["name"] == "Bash" && !cmd.contains("make ") {
                     readers.insert(part["id"].to_string(), context);
                 }
@@ -104,6 +129,10 @@ fn one(records: &[Value], since: &str) -> Option<(String, [f64; COUNTS])> {
             } else if part["type"] == "tool_result" {
                 let (said, words) = (&part["content"], part["content"].as_str());
                 let said = words.map_or_else(|| text_of(said), str::to_owned);
+                let call = hand_ins.get(&part["tool_use_id"].to_string());
+                if let (Some(call), true) = (call, WENT.iter().any(|w| said.contains(w))) {
+                    through = Some(*call);
+                }
                 let refused = part["is_error"] == true && said.contains("BLOCKED");
                 let barred = refused && said.contains("a builder's call reads at most");
                 n[5] += f64::from(barred);
@@ -127,16 +156,17 @@ fn one(records: &[Value], since: &str) -> Option<(String, [f64; COUNTS])> {
     let from = |at: usize, k: usize| (at..all).find(|i| turns[*i].1[k]).unwrap_or(all);
     let edit = from(0, 0);
     let decide = from(edit, 1);
-    let hand_in = turns
-        .iter()
-        .rposition(|t| t.1[2])
-        .unwrap_or(all)
-        .max(decide);
+    let last = turns.iter().rposition(|t| t.1[2]).unwrap_or(all);
+    let hand_in = last.max(decide);
     let marks = [edit, decide - edit, hand_in - decide, all - hand_in, all];
     for (row, turns) in n.iter_mut().zip(marks) {
         *row = f64::from(u32::try_from(turns).unwrap_or(u32::MAX));
     }
-    (all >= LEAST && began >= since).then_some((brief, n))
+    // read from the hand-in itself, since a small change may never ask `make decide`
+    let through = through
+        .filter(|(at, _)| *at == last)
+        .map(|(at, places)| [count(all - at), if places { 100.0 } else { 0.0 }]);
+    (all >= LEAST && began >= since).then_some((brief, n, through))
 }
 
 // Each task's code lines, over the commits of `staging` whose subject opens with it.
@@ -160,8 +190,8 @@ fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-fn mean(of: &[&[f64; COUNTS]], i: usize) -> f64 {
-    of.iter().map(|n| n[i]).fold(0.0, |a, b| a + b) / count(of.len().max(1))
+fn mean(of: &[f64]) -> f64 {
+    of.iter().fold(0.0, |a, b| a + b) / count(of.len().max(1))
 }
 
 // `measure builder-turns <root> <since, ISO UTC>`
@@ -196,27 +226,27 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         ],
     ));
     let small = |t: &str| size.get(t).is_some_and(|n| (1..=10).contains(n));
-    let few: Vec<_> = found
-        .iter()
-        .filter(|(t, _)| small(t))
-        .map(|(_, n)| n)
-        .collect();
-    let every: Vec<_> = found.iter().map(|(_, n)| n).collect();
+    let few = found.iter().filter(|b| small(&b.0)).count();
     let mut out = format!(
-        "| a builder, at the mean | {} small tasks | all {} |\n|---|---:|---:|\n",
-        few.len(),
-        every.len()
+        "| a builder, at the mean | {few} small tasks | all {} |\n|---|---:|---:|\n",
+        found.len()
     );
-    for (i, row) in ROWS.iter().enumerate() {
+    let mut row = |name: &str, of: &dyn Fn(&Counted) -> Option<f64>| {
+        let every: Vec<f64> = found.iter().filter_map(of).collect();
+        let few = found.iter().filter(|b| small(&b.0)).filter_map(of);
         let _ = writeln!(
             out,
-            "| {row} | {:.2} | {:.2}{} |",
-            mean(&few, i),
-            mean(&every, i),
-            scatter::behind(scatter::mean(
-                &every.iter().map(|n| n[i]).collect::<Vec<_>>()
-            ))
+            "| {name} | {:.2} | {:.2}{} |",
+            mean(&few.collect::<Vec<_>>()),
+            mean(&every),
+            scatter::behind(scatter::mean(&every))
         );
+    };
+    for (i, name) in ROWS.iter().enumerate() {
+        row(name, &|b| Some(b.1[i]));
+    }
+    for (i, name) in THROUGH_ROWS.iter().enumerate() {
+        row(name, &|b| b.2.map(|n| n[i]));
     }
     super::reply(out, String::new(), 0)
 }

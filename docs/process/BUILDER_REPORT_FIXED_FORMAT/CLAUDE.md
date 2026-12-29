@@ -7,10 +7,11 @@ A builder reports in fixed fields to a file, and its final message is that file'
 - `unbuilt_named`: each part of the task line that was not built is named in it, with the task that holds it or why it was dropped.
 - `small_change_three_lines`: the report on a change under ten code lines is three lines: the state, what was not built or was found and
   filed, and what the session must do.
-- `written_with_hand_in`: the text goes to a scratch file in a call of its own, in the same message as the hand-in's, whose command copies it
-  into place after `&&`: a refusal leaves the text standing, and the report stands only where the work was handed in.
-  Where a document was written or a task filed since the last green, that call opens with `make builder-checks &&`.
-  Nothing is added to it afterwards: the commit is in the final message alone.
+- `written_with_hand_in`: the text goes to a scratch file in a call of its own, in the same message as the hand-in's, so a refusal leaves the
+  text standing. Where a document was written or a task filed since the last green, the hand-in's call opens with `make builder-checks &&`.
+  The hand-in itself puts the report in place, named by `REPORT=<the text's file>=<the REPORT path>`, only once the work is handed in, and
+  says that it stands, so that no builder copies it or looks. With no text there the work is handed in all the same, and that is said.
+  Nothing is added to the report afterwards: the commit is in the final message alone.
 - `headline_only`: the final message is three lines - the state, the one thing the session must do or `nothing owed`, and the
   file's path. The session opens the file only where the headline flags a need.
 - `caps_held`: `BUILT` has at most 8 bullets of 400 characters, and only the first table is given whole. The caps are guesses.
