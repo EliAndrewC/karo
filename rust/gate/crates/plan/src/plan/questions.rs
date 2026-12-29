@@ -554,13 +554,14 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
 }
 
 // `text`, `task`'s section or stub, without the lists nobody has begun to answer, and the line that names them, "" where there is none or
-// `all` are wanted. The questions on a process change stay: a task that names a rule answers them at any size.
+// `all` are wanted. The questions on a process change are named with the rest though a change of any size answers them: they are answered once
+// the approach is known, and printed at the first call they were read again at every turn before that (S2957).
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing
 pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
     let mut kept = String::new();
     let mut names = Vec::new();
     for (_, block, _) in blocks(text) {
-        let list = LISTS.iter().chain([&AIM]);
+        let list = LISTS.iter().chain([&AIM, &CHANGE]);
         let mut list = list.filter(|l| block.contains(&format!("({})\n", l.page)));
         match list.next().filter(|_| !all && filed(&block, task)) {
             Some(list) => names.push(list.of),
@@ -570,11 +571,23 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
     if names.is_empty() {
         return (kept, String::new());
     }
+    let owed = if names.contains(&CHANGE.of) {
+        " Those on a process change are owed at any size, where the task names a rule."
+    } else {
+        ""
+    };
     let line = format!(
-        "{task}: {NOT_BEGUN}{}. A small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks, `make plan-section T={task} LISTS=1` prints them with what settles each\n",
+        "{task}: {NOT_BEGUN}{}.{owed} Of the others a small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks. `make plan-section T={task} LISTS=1` prints them alone, with what settles each: ask it once, when you write the answers\n",
         names.join(", ")
     );
     (kept, line)
+}
+
+// The question lists of `text` alone, a task's section or stub, the process change's among them; "" where it holds none.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing
+pub(super) fn alone(text: &str) -> String {
+    let lists = blocks(text).into_iter().map(|(_, block, _)| block);
+    lists.filter(|block| holds_any(block)).collect()
 }
 
 // `text`, a plan's section or a block of it, with what settles each question of its lists printed under the question, as its page has it now.

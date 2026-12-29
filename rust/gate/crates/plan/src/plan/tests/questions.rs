@@ -185,7 +185,8 @@ fn plan_section_prints_what_settles_each_question_of_a_stub_too() {
     );
     std::fs::write(dir.join("S7.md"), text).unwrap();
     let said = super::super::show::show(&dir, "S7", false, true);
-    assert!(said.contains("S7: no plan section for S7"), "{said}");
+    let plain = super::super::show::show(&dir, "S7", false, false);
+    assert!(plain.contains("S7: no plan section for S7"), "{plain}");
     assert_eq!(said.matches("   - **SETTLED BY**: ").count(), 4, "{said}");
     assert_eq!(
         said.matches("### S7 Questions: Measurement, quick count")
@@ -194,8 +195,9 @@ fn plan_section_prints_what_settles_each_question_of_a_stub_too() {
     );
 }
 
-// Would catch: a builder who owes no answer made to read every list, one who has begun a list or owes the questions on a process change
-// not shown them, and a list set aside that nothing names.
+// Would catch: a builder who owes no answer made to read every list, the questions on a process change
+// printed before anyone answers them, a call for the lists printing the section again, one who has begun a list not shown it, and a list set aside
+// that nothing names.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
 #[test]
 fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
@@ -218,7 +220,7 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
         let words = [&["section", "standalone-tasks", "S7"], more].concat();
         run(&root, &words).stdout
     };
-    let named = "S7: question lists not begun: Measurement. ";
+    let named = "S7: question lists not begun: Measurement, Process change. Those on a process change are owed at any size";
     let (count, process) = (
         "### S7 Questions: Measurement,",
         "### S7 Questions: Process change,",
@@ -231,13 +233,19 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
         assert!(brief.contains(named), "{brief}");
         assert!(brief.contains("`make plan-section T=S7 LISTS=1`"));
         assert!(!brief.contains(count), "{brief}");
-        assert!(brief.contains(process), "{brief}");
-        assert_eq!(brief.matches("**SETTLED BY**").count(), 6, "{brief}");
+        assert!(!brief.contains(process), "{brief}");
+        assert!(!brief.contains("**SETTLED BY**"), "{brief}");
         for more in [&["--lists"][..], &["--cited", "--lists"]] {
             let whole = shown(more);
             assert!(!whole.contains(named), "{whole}");
             assert!(whole.contains(count) && whole.contains(process), "{whole}");
             assert_eq!(whole.matches("**SETTLED BY**").count(), 10, "{whole}");
+            let alone = more.len() == 1;
+            assert_eq!(whole.contains("its question lists alone"), alone);
+            assert_eq!(
+                whole.contains("the bath by the door"),
+                !alone && stub == written
+            );
         }
     }
     // the form of an answer, beside the lists named and the lists printed
@@ -255,4 +263,12 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
     put(written, &begun);
     let brief = shown(&[]);
     assert!(brief.contains(count) && !brief.contains(named), "{brief}");
+    assert!(brief.contains("S7: question lists not begun: Process change."));
+    // a task with no list is printed as it stands, asked for its lists or not
+    std::fs::write(
+        dir.join("S7.md"),
+        format!("---\nid: S7\ntitle: a count\n---\n\n{written}"),
+    )
+    .unwrap();
+    assert!(shown(&["--lists"]).contains("the bath by the door"));
 }

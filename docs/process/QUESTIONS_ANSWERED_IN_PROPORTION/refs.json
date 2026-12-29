@@ -139,6 +139,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {
@@ -396,6 +400,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2474"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2535"
     },
     {
@@ -433,6 +441,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2864"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2957"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
@@ -624,10 +636,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs"
     },
     {
@@ -768,14 +776,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "S2536"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "S2554"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2681"
     },
     {
@@ -785,6 +785,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2864"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2957"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s1092-list-trial/cost.tsv",
@@ -1137,6 +1141,26 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2863-mechanical-share/share.py",
       "name": "S28"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/parts.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/parts.py",
+      "name": "S2957"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/results.md",
+      "name": "S2554"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/results.md",
+      "name": "S2957"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",

@@ -36,7 +36,7 @@ questions in the map project's checklist.
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
 
 `make task-add` writes the first six into every tooling task's file, and the seventh where its rule is one it adds or changes. `make
-plan-section` prints what settles each. `make decide` refuses a task that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. `rule-check` looks for the rule and the earlier attempts by itself, before it
+plan-section T=<task> LISTS=1` prints what settles each. `make decide` refuses a task that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. `rule-check` looks for the rule and the earlier attempts by itself, before it
 reads the answers, and blocks a rule that does not fit, an attempt left out or a false "no rule"
 (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`).
 

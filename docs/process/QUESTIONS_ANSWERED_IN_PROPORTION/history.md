@@ -107,3 +107,15 @@
 - **Reopens**: S2864's reading of the marked tasks on Sonnet, where their price is no lower or their trouble plainly more; or marked tasks that
   stop on a choice in more than one of five (GUESS).
 - **Measurements**: `measurements/2026-12-29/s2863-mechanical-share/results.md`.
+
+## The questions on a process change are named too, and `LISTS=1` prints the lists alone (2026-12-29, S2957, `attached_at_filing`)
+
+- **Weighed**: a further attempt after S2554, whose look read 22.5 thousand of price a builder's run against 18.0 before. Not enough because the rule
+  was too loose: it kept the questions on a process change on every plain call, the dearest part (8.2 of 25.9 thousand), and `LISTS=1` printed the
+  section and the earlier attempts a second time. Its figure also held what it could not move: the section, and the earlier attempts S2474 had added.
+- **Taken**: both mended. This reverses S2554's "rejected" on these questions: a small change does answer them, but some half-way through its run.
+- **Taken**: S2554's trigger gives way to this one's, whose first figure counts the parts that hold questions, the whole beside it.
+- **Rejected**: the earlier attempts left out as well: they are for choosing the approach, and are read before it.
+- **Rejected**: `DEEPER WHEN` left out: whoever answers would not know when the cheap look is too little.
+- **Reopens**: plan reviews or `make decide` refusing more answers on a process change than before; or most builders asking `LISTS=1` twice.
+- **Measurements**: `measurements/2026-12-29/s2957-plan-section-parts/results.md`.

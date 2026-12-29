@@ -4,8 +4,9 @@
 // takes in far more text than the section holds, and pays for it again as cached input on every later turn. A plan decision's id
 // (`D21`) prints that decision's section the same way. Any other words are a heading's opening text (`Step 2`, `The steps`), for
 // the parts of a plan that no task heads, printing each heading so opening to the next heading of its level or above. A question list
-// nobody has begun to answer is named and not printed, but with `--lists` (`LISTS=1`): most tasks turn out a small change, which answers
-// none, and the lists were the largest thing its builder read (S2536).
+// nobody has begun to answer is named and not printed: most tasks turn out a small change, which answers
+// few, and the lists were the largest thing its builder read (S2536). `--lists` (`LISTS=1`) prints the lists and nothing else, the rest having
+// been read already (S2957); beside `--cited` it adds them to the sections.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -350,7 +351,19 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
             }
             continue;
         }
-        match plans.find(task) {
+        let own = plans.find(task);
+        if lists && !cite {
+            // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
+            let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
+            if let Some(held) = held.filter(|h| !h.is_empty()) {
+                let label = format!(
+                    "{task}, its question lists alone, the rest being printed without LISTS=1"
+                );
+                out += &section(&label, &held, &mut printed);
+                continue;
+            }
+        }
+        match own {
             Some((file, text)) if only_stub(task, &text) => {
                 _ = writeln!(
                     out,
