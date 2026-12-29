@@ -361,6 +361,10 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
+      "name": "S1047"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
       "name": "S1414"
     },
     {

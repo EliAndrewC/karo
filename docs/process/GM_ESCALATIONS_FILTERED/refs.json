@@ -466,6 +466,7 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     "docs/instructions/main-session.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
@@ -1502,6 +1503,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

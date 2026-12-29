@@ -162,6 +162,22 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S1079"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S1079"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S2780"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S2823"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S2830"
     }
   ],
   "rules": [
