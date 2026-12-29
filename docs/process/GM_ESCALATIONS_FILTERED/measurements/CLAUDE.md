@@ -21,3 +21,4 @@
   behind them, the 35 the session took back, and how long builders waited on a ruling.
 - `results/2026-12-29T20-00-00Z/` - Sonnet's reading of messages to the GM for a question with no reason, a promise nothing holds and a fault with no fix: one call
   against three, which flags a second read rules on, and the misses against the GM's bars.
+- `results/2026-12-29T20-45-00Z/` - the same reading with worked examples in its prompt, against the prompt without them, three runs each on the same 159 messages.

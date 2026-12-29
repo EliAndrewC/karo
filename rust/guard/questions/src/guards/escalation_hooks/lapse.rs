@@ -10,7 +10,8 @@
 // (`lapse/confirm.txt`), which rules on that one flag, and what it passes wakes nobody and goes to the guard log. A question is not asked about
 // twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. The prompts, the model and the effort are
 // the measured ones, so a change to any is measured again the same way
-// (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-29T20-00-00Z/`).
+// (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt). The
+// examples in `lapse/read.txt` are of real messages, and none of them is of a message it is tried on.
 //
 // A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise.
 

@@ -108,3 +108,16 @@
   names what holds the promise. A task that holds one is ranked at its filing, by `make task-add BUGFIX=`.
 - **Rejected**: the command kept for a session that wants a ruling: a tool no step asks for is read and paid for, and tells its reader of a hold that is gone.
 - **Reopens**: a promise whose message named what holds it, broken all the same, more than once in a week.
+
+## The reader's prompt shows what passes and what fails, by example (2026-12-29, S2939)
+
+- **Weighed**: a further attempt after S2916, not enough because its builder had not read the GM's words on the prompt: "we should be sufficiently detailed to
+  explain what does and doesn't pass and count as kind of passing or failing each of those checks". It had the rules and short phrases alone.
+- **Taken**: `question_filtered`, `offer_significant`, `standing_change_ruled` and `lapse_mended` served: `lapse/read.txt` gives, for each of the three, whole
+  sentences of real messages that fail and that pass, each with its reason, and says that a doubtful one passes.
+- **Rejected**: doubt in the wide sense, also about whether some words are a reason: up to 3 of 12 serious ones missed. What the GM said of a matter before, as a reason for
+  asking: one plain question missed 6 times in 24.
+- **Measurements**:
+  - `measurements/results/2026-12-29T20-45-00Z/`: on S2916's 89 messages 9.7 held against their label where the old prompt held 15.7, no serious one
+    missed by either; on 70 new ones 2.7 against 3.3, too close to tell apart.
+- **Reopens**: a serious question or lapse that the old prompt, run on the same message, lists and this one does not.

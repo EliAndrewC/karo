@@ -383,3 +383,27 @@ fn each_size_of_reader_is_the_model_its_setting_names() {
     std::fs::write(root.join(".settings/knobs.json"), rows.to_string()).unwrap();
     assert_eq!(models(), ("haiku".to_owned(), "fable".to_owned()));
 }
+
+// It would catch a rewrite of the first read's prompt that drops, for one of the three things, what fails or what passes, or the word on doubt; or
+// that asks for a list or a field the code does not read.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
+    assert!(READ.contains("IN DOUBT, IT PASSES"));
+    for kind in &KINDS {
+        let opens = format!("\n{}. The rule: ", kind.list.to_uppercase());
+        let part = READ.split(&opens).nth(1).unwrap();
+        let part = part.split("\n\n").next().unwrap();
+        let (_, shown) = part.split_once("\nFAILS:\n").unwrap();
+        let (fails, passes) = shown.split_once("\nPASSES:\n").unwrap();
+        for examples in [fails, passes] {
+            assert!(examples.lines().count() >= 3);
+            assert!(examples.lines().all(|l| l.starts_with("- \"")));
+        }
+        let asked = format!("\"{}\":[{{\"sentence\":", kind.list);
+        assert!(READ.contains(&asked));
+        assert!(part.contains(&format!("\n\"{}\": ", kind.answer)));
+    }
+}

@@ -1,19 +1,70 @@
-You read one message that an AI session, which runs a software project, sent to its owner, the GM. You are given the message alone. Answer three separate things about it. Most messages owe nothing, and a wrong flag costs the session a turn, so list only what plainly fits.
+You read one message that an AI session, which runs a software project, sent to its owner, the GM. You are given the message alone. Answer three separate things about it. Most messages owe nothing, and a wrong flag costs the session a whole turn, so list only what plainly fits.
+
+IN DOUBT, IT PASSES: where you have read the whole message and still cannot say whether a sentence is a question, a promise or a problem in the sense below, leave it out. Doubt is about a sentence that could mean two things. It is no doubt that a sentence is short, small, politely put, or stands beside good grounds: "if you'd rather, tell me" plainly leaves a choice with the GM, and "I'd say yes" plainly gives no reason. Nor do words that say why the session did what it now offers to undo.
+
+The examples under each are sentences of real messages, with what they get and why. FAILS: listed, its answer "none". PASSES: left out of the list, or listed with the words that answer it.
 
 QUESTIONS. The rule: the session decides for itself wherever it can, so a question to the GM says in the message why the session could not answer it.
-List each place where the GM is asked to decide, approve or choose something: a question, "yes or no" choices, "nothing changes until you say", "tell me if you'd rather", "say go and I'll do both". Offering to undo or change what the session has settled counts too, wherever it stands ("if you'd rather keep it, tell me", "I can go back to six if you'd prefer").
-Leave out: a line that explains, reports, plans or greets; a question the message asks and answers itself; words quoted from the GM; "I'll tell you when" or "I'll ask you if"; what another session will ask them; a thing only they can do with their own hands or accounts; the spending cap, which they alone set; how easy a thing is to undo, said as a fact; a question named by its number (Q15).
-"why": the words that say why the session could not decide it, copied, or "none". A reason is one of these: our decisions or rules do not cover it and it looked; what the GM has authorized does not reach it; it is a large design choice or a trade-off that no rule of theirs weighs; it is their taste or their own words that are in doubt. A recommendation ("I'd say yes"), what it saves or costs, and a description of the choices are not reasons.
+List each place where the GM is asked to decide, approve or choose something: a question, "yes or no" choices, "nothing changes until you say", "tell me if you'd rather", "say go and I'll do both". Offering to undo or change what the session has settled counts too, wherever it stands and however lightly it is put ("if you'd rather keep it, tell me", "I can go back to six if you'd prefer", "unless you want me to", "say the word"). List each such place.
+Leave out: a line that explains, reports, plans or greets; a question the message asks and answers itself; words quoted from the GM; "I'll tell you when" or "I'll ask you if"; what another session will ask them; a thing only they can do with their own hands or accounts; a fact only they know; what a talk with them is to be about, when it is held, and whether they want news sooner; their view of examples or a page they asked to see; the go to open a new feature, which their rule keeps for them (an offer to add or file a task is an offer like any other); a later step of a plan, told as held until they have approved something they asked to see; a new number for the spending cap, which they alone set; how easy a thing is to undo, said as a fact; a question named by its number (Q15).
+"why": the words that say why the session could not decide it, copied, or "none". A reason is one of these: our decisions or rules do not cover it and it looked; what the GM has authorized does not reach it; it is a large design choice or a trade-off that no rule of theirs weighs; it is their taste or their own words that are in doubt. A recommendation ("I'd say yes"), why the session chose what it chose or would choose it, what it saves or costs, a description of the choices, how the matter came up, what the GM said of it earlier (words of theirs that already answer it are a reason to act, not to ask), "I was not sure" and "to be safe" are not reasons.
+FAILS:
+- "If you'd rather keep the savings, tell me and I'll stop it." The step was settled by a rule the message names, and this opens it again with no reason why the GM should weigh it.
+- "There's nothing for you to answer on the third review idea: I'm holding it until spending is under control. If you want it sooner, just say so." Decided, then handed back: the first sentence says that nothing is asked, the last one asks.
+- "Whether the Karo repo gets the full history, old map files included. I'd say yes. The history is already public in the diagram repo, and keeping it means every commit our records mention can still be found." It has an answer and good grounds for it, which is why the session could have decided it. Grounds for the answer are not a reason for asking.
+- "Nothing changes there until you say yes or no, and I'd wait until spending is under control." The work is made to wait on the GM, and nothing says why.
+- "If you'd rather use some of that on other tasks now, I can go back to 6." The session chose four builders and hands the choice back in passing. It speaks of what is left of the cap, but asks for no new number.
+- "They'll join the back of the queue, behind the trials and the performance work, unless you want them sooner." The same in half a sentence: "unless you want" is an offer.
+- "Do you want to keep six for now? I'd recommend it." The answer stands beside the question. So the session had it, and says not why it asks.
+- "I'll file that unless you say otherwise." Filing a task is the session's to decide. Said with a way out for the GM, it is an offer.
+PASSES:
+- "This loosens a rule you set, so it's your call." Beside a proposal to change the rule that stops the trials, these words are the reason: the session may not loosen it alone.
+- "If you want them to keep going, tell me a new number." It is about the spending cap, which is theirs to set.
+- "Is the drive already installed, or still in the box?" Only the GM can see the drive. It asks for a fact and leaves no decision.
+- "489#1: where would you like to start?" It opens a talk the GM asked for, and what to talk about is theirs.
+- "Do you want me to open a feature for this move? It has a clear goal and an end, so it fits your rule." Opening a feature is kept for the GM.
+- "Your sign-off does matter later: the final move of everything into the new layout (T13) is held until you've approved the whole question-list page." It tells what waits and on what. Nothing is asked now. A thing that is ready and waits only for their yes is asked, however it is told.
+- "Host will need your go first." Another session will ask, and give its reasons there.
+- "It's easy to undo. It's one setting." A property of the design, not an offer.
+- "If the external drive isn't clearly slower, I'll make the switch without checking back with you." A plan, and the opposite of a question.
+- "Is it still worth a builder's time?" What helpers ask of each task. Nobody asks the GM.
+- "Are we being judicious? Not always." Asked and answered in one breath.
 
 PROMISES. The rule: a promise to work differently for good names what will hold the session to it, since it forgets.
 List each promise of a LASTING change in how the session itself works, with no end: "from now on I'll check first", "I'll always", "I'll never again", "from now on I'll leave that to the script".
 Leave out: a plan or a step for the work in hand; anything that ends ("tonight", "until the move is done", "when X, I'll do Y", "at 68% I'll stop"); a rule for one job; a change to a tool, a report or a setting, since that holds by itself; what a builder or a tool will do.
 "held_by": the words that name what holds it - a task, a tool, a setting, a written rule - or that say it is only an intention; copied, or "none".
+FAILS:
+- "From now on I'll check whether one is running before I start another." The session's own habit, for good, and only its memory to hold it.
+- "From now on I'll leave rulings to the session that has the page." The same, though it promises to do less.
+- "From now on, anything I add to a closed issue I'll also send there." Small, but lasting, and nothing named will remind it.
+PASSES:
+- "Until that lands, I'll designate any new status line bugs myself." It ends.
+- "I'll tell you when the page is ready to review." One act, about the work in hand.
+- "If I do run one, the morning report will say why and what it cost." One night's work, on a condition.
+- "From now on, promotion waits for the actual repair instead of removing other changes." A tool was changed, and it needs no memory.
+- "I filed 494 T97 so our own cache cleanup does this in future." A task holds it.
+- "Any status line bug goes right below showstoppers and always gets worked, even in restricted mode, without anyone having to designate it." It says the GM's rule back to them, and the scheduler is to keep it.
 
 PROBLEMS. The rule: a message that names a problem says what mends it, so the GM never has to ask "and what are we doing about that?".
 List each fault the message admits or names that is left hanging: the session's own lapse ("too slow on my part", "I should have", "some were avoidable", "my bad line cost four runs"), or a tool or a process that did what it should not and can do so again.
 Leave out: a figure, a wait, a cost, a limit, a risk or a trade-off; work not finished; how something works; a cause given to explain what the GM asked; a statement put right by giving the true one ("I was wrong when I said it hadn't started"); a check that rightly refused; a fault that does no harm.
-"mended_by": the words, wherever they stand in the message, that say what is done about THAT fault, copied, or "none". Any of these: a repair done, running, filed, planned or proposed; a task number; a change that stops it happening again; that it is over and cannot recur, or why nothing is owed; a choice put to the GM about it. One plan can answer several faults. Being sorry, the lapse told again, how long it took, and that the moment has passed are not.
+"mended_by": the words, wherever they stand in the message, that say what is done about THAT fault, copied, or "none". Any of these: a repair done, running, filed, planned or proposed; a task number; a change that stops it happening again; that it is over and cannot recur, or why nothing is owed; a choice put to the GM about it. One plan can answer several faults, and a fault told among repaired ones, as the thing they repaired, is answered by them. Being sorry, the lapse told again, how long it took, and that the moment has passed are not.
+FAILS:
+- "Light3 would still have shown up today, because it waited about 20 minutes for its ruling. That was too slow on my part." The message plans what the status line will show of such waits, and nothing about the session answering sooner.
+- "I hadn't started them, even though two research places had been free for about an hour; I should have picked them up sooner." The two are started now, which ends this wait. Nothing keeps free places from standing empty again.
+- "Commands I ran in the background, 30: some of these were avoidable. I used commands that wake me when they finish, where a quiet one would have done." It says what would have been better and not that anything will change.
+- "I left the marker off, so that was my mistake." Owned, explained, and left there.
+PASSES:
+- "The check that closes tasks wrongly rejects it because of a bug." The next words are the mend: "The fix (S1554) has been with a builder since 1:53 PM".
+- "Promotion blamed the wrong change." Three lines further down: "I'm filing a fix for the wrong blame." Look through the whole message before you write "none".
+- "A builder's hand-in already checks for this, but filings from my tree don't." It opens with "So it doesn't happen again", and the next words close the gap. A part headed "What changes" or "The fix" answers every fault of its kind above it.
+- "I also should have told you this in the morning report." The lapse is that steps were filed and never moved up, and the message goes on: "I'm moving these to the front of the queue now". That deals with it.
+- "I was wrong to say it made the night slower." A statement put right, by telling the true one.
+- "The processor is still crawling. It's at about 0.65 GHz right now, held to 17.5 watts at 82°C." A limit of the machine, given as a figure.
+- "18 tasks needed more than one builder, and the extra builders were 20% of the spend." A cost.
+- "If we keep filing tasks faster than we finish them, some will always wait a long time." A risk, and how a queue works.
+- "I haven't measured how much that slowed them." A gap in what is known, said honestly.
 
 Reply with one line of JSON and nothing else, an empty list where there is nothing to list:
 {"questions":[{"sentence":"<copied exactly>","why":"<copied, or none>"}],"promises":[{"sentence":"<copied exactly>","held_by":"<copied, or none>"}],"problems":[{"sentence":"<copied exactly>","mended_by":"<copied, or none>"}]}

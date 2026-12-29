@@ -1,0 +1,11 @@
+# the messages, their numbers, and the flags of each read: ../2026-12-29T20-00-00Z/commands.txt. Per message one first read with lapse/read.txt,
+# then lapse/confirm.txt (unchanged) on each promise and problem whose answer was none; a question holds on the first read
+claude -p "THE MESSAGE:
+<the message>" --model sonnet --effort low <the same flags> --system-prompt "<lapse/read.txt>"
+# set A: the 89 of that run, with its labels
+# set B: 70 messages of the same session that no run had used, 34 with the words of an ask, 12 of a promise, 24 of a fault, 200 to 1,900 characters long,
+# drawn at random; S serious and E edge as labeled at 2026-12-29T20:22Z, before any read of them
+80 166 168 262 267 324 378 385 389 431 568 598S 713 715 747 749 854 903 1013 1056 1061 1097E 1102S 1108 1130E 1140 1222 1231 1251E 1304 1421E 1434 1482 1494E 1590 1596 1663 1782 1890S 1892 1978E 2006 2168 2266 2293 2312 2362 2433 2579 2780 2914E 2932 2942 2991 3023 3036 3048 3061 3164 3182 3218 3234 3271 3304 3334S 3357 3383E 3423E 3471 3669E
+# the one serious message that flickered, read 24 times by each prompt: 3058
+# the examples' messages, none in A or B
+161 232 271 288 451 464 641 1002 1106 1134 1136 1513 1528 1579 1650 2320 2966 3520 3547 3573 3579 3599 3610 3619 3708 3709 3717 3765 3786 3788 3872 3882 3891 3910 3971 410 626 740
