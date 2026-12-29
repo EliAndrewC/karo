@@ -26,14 +26,6 @@
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/stretches.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/phase.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
       "file": "rust/gate/crates/measure/src/measure/builders_table.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
@@ -155,9 +147,6 @@
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/stretches.rs",
-    "rust/gate/crates/land_run/src/phase.rs",
-    "rust/gate/crates/land_run/src/phase/tests.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure/src/measure/builders_table.rs",
     "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
@@ -198,8 +187,7 @@
     "scripts/gates/last-run.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/make/measure.mk",
-    "tests/hooks/test-karo-gate.5.sh",
-    "tests/hooks/test-last-run-hooks.sh"
+    "tests/hooks/test-karo-gate.5.sh"
   ],
   "names": [
     {
@@ -501,10 +489,6 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2893"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2915"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1089,18 +1073,6 @@
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/stretches.rs",
-      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/phase.rs",
-      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/phase/tests.rs",
-      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
@@ -1307,10 +1279,6 @@
     {
       "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
-    },
-    {
-      "file": "tests/hooks/test-last-run-hooks.sh",
-      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     }
   ]
 }

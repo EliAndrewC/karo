@@ -543,8 +543,6 @@ pub(super) fn run_named(
     }
     closing::named(&mut f);
     stepped(&f, "found", began, 0);
-    stretches::make_read(&f, began);
-    let kept = karo_os::cpu::began();
     // a make task-add still writing in the tree is waited for, and none begins to until this run ends, so none is taken half checked
     let filings = match karo_gate_task_add::task_add::in_flight::hold(f.tree()) {
         Ok(held) => held,
@@ -568,7 +566,6 @@ pub(super) fn run_named(
             )
         }
     };
-    stretches::part(&f, "ready:kept", (kept, SystemTime::now()));
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref (`fixup.rs`)
     let stays = named.bring.then(|| onto_staging::refused(&f)).flatten();
     let done = if let Some(refusal) = stays {
@@ -991,7 +988,6 @@ mod section_built;
 mod since_base;
 mod staged;
 mod staging;
-mod stretches;
 mod trial;
 mod unclosed;
 mod unreviewed;

@@ -112,12 +112,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         let line = all.iter().find(|l| l["step"] == step).unwrap();
         line["cpu"].as_f64().unwrap()
     };
-    // the two stretches no step holds are written: the make's reading, which this process spent no processor time on, and the work kept
-    assert!(all.iter().any(|l| l["step"] == "ready:kept"));
-    assert!(all.iter().any(|l| l["step"] == "found:make"));
-    let mut ours = all
-        .iter()
-        .filter(|l| l["src"] == "hand-in" && l["step"] != "found:make");
+    let mut ours = all.iter().filter(|l| l["src"] == "hand-in");
     assert!(ours.all(|l| l["cpu"].is_number()));
     assert!(cpu("apply:scratch") <= cpu("apply"));
     let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();

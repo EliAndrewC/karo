@@ -159,10 +159,6 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         if i == last {
             row.extend(build.clone());
         }
-        // 128 + KILL: a step its killer says for it (`last-run.sh`), as cut as one a TERM ends
-        if code == 137 {
-            row.insert("cut".into(), Value::Bool(true));
-        }
         let _ = append_row_with(root, feature.as_deref(), row, env);
     }
     reply(String::new(), String::new(), 0)

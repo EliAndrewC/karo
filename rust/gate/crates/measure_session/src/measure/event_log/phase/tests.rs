@@ -522,27 +522,3 @@ fn the_wait_s_line_names_the_line_the_build_stood_in() {
     );
     assert!(of("tool-build").get("line").is_none());
 }
-
-// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
-// Would catch a killed step's line read as a red one, and an ordinary red marked as cut.
-#[test]
-fn a_killed_step_is_marked_cut_and_a_red_one_is_not() {
-    let d = crate::checks::scratch("measure-phase-killed");
-    std::fs::create_dir_all(d.join(".git")).unwrap();
-    let root = d.display().to_string();
-    let env = Rooted::with(".", &[]);
-    let words = [
-        "--root",
-        &root,
-        "--src",
-        "gate",
-        "--make",
-        "m",
-        "killed:1:2:137",
-        "red:1:2:1",
-    ];
-    assert_eq!(super::cli(&args(&words), env.reader()).code, 0);
-    let got = lines(&d);
-    let cut: Vec<bool> = got.iter().map(|l| l["cut"] == true).collect();
-    assert_eq!(cut, [true, false]);
-}

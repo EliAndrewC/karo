@@ -457,11 +457,7 @@ stopped() {
   pid=$line
   [[ $pid =~ ^[0-9]+$ ]] && [ "$pid" -gt 1 ] && lives "$1" || return 0
   kill -TERM -- "-$pid" 2>/dev/null
-  local from=${EPOCHREALTIME/,/.}
-  flock -w 10 -s "$1/run" true && return 0
-  # a KILL leaves its step no word of itself, so its sender writes the line, before it: the sender may be of the group
-  logged 0,0 "killed:$from:${EPOCHREALTIME/,/.}:137" < /dev/null 9>&-
-  kill -KILL -- "-$pid" 2>/dev/null
+  flock -w 10 -s "$1/run" true || kill -KILL -- "-$pid" 2>/dev/null
 }
 
 # One look of the run's own watch: a run no call follows, whose code has moved, answers nobody.

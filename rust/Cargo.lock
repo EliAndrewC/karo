@@ -416,7 +416,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_base",
- "karo_event_log",
  "karo_gate_arbiter",
  "karo_gate_cohort",
  "karo_gate_comments",

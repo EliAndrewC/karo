@@ -132,16 +132,6 @@
 - **Rejected**: here, the gaps still in `make builder-checks` and `make builder-done`, a KILL, and a hand-in or landing cut off: S2915.
 - **Reopens**: a stopped run whose report has a minute that no line names, S2915 landed.
 
-## A hand-in or landing cut off leaves its line, and a KILL is said by its sender (2026-12-29, S2915)
-
-- **Weighed**: a further attempt after S2893, not enough because it held the steps of the checks and three commands alone. So: each step of a
-  hand-in and a landing opened by name where it begins; or one step held open after each line written.
-- **Taken**: `parts_with_total`: the one held step, at the one place their lines are written: INT or TERM writes `after-<step>`, `cut`.
-  `last-run.sh` writes `killed`, code 137, `cut`, before its KILL. A hand-in writes `found:make` and `ready:kept`.
-- **Rejected**: each step opened by name: every step's site changed, for a name the last line already gives.
-- **Rejected**: here, the stretches inside `make builder-checks` and past a hand-in's `end`: S2940.
-- **Reopens**: a stopped hand-in or landing with a minute that no line names, S2915 landed.
-
 ## A stretch no line covers is named by the step beside it, by the reader (2026-12-29, S2940)
 
 - **Weighed**: a further attempt after S2915, not enough because it named two stretches of a hand-in and left those of a check. So: a line for
