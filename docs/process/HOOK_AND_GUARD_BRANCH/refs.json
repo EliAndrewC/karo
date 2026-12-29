@@ -215,10 +215,6 @@
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
-    "rust/gate/crates/pages/src/research_claims/tests.rs",
-    "rust/gate/crates/pages/src/runner/work/tests.rs",
-    "rust/gate/crates/pool/src/cache/engine/tests.rs",
-    "rust/gate/crates/pool/src/maps/tests.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
@@ -232,13 +228,6 @@
     "rust/guard/shared/os/src/tool.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
-    "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/state/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-    "rust/maps/guards/src/guards/record_edit_hooks/tests.rs",
-    "rust/maps/measures/src/measure/work_budget/tests.rs",
-    "rust/maps/measures/src/measure/work_budget_review/tests.rs",
-    "rust/maps/reviews/src/reviews/prereq/tests.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
     "scripts/gates/karo-gate.sh",
@@ -270,10 +259,6 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
       "name": "scripts/hooks/karo-hook"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "rust/phases"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -346,14 +331,6 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
       "name": "docs/process/process-decisions/part-10.md"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
-      "name": "scripts/hooks/karo-guard.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
-      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
@@ -449,14 +426,6 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "rust/maps"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/gates/karo-gate.sh"
     },
     {
@@ -549,31 +518,11 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "rust/maps"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "scripts/gates/last-run"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "scripts/hooks/lib/tool-refresh.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "specs/open/features/532-factory-own-project/tasks/F532.T40.md"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -742,22 +691,6 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/gate/crates/pool/src/cache/engine/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/gate/crates/pool/src/maps/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -807,34 +740,6 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/state/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/record_edit_hooks/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/measures/src/measure/work_budget/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/measures/src/measure/work_budget_review/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/maps/reviews/src/reviews/prereq/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
