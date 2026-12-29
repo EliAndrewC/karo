@@ -18,7 +18,7 @@ builder-context:  ## [project] what the bar on a builder's reads does, over the 
 
 # PROCESS: TOOL_CALLS_BATCHED.lookups_together
 .PHONY: builder-turns
-builder-turns:  ## [project] where the turns of the fix builders started since a time went, at the mean, the small tasks (1-10 code lines) beside all: reading before the first edit, to the first make decide, to the last hand-in, after it; and the calls refused by the read bar, for a guard file written from the shell and by any guard (S2220); the turns with a read refused, what is read past 100,000 tokens of context and the share past 300,000 (S2538)   SINCE=<ISO UTC>
+builder-turns:  ## [project] where the turns of the fix builders started since a time went, at the mean, the small tasks (1-10 code lines) beside all: reading before the first edit, to the first make decide, to the last hand-in, after it; and the calls refused by the read bar, for a guard file written from the shell and by any guard (S2220); the turns with a read refused, what is read past 100,000 tokens of context and the share past 300,000 (S2538); and, of those whose last hand-in went through, the turns from it on and how many had it place the report (S2767)   SINCE=<ISO UTC>
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure builder-turns "$$(git rev-parse --show-toplevel)" $(if $(SINCE),"$(SINCE)")
 
 # PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off
