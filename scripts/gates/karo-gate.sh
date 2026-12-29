@@ -370,9 +370,9 @@ fi
 SPARE=  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
 if [ "$TOOLS_WHICH" = builder ] && [ -n "${KARO_GATE_OWN_BUILD:-}${KARO_GATE_PRINT_FRESH:-}" ] \
-  && [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED"; then
+  && [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@"; then
   SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
-  [ -z "${KARO_GATE_OWN_BUILD:-}" ] || echo "karo-gate: KARO_GATE_OWN_BUILD is passed over: this task has not changed the code of $SHARED, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
+  [ -z "${KARO_GATE_OWN_BUILD:-}" ] || echo "karo-gate: KARO_GATE_OWN_BUILD is passed over: this task has not changed the code of ${BIN##*/}, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
   unset KARO_GATE_OWN_BUILD
   # the search and browser programs are kept in a place of their own
   if [ -n "$SIDE" ]; then tools_use "$TOOLS_CLONE" "$SHARED"; [ -z "$TOOLS_BIN" ] || TOOLS_WHICH=kept; fi
@@ -653,10 +653,10 @@ elif stale; then
         elif same; then :
         elif mine; then how=mine
         elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
-        elif { [ -z "${SUITE_RUN:-}" ] || { [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED"; }; } && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
+        elif { [ -z "${SUITE_RUN:-}" ] || { [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@"; }; } && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
         # the setting is named only to a task that changed the tool's code: to any other it is refused. A command whose own crates the task
         # left alone has no use for it
-        [ "$how" != any ] || [ -z "${any:-${SUITE_RUN:-}}" ] || ! tools_code_edited "$TREE" "$SHARED" || own_way="; KARO_GATE_OWN_BUILD=1 builds and runs the tree's own"
+        [ "$how" != any ] || [ -z "${any:-${SUITE_RUN:-}}" ] || ! tools_code_edited "$TREE" "$SHARED" "$GATE_AREA" "$@" || own_way="; KARO_GATE_OWN_BUILD=1 builds and runs the tree's own"
         if [ -n "$any" ]; then
           # (written into the file made before the compares, so an edit made during them is newer than its time)
           if [ "$how" = any ]; then
@@ -830,7 +830,7 @@ elif stale; then
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
   # (a build of a tool its task did not change says so there, with its builder's reason: `make tool-builds` and the watchdog read it)
   why=${TOOLS_BESIDE_WHY:-}
-  ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" || why=$(tools_unchanged_why "${why:-no kept build}")
+  ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@" || why=$(tools_unchanged_why "${why:-no kept build}")
   BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then

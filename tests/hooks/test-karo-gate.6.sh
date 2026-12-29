@@ -44,7 +44,7 @@ cat > "$TMP/cargo-own" <<'EOF'
 echo own >> "$OWN_CALLS"
 d=tool said=own; case "$*" in *"--profile dev "*" --examples") d=debug said=cheap ;; esac  # from the tests' own build (S134)
 mkdir -p "$CARGO_TARGET_DIR/$d"
-for b in karo-gate karo-rust; do printf '#!/usr/bin/env bash\necho "%s $*"\n' "$said" > "$CARGO_TARGET_DIR/$d/$b"; chmod +x "$CARGO_TARGET_DIR/$d/$b"; done
+for b in karo-gate karo-rust karo-gate-checks karo-gate-lane; do printf '#!/usr/bin/env bash\necho "%s $*"\n' "$said" > "$CARGO_TARGET_DIR/$d/$b"; chmod +x "$CARGO_TARGET_DIR/$d/$b"; done
 EOF
 cat > "$TMP/cargo-tools" <<'EOF'
 #!/usr/bin/env bash
@@ -683,6 +683,32 @@ is "an edit made while the tree is compared: matched, then asked again" "matched
 btree
 is "...a builder's tree's match beside its edit the same" "matched asked" \
   "$(during 'tools_beside "$L" karo-gate "$T" "$L/rust/gate/crates/plan" -- "$L/rust/gate"' 'tools_beside_kept "$L" karo-gate "$T" "$L/rust/gate/crates/plan"')"
+
+# AN AREA'S PROGRAM IS BUILT FOR ITS OWN CODE ALONE (S2889): an edit of any gate crate passed for one of every program, so a task that changed
+# one program built the others too. Would catch the setting building the lane's program for an edit of the checks' crate or of a shared one
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+w="$M/.worktrees/dw"; rm -rf "$w"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
+for k in checks lane; do
+  mkdir -p "$w/rust/gate/programs/$k" "$w/rust/gate/crates/only_$k"; echo a > "$w/rust/gate/programs/$k/main.rs"; echo a > "$w/rust/gate/crates/only_$k/lib.rs"; echo '[package]' > "$w/rust/gate/crates/only_$k/Cargo.toml"
+  printf '[dependencies]\na = { path = "../../crates/%s" }\nb = { path = "../../crates/only_%s" }\nc = { path = "../../crates/plan" }\n' "$k" "$k" > "$w/rust/gate/programs/$k/Cargo.toml"
+  [ -e "$w/rust/gate/crates/$k/Cargo.toml" ] || echo '[package]' > "$w/rust/gate/crates/$k/Cargo.toml"
+done
+mkdir -p "$w/rust/gate/crates/plan"; echo a > "$w/rust/gate/crates/plan/lib.rs"; echo '[package]' > "$w/rust/gate/crates/plan/Cargo.toml"
+echo v60 > "$w/VERSION"; git -C "$w" add -A; git -C "$w" commit -qm v60; git -C "$C" worktree remove --force "$w"; refresh
+own60() { btree; echo edit >> "$L/rust/gate/$1"; echo "$(KARO_GATE_OWN_BUILD=1 lgate check y), $(KARO_GATE_OWN_BUILD=1 lgate lane y)"; }
+kept60="develop v60 karo-gate"
+is "the checks' crate edited, the setting: its program built, the lane's kept" "cheap check y, $kept60 lane y" "$(own60 crates/checks/lib.rs)"
+is "...a crate the checks' program alone is built from: the same" "cheap check y, $kept60 lane y" "$(own60 crates/only_checks/lib.rs)"
+is "...the lane's own program: the other way about" "$kept60 check y, cheap lane y" "$(own60 programs/lane/main.rs)"
+is "a crate both are built from: both kept" "$kept60 check y, $kept60 lane y" "$(own60 crates/plan/lib.rs)"
+own60 crates/checks/lib.rs > /dev/null
+is "...said by the program's name" 1 "$(KARO_GATE_OWN_BUILD=1 said lane y | grep -c 'has not changed the code of karo-gate-lane, so a kept build runs')"
+own60 crates/plan/lib.rs > /dev/null
+is "...a changed crate it shares: built with a reason all the same" "cheap lane y" "$(OWN_BUILD_OK="to time the shared crate" KARO_GATE_OWN_BUILD=1 lgate lane y)"
+# the crate a command is named for is that command's, though every program holds it; the core crate is no program's
+area60() { ( . "$C/scripts/hooks/lib/tool-source.sh"; btree; echo edit >> "$L/rust/gate/crates/$1/lib.rs"; shift; if tools_spare_build "$L" karo-gate "$@"; then echo kept; else echo own; fi ); }
+is "plan's crate: the plan command's own, no other's of that program" "own kept" "$(area60 plan checks plan) $(area60 plan checks other)"
+is "the core crate: none's" "kept kept" "$(area60 core checks check) $(area60 core lane)"
 
 [ "$FAILED" -eq 0 ] && echo "test-karo-gate.6.sh: all passed"
 exit "$FAILED"

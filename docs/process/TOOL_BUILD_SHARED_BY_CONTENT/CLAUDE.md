@@ -14,7 +14,8 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, kept in no store. A gate verb compiles its area's
   program alone, and that and the guard are made from the crates the tree's tests compiled. The drawing programs keep the `tool` profile.
 - `unchanged_tool_not_built`: a builder's tree compiles no tool whose own code its task has not changed, a hook suite's guard among them: a kept
-  build runs, and an own build typed or exported is passed over. The libraries a tool is built from are not its own code. A build made
+  build runs, and an own build typed or exported is passed over. The libraries a tool is built from are not its own code; of the
+  gate, which is a program an area, nor is a crate that several of those programs hold and neither area nor command is named for. A build made
   all the same is counted by `make tool-builds` and found by the coordinator's watchdog, for which a task is filed or noted, waking nobody
   (`COORDINATOR_KEPT_AWAKE.filing_wakes_nobody`); one its builder gave a reason for is counted apart, with its task and reason, and not filed.
 - `hung_build_cut`: a build of the guard that is still wanted is ended only where it hangs: its cargo has written no file for

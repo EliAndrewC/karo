@@ -201,3 +201,15 @@
 - **Rejected**: incremental compiling off, which writes most: a rebuild took 77 s of processor against 9 (S2067). Its folder moved to the
   external drive instead (`BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside`).
 - **Reopens**: `unkept` on more than 5% of a day's refresh asks (a GUESS), or a kept program that changed under its name.
+
+## A gate program is judged by its own crates (2026-12-29, S2889)
+
+- **Weighed**: a further attempt after S1591, not enough because an edit of any gate crate but the core passed for one of all seven programs.
+  Of 164 builds of an area's program in builders' trees from 2026-12-28 20:00Z to 2026-12-29 13:00Z, 54 (25 minutes) were of a program whose own
+  crates the task's commit left alone, 100 were owed, and 10 had no commit to judge by (method: the `tool-build` rows of the event log against each task's
+  commit). Most were `make designate` building the task's and the lane's program for a change of a shared library. The guard's were owed, a suite over a guard the task changed.
+- **Taken**: `unchanged_tool_not_built`: `tools_area_own` holds a program's code to the crates of its area's name, those its command is named
+  for, and those no other program is built from. The launcher's table of a command's crates named five that left in F532.T40, so no kept build
+  matched any command; they are gone from it.
+- **Rejected**: only the crates of the area's name: `make split-count` is tried by building `split`, which one program alone holds.
+- **Reopens**: a task that needed `OWN_BUILD_OK` to try a crate that is its program's alone, or a program built for a crate it shares.

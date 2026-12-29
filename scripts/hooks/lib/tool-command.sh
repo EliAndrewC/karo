@@ -24,8 +24,7 @@ tools_paperwork() {
 
 # tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the
 # crate `rust/gate/src/lib.rs`'s `cli` hands it to; `karo-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
-# - and TOOLS_ALSO, a crate the arm hands a function of its own besides (477 T74): `plan`'s lint is the checks crate's, `gm-review`'s
-# and `close-check`'s missing-claims reader the claims crate's, and the crates an area's program calls that its own does not build on
+# - and TOOLS_ALSO, a crate the arm hands a function of its own besides (477 T74): `plan`'s lint is the checks crate's, and the crates an area's program calls that its own does not build on
 # (S1819: `reviews` stood here as its one crate, so a tree that edited `review_owed` ran a kept build without the edit, as the same code). tests/hooks/test-karo-gate.14.sh
 # holds this table to the programs' own sources
 tools_crate_of() {
@@ -34,24 +33,20 @@ tools_crate_of() {
   if [ "$1" = karo-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
   case $2 in
     plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/plan_procedure" ;;
-    gm-review|close-check) TOOLS_ALSO=rust/gate/crates/claims ;;
     reviews) TOOLS_ALSO="rust/gate/crates/checkpoint rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
-    arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/record ;;
-    measure) TOOLS_ALSO=rust/gate/crates/pace ;;
-    record|coord) TOOLS_ALSO=rust/gate/crates/spec_files ;;
+    measure) TOOLS_ALSO="rust/gate/crates/pace rust/gate/crates/split" ;;
+    arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/places ;;
   esac
   case $2 in
-    check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane|lane-step) c=lane ;;
+    check) c=checks ;; plan) c=plan ;; coord) c=spec_files ;; lane|lane-step) c=lane ;;
     cohort|close-check|make-docs|push-gate|push-checks|open-features) c=cohort ;;
     ci|switches|github-token) c=ci ;;
     measure|preflight) c=measure ;;
     arbiter|checks-close) c=arbiter ;;
     reviews|gm-review) c=reviews ;;
-    claims|impl-check|tunables|research-backlog) c=claims ;;
     tick|task-*|set-down|phase-read|builder-*|queue|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
     land|backup-push) c=land ;;
-    page-session|brief-load|coord|research-claims) c=pages ;;
     claim|patch) c=author ;;
     stamp|delta|lock|own-make|state) c=tree ;;
     log|escape|json-field|content-ids) c=core ;;
@@ -135,7 +130,7 @@ tools_command_paths() {
   tools_crate_of "$2" "$3"
   crates=("$TOOLS_CRATE" $TOOLS_ALSO)
   if [ "$2" = karo-gate ]; then
-    crates+=(rust/gate/crates/cohort rust/gate/crates/claims)
+    crates+=(rust/gate/crates/cohort)
     case $TOOLS_CRATE in */task|*/land) crates+=(rust/gate/crates/lane) ;; esac
     case $3 in push-*) crates+=(rust/gate/crates/checks) ;; esac
   fi

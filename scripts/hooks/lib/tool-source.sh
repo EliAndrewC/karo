@@ -641,12 +641,39 @@ tools_own() {
   TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
 }
 
-# tools_code_edited <tree> <name>: true where <tree> holds work of its own under the code of the tool <name> as a whole, whatever command is
+# tools_area_own <tree> <area> [<word>...]: TOOLS_OWN_IN, the pathspecs of the code that `karo-gate-<area>` alone is of: its program, the
+# crates of its name, those the command <word>... is named for (`tools_crate_of`), and each crate no other area's program is built from. Any
+# other gate crate is a library it shares (`task_brief` to the lane's program), which its own tests and promotion try. WHY (S2889): an edit of any gate crate
+# passed for one of all seven programs, so `make designate` built the lane's for a change of the task program's.
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+tools_area_own() {
+  local tree=$1 area=$2 p others=() shared=()
+  shift 2
+  for p in "$tree"/rust/gate/programs/*/Cargo.toml; do
+    p=${p%/Cargo.toml}; case ${p##*/} in "$area"|common) ;; *) others+=("${p#"$tree"/}") ;; esac
+  done
+  if [ "${#others[@]}" -gt 0 ]; then tools_closure "$tree" "${others[@]}"; shared=("${TOOLS_PATHS[@]}"); fi
+  tools_closure "$tree" "rust/gate/programs/$area"
+  tools_crate_of karo-gate "${1:-}"
+  TOOLS_OWN_IN=("rust/gate/programs/$area" "rust/gate/crates/$area" "rust/gate/crates/${area}_*" $TOOLS_ALSO)
+  [ "$TOOLS_CRATE" = rust/gate/src ] || TOOLS_OWN_IN+=("$TOOLS_CRATE" "${TOOLS_CRATE}_*")
+  [ "${1:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks)
+  for p in "${TOOLS_PATHS[@]}"; do
+    case $p/ in "$tree"/rust/gate/crates/*) [[ " ${shared[*]} " == *" $p "* ]] || TOOLS_OWN_IN+=("${p#"$tree"/}") ;; esac
+  done
+  TOOLS_OWN_IN+=(':(exclude)rust/gate/crates/core' ':(exclude)*tests*' ':(exclude)*.md')
+}
+
+# tools_code_edited <tree> <name> [<area> [<word>...]]: true where <tree> holds work of its own under the code of the tool <name> as a whole, whatever command is
 # asked: an uncommitted edit, or a commit on neither staging nor develop. The libraries it is only built from (the gate's core crate,
 # rust/guard/shared), tests and `.md` files are none of it. True for the drawing programs, which the tree that runs them builds.
 # `typed-gate` is any program KARO_GATE_OWN_BUILD can build, for a hook that sees the setting and not which.
+# With an <area> and the command's <word>s it is asked of that area's program alone (`tools_area_own`)
 tools_code_edited() {
   local in=()
+  case $2:${3:-} in
+    karo-gate:?*) tools_area_own "$1" "${@:3}"; tools_own_work "$1" "${TOOLS_OWN_IN[@]}"; return ;;
+  esac
   case $2 in
     karo-guard) in=(rust/guard ':(exclude)rust/guard/shared') ;;
     karo-rust) in=(rust/gate/crates/comments rust/gate/crates/tree rust/gate/crates/rustc rust/gate/crates/rustc_base rust/gate/crates/memory) ;;
@@ -658,11 +685,11 @@ tools_code_edited() {
   tools_own_work "$1" "${in[@]}" ':(exclude)*tests*' ':(exclude)*.md'
 }
 
-# tools_spare_build <tree> <name>: true where a build of <name> in <tree> is one no builder is to make: a builder's tree that has not changed
+# tools_spare_build <tree> <name> [<area> [<word>...]]: true where a build of <name> in <tree> is one no builder is to make: a builder's tree that has not changed
 # the tool's code (the GM, 2026-12-25: "Unless we are modifying the code for a tool itself, we do not rebuild the tool in a builder").
 # The launchers then take a kept build whatever the call asks, and a build made all the same is counted (`make tool-builds`).
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
-tools_spare_build() { tools_builder_tree "$1" && ! tools_code_edited "$1" "$2"; }
+tools_spare_build() { tools_builder_tree "$1" && ! tools_code_edited "$@"; }
 
 # tools_unchanged_why <why no kept build ran>: the `kept_why` of a build `tools_spare_build` names, with the reason its builder gave
 # (OWN_BUILD_OK). `make tool-builds` counts one with a reason apart, and the coordinator's watchdog says only one with none.

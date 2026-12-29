@@ -114,6 +114,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
@@ -226,6 +230,10 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S2889"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "489 T01"
     },
     {
@@ -293,6 +301,10 @@
       "name": "528 T48"
     },
     {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/drive-writes.sh"
     },
@@ -331,6 +343,10 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "S2854"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "S2889"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
