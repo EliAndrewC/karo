@@ -173,6 +173,7 @@ unbuilt() { # <what the launcher is to be handed> <make words>...
 unbuilt "arbiter bundle hour:1@1" arbiter-bundle TRIGGER=hour:1@1
 unbuilt "record check-bundle" check-bundle Q=0041
 unbuilt "research-backlog" research-backlog
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 # every other such line of the Makefile: a new one is unbuilt, or is named here as a judge. The map project's own recipes stand in its repository (S2932)
 built='arbiter gate-held|record check '
 OUT=$(grep -nE 'karo-gate\.sh"? (arbiter|record|research-[a-z]+) ' <(makefile_text "$SRC") | grep -vF '$(UNBUILT)' | grep -vE "karo-gate\\.sh\"? ($built)")

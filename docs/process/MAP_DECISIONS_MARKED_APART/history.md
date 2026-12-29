@@ -1,3 +1,11 @@
+## 2026-12-29: The make recipes' suite asks only of recipes that stand here (S2932)
+
+- **Weighed**: a further attempt after S2837, not enough because other: it mended the Rust tests and left the hook suites. The cause is the one F532.T24 names: the tools were written for one project,
+  so their tests name its things as if they were always there. S2908 has the other suites.
+- **Taken**: `marked_stay_behind` for `tests/hooks/test-makefile-layout.sh`: six cases of the map project's recipes go, and the exemptions only its recipes had. The own-build case (S1921) runs `research-backlog`.
+- **Rejected**: the cases moved to the map project: it has no suite that holds its recipes to `UNBUILT`, and each case asks of a recipe that stands here.
+- **Reopens**: a case of that suite that fails for a target no make file here has, 1 at a look.
+
 ## 2026-12-29: New ties are refused no longer, since the two stand apart (S2901)
 
 - **Weighed**: a further attempt after F532.T06, not enough because other: it was for the time before the split, and said no end. The GM, 2026-12-29: "when we do that split,

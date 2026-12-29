@@ -181,7 +181,8 @@
     "rust/guard/shared/check_rounds/src/checks/project.rs",
     "rust/guard/shared/project/src/lib.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks.rs",
-    "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs"
+    "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -242,7 +243,15 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S1847"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S1921"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -255,6 +264,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2901"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2908"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2932"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1142,6 +1159,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "scripts/make/measure.mk"
     },
     {
@@ -1163,6 +1184,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S2837"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S2932"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -2008,6 +2033,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     }
   ]
