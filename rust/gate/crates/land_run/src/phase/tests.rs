@@ -536,3 +536,68 @@ fn a_comma_list_lands_every_task_it_lists() {
     assert!(!d.join("tasks-done.md").exists());
     assert_eq!(end_of(&fx.root)["tasks"], serde_json::json!(["T1", "T2"]));
 }
+
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+// Would catch a hand-in stopped after a step's line leaving no word of the stretch it stood in, one stopped there read as red, and
+// a finished run still holding a step.
+#[test]
+fn a_hand_in_a_signal_stops_writes_the_stretch_after_its_last_line() {
+    let line = |root: &Path, step: &str| {
+        let root = karo_text::env::Rooted::process(root);
+        super::hand_in_line(
+            &root,
+            ("449-x", &owned(&["T01"])),
+            step,
+            SystemTime::now(),
+            0,
+        );
+    };
+    if let Ok(dir) = std::env::var("KARO_PHASE_CUT") {
+        let root = PathBuf::from(dir);
+        line(&root, "end");
+        line(&root, "found");
+        std::fs::write(root.join("stands"), "").unwrap();
+        // no longer than a parent takes to stop it
+        std::thread::sleep(std::time::Duration::from_secs(60));
+        return;
+    }
+    let dir = karo_os::tempdir::TempDir::new("phase-cut");
+    git(dir.path(), &["init", "-q"]);
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "phase::tests::a_hand_in_a_signal_stops_writes_the_stretch_after_its_last_line",
+        ])
+        .env("KARO_PHASE_CUT", dir.path())
+        .env_remove("KARO_EVENTS_DIR")
+        .stdout(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    while !dir.join("stands").exists() && child.try_wait().unwrap().is_none() {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    karo_os::signal::send(
+        karo_os::signal::Target::Process(child.id()),
+        karo_os::signal::SIGTERM,
+    );
+    assert_eq!(child.wait().unwrap().code(), Some(143));
+    let all: Vec<Value> = std::fs::read_dir(dir.join(".git/karo-events"))
+        .unwrap()
+        .flatten()
+        .flat_map(|e| {
+            std::fs::read_to_string(e.path())
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .filter_map(|l| serde_json::from_str(&l).ok())
+        .collect();
+    let cut: Vec<&Value> = all.iter().filter(|v| v["cut"] == true).collect();
+    assert_eq!(cut.len(), 1, "{all:?}");
+    assert_eq!(cut[0]["step"], "after-found");
+    assert_eq!(
+        (&cut[0]["code"], &cut[0]["task"]),
+        (&Value::from(143), &Value::from("T01"))
+    );
+}
