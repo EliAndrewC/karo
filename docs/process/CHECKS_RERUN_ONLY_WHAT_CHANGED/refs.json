@@ -145,8 +145,6 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history/02.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/audits/check-tier-checks.md",
@@ -332,10 +330,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/fixup/across.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
-      "name": "rust/gate/crates/record/src/record.rs"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
@@ -579,10 +573,6 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
       "name": "tests/fixtures/rust/fixture"
     },
     {
@@ -671,14 +661,6 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate"
     },
     {
@@ -687,15 +669,7 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -704,10 +678,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -720,10 +690,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -743,31 +709,7 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -776,10 +718,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -792,10 +730,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/phases.txt",
@@ -812,10 +746,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/reds-changes.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/reds-changes.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/reds-changes.tsv",
@@ -951,10 +881,6 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/reds.tsv",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/reds.tsv",
       "name": "rust/gate/crates/land"
     },
     {
@@ -1011,14 +937,6 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate"
     },
     {
@@ -1027,15 +945,7 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1044,10 +954,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1060,10 +966,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1083,31 +985,7 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1116,10 +994,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1132,10 +1006,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/runs.tsv",
@@ -1160,10 +1030,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "rust/gate/crates/lane_snapshot"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
-      "name": "rust/gate/crates/record/src/record.rs"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",

@@ -113,10 +113,6 @@
       "name": "S2213"
     },
     {
-      "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/CLAUDE.md",
-      "name": "rust/parked"
-    },
-    {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/looks.jsonl",
       "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change"
     },

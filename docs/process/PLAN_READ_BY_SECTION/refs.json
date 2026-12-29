@@ -721,10 +721,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "research/size-limits.json"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/arbiter/src/arbiter.rs"
     },
     {
@@ -737,31 +733,11 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/archive/src/ops/find.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/checks/src/checks/spec_lint.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/claims/src/claims/carry.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/claims/src/claims/grammar.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/claims/src/claims/impl_check.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/claims/src/claims/report.rs"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
@@ -774,18 +750,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/measure/src/preflight.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/owed/src/record/leaves.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/owed/src/record/translation.rs"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
@@ -826,26 +790,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/plan/src/plan/task.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/record/src/record/apply_edits/round.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/record/src/record/fragment_move.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/registry/src/open_questions.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/research/src/source_pages.rs"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",

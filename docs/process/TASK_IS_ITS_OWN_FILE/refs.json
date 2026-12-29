@@ -206,10 +206,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
-    "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
-    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
@@ -676,10 +673,6 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2665"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -2629,10 +2622,6 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {

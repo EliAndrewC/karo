@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/claims/src/claims/flight.rs",
-      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/owed_in.rs",
-      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     },
@@ -84,9 +76,6 @@
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
@@ -96,10 +85,6 @@
     "docs/process/audits/citation-trials/502-T76.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "rust/gate/crates/claims/src/claims/flight.rs",
-    "rust/gate/crates/claims/src/claims/flight/tests.rs",
-    "rust/gate/crates/claims/src/claims/owed_in.rs",
-    "rust/gate/crates/claims/src/claims/owed_in/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
@@ -219,18 +204,6 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/flight.rs"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/owed_in/tests.rs"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs"
     },
     {
@@ -291,10 +264,6 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/looks.jsonl",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/looks.jsonl",
       "name": "S2187"
     },
     {
@@ -324,17 +293,9 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
       "name": "505 T47"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
-      "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
-    },
     {
       "file": "docs/process/claims-blocks.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
@@ -370,22 +331,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/flight.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/flight/tests.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/owed_in.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/owed_in/tests.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",

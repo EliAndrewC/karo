@@ -295,7 +295,6 @@
     "rust/gate/crates/lane_flow/src/flow/tests/prose.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/untested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/untested.rs",
-    "rust/maps/tasks/src/own_lists.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
     "scripts/make/tiers.mk",
@@ -2651,75 +2650,7 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T06.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T07.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T10.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T11.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T12.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T13.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T14.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T16.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T34.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T37.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T47.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T55.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T66.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/417-all-seeds-pass/tasks/F417.T69.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/444-work-budget-program/tasks/F444.T25.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/features/444-work-budget-program/tasks/F444.T42.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
       "name": "specs/open/features/532-factory-own-project/tasks/F532.T30.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
-      "name": "specs/open/standalone-tasks/S1153.md"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2764-waits-lists/files.tsv",
@@ -3490,10 +3421,6 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/untested.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
-    },
-    {
-      "file": "rust/maps/tasks/src/own_lists.rs",
-      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
       "file": "scripts/container/setup-dev-env.sh",

@@ -138,12 +138,6 @@
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
-    "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
-    "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
-    "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",
-    "docs/process/PERF_CALL_COUNTS_GATED/history.md",
-    "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
-    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
@@ -162,7 +156,6 @@
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
     "docs/process/quiet-times.md",
-    "map-data/CLAUDE.md",
     "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",
     "rust/gate/crates/pace/src/pace/crates.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
@@ -192,10 +185,6 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md"
     },
     {
@@ -212,10 +201,6 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S128"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1111"
     },
     {
@@ -229,18 +214,6 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1572"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1606"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1650"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1728"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -392,7 +365,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2907"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "530 T14"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S128"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
@@ -413,6 +398,26 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
       "name": "S1528"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1650"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1728"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1837"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
@@ -485,6 +490,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2557"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2907"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
@@ -2383,10 +2392,6 @@
     {
       "file": "docs/process/quiet-times.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed"
-    },
-    {
-      "file": "map-data/CLAUDE.md",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",

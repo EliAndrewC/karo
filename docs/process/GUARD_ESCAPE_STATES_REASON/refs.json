@@ -30,14 +30,6 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
     },
     {
-      "file": "rust/gate/crates/pages/src/escape_log.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/escape_log.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->"
     },
@@ -110,26 +102,6 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
     },
     {
-      "file": "rust/maps/checks/src/question_size.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
       "file": "scripts/hooks/lib/guardlog.sh",
       "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     }
@@ -184,8 +156,6 @@
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
-    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
-    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/CLAUDE.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
@@ -207,8 +177,6 @@
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
-    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
-    "docs/process/GLYPH_CHECK_HOURLY/why.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/why.md",
@@ -225,7 +193,6 @@
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
-    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
     "docs/process/NO_LOCAL_BRANCHES/history.md",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
@@ -234,8 +201,6 @@
     "docs/process/NO_POLLING/why.md",
     "docs/process/ONE_AGENT_PER_JOB/CLAUDE.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
-    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
-    "docs/process/PERF_AB_QUICK_FIRST/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -245,16 +210,6 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/README_WRITTEN_BY_GM/why.md",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
-    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
-    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
-    "docs/process/REVIEW_ON_GREEN_GATE/why.md",
-    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
-    "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
@@ -290,9 +245,6 @@
     "rust/gate/crates/core/src/logs/usage/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
     "rust/gate/crates/measure/src/measure/audit/tests.rs",
-    "rust/gate/crates/pages/src/escape_log.rs",
-    "rust/gate/crates/pages/src/escape_log/tests.rs",
-    "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
@@ -305,10 +257,6 @@
     "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
     "rust/guard/shared/records/src/records.rs",
-    "rust/maps/checks/src/question_size.rs",
-    "rust/maps/checks/src/question_size/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/review.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
     "scripts/hooks/lib/guardlog.sh",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-escalation-hooks.sh"
@@ -448,10 +396,6 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/gate/crates/pages/src/escape_log/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard"
     },
     {
@@ -476,19 +420,11 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/maps/checks/src/question_size/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "tests/hooks/test-agent-prefix-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "tests/hooks/test-pair-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
@@ -513,10 +449,6 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
@@ -657,22 +589,6 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
-      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -765,26 +681,6 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
     },
     {
-      "file": "rust/gate/crates/pages/src/escape_log.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/escape_log.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/escape_log/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/escape_log/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
@@ -863,38 +759,6 @@
     {
       "file": "rust/guard/shared/records/src/records.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
-    },
-    {
-      "file": "rust/maps/checks/src/question_size.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/checks/src/question_size/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
       "file": "scripts/hooks/lib/guardlog.sh",

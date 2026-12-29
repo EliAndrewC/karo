@@ -87,8 +87,6 @@
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
@@ -513,14 +511,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-results.md",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-results.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-results.md",
       "name": "451 T158"
     },
     {
@@ -552,20 +542,8 @@
       "name": "rust/guard/shared"
     },
     {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-run.sh",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/family.sh",
       "name": "rust/gate/crates/core/src/lib.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
-      "name": "rust/embed"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
@@ -584,28 +562,8 @@
       "name": "rust/guard/shared"
     },
     {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
-      "name": "rust/gate/crates/archive"
-    },
-    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
       "name": "rust/gate/crates/core"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/lint-pass.sh",
@@ -621,23 +579,11 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/archive/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/bundle/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
       "name": "rust/gate/crates/checks/Cargo.toml"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
       "name": "rust/gate/crates/ci/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/claims/Cargo.toml"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
@@ -654,22 +600,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
       "name": "rust/gate/crates/measure/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/owed/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/record/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/registry/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/gate/crates/research/Cargo.toml"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
@@ -710,10 +640,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/rust-test.sh",
       "name": "rust/gate/crates/core/src/lib.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/rust-test.sh",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t664-crate-peak-rss/crates.py",
@@ -757,19 +683,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
-      "name": "rust/gate/crates/claims/src/claims.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
-      "name": "rust/gate/crates/owed/src/record/owed.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
       "name": "rust/gate/crates/rustc/src/rustc/cover.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
@@ -789,31 +703,11 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/claims/src/claims.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
       "name": "rust/gate/crates/land"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
       "name": "rust/gate/crates/lane"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/owed/src/record/owed.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/pages"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
@@ -845,14 +739,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate"
     },
     {
@@ -861,15 +747,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
@@ -878,10 +756,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
@@ -897,10 +771,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/downloads"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate/crates/land"
     },
     {
@@ -913,31 +783,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
@@ -946,10 +792,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
@@ -965,19 +807,11 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/gate/crates/uncited"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/guard"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/phases"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md",
@@ -1014,10 +848,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md",
       "name": "rust/gate/crates/core/src/build.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md",
-      "name": "rust/phases/src/field/build.rs"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md",
@@ -1169,15 +999,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/e2e.sh",
-      "name": "rust/gate/crates/downloads"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/e2e.sh",
       "name": "rust/gate/crates/rustc_base"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/e2e.sh",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/results.md",
@@ -1265,10 +1087,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q5.sh",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q5.sh",
       "name": "rust/gate/crates/plan"
     },
     {
@@ -1285,23 +1103,11 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q7.sh",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q7.sh",
       "name": "rust/gate/crates/plan"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q7.sh",
       "name": "rust/guard/shared/check_rounds"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q7.sh",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/raw.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/raw.tsv",
@@ -1330,10 +1136,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md",
       "name": "S1527"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/run.sh",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/build.sh",

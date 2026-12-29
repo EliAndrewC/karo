@@ -2,24 +2,8 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/impl-drift.md",
-      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.claim_restated -->"
-    },
-    {
-      "file": ".claude/agents/impl-drift.md",
-      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
-    },
-    {
-      "file": ".claude/agents/impl-drift.md",
-      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
-    },
-    {
       "file": "docs/instructions/agents/defect.md",
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
     },
     {
       "file": "docs/process/feature-work/part-2.md",
@@ -36,14 +20,9 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
-      "citation": "// PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     }
   ],
   "named_by": [
-    ".claude/agents/impl-drift.md",
     "docs/instructions/agents/defect.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
@@ -53,28 +32,13 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/why.md",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-    "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
-    "docs/process/question-lists/maps.md",
-    "docs/process/tooling-checklist.md",
-    "research/editing-the-record.md",
-    "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
-    "rust/gate/crates/owed/src/record/owed/tests/noted.rs"
+    "docs/process/tooling-checklist.md"
   ],
   "names": [
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/CLAUDE.md",
-      "name": "docs/process/approach-checklist.md"
-    },
-    {
-      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/CLAUDE.md",
       "name": "docs/process/tooling-checklist.md"
-    },
-    {
-      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/criteria.md",
-      "name": ".claude/agents/impl-drift.md"
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
@@ -119,33 +83,9 @@
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
       "name": "524 T63"
-    },
-    {
-      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
-      "name": "docs/process/approach-checklist.md"
-    },
-    {
-      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/measurements/results/2026-12-22T22-18-38Z/commands.txt",
-      "name": "docs/generated/claims-index.json"
     }
   ],
   "rules": [
-    {
-      "file": ".claude/agents/impl-drift.md",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.claim_restated"
-    },
-    {
-      "file": ".claude/agents/impl-drift.md",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
-    },
-    {
-      "file": ".claude/agents/impl-drift.md",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
-    },
     {
       "file": "docs/instructions/agents/defect.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
@@ -157,14 +97,6 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
     },
     {
       "file": "docs/process/feature-work/part-2.md",
@@ -181,14 +113,6 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/tests/noted.rs",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     }
   ]
 }

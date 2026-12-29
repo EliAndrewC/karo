@@ -110,7 +110,7 @@ counted, and is the number measured or a guess?
 ## 5. Is everything in its right place, and do the parts add up?
 
 - **SETTLED BY**: the parts added together, beside a total found another way; how much could not be placed; and the largest part
-  beside the most it could possibly be.
+  beside the most it could possibly be. Where it tells a run's time by its steps, question 13 of [speed-ups.md](speed-ups.md) as well.
 - **DEEPER WHEN**: the two totals differ by more than one part in twenty (GUESS), what could not be placed is large enough to
   change the answer, or a part is at or over the most it could be. Then read what is behind that difference, and nothing else.
 - **What happened**: 648 lines about one tree's runs were filed under no task, so a report on that work missed them.

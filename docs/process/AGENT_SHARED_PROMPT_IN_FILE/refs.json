@@ -42,10 +42,6 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
-    },
-    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
@@ -136,14 +132,6 @@
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "citation": "// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/lib.rs",
-      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/lib.rs",
-      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     }
   ],
   "named_by": [
@@ -188,8 +176,6 @@
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
-    "rust/gate/crates/pages/src/runner.rs",
-    "rust/gate/crates/pages/src/runner/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
@@ -197,9 +183,6 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
-    "rust/maps/agent_sync/src/lib.rs",
-    "rust/maps/agent_sync/src/tests.rs",
-    "rust/maps/landing/src/tests.rs",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-builder-confine-hooks.sh"
   ],
@@ -231,10 +214,6 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "docs/process/question-lists/token-efficiency.md"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
-      "name": "rust/gate/crates/pages/src/runner.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -350,14 +329,6 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/pages/src/runner.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/pages/src/runner/tests.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/gate/crates/trials/src/measure/model_trial/runs.rs"
     },
     {
@@ -371,14 +342,6 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/maps/agent_sync/src/lib.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/maps/agent_sync/src/tests.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
@@ -415,10 +378,6 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
       "name": "rust/gate/crates/measure/src/measure/bug_origins/read.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
-      "name": "rust/gate/crates/pages/src/runner.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
@@ -599,14 +558,6 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/runner/tests.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
-    },
-    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
@@ -665,26 +616,6 @@
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/lib.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/lib.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/tests.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
-    },
-    {
-      "file": "rust/maps/agent_sync/src/tests.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
-      "file": "rust/maps/landing/src/tests.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
       "file": "tests/hooks/test-agent-prefix-hooks.sh",

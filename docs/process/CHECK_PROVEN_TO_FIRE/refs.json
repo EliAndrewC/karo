@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: CHECK_PROVEN_TO_FIRE.accepts_something -->"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: CHECK_PROVEN_TO_FIRE.known_cases_first -->"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "nothing to judge? <!-- PROCESS: CHECK_PROVEN_TO_FIRE.new_check_questioned -->"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
@@ -48,14 +36,6 @@
     {
       "file": "rust/gate/crates/core/src/record/args.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/citation_inventory.rs",
-      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/question_size.rs",
-      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ],
   "named_by": [
@@ -71,7 +51,6 @@
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/for-other-projects.md",
-    "docs/process/map-work-checklist.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
@@ -92,25 +71,11 @@
     "rust/gate/crates/measure_time/src/measure/task_time/tests.rs",
     "rust/gate/crates/measure_where/src/measure/feature_report/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
-    "rust/maps/checks/src/citation_inventory.rs",
-    "rust/maps/checks/src/question_size.rs",
-    "rust/maps/checks/src/question_size/tests.rs",
-    "rust/maps/checks/src/tree_scans/tests.rs",
-    "rust/maps/landing/src/cohort/tests.rs",
-    "rust/maps/measures/src/measure/maps_moved/tests.rs",
     "tests/hooks/hookrun.sh",
     "tests/hooks/main-session.sh",
     "tests/hooks/test-parts.2.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
-      "name": "docs/process/map-work-checklist.md"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
-      "name": "research/citation-rules.md"
-    },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
       "name": "tests/fixtures"
@@ -185,10 +150,6 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
-      "name": "docs/process/map-work-checklist.md"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "rust/gate/crates"
     },
     {
@@ -226,14 +187,6 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "rust/gate/crates/core/src/record/args/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
-      "name": "rust/maps/checks/src/question_size/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
-      "name": "rust/phases/src/driver/check/tests.rs"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
@@ -277,10 +230,6 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "tests/hooks/hookrun.sh"
     },
     {
@@ -301,26 +250,10 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
-      "name": "rust/phases/src/driver/check/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
       "name": "tests/fixtures"
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "CHECK_PROVEN_TO_FIRE.accepts_something"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "CHECK_PROVEN_TO_FIRE.known_cases_first"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "CHECK_PROVEN_TO_FIRE.new_check_questioned"
-    },
     {
       "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
@@ -399,30 +332,6 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/citation_inventory.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/question_size.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/question_size/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/checks/src/tree_scans/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/maps/measures/src/measure/maps_moved/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

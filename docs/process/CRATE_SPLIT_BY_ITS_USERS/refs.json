@@ -114,18 +114,6 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
     {
-      "file": "rust/maps/agent_sync/Cargo.toml",
-      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
-    },
-    {
-      "file": "rust/maps/reviews/Cargo.toml",
-      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
-    },
-    {
-      "file": "rust/maps/shared/Cargo.toml",
-      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind, CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
-    },
-    {
       "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     }
@@ -184,9 +172,6 @@
     "rust/guard/shared/tree_walk/Cargo.toml",
     "rust/guard/tree_rules/Cargo.toml",
     "rust/guard/upkeep/Cargo.toml",
-    "rust/maps/agent_sync/Cargo.toml",
-    "rust/maps/reviews/Cargo.toml",
-    "rust/maps/shared/Cargo.toml",
     "scripts/gates/karo-gate.sh",
     "tests/hooks/test-karo-gate.14.sh"
   ],
@@ -4085,15 +4070,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4102,10 +4079,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4118,10 +4091,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4193,31 +4162,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4226,10 +4171,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4262,10 +4203,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/graph.json",
@@ -4365,10 +4302,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/author"
     },
     {
@@ -4381,19 +4314,11 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/cohort"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/core"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
@@ -4461,23 +4386,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
@@ -4486,10 +4395,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
@@ -4518,10 +4423,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/rows.json",
@@ -4590,10 +4491,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t32-gate-link/results.md",
       "name": ".cargo/config.toml"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t32-gate-link/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t32-gate-link/results.md",
@@ -4726,10 +4623,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t50-gate-build-seconds/rows.tsv",
       "name": "rust/Cargo.toml"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t50-gate-build-seconds/rows.tsv",
-      "name": "rust/gate/crates/archive/src/ops.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t50-gate-build-seconds/rows.tsv",
@@ -4990,10 +4883,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t69-base-move-utc/rows.tsv",
       "name": "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t69-base-move-utc/rows.tsv",
-      "name": "rust/gate/crates/archive/src/ops.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t69-base-move-utc/rows.tsv",
@@ -6042,10 +5931,6 @@
   ],
   "rules": [
     {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
-    },
-    {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
@@ -6208,22 +6093,6 @@
     {
       "file": "rust/guard/shared/tree_walk/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
-    },
-    {
-      "file": "rust/maps/agent_sync/Cargo.toml",
-      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
-    },
-    {
-      "file": "rust/maps/reviews/Cargo.toml",
-      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
-    },
-    {
-      "file": "rust/maps/reviews/Cargo.toml",
-      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
-    },
-    {
-      "file": "rust/maps/shared/Cargo.toml",
-      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
       "file": "scripts/gates/karo-gate.sh",

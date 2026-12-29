@@ -205,9 +205,6 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history/02.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
-    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
-    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
-    "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
@@ -762,10 +759,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/answers-reader.md",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/answers-reader.md",
       "name": "405 T41"
     },
     {
@@ -818,10 +811,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
       "name": "405 T41"
     },
     {
@@ -834,15 +823,7 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/grades.md",
-      "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/grades.md",
       "name": "449 T247"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "docs/generated/claims-index.json"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
@@ -907,10 +888,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
       "name": "484 T04"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/why.md",
-      "name": "docs/generated/claims-index.json"
     }
   ],
   "rules": [

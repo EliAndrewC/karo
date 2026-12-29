@@ -22,38 +22,6 @@
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
     {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_escape"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
-    },
-    {
-      "file": "scripts/make/maps.mk",
-      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     }
@@ -71,10 +39,6 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/work-habits.md",
-    "rust/maps/landing/src/cohort.rs",
-    "rust/maps/landing/src/cohort/tests.rs",
-    "scripts/gates/cohort-gate.sh",
-    "scripts/make/maps.mk",
     "scripts/sync-with-main.sh"
   ],
   "names": [
@@ -83,20 +47,8 @@
       "name": "docs/process/work-habits.md"
     },
     {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
-      "name": "scripts/gates/cohort-gate.sh"
-    },
-    {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
       "name": "docs/process/feature-work/part-2.md"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
-      "name": "scripts/gates/cohort-gate.sh"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
-      "name": "specs/closed/features/386-landing-cohort/request.md"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
@@ -124,22 +76,6 @@
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/maps/landing/src/cohort.rs"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/maps/landing/src/cohort/tests.rs"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/maps/landing/src/cohort/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "scripts/gates/cohort-gate.sh"
-    },
-    {
-      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
       "name": "scripts/sync-with-main.sh"
     }
   ],
@@ -163,50 +99,6 @@
     {
       "file": "docs/process/work-habits.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.older_failure_apart"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_escape"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
-      "file": "scripts/gates/cohort-gate.sh",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
-    },
-    {
-      "file": "scripts/make/maps.mk",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
       "file": "scripts/sync-with-main.sh",

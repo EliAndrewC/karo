@@ -68,8 +68,6 @@
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "rust/gate/crates/lane/src/validation.rs",
     "rust/gate/crates/lane/src/validation/tests.rs",
     "rust/gate/crates/lane_dispatch/src/moves.rs",

@@ -154,7 +154,6 @@
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
-    "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -175,7 +174,6 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
-    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
@@ -185,7 +183,6 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
-    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
@@ -195,7 +192,6 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
-    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
@@ -212,37 +208,22 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
-    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
-    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
-    "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
-    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
-    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
     "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
-    "docs/process/PYTHON_TYPECHECK_ONE_SHOT/refs.json",
-    "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
-    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
-    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
-    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
-    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
-    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
@@ -1090,10 +1071,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
       "name": "rust/guard"
     },
     {
@@ -1219,10 +1196,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
       "name": "rust/guard/guide/03-guards.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
-      "name": "scripts/gates/review-tree.sh"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
@@ -1754,10 +1727,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
-      "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
       "name": "502 T59"
     },
     {
@@ -1802,14 +1771,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
-      "name": "rust/gate/crates/claims/src/claims/commands.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
-      "name": "rust/gate/crates/claims/src/claims/flight.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
       "name": "rust/gate/crates/land_run/src/cheap.rs"
     },
     {
@@ -1827,10 +1788,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
-      "name": "scripts/gates/claims-gate.sh"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
@@ -1863,10 +1820,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
       "name": "522 T55"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
-      "name": "research/downloads.md"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
@@ -1986,18 +1939,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
-      "name": "research/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
-      "name": "research/STYLE.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
-      "name": "research/downloads.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
       "name": "rust/guard/guide/03-guards.md"
     },
     {
@@ -2047,10 +1988,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
       "name": "519 T95"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
-      "name": "rust/gate/crates/owed/src/record/owed/tests.rs"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
@@ -2502,31 +2439,7 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "research/editing-the-record.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "research/record-checks.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "rust/gate/crates/bundle/src/record/bundle/modal.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
       "name": "rust/gate/crates/cohort/src/push.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "rust/gate/crates/owed/src/record"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "rust/gate/crates/registry/src/headings.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-      "name": "scripts/gates/entry-gate.sh"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
@@ -2559,10 +2472,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
       "name": "docs/process/efficiency-tooling/part-2.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
-      "name": "scripts/gates/cohort-gate.sh"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
@@ -2750,14 +2659,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
       "name": "523 T86"
     },
     {
@@ -2895,10 +2796,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
       "name": "docs/process/reviews/part-1.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
-      "name": "scripts/gates/review-tree.sh"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",

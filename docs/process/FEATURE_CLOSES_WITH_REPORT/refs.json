@@ -14,10 +14,6 @@
       "citation": "<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->"
     },
     {
-      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
-      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
-    },
-    {
       "file": "rust/gate/crates/cohort/src/close_check.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -178,11 +174,6 @@
     "docs/process/PLAN_READ_BY_SECTION/CLAUDE.md",
     "docs/process/PLAN_READ_BY_SECTION/ident.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -192,8 +183,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
-    "rust/gate/crates/claims/src/claims/impl_check.rs",
-    "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
     "rust/gate/crates/cohort/src/close_check.rs",
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/open_features/report.rs",
@@ -364,10 +353,6 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/impl_check/tests.rs"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/cohort/src/close_check/tests.rs"
     },
     {
@@ -503,10 +488,6 @@
       "name": "S1814"
     },
     {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements/results/2026-12-24T06-14-10Z/commands.txt",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
     },
@@ -527,10 +508,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.large_report_cut"
-    },
-    {
-      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -575,14 +552,6 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "FEATURE_CLOSES_WITH_REPORT.report_stands"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/cohort/src/close_check.rs",

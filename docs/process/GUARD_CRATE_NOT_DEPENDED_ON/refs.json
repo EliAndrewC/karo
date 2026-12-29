@@ -164,10 +164,6 @@
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/measurements/results/2026-12-24T08-26-05Z/commands.txt",
-      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

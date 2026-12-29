@@ -178,7 +178,6 @@
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "scripts/hooks/lib/failed-open-log.sh",
     "scripts/hooks/lib/guardlog.sh",
-    "tests/hooks/test-engine-freeze-hooks.sh",
     "tests/hooks/test-guard-log.sh"
   ],
   "names": [
@@ -373,10 +372,6 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "S2621"
-    },
-    {
-      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
-      "name": "research/source-attempts.jsonl"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
@@ -659,14 +654,6 @@
     {
       "file": "scripts/hooks/lib/guardlog.sh",
       "rule": "GUARD_FIRINGS_LOGGED.failure_swallowed"
-    },
-    {
-      "file": "tests/hooks/test-engine-freeze-hooks.sh",
-      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
-    },
-    {
-      "file": "tests/hooks/test-engine-freeze-hooks.sh",
-      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
     },
     {
       "file": "tests/hooks/test-guard-log.sh",

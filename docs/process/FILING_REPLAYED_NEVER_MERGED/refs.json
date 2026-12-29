@@ -117,9 +117,6 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
-    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
-    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
     "docs/process/PLAN_MERGED_BY_SECTION/history.md",
     "docs/process/PLAN_MERGED_BY_SECTION/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c5.md",
@@ -345,18 +342,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
-      "rule": "FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
-    },
-    {
-      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
-      "rule": "FILING_REPLAYED_NEVER_MERGED.not_under_a_session"
-    },
-    {
-      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
-      "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
-    },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c5.md",
       "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"

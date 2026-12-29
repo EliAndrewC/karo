@@ -177,11 +177,11 @@ fn a_list_takes_its_own_sorts_and_no_other_word() {
 fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let speed = of("Speed-up");
-    let other: Vec<usize> = (1..=9).chain([12]).collect();
+    let other: Vec<usize> = (1..=9).chain([12, 13]).collect();
     for (types, sort, asked) in [
         ("Lane, Speed-up", "other work", other.clone()),
         ("", "other work", other),
-        ("map,Speed-up", "map work", (1..=12).collect()),
+        ("map,Speed-up", "map work", (1..=13).collect()),
     ] {
         let block = speed
             .attached(&root(), (types, &["map work"]), false)

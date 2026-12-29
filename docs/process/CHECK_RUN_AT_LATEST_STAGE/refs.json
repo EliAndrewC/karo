@@ -128,8 +128,6 @@
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -146,7 +144,7 @@
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
-    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/builder-checks-comment-skip.md",
@@ -524,10 +522,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/results.md",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/results.md",
@@ -972,10 +966,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
       "name": "rust/gate/src/tests/operations.rs"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",

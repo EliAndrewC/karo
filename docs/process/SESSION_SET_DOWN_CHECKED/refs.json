@@ -165,10 +165,6 @@
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
-      "name": "rust/parked/src"
-    },
-    {
-      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "S29"
     },
     {
@@ -302,10 +298,6 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "name": "docs/process/WAIT_BOUNDED_BY_PRODUCER"
-    },
-    {
-      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
-      "name": "rust/parked/src"
     }
   ],
   "rules": [

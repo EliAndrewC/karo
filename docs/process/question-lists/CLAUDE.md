@@ -32,7 +32,8 @@ question's rows before you reword it.
 - `rule-text.md` - the nine questions for a page someone will act on, by whether it is new, changed, put right or standing. Not yet gone through by the GM.
 - `reviews.md` - the ten questions for work on the agents that judge: a new review, what one is told, when it is owed, or a standing one.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
-- `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
+- `speed-ups.md` - the eleven questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
+  its question 13 is asked of any report of where a run's time went;
   they took the place of the performance checklist's seven.
 - `speed-ups-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
 - `token-efficiency.md` - the seven questions for work that lets a session or an agent spend fewer tokens: whose they are, whether it need be

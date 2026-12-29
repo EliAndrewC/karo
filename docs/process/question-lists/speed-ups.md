@@ -3,15 +3,15 @@
 
 Load this file when: your task's type is Speed-up, or you judge someone's answers for one.
 
-Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22, in the form of the Hook list. He has not read this
-page. `make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read
-from this page, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first lists (S1092) will tune it.
+Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22. He has not read this page.
+`make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read from
+this page, and `make decide` and the hand-in ask for the answers (S1090).
 It was tried on five past cases: [speed-ups-tried.md](speed-ups-tried.md).
 
 A speed-up is work that leaves the outcome as it was and changes only the time or the memory it takes
-([types.md](types.md)); fewer tokens are [token-efficiency.md](token-efficiency.md)'s. There are ten questions, and two more for map work. The first five, and 12, are asked before the work starts,
-because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
-Question 12 came last (S1546), and the others kept their numbers, since tasks already filed hold them.
+([types.md](types.md)); fewer tokens are [token-efficiency.md](token-efficiency.md)'s. There are eleven questions,
+and two more for map work. The first five, 12 and 13 are asked before the work starts, because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
+Questions 12 (S1546) and 13 (S2907) came last, and the others kept their numbers, since tasks already filed hold them.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. The rules are in [answering.md](answering.md). A bar
@@ -31,6 +31,7 @@ marked GUESS has not been measured.
 | 10 | How does the work grow with the settlement? | both | no | yes |
 | 11 | Did any map move, and does it still keep the research? | both | no | yes |
 | 12 | What should the work take, and how far from that is it? | both | yes | yes |
+| 13 | Which turns could have been one command, and which steps could run side by side? | before | yes | yes |
 
 **Work of two types is not asked the same thing twice.** One answer serves both lists: question 1 here is question 1 of
 [hooks.md](hooks.md) for a hook made faster, and questions 8 and 12 here are 6 and 8, and 11, of [measurements.md](measurements.md). A task
@@ -106,9 +107,8 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   or save under a second each time (GUESS), or the count comes
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
-- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run. And 7.0 s at a
-  load of 48 fell to 2.2 at 20, where the old build fell by a third (S1768).
-- **It would have caught**: all seven.
+- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run.
+- **It would have caught**: all six.
 - **From**: RN-021, RN-046, RN-179, RN-181, RN-216; declined: pool-idle-ranking-parts, test-run-levers, staging-commit-fold; the
   performance checklist's third question. Answers RN-216.
 
@@ -125,8 +125,8 @@ another step, at another time, or under another name.
   new dependency goes to the tests or programs that use it, never to a library under the others; and an edit is made where fewer build on
   it, or what one landing makes others compile (1 to 86 minutes) is set against question 5's saving.
 - **What happened**: a stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been
-  written out in place. And two speed-ups to save 3 minutes a day (S2314, S2346) edited a crate that 95 of 97 are built on, about 28 minutes a landing.
-- **It would have caught**: the first, had anyone tried to name the work that was gone; and those two.
+  written out in place.
+- **It would have caught**: that, had anyone tried to name the work that was gone.
 - **From**: RN-009, RN-015, RN-090; the performance checklist's second question.
 
 ## 7. What does the faster way give up?
@@ -140,9 +140,8 @@ another step, at another time, or under another name.
   time in ten (GUESS). For the first, write a test in which that thing changes, or do not keep the result. For the second, set the
   minutes thrown away against those saved.
 - **What happened**: building before a review came back was worth it, as 5 of 69 blocked reviews undid any work. Starting a fix before
-  the fault was shown was not: the first idea of the fault was wrong in 8 of 42. A cheaper model took 2.7 times as long and cut a
-  question the GM had answered.
-- **It would have caught**: the second and the third, which were measured and not taken up.
+  the fault was shown was not: the first idea of the fault was wrong in 8 of 42.
+- **It would have caught**: the second, which was measured and not taken up.
 - **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet. Answers RN-082. Answers RN-124.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart, TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out -->
@@ -169,14 +168,8 @@ another step, at another time, or under another name.
   side, where the count is of calls inside one program, or where someone is to be told the seconds it saved. Where the figure meant to
   move did not, or another did, the figure itself may be wrong: read three of the things it counts, and look for the gain under another
   name.
-- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to the
-  re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1 and
-  6. An hour more went to running the whole program old and new, which changed nothing (S1831). And with the shared compile cache (S1527)
-  each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked only whether that beat
-  the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's first build read it. And
-  two builders waited 34 and 37 minutes on their own trials at a load of 45 to 98 on 22 cores (S2237, S2265); a replay had decided the first
-  already.
-- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the two trials; and the cache's two missing parts.
+- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part; the fixes were to the re-run. Three more: [speed-ups-tried.md](speed-ups-tried.md).
+- **It would have caught**: the first of those fixes, and so the choice of the next.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
 
@@ -188,9 +181,8 @@ another step, at another time, or under another name.
   figures, what was turned down, what would change our mind, and the date someone looks again. And who is told if the thing gets
   slower again, by which count.
 - **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving.
-- **What happened**: on 2026-11-26, 254 of the 267 things in force had no record of whether they worked. The GM also says that 3% here
-  and 3% there add up, and that a report ranked by size drops them.
-- **It would have caught**: little by itself. It is what lets question 4 find anything.
+- **What happened**: the GM says that 3% here and 3% there add up, and that a report ranked by size drops them.
+- **It would have caught**: little by itself; question 4 needs it.
 - **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question. Answers RN-136.
   Answers RN-216.
 
@@ -207,15 +199,28 @@ another step, at another time, or under another name.
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
   part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
 - **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come
-  under 300 MB, a guess, where about 40 should do (S128, S1543). And S2202 wrote "about 1 s" with no size, and its reviewer passed it; the
-  sum gives 0.4.
-- **It would have caught**: the three aims, before the work.
+  under 300 MB, a guess, where about 40 should do (S128, S1543).
+- **It would have caught**: the two aims, before the work.
 - **From**: RN-258; the hand-edit checklist's first question. Answers RN-258.
+
+## 13. Which turns could have been one command, and which steps could run side by side?
+
+Asked of any timed run, with a task or without: whoever reports where its time went answers it.
+
+- **SETTLED BY**: two lines, from question 1's list of every step. **Turns**: those that one command, or one message of several calls, could
+  have done, each by name, and for each other turn the answer it had to wait for. **Steps**: inside each command, each that ran after another,
+  by name, with what it must wait for: a file the other writes, an answer that decides whether it runs, a lock or a core they share.
+  One that waits for nothing is written `could run beside <step>`, with its seconds. "None" stands only beside the names of those looked at.
+- **DEEPER WHEN**: one waits for nothing, or only because it was written second. Then look at the other steps the same command starts, for
+  they were likely written so too, and mend it or file it. Few seconds are no reason to leave it unnamed.
+- **What happened**: a report of a task of 5 minutes 20 listed the document size check, the cited rules and the formatting one after
+  another, and `make decide` asked four times. It did not say what could go together; the GM asked.
+- **It would have caught**: both.
+- **From**: the GM, 2026-12-29.
 
 # Two more, for map work alone
 
-A task that is both Map and Speed-up answers these as well. None of the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19
-was map work, so nobody else is asked them.
+A task that is both Map and Speed-up answers these as well.
 
 ## 10. How does the work grow with the settlement?
 

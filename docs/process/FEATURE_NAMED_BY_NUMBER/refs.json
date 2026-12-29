@@ -80,10 +80,6 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
-      "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
       "name": "scripts/gates/karo-gate.sh"
     },
     {
@@ -233,10 +229,6 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
       "name": "docs/process/reviewer-notes/part-20.md"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
-      "name": "research/source-attempts.jsonl"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",

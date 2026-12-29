@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
     },
     {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "is left out on purpose. <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched -->"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`"
     },
@@ -270,7 +266,6 @@
     "docs/process/diff-run.md",
     "docs/process/feature-work/part-3.md",
     "docs/process/for-other-projects.md",
-    "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-3.md",
     "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
     "rust/gate/crates/plan/src/plan.rs",
@@ -298,10 +293,6 @@
     "rust/gate/crates/task_add/src/task_add/tests.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md",
-      "name": "docs/process/map-work-checklist.md"
-    },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
@@ -587,10 +578,6 @@
       "name": "S2576"
     },
     {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-figures.py",
-      "name": "research/questions"
-    },
-    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
       "name": "451 T289"
     },
@@ -779,10 +766,6 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",

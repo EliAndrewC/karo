@@ -121,10 +121,6 @@
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
       "name": "rust/gate/crates/task_add"
     },
     {

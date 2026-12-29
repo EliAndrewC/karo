@@ -111,8 +111,6 @@
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/ident.json",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
-    "docs/process/HEADLESS_SESSION_RESUMED/history.md",
-    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
@@ -451,10 +449,6 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
       "name": "rust/guard/shared/base/src/wait.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",

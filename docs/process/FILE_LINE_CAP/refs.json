@@ -119,7 +119,6 @@
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/scale.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
-    "rust/gate/crates/owed/src/record/owed/tests.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/gate.mk",
     "scripts/make/upkeep.mk"
@@ -216,14 +215,6 @@
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
       "name": "S1265"
-    },
-    {
-      "file": "docs/process/FILE_LINE_CAP/measurements/results/2026-12-24T06-16-21Z/commands.txt",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/FILE_LINE_CAP/why.md",
-      "name": "pool/legacy"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/why.md",

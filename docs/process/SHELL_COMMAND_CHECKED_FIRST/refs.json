@@ -348,10 +348,6 @@
       "name": "S2043"
     },
     {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-24/word-origin/run.sh",
-      "name": "rust/gate/crates/pages/src/runner/retry.rs"
-    },
-    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/results.md",
       "name": "S1047"
     },

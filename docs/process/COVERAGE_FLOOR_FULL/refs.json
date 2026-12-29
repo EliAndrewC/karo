@@ -168,7 +168,6 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
@@ -186,8 +185,6 @@
     "docs/process/TESTS_WRITTEN_WITH_CODE/CLAUDE.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
-    "docs/process/TEST_COST_EARNED/history.md",
-    "docs/process/TEST_COST_EARNED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
@@ -357,10 +354,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
       "name": "449 T72"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
-      "name": "rust/phases"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
@@ -832,10 +825,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/parked"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "scripts/gates/static-run.sh"
     },
     {
@@ -875,10 +864,6 @@
       "name": "rust/guard"
     },
     {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/b-red-first.log",
-      "name": "rust/browser"
-    },
-    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2700-moved-messages/results.md",
       "name": "S2700"
     },
@@ -901,10 +886,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "docs/process/efficiency-tooling/part-1.md"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
-      "name": "rust/parked"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",

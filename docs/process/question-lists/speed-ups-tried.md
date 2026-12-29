@@ -39,3 +39,32 @@ None of the five had a quiet time on record.
 
 Seen since (2026-12-28, S2449), and why question 8 now turns down a program built at another `opt-level` for a trial: S2373's builder set `opt-level = 3` on
 four crates, before its change and after, and waited 35 minutes on the builds, at a load of 38 to 93 on 22 cores, for parts of 0.02 to 1.4 processor seconds.
+
+# Cases of questions 6, 7, 8, 9 and 12, moved here to make room (2026-12-29, S2907)
+
+- With the shared compile cache (S1527) each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It
+  was asked only whether that beat the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a
+  task's first build read it. Question 8 would have caught the two missing parts.
+- Two builders waited 34 and 37 minutes on their own trials at a load of 45 to 98 on 22 cores (S2237, S2265); a replay had decided the first
+  already. Question 8 would have caught both trials.
+- A change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1 and 6. An hour more
+  went to running the whole program old and new, which changed nothing (S1831). Question 8 would have caught the hour.
+- Two speed-ups to save 3 minutes a day (S2314, S2346) edited a crate that 95 of 97 are built on, about 28 minutes a landing. Question 6 would
+  have caught them.
+- A cheaper model took 2.7 times as long and cut a question the GM had answered. Question 7 would have caught it; it was measured and not taken up.
+- On 2026-11-26, 254 of the 267 things in force had no record of whether they worked: question 9.
+- S2202 wrote "about 1 s" with no size, and its reviewer passed it; the sum gives 0.4. Question 12 would have caught it.
+
+# Question 13, tried on one run
+
+On paper, 2026-12-29 (S2907), on the run it came from: the first tier's steps as `scripts/make/builder-checks.mk` starts them.
+
+| Step | What it must wait for |
+|---|---|
+| **The formatting** | the conflict check, whose answer decides whether anything runs |
+| **The document size check** | nothing the formatting writes, as that rewrites Rust files alone: could run beside it, 0.3 s |
+| **The cited rules** | the formatting, whose files it reads |
+| **The tests** | the formatting, whose files are compiled, and the red of a check before them, which ends the run |
+
+So formatting and tests, which the GM's message names as a pair, cannot start together, and the size check can. S2905 has the rest of these steps.
+**Turns**: the four asks of `make decide` were two refusals, a repeat and a pass. The repeat waited for nothing. One run proves little.

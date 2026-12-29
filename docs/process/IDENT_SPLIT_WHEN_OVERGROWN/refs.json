@@ -94,10 +94,6 @@
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/looks.jsonl",
       "name": "S1371"
     },
     {

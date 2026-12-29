@@ -117,10 +117,6 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
-      "name": "research/archive/gm-copies.json"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "rust/gate/crates/core/src/record/repo.rs"
     },
     {
@@ -286,14 +282,6 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
       "name": "S2583"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
-      "name": "research/archive/gm-copies.json"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
-      "name": "research/sources/_front.html"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",

@@ -119,8 +119,6 @@
     "docs/process/PLAN_MERGED_BY_SECTION/history.md",
     "docs/process/PLAN_MERGED_BY_SECTION/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
-    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
-    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/CLAUDE.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
@@ -323,10 +321,6 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": ".tooling/logs"
-    },
-    {
-      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
-      "name": "specs/closed/features/318-grow-outward-no-restart/plan.md"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",

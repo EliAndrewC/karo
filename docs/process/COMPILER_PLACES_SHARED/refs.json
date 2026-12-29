@@ -735,10 +735,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/big-run.sh",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/big-run.sh",
       "name": "451 T347"
     },
     {
@@ -883,10 +879,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-run.sh",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-run.sh",
       "name": "451 T347"
     },
     {
@@ -908,18 +900,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-runs.txt",
       "name": "rust/gate/crates/measure/src/lib.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-runs.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-runs.txt",
-      "name": "rust/gate/crates/owed/src/item_relabel.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-runs.txt",
-      "name": "rust/gate/crates/owed/src/record/leaves.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-runs.txt",
@@ -987,15 +967,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
-      "name": "rust/gate/crates/pool"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
@@ -1012,14 +984,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
@@ -1423,19 +1387,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/runs.txt",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/runs.txt",
       "name": "rust/gate/crates/reviews"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/who-cpu.py",
       "name": "461 T249"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/cold-run.sh",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/cold-run.sh",
@@ -1460,10 +1416,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md",
@@ -1691,10 +1643,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md",
       "name": "scripts/gates/static-run.sh"
     },
     {
@@ -1707,14 +1655,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate"
     },
     {
@@ -1723,15 +1663,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
@@ -1740,10 +1672,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
@@ -1759,10 +1687,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/downloads"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/land"
     },
     {
@@ -1775,31 +1699,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
@@ -1808,10 +1708,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
@@ -1824,10 +1720,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/case-holds.txt",
@@ -2251,10 +2143,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/out.txt",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/out.txt",
       "name": "rust/gate/crates/lane_base"
     },
     {
@@ -2316,10 +2204,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/results.md",
       "name": "rust/Cargo.toml"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/results.md",
-      "name": "rust/embed"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/results.md",
@@ -2475,10 +2359,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
       "name": "rust/gate"
     },
     {
@@ -2487,23 +2367,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
       "name": "rust/gate/crates/author"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/bundle"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
       "name": "rust/gate/crates/checks"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
@@ -2547,27 +2415,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
-      "name": "rust/gate/crates/registry"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/out.txt",
@@ -2627,23 +2475,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
       "name": "rust/gate"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
       "name": "rust/gate/crates/arbiter"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
@@ -2655,19 +2491,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
       "name": "rust/gate/crates/cohort"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
       "name": "rust/gate/crates/core"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out-from-05.txt",
@@ -2751,23 +2579,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
       "name": "rust/gate"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
       "name": "rust/gate/crates/arbiter"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
@@ -2779,19 +2595,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
       "name": "rust/gate/crates/cohort"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
       "name": "rust/gate/crates/core"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/out.txt",
@@ -3103,10 +2911,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
       "name": "rust/gate"
     },
     {
@@ -3136,10 +2940,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
@@ -3183,27 +2983,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
@@ -3212,10 +2992,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/out.txt",
@@ -3539,19 +3315,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/bundle"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/gate/crates/checks"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
@@ -3567,10 +3335,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/downloads"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/gate/crates/land"
     },
     {
@@ -3583,27 +3347,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
@@ -3612,10 +3356,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
@@ -3631,19 +3371,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/gate/crates/uncited"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/guard"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/crate-builds.tsv",
-      "name": "rust/phases"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/results.md",

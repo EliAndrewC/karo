@@ -32,10 +32,6 @@
     {
       "file": "rust/guard/shared/os/src/arena.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "scripts/gates/entry-gate.sh",
-      "citation": "# PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     }
   ],
   "named_by": [
@@ -49,40 +45,24 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history/01.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/claims-blocks.json",
-    "rust/building_maps/src/raster.rs",
-    "rust/embed/src/host.rs",
-    "rust/embed/src/host/tests.rs",
-    "rust/embed/src/lib.rs",
-    "rust/embed/src/places.rs",
-    "rust/embed/src/places/tests.rs",
-    "rust/embed/src/room.rs",
-    "rust/embed/src/room/tests.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/places/src/lib.rs",
     "rust/gate/crates/places/src/tests.rs",
-    "rust/gate/crates/record/src/record/tests/turns.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/os/src/arena.rs",
-    "rust/guard/shared/os/src/arena/tests.rs",
-    "rust/maps/tasks/src/own_lists.rs",
-    "scripts/gates/entry-gate.sh"
+    "rust/guard/shared/os/src/arena/tests.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
-      "name": "docs/process/audits/record-places.md"
-    },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "S1305"
@@ -137,14 +117,6 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "rust/building_maps/src/raster/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "rust/embed/src/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/gate/crates/measure/src/preflight/tests.rs"
     },
     {
@@ -186,56 +158,12 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
       "name": ".settings/project/names.toml"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
-      "name": "rust/building_maps/src/raster.rs"
     }
   ],
   "rules": [
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
-    },
-    {
-      "file": "rust/building_maps/src/raster.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.width_measured"
-    },
-    {
-      "file": "rust/embed/src/host.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
-    },
-    {
-      "file": "rust/embed/src/host.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
-    },
-    {
-      "file": "rust/embed/src/host/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
-    },
-    {
-      "file": "rust/embed/src/host/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
-    },
-    {
-      "file": "rust/embed/src/lib.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
-    },
-    {
-      "file": "rust/embed/src/places.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
-    },
-    {
-      "file": "rust/embed/src/places/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
-    },
-    {
-      "file": "rust/embed/src/room.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
-    },
-    {
-      "file": "rust/embed/src/room/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
     },
     {
       "file": "rust/gate/crates/measure/src/measure.rs",
@@ -255,10 +183,6 @@
     },
     {
       "file": "rust/gate/crates/places/src/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
-    },
-    {
-      "file": "rust/gate/crates/record/src/record/tests/turns.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
@@ -288,14 +212,6 @@
     {
       "file": "rust/guard/shared/os/src/arena/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "rust/maps/tasks/src/own_lists.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
-    },
-    {
-      "file": "scripts/gates/entry-gate.sh",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     }
   ]
 }

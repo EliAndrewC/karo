@@ -129,7 +129,6 @@
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
-    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -140,7 +139,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
-    "map-data/interactive/CLAUDE.md",
     "rust/gate/crates/checks/src/checks/run_plausible.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/tests.rs",
@@ -169,19 +167,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
-      "name": "rust/building_maps"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
-      "name": "rust/maps"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
-      "name": "rust/maps/guards"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -301,14 +287,6 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "map-data/interactive/assets"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "rust/building_maps"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/gate"
     },
     {
@@ -389,14 +367,6 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "map-data/interactive/assets"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "rust/building_maps"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "rust/gate"
     },
     {
@@ -406,22 +376,6 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "rust/maps/record"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "rust/maps/shared"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
@@ -458,14 +412,6 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
       "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
-      "name": "map-data/interactive/assets"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
-      "name": "rust/building_maps"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
@@ -548,10 +494,6 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
-    },
-    {
-      "file": "map-data/interactive/CLAUDE.md",
-      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/run_plausible.rs",

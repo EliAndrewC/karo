@@ -266,10 +266,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "S29"
     },
     {
@@ -559,10 +555,6 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.py",
       "name": "477 T656"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.txt",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/extract.py",

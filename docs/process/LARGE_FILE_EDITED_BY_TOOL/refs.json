@@ -6,114 +6,17 @@
       "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
     },
     {
       "file": "docs/process/worktrees/part-1.md",
       "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock -->"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-109.md",
     "docs/instructions/any-session.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
@@ -126,16 +29,7 @@
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/for-other-projects.md",
-    "docs/process/worktrees/part-1.md",
-    "rust/gate/crates/pages/src/research_claims.rs",
-    "rust/gate/crates/pages/src/research_claims/moving.rs",
-    "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
-    "rust/gate/crates/pages/src/research_claims/tests.rs",
-    "rust/maps/guards/src/guards/claims_file_hooks.rs",
-    "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
-    "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-    "scripts/make/record.mk",
-    "tests/hooks/test-claims-file-hooks.sh"
+    "docs/process/worktrees/part-1.md"
   ],
   "names": [
     {
@@ -196,27 +90,11 @@
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
-      "name": "rust/gate/crates/pages/src/research_claims/moving.rs"
-    },
-    {
-      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
-      "name": "rust/gate/crates/pages/src/research_claims/tests.rs"
-    },
-    {
-      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
-      "name": "rust/maps/guards/src/guards/claims_file_hooks.rs"
-    },
-    {
-      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
       "name": "S1667"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
       "name": "523 T77"
-    },
-    {
-      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/measurements/looks.jsonl",
-      "name": "rust/gate/crates/pages/src/research_claims/moving.rs"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/measurements/looks.jsonl",
@@ -227,18 +105,6 @@
     {
       "file": "docs/instructions/any-session.md",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -283,102 +149,6 @@
     {
       "file": "docs/process/worktrees/part-1.md",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "scripts/make/record.mk",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "tests/hooks/test-claims-file-hooks.sh",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "tests/hooks/test-claims-file-hooks.sh",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     }
   ]
 }

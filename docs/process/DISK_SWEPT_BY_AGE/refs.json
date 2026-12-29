@@ -502,8 +502,6 @@
     "docs/process/GATE_ASKS_FREE_DISK/refs.json",
     "docs/process/GATE_ASKS_FREE_DISK/why.md",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/why.md",
     "docs/process/audits/citation-trials.md",
@@ -890,10 +888,6 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md",
-      "name": "rust/gate/crates/registry/src/lib.rs"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md",
       "name": "462 T278"
     },
     {
@@ -919,10 +913,6 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.sh",
       "name": "rust/gate/crates/measure"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.sh",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.tsv",
@@ -991,10 +981,6 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",

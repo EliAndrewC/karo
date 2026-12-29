@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->"
-    },
-    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->"
     },
@@ -54,9 +50,8 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
-    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
-    "docs/process/approach-checklist.md",
     "docs/process/hand-edit-checklist.md",
     "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/hand_answers.rs",
@@ -140,16 +135,12 @@
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm"
     },
     {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",

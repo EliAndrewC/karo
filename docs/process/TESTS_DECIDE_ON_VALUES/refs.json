@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought -->"
-    },
-    {
       "file": "docs/process/process-decisions/part-10.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
     },
@@ -146,12 +142,8 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
-    "docs/process/TEST_COST_EARNED/CLAUDE.md",
-    "docs/process/TEST_COST_EARNED/history.md",
-    "docs/process/TEST_COST_EARNED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
-    "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
@@ -655,10 +647,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/results.md",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/results.md",
       "name": "477 T624"
     },
     {
@@ -691,14 +679,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate"
     },
     {
@@ -707,15 +687,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -724,10 +696,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -740,10 +708,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -819,35 +783,11 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/plan"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/process_checks"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -856,10 +796,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -892,10 +828,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/runs.tsv",
@@ -991,10 +923,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tasks.tsv",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tasks.tsv",
       "name": "rust/gate"
     },
     {
@@ -1091,14 +1019,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate"
     },
     {
@@ -1107,15 +1027,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1124,10 +1036,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1140,10 +1048,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1219,35 +1123,11 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/plan"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/process_checks"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1256,10 +1136,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1292,10 +1168,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv",
@@ -1383,14 +1255,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate"
     },
     {
@@ -1399,15 +1263,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1416,10 +1272,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1432,10 +1284,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1511,35 +1359,11 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/plan"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/process_checks"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1548,10 +1372,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/rustc"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1584,10 +1404,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/walls.tsv",
@@ -1715,19 +1531,11 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
       "name": "rust/gate/crates/checks"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
@@ -1827,15 +1635,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
       "name": "rust/gate/crates/pace"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/pages"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
@@ -1844,18 +1644,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
       "name": "rust/gate/crates/process_checks"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
@@ -2035,15 +1823,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/archive"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/author"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2052,10 +1832,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/ci"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/claims"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2072,10 +1848,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/diffrun"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/downloads"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2171,15 +1943,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/pace"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/pages"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2191,23 +1955,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/pool"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/process_checks"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/registry"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2228,10 +1976,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/rustc_base"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/semantic"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2264,10 +2008,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/uncited"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
@@ -2651,14 +2391,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/archive/src/store/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/claims/src/claims/report/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/diffrun/src/reuse/tests/e2e.rs"
     },
     {
@@ -2811,10 +2543,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/owed/src/record/delta/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/plan/src/plan/history/tests/e2e.rs"
     },
     {
@@ -2824,10 +2552,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/record/src/record/fragment_move/tests.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
@@ -3046,14 +2770,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/tables.txt",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
-    },
-    {
-      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
-      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
     },
     {
       "file": "docs/process/process-decisions/part-10.md",

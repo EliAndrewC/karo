@@ -826,10 +826,6 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
     },
     {
-      "file": "rust/maps/lane/src/idle.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.research_idle`"
-    },
-    {
       "file": "scripts/make/gm.mk",
       "citation": "# PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
@@ -1165,10 +1161,6 @@
     "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/desk.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/desk/tests.rs",
-    "rust/maps/lane/src/idle.rs",
-    "rust/maps/lane/src/idle/tests.rs",
-    "rust/maps/lane/src/places/tests.rs",
-    "rust/maps/lane/src/tests.rs",
     "scripts/make/gm.mk",
     "scripts/make/lane.mk",
     "scripts/make/measure.mk",
@@ -3940,22 +3932,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks/desk/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
-    },
-    {
-      "file": "rust/maps/lane/src/idle.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
-    },
-    {
-      "file": "rust/maps/lane/src/idle/tests.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
-    },
-    {
-      "file": "rust/maps/lane/src/places/tests.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
-    },
-    {
-      "file": "rust/maps/lane/src/tests.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
     },
     {
       "file": "scripts/make/gm.mk",

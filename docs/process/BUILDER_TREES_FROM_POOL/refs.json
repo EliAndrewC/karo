@@ -189,8 +189,6 @@
     "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
-    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
-    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
@@ -1831,10 +1829,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
       "name": "scripts/hooks/lib/put-back.sh"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
-      "name": "tests/hooks/test-karo-gate.21.sh"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",

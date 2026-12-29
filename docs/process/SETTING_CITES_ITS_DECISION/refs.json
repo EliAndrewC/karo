@@ -81,10 +81,6 @@
     },
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
-      "name": "rust/maps"
-    },
-    {
-      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
       "name": "479 T06"
     },
     {
@@ -130,10 +126,6 @@
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
-      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

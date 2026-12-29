@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
-      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
-      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
-    },
-    {
       "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
       "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
     },
@@ -70,11 +62,8 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "rust/gate/crates/checks/builder-steps.json",
-    "rust/gate/crates/claims/src/claims/carry/staged.rs",
-    "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
     "rust/gate/crates/land_filing/src/process_refs.rs",
@@ -125,10 +114,6 @@
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
       "name": "528 T31"
-    },
-    {
-      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/carry/staged.rs"
     },
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
@@ -187,14 +172,6 @@
     {
       "file": "rust/gate/crates/checks/builder-steps.json",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
-      "rule": "LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
-      "rule": "LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",

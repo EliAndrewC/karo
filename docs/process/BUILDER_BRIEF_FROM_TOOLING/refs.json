@@ -757,14 +757,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/ALL-TABLES.txt",
-      "name": "rust/gate/crates/pool/src/cache/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/ALL-TABLES.txt",
-      "name": "scripts/hooks/karo-guard.sh"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/ALL-TABLES.txt",
       "name": "451 T226"
     },
     {
@@ -773,43 +765,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": ".claude/agents/impl-drift.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": ".claude/agents/quote-check.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
       "name": ".claude/settings.json"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "pool/hamlets"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "pool/hamlets/kuwabata/kuwabata.spec.json"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "pool/magistracies"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "research/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "research/questions/0057-marshes-and-wetlands-shitchi.html"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "research/size-limits.json"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "research/source-attempts.jsonl"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
@@ -821,51 +777,11 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/bundle/src/record/bundle/check.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/claims/src/claims"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/claims/src/claims/grammar.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/claims/src/claims/index.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/claims/src/claims/triage/kept.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
       "name": "rust/gate/crates/core/src/build.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
       "name": "rust/gate/crates/land"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/owed/src/record/triage/change.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
@@ -882,54 +798,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/driver/toe.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/brook.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/build.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/dry.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/polder.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/ponds.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/rules.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/field/staged.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/seat.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "rust/phases/src/seat/margins.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
@@ -1117,31 +985,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "pool/magistracies"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "research/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "research/questions/0057-marshes-and-wetlands-shitchi.drawing.html"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "research/record-checks.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
       "name": "rust/gate"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/gate/crates/bundle"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
@@ -1153,47 +997,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/gate/crates/record"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/phases/src/driver.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/phases/src/driver/check.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/phases/src/driver/plan.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/phases/src/driver/toe.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "rust/phases/src/field/dry.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
@@ -1422,14 +1226,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m2.txt",
       "name": "rust/gate/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m2.txt",
-      "name": "rust/gate/crates/pool/src/cache/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m2.txt",
-      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m3c.py",
@@ -2965,14 +2761,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/claims/src/claims/carry.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/claims/src/claims/carry/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "rust/gate/crates/comments/src/comment_form/deletes.rs"
     },
     {
@@ -3630,10 +3418,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "tests/hooks/sync-with-main-cases.land.sh"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "tests/hooks/test-pair-hooks.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",

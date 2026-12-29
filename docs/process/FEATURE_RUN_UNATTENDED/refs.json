@@ -103,10 +103,6 @@
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/why.md",
       "name": "docs/process/BUILDER_ACCOUNT_BY_KNOB/why.md"
-    },
-    {
-      "file": "docs/process/FEATURE_RUN_UNATTENDED/why.md",
-      "name": "rust/parked/src"
     }
   ],
   "rules": [

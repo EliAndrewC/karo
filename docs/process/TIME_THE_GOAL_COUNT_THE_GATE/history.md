@@ -1,32 +1,3 @@
-## What the work should take, or a gain over the old figure (2026-12-25, S1546)
-
-- **Weighed**: whether planned speed work is judged by its gain or by what the work should take; which decision holds that rule; and
-  whether the answer is only asked for, or held at the hand-in. The GM asked for it that day, after RN-258.
-- **Taken**: `should_take_worked_out`, in this decision: it says what a speed change is judged by, and owns the list that asks it.
-  `HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take` points here. Answers RN-258 with `should_take_worked_out`.
-- **Taken**: `unfinished_names_next`, for the Speed-up list alone. Answers RN-258 with `unfinished_names_next`.
-- **Rejected**: the gain as the measure: S128 aimed at 300 MB, a guess, where about 40 should do.
-- **Rejected**: `HAND_EDIT_CHECKLIST_ANSWERED` as its home: it speaks of fixes made with no task.
-- **Rejected**: `QUESTIONS_ANSWERED_IN_PROPORTION` as its home: it says how a list is answered, not what good speed work is.
-- **Rejected**: a refusal of the whole hand-in until the work is near its floor: the GM wants a partial gain landed.
-- **Rejected**: the figure as the gate: the GM's ruling of 2026-10-27 that no timing is one (`F435/request.md`) stands.
-- **Rejected**: the Measurement type owed by every tool that reads logs: nine more questions for one. Their own lists ask it in a sentence.
-- **Rejected**: the same refusal for a measurement: work measured far above its floor is a finding, not a fault of the measuring.
-- **Reopens**: over the two weeks after, speed-ups handed in without the arithmetic, or one reopened for the same slowness.
-
-## A pair of runs, or the count alone, for a small change (2026-12-25, S1837)
-
-- **Weighed**: whether every speed-up owes a run of the old program against the new, or a small one may rest on its count. Three speed-ups under
-  ten code lines were handed in from 2026-12-24T05Z to 12-26T03:46Z, and all three made the runs: S1728, S1606 and S1650.
-- **Taken**: `small_change_counted`: S1728's runs took about an hour of its 86 minutes and changed nothing
-  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`). S1606's, by turns, showed no gain past the old way's own spread.
-- **Taken**: counts of the whole program are spared with its times: S1728's hour went to counting git's starts in both programs.
-- **Rejected**: no timing for any small change: S1650 ran the same work side by side, so only its times, 24 s to 5 s, could show the gain.
-- **Rejected**: the look before the change dropped too: S1606's found that one rustfmt a file was the larger part, which became S1650.
-- **Rejected**: the count for a change of any size: a larger one may add work that its own count does not see.
-- **Rejected**: a refusal in the tooling: nothing refuses a timing made or left out, and a check would cost each small change another answer.
-- **Reopens**: a change so spared whose step is filed again as slow, or found to do more of something its count left out.
-
 ## A shortfall judged by a bar, or told apart (2026-12-26, S1965)
 
 - **Weighed**: whether a speed-up that brings less than expected is judged by whether it pays, or its shortfall is first explained. The shared
@@ -178,3 +149,16 @@
 - **Rejected**: an optimized build as the way to make a tool quick: the build is itself a wait, and `trial_not_waited_out` turns it down for trials.
 - **Measurements**: `measurements/2026-12-28/s2522-own-tool-minutes/results.md`.
 - **Reopens**: measurements past 10 minutes on their own tool in more than 1 of 10, or one whose rule, tried on a short window, was found wrong on the full ones.
+
+## What could go together, asked of the whole run (2026-12-29, S2907)
+
+- **Weighed**: a first attempt: `make rule-history` shows no entry on it. Question 2 asks whether the one step being mended could run beside
+  the work. Nothing asked it of the whole run, nor of its turns. The GM, that day: "it should kind of just be a standard part of our analysis".
+- **Taken**: question 13 of `speed-ups.md`, and `checklist_answered` has it answered by whoever reports a timed run, task or none: the report
+  that lacked it was made in talk, with no task.
+- **Taken**: an answer by name, with what each step waits for: a bare "none" looks the same as not having looked.
+- **Rejected**: more words in question 1 or 2: each is answered in a sentence or two, and the turns would be lost there.
+- **Rejected**: a bar in seconds under which a step is left out: the GM cares less for the 0.3 s than for "what else could be parallelized and isn't".
+- **Rejected**: a refusal in the tooling: whether a step must wait is read from what it does.
+- **Rejected**: a search for others' practice: the question is the GM's own, and settles no method.
+- **Reopens**: a report of a run's time that the GM has to ask this of again, or ten answers in which no step or turn was ever found.

@@ -178,12 +178,8 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
-    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/history.md",
-    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
-    "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
-    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
@@ -581,18 +577,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/bundle/src/record/bundle/depiction.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/claims/src/claims/grammar.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/claims/src/claims/tunables.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/gate/crates/cohort/src/push.rs"
     },
     {
@@ -617,27 +601,11 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/owed/src/record/modals/labeled.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/owed/src/record/triage/change.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/pages/src/research_claims/moving.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/gate/crates/plan/src/plan/history/index.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/gate/crates/plan/src/plan/lint/task_line.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/research/src/record/items.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
@@ -710,10 +678,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
       "name": "rust/gate/crates/plan/src/plan/record.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
-      "name": "rust/gate/crates/pool/src/maps/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
@@ -890,10 +854,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
       "name": "451 T158"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-day.txt",
-      "name": "rust/gate/crates/pool/src/maps/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-day.txt",
@@ -3196,10 +3156,6 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
       "rule": "BUILDER_CONTEXT_CAP.cap"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
-      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "docs/process/audits/builder-read-bar.md",

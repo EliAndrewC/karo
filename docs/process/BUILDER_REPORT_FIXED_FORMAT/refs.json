@@ -209,10 +209,6 @@
       "name": "451 T253"
     },
     {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-parts.py",
-      "name": "rust/gate/crates/claims"
-    },
-    {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-results.md",
       "name": "405 T32"
     },

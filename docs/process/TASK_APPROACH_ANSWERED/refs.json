@@ -10,36 +10,8 @@
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
     },
     {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->"
-    },
-    {
       "file": "docs/process/feature-work/part-3.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.where_section_owed -->"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.map_work_questioned -->"
     },
     {
       "file": "docs/process/tooling-checklist.md",
@@ -250,10 +222,6 @@
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
-      "file": "rust/maps/landing/src/cohort/known.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
-    },
-    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
     },
@@ -273,8 +241,6 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
-    "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
-    "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
@@ -288,17 +254,13 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
-    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
-    "docs/process/approach-checklist.md",
     "docs/process/audits/citation-trials/526-T52.md",
-    "docs/process/audits/doc-rules-engine-and-map-steps.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
-    "docs/process/map-work-checklist.md",
     "docs/process/tooling-checklist.md",
     "docs/process/work-habits.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
@@ -323,19 +285,9 @@
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
-    "rust/maps/landing/src/cohort/known.rs",
-    "rust/maps/landing/src/cohort/tests.rs",
     "scripts/make/tasks.mk"
   ],
   "names": [
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
-      "name": "docs/process/approach-checklist.md"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
-      "name": "docs/process/map-work-checklist.md"
-    },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
       "name": "docs/process/tooling-checklist.md"
@@ -347,10 +299,6 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": ".claude/agents/spec-fidelity.md"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -495,14 +443,6 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
       "name": "527 T71"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "docs/process/approach-checklist.md"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -659,30 +599,6 @@
       "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
     },
     {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.asked_where_written"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.property_traced"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
     },
@@ -741,10 +657,6 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
     },
     {
       "file": "docs/process/tooling-checklist.md",
@@ -1001,14 +913,6 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/known.rs",
-      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
-    },
-    {
-      "file": "rust/maps/landing/src/cohort/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
     },
     {
       "file": "scripts/make/tasks.mk",

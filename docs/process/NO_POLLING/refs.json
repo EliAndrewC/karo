@@ -30,14 +30,6 @@
       "citation": "<!-- PROCESS: NO_POLLING.workflow_waited_in_turn -->"
     },
     {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "citation": "// PROCESS: `NO_POLLING.busy_waits`"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "citation": "// PROCESS: `NO_POLLING.slow_waits`"
-    },
-    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
       "citation": "// PROCESS: `NO_POLLING.review_waited_by_reply`"
     },
@@ -231,8 +223,6 @@
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/why.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "docs/process/HEADLESS_SESSION_RESUMED/history.md",
-    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
@@ -273,7 +263,6 @@
     "rust/gate/crates/lane_flow/src/flow/tests/filing.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/measured.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
-    "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/lint/perf_line.rs",
     "rust/gate/crates/plan/src/plan/lint/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/checklist.rs",
@@ -367,10 +356,6 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
-      "name": "rust/gate/crates/pages/src/runner.rs"
-    },
-    {
-      "file": "docs/process/NO_POLLING/history.md",
       "name": "S1646"
     },
     {
@@ -428,10 +413,6 @@
     {
       "file": "docs/process/NO_POLLING/history/01.md",
       "name": "483 T33"
-    },
-    {
-      "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/gate/crates/pages/src/runner/tests.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -614,14 +595,6 @@
     {
       "file": "docs/process/procedures/close-out.md",
       "rule": "NO_POLLING.workflow_waited_in_turn"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "rust/gate/crates/pages/src/runner.rs",
-      "rule": "NO_POLLING.slow_waits"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",

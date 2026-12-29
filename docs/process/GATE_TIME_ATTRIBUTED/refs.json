@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named -->"
-    },
-    {
       "file": "docs/process/iteration-loop/part-2.md",
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.clock_read -->"
     },
@@ -121,7 +117,6 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-102.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_STEP_WEIGHED/history/03.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
@@ -136,10 +131,6 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
-    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",
-    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
@@ -837,10 +828,6 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
       "name": "scripts/hooks/lib/tool-source.sh"
     },
     {
@@ -1010,24 +997,12 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
-    },
-    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/03.md",
       "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
-    },
-    {
-      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",
-      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
       "file": "docs/process/claims-index.json",
