@@ -14,13 +14,15 @@ A process change is any change to how our process behaves or what it asks: a rul
   another in `rule` where that fits now, before anything is built. A task briefed again is compared with that commit, not its filing. A moved
   task's filing is its first, under the name it had then. Otherwise there is no file and no line in the brief: a new history
   entry is left to `block_asked`, and a rule that is `unsettled`, cannot be read or is not named to `unnamed_refused`.
-- `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints the heading and `Reopens` line of each
-  history entry to look at, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
+- `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints each
+  history entry to look at, by its heading and `Reopens` line or whole, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
   cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and
   the form of the trigger it owes. A field with no rule yet is told so, and nobody is sent to find one there.
+  `make rule-history` gives whoever asks of the tree the same, card's words and trigger's form above the entries: a task whose field names no
+  rule as its builder starts is shown its history nowhere else. With `HISTORIES=` it gives headings.
 - `block_asked`: a tooling task's file carries six questions, written there by `make task-add` from `docs/process/tooling-checklist.md`: the
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does

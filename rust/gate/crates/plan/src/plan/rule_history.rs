@@ -17,6 +17,10 @@
 // WHAT AN ANSWER LEFT OUT (`left_out.rs`): asked by `make decide`, it gives of the same entries those that the answers do not name.
 //
 // Every asker is in the program (S2304): `make decide` once started the gate again for each rule, and each start read every history.
+//
+// WHOEVER ASKS OF THE TREE (no HISTORIES=) is a builder whose task named no rule at its start, for the most part, and has what
+// `make plan-section` gives one whose task did: the card's words, the trigger's form, and the entries that name the rule whole while `ROOM`
+// holds them. Given headings alone, 66 of 74 such builders then opened the rule's own pages (S2938, 2026-12-28 to 12-29).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
 
 use std::collections::BTreeSet;
@@ -33,9 +37,26 @@ use super::rule::{card, card_path, cited, split, HOME};
 
 mod left_out;
 mod same_files;
+mod trigger;
 mod words;
 pub(super) use left_out::{left_out, Left};
 pub(super) use same_files::same_files;
+pub(super) use trigger::trigger;
+
+// The most bytes of entries shown whole for one task, all its rules together: a GUESS, room for some seven of the middle entry's 783.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
+pub(super) const ROOM: usize = 6_000;
+
+// How `report` gives the entries to read first.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Form {
+    // each by its heading and its `Reopens` lines
+    Headings,
+    // those that name the rule whole while `ROOM` holds them, below the card's words and the trigger's form
+    Builder,
+    // each with all its words
+    Whole,
+}
 
 pub const USAGE: &str =
     "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a review bundle's folder of the decisions its change wrote in>]\n   or: make rule-history WORDS=\"<words>|<other words>\" [HISTORIES=<the same>]\n";
@@ -220,7 +241,12 @@ pub fn cli(args: &[String]) -> Option<String> {
     };
     let rule = split(cite)?;
     let root = Path::new(root);
-    Some(report(root, from.unwrap_or(root), rule, files, false))
+    let form = if from.is_some() {
+        Form::Headings
+    } else {
+        Form::Builder
+    };
+    Some(report(root, from.unwrap_or(root), rule, files, form))
 }
 
 // The entries to read first and those near, each with why it is there.
@@ -258,6 +284,21 @@ fn whole_entry(e: &Entry, why: &str) -> String {
     format!("- {}: {} [{why}] {}\n{body}\n", e.ident, e.heading, e.at)
 }
 
+// One entry whole where it names the rule and `room`, in bytes, still holds it, which it is then taken from; else by its heading.
+fn fitted(e: &Entry, why: &str, (ident, rule): (&str, &str), room: &mut usize) -> String {
+    if !e.names(ident, rule) || e.text.len() > *room {
+        return printed(e, why);
+    }
+    *room -= e.text.len();
+    whole_entry(e, "whole")
+}
+
+// The words of `rule` on the card whose text is `text`, "" for one that is not there.
+fn words_of(text: &str, rule: &str) -> String {
+    let found = card(text).into_iter().find(|(name, _)| name == rule);
+    found.map(|(_, words)| words).unwrap_or_default()
+}
+
 // What is shown of the rule, the entry of the task `own` left out; None where the tree holds no decisions. The entries that name the rule are
 // given whole, the newest first, while `room`, in bytes, holds them; what they take is taken from it.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
@@ -272,17 +313,10 @@ pub(super) fn first(
         let (first, near) = parted(root, &entries, (ident, rule), &[]);
         let others = |e: &Entry| !e.sources.contains(own);
         let first = first.iter().filter(|(e, _)| others(e));
-        let first = first.map(|(e, why)| {
-            if !e.names(ident, rule) || e.text.len() > *room {
-                return printed(e, why);
-            }
-            *room -= e.text.len();
-            whole_entry(e, "whole")
-        });
+        let first = first.map(|(e, why)| fitted(e, why, (ident, rule), room));
         let text = std::fs::read_to_string(root.join(card_path(ident))).unwrap_or_default();
-        let words = card(&text).into_iter().find(|(name, _)| name == rule);
         Shown {
-            words: words.map(|(_, words)| words).unwrap_or_default(),
+            words: words_of(&text, rule),
             first: first.collect(),
             others: near.iter().filter(|(e, _)| others(e)).count(),
         }
@@ -290,15 +324,14 @@ pub(super) fn first(
 }
 
 // What is printed of the earlier attempts at a rule, the decisions under `from` in place of the tree's where it is another folder; the entries
-// to read first with all their words where `whole`.
+// to read first as `form` says.
 pub(super) fn report(
     root: &Path,
     from: &Path,
     (ident, rule): (&str, &str),
     files: &[String],
-    whole: bool,
+    form: Form,
 ) -> String {
-    let first_as = if whole { whole_entry } else { printed };
     let (texts, entries) = if from == root {
         (histories::of(root), of_tree(root))
     } else {
@@ -314,18 +347,30 @@ pub(super) fn report(
     if !entries.iter().any(|e| e.names(ident, rule)) {
         md.push_str("No history entry names it.\n");
     }
-    for (title, of, one) in [
-        ("TO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does", first, first_as),
-        ("NEAR, the decision's other entries and those naming a rule the files cite", near, printed),
-    ] {
-        let _ = write!(md, "\n{title}: {}\n{}", of.len(), shown(&of, one));
+    // above the entries, since a long list is often cut at its end
+    if form == Form::Builder {
+        let text = texts.get(&card_path(ident)).map_or("", String::as_str);
+        let words = words_of(text, rule);
+        if !words.is_empty() {
+            let _ = writeln!(md, "Its card says: {words}");
+        }
+        md += &trigger("<task>", (ident, rule), true);
     }
+    let mut room = ROOM;
+    let mut one = |e: &Entry, why: &str| match form {
+        Form::Headings => printed(e, why),
+        Form::Builder => fitted(e, why, (ident, rule), &mut room),
+        Form::Whole => whole_entry(e, why),
+    };
+    let to_read: String = first.iter().map(|(e, why)| one(e, why)).collect();
+    let beside: String = near.iter().map(|(e, why)| printed(e, why)).collect();
+    let _ = write!(md, "\nTO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does: {}\n{to_read}", first.len());
+    let _ = write!(
+        md,
+        "\nNEAR, the decision's other entries and those naming a rule the files cite: {}\n{beside}",
+        near.len()
+    );
     md
-}
-
-// `of` as `one` prints each.
-fn shown(of: &[(&Entry, String)], one: fn(&Entry, &str) -> String) -> String {
-    of.iter().map(|(e, why)| one(e, why)).collect()
 }
 
 // What is said of a rule that stands on no card, "" for one that does.

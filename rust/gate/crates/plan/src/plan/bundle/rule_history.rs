@@ -10,12 +10,12 @@
 use std::path::Path;
 
 use super::super::rule::{split, HOME};
-use super::super::rule_history::{self, report, Left};
+use super::super::rule_history::{self, report, Form, Left};
 
 // The earlier attempts at the rule `cited`, beside `files`, the decisions under `place` in place of the tree's.
 pub(in crate::plan) fn printed(tree: &Path, place: &Path, cited: &str, files: &[String]) -> String {
     match split(cited).filter(|_| tree.join(HOME).is_dir()) {
-        Some(rule) => report(tree, place, rule, files, true),
+        Some(rule) => report(tree, place, rule, files, Form::Whole),
         None => format!("NOT READ: `make rule-history RULE={cited}` found no decisions here. Its earlier attempts are not known.\n"),
     }
 }

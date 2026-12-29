@@ -12,7 +12,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::super::super::super::rule::{split, Named, Said, Way, FIELD, HOME};
+use super::super::super::super::rule::{split, Named, Said, Way, FIELD};
 use super::super::super::super::rule_history;
 use super::super::{read, said_in, ANSWER, CHANGE};
 use super::left_out::as_written;
@@ -21,22 +21,14 @@ use super::left_out::as_written;
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
 const ATTEMPT: usize = 2;
 
-// The most bytes of entries shown whole for one task, all its rules together: a GUESS, room for some seven of the middle entry's 783.
-// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
-const ROOM: usize = 6_000;
-
-// The form of the trigger that the hand-in asks for, by which nobody opens an `ident.json` to find one.
-// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
-fn trigger(own: &str, named: &Named) -> String {
+// The form of the trigger that the task `own` owes for the rule `named`.
+fn form(own: &str, named: &Named) -> String {
     // a feature's task stands there as `F529.T05`
     let task = own
         .split_once(' ')
         .map_or_else(|| own.to_owned(), |(f, t)| format!("F{f}.{t}"));
-    let past = match named.way {
-        Way::Serves => "",
-        Way::Changes | Way::Adds => "\"past_cases\": \"<as question 7 answers>\", ",
-    };
-    format!("The trigger to add to `triggers` of {HOME}/{}/ident.json, a miss being a figure `above` or `below` its line: {{\"kind\": \"looks\", \"task\": \"{task}\", \"rule\": \"{}\", {past}\"figures\": {{\"works\": {{\"target\": \"<make target and its words>\", \"figure\": \"<words it prints> ([0-9.]+)\", \"above\": 5, \"before\": 9}}, \"unbroken\": {{\"by_hand\": \"<what is counted, where, its line>\", \"no_command\": \"<why no command prints it>\"}}, \"used\": {{<either form>}}}}}}; `\"ongoing\": true` on a figure whose miss is damage that goes on\n", named.ident, named.rule)
+    let past = named.way != Way::Serves;
+    rule_history::trigger(&task, (&named.ident, &named.rule), past)
 }
 
 // Has `section` an answer to question 2?
@@ -63,7 +55,7 @@ pub(super) fn shown(root: &Path, dir: &Path, (task, section): (&str, &str), said
     };
     let own = as_written(dir, task);
     let mut out = format!("==> {task}: WHAT WAS TRIED BEFORE at its rule, for question 2 of a process change. Read it before you choose the approach. It is what the work needs of its decision's pages, and the entries are the form of the one you write last in history.md: open no card, history or ident.json whole; one shown by its heading alone, at its line, where it is of your trouble\n");
-    let mut room = ROOM;
+    let mut room = rule_history::ROOM;
     for rule in named {
         let cited = rule.cited();
         let found = split(&cited).and_then(|r| rule_history::first(root, r, &own, &mut room));
@@ -84,7 +76,7 @@ pub(super) fn shown(root: &Path, dir: &Path, (task, section): (&str, &str), said
     }
     out += &named
         .first()
-        .map_or_else(String::new, |rule| trigger(&own, rule));
+        .map_or_else(String::new, |rule| form(&own, rule));
     out
 }
 

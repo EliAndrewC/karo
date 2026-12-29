@@ -162,14 +162,6 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
-      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
-      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -298,12 +290,20 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_history.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_history/left_out.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history/same_files.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_history/trigger.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history/words.rs",
@@ -537,6 +537,7 @@
     "rust/gate/crates/plan/src/plan/rule_history/same_files.rs",
     "rust/gate/crates/plan/src/plan/rule_history/same_files/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_history/tests.rs",
+    "rust/gate/crates/plan/src/plan/rule_history/trigger.rs",
     "rust/gate/crates/plan/src/plan/rule_history/words.rs",
     "rust/gate/crates/plan/src/plan/rule_history/words/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs",
@@ -700,6 +701,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2592"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2938"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1627,6 +1632,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2938"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "529 T05"
     },
     {
@@ -2264,6 +2273,18 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2688-search/results.md",
       "name": "S2688"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s2938-no-rule-yet/after.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s2938-no-rule-yet/results.md",
+      "name": "S2474"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s2938-no-rule-yet/results.md",
+      "name": "S2938"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
@@ -3960,10 +3981,6 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
@@ -4214,6 +4231,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_history/trigger.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history/words.rs",

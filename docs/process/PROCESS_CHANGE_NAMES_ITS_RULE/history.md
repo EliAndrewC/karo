@@ -1,3 +1,18 @@
+## The command gives what the page gives, for a task that names no rule yet (2026-12-29, S2938, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after S2474 and S2550, not enough because the rule was too loose: both serve a task whose field names a rule as its
+  builder starts. S2474's figure counted every builder, so it read 95 of 309. Of the 197 shown their rule's entries, 10 ran the command for that rule.
+- **Weighed**: **The cause**: 161 of 414 builders of a day started with no rule in the field, and learn it from the work. The command is
+  their one way to the history, and it gave headings: of the 74 who ran it, 66 then opened the rule's card, history or `ident.json`, 33.8 KB at the middle one.
+- **Weighed**: 529 T12 (nobody is sent to find a rule at the start) stands. S2066 (a path the shell misread), S2544 and 529 T03 (the reviewer's
+  reading): other troubles.
+- **Taken**: `make rule-history` gives the card's words, the trigger's form and the entries that name the rule whole, in the room S2550 set.
+- **Taken**: S2474's figure counts those shown their rule's entries, which is what it could change.
+- **Rejected**: rules guessed from the task's text, the tasks it names and their rules, shown at the start: right for 10 of 61 such tasks.
+- **Rejected**: the call itself taken away: a page cannot show the history of a rule that nobody has named.
+- **Measurements**: `2026-12-29/s2938-no-rule-yet/results.md`.
+- **Reopens**: half or more of those builders still opening the rule's own pages after the command.
+
 ## One process change in five has its rule judged (2026-12-28, S2561, `one_in_five_judged`, `judged_without_a_plan_review`)
 
 - **Weighed**: a further attempt after S2544, S2565, S2592 and S2587, not enough because other: S2544 built the lot and left it to the GM, S2565 put it to him,

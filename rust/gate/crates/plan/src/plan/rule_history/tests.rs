@@ -49,7 +49,7 @@ pub(super) fn world(tag: &str) -> TempDir {
 fn the_entries_that_name_the_rule_or_share_a_source_stand_first_and_the_decision_s_others_after() {
     let dir = world("rule-history");
     let root = dir.display().to_string();
-    let said = asked(&["WOKEN.only_to_act", &root]);
+    let said = asked(&["--histories", &root, "WOKEN.only_to_act", &root]);
     let (first, near) = said.split_once("\nNEAR").unwrap();
     assert!(first.starts_with("rule-history: WOKEN.only_to_act\n\nTO READ FIRST"),);
     let entries: Vec<&str> = first.lines().skip(3).collect();
@@ -129,4 +129,30 @@ fn the_decisions_a_review_holds_are_read_in_the_tree_s_place() {
             && !said.contains("Wakes that")
     );
     assert!(said.contains("- CITED: Of the tree") && !said.contains("- ESCAPED"));
+}
+
+// Would catch a builder whose task named no rule at its start sent on to the card, the history and the `ident.json`: the rule's words, an entry
+// that names it or the trigger's form not given whole; and entries given whole without end, or one past the room left out.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
+#[test]
+fn asked_of_the_tree_it_gives_the_rule_its_entries_and_the_trigger_s_form_whole() {
+    let dir = world("rule-history-builder");
+    let root = dir.display().to_string();
+    let said = asked(&["WOKEN.only_to_act", &root]);
+    let (top, entries) = said.split_once("\nTO READ FIRST").unwrap();
+    assert!(top.starts_with("rule-history: WOKEN.only_to_act\nIts card says: a.\nThe trigger to add to `triggers` of docs/process/WOKEN/ident.json"), "{top}");
+    assert!(top.contains("\"task\": \"<task>\", \"rule\": \"only_to_act\", \"past_cases\""));
+    let named = "- WOKEN: Wakes that asked nothing (2026-12-25, 526 T20; the GM, RN-7) [whole] docs/process/WOKEN/history.md:1\n- **Weighed**: a or b.\n- **Taken**: `only_to_act`.\n";
+    assert!(entries.contains(named), "{entries}");
+    assert!(entries.contains("- STATUS: The status line (2026-12-24, 524 T13) [shares 524 T13]"));
+    assert!(entries.contains("- WOKEN: The watchdog (2026-12-26, S9) [the same decision]"));
+    let long = "word ".repeat(1_300);
+    put(
+        &dir,
+        "docs/process/CITED/history.md",
+        &format!("## Long (2026-12-27, S31)\n\n`WOKEN.only_to_act` {long}\n"),
+    );
+    let said = asked(&["WOKEN.only_to_act", &root]);
+    assert!(said.contains("- CITED: Long (2026-12-27, S31) [names the rule]"));
+    assert!(said.contains(named) && !said.contains("word word"));
 }
