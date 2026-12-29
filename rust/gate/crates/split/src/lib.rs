@@ -1,8 +1,6 @@
 // The factory's tooling told apart from the map project: which side each tracked file is on ([`sides`]), a task by what its header says
-// ([`tasks`]), what ties the two together ([`ties`]), `make split-count` ([`count`]), the renaming of the move ([`rename`]), and the check of the ties a
-// change adds ([`added`]).
+// ([`tasks`]), what ties the two together ([`ties`]), `make split-count` ([`count`]), and the renaming of the move ([`rename`]).
 
-pub mod added;
 pub mod count;
 pub mod rename;
 pub mod sides;

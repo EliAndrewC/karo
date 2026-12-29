@@ -217,7 +217,6 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_process_checks",
  "karo_gate_rustc_base",
- "karo_gate_split",
  "karo_gate_tree",
  "karo_held_git",
  "karo_hooks",
@@ -919,7 +918,6 @@ version = "0.1.0"
 dependencies = [
  "karo_base",
  "karo_gate_core",
- "karo_gate_split",
  "karo_held_git",
  "karo_lane_facts",
  "karo_os",
@@ -1283,7 +1281,6 @@ name = "karo_gate_split"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "karo_base",
  "karo_gate_comments",
  "karo_gate_core",
  "karo_gate_tree",

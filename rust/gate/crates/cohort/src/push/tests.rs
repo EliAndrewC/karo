@@ -708,7 +708,7 @@ fn the_make_page_row_runs_in_process() {
 }
 
 // Would catch a row of the record's asked by a call into its crate, which the push is not built on.
-// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 #[test]
 fn the_record_and_glossary_rows_are_the_gate_s_commands() {
     karo_project::testkit::shop();

@@ -9,7 +9,7 @@
 // scratch repository say, is a project that names nothing.
 //
 // A FILE THAT DOES NOT PARSE is said and the next place asked, so that a merge's conflict marks in one tree take no name from the guards.
-// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.marked_stay_behind
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

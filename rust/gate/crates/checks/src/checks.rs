@@ -117,11 +117,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("tool-signals") => (tool_signals::USAGE_LOG_TOOL, tool_signals::cli(rest, root)),
         Some("feature-sets") => (guard_deps::feature_sets::USAGE_LOG_TOOL, guard_deps::feature_sets::cli(rest)),
         Some("make-lists") => (make_lists::USAGE_LOG_TOOL, make_lists::cli(rest)),
-        // the factory's ties to the project it works on that a change adds, by the code that counts them (F532)
-        Some("split-ties") => {
-            let said = karo_gate_split::added::cli(rest);
-            (karo_gate_split::added::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
-        }
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
         Some("gm-attributions") => (gm_attributions::USAGE_LOG_TOOL, gm_attributions::cli(rest)),

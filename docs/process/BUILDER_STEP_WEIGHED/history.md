@@ -10,9 +10,17 @@
 - **Rejected**: a date in place of a task: nothing closes on a date, and a guessed one would file a step still needed.
 - **Reopens**: a step taken out late whose row said `for good`, or an ended one filed and put back.
 
+## 2026-12-29: the check of new ties to the map project is taken out (S2901)
+
+- **Weighed**: a further attempt after F532.T06, which put the step in, not enough because other: its row did not say until when it was needed. S2906 has every row say so.
+- **Taken**: by `taken_out_stays_out`, unchanged: its row is `out`, on the GM's words of 2026-12-29. It ran 49 times in karo's first 12 minutes after the
+  move, 0.20 s at the median, and 726 times in the 19 hours before it, 17.5 min of builders' wait (the event logs' `check:split-ties` lines). Why it is needed no more: `MAP_DECISIONS_MARKED_APART`.
+- **Rejected**: the step made faster (S2816, withdrawn): what is not needed is not made cheap.
+- **Reopens**: the GM's word, as for every step that is `out`.
+
 ## 2026-12-28: the check of new ties to the map project has its row (F532.T06)
 
-- **Weighed**: a first attempt: no step refused such a tie before. What it refuses and why is `MAP_DECISIONS_MARKED_APART.new_tie_refused`, with its figures.
+- **Weighed**: a first attempt: no step refused such a tie before. What it refuses and why is `new_tie_refused` of `MAP_DECISIONS_MARKED_APART`, with its figures.
 - **Taken**: by `row_judged`, unchanged: the row of `check split-ties`, for 171 ties in a day (`measurements/2026-12-28/f532-split-ties/`), asked only where a
   file of code changed. Its minutes a tie are a guess and its time an estimate, both said so in the row; `builder-step-check` judges it as it lands.
 - **Reopens**: the step above 0.5 s a run in a day's log.

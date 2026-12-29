@@ -102,7 +102,7 @@ impl Lists {
     // # Errors
     // [`Lists::from`]'s.
     pub fn read(tree: &Path) -> Result<Self, String> {
-        Self::from(&Source::Tree(tree.to_owned()))
+        Self::from(&Source(tree.to_owned()))
     }
 
     // The lists as `source` has them.

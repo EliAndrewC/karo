@@ -33,9 +33,6 @@ research tools too.
   agents, settings, question lists). A test that holds a list of the factory's against its own tree lets these alone be missing, so it passes in the
   factory's repository by itself (`karo_project::testkit::elsewhere`). A name that the code no longer spells goes out of it.
 
-`make builder-checks` refuses a tie of the kinds `dependencies`, `paths` and `words` that a change adds, and a new code file on no side (`check split-ties`), by
-these lists as the tree has them. It has no escape: take the name from the project's settings, or put a wrong side or word right here, with its reason, in the same change.
-
 What a file is built on needs no word: `TIES=dependencies` and `TIES=needs` follow each path in the Rust code to the file that defines what it
 names, so a map module inside one of the factory's crates shows at each line that uses it. A line built on another crate of the other side
 is told by the `Cargo.toml` alone, where that of its own crate names it.

@@ -27,7 +27,6 @@ karo_gate_core = { path = "../core" }
 karo_gate_process_checks = { path = "../process_checks" }
 karo_gate_rustc_base = { path = "../rustc_base" }
 # the ties a change adds between the factory and the project it works on (F532)
-karo_gate_split = { path = "../split" }
 karo_gate_tree = { path = "../tree" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }

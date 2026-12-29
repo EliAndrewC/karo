@@ -393,24 +393,6 @@ done
 # S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
 ok "...and the disk is not asked for one: the tree already read says" \
    '! grep "check make-lists --delta" "$Q/scripts/make/builder-checks.mk" | grep -q "ls-files"'
-# F532: a new tie to the project is asked for only where code changed, in a repository that says which files are whose. Would catch a start of
-# the program that every document pays for, and a red that stops nobody.
-# Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
-sided() { case ",$ASKED," in *",check split-ties,"*) true ;; *) false ;; esac; }
-echo a > "$Q/code.sh"; steps ''
-ok "a repository that tells no sides apart: no tie is asked for" '[ "$RC" = 0 ] && ! sided'
-mkdir -p "$Q/.settings/split" "$Q/docs"; echo '{}' > "$Q/.settings/split/sides.json"; rm "$Q/code.sh"
-g -C "$Q" add -A; g -C "$Q" commit -qm sides; echo a > "$Q/docs/a.txt"; echo a > "$Q/a.md"; steps ''
-ok "documents alone changed: none either" '[ "$RC" = 0 ] && ! sided'
-echo a > "$Q/code.sh"; steps '1 check split-ties'
-ok "a new file of code: it is, and a red stops the run" '[ "$RC" != 0 ] && sided && stops'
-steps '2 check split-ties'
-ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && sided && ! stops'
-mkdir -p "$Q/rust/gate/crates/split/src"; echo a > "$Q/rust/gate/crates/split/src/ties.rs"
-g -C "$Q" add -A; g -C "$Q" commit -qm "the check"; echo b > "$Q/rust/gate/crates/split/src/ties.rs"; steps '1 check split-ties'
-ok "...and the check itself changed: its red is shown and not counted" \
-   '[ "$RC" = 0 ] && sided && ! stops && case $OUT in *"split-ties (above) does not count here"*) true ;; *) false ;; esac'
-g -C "$Q" reset -q --hard HEAD~2
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that

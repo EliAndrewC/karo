@@ -1,7 +1,6 @@
 // Which file each path in the tree's Rust code leads to, so that code built on a module of the other side is seen where no `Cargo.toml`
 // tells it: the module stands in a crate of its user's own side. A path is followed through `use`, a re-export included, to the module that
-// defines what it names. A file is read when a path first leads to it, below its crate's `lib.rs` or `main.rs`, so that a check of a few lines
-// reads a few files. One that no crate declares is one alone.
+// defines what it names. A file is read when a path first leads to it, below its crate's `lib.rs` or `main.rs`. One that no crate declares is one alone.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -191,36 +190,14 @@ impl Modules {
         }
     }
 
-    // The module that the file at `path` was with the text `gone`, put where its folders say it stood.
-    fn before(&mut self, path: &str, gone: &str) -> usize {
-        let home = self.home(path);
-        let parent = self.down(path, &home).map(|(at, left)| {
-            // the file still stands, or its folder's module does
-            if left == 0 {
-                self.all[at].parent
-            } else {
-                at
-            }
-        });
-        self.put(path, gone, &home, parent)
-    }
-
-    // What the file at `path` is built on across the line, on the lines that `wanted` takes: as it stands, or by its earlier text `gone`. What
-    // its own crate's `Cargo.toml` tells already is left out.
+    // What the file at `path` is built on across the line. What its own crate's `Cargo.toml` tells already is left out.
     #[must_use]
-    pub fn ties(
-        &mut self,
-        path: &str,
-        lists: &Lists,
-        gone: Option<&str>,
-        wanted: &dyn Fn(usize) -> bool,
-    ) -> HashMap<usize, Built> {
+    pub fn ties(&mut self, path: &str, lists: &Lists) -> HashMap<usize, Built> {
         let mut out: HashMap<usize, Built> = HashMap::new();
         if !path.ends_with(".rs") {
             return out;
         }
-        let first = gone.map(|text| self.before(path, text));
-        let Some(first) = first.or_else(|| self.at(path)) else {
+        let Some(first) = self.at(path) else {
             return out;
         };
         let side = lists.side(path);
@@ -233,7 +210,7 @@ impl Modules {
         let own: Vec<Vec<Vec<Part>>> = own.map(|n| n.code.paths.clone()).collect();
         for (at, paths) in own.iter().enumerate() {
             for written in paths {
-                let Some(last) = written.last().filter(|last| wanted(last.line)) else {
+                let Some(last) = written.last() else {
                     continue;
                 };
                 let Some((to, _)) = self.follow(first + at, &code::names(written), FOLLOWED) else {

@@ -75,7 +75,7 @@ fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, Stri
         return Ok(listed(&lists, paths, side));
     }
     karo_os::steps::at("split-count:reader");
-    let mut reader = Reader::of(&Source::Tree(root.to_owned()), paths, &lists)?;
+    let mut reader = Reader::of(&Source(root.to_owned()), paths, &lists)?;
     karo_os::steps::at("split-count:ties");
     Ok(match wanted {
         Wanted::Unplaced => unplaced(&reader, &lists, paths, root),

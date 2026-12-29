@@ -1,6 +1,6 @@
 // What ties the factory to the map project, line by line: a tie is one name of the other side on one line, counted once however often the
 // line says it. The six kinds are those of F532's FR-006. Which side a file is on comes from [`crate::sides`], the map project's words from
-// `words.json` beside those lists, and both are read from the tree judged, so that the count and a check of new code never disagree.
+// `words.json` beside those lists, and both are read from the tree judged.
 //
 // A path is taken first ([`paths`]) and its words are not counted again; what is left of the line is looked through for the words
 // ([`words`]). A dependency's own line in a `Cargo.toml` is that tie and no other. A line of Rust code is first asked what it is built on
@@ -119,13 +119,6 @@ pub struct Tie {
 // What a file marked `held` is shown by where it names nothing of the factory's: general code that the factory calls, or a rule in plain words.
 const HELD: &str = "held, and names nothing of the factory's";
 
-// Which text of a file is read: the one that stands in the tree, or one it had before.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Text {
-    Stands,
-    Gone,
-}
-
 pub struct Reader<'t> {
     lists: &'t Lists,
     words: Words,
@@ -190,17 +183,6 @@ impl<'t> Reader<'t> {
     // The ties of the file at `path`, whose text is `text`, in the order of its lines. A file that is on neither side ties nothing.
     // What its Rust code is built on is read from the tree's own text of it, not from `text`.
     pub fn ties(&mut self, path: &str, text: &str) -> Vec<Tie> {
-        self.ties_on(path, text, Text::Stands, &|_| true)
-    }
-
-    // [`Reader::ties`] on the lines that `wanted` takes alone.
-    pub fn ties_on(
-        &mut self,
-        path: &str,
-        text: &str,
-        which: Text,
-        wanted: &dyn Fn(usize) -> bool,
-    ) -> Vec<Tie> {
         let side = self.lists.side(path);
         let (depends, names) = match side {
             Some(Side::Factory) if place::document(path) => (Kind::Dependencies, Kind::Documents),
@@ -214,17 +196,13 @@ impl<'t> Reader<'t> {
             .matter(path)
             .filter(|_| names == Kind::Candidates);
         let read = matter != Some(Matter::Used);
-        let gone = (which == Text::Gone).then_some(text);
-        let mut built = self.modules.ties(path, self.lists, gone, wanted);
+        let mut built = self.modules.ties(path, self.lists);
         let mut places = Places::of(path, text);
         let mut manifest = path.ends_with("Cargo.toml").then(Manifest::default);
         let mut out = Vec::new();
         for (n, line) in (1..).zip(text.lines()) {
             let at = places.next(line);
             let package = manifest.as_mut().and_then(|m| m.package(path, line));
-            if !wanted(n) {
-                continue;
-            }
             let built = built.remove(&n).unwrap_or_default();
             let mut found = match package {
                 Some((package, place)) => {

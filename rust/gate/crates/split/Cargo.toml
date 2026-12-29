@@ -1,5 +1,5 @@
 # The factory's tooling told apart from the map project (F532): the side of each tracked file, by the lists of `.settings/split/`. A crate of
-# its own, so that the count and a check of new code read the lists by the same code.
+# its own, since the count and the renaming read the lists by the same code.
 [package]
 name = "karo_gate_split"
 version = "0.1.0"
@@ -16,7 +16,6 @@ fancy-regex = { workspace = true }
 karo_gate_comments = { path = "../comments" }
 karo_gate_core = { path = "../core" }
 karo_gate_tree = { path = "../tree" }
-karo_base = { path = "../../../guard/shared/base" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_records = { path = "../../../guard/shared/records" }
 karo_text = { path = "../../../guard/shared/text" }

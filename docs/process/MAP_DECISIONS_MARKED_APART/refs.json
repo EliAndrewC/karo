@@ -74,10 +74,6 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
-      "file": "rust/gate/crates/pace/src/pace/new_ties.rs",
-      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
       "file": "rust/gate/crates/process_claims/Cargo.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -94,10 +90,6 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
-      "file": "rust/gate/crates/split/src/added.rs",
-      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
       "file": "rust/gate/crates/split/src/count.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
@@ -110,10 +102,6 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
-      "file": "rust/gate/crates/split/src/ties/paths.rs",
-      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
       "file": "rust/gate/crates/split/src/ties/single.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
@@ -123,15 +111,11 @@
     },
     {
       "file": "rust/guard/shared/project/src/lib.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
-    },
-    {
-      "file": "scripts/make/builder-checks.mk",
-      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     }
   ],
   "named_by": [
@@ -177,32 +161,24 @@
     "rust/gate/crates/core/src/record.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/measure/src/measure.rs",
-    "rust/gate/crates/pace/src/pace/new_ties.rs",
-    "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
     "rust/gate/crates/process_claims/Cargo.toml",
     "rust/gate/crates/round_marks/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/held_crates.rs",
     "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
     "rust/gate/crates/spec_files/Cargo.toml",
-    "rust/gate/crates/split/src/added.rs",
-    "rust/gate/crates/split/src/added/tests.rs",
     "rust/gate/crates/split/src/count.rs",
     "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/split/src/rename.rs",
     "rust/gate/crates/split/src/rename/tests.rs",
     "rust/gate/crates/split/src/sides.rs",
     "rust/gate/crates/split/src/sides/tests.rs",
-    "rust/gate/crates/split/src/ties/paths.rs",
-    "rust/gate/crates/split/src/ties/paths/tests.rs",
     "rust/gate/crates/split/src/ties/single.rs",
     "rust/gate/crates/split/src/ties/single/tests.rs",
     "rust/gate/crates/split/src/ties/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/project.rs",
     "rust/guard/shared/project/src/lib.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks.rs",
-    "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
-    "scripts/make/builder-checks.mk",
-    "tests/hooks/test-makefile-layout.sh"
+    "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs"
   ],
   "names": [
     {
@@ -247,6 +223,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/split/elsewhere.json"
     },
     {
@@ -268,6 +248,18 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2837"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2901"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T06"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T08"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -311,11 +303,31 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T28"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T30"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T38"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T39"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T40"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T41"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T48"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1015,10 +1027,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "rust/gate/crates/pace/src/pace/new_ties.rs"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/plan"
     },
     {
@@ -1048,10 +1056,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/spec_files"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "rust/gate/crates/split/src/added.rs"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1171,15 +1175,7 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "532 T06"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T07"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "532 T08"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1868,12 +1864,8 @@
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "docs/process/process-idents.md",
@@ -1913,7 +1905,7 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push/tests.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/gate/crates/core/src/record.rs",
@@ -1926,14 +1918,6 @@
     {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
-    },
-    {
-      "file": "rust/gate/crates/pace/src/pace/new_ties.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
-      "file": "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
       "file": "rust/gate/crates/process_claims/Cargo.toml",
@@ -1954,14 +1938,6 @@
     {
       "file": "rust/gate/crates/spec_files/Cargo.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
-    },
-    {
-      "file": "rust/gate/crates/split/src/added.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
-      "file": "rust/gate/crates/split/src/added/tests.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
       "file": "rust/gate/crates/split/src/count.rs",
@@ -2004,14 +1980,6 @@
       "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
     },
     {
-      "file": "rust/gate/crates/split/src/ties/paths.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
-      "file": "rust/gate/crates/split/src/ties/paths/tests.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
       "file": "rust/gate/crates/split/src/ties/single.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
@@ -2029,7 +1997,7 @@
     },
     {
       "file": "rust/guard/shared/project/src/lib.rs",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
@@ -2038,14 +2006,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
-    },
-    {
-      "file": "scripts/make/builder-checks.mk",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
-    },
-    {
-      "file": "tests/hooks/test-makefile-layout.sh",
-      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     }
   ]
 }

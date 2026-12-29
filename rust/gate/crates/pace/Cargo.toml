@@ -11,7 +11,6 @@ reads = [".settings/", "rust/guard/shared/queue/src/builder_queue/policy/early.r
 
 [dependencies]
 karo_gate_core = { path = "../core" }
-karo_gate_split = { path = "../split" }
 karo_base = { path = "../../../guard/shared/base" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_os = { path = "../../../guard/shared/os" }

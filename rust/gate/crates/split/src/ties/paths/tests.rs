@@ -20,7 +20,6 @@ const FILES: [&str; 10] = [
 
 // Would catch a folder named without its last `/` missed, a file named by its last parts missed, prose taken for a path, and a name that
 // files of both sides share taken for one of them.
-// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
 fn a_name_has_the_side_of_what_it_names() {
     let lists = Lists::of(LISTS, "[]").unwrap();
@@ -56,7 +55,6 @@ fn a_name_has_the_side_of_what_it_names() {
     }
 }
 
-// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
 fn a_name_ends_where_a_placeholder_or_a_mark_breaks_it_off() {
     let line = "see `cakes/{name}.html`, cakes/*/x.rs:12 and white.rs. Or ... no/yes, plum";
@@ -66,7 +64,6 @@ fn a_name_ends_where_a_placeholder_or_a_mark_breaks_it_off() {
 }
 
 // Would catch a made-up name that a pattern's `*` fits taken for the project's own, and one that moved to another folder missed.
-// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
 fn a_made_up_name_is_on_no_side() {
     let lists = Lists::of(LISTS, "[]").unwrap();

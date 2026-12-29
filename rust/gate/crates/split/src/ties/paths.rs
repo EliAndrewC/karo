@@ -7,7 +7,6 @@
 //
 // A made-up name is on no side. A pattern with a `*` places any name of its form, so what it places counts only where the tree
 // has something of that name, in whatever folder: a feature that closed has moved.
-// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -19,7 +18,7 @@ pub struct Paths<'t> {
     roots: BTreeMap<&'t str, BTreeSet<&'t str>>,
     // the files, by each part of their path
     by_part: HashMap<&'t str, Vec<&'t str>>,
-    // the sides of the files asked for so far, since a check of a few lines asks for few
+    // the sides of the files asked for so far
     sides: HashMap<&'t str, Option<Side>>,
     asked: HashMap<String, Option<Side>>,
 }
@@ -121,7 +120,7 @@ fn by_part(tracked: &[String]) -> HashMap<&str, Vec<&str>> {
 }
 
 // Whether `name` is whole parts of `path`, one after the other. It is asked for tens of thousands of names, of up to thousands of files each.
-pub(crate) fn holds(path: &str, name: &str) -> bool {
+fn holds(path: &str, name: &str) -> bool {
     let mut at = path.match_indices(name);
     at.any(|(from, _)| {
         let (before, after) = (&path[..from], &path[from + name.len()..]);

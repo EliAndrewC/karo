@@ -311,7 +311,7 @@
     },
     {
       "file": "scripts/make/builder-checks.mk",
-      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged, BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
       "file": "scripts/make/builder-checks.mk",
@@ -577,6 +577,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2816"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2901"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -1141,6 +1145,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2667"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2901"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -2571,6 +2579,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
       "file": "scripts/make/builders.mk",

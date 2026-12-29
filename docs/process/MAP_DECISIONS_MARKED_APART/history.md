@@ -1,3 +1,14 @@
+## 2026-12-29: New ties are refused no longer, since the two stand apart (S2901)
+
+- **Weighed**: a further attempt after F532.T06, not enough because other: it was for the time before the split, and said no end. The GM, 2026-12-29: "when we do that split,
+  we shouldn't then check every single time forever to see if the split is still done".
+- **Taken**: `new_tie_refused` is gone, with `check split-ties`, its step in `make builder-checks`, what `make pace` filed, and the looks at F532.T06 and F532.T08. The split is
+  made (F532.T40): code of the other repository does not compile, whoever calls it.
+- **Taken**: let go: a new name of the maps in the tooling's code is refused by nobody, nor is a new code file that `.settings/split/` puts on no side. `make split-count` still counts both, for the open tasks that take them out or count
+  over both repositories: F532.T28, F532.T30, F532.T41, F532.T48 and F532.T53. It runs when it is asked for.
+- **Rejected**: the check kept for names alone till F532.T30 closes: it is the check at every task that he asked to be rid of.
+- **Reopens**: F532.T30 finds more names in code that runs than F532.T48 and F532.T53 left.
+
 ## 2026-12-29: The factory's tests read no file that only the map project has (S2837)
 
 - **Weighed**: a first attempt at this trouble, which F532.T39 found and left. The cause is the one F532.T24 names, in the tests: the tools were written for one project, so their tests read its files as if they were always there.
