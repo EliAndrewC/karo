@@ -1,7 +1,7 @@
 // A BUILDER'S CALL READS AT MOST THE BAR'S BYTES OF FILES, ALL ITS READS TOGETHER. The files one tool call shows are sized as the call
 // would print them and added up: a Read's, whole or by its offset and limit, and each that a Bash command's `cat`, `nl`, `sed`, `head` and
 // `tail` print with no pipe after it and no redirect to a file. Past the bar (`karo_lane::tiers::read_bar`, the knob `builder-read-bar`)
-// the call is refused before it runs. The refusal names each file's bytes read and its own size, and the ranged read that replaces it:
+// the call is refused before it runs. The refusal names the two most read, the bytes read of each and its own size, and the ranged read that replaces it:
 // `grep -n` for the place, then `sed -n '<a>,<b>p'`.
 //
 // THE BAR IS HALF AS HIGH AGAIN AS THE KNOB'S WHILE THE BUILDER'S CONTEXT IS UNDER A THIRD OF ITS CAP ([`bar_at`]): a small task never
@@ -544,34 +544,31 @@ fn named(path: &Path, brief: &str) -> bool {
             })
 }
 
-// The files a refusal names; the rest it counts.
-const NAMED: usize = 5;
-
-// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
-// The refusal of a call whose reads of the files `over` print more than `bar` bytes, `shell` whether a Bash command made them.
-pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool) -> String {
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.why_by_ident, GUARD_MESSAGE_TERSE.list_capped
+// The refusal of a call whose reads of the files `over` print more than `bar` bytes, `shell` whether a Bash command made them. A command
+// is told a file of the builder's tree `tree` by its path there; the Read tool, which takes none but a full path, by that.
+pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool, tree: Option<&Path>) -> String {
     let total: u64 = over.iter().map(|f| f.read).sum();
     let mut text = format!(
         "BLOCKED (builder-confine): a builder's call reads at most {bar} bytes of files in all; this one reads {total}:\n"
     );
-    for f in over.iter().take(NAMED) {
-        // a write to a String cannot fail
-        let _ = writeln!(
-            text,
-            "  {}: {} of {} bytes, {} lines",
-            f.path.display(),
-            f.read,
-            f.bytes,
-            f.lines
-        );
-    }
-    if over.len() > NAMED {
-        let _ = writeln!(
-            text,
-            "  and {} more (`wc -c <files>` sizes them)",
-            over.len() - NAMED
-        );
-    }
+    let files: Vec<String> = over
+        .iter()
+        .map(|f| {
+            let path = tree
+                .filter(|_| shell)
+                .and_then(|t| f.path.strip_prefix(t).ok())
+                .unwrap_or(&f.path);
+            format!(
+                "  {}: {} of {} bytes, {} lines",
+                path.display(),
+                f.read,
+                f.bytes,
+                f.lines
+            )
+        })
+        .collect();
+    text.push_str(&karo_base::listed::capped(&files, "  ", "wc -c <files>"));
     // the Read tool carries no command, so its escape is the brief's line alone
     let (part, escape) = if shell {
         (
@@ -586,7 +583,7 @@ pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool) -> String {
     };
     let _ = write!(
         text,
-        "Find the lines (`grep -n '<words>' <file>`) and read those alone: {part}`sed -n '<a>,<b>p' <file>`. All of it needed: {escape}."
+        "\nFind the lines (`grep -n '<words>' <file>`) and read those alone: {part}`sed -n '<a>,<b>p' <file>`. All of it needed: {escape}."
     );
     text
 }

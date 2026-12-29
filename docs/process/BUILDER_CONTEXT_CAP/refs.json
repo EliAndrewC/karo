@@ -35,7 +35,7 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
-      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.why_by_ident, GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -171,6 +171,7 @@
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -3204,6 +3205,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/refs.json",
       "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {

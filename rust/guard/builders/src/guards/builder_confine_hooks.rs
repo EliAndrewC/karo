@@ -670,7 +670,12 @@ fn whole_verdict(
         return None;
     }
     record("blocked", &shown.join(" "), "whole-read");
-    Some(vec![Answer::Refuse(whole::refusal(&over, bar, shell))])
+    Some(vec![Answer::Refuse(whole::refusal(
+        &over,
+        bar,
+        shell,
+        b.tree.as_deref(),
+    ))])
 }
 
 #[cfg(test)]

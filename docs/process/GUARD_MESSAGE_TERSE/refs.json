@@ -30,6 +30,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.why_by_ident, GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },
@@ -146,6 +150,7 @@
     ".claude/agents/message-check.md",
     ".tooling/logs/review-ledger/2026-12-31.md",
     "docs/instructions/builder/fixup.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -186,6 +191,8 @@
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
     "rust/gate/crates/spec_files/src/stale_terms.rs",
     "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
@@ -212,10 +219,6 @@
     "tests/hooks/test-parts.3.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "docs/process/process-format.md"
-    },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "rust/guard/shared/base/src/once.rs"
@@ -270,6 +273,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S2981"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "451 T170"
     },
     {
@@ -278,35 +285,11 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "451 T177"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "451 T183"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "467 T05"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "470 T09"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "481 T15"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "483 T14"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "485 T68"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "485 T113"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -319,6 +302,42 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "523 T47"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "451 T170"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "451 T177"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "467 T05"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "470 T09"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "481 T15"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "483 T14"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "485 T68"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
+      "name": "485 T113"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -458,6 +477,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S2981"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "477 T312"
     },
     {
@@ -507,6 +530,26 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s2277-suite-runs/results.md",
       "name": "S2277"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-29/s2981-file-list/list.py",
+      "name": "S2981"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-29/s2981-file-list/results.md",
+      "name": "S140"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-29/s2981-file-list/results.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-29/s2981-file-list/results.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-29/s2981-file-list/results.md",
+      "name": "S2981"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/CLAUDE.md",
@@ -643,6 +686,14 @@
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+      "rule": "GUARD_MESSAGE_TERSE.why_by_ident"
+    },
+    {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -697,6 +748,18 @@
     {
       "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "rule": "GUARD_MESSAGE_TERSE.why_by_ident"
     },
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",

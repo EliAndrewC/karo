@@ -166,6 +166,20 @@ fn what_is_read_after_a_refusal_goes_to_its_chain() {
     );
 }
 
+// Catches a file the refusal counts and does not name, or names by its path in the tree, lost to its chain once read back.
+#[test]
+fn a_file_the_refusal_only_counts_is_read_off_the_command() {
+    let cut = refusal(40_000, &["src/a.rs", "Makefile"]) + "  and 1 more: `wc -c <files>`\n";
+    let got = session(&[
+        ("Bash", "cat src/a.rs Makefile docs/b.md", cut, true),
+        ("Bash", "sed -n 1,9p docs/b.md", bytes(500), false),
+        ("Bash", "sed -n 1,9p /t/Makefile", bytes(30), false),
+        ("Bash", "sed -n 1,9p docs/c.md", bytes(7), false),
+    ]);
+    let back: Vec<_> = got.chains.iter().map(|c| c.back.round()).collect();
+    assert_eq!(back, [530.0]);
+}
+
 // Catches a file of the same name in another folder matched, and a command that names no path dividing by nothing.
 #[test]
 fn a_path_matches_by_its_name_and_its_folder() {

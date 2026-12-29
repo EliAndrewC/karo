@@ -318,24 +318,34 @@ fn a_call_under_the_bar_or_one_that_cannot_be_sized_passes() {
     assert!(read(&w, &paged).is_empty());
 }
 
-// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+// Catches a refusal that grows with its files, or that spends its words on the tree's own path.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.list_capped.
 #[test]
-fn the_refusal_names_the_five_most_read_and_counts_the_rest() {
+fn the_refusal_names_the_two_most_read_by_their_paths_in_the_tree_and_counts_the_rest() {
     let w = world("whole-many", &["T06"], "");
     for n in 1..=7 {
         file(&w, &format!("src/f{n}.rs"), 10 * n);
     }
     let said = w.bash(&format!("cd {} && cat src/f*.rs", w.tree.display()));
     let text = refusal(&said).expect("the sum refused");
-    assert!(text.contains("this one reads 28000:"), "{text}");
-    let first = text.lines().nth(1).unwrap_or_default();
-    assert!(
-        first.contains("f7.rs: 7000 of 7000 bytes, 70 lines"),
-        "{text}"
+    let lines: Vec<&str> = text.lines().collect();
+    assert!(lines[0].ends_with("this one reads 28000:"), "{text}");
+    assert_eq!(
+        lines[1..4],
+        [
+            "  src/f7.rs: 7000 of 7000 bytes, 70 lines",
+            "  src/f6.rs: 6000 of 6000 bytes, 60 lines",
+            "  and 5 more: `wc -c <files>`",
+        ]
     );
-    assert!(text.contains("f3.rs") && !text.contains("f2.rs"), "{text}");
+    assert!(lines[4].starts_with("Find the lines ("), "{text}");
+    // a file outside the tree is named in full
+    let out = w.base.join("out.rs");
+    std::fs::write(&out, "x\n".repeat(6000)).unwrap();
+    let said = w.bash(&format!("cat {}", out.display()));
+    let text = refusal(&said).expect("refused");
     assert!(
-        text.contains("  and 2 more (`wc -c <files>` sizes them)\n"),
+        text.contains(&format!("\n  {}: 12000 of", out.display())),
         "{text}"
     );
 }

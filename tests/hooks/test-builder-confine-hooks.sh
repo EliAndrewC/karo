@@ -159,8 +159,8 @@ expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f,offset:1,limi
 for i in 1 2 3 4 5 6 7; do seq -f '%099g' 1 60 > "$T/part$i.txt"; done
 expect_allow a1 Read "$(jq -nc --arg f "$T/part1.txt" '{file_path:$f,offset:1,limit:20}')"
 expect_allow a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt")"
-expect_block a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt; head -50 part3.txt")" '5000 of 6000 bytes'
-expect_block a1 Bash "$(b "cd $T && for f in 1 2 3 4 5 6 7; do cat part\$f.txt; done")" 'and 2 more'
+expect_block a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt; head -50 part3.txt")" 'this one reads 17000'
+expect_block a1 Bash "$(b "cd $T && for f in 1 2 3 4 5 6 7; do cat part\$f.txt; done")" 'and 5 more'
 rm -f "$T"/part?.txt
 expect_allow a1 Bash "$(b "cd $T && cat big.txt | wc -c")"
 expect_allow "" Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')"

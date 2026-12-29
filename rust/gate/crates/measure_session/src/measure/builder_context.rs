@@ -46,8 +46,11 @@ static TREE: LazyLock<Regex> = LazyLock::new(|| re(r"\bTREE=\S*/([a-z]+)\d*(?=\s
 static REFUSED: LazyLock<Regex> = LazyLock::new(|| {
     re(r"a builder's call reads at most ([\d,]+) bytes of files\b[^;\n]*; this one reads ([\d,]+)")
 });
-// a file a refusal names, in its form of today (`path: 9 of 9 bytes`) and in the first ones (`path 9 of its 9 bytes`)
-static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^  (/\S+?):? \d+ of (?:its )?\d+ bytes"));
+// a file a refusal names, in its form of today (`path: 9 of 9 bytes`, one of the tree by its path there) and in the first ones
+// (`path 9 of its 9 bytes`)
+static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^  (\S+?):? \d+ of (?:its )?\d+ bytes"));
+// the files a refusal counts and does not name
+static MORE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^  and \d+ more\b"));
 static PATH: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"[\w./$*{},-]*[\w*}]\.(?:rs|md|toml|jsonl?|sh|mk|py|js|tsv|txt|log)\b|(?:[\w./$-]*/)?\bMakefile\b",
@@ -97,12 +100,13 @@ fn ends(path: &str) -> (&str, &str) {
     )
 }
 
-// The share of the paths `cmd` names that are of `files`: a path matches by its name and, where it shows one, its folder.
+// The share of the paths `cmd` names that are of `files`: a path matches by its name and, where both show one, its folder.
 fn share(files: &BTreeSet<String>, cmd: &str) -> f64 {
     let hit = |path: &str| {
         let (name, dir) = ends(path);
         files.iter().map(|f| ends(f)).any(|(n, d)| {
-            n == name && (dir.is_empty() || dir == "." || dir.contains('$') || dir == d)
+            n == name
+                && (dir.is_empty() || dir == "." || dir.contains('$') || d.is_empty() || dir == d)
         })
     };
     let named: Vec<bool> = PATH
@@ -117,11 +121,15 @@ fn share(files: &BTreeSet<String>, cmd: &str) -> f64 {
 fn book(chains: &mut Vec<Chain>, n: usize, cmd: &str, said: &str, error: bool) {
     let refusal = REFUSED.captures(said).ok().flatten().filter(|_| error);
     if let Some(m) = refusal {
-        let files: BTreeSet<String> = NAMED
+        let mut files: BTreeSet<String> = NAMED
             .captures_iter(said)
             .flatten()
             .map(|c| c[1].to_owned())
             .collect();
+        // the rest stand in the refused command, but for those of a wildcard
+        if MORE.is_match(said).unwrap_or(false) {
+            files.extend(PATH.find_iter(cmd).flatten().map(|m| m.as_str().to_owned()));
+        }
         let beside = said.len() + cmd.len();
         let old = chains
             .iter_mut()
