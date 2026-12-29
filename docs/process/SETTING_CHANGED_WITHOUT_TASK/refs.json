@@ -872,6 +872,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
