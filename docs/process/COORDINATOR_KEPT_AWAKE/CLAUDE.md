@@ -83,7 +83,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   counted. No other alarm says it; no escape.
 - `research_idle`: the watchdog also says, once, a research place (the knob `research-trees`) empty for 10 minutes (GUESS) while a
   pages tree holds work `staging` lacks or an open research task can start. No escape: `make pool-hold` the task, or lower the knob.
-- `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook or a tool built needlessly, wakes nobody. It is
+- `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook, a tool built needlessly or a compiler cache that serves little, wakes nobody. It is
   left at once for promotion's runner, which beside the next batch's checks notes it in the open task that holds it, or files one, so that no change
   waits for a filing; one refused is said once a day and tried again an hour on, unless a task filed for it by hand has since closed. No escape.
 - `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper

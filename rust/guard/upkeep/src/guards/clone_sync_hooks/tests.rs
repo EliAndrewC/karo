@@ -756,7 +756,7 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
         .iter()
         .filter(|t| !makefile.lines().any(|l| l.starts_with(&format!("{t}:"))))
         .collect();
-    let elsewhere = karo_project::testkit::elsewhere("targets");
+    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "targets");
     let its = |t: &&&&str| elsewhere.iter().any(|e| e == **t);
     assert!(missing.iter().all(|t| its(&t)), "{missing:?}");
 }

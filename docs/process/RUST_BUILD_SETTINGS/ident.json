@@ -109,7 +109,8 @@
           "by_hand": "the session: the event logs' Phase lines with step shared-build and clone /karo/.worktrees/check-develop, 0 on 2026-12-27, one or more by the third look"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "S2984", "rule": "unchanged_from_cache", "past_cases": "caught 1 of 1, stopped 0 of 2225", "figures": {"works": {"by_hand": "the look's reader: the share of the crates builders' runs asked the shared cache for that it served, over the day looked at, by node share.js <event logs> <from> <to> of measurements/2026-12-29/standalone-s2984-tree-path, 2% in the hour 21Z of 2026-12-29, to be 60% or more", "no_command": "the counts stand on the event logs' lines, which no target sums by hours", "ongoing": true}, "unbroken": {"by_hand": "the look's reader: promotions put out by the scan tree-paths on a line that parts no library, by grep tree-paths /karo/.git/karo-lane/lane.jsonl; above 0 is a miss", "no_command": "a false red is told from a true one only by reading it", "ongoing": true}, "used": {"by_hand": "the look's reader: runs of check-tree-scans in the usage log whose tree holds tree_paths.rs, one or more a day, and the findings cache-serves-little in karo-lane/watchdog.jsonl beside the hours share.js shows under 25%, none of those hours unsaid", "no_command": "the findings are held against the logs' hours, which no target joins"}}}
   ],
   "enforcement": [
     {
@@ -123,6 +124,14 @@
     {
       "kind": "tool",
       "what": "karo-gate check feature-sets --delta, a step of make builder-checks where a manifest under rust/ changed, refuses a split the change makes"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/documents/tree_paths.rs, a scan of karo-gate check tree-scans, refuses the path of its own tree compiled into a crate outside its tests"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/served.rs, the watchdog's filing where builders' trees were served under a quarter of what they asked the shared cache for in an hour"
     }
   ],
   "self_assessment": [

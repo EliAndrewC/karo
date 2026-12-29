@@ -147,7 +147,7 @@ fn the_list_is_the_makefile_s() {
     let listed: BTreeSet<String> = BUILDS.iter().map(|t| (*t).to_owned()).collect();
     let built = built(&karo_text::makefile::text(std::path::Path::new(at)).unwrap());
     assert!(built.is_subset(&listed), "{:?}", &built - &listed);
-    let elsewhere = karo_project::testkit::elsewhere("targets");
+    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "targets");
     let mut gone = &listed - &built;
     gone.retain(|t| !elsewhere.contains(t));
     assert_eq!(gone, BTreeSet::new());

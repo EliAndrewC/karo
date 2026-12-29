@@ -15,6 +15,7 @@ pub(super) mod md_links;
 pub(super) mod one_root_claude_md;
 pub(super) mod regex_scans;
 pub(super) mod task_readers;
+pub(super) mod tree_paths;
 pub(super) mod typed_costs;
 
 use std::path::{Path, PathBuf};

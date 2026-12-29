@@ -60,6 +60,7 @@ pub mod orphan;
 pub mod pick;
 pub mod progress;
 pub mod restart;
+pub mod served;
 pub mod stall;
 pub mod still;
 pub mod stray;
@@ -344,6 +345,7 @@ fn lane_stalls(
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
     found.extend(needless::found(&events_dir(common), &log, at));
+    found.extend(served::found(&events_dir(common), &log, at));
     found.extend(looks::live(common, env, at, bounds.again_s));
     found.extend(disk::filling::found(
         common,

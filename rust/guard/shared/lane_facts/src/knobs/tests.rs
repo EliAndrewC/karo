@@ -22,7 +22,7 @@ fn built_in(name: &str) -> Knob {
 
 // Is the setting `name` one of a project's own, whose list holds its row and the tools' repository none?
 fn its(name: &str) -> bool {
-    let all = karo_project::testkit::elsewhere("knobs");
+    let all = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "knobs");
     all.iter().any(|n| n == name)
 }
 

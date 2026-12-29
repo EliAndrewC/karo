@@ -44,8 +44,8 @@ fn tail(file: &Path) -> String {
     read().unwrap_or_default()
 }
 
-// The needless builds of the logs under `events` that ended after `since`, by their end.
-fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
+// The lines that hold `word`, at the ends of the logs under `events` that were written to after `since`.
+pub(super) fn fresh(events: &Path, since: f64, word: &str) -> Vec<String> {
     let logs = std::fs::read_dir(events).into_iter().flatten().flatten();
     let moved = logs.filter(|e| {
         let at = e.metadata().and_then(|m| m.modified());
@@ -54,35 +54,53 @@ fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
                 .is_ok_and(|d| d.as_secs_f64() >= since)
         })
     });
-    let mut out: Vec<(f64, String)> = Vec::new();
+    let mut out = Vec::new();
     for log in moved {
-        for line in tail(&log.path())
-            .lines()
-            .filter(|l| l.contains("\"Phase\"") && l.contains(UNCHANGED))
-        {
-            let v: Value = serde_json::from_str(line).unwrap_or_default();
-            let text = |key: &str| v[key].as_str().unwrap_or_default();
-            let (Some(from), Some(to)) = (
-                karo_os::iso::parse(text("t0")),
-                karo_os::iso::parse(text("t1")),
-            ) else {
-                continue;
-            };
-            let Some(why) = text("kept_why").strip_suffix(UNCHANGED) else {
-                continue;
-            };
-            if to <= since {
-                continue;
-            }
-            let tree = text("clone").rsplit('/').next().unwrap_or_default();
-            let task = if v["task"].is_string() {
-                text("task")
-            } else {
-                "no task named"
-            };
-            let (name, secs) = (text("name"), to - from);
-            out.push((to, format!("{name} in {tree} ({task}), {secs:.0} s: {why}")));
+        let text = tail(&log.path());
+        let lines = text.lines().filter(|l| l.contains(word));
+        out.extend(lines.map(str::to_owned));
+    }
+    out
+}
+
+// The end of the last build or run that a finding of `kind` in `log`, the watchdog's, told of; 0 where it holds none.
+pub(super) fn last(log: &[Value], kind: &str) -> f64 {
+    log.iter()
+        .filter_map(|l| {
+            l["found"].as_array()?.iter().find(|f| f["kind"] == kind)?["evidence"]["to"].as_f64()
+        })
+        .fold(0.0, f64::max)
+}
+
+// The needless builds of the logs under `events` that ended after `since`, by their end.
+fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
+    let mut out: Vec<(f64, String)> = Vec::new();
+    for line in fresh(events, since, UNCHANGED) {
+        let v: Value = serde_json::from_str(&line).unwrap_or_default();
+        if v["ev"] != "Phase" {
+            continue;
         }
+        let text = |key: &str| v[key].as_str().unwrap_or_default();
+        let (Some(from), Some(to)) = (
+            karo_os::iso::parse(text("t0")),
+            karo_os::iso::parse(text("t1")),
+        ) else {
+            continue;
+        };
+        let Some(why) = text("kept_why").strip_suffix(UNCHANGED) else {
+            continue;
+        };
+        if to <= since {
+            continue;
+        }
+        let tree = text("clone").rsplit('/').next().unwrap_or_default();
+        let task = if v["task"].is_string() {
+            text("task")
+        } else {
+            "no task named"
+        };
+        let (name, secs) = (text("name"), to - from);
+        out.push((to, format!("{name} in {tree} ({task}), {secs:.0} s: {why}")));
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     out.dedup();
@@ -92,12 +110,7 @@ fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
 // The finding at `now`, where such a build ended since `log`, the watchdog's, last said one.
 #[must_use]
 pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
-    let said = log
-        .iter()
-        .filter_map(|l| {
-            l["found"].as_array()?.iter().find(|f| f["kind"] == KIND)?["evidence"]["to"].as_f64()
-        })
-        .fold(now - WINDOW_S, f64::max);
+    let said = last(log, KIND).max(now - WINDOW_S);
     let got = builds(events, said);
     let (to, _) = got.last()?;
     let mut named: Vec<&str> = got.iter().take(SHOWN).map(|(_, l)| l.as_str()).collect();

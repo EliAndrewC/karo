@@ -60,12 +60,17 @@ pub(super) fn names() -> &'static Names {
 // The names that the tools still spell out though the thing itself stands in the project that is parted from them, by their kind.
 pub const ELSEWHERE: &str = ".settings/split/elsewhere.json";
 
-// Those of the kind `kind`, for a test that holds a list of the tools against this tree: one of them may be missing here, any other name
+// Those of the kind `kind`, for a test that holds a list of the tools against its tree: one of them may be missing there, any other name
 // not. None where the file does not read, so that the test then names each that is missing.
+//
+// `within` is a directory of the tree, the asking test's own package's as cargo names it to the compiler. Never this crate's: a path compiled in
+// here made every tree's library of it another, and with it all that are built on it, so that the shared compiler cache served none of them.
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 #[must_use]
-pub fn elsewhere(kind: &str) -> Vec<String> {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let text = std::fs::read_to_string(top.join(ELSEWHERE)).unwrap_or_default();
+pub fn elsewhere(within: &str, kind: &str) -> Vec<String> {
+    let mut above = Path::new(within).ancestors().map(|d| d.join(ELSEWHERE));
+    let file = above.find(|f| f.is_file()).unwrap_or_default();
+    let text = std::fs::read_to_string(file).unwrap_or_default();
     let all: Value = serde_json::from_str(&text).unwrap_or_default();
     let names = all[kind].as_array().into_iter().flatten();
     names.filter_map(Value::as_str).map(str::to_owned).collect()
@@ -90,12 +95,15 @@ mod tests {
         assert_eq!(beside, own);
     }
 
-    // Catches the list of names that stand elsewhere unread, or a kind the tests ask for gone from it.
+    // Catches the list of names that stand elsewhere unread, or a kind the tests ask for gone from it; and the tree not taken from the caller.
+    // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
     #[test]
     fn the_names_that_stand_elsewhere_are_read_by_kind() {
+        let own = env!("CARGO_MANIFEST_DIR");
         for kind in ["agents", "knobs", "question lists", "targets", "verbs"] {
-            assert!(!elsewhere(kind).is_empty(), "{kind}");
+            assert!(!elsewhere(own, kind).is_empty(), "{kind}");
         }
-        assert!(elsewhere("no such kind").is_empty());
+        assert!(elsewhere(own, "no such kind").is_empty());
+        assert!(elsewhere("/nowhere", "verbs").is_empty());
     }
 }

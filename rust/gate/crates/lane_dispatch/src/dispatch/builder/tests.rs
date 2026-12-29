@@ -608,7 +608,7 @@ fn a_builder_is_denied_every_agent_but_those_builders_start() {
         .iter()
         .filter(|a| !ours.join(format!("{a}.md")).is_file())
         .collect();
-    let elsewhere = karo_project::testkit::elsewhere("agents");
+    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "agents");
     let gone: Vec<_> = gone
         .into_iter()
         .filter(|a| !elsewhere.iter().any(|e| e == **a))

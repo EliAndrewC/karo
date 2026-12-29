@@ -95,7 +95,7 @@ fn marked(lines: &[&str], at: usize) -> bool {
 }
 
 // `source` with the lines of each `#[cfg(test)] mod` block emptied, every other line where it was.
-fn without_tests(source: &str) -> String {
+pub(super) fn without_tests(source: &str) -> String {
     let mut out = String::new();
     // the line that closes the open block
     let mut end: Option<String> = None;
@@ -155,7 +155,7 @@ fn of_source(name: &str, source: &str) -> Vec<String> {
 }
 
 // The Rust files under `dir` that are no test's, sorted.
-fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
+pub(super) fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()

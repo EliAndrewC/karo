@@ -26,6 +26,8 @@ changed on a timed trial of both sides, the compile and the run.
   failed test, takes every crate from it. Every compile of such a tree writes one path for the tree and its target directory, so that trees' libraries are the same.
   A library a task compiled for itself is given up, as a later run begins, once the task no longer changes it and promotion has noted that its text stands in the cache.
   It is kept to 20 GiB, over a day of what is stored, and drops first what was read longest ago.
+  A crate outside its tests names no path of its own tree (`env!("CARGO_MANIFEST_DIR")` and its like), which would part it, and all built on it, tree by tree:
+  a scan of `karo-gate check tree-scans` refuses one. The watchdog files a task where builders' trees were served under a quarter (a GUESS) of 100 or more asked in an hour.
   A trial: kept only where over 19% of a day's compiles are served.
 - `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,
   `case_sensitive_file_extension_comparisons`, `missing_errors_doc` and `missing_panics_doc`. Any other exception is made at its site,

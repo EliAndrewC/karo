@@ -221,7 +221,7 @@ fn each_operation_names_a_target_that_stands() {
         .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
         .collect();
     // a project's own programs answer these, and its repository holds their recipes
-    let elsewhere = karo_project::testkit::elsewhere("verbs");
+    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "verbs");
     for (words, target) in OPERATIONS.iter().copied() {
         let verb = words.split(' ').next().unwrap();
         let its = elsewhere.iter().any(|v| v == verb);

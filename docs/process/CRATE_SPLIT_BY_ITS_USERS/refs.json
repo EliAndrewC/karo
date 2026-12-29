@@ -127,7 +127,7 @@
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-    "docs/process/RUST_BUILD_SETTINGS/history.md",
+    "docs/process/RUST_BUILD_SETTINGS/history/04.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-22/501-t98-rustc-base/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
@@ -5931,7 +5931,7 @@
   ],
   "rules": [
     {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/04.md",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {

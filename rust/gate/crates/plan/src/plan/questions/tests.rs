@@ -221,7 +221,7 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
 fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let all = karo_records::features::work_type::all();
-    let elsewhere = karo_project::testkit::elsewhere("question lists");
+    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "question lists");
     for list in LISTS {
         assert!(all.contains(list.of), "{}", list.of);
         let there = root().join(list.page()).is_file();
