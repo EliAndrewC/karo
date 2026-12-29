@@ -128,3 +128,14 @@
 - **Rejected**: the reader started again on the same look. Under the weekly limit it ends again at once, and the next look asks within four hours.
 - **Rejected**: the limit on `turns` raised, or held to code lines. No reader found it wrong, and turns by size are not settled (S2475).
 - **Reopens**: a figure past its limit in three looks running with neither an answer nor a task.
+
+## 2026-12-29: a Python file run and a hook suite are not reading (S2988)
+
+- **Weighed**: a further attempt after S2787, not enough because of a plain bug: it knew an own script only where `bash` or `timeout` ran it from a
+  scratch place, so `python3 trial.py` was told under `files-min`, and a suite of `tests/hooks` under whatever else its command named.
+- **Taken**: `finished_tasks_looked_at` tells a `python3` run of a file as an own script and a hook suite run by hand with the tests. Of the calls of
+  S2939 and S2889, 16.7 min are now own scripts in the first, and 16.0 min hook suites and 4.0 min own scripts in the second (measured 2026-12-29).
+- **Rejected**: a hook suite booked to the category `tests` itself. A call of that one is told as `no-step-min`, its tests being steps of their own, and
+  a suite run by hand has none.
+- **Rejected**: all Python told as a script. A `python3 -` on standard input is mostly an edit of files.
+- **Reopens**: a look whose reader finds under `files-min` a call that ran a Python file or a hook suite.

@@ -1,7 +1,7 @@
 // What a Bash call that runs no booked make target was, told by its program, so that the task time breakdown names every minute
 // and none is left as "other". The classes are those that held most of the unbooked minutes when they were measured.
 //
-// The order is a wait, then a scratch sweep, then the program: a wait's command, or a sweep's, can name programs too, and is
+// The order is a wait, then a scratch sweep, then a script of one's own, then a hook suite, then the program: a wait's command, or a sweep's, can name programs too, and is
 // still a wait or a sweep.
 
 use super::super::events::re;
@@ -13,8 +13,12 @@ use std::sync::LazyLock;
 pub const WAIT: &str = "wait loops (held open, no work)";
 // The main session's wait on a detached page-session queue.
 pub const PAGE_WAIT: &str = "wait loops on page sessions (held open, no work)";
-// A script of the caller's own, run by a shell or `timeout`: a trial, not reading, whatever programs it runs.
-pub const OWN_SCRIPT: &str = "own scripts (a builder's, run by bash or timeout)";
+// A script of the caller's own, a shell's from a scratch place or any Python file (the project tracks none but saved measurements'): a
+// trial, not reading, whatever programs it runs. Python read from the command itself (`-`, `-c`) is mostly an edit, and stays `python3`.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+pub const OWN_SCRIPT: &str = "own scripts (a builder's, run by bash, timeout or python3)";
+// A hook suite run by hand. It is told with the tests, but is not the category `tests`, whose runs have their steps told apart.
+pub const HOOK_SUITE: &str = "tests: hook suites run by hand";
 // Every command that names no program of its own class.
 const SHELL: &str = "shell reads and file edits";
 
@@ -27,6 +31,16 @@ const OWN_PLACES: [&str; 3] = ["/tmp/", "/ext/builds/scratch/", "karo-handoffs/"
 static OWN_RUN: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"(?:^|[;&|(]\s*|\s)(?:(?:ba)?sh(?:\s+-[abefuvx]+|\s+-o\s+\w+)*|timeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+)\s+["']?(?:/tmp/|/ext/builds/scratch/|(?:[^\s;&|"']*/)?karo-handoffs/)"#,
+    )
+});
+static PY_RUN: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?:^|[;&|(]\s*|\b(?:do|then)\s+|\btimeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+\s+)python3?(?:\s+-[bBdEIOPqRsSuv]+)*\s+["']?[^\s;&|"'<>-][^\s;&|"'<>]*\.py\b"#,
+    )
+});
+static SUITE_RUN: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?:^|[;&|(]\s*|\s)(?:(?:ba)?sh(?:\s+-[abefuvx]+|\s+-o\s+\w+)*|timeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+)\s+["']?(?:[^\s;&|"']*/)?tests/hooks/[^\s;&|"']*\.sh"#,
     )
 });
 static SCRATCH: LazyLock<Regex> =
@@ -55,10 +69,13 @@ pub fn class(command: &str) -> (&'static str, String) {
     if command.contains("run.sh") && matches!(SCRATCH.is_match(command), Ok(true)) {
         return (super::cats::MAPS, "a scratch run.sh sweep".to_owned());
     }
-    if OWN_PLACES.iter().any(|p| command.contains(p))
-        && matches!(OWN_RUN.is_match(command), Ok(true))
-    {
+    let own_place = OWN_PLACES.iter().any(|p| command.contains(p))
+        && matches!(OWN_RUN.is_match(command), Ok(true));
+    if own_place || (command.contains(".py") && matches!(PY_RUN.is_match(command), Ok(true))) {
         return (OWN_SCRIPT, "a script of its own".to_owned());
+    }
+    if command.contains("tests/hooks/") && matches!(SUITE_RUN.is_match(command), Ok(true)) {
+        return (HOOK_SUITE, "a hook suite".to_owned());
     }
     let Ok(Some(c)) = WORD.captures(command) else {
         return (SHELL, "shell (grep, sed, cat, ls, ...)".to_owned());
@@ -97,6 +114,7 @@ pub fn kept(command: &str) -> String {
         (PAGE_WAIT, _) => "sleep 1 # page-sessions/run-".to_owned(),
         (super::cats::MAPS, _) => "/tmp/t1/run.sh".to_owned(),
         (OWN_SCRIPT, _) => "bash /tmp/x.sh".to_owned(),
+        (HOOK_SUITE, _) => "bash tests/hooks/x.sh".to_owned(),
         (SHELL, _) => String::new(),
         (_, program) => program,
     }
@@ -109,6 +127,7 @@ mod tests {
     // Red if a command cut short were booked to another class than the whole one, or a make run's words were lost.
     #[test]
     fn a_command_is_kept_whole_only_where_its_words_are_read() {
+        // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
         let carry = "cd /c && make docs && make carry FROM=/c/b1";
         assert_eq!(kept(carry), carry);
         let checks = "timeout 170 make docs; karo-gate.sh rust test; make -C /c builder-checks CRATE='a b' 2>&1 | tail";
@@ -132,6 +151,14 @@ mod tests {
             ("timeout 170 tail --pid=12 -f /dev/null", "sleep 1"),
             ("timeout 590 bash /tmp/532-t38-test.sh", "bash /tmp/x.sh"),
             ("grep -n x y | head", ""),
+            (
+                "cd /t && timeout 175 python3 -I trial.py a.txt",
+                "bash /tmp/x.sh",
+            ),
+            (
+                "timeout 115 bash tests/hooks/test-x.sh; git status",
+                "bash tests/hooks/x.sh",
+            ),
         ] {
             let whole = format!("{said}{does}");
             assert_eq!(kept(&whole), short);
@@ -141,6 +168,9 @@ mod tests {
 
     #[test]
     fn each_measured_kind_is_named() {
+        // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+        // the look tells a category by how it opens, and `tests` alone has the steps of a `make` run told apart
+        assert!(HOOK_SUITE.starts_with("tests") && HOOK_SUITE != "tests");
         for (cmd, cat, label) in [
             ("POLL_OK='x'; until grep -q '^ALL DONE' /d/.git/page-sessions/run-1.log; do sleep 30; done", PAGE_WAIT, "a wait loop on a page session"),
             ("until [ -s /tmp/t432/cutfoot.tsv ]; do sleep 5; done; echo done", WAIT, "a wait loop (until/while/sleep)"),
@@ -150,8 +180,17 @@ mod tests {
             ("timeout 590 bash /tmp/532-t38-test.sh > /tmp/o 2>&1", OWN_SCRIPT, "a script of its own"),
             ("cd /c && bash -e /ext/builds/scratch/s1/census.sh", OWN_SCRIPT, "a script of its own"),
             ("timeout -k 5 60 /w/.git/karo-handoffs/s1/try.sh", OWN_SCRIPT, "a script of its own"),
-            // the project's own suite is no script of the caller's, and reading one is reading
-            ("bash tests/hooks/test-review-gate.sh", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
+            ("cd /t && for q in a b; do timeout 175 python3 -I trial.py $q.json & done; wait", OWN_SCRIPT, "a script of its own"),
+            ("cd /t; for v in 1 2; do python3 -u \"/tmp/s/t.py\" $v; done", OWN_SCRIPT, "a script of its own"),
+            // Python given in the command itself is an edit or a look, and a file only named is not run
+            ("python3 -I -c 'print(1)' x.py", "python3", "python3"),
+            ("python3 -I - <<'E'\np='a.py'\nE", "python3", "python3"),
+            ("grep -n python3 x.py", "python3", "python3"),
+            // the project's own suite is no script of the caller's but a test, and reading one is reading
+            ("bash tests/hooks/test-review-gate.sh", HOOK_SUITE, "a hook suite"),
+            ("cd /c; for n in 9 13; do timeout 60 bash tests/hooks/test-karo-gate.$n.sh | head; done; git log", HOOK_SUITE, "a hook suite"),
+            ("timeout 100 /c/tests/hooks/test-project-tools.sh", HOOK_SUITE, "a hook suite"),
+            ("sed -n 1,9p tests/hooks/test-x.sh; bash -n tests/hooks/test-x.sh", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             ("cat /tmp/x.sh; grep 'tail --pid' /tmp/x.log", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             ("cd /c && .git/karo-handoffs/T432-scratch/run.sh cutpad > /tmp/x.log", super::super::cats::MAPS, "a scratch run.sh sweep"),
             ("cd /c && cargo test -p x", "cargo, called directly", "cargo"),
