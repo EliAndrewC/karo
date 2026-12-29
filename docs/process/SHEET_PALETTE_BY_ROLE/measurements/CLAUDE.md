@@ -1,2 +1,0 @@
-- The roles the palette gives a color, counted by the command in a run's commands.txt.
-- The bound: grounds and water are among them.

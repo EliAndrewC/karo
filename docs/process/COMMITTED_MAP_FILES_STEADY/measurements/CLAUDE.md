@@ -1,2 +1,0 @@
-- The live maps' records that name a time taken, counted by the search in a run's commands.txt.
-- The bound: it searches for the common names of such a field, and misses one named otherwise.

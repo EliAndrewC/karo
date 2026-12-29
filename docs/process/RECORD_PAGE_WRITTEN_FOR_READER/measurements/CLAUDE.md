@@ -1,2 +1,0 @@
-- The session notes each `record-format` reply counted, from the review ledger's rows: a run's `commands.txt`.
-- The bound: a row that gives no count is not read, and one reply may cover several questions.

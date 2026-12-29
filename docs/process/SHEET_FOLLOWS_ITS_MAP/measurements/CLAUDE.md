@@ -1,2 +1,0 @@
-- The building sheets whose notes declare a map, counted by the command in a run's commands.txt.
-- The bound: a sheet of a place on no map declares none.

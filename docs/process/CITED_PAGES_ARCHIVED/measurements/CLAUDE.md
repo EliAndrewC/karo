@@ -1,2 +1,0 @@
-- The pages the archive has a row for: a run's `commands.txt`.
-- The bound: a row says that a page was captured, not that its copy is whole.

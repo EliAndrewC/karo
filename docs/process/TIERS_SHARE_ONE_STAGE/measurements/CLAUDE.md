@@ -1,2 +1,0 @@
-- The crates that draw settlements, the parked stages among them: a run's `commands.txt`.
-- The bound: with one tier generated there is nothing yet to share.

@@ -1,2 +1,0 @@
-- The building sheets whose notes speak of a roll, counted by the command in a run's commands.txt.
-- The bound: it counts files and not knobs.

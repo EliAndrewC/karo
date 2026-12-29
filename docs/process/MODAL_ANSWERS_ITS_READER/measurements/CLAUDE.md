@@ -1,2 +1,0 @@
-- The pop-ups of a hamlet's or a sheet's kind whose About tab is under 120 words or over 500: a run's `commands.txt`.
-- The bound: a pop-up of a particular thing may run to 80 words, and is counted with the rest.

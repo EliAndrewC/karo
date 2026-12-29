@@ -1,2 +1,0 @@
-# at 15663200ac
-grep -cE "lies_over\(" rust/phases/src/driver/check.rs    # 8

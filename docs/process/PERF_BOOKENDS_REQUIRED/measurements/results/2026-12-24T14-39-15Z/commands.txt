@@ -1,3 +1,0 @@
-# at 8343fb7121
-grep -c "perf-gate" Makefile    # 0
-git grep -ihE "perf bookends|bookend pair" -- Makefile docs/process/efficiency-tooling | wc -l    # 4

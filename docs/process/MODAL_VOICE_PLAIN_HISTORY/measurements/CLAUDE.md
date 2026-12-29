@@ -1,2 +1,0 @@
-- The About and Depiction paragraphs that speak of the record: a run's `commands.txt`.
-- The bound: the search reads the first line of each tab alone, and knows three phrases.

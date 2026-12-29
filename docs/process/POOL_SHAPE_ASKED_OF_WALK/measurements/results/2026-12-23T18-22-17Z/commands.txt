@@ -1,2 +1,0 @@
-# at 15663200ac
-git grep -lE "pool/(hamlets|magistracies|country-shrines)/?\*" -- rust scripts Makefile | wc -l    # 1

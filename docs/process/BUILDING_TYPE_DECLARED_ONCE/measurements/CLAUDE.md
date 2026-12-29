@@ -1,2 +1,0 @@
-- The types declared, and so the programs written, counted by the command in a run's commands.txt.
-- The bound: two were declared when the tables were first written.

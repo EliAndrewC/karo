@@ -1,2 +1,0 @@
-- The building sheets the check reads, counted by the command in a run's commands.txt.
-- The bound: the count of sheets, all of which pass at a landing.

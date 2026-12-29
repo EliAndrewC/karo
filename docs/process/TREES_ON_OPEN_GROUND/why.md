@@ -1,2 +1,0 @@
-- **`nothing_under_crown`**: it would hide the thing, or grow through it.
-- **`crowns_may_overlap`**: a grove then reads as a closed wood.

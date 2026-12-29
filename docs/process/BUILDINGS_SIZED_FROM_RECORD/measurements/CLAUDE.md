@@ -1,2 +1,0 @@
-- The size bands declared for the two types, counted by the command in a run's commands.txt.
-- The bound: a band of presence alone is among them.

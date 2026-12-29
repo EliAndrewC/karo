@@ -1,2 +1,0 @@
-- The claims in the building documents labeled a guess, counted by the command in a run's commands.txt.
-- The bound: a claim may hold both a finding and a guess.

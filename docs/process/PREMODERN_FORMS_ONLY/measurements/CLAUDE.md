@@ -1,2 +1,0 @@
-- The cited sources by the period their evidence is of: a run's `commands.txt`.
-- The bound: it counts the first period of each source and not what a map draws from it.

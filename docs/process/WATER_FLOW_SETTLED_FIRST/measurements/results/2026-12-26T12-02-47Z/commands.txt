@@ -1,2 +1,0 @@
-# at 4e3b5e6151
-git grep -l '"down_deg"' -- 'pool/hamlets/*.spec.json' | wc -l    # 5

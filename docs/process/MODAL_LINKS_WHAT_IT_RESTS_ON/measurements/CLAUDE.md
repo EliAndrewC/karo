@@ -1,2 +1,0 @@
-- The pop-ups that name a research question, and those that name a drawing page: a run's `commands.txt`.
-- The bound: it counts the links and does not judge whether the text rests on them.

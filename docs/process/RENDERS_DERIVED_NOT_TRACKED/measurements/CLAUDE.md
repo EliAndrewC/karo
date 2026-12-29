@@ -1,2 +1,0 @@
-- The pictures and pages tracked under the two pool trees, counted by the search in a run's commands.txt.
-- The bound: each one counted should be the source of a sheet drawn by hand.

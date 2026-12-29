@@ -1,3 +1,0 @@
-# at 15663200ac
-git grep -lE "index::|Index::" -- rust/phases/src | grep -v tests | wc -l    # 11
-git grep -cE "seg_dist\(|seg_seg_dist\(" -- rust/phases/src | grep -v tests | wc -l    # 15

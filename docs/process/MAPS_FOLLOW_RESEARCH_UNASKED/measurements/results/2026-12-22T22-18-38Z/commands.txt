@@ -1,2 +1,0 @@
-# at 480797ef48
-git grep -h "escalation-check" -- docs/records | grep -i "test [45]" | wc -l    # 1

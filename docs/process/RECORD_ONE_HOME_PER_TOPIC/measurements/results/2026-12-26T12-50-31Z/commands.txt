@@ -1,2 +1,0 @@
-# at 22f78388e5
-git grep -hE 'class="spec"' -- research/questions | wc -l    # 113

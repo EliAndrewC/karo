@@ -1,2 +1,0 @@
-- The red fixtures of the country shrine, counted by the command in a run's commands.txt.
-- The bound: some are of rules other decisions hold, its garden's among them.

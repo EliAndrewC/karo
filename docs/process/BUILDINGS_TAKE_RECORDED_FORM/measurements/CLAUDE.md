@@ -1,2 +1,0 @@
-- The question pages the drawing document names, counted by the command in a run's commands.txt.
-- The bound: a page named is not a form checked.

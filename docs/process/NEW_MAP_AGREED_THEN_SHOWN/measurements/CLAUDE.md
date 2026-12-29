@@ -1,2 +1,0 @@
-- The specs of live maps added since 2026-08-30: a run's `commands.txt`.
-- The bound: it counts the maps and cannot show what was agreed about each.

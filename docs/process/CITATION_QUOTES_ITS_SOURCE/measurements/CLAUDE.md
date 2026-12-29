@@ -1,2 +1,0 @@
-- The review ledger's rows of `quote-check`: a run's `commands.txt`.
-- The bound: it counts replies and not faults, since the rows have no one form for what was found.

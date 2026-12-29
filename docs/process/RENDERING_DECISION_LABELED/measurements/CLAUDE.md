@@ -1,2 +1,0 @@
-- The labels on the items of the record's drawing pages: a run's `commands.txt`.
-- The bound: a choice with no label is not seen, and an accurate one mostly carries none.

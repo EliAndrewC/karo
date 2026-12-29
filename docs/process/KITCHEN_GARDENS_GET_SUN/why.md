@@ -1,1 +1,0 @@
-- **`six_hours`**: a bed in the shade is a garden where nothing grows. Behind a house, on its north side, a bed seldom gets its hours.

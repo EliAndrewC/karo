@@ -1,5 +1,0 @@
-- **`one_a_building`**: each can burn, and the kitchen has a fire all day.
-- **`beside_door`**: the record keeps the water at the entrance.
-- **`against_wall`**: rain from the roof fills it.
-- **`outside_footprint`**: water inside a burning building helps nobody.
-- **`none_at_kura`**: a plastered storehouse is built not to burn.

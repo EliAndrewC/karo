@@ -1,2 +1,0 @@
-- The hand-drawn maps still kept in `pool/legacy/`: a run's `commands.txt`.
-- The bound: it says how many are left and not which rules each is behind on.
