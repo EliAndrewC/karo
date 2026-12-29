@@ -445,6 +445,7 @@
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",

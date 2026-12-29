@@ -147,6 +147,8 @@
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
@@ -1905,6 +1907,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
