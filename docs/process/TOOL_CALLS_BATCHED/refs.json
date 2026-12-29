@@ -288,6 +288,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
+      "name": "scripts/hooks/karo-hook"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
       "name": "S139"
     },
     {
@@ -297,6 +301,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
       "name": "S1306"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
+      "name": "S1307"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T03-24-00Z/commands.txt",
