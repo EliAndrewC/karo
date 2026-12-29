@@ -194,11 +194,19 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
       "name": "S1079"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
       "name": "S1687"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S1688"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
