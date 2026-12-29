@@ -26,3 +26,26 @@ from the last words of the builder before it and its own brief, by `why.py`; all
   line's reader took a file named by its task alone only where its opening held the tree's whole path.
 
 So the saving here is at most 3.8 M a day, 0.8% of it, not the 50 M that the second builders cost.
+
+## Counted again (S2954, 2026-12-29)
+
+Look 2 read 15.6%. `why.py` now takes a transcript once, whichever project folder it stands in, counts a call once, and parts what the brief bars from
+what it asks for. Each call's whole output is still counted, so every row is an upper bound.
+
+| share of the price of a stop's successors | day to 12-28T16:00Z | day to 12-29T21:00Z |
+|---|---|---|
+| successors, their price | 26 of the 38, 24.3 M | 20 (27 with 7 counted twice), 16.5 M |
+| **barred by the brief** | **2.3%** | **3.7%** |
+| - a file read again that it never edits | 1.8% | 3.2% |
+| - the diff with no path | 0.5% | 0.5% |
+| asked for: a diff by path | 3.7% | 6.1% |
+| asked for: `--stat`, `git status` | 2.8% | 2.8% |
+| asked for: a file read again that it edits | 0.8% | 0.7% |
+
+- The first day is counted from the transcripts that still stand; those of 12 successors are gone.
+- The doubled transcripts hardly moved the share: without them the old count gives 15.5%. The rest of the way to 3.7% is what the brief asks for, and calls
+  that were counted twice (2.1%). They did move the middle price.
+- The middle price of the second day's successors is 708 k, not the 973 k that look 2 read.
+- Of the 20, 16 had a brief that says not to read again. Of 22 handoffs `<task>-<session>.md` written since S2546 landed, 19 give the lines of
+  something, 10 of them as `path:line`.
+- A few successors move the share: T77's reads are a fifth of the second day's 3.2%. No fall after S2546 is shown.

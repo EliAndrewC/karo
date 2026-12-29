@@ -23,7 +23,7 @@ mirror wrote its handoff in the mirror's `.git`. It takes the report file becaus
 final message a headline; and a file the brief names, because a build half is told to end at `<task>-build.md` and the session's
 briefs name `done-pending-<task>.md`, which a name ending `<agent id>.md` refused. The Read passes so a written handoff can be
 written again. What it holds is said because nothing asked for what had been read: 38 builders that went on from a stop at the cap in one
-day spent up to 11.7% of their price on the whole diff and on files the first had read.
+day spent up to 11.7% of their price on diffs and on files the first had read. Counted as the brief bars it, that is 2% to 4%.
 
 `wrap_up_band` exists because the cap priced new work, never a builder with a few mechanical commands left: on one night three of about 35
 builders reached the cap, two of them (at 308k and 310k) refused only their plan review's dispatch, `make plan-delta`, `make

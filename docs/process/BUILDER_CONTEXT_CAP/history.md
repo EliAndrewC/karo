@@ -94,3 +94,15 @@
   turned down the same day; 10 a day kept, which would file this same look again with nothing new to weigh.
 - **Reopens**: turns with a read refused over 1.2 a builder.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2246-read-bar-refusals/results.md`.
+
+## 2026-12-29: what a next builder reads again, counted as the brief bars it (S2954)
+
+- **Weighed**: a further attempt after S2546, not enough because of a plain bug: its look 2 read 15.6% against a line of 8%, and the figure, not the
+  rule, was at fault. More said to the capped builder or the next one; a guard on the diff; or the figure mended.
+- **Taken**: the last, for `handoff_exit`. The move of 2026-12-29 left transcripts in two project folders, so 7 of the 27 successors were the builder
+  itself counted again. And `why.py` counted some calls twice, and as reading again what the brief asks for: `git diff --stat`, `git status`, and
+  the diff or a read of a file the next step changes. What the brief bars is 3.7% of 16.5 M over the 20 real ones, 0.5% of it the whole diff.
+- **Rejected**: more words or a guard, since at most 0.6 M of price a day is left to save. S2546 is not shown to have saved anything: the 26 of its own
+  day whose transcripts still stand read 2.3% so. Its words cost next to nothing and are used, so they stay. Its looks end here; these take their place.
+- **Reopens**: what the brief bars over 5% of those builders' price (a GUESS).
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md`, "Counted again".
