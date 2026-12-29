@@ -591,6 +591,11 @@ pub(super) fn run_named(
         done.stdout.insert_str(0, &told);
         if !named.bring {
             kept_work::spent(&f);
+            // a refused plan review of a task now in is not asked for at the builder's end (`closed_reviews.rs`)
+            if let Some(common) = karo_text::layout::common_dir(f.tree()) {
+                let bundles = karo_gate_core::record::bundle::default_root();
+                closed_reviews::record(&bundles, &common, f.feature(), f.tasks());
+            }
         }
     } else {
         done.stderr.insert_str(0, &told);
@@ -951,6 +956,7 @@ use already_built::{built, Close};
 mod based;
 mod changed;
 mod claims_owed;
+mod closed_reviews;
 mod closing;
 use based::base_now;
 mod committed;

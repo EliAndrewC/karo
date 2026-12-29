@@ -198,8 +198,13 @@ fn a_hand_in_applies_the_work_onto_the_clone_s_head_and_lands_one_commit_there()
     commit(&root, "later", &[("rust/later.rs", "fn later() {}\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
+    // a refused plan review of the task, left by its builder, is not owed once the work is in
+    let bundle = karo_gate_core::record::bundle::default_root().join("plan-9001-x-T01-0123abcd");
+    std::fs::create_dir_all(&bundle).unwrap();
     let said = handed_at_head(&tree, &clear);
     landed(&said);
+    let drops = std::fs::read_to_string(root.join(".git/dropped-dispatches.jsonl")).unwrap();
+    has(&drops, "plan-9001-x-T01-0123abcd/MANIFEST.md");
     has(&said.stdout, "hand-in: the work applied onto ");
     has(&said.stdout, " committed as ");
     assert_eq!(done(&root), (head.clone(), "rust/held.rs".to_owned()));
