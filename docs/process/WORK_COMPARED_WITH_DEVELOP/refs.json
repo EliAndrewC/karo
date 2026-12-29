@@ -456,6 +456,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S2258"
     },
     {
@@ -541,6 +545,50 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",
       "name": "529 T13"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/clash.py",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/first.py",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/first.py",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/narrow.py",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/narrow.py",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/narrow.py",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/results.md",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/results.md",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/results.md",
+      "name": "S2370"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/starts_by_why.py",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-29/standalone-s2226-starts-by-case/starts_by_why.py",
+      "name": "S2226"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",

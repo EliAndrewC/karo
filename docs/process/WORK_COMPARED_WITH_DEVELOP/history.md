@@ -219,3 +219,18 @@
 - **Rejected**: a mark for each file of the five crates that land on main or validate: naming main is their work, and each new function
   there would be a red for nothing.
 - **Reopens**: a mark found stale by the scan after code moved whole with its comments, once.
+
+## A line that names a task is read no more narrowly (2026-12-29, S2226)
+
+- **Weighed**: a further attempt after S2034, S2048 and S2215, not enough because the first two each closed one case with the rest uncounted, and S2215
+  kept the reasons for this count. Over 40.5 hours to 2026-12-29T18:50Z, 166 starts compiled 272 minutes. A line that names a task cost most, 98
+  starts and 190 minutes, 93 of them in starts whose change `develop` would have taken as well.
+- **Rejected**: the start only where the line also names a file that the hand-in changed: 16 minutes saved, 13 tasks that needed `staging`
+  started without it. Any file `staging` is ahead in: 16 and 10. Crates in place of files: 6 minutes, and 11 or 8.
+- **Rejected**: only where the hand-in named changed code: 3 minutes saved, 2 needed ones lost. Only by `waits-on` or `WAITS=`: 90 minutes, and 37 of
+  the 48 needed ones lost.
+- **Taken**: `staging_start` stands as it is. The cause of the minutes, that nothing on a task's file says whether it builds on a task it
+  names or only mentions it, is left standing.
+- **Measurements**: `measurements/2026-12-29/standalone-s2226-starts-by-case/results.md`.
+- **Reopens**: a sign on the task's file, there before its start, that by `clash.py` drops 30 needless minutes a day and loses no more than 1
+  needed start in 20 (both a GUESS).
