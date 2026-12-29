@@ -11,6 +11,10 @@ Load this file when: you set `compiler-places`, or judge a value of it.
 | middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | price of a finished task, in thousands of tokens weighed by price | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
+| the middle builder's minutes of waiting for a first place, over which the count goes up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 1 (GUESS) |
+| builders of a hundred that waited over a minute, from which it goes up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 25 (GUESS) |
+| memory stall, the share of the time all work waits for it, from which it does not go up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 5% (GUESS) |
+| places more or fewer at a time | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 3 (GUESS) |
 | minutes waited for a first compiler place, its slot-wait minutes a tree-hour | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
@@ -25,12 +29,21 @@ and all it holds is paid for again after such a wait. `life.py` in `docs/process
 
 How the seven are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
 
+## The next value
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->
+
+The look names it beside its word, and the session is told: **UP** where builders wait by either of the first two lines and memory holds, with no kill;
+**DOWN**, to the value before where that was lower, where they do not wait and tasks landed or a compiled task's minutes got worse; else **STAYS**.
+It is of the builders that asked for a compile, and under 4 of them it cannot say. Nothing is set by itself. The processor does not hold it back,
+since the four lines leave it out: read its stall in the look's line, and what got worse, before going up.
+
 Compile minutes and waiting minutes are read together: a place more turns waiting into compiling, and past what the processor carries each
 compile grows by as much as the wait falls.
 
 ## Span
 
 Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
+Left out: the hours stood still ([CLAUDE.md](CLAUDE.md), "Hours stood still").
 
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 7 turns a side show 2 compiled tasks an hour, 22 show 1, 22 show 2 in
 all and 46 a fifth of a compiled task's minutes. One run cannot, however long up to 48 hours. Ask again before a trial: `make how-sure MATTERS=2 FIGURE=compiled`. A build already running keeps the

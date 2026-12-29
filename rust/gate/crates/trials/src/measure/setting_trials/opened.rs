@@ -197,7 +197,7 @@ fn shown(tree: &Path, rows: &[Value], new: &Value) -> String {
 // One set's trial opened: its line written, the older trial of its setting closed, its figures started. What is said of it.
 fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String> {
     let (tree, log) = (&place.tree, record::log(&place.common));
-    let rows = record::lines(&log);
+    let rows = record::rows(&place.common);
     let (setting, utc) = (moved.setting.as_str(), text(&moved.entry, "utc"));
     let trial = format!("{setting}@{utc}");
     if record::sets(&rows).any(|s| s["trial"] == *trial) {

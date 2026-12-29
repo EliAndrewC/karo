@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use karo_lane_facts::knobs;
 use karo_os::iso;
@@ -40,9 +40,44 @@ pub const MEASURED: [(&str, &str); 6] = [
 ];
 
 // When a line of a log was written, read off its head alone: a day holds 8,000 samples of 2 kB.
-fn written(line: &str) -> Option<f64> {
+pub fn written(line: &str) -> Option<f64> {
     let at = line.strip_prefix("{\"utc\":\"").and_then(|l| l.get(..20));
     at.and_then(iso::parse)
+}
+
+// The files of `dir` whose names begin with `name`, written to since `from`.
+pub fn files(dir: &Path, name: &str, from: f64) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let last = e.metadata().and_then(|m| m.modified()).ok();
+        let last = last.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+        let mine = e.file_name().to_string_lossy().starts_with(name) && e.path().is_file();
+        if mine && last.is_some_and(|w| w.as_secs_f64() >= from) {
+            out.push(e.path());
+        }
+    }
+    out
+}
+
+// Each line of `file`, one at a time: a log of ours may hold hundreds of megabytes.
+pub fn each_line(file: &Path, mut take: impl FnMut(&str)) {
+    let Ok(file) = std::fs::File::open(file) else {
+        return;
+    };
+    for line in BufReader::new(file).split(b'\n').map_while(Result::ok) {
+        take(&String::from_utf8_lossy(&line));
+    }
+}
+
+// Each of the sampler's lines within `over`, with its time.
+pub fn samples(common: &Path, over: Period, mut take: impl FnMut(f64, &str)) {
+    for file in files(&common.join(SAMPLES), "mem-samples", over.0) {
+        each_line(&file, |line| {
+            if let Some(at) = written(line).filter(|t| (over.0..over.1).contains(t)) {
+                take(at, line);
+            }
+        });
+    }
 }
 
 // The readings of one sample that had a compiler at work, by the names of [`MEASURED`].
@@ -68,29 +103,14 @@ fn sample(line: &str) -> Option<[(&'static str, Option<f64>); 5]> {
 // The mean of each reading over the samples of `over`, one held by fewer than [`FEWEST`] left out.
 fn machine(common: &Path, over: Period) -> Figures {
     let mut held: BTreeMap<&str, (f64, usize)> = BTreeMap::new();
-    let files = std::fs::read_dir(common.join(SAMPLES));
-    for e in files.into_iter().flatten().flatten() {
-        let last = e.metadata().and_then(|m| m.modified()).ok();
-        let last = last.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-        let mine = e.file_name().to_string_lossy().starts_with("mem-samples");
-        if !mine || last.is_none_or(|w| w.as_secs_f64() < over.0) {
-            continue;
-        }
-        let Ok(file) = std::fs::File::open(e.path()) else {
-            continue;
-        };
-        for line in BufReader::new(file).lines().map_while(Result::ok) {
-            if !written(&line).is_some_and(|t| (over.0..over.1).contains(&t)) {
-                continue;
-            }
-            for (name, read) in sample(&line).into_iter().flatten() {
-                if let Some(v) = read {
-                    let sum = held.entry(name).or_default();
-                    *sum = (sum.0 + v, sum.1 + 1);
-                }
+    samples(common, over, |_, line| {
+        for (name, read) in sample(line).into_iter().flatten() {
+            if let Some(v) = read {
+                let sum = held.entry(name).or_default();
+                *sum = (sum.0 + v, sum.1 + 1);
             }
         }
-    }
+    });
     held.into_iter()
         .filter(|(_, (_, n))| *n >= FEWEST)
         .map(|(name, (sum, n))| (name.to_owned(), sum / num(n)))
@@ -99,19 +119,18 @@ fn machine(common: &Path, over: Period) -> Figures {
 
 // The mean minutes of compiling a task, over the tasks finished within `over` that compiled, by the log of finished tasks.
 fn compiling(common: &Path, over: Period) -> Option<f64> {
-    let file = std::fs::File::open(common.join(FINISHED)).ok()?;
     let (mut sum, mut tasks) = (0.0, 0);
-    for line in BufReader::new(file).lines().map_while(Result::ok) {
-        if !written(&line).is_some_and(|t| (over.0..over.1).contains(&t)) {
-            continue;
+    each_line(&common.join(FINISHED), |line| {
+        if !written(line).is_some_and(|t| (over.0..over.1).contains(&t)) {
+            return;
         }
-        let row: Value = serde_json::from_str(&line).unwrap_or_default();
+        let row: Value = serde_json::from_str(line).unwrap_or_default();
         let minutes = row["minutes"]["by"]["compile"].as_f64();
         if let Some(m) = minutes.filter(|m| *m > 0.0) {
             sum += m;
             tasks += 1;
         }
-    }
+    });
     (tasks > 0).then(|| sum / num(tasks))
 }
 

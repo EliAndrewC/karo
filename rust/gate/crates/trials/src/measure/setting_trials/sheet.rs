@@ -14,6 +14,31 @@ const AFFECTS: &str = "## Other settings that do affect a trial of it";
 // The part of a figure that does not judge a value and must not get worse.
 const NOT_WORSE: &str = "must not get worse";
 const LOOK_AFTER: &str = "Look after: ";
+// The part of a line by which the look names the setting's next value.
+const NEXT: &str = "names the next value";
+// The line of a sheet whose trials leave out the hours in which the runner or the builders stood still.
+const STOOD: &str = "\nLeft out: the hours stood still";
+
+// The lines by which the look at a count of places names its next value.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Lines {
+    // The middle builder's minutes of waiting for a first place, over which the count goes up.
+    pub middle: f64,
+    // The builders of a hundred that waited over a minute, from which it does.
+    pub share: f64,
+    // The share of the time that all work waited for memory, from which it does not go up.
+    pub memory: f64,
+    // The places more or fewer at a time.
+    pub step: f64,
+}
+
+// The names of a sheet's rows for [`Lines`], in its order.
+const NEXT_ROWS: [&str; 4] = [
+    "the middle builder's minutes",
+    "builders of a hundred",
+    "memory stall",
+    "places more or fewer",
+];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sheet {
@@ -25,6 +50,29 @@ pub struct Sheet {
     pub hours: f64,
     // The settings that affect a trial, each with the reason.
     pub affects: Vec<(String, String)>,
+    // The lines of the next value, where the sheet asks for one.
+    pub next: Option<Lines>,
+    // Whether the hours stood still are left out of its trials.
+    pub leaves_out: bool,
+}
+
+// The lines that `rows`, the name and number of each row of [`NEXT`], give: none where there is no such row, and all four or an error.
+fn next(rows: &[(&str, Option<f64>)]) -> Result<Option<Lines>, String> {
+    if rows.is_empty() {
+        return Ok(None);
+    }
+    let of = |name: &str| {
+        let row = rows.iter().find(|(row, _)| row.starts_with(name));
+        row.and_then(|(_, n)| *n)
+            .ok_or_else(|| format!("no row \"{name}\" that {NEXT}, with a number"))
+    };
+    let [middle, share, memory, step] = NEXT_ROWS;
+    Ok(Some(Lines {
+        middle: of(middle)?,
+        share: of(share)?,
+        memory: of(memory)?,
+        step: of(step)?,
+    }))
 }
 
 // The figure a row's first cell names.
@@ -83,13 +131,16 @@ impl Sheet {
             commands: Vec::new(),
             hours: 0.0,
             affects: affects(text),
+            next: None,
+            leaves_out: text.contains(STOOD),
         };
+        let mut rows = Vec::new();
         for line in text.lines().filter(|l| l.starts_with('|')) {
             let cells: Vec<&str> = line.split('|').map(str::trim).collect();
             let [_, name, part, command, counts, _] = cells[..] else {
                 continue;
             };
-            if !matches!(part, "judged by" | NOT_WORSE | "explains") {
+            if !matches!(part, "judged by" | NOT_WORSE | "explains" | NEXT) {
                 continue;
             }
             let command = command
@@ -100,11 +151,17 @@ impl Sheet {
             if !sheet.commands.iter().any(|c| c == command) {
                 sheet.commands.push(command.to_owned());
             }
-            if part != "explains" {
+            if part == NEXT {
+                rows.push((
+                    name,
+                    matters(counts).and_then(|n| n.trim_end_matches('%').parse().ok()),
+                ));
+            } else if part != "explains" {
                 let judged = figure(name).zip(matters(counts));
                 sheet.judged.push(judged.ok_or_else(|| format!("the row \"{name}\" is to be reckoned by a figure make how-sure does not reckon, or its difference \"{counts}\" does not begin with a number"))?);
             }
         }
+        sheet.next = next(&rows)?;
         sheet.hours = text
             .lines()
             .find_map(|l| l.strip_prefix(LOOK_AFTER))

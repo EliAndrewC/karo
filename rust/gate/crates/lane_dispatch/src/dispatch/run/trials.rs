@@ -43,6 +43,13 @@ fn untold<'a>(
         .map(|r| (text(r, "trial"), text(r, "tell")))
 }
 
+// When a set's trial is looked at: the time its look was last put off to (`later`), else its own.
+fn look_at(rows: &[Value], set: &Value) -> Option<f64> {
+    let later = |r: &&Value| r["event"] == "later" && r["trial"] == set["trial"];
+    let last = rows.iter().rfind(later).unwrap_or(set);
+    karo_os::iso::parse(&text(last, "look_at"))
+}
+
 // The time of the oldest look that is due at `clock` and has left no line.
 fn due(rows: &[Value], clock: f64) -> Option<f64> {
     let looked = |s: &Value| {
@@ -51,7 +58,7 @@ fn due(rows: &[Value], clock: f64) -> Option<f64> {
     };
     rows.iter()
         .filter(|r| r["event"] == "set" && !looked(r))
-        .filter_map(|r| karo_os::iso::parse(&text(r, "look_at")))
+        .filter_map(|r| look_at(rows, r))
         .filter(|t| *t <= clock)
         .reduce(f64::min)
 }

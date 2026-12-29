@@ -73,6 +73,22 @@ fn a_look_that_leaves_no_line_is_started_again_and_then_filed() {
     assert!(waiting(&w.common).is_empty());
 }
 
+// Catches a look that was put off started at its first time, or never.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_look_put_off_is_started_at_its_later_time() {
+    let w = World::new("trials-later");
+    let later = |trial: &str, to: &str| json!({"event": "later", "trial": trial, "look_at": to});
+    w.rows(&[
+        set(),
+        later("builders@a", "2026-12-26T16:30:00Z"),
+        later("builders@a", "2026-12-26T17:00:00Z"),
+        later("places@a", "2026-12-26T19:00:00Z"),
+    ]);
+    assert!(w.at("2026-12-26T16:40:00Z").is_empty());
+    assert_eq!(w.at("2026-12-26T17:00:10Z")[0]["move"], LOOKED);
+}
+
 // Catches a loss nobody hears of, one told at every sweep, and a harness taken for the runner.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at, SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near.
 #[test]

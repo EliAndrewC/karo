@@ -1,6 +1,6 @@
 // The trials' log, `karo-lane/trials.jsonl` in the clone's git directory, a line an event: `set`, a setting was set and its trial opened;
 // `answer`, what a change of another setting does to a trial; `first`, the kinds put first, said after the set; `look`, the trial closed,
-// judged or not. A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`kept`]).
+// judged or not; `later`, a look put off by the hours that stood still; `stood`, such hours given by hand ([`super::stood`]). A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`kept`]).
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -34,6 +34,19 @@ pub fn lines(file: &Path) -> Vec<Value> {
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect()
+}
+
+// The trials' log of the clone, each set with the time its look was last put off to and, under `planned`, the time it had at first.
+pub fn rows(common: &Path) -> Vec<Value> {
+    let mut rows = lines(&log(common));
+    let later: Vec<Value> = rows.iter().filter(|r| is(r, "later")).cloned().collect();
+    for set in rows.iter_mut().filter(|r| is(r, "set")) {
+        set["planned"] = set["look_at"].clone();
+        if let Some(l) = later.iter().rfind(|l| l["trial"] == set["trial"]) {
+            set["look_at"] = l["look_at"].clone();
+        }
+    }
+    rows
 }
 
 pub fn append(file: &Path, row: &Value) -> Result<(), String> {
@@ -158,7 +171,7 @@ pub fn before(rows: &[Value], set: &Value, sheet: &Sheet) -> Period {
     (from.max((moved + WARM_H * 3600.0).min(to)), to)
 }
 
-// The hours after a set that its trial is judged on, its warm-up left out.
+// The hours after a set that its trial is judged on, up to its look, its warm-up left out.
 pub fn after(set: &Value) -> Period {
     (at(set) + WARM_H * 3600.0, look_at(set))
 }

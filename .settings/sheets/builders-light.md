@@ -36,6 +36,7 @@ those hours. At 15 places 8 were at the middle, about 5 processors. Whether comp
 ## Span
 
 Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
+Left out: the hours stood still ([CLAUDE.md](CLAUDE.md), "Hours stood still").
 
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 22 turns a side show 2 an hour in all. A squeeze is asked by
 `make how-sure MATTERS=2 FIGURE=compiled`, 7 turns for 2 an hour, and `MATTERS=20% FIGURE=minutes`, 46 turns. A gain as large as that of 2026-12-25 shows in one run of five hours.

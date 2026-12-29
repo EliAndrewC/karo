@@ -3,7 +3,7 @@
 // - `began`, run by every command that sets a setting: opens its trial ([`opened`]).
 // - `figures`, started by it apart: the sheet's commands over the hours before.
 // - `look`, started by the lane's runner once the span has passed (`dispatch/run/trials.rs` of the lane's dispatch crate): the trial judged.
-// - `answer` and `list`, by whoever sets a value.
+// - `answer`, `stood` and `list`, by whoever sets a value; `waits` (`make place-waits`), the next value by any hours ([`next`]).
 // - `settled` (`make settled`) and `moved`: which answers of earlier trials still stand ([`settled`]).
 
 use std::fmt::Write as _;
@@ -20,17 +20,19 @@ use crate::Reply;
 
 mod conditions;
 mod look;
+mod next;
 mod opened;
 mod record;
 mod settled;
 mod sheet;
+mod stood;
 #[cfg(test)]
 mod tests;
 
 use record::{append, look_at, said, text};
 use sheet::Sheet;
 
-const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)";
+const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)\n   or: make trials STOOD=\"<from>..<to>\" WHY=\"<what stood still>\"   (hours left out of every trial whose sheet leaves out those that stood still)\n   or: make place-waits BEFORE=<from>..<to> AFTER=<from>..<to>   (whether compiler-places goes up, down or stays, by what builders waited)";
 
 // What a sheet's command may take: 1.5 GB of address space, and ten minutes. GUESSES: `make measure-compare`, the largest, took
 // 279 MB with its children, and up to 257 s, over a look's own hours on 2026-12-26; its build of three days before took 2.2 GB and ran
@@ -95,7 +97,7 @@ fn running<'a>(rows: &'a [Value], setting: &str, now: f64) -> Result<&'a Value, 
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 fn answered(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
     let log = record::log(&place.common);
-    let rows = record::lines(&log);
+    let rows = record::rows(&place.common);
     let set = running(&rows, p.text("--set", ""), now)?;
     let utc = super::how_sure::stamp(now);
     let change = p.text("--change", "");
@@ -128,6 +130,26 @@ fn answered(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
         &json!({"event": "answer", "trial": set["trial"], "utc": utc, "change": change, "is": is, "why": why}),
     )?;
     Ok(format!("{}: the change of {change} {is}\n", said(set)))
+}
+
+// The hours given by hand as stood still, in the log of the trials.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
+fn stood_still(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
+    let why = p.text("--why", "").trim();
+    if why.is_empty() {
+        return Err("STOOD= needs WHY=, what stood still".to_owned());
+    }
+    let (from, to) = super::how_sure::period(p.text("--stood", ""), now)?;
+    let [from, to, utc] = [from, to, now].map(super::how_sure::stamp);
+    let row = json!({"event": "stood", "utc": utc, "from": from, "to": to, "why": why});
+    append(&record::log(&place.common), &row)?;
+    Ok(format!("{from} to {to} is left out of the trials whose sheets leave out hours stood still, and their looks are put off by as much\n"))
+}
+
+// Whether the count of compiler places goes up, down or stays, by the hours of `--before` and `--after`.
+fn waits(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
+    let of = |flag: &str| super::how_sure::period(p.text(flag, ""), now);
+    look::asked(place, "compiler-places", (of("--before")?, of("--after")?))
 }
 
 // A looked trial's figures in one cell: `all 18.5 to 18.8 CANNOT TELL; ...`.
@@ -176,12 +198,15 @@ fn weighed(lines: &[Value]) -> String {
     let read = of(&|l| each(l, |f| f["after"].is_number()));
     let bare = of(&|l| l["figures"].is_null());
     let lacks = of(&|l| !l["figures"].is_null() && !each(l, Value::is_object));
-    format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\n")
+    let asked = of(&|l| l["asks_next"] == true && l["word"] != "NOT JUDGED");
+    let named = of(&|l| l["next"].is_object());
+    let moves = of(&|l| matches!(text(&l["next"], "word"), "UP" | "DOWN"));
+    format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\nNEXT NAMED {named} NEXT MISSING {}: looks at a sheet that names a next value; {moves} of them said up or down.\n", asked.saturating_sub(named))
 }
 
 // The trials, of `setting` alone where one is named: those running, those looked at, and those ended with no look.
 fn list(place: &Place, setting: &str, now: f64) -> String {
-    let rows = record::lines(&record::log(&place.common));
+    let rows = record::rows(&place.common);
     let wanted = |r: &Value| setting.is_empty() || r["setting"] == setting;
     let mut out = "# Trials of settings (make trials)\n\nRunning:\n".to_owned();
     let (mut none, mut left_out) = (true, String::new());
@@ -241,9 +266,12 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
                 lacks.join("; ")
             );
         }
-        let why = Some(text(l, "why"))
+        let mut why = Some(text(l, "why"))
             .filter(|w| !w.is_empty())
             .map_or_else(String::new, |w| format!(": {w}"));
+        if l["next"].is_object() {
+            why = format!("{why}. {}", text(&l["next"], "said"));
+        }
         let _ = writeln!(
             out,
             "| {} | {} | {first} | {} | {} | {}{why} |",
@@ -272,7 +300,7 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
 
 // The step `figures`: the sheet's commands over the hours before the set of `--set` at `--at`.
 fn figures_before(place: &Place, p: &Parsed) -> Result<String, String> {
-    let rows = record::lines(&record::log(&place.common));
+    let rows = record::rows(&place.common);
     let trial = format!("{}@{}", p.text("--set", ""), p.text("--at", ""));
     let set = record::sets(&rows)
         .find(|s| s["trial"] == *trial)
@@ -291,7 +319,8 @@ fn figures_before(place: &Place, p: &Parsed) -> Result<String, String> {
 #[must_use]
 pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
     let specs = [
-        "--set", "--at", "--change", "--is", "--why", "--first", "--to", "--ask",
+        "--set", "--at", "--change", "--is", "--why", "--first", "--to", "--ask", "--stood",
+        "--before", "--after",
     ]
     .map(Spec::value);
     let (step, rest) = match args.split_first() {
@@ -313,6 +342,8 @@ pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
     match step {
         "list" => one(Ok(list(place, p.text("--set", ""), now))),
         "answer" => one(answered(place, &p, now)),
+        "stood" => one(stood_still(place, &p, now)),
+        "waits" => one(waits(place, &p, now)),
         "began" => several(opened::began(
             place,
             p.text("--first", ""),

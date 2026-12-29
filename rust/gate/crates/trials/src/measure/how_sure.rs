@@ -58,7 +58,7 @@ pub(super) fn end(text: &str, now: f64) -> Result<f64, String> {
 }
 
 // `<from>..<to>`. One that ends after now would count the hours to come as empty ones.
-fn period(text: &str, now: f64) -> Result<Period, String> {
+pub(super) fn period(text: &str, now: f64) -> Result<Period, String> {
     let (from, to) = text
         .split_once("..")
         .ok_or_else(|| format!("'{text}': a period is <from>..<to>"))?;
@@ -343,26 +343,28 @@ pub(super) fn week_before(first: f64) -> Period {
 }
 
 // Why two sides cannot be compared: one of them is shorter than a block. A setting set again within its warm-up has no hours before it.
-pub(super) fn too_short(before: Period, after: Period) -> Option<String> {
-    let least = hours(before).min(hours(after));
+pub(super) fn too_short(before: &[Period], after: &[Period]) -> Option<String> {
+    let long = |ps: &[Period]| ps.iter().map(|p| hours(*p)).sum::<f64>();
+    let least = long(before).min(long(after));
     (least < BLOCK_H).then(|| {
         let (long, block) = (least * 60.0, BLOCK_H * 60.0);
         format!("one side is {long:.0} minutes long, under the {block:.0} of a block")
     })
 }
 
-// `figure` of the two periods among the hand-ins `all`, which hold the week before the first too; `matters` as `MATTERS=` takes it.
+// `figure` of the two sides, each its periods oldest first, among the hand-ins `all`, which hold the week before the first too; `matters` as
+// `MATTERS=` takes it.
 pub(super) fn compared(
     all: &[HandIn],
     figure: Figure,
     matters: &str,
-    (before, after): (Period, Period),
+    (before, after): (&[Period], &[Period]),
 ) -> Result<Compared, String> {
     if let Some(why) = too_short(before, after) {
         return Err(why);
     }
     let known = Known {
-        over: week_before(before.0),
+        over: week_before(before[0].0),
         figure,
         all,
     };
@@ -370,13 +372,13 @@ pub(super) fn compared(
         matters,
         counts: Vec::new(),
         less: figure.less(),
-        now: after.1,
+        now: after[0].1,
     };
     let sides = (
-        &blocks(&[before], figure, all)[..],
-        &blocks(&[after], figure, all)[..],
+        &blocks(before, figure, all)[..],
+        &blocks(after, figure, all)[..],
     );
-    let half = known.half(&[before], &[after]);
+    let half = known.half(before, after);
     let told = told(&ask, figure.said(), figure.middle(), sides, half)?;
     Ok(Compared {
         word: told.word,

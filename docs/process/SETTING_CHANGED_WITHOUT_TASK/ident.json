@@ -24,6 +24,7 @@
       "kind": "event",
       "case": "a task filed only to change a number that already has its row, or a reader found taking a setting from anywhere but the record"
     },
+    {"kind": "looks", "task": "S2933", "rule": "trial_looked_at", "past_cases": "caught 1 of 1, stopped 0 of 1", "figures": {"works": {"target": "trials", "figure": "NEXT MISSING ([0-9]+)", "above": 0, "before": 0}, "unbroken": {"target": "trials", "figure": "NO FIGURES ([0-9]+)", "above": 0, "before": 0}, "used": {"target": "trials", "figure": "NEXT NAMED ([0-9]+)", "below": 1, "before": 0}}},
     {"kind": "looks", "task": "S2673", "rule": "trial_looked_at", "figures": {"works": {"by_hand": "the session: the largest top_rss of a line of karo-events/samples/mem-samples.jsonl whose top_args hold 'measure trials look', since the landing; 4,211 MB on 2026-12-28 before the change, above 500 MB is a miss", "ongoing": true, "no_command": "the sampler's report names the largest holder and not this one"}, "unbroken": {"target": "trials", "figure": "NO FIGURES ([0-9]+)", "above": 0, "before": 0}, "used": {"by_hand": "the session: lines of .tooling/logs/setting-trials.jsonl whose why says a side is under a block; 0 on 2026-12-28, below 1 at the third look is a miss", "no_command": "make trials shows each such line and counts none"}}}
   ],
   "enforcement": [

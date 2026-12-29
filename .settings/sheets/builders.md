@@ -31,6 +31,7 @@ A longer wait for a compiler place is no fault of the count by itself: a builder
 ## Span
 
 Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
+Left out: the hours stood still ([CLAUDE.md](CLAUDE.md), "Hours stood still").
 
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 22 turns a side show 2 an hour in all, 7 show 2
 compiled tasks an hour and 22 show 1, and 46 show a fifth of a compiled task's minutes. One run cannot show any of them, however long up to 48

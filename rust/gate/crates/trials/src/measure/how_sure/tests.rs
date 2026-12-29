@@ -338,7 +338,12 @@ fn a_side_of_no_hours_has_no_scatter_and_one_under_a_block_is_not_compared() {
     };
     let at = 48.0 * 3600.0;
     assert_eq!(known.half(&[(at, at)], &[(at, at + 3600.0)]), None);
-    let short = compared(&all, Figure::All, "2", ((at - 60.0, at), (at, at + 3600.0)));
+    let short = compared(
+        &all,
+        Figure::All,
+        "2",
+        (&[(at - 60.0, at)], &[(at, at + 3600.0)]),
+    );
     let why = "one side is 1 minutes long, under the 30 of a block";
     assert_eq!(short.unwrap_err(), why);
 }

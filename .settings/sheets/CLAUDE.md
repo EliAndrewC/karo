@@ -12,7 +12,7 @@ the word come and go together. Settings judged alike share one: `"place": "sheet
 
 | figure | part | command | counts from |
 |---|---|---|---|
-| what is measured, with its unit | `judged by`, `must not get worse` or `explains` | the exact command, its hours left open as `<from>` and `<to>`; or, of one that takes both sides at once, as `<before>` and `<after>`, run at the look alone | the smallest difference that counts as one, first in the cell as a number or `<n>%`, with `GUESS` or where it was measured |
+| what is measured, with its unit | `judged by`, `must not get worse`, `names the next value` or `explains` | the exact command, its hours left open as `<from>` and `<to>`; or, of one that takes both sides at once, as `<before>` and `<after>`, run at the look alone | the smallest difference that counts as one, first in the cell as a number or `<n>%`, with `GUESS` or where it was measured |
 
 - `judged by`: a value is kept or taken back on these figures alone, the five that `make how-sure` reckons, named as on the other sheets. A
   setting that does not bear on tasks landed is judged by the price of a finished task alone, its sheet saying why. One that needs another
@@ -20,6 +20,7 @@ the word come and go together. Settings judged alike share one: `"place": "sheet
 - `must not get worse`: the price of a finished task and the reds of a hundred handed in, on every sheet; where the
   price judges, the minutes of a compiled task stand here in its place. They choose no value, and a gain that
   costs one of them is told as a trade.
+- `names the next value`: the lines by which the look says UP, DOWN or STAYS beside its word, as on [compiler-places.md](compiler-places.md), the one sheet that has them; all four or none.
 - `explains`: what tells you what to mend. No wait and no kill sends a value back by itself.
 
 Under the table, in this order, each a heading of its own:
@@ -48,6 +49,14 @@ The look keeps the figures of a trial it judges. A trial by turns, or one judged
 Every command that sets a setting opens a trial of the value (`FIRST="<compiled|documentation|research>"` says which kinds are put first for
 now), starts this page's commands over the hours before, and prints each trial running on another setting with the command that answers for
 it. The lane's runner takes the look after the hours named, and tells the session only of a loss or of a squeeze that nobody asked for.
+
+## Hours stood still
+
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->
+A sheet with the line `Left out: the hours stood still` under its span has them cut out of both sides, and its look put off by as much, a day at
+most (GUESS). They are stretches of ten minutes or more (GUESS) in which the runner was stopped, or no pool tree was held and nothing handed in. What the logs do
+not show, as a move of the clone with trees still held, is given by hand: `make trials STOOD="<from>..<to>" WHY="<what stood still>"`. Not for a sheet of
+research work, which goes on with no builder.
 
 ## How a value is judged
 

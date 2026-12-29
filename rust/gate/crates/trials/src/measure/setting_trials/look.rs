@@ -10,13 +10,14 @@ use karo_text::names::lane_dir;
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
-use super::sheet::Sheet;
-use super::Place;
+use super::sheet::{Lines, Sheet};
+use super::{next, stood, Place};
 use crate::measure::how_sure::known::{Figure, Period};
 use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{compared, held, stamp, too_short, week_before, Compared, Loss};
 
-// The seconds past its look after which a trial that still cannot be read is closed, not judged. GUESS.
+// The seconds past its look after which a trial that still cannot be read is closed, not judged, and the most that hours stood still put a
+// look off. GUESS.
 // PROCESS: GUESS
 const GIVEN_UP_S: f64 = 86_400.0;
 
@@ -33,7 +34,7 @@ const fn name(figure: Figure) -> &'static str {
     }
 }
 
-type Figures = Vec<(Figure, Result<Compared, String>)>;
+pub type Figures = Vec<(Figure, Result<Compared, String>)>;
 
 // What the figures say of a value: the word, and whether the session is told.
 #[derive(Debug, PartialEq, Eq)]
@@ -138,7 +139,7 @@ pub fn page(common: &Path, set: &Value, side: &str) -> PathBuf {
     lane_dir(common).join(format!("trials/{of}-{side}.md"))
 }
 
-fn hours(p: Period) -> String {
+pub fn hours(p: Period) -> String {
     format!("{}..{}", stamp(p.0), stamp(p.1))
 }
 
@@ -247,28 +248,123 @@ fn told(set: &Value, first: &[String], word: &str, figures: &Figures) -> String 
     )
 }
 
+// The hours before a trial and after it, as they are worked on: without those that stood still, where its sheet leaves them out.
+struct Sides {
+    before: Vec<Period>,
+    after: Vec<Period>,
+    stood: Vec<Period>,
+}
+
+impl Sides {
+    fn of(place: &Place, rows: &[Value], sheet: &Sheet, (before, after): (Period, Period)) -> Self {
+        let stood = if sheet.leaves_out {
+            stood::within(&place.common, rows, (before.0, after.1))
+        } else {
+            Vec::new()
+        };
+        if stood.is_empty() {
+            return Self {
+                before: vec![before],
+                after: vec![after],
+                stood,
+            };
+        }
+        Self {
+            before: stood::worked(before, &stood),
+            after: stood::worked(after, &stood),
+            stood,
+        }
+    }
+}
+
+// The figures of a sheet over two sides.
+fn figures_of(place: &Place, sheet: &Sheet, first: f64, sides: &Sides) -> Result<Figures, String> {
+    let mut asked = vec![week_before(first)];
+    asked.extend(sides.before.iter().chain(&sides.after));
+    let all = held(&place.tree, &asked)?;
+    let of = |matters, f| compared(&all, f, matters, (&sides.before, &sides.after));
+    Ok(sheet
+        .judged
+        .iter()
+        .map(|(f, matters)| (*f, of(matters, *f)))
+        .collect())
+}
+
+// The next value of a setting that stands at `now` and came there `from`, by its sheet's `lines`.
+fn next_of(
+    place: &Place,
+    lines: &Lines,
+    moved: (f64, f64),
+    sides: &Sides,
+    figures: &Figures,
+) -> Value {
+    let waits = next::waits(&place.common, [&sides.before, &sides.after]);
+    let memory = next::memory(&place.common, &sides.after);
+    next::value(lines, moved, waits, memory, figures)
+}
+
+// The next value of `setting` by any two spans of hours (`make place-waits`), and the hours left out of them.
+pub fn asked(place: &Place, setting: &str, spans: (Period, Period)) -> Result<String, String> {
+    let (page, sheet) = Sheet::of(&place.tree, setting)?;
+    let lines = sheet
+        .next
+        .ok_or_else(|| format!("the sheet {page} names no next value"))?;
+    let rows = record::rows(&place.common);
+    let last = record::sets(&rows)
+        .filter(|s| s["setting"] == setting)
+        .last();
+    let now = karo_lane_facts::knobs::value(&place.tree, setting)?;
+    let now = next::number(&json!(now)).ok_or_else(|| format!("{setting} is no number"))?;
+    let from = last.and_then(|s| next::number(&s["from"])).unwrap_or(now);
+    let sides = Sides::of(place, &rows, &sheet, spans);
+    let figures = figures_of(place, &sheet, spans.0 .0, &sides)?;
+    let next = next_of(place, &lines, (from, now), &sides, &figures);
+    Ok(format!(
+        "{}\n{}",
+        text(&next, "said"),
+        left_out(&sides.stood)
+    ))
+}
+
+// The hours left out, in words.
+fn left_out(stood: &[Period]) -> String {
+    let each: Vec<String> = stood.iter().map(|p| hours(*p)).collect();
+    if each.is_empty() {
+        "No hours stood still.\n".to_owned()
+    } else {
+        format!(
+            "Left out, for the runner or the builders stood still: {}.\n",
+            each.join(", ")
+        )
+    }
+}
+
 // One trial judged: its line.
 fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value, String> {
     let (_, sheet) = Sheet::of(&place.tree, text(set, "setting"))?;
     let (before, after) = (record::before(rows, set, &sheet), record::after(set));
     let first = record::first(rows, set);
-    let all = held(&place.tree, &[before, after, week_before(before.0)])?;
-    let figures: Figures = sheet
-        .judged
-        .iter()
-        .map(|(f, matters)| (*f, compared(&all, *f, matters, (before, after))))
-        .collect();
+    let sides = Sides::of(place, rows, &sheet, (before, after));
+    let figures = figures_of(place, &sheet, before.0, &sides)?;
     let (changes, spoiled) = changes(rows, set, &sheet);
     let verdict = verdict(&figures, &first);
     let unread = (!spoiled.is_empty())
         .then(|| format!("spoiled by {}", spoiled.join("; ")))
-        .or_else(|| too_short(before, after));
+        .or_else(|| too_short(&sides.before, &sides.after));
+    let moved = next::number(&set["from"]).zip(next::number(&set["to"]));
+    let next = sheet
+        .next
+        .filter(|_| unread.is_none())
+        .zip(moved)
+        .map(|(lines, moved)| next_of(place, &lines, moved, &sides, &figures));
     let (word, why, tell) = if let Some(why) = unread {
         ("NOT JUDGED".to_owned(), why, None)
     } else {
-        let tell = verdict
-            .tell
-            .then(|| told(set, &first, &verdict.word, &figures));
+        let says = next.as_ref().map(|n| text(n, "said"));
+        let tell = (verdict.tell || says.is_some()).then(|| {
+            let said = told(set, &first, &verdict.word, &figures);
+            says.map_or_else(|| said.clone(), |n| format!("{n} {said}"))
+        });
         (verdict.word, String::new(), tell)
     };
     let mut lacks = Vec::new();
@@ -277,12 +373,14 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     }
     lacks.extend(kept(place, &sheet, set, &Side::After(before, after))?);
     // said and not judged by: the load a setting brings is part of what its trial is to show
-    let load = machine_load::beside(&place.common, before, after);
+    let of = |side: &[Period]| machine_load::over(&place.common, side);
+    let load = machine_load::compared(of(&sides.before).as_ref(), of(&sides.after).as_ref());
+    let stood: Vec<String> = sides.stood.iter().map(|p| hours(*p)).collect();
     let tell = tell.map(|t| format!("{t} {load}"));
     Ok(json!({
         "trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now),
         "why_set": set["why"], "first": first, "others": set["others"], "before": hours(before), "after": hours(after),
-        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "load": load, "rests_on": super::settled::rests_on(place, set, after), "word": word, "why": why, "tell": tell,
+        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "stood": stood, "next": next, "asks_next": sheet.next.is_some(), "lacks": lacks, "load": load, "rests_on": super::settled::rests_on(place, set, after), "word": word, "why": why, "tell": tell,
     }))
 }
 
@@ -298,14 +396,38 @@ fn in_the_repository(place: &Place, line: &Value) -> Result<(), String> {
     append(&file, line)
 }
 
+// The time to which a look due at `now` is put off: by as much as stood still since the set, a day at most; none where it is not.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
+fn put_off(place: &Place, rows: &[Value], set: &Value, now: f64) -> Option<f64> {
+    let (_, sheet) = Sheet::of(&place.tree, text(set, "setting")).ok()?;
+    if !sheet.leaves_out {
+        return None;
+    }
+    let (from, planned) = (at(set), karo_os::iso::epoch(text(set, "planned")));
+    let stood = stood::long(&stood::within(&place.common, rows, (from, now)));
+    let later = (planned + stood).min(planned + GIVEN_UP_S);
+    // a minute is no hour at work
+    (later - now >= 60.0).then_some(later)
+}
+
 // Every trial due at `now` looked at, each by itself; what was found, and what could not be read. The log's line is written last, so a
 // look cut short is taken again.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 pub fn look(place: &Place, now: f64) -> (String, String) {
     let log = record::log(&place.common);
-    let rows = record::lines(&log);
+    let rows = record::rows(&place.common);
     let (mut out, mut failed) = (String::new(), String::new());
     for set in record::open(&rows).filter(|s| look_at(s) <= now) {
+        if let Some(later) = put_off(place, &rows, set, now) {
+            let row = json!({"event": "later", "trial": set["trial"], "utc": stamp(now), "look_at": stamp(later), "why": "the runner or the builders stood still"});
+            match append(&log, &row) {
+                Ok(()) => {
+                    let _ = writeln!(out, "{}: put off to {}", said(set), stamp(later));
+                }
+                Err(why) => failed += &format!("trials: {}: {why}\n", said(set)),
+            }
+            continue;
+        }
         let line = judged(place, &rows, set, now).or_else(|why| {
             // one that no later look can read either is not asked for ever
             if now - look_at(set) < GIVEN_UP_S {

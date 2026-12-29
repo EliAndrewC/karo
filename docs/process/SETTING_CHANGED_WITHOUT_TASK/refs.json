@@ -22,6 +22,14 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->"
     },
     {
+      "file": ".settings/sheets/CLAUDE.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->"
+    },
+    {
+      "file": ".settings/sheets/compiler-places.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->"
+    },
+    {
       "file": ".settings/sheets/general.md",
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->"
     },
@@ -102,11 +110,23 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/next.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
@@ -178,6 +198,7 @@
     ".settings/CLAUDE.md",
     ".settings/sheets/CLAUDE.md",
     ".settings/sheets/builders-light.md",
+    ".settings/sheets/compiler-places.md",
     ".settings/sheets/general.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",
@@ -241,10 +262,12 @@
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/settled.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
@@ -296,47 +319,7 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1772"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1774"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1776"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1836"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1861"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1978"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S1979"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S2147"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2151"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S2158"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "S2175"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -376,11 +359,7 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "451 T284"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "461 T130"
+      "name": "S2933"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -388,31 +367,11 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "470 T119"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "479 T05"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "497 T07"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "499 T83"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "503 T70"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "503 T103"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "503 T104"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -432,31 +391,7 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "529 T13"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "529 T16"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "530 T10"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T13"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "530 T20"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "530 T21"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "530 T26"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
@@ -509,6 +444,110 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
       "name": "530 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1774"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1861"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S1979"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S2147"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S2158"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "S2175"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "470 T119"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "503 T104"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "529 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "529 T11"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "529 T13"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "529 T16"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "530 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "530 T13"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "530 T20"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "530 T21"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+      "name": "530 T26"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -597,6 +636,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2673"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2933"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -809,6 +852,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
+      "file": ".settings/sheets/compiler-places.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": ".settings/sheets/general.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
@@ -1013,6 +1060,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/next.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
@@ -1038,6 +1089,10 @@
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
