@@ -1,3 +1,13 @@
+## 2026-12-29: A push, a landing and a sync-in ask the project for what only a project has (S2936)
+
+- **Weighed**: a further attempt after S2837 and S2932, not enough because other: S2837 mended the Rust tests and S2932 one hook suite, and left the push itself asking for the map
+  project's checks. The cause is the one F532.T24 names: the tools were written for one project, so they name its things as if they were always there. S2908 has the other suites.
+- **Taken**: `marked_stay_behind` for the push, the landing's first pass and the sync-in: a check of the project's own work is owed where the project has a list of that kind, a
+  gate script or a make target where its tree has the file or the rule. A list that is broken, or lacks the line, leaves the check owed.
+- **Taken**: let go: a project that loses a gate script, a make target or a whole list is asked for it no more, and nothing refuses that. The looks count them in the map project.
+- **Rejected**: the cases alone taken out of the two suites: every push of the tools' own repository would still be refused.
+- **Reopens**: a gate, list or target of the map project's gone with no task that says so, 1 at a look.
+
 ## 2026-12-29: The make recipes' suite asks only of recipes that stand here (S2932)
 
 - **Weighed**: a further attempt after S2837, not enough because other: it mended the Rust tests and left the hook suites. The cause is the one F532.T24 names: the tools were written for one project,
