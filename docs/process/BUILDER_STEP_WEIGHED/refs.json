@@ -31,6 +31,10 @@
     },
     {
       "file": "docs/process/builder-step-checklist.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.until_said -->"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
       "citation": "repository that holds both numbers. <!-- PROCESS: BUILDER_STEP_WEIGHED.worth_weighed -->"
     },
     {
@@ -159,6 +163,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.until_said"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.waits_apart"
     },
     {
@@ -204,6 +212,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/should.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/until.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.until_said"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/worth.rs",
@@ -256,6 +268,10 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.until_said"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
@@ -386,6 +402,7 @@
     "rust/gate/crates/checks/src/checks/builder_steps/tests/day.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/tests/reader_out.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/tests/worth.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/until.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/worth.rs",
     "rust/gate/crates/land_filing/src/step_judged.rs",
     "rust/gate/crates/land_filing/src/step_judged/removal.rs",
@@ -398,6 +415,7 @@
     "rust/gate/crates/lane_runner/src/runner/check.rs",
     "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
     "rust/gate/crates/pace/src/pace/refused.rs",
     "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
@@ -434,6 +452,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "rust/guard/shared/lane_facts/src/call_time.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S1686"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -485,14 +507,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2417"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2424"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2425"
     },
     {
@@ -506,6 +520,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2460"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2462"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -541,10 +559,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2533"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2534"
     },
     {
@@ -561,7 +575,11 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2667"
+      "name": "S2816"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2906"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -570,6 +588,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "532 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
@@ -860,6 +882,34 @@
       "name": "516 T08"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2084"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2424"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2528"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2533"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/04.md",
+      "name": "S2667"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": ".claude/agents/builder.md"
     },
@@ -921,6 +971,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/until.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "rust/gate/crates/checks/src/checks/builder_steps/worth.rs"
     },
     {
@@ -941,6 +995,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief"
     },
     {
@@ -954,6 +1012,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "specs/closed"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1078,6 +1140,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2667"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2906"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -2235,6 +2301,10 @@
     },
     {
       "file": "docs/process/builder-step-checklist.md",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
       "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
     },
     {
@@ -2264,6 +2334,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
@@ -2327,6 +2401,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.waits_apart"
     },
     {
@@ -2348,6 +2426,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests/worth.rs",
       "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/until.rs",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/worth.rs",
@@ -2428,6 +2510,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
+      "rule": "BUILDER_STEP_WEIGHED.until_said"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",

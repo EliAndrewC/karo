@@ -50,6 +50,11 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
         "<a name in .settings/pace.json, or none:why; out if no speed-up>",
     ),
     (
+        "NEEDED",
+        "TASK_NEEDED",
+        "<what goes wrong if it is never run again; until what, or for good; out if no speed-up>",
+    ),
+    (
         "RULE",
         "TASK_RULE",
         "<serves, changes or adds IDENT.rule, or none: why>",

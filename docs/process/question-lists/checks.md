@@ -40,10 +40,11 @@ wrong reason looks just like one that works.
 
 - **SETTLED BY**: for a new check, the fault it is for, with the date it last got through, what it cost, and what else already watches
   for it; and its entry in the audit register, with the figure that would mean "take it out" and the date someone looks. For one in use,
-  its last red that was a real fault, beside the time of one run and how many runs there are in a day. A new one that reads logs or transcripts also says what it should
+  its last red that was a real fault, beside the time of one run and how many runs there are in a day. For either, when the need for it ends: the open
+  task or the event, or never; a step of builders says it in its row's `until`. A new one that reads logs or transcripts also says what it should
   take, worked out from what it must read, keep and print, and how many times above that its first version stands
   (question 11 of `measurements.md`).
-- **DEEPER WHEN**: the fault has never got through; something else is known to catch it; or no real fault turns up in the last 30 days
+- **DEEPER WHEN**: the fault has never got through; something else is known to catch it; its need has ended or soon will, and then its removal is the work; or no real fault turns up in the last 30 days
   (GUESS). Then count its reds over those days and sort them: a real fault, a small point of wording, or the check's own mistake. The
   logs of the lane's runs are in `karo-lane/attempts/` under the git common directory. One that has caught nothing is judged on what it
   costs. Stop there.

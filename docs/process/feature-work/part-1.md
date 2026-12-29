@@ -78,6 +78,9 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 speaks of time, processor or memory and the types lack it, `make task-add` writes nothing until told: the type, or `SPEEDUP=no:"<why>"`.
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
 A Speed-up names the figure it is to lower: `FIGURE=`, a name in `.settings/pace.json`, or `none:"<why no figure counts it>"`.
+<!-- PROCESS: TASK_IS_ITS_OWN_FILE.need_asked -->
+It also says what needs the step, and until when: `NEEDED="<what goes wrong if it is never run again>; until <what ends its need>"`, or `; for good`. Where
+nothing goes wrong, file its removal.
 
 **Is it there to save tokens?** Work that lets a session or an agent spend fewer has the type Token-efficiency beside its others. Where the
 title or the benefit speaks of tokens or context and the types lack it, the same is asked: the type, or `TOKENS=no:"<why>"`. A feature whose

@@ -1,3 +1,15 @@
+## 2026-12-29: each row says until when its step stands (S2906)
+
+- **Weighed**: a first attempt at a step's end: `taken_out_stays_out` and `refused_taken_out_next` act on a step that is judged and not on one whose need has
+  passed. S2816, a faster `check split-ties`, was filed and queued with the move that ends the check's need days away; and `make guard-messages`, whose
+  row said in words that its suite goes once S1686 lands, still stood after S1686 had closed (2026-12-28).
+- **Taken**: `until_said`: a field of its own, an open task's id or `for good`, asked of all 55 standing rows, and read by promotion, which reads the
+  list already. The two above name F532.T40 and S2462. It is no answer of a reader's verdict, so no step is judged again for it.
+- **Taken**: the ended step filed as a removal, under a title that says so, and not as one to be cut back.
+- **Rejected**: the closing task's own hand-in telling it: one more read for every builder, for a thing that comes a few times a year.
+- **Rejected**: a date in place of a task: nothing closes on a date, and a guessed one would file a step still needed.
+- **Reopens**: a step taken out late whose row said `for good`, or an ended one filed and put back.
+
 ## 2026-12-28: the check of new ties to the map project has its row (F532.T06)
 
 - **Weighed**: a first attempt: no step refused such a tie before. What it refuses and why is `MAP_DECISIONS_MARKED_APART.new_tie_refused`, with its figures.
@@ -145,40 +157,3 @@
 - **Taken**: by `own_page_told`, changed: such a row is told of in its builder's tree. Promotion's red was the first word of it.
 - **Rejected**: a refusal that falls once the answers change. A refused row could then be reworded past its reader (S2438).
 - **Reopens**: over 1 in 12 of the changes under the bound sent to a review, or a reader's refusal of the row as it stands now.
-
-## 2026-12-28: the row of the tests says its runs again, on a sum that was measured (S2528)
-
-- **Weighed**: a further attempt after S2084 and S2417, not enough because other: S2417's reader refused the row for its sum, a refused row that asks more
-  stops promotion, so the row was put back whole to `develop`'s older words (33ea5f49df), and S2084's `runs_day` went with the sum. **The cause**: the 4.5
-  had no size or rate behind it. S2424 was to measure that, and is built here.
-- **Weighed**: `runs_day` alone put back. It would have ended the filing and left the figures of 2026-12-22, when builders still ran the tests of the crates built on theirs.
-- **Taken**: by `row_judged` and `should_stated`, unchanged: the figures of 2026-12-26 and a sum of 5.2 processor seconds, from seven crates timed
-  (`measurements/2026-12-28/s2528-tests-row/results.md`). The step stays a builder's: 251 red test lines in 99 tasks that day.
-- **Rejected**: the 27 ms a test of the middle crate. What the cheapest crate's take, 17, is nearer to what a test should.
-- **Reopens**: the row refused again, or put back to older words.
-
-## 2026-12-28: the page of every builder holds only what every builder needs and nothing tells (S2533)
-
-- **Weighed**: a further attempt after S2279, not enough because other: it took out the light tree's and the repair's rules and left four passages that only some
-  builders need, beside rules a guard or the brief says. Its row counted guards' refusals, which are faults a command did tell. **The cause**: a rule was written
-  into the one page all builders read each time, whether or not a command or a page nearer the work could say it.
-- **Taken**: by `row_judged`, unchanged: the page goes from 9,801 bytes to 7,754. The flow test is told by `make builder-checks`, a guard's suite stands in the
-  guards' guide, large scratch in `measurement.md`, and what each research label is in `map-data/CLAUDE.md`.
-- **Taken**: the row counts what rests on the page alone, the wait for a check: `measurements/2026-12-28/s2533-waits-kept/`.
-- **Rejected**: the passages in the folders' `CLAUDE.md` alone. Those come only with a file opened by `Read`, and many builders read by `cat`.
-- **Rejected**: the labels in the brief of a task that draws, as the reader named it. Seven tests of the briefs went red with them, blocks past 2,000 characters.
-- **Rejected**: the page taken out whole. Nothing refuses a wait asked in another way before it is cut.
-- **Reopens**: a rule moved off the page and broken twice in a week, or a reader's refusal of the row as it stands now.
-
-## 2026-12-28: the measurement builder's page is taken out (S2667)
-
-- **Weighed**: a further attempt after S2279, not enough because other: it cut the page to 2,603 bytes, and the row still counted no fault, which
-  `worth_weighed` asks. **The cause**: a rule was written into the page of a builder's kind, whether or not a line of the brief, a command or the
-  question list could say it.
-- **Weighed**: a count of faults given to the row. The faults it named are told now by the brief's `HAND IN` line and by the push.
-- **Taken**: no page, by `row_judged`, unchanged. The rule on figures of time goes to question 3 of the measurement list, which its builder answers,
-  and the place for large scratch to the brief's `Scratch` line.
-- **Rejected**: in that line, git only in a `git clone --shared` and each copy deleted once read. The block passed 2,000 characters; the sweep takes
-  what is left after 3 days.
-- **Reopens**: a replay that fills `/tmp`, a git command of a builder that acts on `/diagram`'s own repository from the kept folder, or two
-  measurement hand-ins in a week refused or repaired for what the page said.

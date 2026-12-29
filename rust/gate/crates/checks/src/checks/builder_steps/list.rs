@@ -126,12 +126,14 @@ pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
         .collect()
 }
 
-// The answers a verdict was given on: a changed answer is a verdict not given. The task that goes on with a step is no answer.
+// The answers a verdict was given on: a changed answer is a verdict not given. The task that goes on with a step is no answer, nor
+// is the one that ends it.
 pub(super) fn key(row: &Value) -> String {
     let mut asked = row.clone();
     if let Some(fields) = asked.as_object_mut() {
         fields.shift_remove("judged");
         fields.shift_remove("task");
+        fields.shift_remove("until");
     }
     karo_gate_core::record::digest(&[&asked.to_string()])
 }
@@ -242,6 +244,9 @@ pub(super) struct Found {
     // What stops nobody and is filed as a task: the step, and what is wrong.
     // PROCESS: RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed
     pub(super) filed: Vec<(String, String)>,
+    // The same of a step whose need has ended: the step, the task it stood until, and what is to be done.
+    // PROCESS: BUILDER_STEP_WEIGHED.until_said
+    pub(super) ended: Vec<(String, String, String)>,
     // What asks nothing: a row whose verdict comes by itself.
     pub(super) noted: Vec<String>,
 }
@@ -264,6 +269,9 @@ pub(super) fn problems(
     for r in rows {
         if let Some(what) = unwhole(r) {
             found.file(name(r), what);
+        }
+        if let Some((until, what)) = super::until::ended(root, r) {
+            found.ended.push((name(r).to_owned(), until, what));
         }
         if !seen.insert(known(name(r))) {
             found.file(name(r), format!("{:?} has two rows", name(r)));
@@ -381,6 +389,9 @@ fn unwhole(r: &Value) -> Option<String> {
     }
     if !WAITED.contains(&waited(r)) {
         lacks.push("waited (blocking, parallel or not measured)");
+    }
+    if !out(r) && blank("until") {
+        lacks.push("until (the open task whose closing ends the need of it, or \"for good\")");
     }
     if beside(r) && blank("shown") {
         lacks.push("shown (what in the logs shows that it runs beside the builder's other work)");

@@ -10,6 +10,8 @@ one at a time summed to hours a day.
   over four runs: no question had a line to rule by, and the more there are, the likelier one falls. A program gives one row one answer. What
   it cannot read is whether the thing counted is the fault, so that alone is asked, with a list whose first fitting line is the answer.
 - **`reader_notes_filed`: a fact need not be a verdict.** Readers agree that a page says a thing twice, and not on whether the page should go for it.
+- **`until_said`: a need that ends, ends in silence.** A step put in for the length of some work goes on being paid for after it, and the slower it is the
+  likelier someone makes it faster. Whoever adds the step knows what it is for; whoever finds it slow does not.
 - **`taken_out_stays_out`: a removal is remembered.** Lint was taken out of the builders on the GM's word, and put back later
   when a lint fault was met further on. The session that put it back had not read the ruling, and no check named it (RN-063's
   case, `docs/process/reviewer-notes/part-10.md`).

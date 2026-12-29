@@ -20,7 +20,7 @@ fn git(root: &Path, args: &[&str]) {
 }
 
 fn answered(step: &str, minutes: f64) -> Value {
-    json!({"step": step, "does": "d", "catches": "c", "seen": "s", "minutes_day": minutes, "measured": "m", "later": "l", "approved": "a", "waited": "blocking", "gb_min_day": 0,
+    json!({"step": step, "does": "d", "catches": "c", "seen": "s", "minutes_day": minutes, "measured": "m", "later": "l", "approved": "a", "until": "for good", "waited": "blocking", "gb_min_day": 0,
            "should": 0.5, "should_sum": {"1 git status": 0.3, "1 start": 0.2}, "takes": 0.6, "faults": {"what": "w", "count": 4, "days": 1, "when": "caught", "min_each": 2.5, "from": "docs/counted.md"}, "logged": [], "commands": [], "bytes": 0})
 }
 
@@ -660,6 +660,48 @@ fn a_page_named_by_its_path_and_deleted_is_told_to_go_in_two_landings() {
     assert_eq!(gone.code, 1);
     let want = "delete the page once develop holds that";
     assert!(gone.stderr.contains(want), "{}", gone.stderr);
+}
+
+// Would catch a step that goes on being paid for after the task that ended its need, as `check split-ties` would after F532.T40.
+// Asserts BUILDER_STEP_WEIGHED.until_said
+#[test]
+fn a_step_is_filed_to_be_taken_out_once_the_task_it_stands_until_is_closed() {
+    let w = World::new("steps-until");
+    let until = |said: Value| {
+        let mut rows = w.rows();
+        rows[0]["until"] = said;
+        w.list(&rows);
+    };
+    until(Value::Null);
+    w.filed(&["does not say its until (the open task"]);
+    w.put("specs/open/standalone-tasks/S7.md", "a task\n");
+    git(w.root(), &["add", "specs"]);
+    until(json!("S7"));
+    let key = list::key(&w.rows()[0]);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    assert_eq!(w.said(), "");
+    std::fs::create_dir_all(w.root().join("specs/closed")).unwrap();
+    git(
+        w.root(),
+        &[
+            "mv",
+            "specs/open/standalone-tasks/S7.md",
+            "specs/closed/S7.md",
+        ],
+    );
+    w.filed(&["stands until \"S7\", which is no open task: take the step out"]);
+    // the runner titles the task by it (`snapshot/ruled.rs`)
+    let said = w.ask(&[]).stdout;
+    assert!(said.contains("\"ended\":\"S7\""), "{said}");
+    // no answer that a reader judged
+    until(json!("for good"));
+    assert_eq!(list::key(&w.rows()[0]), key);
+    assert_eq!(w.said(), "");
+    // a step already out has no need to end
+    let mut rows = w.rows();
+    rows.last_mut().unwrap()["until"] = json!("S7");
+    w.list(&rows);
+    assert_eq!(w.said(), "");
 }
 
 // Asserts BUILDER_STEP_WEIGHED.waits_apart

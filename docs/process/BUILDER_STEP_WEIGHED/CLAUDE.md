@@ -22,6 +22,8 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   (`should_sum`, each with its size, within `OFF`) and what it takes (`takes`); at `TIMES` times the sum or more, `task` names an open task that goes on. A row that lacks one is
   refused, and a `should` raised wants the reader's verdict again. A row that stood before is asked only once one of the four moves on it,
   and a page builders read never.
+- `until_said`: a row that stands says in `until` until when: the id of the open task whose closing ends the need of the step, or `for good`. Once that task is
+  closed, promotion files the step to be taken out, its row with it. Where the need goes on, name the task that ends it now, or `for good` and why in `later`.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. One

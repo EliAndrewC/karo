@@ -2,6 +2,7 @@
   "steps": [
     {
       "step": "builder-checks: last-run.sh before make",
+      "until": "for good",
       "does": "reads the tree once and finds the kept output or the run going on that answers, else starts make in a session of its own",
       "catches": "a check run again on code already answered, and one lost with its call",
       "seen": "over every goal it holds, 2,052 calls answered from a kept output from 2026-12-19 to 25 and 639 cut calls whose check went on from 2026-12-25 to 28 (the measurements of EXPENSIVE_RUN_NOT_REPEATED and the looks of CHECK_OUTLIVES_ITS_CALL)",
@@ -28,6 +29,7 @@
     },
     {
       "step": "builder-checks: last-run.sh after make",
+      "until": "for good",
       "does": "reads the tree once more and keeps the output for the code the check left",
       "catches": "an output kept for code that moved while the check ran",
       "seen": "44 of the 187 runs of builder-checks finished from 06:05Z to 11:10Z on 2026-12-28 were kept by no key and the next run in the tree began on other code (an upper bound: some moved after the end); 57 more had only documents moved, and 79 were kept (state, beside, rc and part of each run in the pool trees' last-run/live)",
@@ -54,6 +56,7 @@
     },
     {
       "step": "builder-checks: rust base",
+      "until": "for good",
       "does": "finds the commit the change is read from",
       "catches": "a change judged against the wrong base",
       "seen": "not counted: the step stood before this list",
@@ -93,6 +96,7 @@
     },
     {
       "step": "builder-checks: rust format",
+      "until": "for good",
       "does": "formats the changed Rust files",
       "catches": "a file that does not parse, one that a mod line names and nobody wrote, or an assert's message on a line of its own, which the landing's coverage refuses, before the run waits for a build slot; and it leaves the tests and lint a formatted text",
       "seen": "68 red runs of 953 on 2026-12-28 to 20:20Z (the event log, S2501); 97 on 2026-12-26 (S2274)",
@@ -129,6 +133,7 @@
     },
     {
       "step": "builder-checks: check md-size",
+      "until": "for good",
       "does": "reads the size of each document the change touches",
       "catches": "a document past its size, which its readers load whole",
       "seen": "46, 17 and 45 red runs on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
@@ -155,6 +160,7 @@
     },
     {
       "step": "builder-checks: scripts/gates/meets-staging.sh",
+      "until": "for good",
       "does": "asks whether the work would conflict with staging's tip, before anything compiles, and only where something would (CRATE= given, code changed); make rust-test and make crate-checks ask it too, and refuse but in a tree that is resolving a conflict already",
       "catches": "a conflict met at the hand-in after the full checks, which then run again",
       "seen": "18 of 74 hand-ins refused for a conflict from 19:58Z on 2026-12-23 to 00:23Z, in 13 of 40 tasks; 7 of the 18 then compiled and tested again (the coordinating session's count)",
@@ -180,6 +186,7 @@
     },
     {
       "step": "builder-checks: scripts/gates/builder-green.sh",
+      "until": "for good",
       "does": "writes down which files the green was given on, for the hand-in to confirm",
       "catches": "a hand-in that must run the checks again to know they passed",
       "seen": "the hand-in's `ready` refused 35, 10 and 19 times on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
@@ -205,6 +212,7 @@
     },
     {
       "step": "builder-checks: check process-idents",
+      "until": "for good",
       "does": "reads the process decisions the change touches",
       "catches": "a citation or a decision's file that is not whole",
       "seen": "445, 135 and 244 red runs in 209, 68 and 107 tasks on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
@@ -230,6 +238,7 @@
     },
     {
       "step": "builder-checks: check feature-sets",
+      "until": "for good",
       "does": "where the work changes a Cargo.toml under rust/, reads every manifest there as it is and as it was at the base, and refuses a library the change gives a second feature set; anywhere else, two git questions and no program",
       "catches": "a feature named in one crate's manifest that has a library, and every crate above it, compiled a second time in each test run after it",
       "seen": "3 of the 123 commits that changed a manifest on develop from 2026-12-18 to 2026-12-25 split a library (5ff39574e0, 053eceb51a, ed1be910c2, all in the last two days, since more crates share the guard's libraries); the rule asked of each commit against its parent. All three reached develop and stood 19.4, 16.8 and 5.2 hours. Second builds of the last: 83 minutes in 11 runs; of the day and a half before: 190 minutes in 60 runs, most from the second (S1628's count, the build rows of karo-events)",
@@ -255,6 +264,7 @@
     },
     {
       "step": "builder-checks: check make-lists",
+      "until": "for good",
       "does": "where the work changes a make file under scripts/make/, a program's VERBS file or one of the two lists of verbs, reads the lines it adds there and refuses a target or a gate command with no line in its list, and a verb the work moves in a program of the gate that is not on one list of verbs alone or that the launcher does not hand to it; anywhere else, one git question and no program",
       "catches": "a new make target with no row in scripts/make/CLAUDE.md, or a target that two rows match, or a new recipe command on neither OPERATIONS (core's via_make.rs) nor make-forms.json, or a new verb of the gate on neither OPERATIONS nor BARE (rust/gate/src/tests/operations.rs), or handed by the launcher to no program",
       "seen": "4 changes turned promotions red with it in 3 days (r735, r737, r750, r752), five red runs of 18 to 55 changes; two of the runs, 22.8 and 26.9 minutes, were red for this alone (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md)",
@@ -280,6 +290,7 @@
     },
     {
       "step": "builder-checks: check split-ties",
+      "until": "F532.T40",
       "does": "where the work changes a file of code, reads the lines it adds and refuses a new tie of the factory's code to the project it works on, and a new code file on no side; anywhere else, one git question and no program",
       "catches": "factory code that is newly built on the project's code or names its folders, files or words, which would have to be taken out again before the factory can stand in a repository of its own",
       "seen": "171 new ties came onto develop in the 24 hours to 2026-12-28 18:25 ET with nothing to refuse them, 78 more in the crate that tells the sides apart left out",
@@ -319,6 +330,7 @@
     },
     {
       "step": "builder-checks: rust test --reaching",
+      "until": "for good",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",
       "seen": "251 red test lines of 3,857 in 99 tasks on 2026-12-26 (the event log)",
@@ -352,6 +364,7 @@
     },
     {
       "step": "builder-checks: the pick of the tests",
+      "until": "for good",
       "does": "reads which tests of the changed crates reach the change, for rust test --reaching to run those alone",
       "catches": "every test of each changed crate run for a change that a part of them reaches",
       "seen": "27 minutes a day of test time in changed crates spent on tests the change does not reach: 1,219 of 4,193 s by a replay of 275 changes over 18.3 hours of 2026-12-17 and 18, 4.4 s a change. Of the 29 red runs whose failing tests were found, among 45, it missed no real one (docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md)",
@@ -407,6 +420,7 @@
     },
     {
       "step": "builder-checks: waits and builds",
+      "until": "for good",
       "does": "waits for a build slot or a compiler token, builds the checks' own program, mends a broken link, waits for a build another tree is making",
       "catches": "too many compiles at once for the machine's memory",
       "seen": "not counted: the step stood before this list",
@@ -496,6 +510,7 @@
     },
     {
       "step": "builder-done: end",
+      "until": "for good",
       "does": "the hand-in whole, every row below within it",
       "catches": "nothing of its own",
       "seen": "not counted: the step stood before this list",
@@ -521,6 +536,7 @@
     },
     {
       "step": "builder-done: found",
+      "until": "for good",
       "does": "finds the task's tree",
       "catches": "a hand-in of a tree the task does not hold",
       "seen": "not counted: the step stood before this list",
@@ -546,6 +562,7 @@
     },
     {
       "step": "builder-done: ready",
+      "until": "for good",
       "does": "reads the tree's start and asks what refuses it",
       "catches": "a tree not fit to hand in",
       "seen": "45 red runs of 1,229, in 41 tasks, on 2026-12-26 and 27 (the event log)",
@@ -571,6 +588,7 @@
     },
     {
       "step": "builder-done: base",
+      "until": "for good",
       "does": "reads staging's tip",
       "catches": "work put on an old tip",
       "seen": "not counted: the step stood before this list",
@@ -596,6 +614,7 @@
     },
     {
       "step": "builder-done: resume",
+      "until": "for good",
       "does": "takes up a hand-in that stopped",
       "catches": "the work done over",
       "seen": "not counted: the step stood before this list",
@@ -621,6 +640,7 @@
     },
     {
       "step": "builder-done: apply",
+      "until": "for good",
       "does": "puts the work onto staging's tip",
       "catches": "work that does not apply",
       "seen": "197 red runs of 928, in 124 tasks, on 2026-12-26 and 27 (the event log)",
@@ -661,6 +681,7 @@
     },
     {
       "step": "builder-done: part scratch",
+      "until": "for good",
       "does": "takes the commit the work was kept in as the scratch commit; makes one only where commits were folded back, or on a resume that had a path left for its rule to resolve",
       "catches": "a hand-in with no commit to lay on the tip of staging",
       "seen": "every hand-in needs it, 6,045 in the event log to 2026-12-28 (its apply:scratch lines): it is no check but the commit that is laid on staging",
@@ -686,6 +707,7 @@
     },
     {
       "step": "builder-done: part detach",
+      "until": "for good",
       "does": "writes the scratch ref and base file a stopped hand-in is resumed from",
       "catches": "a stopped hand-in that cannot be taken up again",
       "seen": "not counted: the step stood before this list",
@@ -712,6 +734,7 @@
     },
     {
       "step": "builder-done: part pick",
+      "until": "for good",
       "does": "applies the work there",
       "catches": "a conflict",
       "seen": "`apply`, which holds it, was red 153, 44 and 47 times on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
@@ -739,6 +762,7 @@
     },
     {
       "step": "builder-done: settle",
+      "until": "for good",
       "does": "resolves what the rules can and looks for conflict markers",
       "catches": "a conflict marker committed",
       "seen": "not counted: the step stood before this list",
@@ -767,6 +791,7 @@
     },
     {
       "step": "builder-done: write",
+      "until": "for good",
       "does": "writes into the tree, before its checks, what the work moves: the three parts below, whose time its own holds",
       "catches": "a commit whose generated records and ledger rows are stale against its own work",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a decision's refs.json, 178 ledger rows, 61 the claims index and 9 the make-targets page: each a record some hand-in or builder-checks had to write. How many this step alone wrote is not told apart",
@@ -792,6 +817,7 @@
     },
     {
       "step": "builder-done: part own",
+      "until": "for good",
       "does": "writes the feature's own files as the work leaves them: a late note unmarked, a conversion's close-out filed, a closed or filled stub dropped, plan.md, tasks.md, request.md and the crates' row indexes split past their size or sorted; and the make-targets page where the work changes the Makefile",
       "catches": "a make-targets page stale against its Makefile, red in every session's make quick until one runs make docs; a file past the size a check refuses, red in every batch of the lane; a conversion whose close-out nobody holds",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path or trailer), 9 carried the page, 38 added a part of a plan, 4 an index of a crate and none a part of a request, and 72 commits said `Leaves open`. A path does not tell whether this step or the tick wrote it; late notes and stubs leave no trace to count",
@@ -817,6 +843,7 @@
     },
     {
       "step": "builder-done: part lists",
+      "until": "for good",
       "does": "writes the refs.json of each decision the work touches, where it is not as the tree now makes it, and the claims index's rows of a unit the work moved",
       "catches": "a decision's list or a claim's row that no longer says what the tree holds: check process-idents refuses the first, and the claims gate reads the second to say what a change owes",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a refs.json and 61 the claims index. builder-checks writes the lists too, on the builder's base; the hand-in puts the work onto staging's tip, 68 to 1,075 files further on, and in 59 of the 60 newest hand-ins on 2026-12-28 what staging gained had reached a decision the work touches (told from the stored lists), so the green's lists could not be taken as they stood",
@@ -842,6 +869,7 @@
     },
     {
       "step": "builder-done: part rows",
+      "until": "for good",
       "does": "writes the ledger's rows of the task's reviews, once a hand-in",
       "catches": "a review with no row in the ledger, which the landing must then file in a commit of its own",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 178 carried ledger rows",
@@ -868,6 +896,7 @@
     },
     {
       "step": "builder-done: first-pass",
+      "until": "for good",
       "does": "asks the refusals below, each an ask",
       "catches": "what each of them names",
       "seen": "not counted: the step stood before this list",
@@ -912,6 +941,7 @@
     },
     {
       "step": "builder-done: ask process_exits",
+      "until": "for good",
       "does": "asks which rule of a decision a changed refusal is",
       "catches": "a rule changed with its decision left as it was",
       "seen": "not counted: the step stood before this list",
@@ -976,6 +1006,7 @@
     },
     {
       "step": "builder-done: tick",
+      "until": "for good",
       "does": "ticks the task and archives its lines",
       "catches": "a landed task left open",
       "seen": "78, 11 and 13 reds on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
@@ -1005,6 +1036,7 @@
     },
     {
       "step": "builder-done: part stage",
+      "until": "for good",
       "does": "stages the work",
       "catches": "a file left out",
       "seen": "not counted: the step stood before this list",
@@ -1030,6 +1062,7 @@
     },
     {
       "step": "builder-done: part index",
+      "until": "for good",
       "does": "saves the staged index before the tick",
       "catches": "a refused tick's writes left staged in the builder's tree",
       "seen": "not counted: the step stood before this list",
@@ -1055,6 +1088,7 @@
     },
     {
       "step": "builder-done: commit",
+      "until": "for good",
       "does": "commits the work",
       "catches": "nothing: it is the hand-in",
       "seen": "not counted: the step stood before this list",
@@ -1080,6 +1114,7 @@
     },
     {
       "step": "builder-done: swap",
+      "until": "for good",
       "does": "moves staging to the commit",
       "catches": "nothing: it is the hand-in",
       "seen": "not counted: the step stood before this list",
@@ -1105,6 +1140,7 @@
     },
     {
       "step": "builder-done: carry",
+      "until": "for good",
       "does": "puts the commit onto a tip that moved meanwhile",
       "catches": "a hand-in begun over",
       "seen": "not counted: the step stood before this list",
@@ -1131,6 +1167,7 @@
     },
     {
       "step": "builder-done: keep",
+      "until": "for good",
       "does": "keeps the commit, frees the tree, names the next task",
       "catches": "a tree left held",
       "seen": "not counted: the step stood before this list",
@@ -1165,6 +1202,7 @@
     },
     {
       "step": "builder-done: lane-start",
+      "until": "for good",
       "does": "starts the lane's runner",
       "catches": "work handed in with no runner",
       "seen": "not counted: the step stood before this list",
@@ -1242,6 +1280,7 @@
     },
     {
       "step": "brief",
+      "until": "for good",
       "does": "the block a builder starts from, with the commands it names; where the process rule its task names was reworded, taken off its card or put on it since the filing, or since a builder last confirmed it, or a new rule was set near it, one line sends the builder to a file that says so",
       "catches": "a builder working by no rule, or by a process rule that no longer fits since its task was filed",
       "seen": "the block: briefs written by hand broke the sizing rules five times in one day, each builder ending at or past its context cap (docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md). The file: 27 of 923 builders had such a change while their task waited, 2026-12-26 to 2026-12-28 06:24Z; none was found whose work the file changed, and one task, S1918, moved to a rule added near its own since the filing, by its builder's own reading after its code edits (docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md)",
@@ -1289,6 +1328,7 @@
     },
     {
       "step": "read: docs/instructions/builder/common.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that breaks a rule no command tells it of in time: a check sent to the background or stopped with its call, coverage or lint run in a builder's tree, a new test with no word of what it catches, the wrong terms of the setting",
       "seen": "rules nothing refuses. How a check is waited on: before the one wait was written here, 93 of 93 long calls were moved to the background at 180 s, and builders ended their turns on them, each time waking the session (464 T83, BUILDER_STOPS_READY_TO_LAND's history); with it, 6,068 of 6,621 checks of 660 builders from 2026-12-27 to 2026-12-28 16:00Z were asked as this page says and none was sent to the background (measurements/2026-12-28/s2533-waits-kept of BUILDER_STEP_WEIGHED). Lint at a builder's: 57 of 111 tasks turned it back on, 67.2 minutes, on 2026-11-29 (F462, t582-lint-slot-waits). House style beyond dashes and spelling, the defect rule and the words on tests have no count",
@@ -1336,6 +1376,7 @@
     },
     {
       "step": "read: docs/instructions/builder/fix.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a plan reviewed after the work, a small change sent to a review, a fix of the one case and not of its cause, a test that signals a process it did not start",
       "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md); of 242 standalone tasks under 100 code lines handed in from 2026-12-27 to 2026-12-28 16:00Z, with the rule on this page, 222 took the short form and 7 a review (measurements/2026-12-28/s2535-small-sent-to-review of BUILDER_STEP_WEIGHED); of 1,131 plan sections since the rule on causes, 357 name a cause and 134 its other sites (FAULT_FIXED_AT_ITS_CAUSE, results of 2026-12-25); a bad pid ended the container twice",
@@ -1374,6 +1415,7 @@
     },
     {
       "step": "read: docs/instructions/builder/build-half.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a mechanism whose one builder reaches the context cap before it closes, or whose first half is handed in and breaks something without the other",
       "seen": "three of three such tasks reached the context cap before closing (T285, T298, T316, 2026-11-26)",
@@ -1389,6 +1431,7 @@
     },
     {
       "step": "read: docs/instructions/builder/closing-half.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a closing half that builds again what stands in its tree",
       "seen": "three of three mechanisms left to one builder reached the context cap before closing (T285, T298, T316, 2026-11-26), so the work is split and its closing half starts in a tree that holds the first; 112 briefs of the kind since. How often one built a thing again was never counted",
@@ -1406,6 +1449,7 @@
     },
     {
       "step": "read: docs/instructions/builder/fixup.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a batch's one fix-up spent on a run a line, or on part of its reds",
       "seen": "27 fix-ups on 2026-12-05 spent 47% of their time in their own checks (468 T220)",
@@ -1441,6 +1485,7 @@
     },
     {
       "step": "read: docs/instructions/builder/light.md",
+      "until": "for good",
       "does": "read by each builder of a light tree, with the commands it names",
       "catches": "a light tree's builder that writes code there, hands in a deletion with no reason, or hands in documents alone as the finished task",
       "seen": "62 light tasks were turned back to a Rust builder from 2026-12-20 to 28, 27 of them on 2026-12-25 and 12 on 2026-12-26 (from builder-pool.log, light-back); a tree of documents alone was handed in as finished work once (S1572)",
@@ -1466,6 +1511,7 @@
     },
     {
       "step": "read: docs/instructions/builder-report-format.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a report whose need the session, the runner or the record cannot read",
       "seen": "5 of 40 reports were silent on a part not built, one costing a duplicate task (docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-18/489-t92-left-undone/results.md)",
@@ -1486,6 +1532,7 @@
     },
     {
       "step": "read: .claude/agents/builder.md",
+      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder launched with the root CLAUDE.md, or one that reads its files one at a time",
       "seen": "21,128 tokens at launch without this type and 18,935 with it, 2026-12-04 (docs/process/audits/builder-agent.md)",
@@ -1503,6 +1550,7 @@
     },
     {
       "step": "make rust-test",
+      "until": "for good",
       "does": "tests of the modules being changed, run while the work goes on",
       "catches": "a fault in the change before the whole check",
       "seen": "252 of 365 tasks met a red test in it (S2256's reader)",
@@ -1529,6 +1577,7 @@
     },
     {
       "step": "make task-add",
+      "until": "for good",
       "does": "files a task for what a builder found and left",
       "catches": "a fault found and lost",
       "seen": "not counted: the step stood before this list",
@@ -1569,6 +1618,7 @@
     },
     {
       "step": "make decide",
+      "until": "for good",
       "does": "bundles a plan section for its review",
       "catches": "a plan section reviewed with parts of its form missing",
       "seen": "76 of the 188 verdicts waited on were BLOCKED (S2256's reader)",
@@ -1595,6 +1645,7 @@
     },
     {
       "step": "make plan-section",
+      "until": "for good",
       "does": "prints a task's own plan section and, until question 2 of a process change is answered, the history entries to read first for its rule (S2474)",
       "catches": "a builder reading the whole plan",
       "seen": "not counted: the step stood before this list",
@@ -1621,6 +1672,7 @@
     },
     {
       "step": "make crate-checks",
+      "until": "for good",
       "does": "every check of a crate, coverage too; common.md keeps it for a coverage repair",
       "catches": "a line no test drives",
       "seen": "not counted: the step stood before this list",
@@ -1648,6 +1700,7 @@
     },
     {
       "step": "make guard-messages",
+      "until": "S2462",
       "does": "runs a changed guard's suite; a wording no review has read is named alone",
       "catches": "a guard whose suite its change broke",
       "seen": "not counted: the step stood before this list",
@@ -1675,6 +1728,7 @@
     },
     {
       "step": "make wait-reply",
+      "until": "for good",
       "does": "waits for the plan review's reply, once, with nothing left but the hand-in; under `timeout 5` it is a look between two steps",
       "catches": "a builder that sleeps past the reply, or hands in or ends its turn before the verdict its hand-in asks for",
       "seen": "48 of 151 plan reviews to 2026-12-12 were slept past by a fixed sleep, 4,636 s idle, a median of 116 s each (477 T407, docs/process/NO_POLLING/history.md). Of the 208 waits of 2026-12-26 and 27 whose verdict could be read, 81 ended BLOCKED (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md)",
@@ -1701,6 +1755,7 @@
     },
     {
       "step": "make plan-delta",
+      "until": "for good",
       "does": "bundles the changed plan sections for a review",
       "catches": "a plan changed after its review",
       "seen": "232 of 462 runs gave a review to dispatch (S2256's reader)",

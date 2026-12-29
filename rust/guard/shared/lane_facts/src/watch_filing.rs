@@ -112,6 +112,7 @@ impl Filing {
                     "the launcher or the rule the build went past",
                 ),
                 ("TASK_FIGURE", ""),
+                ("TASK_NEEDED", ""),
             ]
         } else {
             [
@@ -122,6 +123,10 @@ impl Filing {
                 (
                     "TASK_FIGURE",
                     "none: no figure of the look counts a hook's own time",
+                ),
+                (
+                    "TASK_NEEDED",
+                    "what the hook holds would be broken unseen; until its rule goes, which its builder asks first",
                 ),
             ]
         };

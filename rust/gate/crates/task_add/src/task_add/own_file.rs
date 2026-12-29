@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]) and a speed-up has named the figure it is to lower ([`super::figure`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]) and a speed-up has named the figure it is to lower ([`super::figure`]) and what needs the step, and until when ([`super::needed`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -35,6 +35,7 @@ use karo_text::py_text::strip;
 
 use super::asks::Asks;
 use super::id::{free, next_id, next_standalone, release, reserve};
+use super::needed::FIELD as NEEDED;
 use super::wrote::{Moved, Wrote};
 use super::{checked, flags, in_flight, lock, marked, speed_up, Put, USAGE};
 use crate::tick::{repo_root, Env};
@@ -237,7 +238,7 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     }
     fields.extend(&drafted);
     let mut warned = said.warned.clone();
-    let ours = |key: &str| [rule::FIELD, rule::CONFIRMED, FIGURE].contains(&key);
+    let ours = |key: &str| [rule::FIELD, rule::CONFIRMED, FIGURE, NEEDED].contains(&key);
     for (key, _) in drafted.iter().filter(|(key, _)| !ours(key)) {
         if let Some(like) = task_file::misspelled(key, &known()) {
             let _ = writeln!(warned, "task-add: no tool reads the field `{key}` of SECTION={}: `{like}` misspelled? Filed as written, and ignored", said.section);
@@ -374,7 +375,9 @@ fn types_of(
     let said = [&speed_up::SPEED_UP, &speed_up::TOKENS].map(|ask| {
         let said = speed_up::asked(ask, (line, title), &types, env, need);
         let said = said.map_err(|why| refusal(&why));
-        asks.or(said, &[ask.field, "FIGURE"], || speed_up::Answer::NotAsked)
+        asks.or(said, &[ask.field, "FIGURE", "NEEDED"], || {
+            speed_up::Answer::NotAsked
+        })
     });
     let mut asked = super::questions::Asked::default();
     // a refused type has told of its sorts, and of no subject
@@ -511,6 +514,10 @@ pub(super) fn cli(
     let figure = super::figure::asked(&root, &types, drafted, asks.who());
     let figure = figure.map_err(|why| refusal(&why));
     let figure = asks.or(figure, &["FIGURE"], String::new);
+    let drafted = header.iter().find(|(k, _)| *k == NEEDED).map(|(_, v)| *v);
+    let needed = super::needed::asked(&types, drafted, asks.who());
+    let needed = needed.map_err(|why| refusal(&why));
+    let needed = asks.or(needed, &["NEEDED"], String::new);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
     asks.end()?;
     text += &asked.blocks;
@@ -523,6 +530,9 @@ pub(super) fn cli(
     }
     if !figure.is_empty() {
         tags.push((FIGURE.to_owned(), figure));
+    }
+    if !needed.is_empty() {
+        tags.push((NEEDED.to_owned(), needed));
     }
     // a filer who has said that it is no speed-up, or saves no tokens, is not told that it looks like one
     let mut settled = types.clone();

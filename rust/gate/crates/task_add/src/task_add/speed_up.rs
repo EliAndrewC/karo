@@ -48,7 +48,7 @@ pub(super) static SPEED_UP: Ask = Ask {
     log: "speed-up",
     asks: "does it make something faster or cheaper?",
     not: "it is no speed-up",
-    with: " and FIGURE=",
+    with: " and FIGURE= and NEEDED=",
     example: "making a hook faster is both Hook and Speed-up",
 };
 

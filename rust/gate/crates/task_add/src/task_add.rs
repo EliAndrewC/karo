@@ -612,6 +612,7 @@ mod id;
 pub mod in_flight;
 mod kind;
 pub mod lookups;
+mod needed;
 mod own_file;
 mod parents;
 mod priority;

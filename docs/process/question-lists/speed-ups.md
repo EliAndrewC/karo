@@ -42,12 +42,12 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 ## 1. Is this what holds everything up now, and can it be avoided?
 
 - **SETTLED BY**: the whole it is part of (a task, a landing, a turn), how long that takes, and this step's share of it, from a report
-  or a log you name. Then one sentence on what would go wrong if the step were not done at all, and one on another way to the same
-  outcome: one that does without the slow tool altogether (no git call, no new process, no whole file read), or that asks once for all
-  and not once for each file. Where the whole is a run or a task, list its every step first, the time no step names as one of them, each
-  with whether it is needed and what it should take. The step to work on is the one furthest above, in minutes, not the one you were sent to.
-- **DEEPER WHEN**: another step takes more of the same whole, nothing would go wrong without this one, or there is such another way.
-  Then say why this step comes first, make the task its removal, or take the other way or say what rules it out.
+  or a log you name. Then what would go wrong if the step were never done again; when that need ends (a task, an event, never; the filer's
+  word: `needed`); and another way to the same outcome: one without the slow tool (no git call, no new process, no
+  whole file read), or that asks once for all files. Where the whole is a run or a task, list its every step first, the
+  time no step names as one, each with whether it is needed and what it should take. Work on the one furthest above, in minutes, not the one you were sent to.
+- **DEEPER WHEN**: another step takes more of the same whole, nothing would go wrong without this one, its need ends soon, or there is such
+  another way. Then say why this step comes first, make the task its removal, or take the other way or say what rules it out.
 - **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
 - **It would have caught**: that claim, when it was made.
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.

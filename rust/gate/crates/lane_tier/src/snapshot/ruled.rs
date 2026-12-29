@@ -88,13 +88,25 @@ pub(super) fn steps(t: &Files, nth: usize) -> Result<(), String> {
 fn step(step: &str, id: &str, records: &[Value]) -> Filing {
     let what = records.iter().filter_map(|r| r["what"].as_str());
     let what: Vec<&str> = what.collect();
+    // PROCESS: BUILDER_STEP_WEIGHED.until_said
+    let ended = records.iter().find_map(|r| r["ended"].as_str());
+    let (title, rule) = match ended {
+        Some(until) => (
+            format!("the builders' step {step:?} is taken out, its row with it, or its row says what needs it now: {until}, until which it stood, is no open task"),
+            "serves BUILDER_STEP_WEIGHED.until_said",
+        ),
+        None => (
+            format!("the builders' step {step:?} is cut back to what its row states, or its row says what it asks and a reader has adopted it"),
+            "serves BUILDER_STEP_WEIGHED.row_judged",
+        ),
+    };
     Filing {
         key: format!("builders-step {step}"),
         mark: format!("builders-step {step}"),
-        title: format!("the builders' step {step:?} is cut back to what its row states, or its row says what it asks and a reader has adopted it"),
+        title,
         note: format!("in {id}: {}", what.join("; ")),
         asks: "Every builder pays for the step until this is done. First ask whether it need be a builder's at all (docs/process/builder-step-checklist.md): cut it, or take it out. What stays stands in its row, adopted by builder-step-check (make builder-step-judged). It is done when `make builder-steps` names it no more and its row holds that verdict.".to_owned(),
-        rule: "serves BUILDER_STEP_WEIGHED.row_judged".to_owned(),
+        rule: rule.to_owned(),
         saves_tokens: true,
         first: true,
         ..Filing::default()

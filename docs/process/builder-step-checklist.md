@@ -41,6 +41,9 @@ The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`
    or write, with its size or count and its rate. It is no answer where a thing has no size, or where the figure is what the step takes
    now. Beside it, the processor seconds it takes; at ten times the sum or more, the open task that goes on with it.
    (`should`, `should_sum`, `takes`, `task`) A page that builders read is asked none of the four.
+<!-- PROCESS: BUILDER_STEP_WEIGHED.until_said -->
+11. **Until when is it needed?** The id of the open task whose closing ends the need, or `for good`. Promotion files the step to be taken out once that task is
+   closed. (`until`)
 
 A step added in prose counts: a rule every builder must read or follow is paid for as a command is.
 

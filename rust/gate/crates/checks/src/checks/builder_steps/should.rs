@@ -26,7 +26,7 @@ pub(super) fn raised(r: &Value, before: &Value) -> bool {
 }
 
 // Whether a task of the id `id` is open in the tree at `root`.
-fn open(root: &Path, id: &str) -> bool {
+pub(super) fn open(root: &Path, id: &str) -> bool {
     let word = !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
     let file = format!(":(glob)specs/open/**/{id}.md");
     let listed = |f: &str| {

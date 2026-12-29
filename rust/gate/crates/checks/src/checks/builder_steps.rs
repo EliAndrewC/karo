@@ -15,6 +15,7 @@
 // - `list.rs`: the list read, and what is wrong with it.
 // - `readers.rs`: who is reading a row, by the lane's log.
 // - `should.rs`: what a step should take, stated on its row.
+// - `until.rs`: until when a step stands, and whether that has come.
 // - `worth.rs`: whether a step pays for itself, by its row's figures.
 // - `cost.rs`: what each step took in a day, against what its row states.
 
@@ -28,6 +29,7 @@ mod list;
 mod ran;
 pub mod readers;
 mod should;
+mod until;
 mod worth;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
@@ -119,7 +121,12 @@ fn checked(root: &Path) -> Result<String, String> {
         let record = serde_json::json!({"step": step, "what": what});
         format!("{FILED}{record}\n")
     });
-    let noted: String = noted.chain(filed).collect();
+    let ended = found.ended.iter();
+    let ended = ended.map(|(step, until, what)| {
+        let record = serde_json::json!({"step": step, "what": what, "ended": until});
+        format!("{FILED}{record}\n")
+    });
+    let noted: String = noted.chain(filed).chain(ended).collect();
     let found = found.holds;
     if found.is_empty() {
         let mut said = format!(

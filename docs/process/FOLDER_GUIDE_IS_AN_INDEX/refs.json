@@ -16,7 +16,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "CLAUDE.md",
     "docs/CLAUDE.md",
     "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
@@ -143,10 +142,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "CLAUDE.md",
-      "rule": "FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open"
-    },
     {
       "file": "docs/CLAUDE.md",
       "rule": "FOLDER_GUIDE_IS_AN_INDEX.given_where_names_do_not_tell"

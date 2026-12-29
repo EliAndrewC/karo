@@ -52,6 +52,22 @@ fn a_step_its_list_does_not_cover_is_one_task_and_its_batch_is_promoted() {
     assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
 }
 
+// Would catch a step whose need has ended filed as one to be cut back or judged again, so that it is made cheaper and stays.
+// Asserts BUILDER_STEP_WEIGHED.until_said.
+#[test]
+fn a_step_whose_need_has_ended_is_filed_as_a_removal() {
+    let w = World::new("ruled-ended");
+    let filer = filer(&w);
+    let record = serde_json::json!({"step": "builder-checks: x", "what": "it stands until S7", "ended": "S7"});
+    let line = format!("check-builder-steps: TO FILE {record}\n");
+    batch(&w, 100.0, "rust/c/a.rs", &line);
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    let title = filer.told(0, "TASK_TITLE").unwrap();
+    assert_eq!(title, "the builders' step \"builder-checks: x\" is taken out, its row with it, or its row says what needs it now: S7, until which it stood, is no open task");
+    let rule = filer.told(0, "TASK_RULE").unwrap();
+    assert_eq!(rule, "serves BUILDER_STEP_WEIGHED.until_said");
+}
+
 // Would catch a finding lost where the runner was stopped after the promotion and before the filing, or filed twice after it, and a batch of
 // more than one hand-in promoted with a part of its files.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed.

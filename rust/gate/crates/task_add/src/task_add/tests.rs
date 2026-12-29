@@ -18,10 +18,16 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
     // a tooling filing names its process rule; one that tests a filing without says so
     let tooling = |(k, v): &(&str, &str)| *k == "TASK_KIND" && v.trim().ends_with("/tooling");
     let ruled = pairs.iter().any(tooling) && !has("NO_RULE");
+    // a speed-up says what needs its step; a test that asks of that names it, "" for none
+    let types = given("TASK_TYPE").unwrap_or_default();
+    let needed = speed && !typed || types.to_lowercase().contains("speed-up");
     move |k| {
         given(k).or_else(|| {
             if k == "TASK_RULE" {
                 return ruled.then(|| "none: a test's own task".to_owned());
+            }
+            if k == "TASK_NEEDED" {
+                return needed.then(|| "a test's step is not run; for good".to_owned());
             }
             let left = match k {
                 "TASK_TYPE" if speed => "Lane, Speed-up",
@@ -586,6 +592,7 @@ mod in_flight;
 mod kind;
 mod look;
 mod md_size;
+mod needed;
 mod one_writer;
 mod own_file;
 mod priority;

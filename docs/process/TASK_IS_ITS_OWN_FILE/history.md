@@ -135,3 +135,16 @@
 - **Rejected**: `bugfix: major` in place of `bugfix: yes`: every reader of the class, those of old measurements too, asks for `yes`.
 - **Rejected**: a severity asked of a `KIND=local/` filing with no `BUGFIX=`: a question added.
 - **Reopens**: once 50 bugs are filed with it, of twenty read by another more than 4 would be given another word (a GUESS), or nothing reads the field.
+
+## A speed-up says what needs the step, and until when (2026-12-29, S2906, `need_asked`)
+
+- **Weighed**: a further attempt after S1100, not enough because a question was missing: question 1 of the Speed-up list, its answer to RN-217, asks if the step
+  can be avoided, but only as a builder starts, and not until when it is needed. S2816 was in the queue by then. The ask is the GM's of 2026-12-29,
+  recorded in S2906's title.
+- **Weighed**: 292 tasks filed as Speed-up, 26 of them withdrawn, read by script and by their reasons on 2026-12-29: S2816 alone went for a need about to end.
+  Four more (S971, S980, S987, S1052) were of a thing gone when they were read again.
+- **Taken**: `need_asked`: one field, both halves owed, kept in the task's header where its builder reads it.
+- **Rejected**: asked only where the words name a check or a step: the type is there already, and a hook or a wait can end as a check does.
+- **Rejected**: a filing refused where `until` names an open task: a step paid for daily may be worth a small cut before it goes.
+- **Reopens**: a speed-up withdrawn because its step went, whose `needed` said `for good`; or, of twenty filed, over 4 whose first half says only that the
+  step would not run (a GUESS).

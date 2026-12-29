@@ -118,7 +118,7 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         tasks().contains(
-            "- [ ] T02 [perf] [kind: speed/map] [benefit: 2 min/day, GUESS] [questions: Aim, Lane, Speed-up] a slow page\n"
+            "- [ ] T02 [perf] [kind: speed/map] [benefit: 2 min/day, GUESS] [questions: Aim, Lane, Speed-up] [needed: a test's step is not run; for good] a slow page\n"
         ),
         "{}",
         tasks()

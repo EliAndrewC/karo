@@ -14,6 +14,9 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
   lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A
   `FOLD_INTO=` note and a tier review's finding are not asked.
+- `need_asked`: a filing whose types name Speed-up and not Map says whether what it makes faster is needed at all, and until when:
+  `NEEDED="<what goes wrong if it is never run again>; until <what ends its need>"`, or `; for good`. Where nothing goes wrong it is refused: file the removal.
+  Where the need ends soon, file the removal for then. A program's own filing is not asked.
 - `tokens_asked`: the same of one whose title or benefit speaks of tokens, context or the prompt cache, or of a builder's step, the wait of a
   builder or an agent, or a turn, a wake or an agent spent for nothing, and whose types lack Token-efficiency: the type added, or
   `TOKENS=no:"<why>"`. A place at the compiler and a guard's escape, named so, are no such tokens. A program's filing is not asked: one
@@ -54,4 +57,4 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `no_list_in_open`: an open feature has no `tasks.md` and no `tasks-done.md`, and no command makes one. `make spec-lint` names one in a
   feature that a change touches: file its open tasks, move a note that still serves to `plan.md`, delete it. A closed feature keeps its own.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, a bug's severity, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=` and `NEEDED=`, a bug's severity, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

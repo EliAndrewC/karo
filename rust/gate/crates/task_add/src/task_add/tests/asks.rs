@@ -80,7 +80,7 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let homes = "make task-add F='<feature, or standalone>' KIND='<";
     assert!(line.starts_with(homes), "{line}");
     let places = ASKED.iter().filter(|p| line.contains(*p)).count();
-    assert_eq!((places, line.matches("='<").count()), (10, 12), "{line}");
+    assert_eq!((places, line.matches("='<").count()), (10, 13), "{line}");
     assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
     let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
     assert!(said.stderr.starts_with(all), "{}", said.stderr);
@@ -89,7 +89,7 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
         "{}",
         said.stderr
     );
-    // the twelve places are told by nine refusals: a type with its sort, the code with its minutes, and a speed-up with its figure
+    // the thirteen places are told by nine refusals: a type with its sort, the code with its minutes, and a speed-up with its figure and its need
     assert_eq!(said.stderr.matches("\n- ").count(), 9, "{}", said.stderr);
     assert_eq!(changed(&root), before);
     // any one left out is the one that is asked for
@@ -97,7 +97,7 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
         let rest: Vec<_> = ANSWERS.iter().copied().filter(|(v, _)| v != var).collect();
         let said = by_hand(&root, &["standalone"], title, &rest);
         let line = last(&said);
-        let asked = 1 + usize::from(*var == "TASK_SPEEDUP");
+        let asked = 1 + 2 * usize::from(*var == "TASK_SPEEDUP");
         // a sort is asked for by the type it is of
         let line = line.replace("SORT='Hook: <", "SORT='<");
         assert_eq!(line.matches("='<").count(), asked, "{var}: {line}");
@@ -175,7 +175,7 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' BUGFIX='<severity> <day it happened>' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' BUGFIX='<severity> <day it happened>' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' NEEDED='<what goes wrong if it is never run again; until what, or for good; out if no speed-up>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 

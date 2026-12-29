@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: TASK_IS_ITS_OWN_FILE.need_asked -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -68,6 +72,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/compiler.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/needed.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.need_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
@@ -167,6 +175,10 @@
     },
     {
       "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.need_asked"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
     },
     {
@@ -218,6 +230,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/feature-work/part-1.md",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
@@ -242,6 +255,7 @@
     "rust/gate/crates/plan/src/plan/once/tests.rs",
     "rust/gate/crates/task_add/src/task_add/asks.rs",
     "rust/gate/crates/task_add/src/task_add/compiler.rs",
+    "rust/gate/crates/task_add/src/task_add/needed.rs",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/questions.rs",
     "rust/gate/crates/task_add/src/task_add/severity.rs",
@@ -250,6 +264,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/asks.rs",
     "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
     "rust/gate/crates/task_add/src/task_add/tests/look.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/needed.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
@@ -320,6 +335,26 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S971"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S980"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S987"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1052"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1486"
     },
     {
@@ -385,6 +420,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2816"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2906"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -548,6 +591,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/needed.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/own_file.rs"
     },
     {
@@ -673,6 +720,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2816"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2906"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -2649,6 +2704,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.need_asked"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -2757,6 +2816,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/needed.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.need_asked"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
     },
@@ -2807,6 +2870,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/look.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/needed.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.need_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
@@ -2983,6 +3050,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.need_asked"
     },
     {
       "file": "scripts/make/tasks.mk",
