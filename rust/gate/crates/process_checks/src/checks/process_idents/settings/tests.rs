@@ -501,6 +501,8 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
         "Makefile",
         &format!("BUILDERS = 5 {}\n", mark("#", "SOME_RULE")),
     );
+    // held so its `at` names a file; its values are no code literal
+    put(&root, ".settings/switches.toml", "");
     let matched = [
         ("rust/gate/a.rs:CAP", "5"),
         ("rust/gate/a.rs:CAP#1", "\"5\""),

@@ -603,3 +603,41 @@ fn the_command_that_mends_a_problem_is_no_file_it_names() {
     let own = "scripts/gates/karo-gate.sh:3: the setting A (4) cites no process decision";
     assert!(super::named(own, &launcher));
 }
+
+// Would catch an entry naming a file that left the tree passing in silence, or a path written by its end, under the ident's
+// directory, as a pattern or in a retired ident being refused.
+#[test]
+fn an_entry_naming_a_file_that_is_gone_is_refused() {
+    let entry = |what: &str| {
+        with(
+            "enforcement",
+            &format!(r#"[{{"kind": "tool", "what": "{what}"}}]"#),
+        )
+    };
+    refused_for(
+        &entry("rust/gone/src/lib.rs holds it"),
+        "SOME_RULE's enforcement entry 1 names rust/gone/src/lib.rs, which is no file of the tree",
+    );
+    refused_for(
+        &entry("counted in docs/generated/gone.json."),
+        "names docs/generated/gone.json, which",
+    );
+    refused_for(
+        &with(
+            "values",
+            r#"[{"name": "N", "value": 1, "date": "2026-12-01", "measurement": null, "at": "rust/gone.rs:N"}]"#,
+        ),
+        "SOME_RULE's value 1's at names rust/gone.rs, which",
+    );
+    let root = repo("pi-named");
+    put(&root, "rust/a/src/kept/reach.rs", "");
+    put(&root, "docs/process/SOME_RULE/measurements/count.py", "");
+    let names = "rust/a/src/kept/reach.rs, kept/reach.rs and reach.rs; measurements/count.py, results/<run>/x.sh, ~/h.sh, /opt/y.sh, *.rs, .rs, lane/l.jsonl";
+    ident(&root, "SOME_RULE", &entry(names));
+    let out = run(&root, &[]);
+    assert!(
+        !out.stderr.contains("no file of the tree"),
+        "{}",
+        out.stderr
+    );
+}

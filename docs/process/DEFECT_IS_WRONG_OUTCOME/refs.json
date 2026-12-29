@@ -90,6 +90,10 @@
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
+      "name": "docs/process/claims-index.json"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
       "name": "docs/process/tooling-checklist.md"
     }
   ],

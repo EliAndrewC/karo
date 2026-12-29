@@ -136,7 +136,7 @@ pub(super) fn read(
                 summary: super::summary::field(name, v, &mut problems),
                 unwritten: false,
             };
-            return (name.clone(), ident, Vec::new());
+            return (name.clone(), ident, Vec::new(), Vec::new());
         }
         let ident = judged(
             root,
@@ -145,15 +145,20 @@ pub(super) fn read(
             (kept.filter(|_| !inside(name)), &scan, stood.as_ref()),
             &mut problems,
         );
-        (name.clone(), ident, problems)
+        let unfound = super::named_files::unfound(root, name, dir, v);
+        (name.clone(), ident, problems, unfound)
     });
-    judged
+    let mut unfound = Vec::new();
+    let idents = judged
         .into_iter()
-        .map(|(name, ident, found)| {
+        .map(|(name, ident, found, gone)| {
             problems.extend(found);
+            unfound.extend(gone);
             (name, ident)
         })
-        .collect()
+        .collect();
+    super::named_files::judge(root, &unfound, problems);
+    idents
 }
 
 // One ident's own checks, over its `ident.json` `v` in `dir`, `new` where it is of the new layout: read beside the others', so nothing

@@ -106,7 +106,14 @@ fn a_value_whose_code_cannot_be_read_is_judged_by_its_history_alone() {
     passes(&root);
     std::fs::remove_file(root.join("lib/cap.rs")).unwrap();
     refs(&root);
-    passes(&root);
+    // the value is not judged as a measurement; its `at` names a file that is gone
+    let out = run(&root, &[]);
+    refused(&out, "names lib/cap.rs, which is no file of the tree");
+    assert!(
+        !out.stderr.contains("measurement_recorded"),
+        "{}",
+        out.stderr
+    );
     let mut v: serde_json::Value = serde_json::from_str(&new_json()).unwrap();
     v["values"] = serde_json::json!([{"name": "CAP", "value": 4, "date": "2026-12-07", "measurement": null, "at": "no colon"}, {"name": "CAP"}, {"measurement": 9}]);
     put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &v.to_string());
