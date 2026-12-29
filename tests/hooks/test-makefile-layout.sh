@@ -299,7 +299,7 @@ step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; 
 # a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
 case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; cat "\$KARO_CHECKS_WROTE" > "$T/wrote" 2>/dev/null; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
-[ "\$step" != "rust format" ] || . "$T/formats" 2>/dev/null
+[ "\$step" != "rust format" ] || echo "\$*" > "$T/formatted"
 echo "\$step" >> "$T/steps"
 [ ! -e "$T/during" ] || . "$T/during"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
@@ -339,11 +339,11 @@ now() { echo "$(cd "$Q" && scripts/gates/builder-green.sh tree) $Q"; }
 rm -f "$T/read"; steps ''
 ok "one reading is handed to every step that asks what changed, and to the test run for its pick alone" \
    '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 3 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
-WAS=$(now); echo 'echo x > "'"$Q"'/formatted.rs"; echo "rust-checks: format --changed: rewrote formatted.rs"' > "$T/formats"
-rm -f "$T/read"; steps ''; rm -f "$T/formats"
-ok "a file the format rewrote: the steps after it are handed the tree as it then is, its line said" \
-   '[ "$RC" = 0 ] && [ "$(uniq "$T/read")" = "$WAS"$'"'\n'"'"$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ] && case $OUT in *"rewrote formatted.rs"*) true ;; *) false ;; esac'
-rm -f "$Q/formatted.rs"
+# S2904: would catch the format put back before the tests, and a build that knows no such question, whose exit would stop every builder
+# Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
+ok "the format is only asked, and writes nothing" '[ "$(cat "$T/formatted")" = "rust format --changed --check --crate rust/gate" ]'
+steps '2 rust format'
+ok "...a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops && case $OUT in *"--check skipped"*) true ;; *) false ;; esac'
 # S156: the test run reads the tree beside those checks, and afresh where they wrote a list
 steps ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'

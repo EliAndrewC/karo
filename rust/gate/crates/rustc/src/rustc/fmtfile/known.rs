@@ -1,4 +1,4 @@
-// The texts rustfmt has given back unchanged, kept so that a builder's format starts no rustfmt for one of them again: a tree of 2,380
+// The texts rustfmt has given back unchanged, kept so that a builder's checks start no rustfmt for one of them again: a tree of 2,380
 // changed files had them all formatted anew at each of its checks, about 46 ms of processor time a file.
 //
 // A kept line is a hash over all that decides rustfmt's answer: the text, the crate's edition, the configuration rustfmt finds from the

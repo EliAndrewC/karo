@@ -1,4 +1,4 @@
-// The commit hook (`scripts/git-hooks/pre-commit`) run on what the gate's format kept, both on real processes: the kept line is made in
+// The commit hook (`scripts/git-hooks/pre-commit`) run on what the gate's check kept, both on real processes: the kept line is made in
 // two languages, and nothing but a run of both can hold them together.
 
 use std::path::Path;
@@ -36,7 +36,7 @@ fn the_commit_hook_knows_the_texts_the_gate_kept() {
     write("rust/rustfmt.toml", "max_width = 90\n\n");
     write("rust/a/src/known.rs", "// caf\u{e9}, known\n\n\n");
     write("rust/b/src/moved.rs", "// moved\n");
-    let words = words(&["format", "--changed", "--crate", "rust/a rust/b"]);
+    let words = words(&["format", "--changed", "--check", "--crate", "rust/a rust/b"]);
     assert_eq!(dispatch(&world, &words).code, 0);
     write("rust/a/src/new.rs", "// new\n");
     let manifest = "[package]\nname = \"b\"\nedition = \"2018\"\n";

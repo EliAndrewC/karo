@@ -23,7 +23,7 @@
 //    under the failing change's task, whose done commit stands uncarried because its own repair builds on it.
 // 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of. What is asked is the rule a
 //    changed exit owes (`process_exits.rs`).
-// 5. The work is committed (`git commit-tree`, the parents named) and `staging` moved by the swap. A lost swap carries the commit
+// 5. The work is committed (the formatting hook run, then `git commit-tree`, the parents named) and `staging` moved by the swap. A lost swap carries the commit
 //    onto the tip that stands, at most `HAND_IN_TRIES` times: a merge by merging it in uncommitted (`keep::merge`), a plain commit
 //    by the no-commit carry (`carry::apply`). A carry that stops is left in the tree for the builder, the commit kept at the
 //    scratch ref, and the next run commits the resolution on the new tip; one refused or not verified puts the work back
@@ -290,8 +290,16 @@ fn onto(
     }
 }
 
+// The hook that formats the staged Rust files; a tree without it has none to run.
+const FORMATS: &str = "scripts/git-hooks/pre-commit";
+
 // The commit of the staged work on `parent`; for a conflict with main it is a merge, its second parent the entry's tip of main.
+// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
+// `git commit-tree` runs no hook, so the one that formats the staged Rust files is run here, before the tree is written.
 fn made(tree: &Path, r: &Repair, parent: &str, message: &Path) -> Result<String, String> {
+    if tree.join(FORMATS).is_file() {
+        must(tree, &["hook", "run", "--ignore-missing", "pre-commit"])?;
+    }
     let files = must(tree, &["write-tree"])?;
     let file = message.to_string_lossy();
     let mut args = vec!["commit-tree", files.as_str(), "-p", parent];

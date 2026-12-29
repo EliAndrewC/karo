@@ -1,3 +1,16 @@
+## 2026-12-29: a builder's checks format nothing (S2904)
+
+- **Weighed**: `make builder-checks` rewrote each changed Rust file before anything else (462 T586), against the GM's word of 2026-12-29:
+  "formatting should not be run every time we make a change. It should be run once at the end". A first attempt at that trouble.
+- **Taken**: `once_at_commit`. What the step also caught is asked with no file written, beside the test run's reading: 68 of 953 runs were red
+  at it on 2026-12-28 (S2501).
+  A repair's commit, made by `git commit-tree`, runs the hook itself now: the old step was all that formatted its code.
+- **Rejected**: leaving that to the compile: each such red would wait for a build slot first. And mending an assert's message at the hand-in: it
+  would change code after its tests were green. The builder runs the one command the red prints.
+- **Measurements**: measured 2026-12-29 (the format's own lines in the last day's transcripts, each telling counted): 469 of 1,306 runs rewrote
+  a file. 29 distinct mends of an assert's message were told, and each such is now a red before any compile.
+- **Reopens**: a coverage red at promotion for an assert's message that a builder's green passed, once.
+
 ## 2026-12-16: a pre-commit hook formats, and the gate's check stays
 
 - **Weighed**: how Rust comes to be formatted with no one remembering to, which the GM asked for (477 T658, his words in

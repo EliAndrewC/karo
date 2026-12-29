@@ -6,6 +6,28 @@
     {
       "kind": "event",
       "case": "the gate's rust format --check red on a commit of more than 0 of the last 50 landed tasks (a GUESS; 1 of 259 measured 2026-12-20, the hook having found no rustfmt on the PATH), or a commit found made with the hook skipped"
+    },
+    {
+      "kind": "looks",
+      "task": "S2904",
+      "rule": "once_at_commit",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: Rust files the checks rewrote, by the words 'rewrote' in the line 'rust-checks: format --changed' of the day's builders' transcripts, over the runs with any such line; 469 of 1,306 in the day to 2026-12-29, any run whose tree holds S2904 is a miss",
+          "no_command": "the event log's format line does not say whether a file was written",
+          "clock": false
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: promotion runs since the last look red in the coverage step for an assert's message, or in rust format --check, on a task's commit whose builder's checks were green; above 0 is a miss",
+          "no_command": "whether a builder's green stood over the red is read from the two records side by side",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the look's reader: lines 'rust-checks: format --changed --check over' in the day's builders' transcripts; 0 is a miss",
+          "no_command": "the count is wanted for these few looks alone, and the event log's step has the same name as before"
+        }
+      },
+      "past_cases": "caught 469 of 469, stopped 29 of 1306"
     }
   ],
   "enforcement": [
@@ -20,12 +42,22 @@
     {
       "kind": "tool",
       "what": "scripts/gates/static-run.sh runs the gate's rust format --check, which refuses what the hook missed"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs runs the hook before the `git commit-tree` of a repair, which git runs none for"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the lane's format steps since the last run counted green and red, each red's commit replayed through the hook, and the git commands that run the hook probed, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs::an_edit_made_while_a_file_is_formatted_is_kept",
+      "why": "make format FILE= writing over no edit made meanwhile, which is no commit's"
     }
   ]
 }

@@ -122,10 +122,10 @@ const TREE: &str = "fn t() {\nassert!(\nok,\n\"the words\"\n);\n}\n";
 const MENDED: &str = "fn t() {\n// fails with: the words\nassert!(\nok\n);\n}\n";
 const SAID: &str = "rust-checks: rust/a/src/lib.rs: 1 assert message(s) of words alone moved into a `// fails with:` comment above the assert\n";
 
-// Catches a builder's checks still ending red on a message they could have moved, or moving it unsaid.
+// Catches the command a builder's checks print for a message leaving it where it stands, or moving it unsaid.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
-fn a_changed_run_moves_the_words_says_so_and_is_green() {
+fn a_file_run_moves_the_words_says_so_and_is_green() {
     let (root, ..) = two_crates();
     held(&root);
     commit(&root, "base");
@@ -133,11 +133,11 @@ fn a_changed_run_moves_the_words_says_so_and_is_green() {
     std::fs::write(&lib, TREE).unwrap();
     let world = world_with(&root, "exit 0");
     rustfmt(&world);
-    let changed = words(&["format", "--changed", "--crate", "rust/a"]);
+    let changed = words(&["format", "--file", "rust/a/src/lib.rs"]);
     let done = dispatch(&world, &changed);
     assert_eq!((done.code, done.stderr.as_str()), (0, ""));
     assert!(done.stdout.starts_with(SAID), "{}", done.stdout);
-    assert!(done.stdout.ends_with("rewrote rust/a/src/lib.rs\n"));
+    assert!(done.stdout.ends_with("rust/a/src/lib.rs: formatted\n"));
     assert_eq!(std::fs::read_to_string(&lib).unwrap(), MENDED);
     // a message that formats a value: its condition is bound, and the run is as green
     std::fs::write(&lib, TREE.replace("the words", "{x}")).unwrap();
@@ -160,8 +160,8 @@ fn a_changed_run_moves_the_words_says_so_and_is_green() {
     assert!(left, "{}", done.stderr);
 }
 
-// Catches `make format FILE=` naming what a builder's checks move, and a run cut short before its second format leaving a tree that the
-// next run ends red on or moves again.
+// Catches a message rustfmt itself puts on its own line left there, and a run cut short before its second format leaving a tree that the
+// builder's checks end red on.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_file_format_moves_the_words_and_a_run_after_one_cut_short_is_green() {
@@ -169,7 +169,6 @@ fn a_file_format_moves_the_words_and_a_run_after_one_cut_short_is_green() {
     held(&root);
     commit(&root, "base");
     let lib = root.join("rust/a/src/lib.rs");
-    // this route judges only a message the pass itself put on its own line
     let one_line = "fn t() { assert!(ok, \"the words\"); }\n";
     std::fs::write(&lib, one_line).unwrap();
     let world = world_with(&root, "exit 0");
@@ -185,10 +184,9 @@ fn a_file_format_moves_the_words_and_a_run_after_one_cut_short_is_green() {
     // as a cut run leaves it: the words moved, the text not formatted since
     std::fs::write(&lib, MENDED.replace("fn t()", "fn  t()")).unwrap();
     rustfmt(&world);
-    let changed = words(&["format", "--changed", "--crate", "rust/a"]);
+    let changed = words(&["format", "--changed", "--check", "--crate", "rust/a"]);
     let done = dispatch(&world, &changed);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(std::fs::read_to_string(&lib).unwrap(), MENDED);
 }
 
 // Catches `make format` over a crate naming what the one-file format moves, and a red of cargo's own passed over.

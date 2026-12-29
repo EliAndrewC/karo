@@ -108,8 +108,9 @@ decided to let off.
 
 - The formatter splits an assert too long for one line, and its message then stands on a line that runs only when the assert fails.
   A builder's checks measure no coverage, so without this the landing would be the first to refuse the line.
-- `make format` names only a message the pass itself put there, `make builder-checks` any that the last commit did not have, written
-  by hand too. The file is formatted all the same. A message of words alone goes into a `// fails with:` comment above the assert, and
+- Both judge the text as rustfmt would leave it, and name any such message that the last commit did not have, written by hand too.
+  `make builder-checks` writes no file (`RUST_FORMATTED_ON_COMMIT.once_at_commit`): it is red, and prints the `make format FILE=` that
+  mends. That one formats the file all the same. A message of words alone goes into a `// fails with:` comment above the assert, and
   the run says so and stays green: a failing run loses nothing, since it names the assert's line. For an `assert!` whose message
   formats a value the run writes `let held = <condition>;` above it (`held_2` where the function has the word), says so and stays green.
 - Any other is red with the file, the line and the rewrite: bind the values to locals first so that the assert fits one line. Such are an

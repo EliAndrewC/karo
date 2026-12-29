@@ -12,11 +12,20 @@ no make target formats; it is not for lane time.
   rustfmt is run with it as `HOME`, since a caller may have set `HOME` elsewhere and the installed rustfmt finds its toolchain there.
   The rule reaches a commit only where git runs a pre-commit hook: `git commit`, its `--amend`, and the commit that ends a
   conflicted merge or pick. Git runs none for a clean `git merge`, `git cherry-pick` or `git revert`, nor for `git commit-tree`, by
-  which the lane's tools make some of their commits, the hand-in of a repair to `main` or of a revert among them. That limit is
-  git's, and `gate_check_kept` is what stands behind it.
+  which the lane's tools make some of their commits. The hand-in of a repair to `main` or of a revert is one, and runs the hook itself,
+  since no check formats its code before. For the rest the limit is git's, and `gate_check_kept` is what stands behind it.
+- **`once_at_commit`: a format before each check is work that the next edit undoes.** The GM, 2026-12-29: "formatting should not be run every time
+  we make a change. It should be run once at the end". It stood ahead of every test, and a file it rewrote had moved under the builder's next
+  edit. What it also caught no commit can mend, so that is still asked, beside the test run's own reading: a file that does not parse, and an
+  assert's message on a line of its own (`COVERAGE_FLOOR_FULL.unrun_message_named`). What read the formatted text before:
+  - The bars on a file's and a function's length: promotion asks both, of the commit, which is formatted.
+  - The kept test results: their key reads each run of blanks as one, so a line only broken elsewhere keeps its result. Where rustfmt adds or
+    drops a comma or reorders a `use`, the key moves and those tests run once more at promotion.
+  - The hand-in's green: it is confirmed before the commit, over the text the checks read. A builder who commits by hand between the two may
+    owe the checks again.
 - **`known_text_skipped`: rustfmt's answer for that text is already known.** `make builder-checks` keeps a hash of each text that rustfmt
   left unchanged, in `karo-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in follows those
-  checks, so most of its texts are there. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
+  checks, so each text the builder wrote in format is there, and the rest are formatted. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
   be built; a test in `rust/gate/crates/rustc` runs the hook on what the gate kept, so the two cannot part unnoticed. A text whose
   hash cannot be made is only formatted.
 - **`staged_text_only`: rustfmt given a path rewrites more than that file.** It follows the file's `mod` declarations into files the

@@ -16,9 +16,9 @@ something only of the tree it ran on.
 - **`builder_checks_cheap_first`: a builder learns of a cheap red before it pays for a build.** One builder read of an overlong function
   and four missing citations only at the end of a run of over 20 minutes. Here every cheap check runs whatever the one before it said,
   where the gate's preflight stops at its first red: they are seconds together, and one run then names all there is to mend. The group is
-  the format, the refresh of the citation lists, the size of documents and the process citations, with the
-  audit register where `BUILDER_AUDIT_REGISTER=1` asks for it. The format goes first, since it rewrites what the others read, and its own
-  red ends the run as theirs do. The checks run whatever build of their tool there is, an older one too, and wait for none; only a tree
+  the question whether each changed Rust file parses, the refresh of the citation lists, the size of documents and the process citations, with the
+  audit register where `BUILDER_AUDIT_REGISTER=1` asks for it. None of them formats a file, which is the
+  commit's (`RUST_FORMATTED_ON_COMMIT.once_at_commit`). The checks run whatever build of their tool there is, an older one too, and wait for none; only a tree
   that finds none builds it first. The price is that a cheap red hides a test's red until it is mended, and the mend would have made the
   tests run again anyway. A check that an older build of the tool does not know is skipped and stops nothing. On a change of comments
   alone nothing compiles either way.

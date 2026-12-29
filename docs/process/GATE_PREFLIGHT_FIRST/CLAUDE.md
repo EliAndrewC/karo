@@ -5,7 +5,7 @@ checks crate's `derived_quick.rs`.
 
 - `cheap_first`: `make done` runs the probe refusal, the derived files, the record and its pointers, `make quick`; the first
   failure stops the gate (`GATE FAILED: preflight`) before any expensive phase.
-- `builder_checks_cheap_first`: `make builder-checks` runs those of its checks that compile nothing right after the format, prints all their
+- `builder_checks_cheap_first`: `make builder-checks` runs those of its checks that compile nothing first, prints all their
   reds together, and on any red ends there, before a test or a compile. No escape: mend each red, run it again.
   The test run only reads the tree beside them: it takes no lock and no build slot until they are green.
 - `promotion_cheap_first`: promotion asks the runner's own questions of a batch, then its checks that compile nothing, then the rest, each

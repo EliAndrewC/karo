@@ -1,4 +1,4 @@
-// The texts a builder's format keeps as formatted (`fmtfile/known.rs`): one is not given to rustfmt again, and whatever decides
+// The texts a builder's checks keep as formatted (`fmtfile/known.rs`): one is not given to rustfmt again, and whatever decides
 // rustfmt's answer, changed, has it given again.
 
 use std::path::{Path, PathBuf};
@@ -39,7 +39,7 @@ fn count(world: &World, log: &str) -> usize {
 fn format(world: &World) -> Reply {
     dispatch(
         world,
-        &words(&["format", "--changed", "--crate", "rust/a rust/b"]),
+        &words(&["format", "--changed", "--check", "--crate", "rust/a rust/b"]),
     )
 }
 
@@ -61,8 +61,8 @@ macro_rules! tree {
     };
 }
 
-// A text rustfmt left as it was is not given to it again, under whatever name it stands; one it wrote anew is given to it once more,
-// and one it could not read each time. The version is asked once a run.
+// A text rustfmt left as it was is not given to it again, under whatever name it stands; one it would write anew, or cannot
+// read, is given to it each time. The version is asked once a run.
 #[test]
 fn a_text_left_as_it_was_is_not_formatted_again() {
     tree!(root, world, kept);
@@ -73,21 +73,24 @@ fn a_text_left_as_it_was_is_not_formatted_again() {
     assert_eq!((first.code, count(&world, "formats")), (1, 3));
     assert_eq!(
         first.stdout,
-        "rust-checks: format --changed over rust/a rust/b: 3 changed Rust file(s), rewrote rust/a/src/u.rs\n"
+        "rust-checks: format --changed --check over rust/a rust/b: 3 changed Rust file(s), 0 known as formatted, 1 left for the commit to format\n"
     );
     assert_eq!(std::fs::read_to_string(&kept).unwrap().lines().count(), 1);
-    // `t.rs` is known; `u.rs`, as rustfmt wrote it, is not yet
+    // `t.rs` is known, under a second name too; `u.rs` stands as it was, and rustfmt would still write it anew
     write(&root, "rust/a/src/same.rs", TIDY);
     let second = format(&world);
     assert_eq!((second.code, count(&world, "formats")), (1, 5));
     assert_eq!(
         second.stdout,
-        "rust-checks: format --changed over rust/a rust/b: 4 changed Rust file(s), 2 known as formatted, nothing to rewrite\n"
+        "rust-checks: format --changed --check over rust/a rust/b: 4 changed Rust file(s), 2 known as formatted, 1 left for the commit to format\n"
     );
     assert!(second.stderr.contains("unclosed delimiter"));
+    // as the commit's hook leaves it, it is given once more and then known
+    write(&root, "rust/a/src/u.rs", "fn u() {}\n");
     format(&world);
-    assert_eq!(count(&world, "formats"), 6);
-    assert_eq!(count(&world, "versions"), 3);
+    format(&world);
+    assert_eq!(count(&world, "formats"), 8);
+    assert_eq!(count(&world, "versions"), 4);
 }
 
 // The text, the edition, the configuration and the version are each in the kept line: one of them changed, the file is formatted again.

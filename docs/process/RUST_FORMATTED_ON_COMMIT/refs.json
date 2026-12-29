@@ -6,6 +6,14 @@
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
@@ -76,6 +84,10 @@
     {
       "file": "scripts/git-hooks/pre-commit",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
     }
   ],
   "named_by": [
@@ -84,12 +96,20 @@
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/why.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/why.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/format-check-kept.md",
     "docs/process/claims-index.json",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs",
+    "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
@@ -97,6 +117,8 @@
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/static-run.sh",
     "scripts/git-hooks/pre-commit",
+    "scripts/make/builder-checks.mk",
+    "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-pre-commit.sh"
   ],
   "names": [
@@ -126,6 +148,18 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "462 T586"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "477 T658"
     },
     {
@@ -146,6 +180,14 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs"
     },
     {
@@ -159,6 +201,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "S2904"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
@@ -203,6 +249,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/why.md",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "RUST_FORMATTED_ON_COMMIT.gate_check_kept"
     },
@@ -227,8 +281,24 @@
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
@@ -265,6 +335,14 @@
     {
       "file": "scripts/git-hooks/pre-commit",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {
       "file": "tests/hooks/test-pre-commit.sh",

@@ -97,8 +97,8 @@
     {
       "step": "builder-checks: rust format",
       "until": "for good",
-      "does": "formats the changed Rust files",
-      "catches": "a file that does not parse, one that a mod line names and nobody wrote, or an assert's message on a line of its own, which the landing's coverage refuses, before the run waits for a build slot; and it leaves the tests and lint a formatted text",
+      "does": "asks whether each changed Rust file parses, and names an assert's message that the commit's format will leave on a line of its own; writes no file",
+      "catches": "a file that does not parse, one that a mod line names and nobody wrote, or an assert's message on a line of its own, which the landing's coverage refuses, before the run waits for a build slot",
       "seen": "68 red runs of 953 on 2026-12-28 to 20:20Z (the event log, S2501); 97 on 2026-12-26 (S2274)",
       "faults": {
         "what": "a run red at the format, before it waits for a slot",
@@ -112,8 +112,8 @@
       "gb_min_day": 16.1,
       "runs_day": 950,
       "waited": "not measured",
-      "measured": "2026-12-28 to 20:20Z, from the program's start to its answer: 0.27, 0.31 and 0.38 s in three runs of S2501's build at a load of 41 to 45, put down as 0.5 s a run for a cold start. Before it, from 16:00Z, the whole was 1.11 s in the mean, 0.38 of it before the first file, and until 15:00Z some 4 s (S2501). gb_min_day is 2026-12-22's",
-      "later": "The commit hook and validation could format. But the 68 red runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red (S2274): about 29 minutes against 8. The hook skips the texts this found formatted, so it would pay for them.",
+      "measured": "2026-12-28 to 20:20Z, from the program's start to its answer: 0.27, 0.31 and 0.38 s in three runs of S2501's build at a load of 41 to 45, put down as 0.5 s a run for a cold start. Before it, from 16:00Z, the whole was 1.11 s in the mean, 0.38 of it before the first file, and until 15:00Z some 4 s (S2501). gb_min_day is 2026-12-22's. Since S2904 it runs beside the test run's reading of the tree and not ahead of it",
+      "later": "The format itself went to the commit hook (S2904, on the GM's words of 2026-12-29: \"It should be run once at the end\"). For what is left, the 68 red runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red (S2274): about 29 minutes against 8. The hook skips the texts this found formatted.",
       "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28), over the 2.0 s a run before it formats; S2501 cut that and counts it, for a reader to judge anew",
       "logged": [
         "builder-checks:format"

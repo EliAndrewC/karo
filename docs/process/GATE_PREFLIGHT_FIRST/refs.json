@@ -205,6 +205,7 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history/02.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",

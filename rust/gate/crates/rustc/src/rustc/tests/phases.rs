@@ -365,15 +365,15 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
     assert_eq!(whole[..4], first, "{whole:?}");
 }
 
-// The builder's format writes one line a run, the crates it was given in it and its span from the program's start, whether it wrote a
-// file, knew every text or found none changed; a line a file would leave out what is done before the first.
+// The builder's format writes one line a run, the crates it was given in it and its span from the program's start, whether a
+// file is out of format, every text is known or none changed; a line a file would leave out what is done before the first.
 // Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn the_builder_s_format_writes_one_line_a_run_from_the_program_s_start() {
     let (root, ..) = two_crates();
     fakes::held(&root);
     fakes::commit(&root, "base");
-    let words = ["format", "--changed", "--crate", "rust/a rust/b"].map(str::to_owned);
+    let words = ["format", "--changed", "--check", "--crate", "rust/a rust/b"].map(str::to_owned);
     let run = |before: usize| {
         let (began, lines) = during(&root, before, || {
             let world = world_with(&root, "exit 0");

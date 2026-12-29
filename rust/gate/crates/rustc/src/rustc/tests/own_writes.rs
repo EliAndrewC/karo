@@ -6,7 +6,7 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::time::Duration;
 
-use super::super::own_writes::{own, own_in, stands, state, Rewrite, BESIDE, STATE};
+use super::super::own_writes::{own, own_in, stands, state, BESIDE, STATE};
 use super::super::run::Ran;
 use super::super::slot::{take, Slots};
 use super::slot::{quiet, telling};
@@ -140,37 +140,6 @@ fn followed(root: &TempDir, words: &[&str], cargo: &str) {
     let said = std::fs::read_to_string(&file).unwrap();
     assert_ne!(said, began);
     assert_eq!(said, state(&world));
-}
-
-// The code is read once for the first write, whatever number follow, and not at all for a rewrite that wrote nothing: the file then
-// says what it said.
-// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
-#[test]
-fn a_rewrite_that_writes_nothing_reads_no_code() {
-    let (root, ..) = two_crates();
-    let (lib, file) = (root.join("rust/a/src/lib.rs"), root.join("state"));
-    let mut world = world_with(&root, "exit 0");
-    world.root = karo_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
-    // no script answers yet, so a read would say `unread`
-    std::fs::write(&file, "code").unwrap();
-    Rewrite::of(&world).end();
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "code");
-    let _told = told(&root);
-    let run = |edit: &str| {
-        let rewrite = Rewrite::of(&world);
-        std::fs::write(&lib, edit).unwrap();
-        for text in ["fn one() {}\n", "fn two() {}\n"] {
-            rewrite.first();
-            std::fs::write(&lib, text).unwrap();
-        }
-        rewrite.end();
-        std::fs::read_to_string(&file).unwrap()
-    };
-    let began = std::fs::read_to_string(&lib).unwrap();
-    std::fs::write(&file, state(&world)).unwrap();
-    assert_eq!(run(&began), state(&world));
-    // a builder's edit before the first write is no rewrite of the checks' own
-    assert_eq!(run("fn edited() {}\n"), "");
 }
 
 // Its format's rewrite and its clippy pass's, each another text.
