@@ -261,9 +261,14 @@ pub(in super::super) fn moves(
 }
 
 // The idents a builder's check judges for `changed`, `out` those it touches or whose directory it changes: these, and each whose code a
-// changed test file tests, since a test that states no rule names no ident.
+// changed test file tests, since a test that states no rule names no ident. A file deleted is one: an entry of the ident's may have
+// covered its tests and no others. A code file that holds its own tests is on the ident's list, which touches it.
 fn judged(root: &Path, changed: &[String], mut out: BTreeSet<String>) -> BTreeSet<String> {
-    let tests: BTreeSet<&String> = changed.iter().filter(|f| test_files::may_be(f)).collect();
+    let tests: BTreeSet<&str> = changed
+        .iter()
+        .map(String::as_str)
+        .filter(|f| test_files::may_be(f))
+        .collect();
     if tests.is_empty() {
         return out;
     }
@@ -277,9 +282,7 @@ fn judged(root: &Path, changed: &[String], mut out: BTreeSet<String>) -> BTreeSe
     let tested = each(&left, |name| {
         let code = lists(root, name, |f| near(f, &crates, suites));
         let code: Vec<String> = code.into_iter().collect();
-        test_files::of(root, &code)
-            .iter()
-            .any(|t| tests.contains(t))
+        !test_files::among(&tests, &code).is_empty()
     });
     out.extend(
         left.into_iter()
@@ -290,7 +293,7 @@ fn judged(root: &Path, changed: &[String], mut out: BTreeSet<String>) -> BTreeSe
 }
 
 // Whether a changed test file can be one of `code`'s, told by their paths: both of one of `crates`, or a guard where a suite changed. It
-// only spares most idents the reading `test_files::of` needs to tell.
+// only spares most idents the look `test_files::among` needs to tell.
 fn near(code: &str, crates: &BTreeSet<&str>, suites: bool) -> bool {
     crate_of(code).is_some_and(|k| crates.contains(k)) || (suites && code.contains("/src/guards/"))
 }

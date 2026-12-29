@@ -64,6 +64,24 @@ pub fn at(root: &Path, rev: &str, code: &[String]) -> Vec<String> {
     found(&read, code)
 }
 
+// Those of `files` that stand where the tests of `code` do, told by their paths alone, so that one deleted is told too. No file is read:
+// a code file's own `#[test]`s are not told.
+#[must_use]
+pub fn among(files: &BTreeSet<&str>, code: &[String]) -> Vec<String> {
+    let read = Read {
+        stands: &|rel| files.contains(rel),
+        text: &|_| None,
+        under: &|dir| {
+            files
+                .iter()
+                .filter(|p| p.ends_with(".rs") && Path::new(p).starts_with(dir))
+                .map(|p| (*p).to_owned())
+                .collect()
+        },
+    };
+    found(&read, code)
+}
+
 // Whether [`of`] and [`at`] can name `path` at all: a Rust file, or a suite where the guards' stand. Any other is no code's test.
 #[must_use]
 pub fn may_be(path: &str) -> bool {
@@ -128,7 +146,24 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{may_be, of};
+    use super::{among, may_be, of};
+
+    // Catches a deleted test file told to be no code's, and a file of another module or kind told to be one's.
+    #[test]
+    fn a_file_is_told_a_code_file_s_test_by_its_path_alone() {
+        karo_project::testkit::shop();
+        let files = [
+            "rust/none/cites/tests/gone.rs",
+            "rust/none/cites/tests/notes.md",
+            "rust/none/cites.rs",
+            "rust/none/other/tests.rs",
+            "rust/none/tests/cites.rs",
+        ];
+        assert_eq!(
+            among(&files.into(), &["rust/none/cites.rs".to_owned()]),
+            ["rust/none/cites/tests/gone.rs", "rust/none/tests/cites.rs"]
+        );
+    }
 
     // Each place a test file stands, each once; a file with no tests of its own and a missing place bring nothing.
     #[test]

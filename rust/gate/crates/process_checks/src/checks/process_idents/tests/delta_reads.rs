@@ -371,3 +371,35 @@ fn what_a_changed_file_says_of_a_decision_left_alone_is_refused() {
     let said = run(&root, &["--delta"]).stderr;
     assert!(said.contains(&empty), "{said}");
 }
+
+// Catches the last tests deleted under a directory an entry names, passed over because a helper stays there: neither the decision's list
+// nor its code moves, and the directory still stands.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_deleted_test_file_reaches_the_ident_whose_code_it_tested() {
+    let root = repo("pi-delta-test-gone");
+    new_ident(&root, "NEW_RULE");
+    let at = format!("{DIR}/NEW_RULE/ident.json");
+    let text = std::fs::read_to_string(root.join(&at)).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let under = "rust/gate/crates/y/src/q/tests/";
+    v["untested_by_design"] = serde_json::json!([{"tests": under, "why": "a seam"}]);
+    put(&root, &at, &v.to_string());
+    let cited = super::cite("//", "NEW_RULE");
+    put(&root, CODE, &format!("{cited}fn q() {{}}\n"));
+    let files = ["one.rs", "two.rs"].map(|f| format!("{under}{f}"));
+    for file in &files {
+        put(&root, file, "#[test]\nfn older() {}\n");
+    }
+    put(&root, &format!("{under}helper.rs"), "fn help() {}\n");
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
+    std::fs::remove_file(root.join(&files[0])).unwrap();
+    let out = run(&root, &["--delta"]);
+    assert_eq!((out.code, out.stderr.as_str()), (0, ""));
+    std::fs::remove_file(root.join(&files[1])).unwrap();
+    let said = run(&root, &["--delta"]).stderr;
+    let empty = format!("entry {under} names no test");
+    assert!(said.contains(&empty), "{said}");
+}

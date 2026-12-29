@@ -347,6 +347,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2912"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "525 T02"
     },
     {
@@ -559,6 +563,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "tests/hooks/test-makefile-layout.sh"
     },
     {
@@ -624,6 +632,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2898"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2912"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",

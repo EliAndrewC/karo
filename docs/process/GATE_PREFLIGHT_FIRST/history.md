@@ -1,3 +1,14 @@
+## A deleted test file reaches the decision it tested (2026-12-29, S2912)
+
+- **Weighed**: a further attempt after S2897, not enough because a plain bug: the decisions whose code a changed test file tests were found
+  from the test files that stand, so a deleted one found none. The deleted files added to that look, or every changed test file told by its path.
+- **Taken**: the second, `builder_checks_cheap_first` served and unchanged (`test_files::among`, asked by `judged`, `refs/refresh.rs`). An
+  `untested_by_design` entry naming a directory whose last test goes while a helper stays is refused in the builder's tree.
+- **Measurements**: measured 2026-12-29. The new test fails on the old code and passes on the new. 76 commits of `develop` in seven days
+  deleted 530 test files (`git log --diff-filter=D`); no row of the lane's 772 repairs holds the refusal's words.
+- **Rejected**: the look on the disk kept beside the paths: a code file that holds its own tests is on its decision's list already.
+- **Reopens**: a promotion red on an entry that names no test, after a green check of the builder whose change deleted the test.
+
 ## A decision only named is not judged whole (2026-12-29, S2897)
 
 - **Weighed**: a further attempt after S2288, S1111 and S2391, not enough because other: each cut what was read of the tree for the decisions a change
