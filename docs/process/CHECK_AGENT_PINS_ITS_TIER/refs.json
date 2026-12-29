@@ -1714,6 +1714,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2887"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2915"
     },
     {
