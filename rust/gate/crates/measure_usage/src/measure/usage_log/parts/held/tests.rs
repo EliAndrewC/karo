@@ -96,7 +96,57 @@ fn a_check_is_told_by_its_steps_and_what_no_step_holds() {
             "running tests": [0.8, 0.2],
             "checks: format": [0.2, 0.0],
             "waiting on a build slot": [0.2, 0.0],
-            "make builder-checks: no step recorded": [0.8, 0.0],
+            "make builder-checks: before process-idents": [0.2, 0.0],
+            "make builder-checks: after slot-wait": [0.6, 0.0],
+        })
+    );
+}
+
+// Catches a stretch of a run or past a hand-in's end that says nothing of where it stands, and one too short for a row lost from the sum.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_stretch_no_step_holds_is_named_by_the_step_beside_it() {
+    let told = |command: &str, steps: &[Phase]| {
+        let mut got = rows(&[fix().did((0.0, 60.0), ("Bash", command), 120.0)], steps);
+        got.as_object_mut().unwrap().remove(TURNS);
+        got
+    };
+    let make = "builder-checks";
+    let mut steps = vec![
+        // of an earlier call
+        step(make, "run-keep", None, (10.0, 11.0)),
+        step(make, "run-start", None, (60.2, 66.0)),
+        step(make, "times-back", None, (72.0, 78.0)),
+        step(make, "slot-tell", None, (84.0, 89.8)),
+        step(make, "build", Some("compile"), (90.0, 120.0)),
+    ];
+    assert_eq!(
+        told("make builder-checks CRATE=x", &steps),
+        json!({
+            "checks: run-keep": [0.0, 0.02],
+            "checks: run-start": [0.1, 0.0],
+            "checks: slot-tell": [0.1, 0.0],
+            "checks: times-back": [0.1, 0.0],
+            "compiling": [0.5, 0.0],
+            "make builder-checks: after run-start": [0.1, 0.0],
+            "make builder-checks: after times-back": [0.1, 0.0],
+            // before the first step and after `slot-tell`, 0.2 s each
+            "make builder-checks: no step recorded": [0.01, 0.0],
+        })
+    );
+    let done = "builder-done";
+    steps = vec![
+        step(done, "found:make", None, (60.0, 66.0)),
+        step(done, "end", None, (66.0, 102.0)),
+        step(done, "check:process-idents", None, (72.0, 78.0)),
+        step(done, "lane-start", None, (102.0, 108.0)),
+    ];
+    assert_eq!(
+        told("make builder-done T=T1", &steps),
+        json!({
+            "checks: process-idents": [0.1, 0.0],
+            "make builder-done": [0.7, 0.1],
+            "make builder-done: after lane-start": [0.2, 0.0],
         })
     );
 }
@@ -132,10 +182,11 @@ fn a_call_of_several_targets_is_cut_where_their_steps_begin_and_end() {
         step("builder-checks", "base", None, (120.0, 126.0)),
         step("builder-checks", "test", Some("tests"), (180.0, 240.0)),
     ];
-    let own = "make builder-checks: no step recorded";
+    let own = "make builder-checks: after base";
+    let end = "make builder-checks: after test";
     let tests = "running tests";
     // the check's own last minute, or that of the target after it
-    let both = json!({"plan review: commands": [1.0, 0.0], "checks: base": [0.1, 0.0], own: [1.9, 0.0], tests: [1.0, 0.0]});
+    let both = json!({"plan review: commands": [1.0, 0.0], "checks: base": [0.1, 0.0], own: [0.9, 0.0], end: [1.0, 0.0], tests: [1.0, 0.0]});
     assert_eq!(
         told("make decide T=T1 && make builder-checks", &checks),
         both
@@ -149,7 +200,7 @@ fn a_call_of_several_targets_is_cut_where_their_steps_begin_and_end() {
     );
     assert_eq!(
         told("make builder-checks && make builder-done", &checks),
-        json!({"checks: base": [0.1, 0.0], own: [1.9, 0.0], tests: [1.0, 0.0], "make builder-done": [1.0, 0.0]})
+        json!({"checks: base": [0.1, 0.0], "make builder-checks: before base": [1.0, 0.0], own: [0.9, 0.0], tests: [1.0, 0.0], "make builder-done": [1.0, 0.0]})
     );
     // no step says where one ended and the other began
     assert_eq!(

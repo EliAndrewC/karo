@@ -8,7 +8,9 @@
 // code, a check that outlived the call it was started by. The two are never added.
 //
 // A ROW'S NAME says what was waited for: a review agent's time and the `make wait-reply` for it are one row. A check's time is told by its
-// steps, the shortest that holds a second taking it, and what no step holds is `no step recorded` under the check's own name.
+// steps, the shortest that holds a second taking it. A stretch that none holds is named by where it stands, under the target's own name: `after`
+// the step that ended last, or `before` the call's first (`Shell::stretch`). It is told here, of the lines there are, so that no builder's
+// run writes one more. `no step recorded` is left for a run with no step, and for stretches too short to have a row.
 //
 // A CALL OF SEVERAL MAKE TARGETS is cut where the steps of each begin and end. Targets that record no step and stand side by side cannot be
 // told apart, and their row names them all.
@@ -20,7 +22,7 @@ use serde_json::{json, Map, Value};
 
 use super::super::super::shared::cats::{is_wait, phase_cat, BOOKED_ELSEWHERE, FIRST_TIER};
 use super::super::super::where_time::columns::{minus, union};
-use super::super::phases::Phase;
+use super::super::phases::{Phase, HANDED};
 use super::super::read::{Agent, Call, Head};
 use super::{
     agent_cat, at_work, command_cat, inside, length, minutes, span, Rank, Spans, AGENT_TOOLS,
@@ -30,6 +32,7 @@ use super::{
 const TURNS: &str = "the builder's own turns (the model at work)";
 const FILES: &str = "reading and editing files, other tools";
 const WAIT_REPLY: &str = "wait-reply";
+const HAND_IN: &str = "builder-done";
 
 // A share of the clock, as a row has it.
 struct Piece {
@@ -79,6 +82,17 @@ pub(super) fn of(agents: &[Agent], phases: &[Phase]) -> Value {
             row.1.extend(spans);
         }
         taken = union(taken.into_iter().chain(own).collect());
+    }
+    // a stretch too short for a row of its own is told with the others of its target, so that the rows still add up
+    let (brief, mut rows): (BTreeMap<_, _>, BTreeMap<_, _>) = rows
+        .into_iter()
+        .partition(|(row, (held, _))| target_of(row).is_some() && minutes(length(held)) == 0.0);
+    for (row, (held, whole)) in brief {
+        let all: &mut (Spans, Spans) = rows
+            .entry(no_step(target_of(&row).unwrap_or_default()))
+            .or_default();
+        all.0.extend(held);
+        all.1.extend(whole);
     }
     let mut out = Map::new();
     for (row, (held, whole)) in rows {
@@ -144,12 +158,14 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase], out: &mut Ve
     let stepped = union(stepped);
     for shell in &bash {
         for (rank, row, at) in told_apart(shell, &mine) {
-            out.push(Piece {
-                rank,
-                row,
-                spans: minus(&[at], &stepped),
-                works: rank == Rank::Run,
-            });
+            for gap in minus(&[at], &stepped) {
+                out.push(Piece {
+                    rank,
+                    row: shell.stretch(&row, gap, &mine),
+                    spans: vec![gap],
+                    works: rank == Rank::Run,
+                });
+            }
         }
     }
     for call in agent.calls.iter().filter(|c| c.tool != "Bash") {
@@ -199,6 +215,44 @@ impl<'a> Shell<'a> {
         let make = p.make.as_str();
         make.is_empty() || self.targets.iter().any(|t| t == make) || is_wait(&self.cat)
     }
+
+    // PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+    // The row of `gap`, seconds of this call that no step holds, `row` the one its target has: named by the target's step beside it, where the
+    // row is one target's own and it had a step in this call.
+    fn stretch(&self, row: &str, gap: (f64, f64), steps: &[&Phase]) -> String {
+        let own = |t: &&String| row == format!("make {t}") || row == no_step(t);
+        let Some(target) = self.targets.iter().find(own) else {
+            return row.to_owned();
+        };
+        let (start, end) = span(self.call);
+        let its = || steps.iter().filter(|p| p.make.as_str() == target);
+        let last = its().filter(|p| p.span.1 > start && p.span.1 <= gap.0);
+        let next = its().filter(|p| p.span.0 >= gap.1 && p.span.0 < end);
+        if let Some(p) = last.max_by(|a, b| a.span.1.total_cmp(&b.span.1)) {
+            format!("make {target}: after {}", short(p))
+        } else if let Some(p) = next.min_by(|a, b| a.span.0.total_cmp(&b.span.0)) {
+            format!("make {target}: before {}", short(p))
+        } else {
+            row.to_owned()
+        }
+    }
+}
+
+// The row of what no step of the target `target` holds.
+fn no_step(target: &str) -> String {
+    format!("make {target}: no step recorded")
+}
+
+// The target of the row of a stretch ([`Shell::stretch`]); none of any other row.
+fn target_of(row: &str) -> Option<&str> {
+    let (target, at) = row.strip_prefix("make ")?.split_once(": ")?;
+    (at.starts_with("after ") || at.starts_with("before ")).then_some(target)
+}
+
+// A step's name in a row.
+fn short(p: &Phase) -> &str {
+    let step = p.step.as_str();
+    step.strip_prefix("check:").unwrap_or(step)
 }
 
 // The row of a step.
@@ -207,10 +261,11 @@ fn step_row(p: &Phase) -> String {
         Some("compile") => "compiling".to_owned(),
         Some("tests") => "running tests".to_owned(),
         Some(cat) => phase_cat(cat).to_owned(),
-        None => {
-            let step = p.step.as_str();
-            format!("checks: {}", step.strip_prefix("check:").unwrap_or(step))
+        // a hand-in is told whole, not by its steps; a check it runs is told by name, as any
+        None if p.make.as_str() == HAND_IN && HANDED.contains(&p.step.as_str()) => {
+            format!("make {HAND_IN}")
         }
+        None => format!("checks: {}", short(p)),
     }
 }
 
@@ -291,7 +346,7 @@ fn target_row(target: &str, call: &Call) -> (Rank, String) {
     };
     let cat = command_cat(&alone);
     let row = if cat == "tests" || FIRST_TIER.contains(&target) {
-        format!("make {target}: no step recorded")
+        no_step(target)
     } else if cat == BOOKED_ELSEWHERE {
         format!("make {target}")
     } else {

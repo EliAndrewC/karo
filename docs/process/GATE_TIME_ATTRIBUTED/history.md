@@ -141,3 +141,14 @@
 - **Rejected**: each step opened by name: every step's site changed, for a name the last line already gives.
 - **Rejected**: here, the stretches inside `make builder-checks` and past a hand-in's `end`: S2940.
 - **Reopens**: a stopped hand-in or landing with a minute that no line names, S2915 landed.
+
+## A stretch no line covers is named by the step beside it, by the reader (2026-12-29, S2940)
+
+- **Weighed**: a further attempt after S2915, not enough because it named two stretches of a hand-in and left those of a check. So: a line for
+  each stretch, written by the run; or the name given where the lines are read.
+- **Taken**: `parts_with_total`: a task's `held` rows say `make <target>: after <step>`, or `before` its first, past a hand-in's `end` too. Of
+  1,768 min of checks, compiles, tests and makes on 2026-12-29, 279 had stood under `no step recorded`.
+- **Rejected**: more lines from the run: every builder pays for each, the next change of the recipe leaves a new stretch, and the time from the
+  call to the run's first line and past its last is outside the run.
+- **Rejected**: the stretches made shorter: S2905 took out most of S2751's the same day, and the rows now say where the rest is.
+- **Reopens**: a row `after <step>` among a median task's five largest whose place in the code its name does not tell.

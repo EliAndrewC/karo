@@ -36,9 +36,14 @@ pub struct Phase {
 // The span over which the shared cache served a build: it holds the build and the tests after it, and is no work of its own.
 const SERVED: &str = "shared-build";
 
-// Whether a step is told by its name: those of a check's own run, and none of a hand-in, whose steps stand inside each other.
+// The steps of a hand-in that stand end to end: its make until it reads its arguments, the whole of it, and the runner's start after it. The
+// time past them is told by them.
+pub const HANDED: [&str; 3] = ["found:make", "end", "lane-start"];
+
+// Whether a step is told by its name: those of a check's own run, and of a hand-in those of [`HANDED`], the others being inside its `end`.
 fn named(src: &str, step: &str) -> bool {
     ["rust", "check", "gate"].contains(&src) && step != SERVED
+        || src == "hand-in" && HANDED.contains(&step)
 }
 
 // The text of `file` from a line written before `since` on, or the whole of it.
@@ -166,6 +171,7 @@ mod tests {
             line(20, "slot-wait", ""),
             line(30, "test", ",\"make\":\"rust-test\""),
             line(31, "shared-build", ""),
+            line(31, "end", ",\"make\":\"builder-done\"").replace("\"rust\"", "\"hand-in\""),
             line(32, "format", ",\"make\":\"builder-checks\",\"run\":7"),
             line(33, "settle", "").replace("\"rust\"", "\"hand-in\""),
             "cut \"Phase\"".to_owned(),
@@ -179,11 +185,12 @@ mod tests {
                 .iter()
                 .map(|p| (p.cat, p.step.as_str(), p.make.as_str()))
                 .collect();
-            // the cache's span and a hand-in's step are none
+            // the cache's span and a step inside a hand-in are none
             let want = [
                 (Some("compile"), "build", ""),
                 (Some("waiting on a build slot"), "slot-wait", ""),
                 (Some("tests"), "test", "rust-test"),
+                (None, "end", "builder-done"),
                 (None, "format", "builder-checks"),
             ];
             assert_eq!(cats, want, "{first}");
