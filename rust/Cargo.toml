@@ -7,7 +7,7 @@
 # of the gate's and the guard's builds. `building_maps` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
 # `l7r-building-maps` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
-members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "maps/*", "browser", "embed", "building_maps"]
+members = ["guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*"]
 resolver = "2"
 
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set
@@ -148,12 +148,6 @@ opt-level = 2
 # the status line's template alone runs in it, once a refresh (502 T02, its line above)
 [profile.dev.package.minijinja]
 opt-level = 0
-
-[profile.dev.package.l7r_phases]
-opt-level = 2
-
-[profile.dev.package.l7r_building_maps]
-opt-level = 2
 
 # The guard's crates are at 0 as well (S1594, S1906): do not raise one for a time bar, which `stop_budget.rs` asks of the shipped guard.
 
