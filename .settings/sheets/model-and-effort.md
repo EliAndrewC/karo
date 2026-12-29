@@ -74,6 +74,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 
 ## Past trials
 
+<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named -->
 | when | what | conditions | answer |
 |---|---|---|---|
 | 2026-09-29 (feature 293) | a session's effort, `xhigh` against medium | two real tasks, sessions and not builders, on Opus 5.5 | 2 to 3 times the tokens, 3 times the time; research no better, code better by the GM's reading; medium kept |
@@ -81,7 +82,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-12-28, S2582 | checks on Sonnet 5.6 | with checklists; one to eight cases a check | plan review passed 9 of 9; the step check refused a sound page in 5 of 6; the note check missed one item in 3 of 4 |
 | 2026-12-28, S2625 | the step check on Sonnet again, its words mended | a program weighs the figures first; 15 steps | one verdict a step in 6 of 6 runs, as Opus gave: better words did it |
 | 2026-12-28 on, S2548 | builders, low against medium | by turns some two hours, then low for all but repairs; 78 tasks on low against 776 before | 24% less in price at the same sizes, no trouble shown to be worse: low stands (S2560); bugs found late: S2723 |
-| 2026-12-28 on, S2596 | small tooling changes on Sonnet | by turns; Sonnet at medium, the other arm mostly at low since the cut-over | open: S2606 |
+| 2026-12-28 and 29, S2596 | small tooling changes on Sonnet | by turns, 37 finished against 26; Sonnet mostly at medium, the other arm mostly at low | 52% less in price, 42% to 45% at like sizes; reds 3 against 0, not clearly more: all on Sonnet (S2606). Late bugs, and Sonnet at low: S2951 |
 | 2026-12-29, S2644 | `measure-reader`, low against medium | 60 kept figures read again at both, those that differ worked by hand | 23% less in price; one serious case of 36 missed at each: low stands |
 | 2026-12-29 on, S2778 | `session-desk`, low against medium | ahead of its reading: it cannot be replayed; 94 runs at medium to compare | open: S2782 |
 | 2026-12-29 on, S2860 | builders that mend failing tests on Sonnet, low against medium | ahead of its trial; past repairs mended by reading and editing alone | low as good as medium on 5 reds, both failed a sixth: low. The live runs: S2876 |

@@ -25,4 +25,4 @@ then we can take the measurements after the fact". Sonnet costs half as much a t
   header later. The overhaul checklist says which. It moves files, renames, or repeats a change whose pattern is settled. The GM,
   2026-12-29: "just as getting unit tests to work could be a Sonnet task that kind of renaming things or moving things around could be a
   Sonnet task". One builder that stops leaves it to the session's model. `session` ends this too; one task alone, its mark taken off. S2868 reads it.
-- **Beside it** since S2596: small changes to tooling, on trial by the same setting (`docs/process/audits/small-changes-on-sonnet.md`).
+- **Beside it** since S2596: small changes to tooling, by the same setting, tried by turns and all on Sonnet since S2606 (`docs/process/audits/small-changes-on-sonnet.md`).

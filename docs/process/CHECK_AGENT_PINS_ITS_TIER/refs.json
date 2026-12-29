@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet -->"
     },
     {
+      "file": ".settings/sheets/model-and-effort.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
@@ -149,38 +153,6 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": ".settings/sheets/model-and-effort.md"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "docs/process/audits/builder-effort.md"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "docs/process/audits/builder-model.md"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "docs/process/audits/small-changes-on-sonnet.md"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "docs/process/question-lists"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2087"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2117"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2544"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2548"
     },
     {
@@ -189,23 +161,11 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2565"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2582"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2586"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2591"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2592"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -225,15 +185,7 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2614"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2625"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2630"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -242,10 +194,6 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2644"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2647"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -297,18 +245,114 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2951"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "docs/process/audits/builder-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "docs/process/audits/builder-model.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "docs/process/audits/small-changes-on-sonnet.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2614"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
+      "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": "470 T103"
     },
     {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": "499 T83"
     },
     {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": "503 T43"
     },
     {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": "519 T27"
     },
     {
@@ -1252,6 +1296,114 @@
       "name": "501 T72"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/arms.py",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/arms.py",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/arms.py",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2531"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2612"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2614"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2667"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2715"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2717"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2750"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2751"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2787"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2821"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2838"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2864"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2915"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2917"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2940"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2951"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2606-small-on-sonnet/results.md",
+      "name": "S2952"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2778-low-session-desk/live.py",
       "name": "S2778"
     },
@@ -1576,6 +1728,10 @@
     {
       "file": ".settings/sheets/model-and-effort.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
+    },
+    {
+      "file": ".settings/sheets/model-and-effort.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
       "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
