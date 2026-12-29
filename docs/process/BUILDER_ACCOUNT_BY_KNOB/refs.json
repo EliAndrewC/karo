@@ -68,6 +68,10 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`"
     }
   ],
   "named_by": [
@@ -113,6 +117,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S1688"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
       "name": "S2203"
     },
     {
@@ -145,6 +153,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs"
     },
     {
@@ -174,6 +186,10 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S1687"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "S1688"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
@@ -322,8 +338,16 @@
       "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
     },
     {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
     }
   ]
 }

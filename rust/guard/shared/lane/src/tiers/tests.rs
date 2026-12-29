@@ -466,17 +466,29 @@ fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     }
 }
 
-// The builders' account is the record's word, the login unset or unread.
+// The builders' account is the record's word and the login where it names none; a word the setting does not take, an entry with
+// no word and a record that does not parse are errors, never the login.
 // Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
     for (record, account) in [
         (json!({}), "inherit"),
         (json!({"builder-account": {"state": "julie"}}), "julie"),
-        (json!({"builder-account": {"state": "bob"}}), "inherit"),
+        (json!({"builder-account": {"state": "inherit"}}), "inherit"),
     ] {
         let (_repo, common) = recorded("tiers-builder-account", &record);
-        assert_eq!(super::builder_account(&common), account, "{record}");
+        let read = super::builder_account(&common);
+        assert_eq!(read.as_deref(), Ok(account), "{record}");
+    }
+    for (record, says) in [
+        (json!({"builder-account": {"state": "bob"}}), "not \"bob\""),
+        (json!({"builder-account": {"why": "x"}}), "MALFORMED"),
+        (json!("no table"), "MALFORMED"),
+    ] {
+        let (_repo, common) = recorded("tiers-builder-account-bad", &record);
+        let why = super::builder_account(&common).unwrap_err();
+        assert!(why.contains(says), "{record}: {why}");
     }
 }
 

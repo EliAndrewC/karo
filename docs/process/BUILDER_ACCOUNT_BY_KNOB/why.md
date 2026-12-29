@@ -4,8 +4,6 @@ recorded beyond that.
 - `account_by_knob`: read at each start, a change of the setting reaches the next builder with nothing restarted. It is asked before the
   brief so that a refused start holds no tree. It covers builders because builders are what was asked for. Why the research sessions stay on
   the login is unexplained, no source giving a reason.
-  - The code falls short where the record holds a word the setting does not take, or does not read: only the word `inherit`, set or by
-    default, was to give the login, and both read as it with nothing reported.
 - `key_replaces_login`: the header is needed because the keys are not scoped to a workspace: a request without it was refused with a 400
   when tried. Why the login's token is taken out, not left beside the key, is unexplained, no source giving a reason.
 - `keys_in_one_file`: a file outside every repository can never be committed. Why the keys are never copied is unexplained: the source
@@ -18,6 +16,8 @@ recorded beyond that.
   run-list start is logged with its reason; a refused fix-up or repair is left to the session.
   - The account named and lacking a line refuses even where the other key could be used. The other, lacking one, is not the account named,
     so it is passed over and told in the refusal.
+  - Only the word `inherit`, set or by default, gives the login. `make tiers` writes no word the setting does not take, so such a record was
+    edited by hand or damaged, and which account it meant is not known.
 - `spend_from_transcripts`: the count agreed with the Anthropic Console on the day it was checked, before sub-agents were counted. They
   are, because the same key is billed for them.
   - A launch is matched to the first transcript begun in its tree within 600 s, `WITHIN_S`, a GUESS. A launch with no match counts nothing,

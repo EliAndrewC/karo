@@ -129,11 +129,14 @@ pub fn read_bar(common: &Path) -> Option<u64> {
     state.parse::<u64>().ok().filter(|n| *n > 0)
 }
 
-// The account the lane's runner starts a builder on ([`BUILDER_ACCOUNT`]) in the clone whose git common directory is `common`; a
-// record that does not read is [`INHERIT`], the default.
-#[must_use]
-pub fn builder_account(common: &Path) -> String {
-    value(&clone_of(common), BUILDER_ACCOUNT).unwrap_or_else(|_| INHERIT.to_owned())
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`
+// The account the lane's runner starts a builder on ([`BUILDER_ACCOUNT`]) in the clone whose git common directory is `common`;
+// [`INHERIT`], the default, only where the record names none.
+//
+// # Errors
+// [`value`]'s: a record that does not read, or a word the setting does not take, is never read as the login.
+pub fn builder_account(common: &Path) -> Result<String, String> {
+    value(&clone_of(common), BUILDER_ACCOUNT)
 }
 
 // The record's heavy commands at once ([`RECORD_PLACES`]) in the repository holding `at`; its default as [`embed_places_at`]'s.

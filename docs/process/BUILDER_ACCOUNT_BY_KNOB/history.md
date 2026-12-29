@@ -75,3 +75,11 @@
 - **Rejected**: a bare amount counted, the fault itself, or counted as nothing: the key would run past its budget with nothing said.
 - **Measurements**: none new; no launch of 3,019 was on a key (S1079, 2026-12-29), so no recorded start moves.
 - **Reopens**: a key passed over, or started, on another month's spending; once (a GUESS).
+
+## A record that does not read refuses the start (2026-12-29, S1688, `refused_not_login`)
+
+- **Weighed**: a further attempt after 499 T26 and 511 T23, not enough because a plain bug: a setting that did not read, or held a word it does
+  not take, was read as the login with nothing said, and a test held it so. Weighed were a refused start, and the login with a line in the lane's log.
+- **Taken**: the refusal, in the setting's own words, by the way every other refused account takes.
+- **Rejected**: the login with a line: the builder's spending is on the wrong account before anyone reads it.
+- **Reopens**: a run list held for over a day by such a record (a GUESS).

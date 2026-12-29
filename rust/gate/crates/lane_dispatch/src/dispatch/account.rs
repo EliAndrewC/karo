@@ -242,7 +242,7 @@ pub fn order(common: &Path, named: &str) -> Vec<String> {
 //
 // # Errors
 //
-// The words of a refused start, with its fix: no `HOME`, no secrets file, the account named missing a variable (each named), or no key with
+// The words of a refused start, with its fix: a setting that does not read or holds a word it does not take, no `HOME`, no secrets file, the account named missing a variable (each named), or no key with
 // budget left (why each was passed over).
 pub fn choose(
     common: &Path,
@@ -251,7 +251,7 @@ pub fn choose(
     spent: &dyn Fn(&str) -> f64,
 ) -> Result<Chosen, String> {
     let one = env(ONE).filter(|a| !a.is_empty());
-    let named = one.unwrap_or_else(|| karo_lane::tiers::builder_account(common));
+    let named = one.map_or_else(|| karo_lane::tiers::builder_account(common), Ok)?;
     if named == karo_lane::tiers::INHERIT {
         return Ok(Chosen::inherit());
     }
