@@ -447,7 +447,15 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
