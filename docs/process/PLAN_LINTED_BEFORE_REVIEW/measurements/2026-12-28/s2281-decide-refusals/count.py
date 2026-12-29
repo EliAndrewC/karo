@@ -12,7 +12,7 @@ def kinds(out):
     for l in re.findall(r'^\(\d+\) .*', out, re.M):
         n = next((n for n, p in KINDS if re.search(p, l[:260])), 'answers, rule or checklist'); k.add(n)
     return k
-files = [f for f in glob.glob(os.path.expanduser('~/.claude/projects/*diagram*/**/*.jsonl'), recursive=True) if os.path.getmtime(f) >= S(since)]
+files = [f for f in glob.glob(os.path.expanduser('~/.claude/projects/-[dk]*/**/*.jsonl'), recursive=True) if os.path.getmtime(f) >= S(since)]
 runs, after, texts = [], [], []
 for f in files:
     seq, calls = [], {}

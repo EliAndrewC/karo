@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Candidate cuts of l7r_guard_run_state by its users, replayed; nothing is compiled and nothing is written (S2264).
+# Candidate cuts of karo_guard_run_state by its users, replayed; nothing is compiled and nothing is written (S2264).
 #   python3 replay.py <tree, the crate whole> <git dir> <from UTC> <to UTC>
 # 1. The builders' logged compiles of its test program, each charged by the lines of the pieces its task edited (S2237's model: FIXED
 #    seconds a compile, the rest by lines, LIB seconds each 1,000 lines of the lower piece's library under the upper piece's tests).
@@ -9,10 +9,10 @@ here, args = os.path.dirname(os.path.abspath(__file__)), sys.argv[1:5]
 sys.argv = ["cuts.py", *args, "10", "0"]
 src = open(os.path.join(here, "../../2026-12-27/standalone-s2237-test-programs/cuts.py")).read()
 exec(src.split("def graph")[0])
-CRATE, AT = "l7r_guard_run_state", "rust/guard/run_state/src/guards/"
+CRATE, AT = "karo_guard_run_state", "rust/guard/run_state/src/guards/"
 ALL = "pair engine_freeze phase_source new_file blocked_fetch agent_stall"
 UPPER = {
-    "all that l7r_guard alone uses": ALL,
+    "all that karo_guard alone uses": ALL,
     "the same but agent_stall": ALL.replace(" agent_stall", ""),
     "the same but agent_stall and blocked_fetch": ALL.replace(" blocked_fetch agent_stall", ""),
     "pair alone": "pair",
@@ -27,7 +27,7 @@ total = count(files)
 dep = {}
 for c, d in dirs.items():
     body = open(os.path.join(tree, d, "Cargo.toml")).read().split("[dev-dependencies]")[0]
-    dep[c] = {m.replace("-", "_") for m in re.findall(r"^(l7r[\w-]*)\s*=", body, re.M)} & set(dirs)
+    dep[c] = {m.replace("-", "_") for m in re.findall(r"^(karo[\w-]*)\s*=", body, re.M)} & set(dirs)
 def above(c):
     got, todo = set(), [c]
     while todo:
@@ -36,7 +36,7 @@ def above(c):
             if x in dep[y] and y not in got:
                 got.add(y); todo.append(y)
     return got
-up_all, up_top = above(CRATE), above("l7r_guard") | {"l7r_guard"}
+up_all, up_top = above(CRATE), above("karo_guard") | {"karo_guard"}
 libs = {c: count([f for f in sh("git", "-C", tree, "ls-files", dirs[c] + "/src").split() if f.endswith(".rs") and not is_test(f)]) for c in up_all}
 runs = []
 for (c, t), s in spent.items():

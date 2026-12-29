@@ -6,7 +6,7 @@ root=$(git rev-parse --show-toplevel) common=$(git rev-parse --git-common-dir)
 for f in $(git ls-tree --name-only "$ref" -- "$root/docs/records/review-ledger/" | sed 's#.*/##' | grep '^20.*\.md$'); do
   git show "$ref:docs/records/review-ledger/$f"; done > "$joined"
 listed=$(mktemp)
-"$root/scripts/gates/l7r-gate.sh" reviews ledger-owed --ledger "$joined" > "$listed"
+"$root/scripts/gates/karo-gate.sh" reviews ledger-owed --ledger "$joined" > "$listed"
 { printf 'ref\t%s\n' "$(git rev-parse --short=10 "$ref")"
   printf 'logged\t%s\n' "$(wc -l < "$common/check-passes.jsonl")"
   printf 'logged since 2026-11-23\t%s\n' "$(grep -cE '"date": "2026-(11-(2[3-9]|30)|12-)' "$common/check-passes.jsonl")"

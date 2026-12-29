@@ -1,5 +1,5 @@
 # Each source file under rust/ and scripts/, tests aside, that names a settings record in a line of code, and whether it asks
-# l7r_base::settings::missing; then each commit that moved or deleted a record.
+# karo_base::settings::missing; then each commit that moved or deleted a record.
 import re,subprocess
 R=('switches.json','step-back.json','builder-policy.txt')
 def git(*a): return subprocess.run(['git',*a],capture_output=True,text=True).stdout

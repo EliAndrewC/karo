@@ -42,7 +42,7 @@ def reached(test, ident):
 
 
 runs, seen = [], set()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"), recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"), recursive=True):
     if os.path.getmtime(f) < began:
         continue
     for line in open(f, errors="replace"):

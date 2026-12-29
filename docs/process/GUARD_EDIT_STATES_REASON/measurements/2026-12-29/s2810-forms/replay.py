@@ -1,6 +1,6 @@
 # replay.py <old guard> <new guard> <out.jsonl> <scratch dir>: each distinct Python command of the last 7 days' transcripts that
 # calls a runner of commands, asked of both guards' make-only-hooks and, each builder's tree named in it read as the one tree where
-# a gate is seen running (/diagram), gate-write-hooks; a line a command, with each answer and its seconds
+# a gate is seen running (/karo), gate-write-hooks; a line a command, with each answer and its seconds
 import json,sys,subprocess,os,re,time,concurrent.futures as c
 from collections import Counter
 RUNNERS=r'\b(run|call|check_call|check_output|Popen|system|popen|getoutput|getstatusoutput|exec[lv]p?e?|spawn[lv]?p?e?|posix_spawnp?|create_subprocess_(exec|shell))\('
@@ -27,17 +27,17 @@ print(len(cmds),'commands',flush=True)
 old,new,out_at,scratch=sys.argv[1:5]
 # a `make done` standing in each tree
 proc=os.path.join(scratch,'proc')
-trees=['/diagram']
+trees=['/karo']
 for i,t in enumerate(trees):
   d=os.path.join(proc,str(100+i)); os.makedirs(d,exist_ok=True)
   open(os.path.join(d,'cmdline'),'w').write('make\0done\0')
   if not os.path.islink(os.path.join(d,'cwd')): os.symlink(t,os.path.join(d,'cwd'))
-env=dict(os.environ,GUARD_LOG_DIR=os.path.join(scratch,'log'),L7R_SESSION_PROC=proc)
+env=dict(os.environ,GUARD_LOG_DIR=os.path.join(scratch,'log'),KARO_SESSION_PROC=proc)
 def ask(g,guard,words,m):
-  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2810',tool_input=dict(command=m),cwd='/diagram')
-  if guard=='gate-write-hooks': ev['tool_input']=dict(command=re.sub(r'/diagram/\.worktrees/[\w.-]+','/diagram',m))
+  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2810',tool_input=dict(command=m),cwd='/karo')
+  if guard=='gate-write-hooks': ev['tool_input']=dict(command=re.sub(r'/(?:diagram|karo)/\.worktrees/[\w.-]+','/karo',m))
   t=time.time()
-  try: p=subprocess.run([g,'--only',guard,'PreToolUse'],input=json.dumps(ev),capture_output=True,text=True,env=env,cwd='/diagram',timeout=20)
+  try: p=subprocess.run([g,'--only',guard,'PreToolUse'],input=json.dumps(ev),capture_output=True,text=True,env=env,cwd='/karo',timeout=20)
   except subprocess.TimeoutExpired: return 'over 20 s',20
   return 'refused' if words in p.stdout+p.stderr else 'passes',round(time.time()-t,2)
 def both(m):

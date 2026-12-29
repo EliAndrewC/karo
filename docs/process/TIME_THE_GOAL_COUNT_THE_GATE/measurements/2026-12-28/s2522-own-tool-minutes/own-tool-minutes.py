@@ -17,7 +17,7 @@ def types(task):
 begin, end = stamp(sys.argv[1]), stamp(sys.argv[2])
 named = sys.argv[3] if len(sys.argv) > 3 else None
 tasks = {}
-for path in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-*/*.jsonl')):
+for path in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-*/*.jsonl')):
     if os.path.getmtime(path) < begin: continue
     with open(path, errors='replace') as text: head = text.read(60000)
     task = re.search(r'BUILDER-BRIEF standalone (S\d+)', head)

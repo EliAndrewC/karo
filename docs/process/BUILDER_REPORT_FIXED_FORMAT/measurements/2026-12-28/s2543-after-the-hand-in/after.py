@@ -4,7 +4,7 @@ import collections, glob, json, os, re, sys
 
 since, until = sys.argv[1], (sys.argv[2:] + ["9"])[0]
 count = collections.Counter()
-for path in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-b*/*.jsonl")):
+for path in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-b*/*.jsonl")):
     uses, said, first, start = [], {}, None, None
     if not os.path.isfile(path):  # a transcript swept away meanwhile
         continue
@@ -34,7 +34,7 @@ for path in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees
     count["builders that ran a hand-in"] += 1
     text = lambda b: json.dumps(b["input"])
     # the report's text: a STATE: field and FOR THE SESSION:, not a line of it changed
-    whole = lambda b: b["name"] in ("Bash", "Write") and "STATE:" in text(b) and "FOR THE SESSION:" in text(b) and "l7r-handoffs" not in text(b)
+    whole = lambda b: b["name"] in ("Bash", "Write") and "STATE:" in text(b) and "FOR THE SESSION:" in text(b) and not re.search("(l7r|karo)-handoffs", text(b))
     held = [i for i in ins if whole(uses[i][1])]
     beside = any(m == uses[i][0] and j != i and whole(b) for i in ins for j, (m, b) in enumerate(uses))
     count["text in a call beside the hand-in's"] += beside
@@ -45,7 +45,7 @@ for path in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees
     if bad(last):
         continue
     count["whose last hand-in went through"] += 1
-    later = [b for m, b in uses[last + 1:] if m != uses[last][0] and ("l7r-reports" in text(b) or "STATE:" in text(b))]
+    later = [b for m, b in uses[last + 1:] if m != uses[last][0] and (re.search("(l7r|karo)-reports", text(b)) or "STATE:" in text(b))]
     count["wrote the commit into the report afterwards"] += bool(later) and bool(re.search(r"\b[0-9a-f]{10}\b", " ".join(map(text, later))))
 for name, n in count.items():
     print(n, name)

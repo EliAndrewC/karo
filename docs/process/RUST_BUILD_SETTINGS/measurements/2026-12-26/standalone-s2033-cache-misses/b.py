@@ -1,5 +1,5 @@
-import json,tomllib,glob,sys
-W='/diagram/.worktrees/b5/rust'
+import json,os,subprocess,tomllib,glob,sys
+W=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--show-toplevel'],capture_output=True,text=True,check=True).stdout.strip()+'/rust'
 nz=lambda s:s.replace('-','_')
 deps={}
 for f in glob.glob(W+'/**/Cargo.toml',recursive=True):
@@ -22,4 +22,4 @@ for (c,k),rs in sorted(runs.items(),key=lambda x:x[1][0]['t0']):
             if not x.get('served'):
                 n=nz(x['crate']); h=hist.get((n,str(x.get('unit')),x.get('content')),[])
                 pr=[q for q in h if q[0]<r['t0'][11:19]]
-                print('  ',r['step'][0],n,x['kind'].split('-l7r')[0][:14],str(x.get('unit'))[:5],x.get('content'),(x.get('why')or'')[-60:],'made' if x.get('made',True) else 'UNMADE','prior',[(q[0][:5],q[1],q[3]) for q in pr][-4:])
+                print('  ',r['step'][0],n,x['kind'].split('-karo')[0][:14],str(x.get('unit'))[:5],x.get('content'),(x.get('why')or'')[-60:],'made' if x.get('made',True) else 'UNMADE','prior',[(q[0][:5],q[1],q[3]) for q in pr][-4:])

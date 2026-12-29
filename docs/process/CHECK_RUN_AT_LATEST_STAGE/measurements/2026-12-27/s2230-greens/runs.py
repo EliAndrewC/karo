@@ -6,7 +6,7 @@ T=lambda s: datetime.datetime.fromisoformat(s.replace("Z","+00:00")).timestamp()
 began = T(SINCE+":00+00:00")
 WR=re.compile(r"sed -i|>>?\s*[^&\s/]|python3|<<|tee |mv |cp |git checkout|rm |perl")
 def cls(p):
-    p=re.sub(r"^/diagram/\.worktrees/[^/]+/","",p)
+    p=re.sub(r"^/(?:diagram|karo)/\.worktrees/[^/]+/","",p)
     if p.startswith("/"): return None
     if re.match(r"specs/open/standalone-tasks/S\d+a?\.md$",p): return "own"
     if p.startswith("specs/"): return "specs"
@@ -15,9 +15,9 @@ def cls(p):
 def bare(c):
     c=re.sub(r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?\n\1(?=\n|$)",r"\2",c,flags=re.S)
     return re.sub(r"(?<!CRATE=)(\"(?:\\.|[^\"\\])*\"|'[^']*')","Q",c)
-PATHS=re.compile(r"(?:/diagram/\.worktrees/[^/\s]+/)?((?:specs|docs|rust|scripts|tests|\.claude|\.settings|\.tooling|research|map-data)/[\w./-]+)")
+PATHS=re.compile(r"(?:/(?:diagram|karo)/\.worktrees/[^/\s]+/)?((?:specs|docs|rust|scripts|tests|\.claude|\.settings|\.tooling|research|map-data)/[\w./-]+)")
 C=collections.Counter(); alone=[]; total=0; secs=collections.defaultdict(list); sess=set()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"), recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"), recursive=True):
     if os.path.getmtime(f)<began: continue
     calls={}; wrote=set(); green=False
     for line in open(f,errors="replace"):

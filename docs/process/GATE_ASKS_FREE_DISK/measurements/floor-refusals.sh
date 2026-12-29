@@ -2,7 +2,7 @@
 # How often the disk floor stopped a gate of the lane, how often a gate ran out of space all the same, how often the floor's escape
 # was taken, and the space free now.
 # Run in the container from the repository's root: sh floor-refusals.sh <YYYY-MM-DD, the day the escapes are counted from>
-logs="$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/attempts"
+logs="$(git rev-parse --path-format=absolute --git-common-dir)/karo-lane/attempts"
 said="REFUSED: .* free on the build cache's disk, below the"
 find "$logs" -name '*.log' | awk 'END { print "attempt logs kept\t" NR }'
 find "$logs" -name '*.log' -printf '%TY-%Tm-%Td\n' | sort | awk 'NR == 1 { print "oldest of them\t" $0 }'

@@ -3,7 +3,6 @@
 # usage, from the root of a tree: arms.py [read]   read: read.py's own output on the live logs, and nothing else
 import re,sys,io,contextlib,subprocess,statistics as st,random,math,collections as C,glob
 src=open('docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/read.py').read()
-for old,new in (('/diagram/.git/','/karo/.git/'),('l7r-lane','karo-lane'),('l7r-events','karo-events')): src=src.replace(old,new)
 sys.argv,own=['x'],sys.argv[1:]; g={}
 if own: exec(src,g); sys.exit()
 with contextlib.redirect_stdout(io.StringIO()): exec(src,g)

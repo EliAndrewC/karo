@@ -1,12 +1,12 @@
 # reads each repair's transcript and what its commit added over the ejected change
 import json,glob,os,re,subprocess,collections as C
-G='/diagram/.git/';S='2026-12-22T16'
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()+'/';S='2026-12-22T16'
 def J(p):
     for l in open(p,errors='replace'):
         try:d=json.loads(l)
         except:continue
         if isinstance(d,dict):yield d
-git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True,errors='replace',cwd='/diagram/.worktrees/coordinator').stdout
+git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True,errors='replace',cwd=G).stdout
 def lines_of(c):
     f=None;o=C.defaultdict(C.Counter)
     for l in git('show','--format=','-U0','--no-renames',c).split('\n'):
@@ -16,16 +16,16 @@ def lines_of(c):
 def kind(f):
     if not f.endswith('.rs') and not f.endswith('.sh'):return 'paper'
     return 'test' if '/tests' in f or f.endswith('tests.rs') or 'fixture' in f else 'code'
-reps={d['repair']:d for d in J(G+'l7r-lane/repairs.jsonl')}
+reps={d['repair']:d for d in J(G+'karo-lane/repairs.jsonl')}
 done={d['repair_of']:d for d in J(G+'builder-pool.log') if d.get('repair_of') and d.get('event')in('done','moot')}
 runs=C.defaultdict(list)
-for d in J(G+'l7r-lane/lane.jsonl'):
+for d in J(G+'karo-lane/lane.jsonl'):
     if d.get('utc','')<S or d.get('event')!='move' or d.get('move') not in('run-dispatch','dispatch'):continue
     r=d.get('repair') or (re.findall(r'\(repair (r\d+)',str(d.get('task')))or[None])[0]
     if r:runs[r].append((d['utc'],os.path.basename(d.get('builder') or d.get('tree') or '')))
 # transcripts opening on a BUILDER-BRIEF that names a REPAIR
 P=C.defaultdict(float);nT=C.Counter()
-for p in glob.glob('/home/agent/.claude/projects/-diagram--worktrees-b*/*.jsonl'):
+for p in glob.glob('/home/agent/.claude/projects/-*--worktrees-b*/*.jsonl'):
     if os.path.getmtime(p)<1798000000-0 and False:continue
     with open(p,errors='replace') as f:
         head=f.read(12000)

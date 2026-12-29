@@ -2,21 +2,22 @@
 # program is there and no older than the crate's own files (the key itself asks content; this asks times, so it undercounts).
 import json,glob,os,re,subprocess,tomllib,collections,statistics as st
 from datetime import datetime as D
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 P=lambda s:D.fromisoformat(s.replace('Z','+00:00')).timestamp()
 by=collections.defaultdict(list); reds=collections.Counter()
-for f in glob.glob('/diagram/.git/l7r-events/*.jsonl'):
+for f in glob.glob(G+'/karo-events/*.jsonl'):
     for l in open(f,errors='replace'):
         if '"test-standing"' not in l and 'test on' not in l: continue
         try: r=json.loads(l)
         except ValueError: continue
         if r.get('step')=='test-standing': reds[(r.get('crates') or ['?'])[0]]+=1
 print('standing reds',sum(reds.values()),dict(reds))
-for f in glob.glob('/diagram/.git/l7r-lane/attempts/check-*.log'):
+for f in glob.glob(G+'/karo-lane/attempts/check-*.log'):
     if not re.search(r'check-\d+\.log$',f): continue
     for m in re.finditer(r'test on (\S+): only files its tests read moved.*?finished in ([\d.]+)s',open(f,errors='replace').read()): by[m[1]].append(float(m[2]))
 for c,v in sorted(by.items(),key=lambda x:-len(x[1])): print(c,len(v),'median',st.median(v),'max',max(v))
 print('all',sum(map(len,by.values())))
-T='/diagram/.worktrees/'
+T=os.path.dirname(G)+'/.worktrees/'
 tot=collections.Counter()
 for t in sorted(glob.glob(T+'b*')):
     n=os.path.basename(t); ok=0; of=0; good=[]
@@ -24,9 +25,9 @@ for t in sorted(glob.glob(T+'b*')):
         if 'fixture' in m: continue
         try: p=tomllib.load(open(f'{t}/{m}','rb')).get('package',{})
         except OSError: continue
-        reads=p.get('metadata',{}).get('l7r',{}).get('reads',[])
+        reads=p.get('metadata',{}).get('karo',{}).get('reads',[])
         if not reads or '.' in reads: continue
-        of+=1; d=m[:-10]; rec=f'/diagram/.git/worktrees/{n}/rust-checks/program-{os.path.basename(d.rstrip("/"))}'
+        of+=1; d=m[:-10]; rec=f'{G}/worktrees/{n}/rust-checks/program-{os.path.basename(d.rstrip("/"))}'
         if not os.path.exists(rec): continue
         ex=open(rec).read().split('\n')[1:]
         if not all(os.path.exists(e) for e in ex if e): continue

@@ -6,7 +6,7 @@ for r in rows:
     if r[2] != 'no green: docs moved': continue
     files = re.search(r'these moved: (.*?)\), and', r[3]).group(1).split(', ')
     if all(re.match(r'specs/open/', f) for f in files): want[r[0]] = files
-for p in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-*/**/*.jsonl'), recursive=True):
+for p in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-*/**/*.jsonl'), recursive=True):
     try: lines = open(p, errors='replace').read().splitlines()
     except OSError: continue
     if not any(t in l for l in lines for t in want): continue

@@ -3,10 +3,10 @@
 import os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../2026-12-23/519-t23-shared-crate-cuts"); sys.path.insert(0, D)
 import model
-model.SHARED = ("l7r_base", "l7r_lane", "l7r_queue", "l7r_gate_core")
+model.SHARED = ("karo_base", "karo_lane", "karo_queue", "karo_gate_core")
 tree, git, rev, since = sys.argv[1:5]; sys.argv = ["", tree, git, since, rev]
 exec(open(D + "/replay.py").read().split("if __name__")[0])
-Q, C = "l7r_queue", "l7r_gate_core"
+Q, C = "karo_queue", "karo_gate_core"
 MOVED = ["builder_queue/idle", "handout", "handout/idle/stopped", "handout/idle/own_work"]
 WALK = "Idle Verdict Walk Served fix_room held_at idle idle_past idle_past_in idle_walk_in runner_walk_in served".split()
 KEEP = "owed owed_in names_id Pick own passes counted".split()
@@ -25,6 +25,6 @@ for code in (False, True):
         _, up, size, why = build(cut, items, mend); r = replay(cut, items=items, mend=mend, code=code)
         print(f"  {name}: {size[new]} lines, {len(up({new})) - 1} crates above, {len({a for a, b in why if b == new})} of them naming it; saves "
               f"{sum(base[2]) - sum(r[2]):.0f} s ({100 * (1 - sum(r[2]) / sum(base[2])):.2f}%), {(sum(base[1]) - sum(r[1]))/1e6:.2f} M lines, {sum(base[0]) - sum(r[0])} builds")
-up = build({})[1]; print("crates above:", {c: len(up({c})) - 1 for c in (C, Q, "l7r_gate_comments") if c in cr})
+up = build({})[1]; print("crates above:", {c: len(up({c})) - 1 for c in (C, Q, "karo_gate_comments") if c in cr})
 mv = {m + ".rs" for m in MOVED}; ed = [{p for c, p in ps if c == Q and not is_test(p)} for _, ps in LOG]; ed = [e for e in ed if e & mv]
 print(f"commits editing a file of the handout's cut: {len(ed)}; {sum(e <= mv for e in ed)} of them edit no other library file of the queue")

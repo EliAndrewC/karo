@@ -1,9 +1,10 @@
 # each run of make builder-checks beside the one before it, by the event log; the last line counts the second asks (run calls.py first)
-import json,sys,collections,datetime,statistics
+import json,os,subprocess,sys,collections,datetime,statistics
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 S,U=sys.argv[1:3];runs={}
 P=lambda t:datetime.datetime.fromisoformat(t.replace("Z","+00:00")).timestamp()
 for f in ["standalone-tasks","532-factory-own-project"]:
-    for l in open(f"/diagram/.git/l7r-events/{f}.jsonl",errors="replace"):
+    for l in open(f"{G}/karo-events/{f}.jsonl",errors="replace"):
         if '"make":"builder-checks"' not in l: continue
         try:d=json.loads(l)
         except ValueError: continue

@@ -1,7 +1,7 @@
 # replay.py <guard> <list.json>: each command judged by the guard's Bash gate for make-only and guard-file; prints refused ones
 import json,sys,subprocess,os,concurrent.futures as c,re
 g,l=sys.argv[1:3]; o=json.load(open(l))
-env=dict(os.environ,GUARD_LOG_DIR='/tmp/standalone-s2541-d/log',L7R_GUARD_TREE='/diagram/.worktrees/b5')
+env=dict(os.environ,GUARD_LOG_DIR='/tmp/standalone-s2541-d/log',KARO_GUARD_TREE='/karo/.worktrees/b5')
 def one(x):
     r=[]
     for guard in ('make-only-hooks','guard-file-hooks'):

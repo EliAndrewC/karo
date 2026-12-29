@@ -24,7 +24,7 @@ def edits(par,a,b):
             if x.get('type')!='tool_use': continue
             p=x['input']
             if x['name'] in('Edit','Write'):
-                out.append((t[11:],re.sub(r'^/diagram/(.worktrees/[^/]+/)?','',p.get('file_path','')),(p.get('new_string') or p.get('content') or '')))
+                out.append((t[11:],re.sub(r'^/(?:diagram|karo)/(.worktrees/[^/]+/)?','',p.get('file_path','')),(p.get('new_string') or p.get('content') or '')))
             elif x['name']=='Bash' and re.search(r"sed -i|<<|git rm|git mv",p.get('command','')): out.append((t[11:],'SH',p['command']))
     return out
 def case(of,i,rows):

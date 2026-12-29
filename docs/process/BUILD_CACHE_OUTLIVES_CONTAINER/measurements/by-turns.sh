@@ -13,7 +13,7 @@ set -uo pipefail
 rounds=${1:-10} crate=${2:-rust/gate/crates/lane}
 tree=$(git rev-parse --show-toplevel) name=by-turns-$$
 out_at=${OUTSIDE:-/ext/builds}
-[ -e "$out_at/.l7r-drive-present" ] || { echo "by-turns.sh: no external drive at $out_at" >&2; exit 1; }
+[ -e "$out_at/.karo-drive-present" ] || { echo "by-turns.sh: no external drive at $out_at" >&2; exit 1; }
 src=$out_at/scratch/$name-src rows=$(mktemp) said=$(mktemp)
 declare -A at=([laptop]=$HOME/.cache/l7r-cargo-target/$name [outside]=$out_at/scratch/$name)
 . "$tree/scripts/hooks/lib/build-slot.sh"

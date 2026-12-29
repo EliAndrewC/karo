@@ -19,7 +19,7 @@ ed = collections.Counter(); te = collections.Counter()
 for h, ps in commits(G, S, R, cr):
     for m in {top(p) for c, p in ps if c == C and not is_test(p)}: ed[m] += 1
     for m in {top(p) for c, p in ps if c == C} : te[m] += 1
-short = lambda c: c.removeprefix("l7r_").replace("gate_", "g:").replace("guard_", "G:")
+short = lambda c: c.removeprefix("karo_").replace("gate_", "g:").replace("guard_", "G:")
 for m in sorted(mods, key=lambda m: (-ed[m], -size[m])):
     u = sorted(map(short, users[m]))
     print(f"{m}: {size[m]} lines, lib edits {ed[m]} (any {te[m]}), names {' '.join(sorted(inner[m])) or '-'}; named by {len(u)}: {' '.join(u) if len(u) <= 14 else ' '.join(u[:8]) + ' ...'}")

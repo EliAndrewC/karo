@@ -20,7 +20,7 @@ cmds=list(seen)
 print(len(cmds),'commands',flush=True)
 env=dict(os.environ,GUARD_LOG_DIR='/tmp/standalone-s2801-log')
 def ask(g,m):
-  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2801',tool_input=dict(command=m),cwd='/diagram')
+  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2801',tool_input=dict(command=m),cwd='/karo')
   t=time.time()
   try: p=subprocess.run([g,'--only','make-only-hooks','PreToolUse'],input=json.dumps(ev),capture_output=True,text=True,env=env,timeout=20)
   except subprocess.TimeoutExpired: return 'over 20 s',20

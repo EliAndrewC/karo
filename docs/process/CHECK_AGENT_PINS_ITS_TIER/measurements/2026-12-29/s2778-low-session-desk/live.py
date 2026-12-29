@@ -1,20 +1,21 @@
 # S2778: what `session-desk` costs in its live runs, and what came of them, so that the runs at low are set beside those at medium.
 # usage: live.py <from utc> [<to utc>] [read], from the root of a tree. The last lines are the figures; with `read`, each run's asks and
 # report are printed too, side by side, for a reader to judge. What a helper's own sub-agents cost is not counted.
-import datetime as dt, glob, json, os, statistics as st, sys
+import datetime as dt, glob, json, os, statistics as st, subprocess, sys
 sys.path.insert(0, 'docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6')
 from price import of
 show = 'read' in sys.argv
 a, b = ([x for x in sys.argv[1:] if x != 'read'] + ['9'])[:2]
 at = lambda s: dt.datetime.fromisoformat(s[:19]).timestamp()
 desk = []
-for l in open('/diagram/.git/l7r-lane/watchdog.jsonl', errors='replace'):
+G = subprocess.run(['git','rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
+for l in open(G + '/karo-lane/watchdog.jsonl', errors='replace'):
     if '"event":"desk"' in l:
         d = json.loads(l)
         s = os.path.basename(d['log'])[len('session-desk-'):][:17]
         if s[:2] == '20': desk.append((dt.datetime.strptime(s, '%Y-%m-%dT%H%M%S').timestamp(), d))
 runs = []
-for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-coordinator/*.jsonl')):
+for f in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-coordinator/*.jsonl')):
     if '"agentSetting":"session-desk"' not in open(f, errors='replace').read(400): continue
     rows = [json.loads(l) for l in open(f, errors='replace') if l.startswith('{')]
     t = [r['timestamp'] for r in rows if r.get('timestamp')]

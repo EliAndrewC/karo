@@ -36,8 +36,8 @@ def kind(c):
     if paths and all(w.endswith("refs.json") for w in paths):
         return "refs.json alone"
     if re.search(
-        r'(-C|cd) *["\']?(/tmp/|\S*l7r-tmp-kept)[^;&|\n]*[;&|\n].*git|git -C (/tmp|\S*l7r-tmp-kept)'
-        r"|worktree remove[^;&|\n]*(/tmp/|l7r-tmp-kept)", c, re.S):
+        r'(-C|cd) *["\']?(/tmp/|\S*(?:l7r|karo)-tmp-kept)[^;&|\n]*[;&|\n].*git|git -C (/tmp|\S*(?:l7r|karo)-tmp-kept)'
+        r"|worktree remove[^;&|\n]*(/tmp/|(?:l7r|karo)-tmp-kept)", c, re.S):
         return "scratch tree"
     return "other"
 

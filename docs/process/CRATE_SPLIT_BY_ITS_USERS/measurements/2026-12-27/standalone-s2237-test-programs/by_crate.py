@@ -2,7 +2,7 @@
 # Which crates' test programs cost the builders of small changes most compile minutes (S2237).
 #   python3 by_crate.py <git dir> <from UTC> <to UTC> [most code lines, 10]
 # A small change is a standalone or feature task whose commit on staging changes 1 to that many code lines of Rust: the larger of the
-# lines added and taken out, tests, comments and blank lines apart. Its builds are the `build` lines of l7r-events/ under its id.
+# lines added and taken out, tests, comments and blank lines apart. Its builds are the `build` lines of karo-events/ under its id.
 import collections, glob, json, re, subprocess, sys
 git, since, until = sys.argv[1:4]
 most = int(sys.argv[4]) if len(sys.argv) > 4 else 10
@@ -30,7 +30,7 @@ for part in log.split("\x01")[1:]:
                 row["add" if line[0] == "+" else "del"] += 1
 small = {k: v for k, v in tasks.items() if 1 <= max(v["add"], v["del"]) <= most}
 names = {}
-for d in subprocess.run(["git", "--git-dir", git, "grep", "-E", "^name = \"l7r", "develop", "--", "rust"], capture_output=True, text=True).stdout.split("\n"):
+for d in subprocess.run(["git", "--git-dir", git, "grep", "-E", "^name = \"karo", "develop", "--", "rust"], capture_output=True, text=True).stdout.split("\n"):
     m = re.match(r"develop:(.*)/Cargo.toml:name = \"(.*)\"", d)
     if m:
         names.setdefault(m[1], m[2].replace("-", "_"))
@@ -38,7 +38,7 @@ import datetime
 ts = lambda x: datetime.datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp()
 rows, seen = collections.defaultdict(lambda: [0, 0.0, set(), []]), set()
 total = collections.Counter()
-for path in glob.glob(git + "/l7r-events/*.jsonl"):
+for path in glob.glob(git + "/karo-events/*.jsonl"):
     for line in open(path, errors="replace"):
         if '"units"' not in line or '"step":"build"' not in line or line in seen:
             continue
@@ -55,7 +55,7 @@ for path in glob.glob(git + "/l7r-events/*.jsonl"):
         for u in e["units"]:
             if u.get("served"):
                 continue
-            crate, secs = u["crate"].replace("-", "_"), u.get("secs") or 0.0
+            crate, secs = re.sub("^l7r_", "karo_", u["crate"].replace("-", "_")), u.get("secs") or 0.0
             test = u["kind"].startswith("test")
             total["test program" if test else "library"] += secs
             if test:

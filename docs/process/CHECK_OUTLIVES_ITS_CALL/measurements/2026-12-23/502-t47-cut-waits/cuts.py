@@ -9,7 +9,7 @@ NAMED = re.compile(r"\bmake\b(?: -\S+)* (?:\S+=(?:\"[^\"]*\"|'[^']*'|\S*) )*(bui
 rows = []
 for line in open(sys.argv[1]):
     r = json.loads(line)
-    tree = re.search(r"/diagram/\.worktrees/((?:b|light)\d+)\b", (r["cwd"] or "") if re.search(r"/((b|light)\d+)$", r["cwd"] or "") else r["cmd"])
+    tree = re.search(r"/(?:diagram|karo)/\.worktrees/((?:b|light)\d+)\b", (r["cwd"] or "") if re.search(r"/((b|light)\d+)$", r["cwd"] or "") else r["cmd"])
     m = NAMED.search(r["cmd"])
     if tree and m and not r["cmd"].lstrip().startswith(("grep", "sed", "cat")):
         r["tree"], r["words"] = tree.group(1), m.group(0).strip()

@@ -7,21 +7,22 @@
 # nothing else was touched; a place with no task on side 2 is counted and not listed. Standalone tasks alone.
 import sys, json, re, glob, subprocess, collections as C, statistics as st
 from datetime import datetime
-G = '/diagram/.git/'; secs = lambda u: datetime.fromisoformat(u.replace('Z', '+00:00')).timestamp()
+G = subprocess.run(['git','rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip() + '/'
+secs = lambda u: datetime.fromisoformat(u.replace('Z', '+00:00')).timestamp()
 def lines(p):
     for l in open(G + p, errors='replace'):
         try: d = json.loads(l)
         except ValueError: continue
         if isinstance(d, dict): yield d
 runs, first, red = C.Counter(), {}, set()
-for d in lines('l7r-lane/lane.jsonl'):
+for d in lines('karo-lane/lane.jsonl'):
     if d.get('move') == 'run-dispatch' and d['task'].startswith('standalone ') and '(repair' not in d['task']:
         for t in d['task'].split(' ')[1].split(','):
             runs[t] += 1; first.setdefault(t, (d['utc'], 'sonnet' if d.get('model') else d.get('effort')))
     elif d.get('event') == 'eject' and d.get('why') == 'red': red |= set(re.findall(r'S\d+', str(d.get('ticked'))))
 cost = lambda t: t.get('fresh', 0) + 2 * t.get('cache_write', 0) + .05 * t.get('cache_read', 0) + 5 * t.get('output', 0)
 last, price, done = {}, C.Counter(), {}
-for d in lines('l7r-events/usage/usage.jsonl'):
+for d in lines('karo-events/usage/usage.jsonl'):
     if d.get('tasks') and isinstance(d.get('tokens'), dict) and d.get('feature', '').startswith('standalone'):
         last[(tuple(d['tasks']), d.get('after'), d['utc'])] = d
 for (ts, after, utc), d in last.items():

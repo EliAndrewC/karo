@@ -11,7 +11,7 @@ words = sys.argv[1:]; dates = [w for w in words if w[0].isdigit()] + ['', '9']
 since, until = (dates[0], dates[1]) if len(dates) > 2 else ('', '9')
 if len(dates) > 3: since, until = dates[:2]
 before = 'before' in words; one = [w for w in words if w in ('works', 'unbroken', 'used')]
-G = '/diagram/.git/'
+G = subprocess.run(['git','rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip() + '/'
 def lines(p):
     for l in open(G + p, errors='replace'):
         try: d = json.loads(l)
@@ -29,7 +29,7 @@ def small(k):
     return (h.get('kind') == 'local/tooling' and r.startswith(('serves ', 'none')) and h.get('blocking') != 'yes'
             and not h.get('type', '').startswith('Measurement') and not re.search(r'(is|are|stands?) red', h.get('title', '')))
 arm, effort, runs, ej = {}, {}, C.Counter(), C.Counter()
-for d in lines('l7r-lane/lane.jsonl'):
+for d in lines('karo-lane/lane.jsonl'):
     if not since <= d.get('utc', '') < until: continue
     if d.get('move') == 'run-dispatch' and '(repair' not in d['task']:
         f, _, t = d['task'].partition(' '); ks = [(f, x) for x in t.split(',')]
@@ -41,7 +41,7 @@ for d in lines('l7r-lane/lane.jsonl'):
     elif d.get('event') == 'eject' and d.get('why') == 'red':
         for x in str(d.get('ticked') or '').replace(',', ' ').split(): ej[x] += 1
 last = {}
-for d in lines('l7r-events/usage/usage.jsonl'):
+for d in lines('karo-events/usage/usage.jsonl'):
     if d.get('tasks') and isinstance(d.get('tokens'), dict) and d['utc'] >= since:
         last[(d['feature'], tuple(d['tasks']), d.get('after'), d['utc'])] = d
 cost = lambda t: t.get('fresh', 0) + 2 * t.get('cache_write', 0) + .05 * t.get('cache_read', 0) + 5 * t.get('output', 0)

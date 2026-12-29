@@ -1,4 +1,4 @@
-# The hand-in and builder-checks steps of the event log since 516 T01 landed; run in <git common dir>/l7r-events, before landed.py.
+# The hand-in and builder-checks steps of the event log since 516 T01 landed; run in <git common dir>/karo-events, before landed.py.
 import json,glob,collections
 D=collections.defaultdict(list); steps=collections.Counter()
 for f in glob.glob('*.jsonl'):

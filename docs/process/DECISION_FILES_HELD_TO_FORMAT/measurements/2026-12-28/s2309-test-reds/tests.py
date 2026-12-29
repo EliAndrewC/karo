@@ -26,7 +26,7 @@ def comments_of(text, name):
 
 
 runs, seen = [], set()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"), recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"), recursive=True):
     if os.path.getmtime(f) < began:
         continue
     calls = {}

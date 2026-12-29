@@ -1,7 +1,8 @@
 # Slots held by compiler-cache programs in the sampler's samples (its five largest names, `pid_top`): by day, and at samples past 1,433.
-import json,glob,collections
+import json,glob,collections,os,subprocess
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 S=collections.defaultdict(list)
-for f in sorted(glob.glob('/diagram/.git/l7r-events/samples/mem-samples*.jsonl')):
+for f in sorted(glob.glob(G+'/karo-events/samples/mem-samples*.jsonl')):
     for l in open(f,errors='replace'):
         try:d=json.loads(l)
         except ValueError:continue

@@ -2,7 +2,7 @@ import json,glob,os,re,sys,time
 since=time.time()-30*3600
 pat=re.compile(r'hand-in: refused|make builder-done: refused|the tick|not all answered|no green make builder-checks')
 seen=set();out=[]
-for p in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-*/**/*.jsonl'),recursive=True):
+for p in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-*/**/*.jsonl'),recursive=True):
     if os.path.getmtime(p)<since: continue
     cmds={}
     for l in open(p,errors='replace'):

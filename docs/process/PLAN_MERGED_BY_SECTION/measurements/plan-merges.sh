@@ -5,7 +5,7 @@
 # A row: files merged, those git's text merge leaves in conflict, those the driver settles, those in conflict that it settles.
 set -euo pipefail
 top=$(git rev-parse --show-toplevel)
-gate=$(cd "$top" && L7R_GATE_STALE_OK=1 L7R_GATE_PRINT_FRESH=1 scripts/gates/l7r-gate.sh | head -1)
+gate=$(cd "$top" && KARO_GATE_STALE_OK=1 KARO_GATE_PRINT_FRESH=1 scripts/gates/karo-gate.sh | head -1)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 git clone -q --shared --no-checkout "$(git rev-parse --path-format=absolute --git-common-dir)" "$work/r"
 cd "$work/r"

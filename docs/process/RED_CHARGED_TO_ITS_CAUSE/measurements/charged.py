@@ -17,7 +17,7 @@ def rows(path):
                 yield row
 
 
-lane = [r for r in rows(git + "/l7r-lane/lane.jsonl") if since <= r.get("utc", "") < until]
+lane = [r for r in rows(git + "/karo-lane/lane.jsonl") if since <= r.get("utc", "") < until]
 moots = {r["repair_of"]: r.get("moot") or "" for r in rows(git + "/builder-pool.log") if r.get("event") == "moot" and r.get("repair_of")}
 RED = {"red", "revert", "inferred", "unplaced", "develop"}
 days = collections.defaultdict(collections.Counter)

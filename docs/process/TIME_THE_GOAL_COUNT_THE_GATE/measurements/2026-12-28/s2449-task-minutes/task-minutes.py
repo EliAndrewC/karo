@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Minutes the builders of each task waited on what rust/guard/builders/src/guards/builder_confine_hooks/trial.rs counts, its patterns
 written over here: task-minutes.py <from> <to> [<task>], UTC, from a tree. A task's builders are taken together; a script is told by what a call wrote or, in
-/tmp and l7r-tmp-kept, by what stands there now. Past 10 minutes the next such call is the one the hook refuses; what follows it is told as the minutes after."""
+/tmp and karo-tmp-kept, by what stands there now. Past 10 minutes the next such call is the one the hook refuses; what follows it is told as the minutes after."""
 import glob,json,os,re,sys
 from datetime import datetime
 a,b=(x.rstrip('Z') for x in sys.argv[1:3]);LIMIT=600;ONLY=sys.argv[3] if len(sys.argv)>3 else None
@@ -16,7 +16,7 @@ WROTE=re.compile(r'(?:cat|tee) *>?>? *([^\s;&|<>]+) *<<-? *[\'"]?(\w+)[\'"]?\n(.
 WAIT=re.compile(r'\btail\b[^|;&\n]*--pid')
 OPT=re.compile(r'opt-level\s*=\s*["\']?[1-3sz]');OUT=re.compile(r'opt-level\s*=\s*["\']?[1-3sz]["\']?(?:\\n|\s)*(?:["\']{1,3}\s*,\s*(?:\'\'|"")|//|/d)');MAN=re.compile(r'[^\s;&|<>\'"]*Cargo\.toml')
 SCRIPT=re.compile(r'[^\s;&|<>()=]+\.(?:sh|py|pl)\b');CD=re.compile(r'(?:^|[;&|\n])[ \t]*cd[ \t]+([^\s;&|]+)')
-scratch=lambda p:p.startswith('/tmp/') or 'l7r-tmp-kept' in p.split('/')
+scratch=lambda p:p.startswith('/tmp/') or {'l7r-tmp-kept','karo-tmp-kept'}&set(p.split('/'))
 def runs(body,p):
     return any(RUN.search(body[body.rfind('\n',0,m.start())+1:m.start()]) and re.match(r'$|[\s;&|)]',body[m.end():]) for m in re.finditer(re.escape(p),body))
 def waits(text,p): return bool(WAIT.search(text)) and os.path.basename(p) in re.sub(r'[\[\]\\]','',text)

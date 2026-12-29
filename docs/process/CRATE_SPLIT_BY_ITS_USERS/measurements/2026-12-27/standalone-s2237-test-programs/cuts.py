@@ -20,7 +20,7 @@ def sh(*a):
 dirs = {}
 for p in sh("git", "-C", tree, "ls-files", "rust").split("\n"):
     if p.endswith("Cargo.toml"):
-        m = re.search(r'^name = "(l7r[\w-]*)"', open(os.path.join(tree, p)).read(), re.M)
+        m = re.search(r'^name = "(karo[\w-]*)"', open(os.path.join(tree, p)).read(), re.M)
         if m:
             dirs[m[1].replace("-", "_")] = os.path.dirname(p)
 
@@ -49,7 +49,7 @@ for part in log.split("\x01")[1:]:
 # (crate, task) -> compiles of its test program
 spent, seen = collections.defaultdict(list), set()
 allmin = 0.0
-for p in glob.glob(git + "/l7r-events/*.jsonl"):
+for p in glob.glob(git + "/karo-events/*.jsonl"):
     for line in open(p, errors="replace"):
         if '"units"' not in line or '"step":"build"' not in line or line in seen:
             continue
@@ -66,7 +66,7 @@ for p in glob.glob(git + "/l7r-events/*.jsonl"):
             if u.get("served") or not u.get("secs"):
                 continue
             allmin += u["secs"] / 60
-            c = u["crate"].replace("-", "_")
+            c = re.sub("^l7r_", "karo_", u["crate"].replace("-", "_"))
             if u["kind"].startswith("test-lib"):
                 spent[c, t].append(u["secs"])
 

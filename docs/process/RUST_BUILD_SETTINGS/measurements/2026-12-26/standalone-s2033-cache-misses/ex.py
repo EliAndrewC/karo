@@ -1,6 +1,7 @@
-import json,glob
+import json,glob,os,subprocess
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 rows=[]
-for f in glob.glob('/diagram/.git/l7r-events/*.jsonl'):
+for f in glob.glob(G+'/karo-events/*.jsonl'):
     for l in open(f,errors='replace'):
         if '"Phase"' not in l or '2026-12-26T' not in l: continue
         try:r=json.loads(l)

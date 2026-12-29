@@ -2,7 +2,7 @@
 import collections,datetime,glob,json,os,re,sys
 S,U=sys.argv[1:3];b0=datetime.datetime.fromisoformat(S+":00+00:00").timestamp()
 out=[]
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/*.jsonl")):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/*.jsonl")):
     if os.path.getmtime(f)<b0: continue
     calls={};task="?";ed=[];seen=set()
     for line in open(f,errors="replace"):

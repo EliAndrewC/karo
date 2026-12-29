@@ -3,9 +3,9 @@
 # A row a group of the Measurement tasks (first type): plain as rust/gate/crates/lane_dispatch/src/dispatch/model.rs reads it, begun on
 # Sonnet or on the session's model by the lane log's run-dispatch lines, and the rest. Price in fresh tokens, as S2548's read.py: read
 # from the cache .05, written 2, output 5; Sonnet's tokens at half, its list price beside Opus 5.6's.
-import sys, json, re, glob, os, collections as C, statistics as st
+import sys, json, re, glob, os, subprocess, collections as C, statistics as st
 since, until = sys.argv[1:3]
-G = '/diagram/.git/'
+G = subprocess.run(['git','rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip() + '/'
 def lines(p):
     for l in open(G + p, errors='replace'):
         try: d = json.loads(l)
@@ -23,12 +23,12 @@ for f in glob.glob('specs/**/*.md', recursive=True):
     m = re.fullmatch(r'(?:F(\d+)\.(T\d+)|(S\d+))\.md', os.path.basename(f))
     if m and group(f): T[(m[1] or 'standalone', m[2] or m[3])] = group(f)
 runs, sonnet = C.Counter(), C.Counter()
-for d in lines('l7r-lane/lane.jsonl'):
+for d in lines('karo-lane/lane.jsonl'):
     if d.get('move') != 'run-dispatch' or '(repair' in d['task'] or not since <= d['utc'] < until: continue
     f, _, t = d['task'].partition(' ')
     for x in t.split(','): runs[(f, x)] += 1; sonnet[(f, x)] += d.get('model') == 'sonnet'
 last = {}
-for d in lines('l7r-events/usage/usage.jsonl'):
+for d in lines('karo-events/usage/usage.jsonl'):
     if d.get('tasks') and isinstance(d.get('tokens'), dict) and d['utc'] >= since:
         last[(d['feature'], tuple(d['tasks']), d.get('after'), d['utc'])] = d
 price, done = C.Counter(), set()

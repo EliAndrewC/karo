@@ -3,7 +3,7 @@
 # day, their share of that day's compile lines, their exit and how many the span tells a no-op. Read-only. From the repository root:
 #   bash <this file> '2026-12-(1[7-9]|2[0-3])'
 set -euo pipefail
-logs="$(git rev-parse --path-format=absolute --git-common-dir)/l7r-events"
+logs="$(git rev-parse --path-format=absolute --git-common-dir)/karo-events"
 LC_ALL=C grep -ahE "\"ev\":\"Phase\",\"src\":\"rust\",\"step\":\"(build|cover-build|lint)\",\"t0\":\"$1" "$logs"/*.jsonl |
   jq -r 'def s: (.[0:19]+"Z"|fromdate) + ("0"+.[19:23]|tonumber);
     [.t0[0:10], (.t1|s)-(.t0|s), (.compiled // -1), .code]|@tsv' |

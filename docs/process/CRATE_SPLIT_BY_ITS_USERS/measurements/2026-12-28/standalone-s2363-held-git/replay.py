@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-# What an edit of the tests' git in memory (l7r_held_git) costs the builders in crates compiled only because it stands under them, and
+# What an edit of the tests' git in memory (karo_held_git) costs the builders in crates compiled only because it stands under them, and
 # what would be spared were it named by test programs alone (S2363). Reads the logged builds; compiles and writes nothing.
 #   python3 replay.py <tree> <git dir> <from UTC> <to UTC>
 # A unit counts as spared where it is a library (a test program is taken to name the crate still, so this is a bound from below for the
-# programs that would not), was compiled for a crate under it, and no crate under it but l7r_held_git was changed by a file of its own.
+# programs that would not), was compiled for a crate under it, and no crate under it but karo_held_git was changed by a file of its own.
 import collections, glob, json, os, re, subprocess, sys
 tree, git, since, until = sys.argv[1:5]
-HELD = "l7r_held_git"
+HELD = "karo_held_git"
 deps = {}
 for f in subprocess.run(["git", "-C", tree, "ls-files", "rust"], capture_output=True, text=True).stdout.split():
     if not f.endswith("Cargo.toml"):
         continue
     body = "\n".join(l for l in open(os.path.join(tree, f)).read().split("\n") if not l.lstrip().startswith("#"))
-    m = re.search(r'^name = "(l7r[\w-]*)"', body, re.M)
+    m = re.search(r'^name = "(karo[\w-]*)"', body, re.M)
     if m:
         parts = body.split("[dev-dependencies]")
-        find = lambda t: {x.replace("-", "_") for x in re.findall(r"^(l7r[\w-]*)\s*=", t, re.M)}
+        find = lambda t: {x.replace("-", "_") for x in re.findall(r"^(karo[\w-]*)\s*=", t, re.M)}
         deps[m[1].replace("-", "_")] = (find(parts[0]), find(parts[1]) if len(parts) > 1 else set())
 def under(crate, test):
     lib, dev = deps.get(crate, (set(), set()))
@@ -28,12 +28,12 @@ def under(crate, test):
     return got
 days = collections.defaultdict(collections.Counter)
 tasks, whys, seen = collections.Counter(), collections.Counter(), set()
-for path in glob.glob(git + "/l7r-events/*.jsonl"):
+for path in glob.glob(git + "/karo-events/*.jsonl"):
     for line in open(path, errors="replace"):
         if '"units"' not in line or '"step":"build"' not in line or line in seen:
             continue
         try:
-            e = json.loads(line)
+            e = json.loads(re.sub('"l7r([_-])', r'"karo\1', line))
         except ValueError:
             continue
         if not since <= e.get("t0", "") < until or "/.worktrees/b" not in (e.get("clone") or ""):

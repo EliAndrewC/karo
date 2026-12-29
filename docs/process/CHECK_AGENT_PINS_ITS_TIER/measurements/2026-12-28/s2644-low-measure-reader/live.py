@@ -5,7 +5,7 @@ sys.path.insert(0, 'docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-
 from price import of
 a, b = sys.argv[1], (sys.argv + ['9'])[2]
 runs = []
-for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-coordinator/*.jsonl')):
+for f in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-coordinator/*.jsonl')):
     if 'looks-read.md whole' not in open(f, errors='replace').read(20000): continue
     rows = [json.loads(l) for l in open(f) if l.startswith('{')]
     t = [r['timestamp'] for r in rows if r.get('timestamp')]

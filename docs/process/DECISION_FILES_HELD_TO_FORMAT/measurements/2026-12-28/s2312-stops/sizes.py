@@ -5,7 +5,7 @@ import collections, datetime, glob, json, os, re, sys
 SINCE, UNTIL = sys.argv[1:3]
 began = datetime.datetime.fromisoformat(SINCE + "+00:00").timestamp()
 runs, sessions, seen, refused = collections.Counter(), collections.defaultdict(set), set(), collections.Counter()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"), recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"), recursive=True):
     if os.path.getmtime(f) < began:
         continue
     calls = {}

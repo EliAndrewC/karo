@@ -1,3 +1,14 @@
+## A script that a figure names asks git where the logs are (2026-12-29, S2952, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2440, not enough because other: it looked for figures that count a saved reading or name fixed dates. The
+  move (F532.T40) then took the logs from `/diagram` to `/karo`, and its renaming left the saved scripts alone. `read.py` of S2596 gave 35 and
+  22 finished tasks from the logs that had stopped, with nothing said, where the live ones gave 38 and 26.
+- **Taken**: the 85 scripts that an `ident.json` or a sheet names, or that these load, read the live logs. They ask git for its common directory where
+  they spelled it, and take the old names beside the new where a log keeps the words of its day.
+- **Rejected**: the literal `/karo/.git`, which the next move leaves behind. The other saved scripts with an old name, some 430: nothing in
+  force runs them, and each is the record of its own results. No date in a script changes, as S2440 decided.
+- **Reopens**: a look whose script counted a log that had stopped.
+
 ## What an agent said in a look's record is quoted, not cited (2026-12-28, S2713, `process_change_looked_at`)
 
 - **Weighed**: a first attempt. An agent's reason for F530.T21's figure named a rule of `EXPEDITE_BYPASSES_FULL_GATE` since taken out, and

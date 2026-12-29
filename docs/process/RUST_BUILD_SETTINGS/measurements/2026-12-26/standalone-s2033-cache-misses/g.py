@@ -1,6 +1,6 @@
 # every crate text on staging and on develop, by commit, with its committer time -> dig.json {crate:{digest:[first staging time, first develop time]}}
-import json,subprocess,hashlib,tomllib,collections
-G='/diagram/.git'
+import json,os,subprocess,hashlib,tomllib,collections
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 git=lambda *a,i=None:subprocess.run(['git','-C',G,*a],input=i,capture_output=True).stdout
 raw={}
 def blobs(ids):

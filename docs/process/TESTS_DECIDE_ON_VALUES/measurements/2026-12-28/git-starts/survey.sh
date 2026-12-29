@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # git starts and processor seconds of every built test program of the check tree: crate, git starts, cpu s, tests, tests that start git outside e2e
 # a survey cut short goes on where it stopped; NEW=1 starts one afresh, which a later look must, or it prints the old counts
-o=/tmp/standalone-s2301-survey; [ -z "$NEW" ] || rm -rf $o; mkdir -p $o/bin; T=/diagram/.worktrees/check; dbg=$HOME/.cache/l7r-cargo-target/check/debug/deps
+o=/tmp/standalone-s2301-survey; [ -z "$NEW" ] || rm -rf $o; mkdir -p $o/bin; T=/karo/.worktrees/check; dbg=$HOME/.cache/l7r-cargo-target/check/debug/deps
 printf '#!/bin/dash\necho "SPY git" >> "$SPY_LOG"\nexec %s "$@"\n' "$(command -v git)" > $o/bin/git; chmod +x $o/bin/git
 cd $T; for m in $(git ls-files 'rust/gate/*Cargo.toml' 'rust/guard/*Cargo.toml'); do d=$(dirname $m); p=$(sed -n 's/^name *= *"\(.*\)"/\1/p' $m | head -1)
 grep -q "^$d	" $o/rows.tsv 2>/dev/null && continue

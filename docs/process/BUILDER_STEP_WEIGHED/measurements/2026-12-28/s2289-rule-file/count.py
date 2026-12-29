@@ -6,7 +6,7 @@ ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
 R=collections.defaultdict(lambda:collections.defaultdict(lambda:[0,0,0.0]))
 gap=collections.defaultdict(list)
 seen=set()
-for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram*/**/*.jsonl'),recursive=True):
+for f in glob.glob(os.path.expanduser('~/.claude/projects/-[dk]*/**/*.jsonl'),recursive=True):
   if os.path.getmtime(f)<ts('2026-12-26T00:00:00Z'): continue
   rows=[]
   for l in open(f,errors='replace'):

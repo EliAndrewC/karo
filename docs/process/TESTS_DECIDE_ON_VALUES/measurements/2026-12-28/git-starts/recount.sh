@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # rows.tsv's counts taken again from the kept logs: libtest writes `test <name> ... ` before the test runs, so its first start stands on that line. With
 # `modules`: the tests that start git of each module instead
-o=/tmp/standalone-s2301-survey; cd /diagram/.worktrees/check
+o=/tmp/standalone-s2301-survey; cd /karo/.worktrees/check
 for m in $(git ls-files 'rust/gate/*Cargo.toml' 'rust/guard/*Cargo.toml'); do d=$(dirname $m); p=$(sed -n 's/^name *= *"\(.*\)"/\1/p' $m | head -1); f=$o/$p.log
 [ -f $f ] || { [ "$1" = modules ] || printf '%s\tnone\n' $d; continue; }
 s=$(awk -F'\t' -v d=$d '$1==d{print $3}' $o/rows.tsv | tail -1)

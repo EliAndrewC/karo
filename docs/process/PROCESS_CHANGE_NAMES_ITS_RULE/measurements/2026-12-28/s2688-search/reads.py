@@ -41,7 +41,7 @@ for l in open(sys.argv[1]):
             words += w; old += o if w else ''
     if not words: continue
     new = subprocess.run(['make', '-s', 'rule-history', 'WORDS=' + '|'.join(dict.fromkeys(words)), 'HISTORIES=' + re.search(r'HISTORIES=(\S+/histories)', m)[1]],
-        capture_output=True, text=True, errors='replace', env=dict(os.environ, L7R_GATE_OWN_BUILD='1')).stdout
+        capture_output=True, text=True, errors='replace', env=dict(os.environ, KARO_GATE_OWN_BUILD='1')).stdout
     said = re.search(r'"attempts"\s*:\s*\[(.*?)\]', ' '.join(c for n, c, o in all_ if 'process_rule' in c), re.S)
     ids = set(re.findall(r'\b(?:S\d{3,4}|\d{3} T\d+)\b', said[1])) if said else set()
     heads = ' '.join(x for x in new.splitlines() if x.startswith('- '))

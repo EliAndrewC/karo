@@ -4,7 +4,7 @@ W0=T('2026-12-17T21:00:00.000Z')
 ph=[json.loads(l) for l in open('ph.jsonl')]
 for p in ph: p['a']=T(p['t0']);p['b']=T(p['t1'])
 holds=[]
-for l in open('/home/agent/.cache/l7r-build-slots/holds.jsonl'):
+for l in open('/home/agent/.cache/karo-build-slots/holds.jsonl'):
     try:h=json.loads(l)
     except: continue
     h['a']=T(h['t0'])

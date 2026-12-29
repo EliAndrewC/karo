@@ -1,7 +1,8 @@
-import json,glob,hashlib,collections,sys
+import json,glob,hashlib,collections,os,subprocess,sys
+G=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 def drawn(of,i): return int(hashlib.sha256(f'lot 2022: {of} {i}'.encode()).hexdigest()[:12],16)%5==0
 T=collections.defaultdict(list)
-for f in glob.glob('/diagram/.git/l7r-plan-reviews/*.json'):
+for f in glob.glob(G+'/karo-plan-reviews/*.json'):
     try:r=json.load(open(f))
     except Exception: continue
     of=f.split('/')[-1].split('-')[0]

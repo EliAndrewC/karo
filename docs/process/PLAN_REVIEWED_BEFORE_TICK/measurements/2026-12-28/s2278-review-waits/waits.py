@@ -13,10 +13,10 @@ def kind(name, i):
     if re.search(r'\bmake\b[^|;&]*\bbuilder-done\b', c): return 'hand-in'
     if name in ('Edit', 'Write', 'NotebookEdit'):
         p = str(i.get('file_path', ''))
-        if p.startswith('/tmp') or '/l7r-reports/' in p or '/scratchpad/' in p: return 'scratch'
+        if p.startswith('/tmp') or '/l7r-reports/' in p or '/karo-reports/' in p or '/scratchpad/' in p: return 'scratch'
         return 'section' if '/specs/' in p else 'edit'
     if re.search(r'\bmake\b[^|;&]*\b(builder-checks|rust-test|crate-checks|guard-messages|lint-fix)\b', c): return 'check'
-    if re.search(r'sed -i|<<|write_text|open\([^)]*[\'"]w', c) and not re.search(r'l7r-reports|cat > /tmp', c):
+    if re.search(r'sed -i|<<|write_text|open\([^)]*[\'"]w', c) and not re.search(r'(l7r|karo)-reports|cat > /tmp', c):
         return 'section' if 'specs/' in c and 'rust/' not in c and 'docs/' not in c else 'edit'
     return 'read'
 seen, rows, fg = set(), [], []

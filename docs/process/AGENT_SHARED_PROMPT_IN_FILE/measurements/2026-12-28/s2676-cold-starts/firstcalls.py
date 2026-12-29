@@ -8,7 +8,7 @@ import json, glob, os, sys, collections as C, datetime as D
 P = lambda s: D.datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp()
 lo, hi = P(sys.argv[1]), P(sys.argv[2]); show = sys.argv[3] if len(sys.argv) > 3 else None
 runs = C.defaultdict(list)
-for f in glob.glob('/home/agent/.claude/projects/-diagram*/**/*.jsonl', recursive=True):
+for f in glob.glob('/home/agent/.claude/projects/-[dk]*/**/*.jsonl', recursive=True):
     if os.path.getmtime(f) < lo - 3600: continue
     kind = t0 = None; calls = []; seen = set(); m = f[:-6] + '.meta.json'
     if os.path.exists(m):

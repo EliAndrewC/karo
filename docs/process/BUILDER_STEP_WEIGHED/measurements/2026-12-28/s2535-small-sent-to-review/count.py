@@ -7,7 +7,7 @@ def git(*a):
     return subprocess.run(["git", *a], capture_output=True, text=True, errors="replace").stdout
 
 common = git("rev-parse", "--path-format=absolute", "--git-common-dir").strip()
-reviews = json.load(open(f"{common}/l7r-plan-reviews/standalone-tasks.json"))["tasks"]
+reviews = json.load(open(f"{common}/karo-plan-reviews/standalone-tasks.json"))["tasks"]
 TEST = re.compile(r"(?:^|/)(?:tests?|benches|fixtures)/|(?:^|/|_)tests?\.(?:rs|sh)$")
 PROSE = re.compile(r"^(?:specs/|dev/|docs/(?!settings/|instructions/))|\.json$|^(?!\.claude/|\.settings/|docs/|rust/|scripts/).*\.md$")
 

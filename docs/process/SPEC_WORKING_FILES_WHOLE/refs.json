@@ -142,6 +142,10 @@
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
       "name": "rust/gate/crates/land_base/src/taken_ids.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/measurements/damage.sh",
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

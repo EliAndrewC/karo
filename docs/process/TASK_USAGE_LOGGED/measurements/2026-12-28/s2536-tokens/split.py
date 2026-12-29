@@ -9,7 +9,7 @@ since, until, out = sys.argv[1:4]
 P = os.path.expanduser('~/.claude/projects')
 RULES = [
  ('rules and brief', r'docs/instructions|plan-section|builder-brief'),
- ('hand-in', r'make (-\S+ )*builder-done|l7r-reports'),
+ ('hand-in', r'make (-\S+ )*builder-done|(l7r|karo)-reports'),
  ('plan review', r'wait-reply|plan-delta'),
  ('make decide', r'make (-\S+ )*decide'),
  ('guard messages', r'guard-messages'),

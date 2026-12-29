@@ -1,12 +1,12 @@
 # misses by class with develop's own moves (reflog), builders' trees, all runs since the fill's code
-import json,subprocess
+import json,os,subprocess
 import d
 from d import *
-rl=[l.split('|') for l in subprocess.run(['git','-C','/diagram','reflog','show','develop','--date=unix','--format=%H|%gd'],capture_output=True,text=True).stdout.split('\n') if l][::-1]
+rl=[l.split('|') for l in subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'reflog','show','develop','--date=unix','--format=%H|%gd'],capture_output=True,text=True).stdout.split('\n') if l][::-1]
 moves=[(h,int(g.split('{')[1][:-1])) for h,g in rl]; moves=[m for m in moves if m[1]>1766600000]
 # when a commit came to develop: the first move whose tip contains it
-order=subprocess.run(['git','-C','/diagram','rev-list','--first-parent','develop','--since=2026-12-24'],capture_output=True,text=True).stdout.split()[::-1]
-ct={c:int(t) for c,t in (l.split() for l in subprocess.run(['git','-C','/diagram','log','--first-parent','develop','--since=2026-12-24','--format=%H %ct'],capture_output=True,text=True).stdout.split('\n') if l)}
+order=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-list','--first-parent','develop','--since=2026-12-24'],capture_output=True,text=True).stdout.split()[::-1]
+ct={c:int(t) for c,t in (l.split() for l in subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'log','--first-parent','develop','--since=2026-12-24','--format=%H %ct'],capture_output=True,text=True).stdout.split('\n') if l)}
 pos={c:i for i,c in enumerate(order)}
 mv=[(pos[h],t) for h,t in moves if h in pos]
 def moved(cttime):

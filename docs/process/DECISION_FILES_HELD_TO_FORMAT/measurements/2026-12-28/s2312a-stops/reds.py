@@ -17,7 +17,7 @@ def kind(l):
     if "stands on a line of its own" in l: return "assert"
     if re.match(r"(check-)?(feature-sets|make-lists|split-ties|builder-steps|audit-register): ",l) and "skipped" not in l and "changed, " not in l: return l.split(":")[0]+" "+re.sub(r"\S*/\S*|\d+","#",l[:90])
     if "meets-staging" in l or "conflicts with staging" in l: return "meets-staging"
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"),recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"),recursive=True):
     calls={}
     if os.path.getmtime(f)<B0: continue
     try: lines=open(f,errors="replace")

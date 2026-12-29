@@ -1,10 +1,10 @@
 # 519 T23: the workspace read as crates and modules, for graph.py and replay.py beside it. Nothing is compiled.
-# A crate's library names are read with comments and tests out; a top-level module of base, lane and queue is `l7r_<crate>::<module>`.
+# A crate's library names are read with comments and tests out; a top-level module of base, lane and queue is `karo_<crate>::<module>`.
 import collections, glob, os, re, subprocess
-SHARED = ("l7r_base", "l7r_lane", "l7r_queue")
+SHARED = ("karo_base", "karo_lane", "karo_queue")
 is_test = lambda p: bool(re.search(r"(^|/)tests?(/|\.rs$)|_tests?(/|\.rs$)|testkit", p))
 strip = lambda s: re.sub(r"(?m)//.*$", "", s)
-O2 = {"l7r_guard", "l7r_guard_run_state", "l7r_guard_command_rules", "l7r_guard_upkeep", "l7r_guard_session", "l7r_guard_tree_rules", "l7r_guard_builders", "l7r_guard_questions"}
+O2 = {"karo_guard", "karo_guard_run_state", "karo_guard_command_rules", "karo_guard_upkeep", "karo_guard_session", "karo_guard_tree_rules", "karo_guard_builders", "karo_guard_questions"}
 sec = lambda c, n: (12.06 + 4.154 * n / 1000) if c in O2 else (0.95 + 0.980 * n / 1000)      # 501 T90's fit
 
 def load(tree):
@@ -17,8 +17,8 @@ def load(tree):
         src = {os.path.relpath(os.path.join(b, f), d + "/src"): open(os.path.join(b, f)).read()
                for b, _, fs in os.walk(d + "/src") for f in fs if f.endswith(".rs")}
         head, _, dev = t.partition("[dev-dependencies]")
-        crates[nm.group(1)] = dict(dir=os.path.relpath(d, tree), deps=set(re.findall(r"(?m)^(l7r_\w+)\s*=", head)) - {nm.group(1)},
-                                   kit=bool(re.search(r"(?m)^l7r_base.*test-env", dev)), src=src,
+        crates[nm.group(1)] = dict(dir=os.path.relpath(d, tree), deps=set(re.findall(r"(?m)^(karo_\w+)\s*=", head)) - {nm.group(1)},
+                                   kit=bool(re.search(r"(?m)^karo_base.*test-env", dev)), src=src,
                                    mods={p.removesuffix(".rs") for p in src})
     return crates
 
@@ -50,7 +50,7 @@ def paths(crates, crate, p, s):
     parts = [] if p in ("lib.rs", "main.rs") else p.removesuffix(".rs").split("/")
     mods = lambda c: crates[c]["mods"]
     def whole(q):
-        if q[0].startswith("l7r_"): return q
+        if q[0].startswith("karo_"): return q
         if q[0] == "crate": return [crate] + q[1:]
         if q[0] == "super":
             n = next((i for i, x in enumerate(q) if x != "super"), len(q)); return [crate] + parts[:max(0, len(parts) - n)] + q[n:]
@@ -87,5 +87,5 @@ def code_commits(git, since, rev):
 
 def each_of(crates, c):
     # every module its own piece: a top-level one, and in the queue one level deeper
-    deep = lambda m: "/".join(m.split("/")[:2]) if c == "l7r_queue" and m.split("/")[0] in ("builder_queue", "handout") else m.split("/")[0]
+    deep = lambda m: "/".join(m.split("/")[:2]) if c == "karo_queue" and m.split("/")[0] in ("builder_queue", "handout") else m.split("/")[0]
     return sorted({deep(m) for m in crates[c]["mods"] if not is_test(m + ".rs")} - {"lib"})

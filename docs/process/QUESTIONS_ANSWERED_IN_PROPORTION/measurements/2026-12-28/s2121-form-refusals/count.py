@@ -8,7 +8,7 @@ start = datetime.fromisoformat(since.replace('Z', '+00:00')).timestamp()
 RUN = re.compile(r'(?:^|[;&|(\n]|timeout \d+)\s*(?:\w+=\S+\s+)*make (?:-s )?decide\b')
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.S)
 runs, tasks, listed, at = collections.Counter(), collections.defaultdict(set), collections.Counter(), []
-for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram--worktrees-*/*.jsonl')):
+for f in glob.glob(os.path.expanduser('~/.claude/projects/-*--worktrees-*/*.jsonl')):
     if os.path.getmtime(f) < start: continue
     task, calls = None, {}
     for line in open(f, errors='replace'):

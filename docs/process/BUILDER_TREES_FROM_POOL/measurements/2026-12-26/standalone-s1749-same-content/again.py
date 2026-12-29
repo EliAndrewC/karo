@@ -44,7 +44,7 @@ def root(r,c,n,u,was,text):
     y=y if y.startswith(('none','earlier')) else y.split(' ')[0]
     return y+(' (via dep)' if steps else '')
 rows={}
-for f in glob.glob(G+'/l7r-events/*.jsonl'):
+for f in glob.glob(G+'/karo-events/*.jsonl'):
     for l in open(f,errors='replace'):
         if '"units"' not in l or '"Phase"' not in l: continue
         try: r=json.loads(l)

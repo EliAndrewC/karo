@@ -20,7 +20,7 @@ for r in B:
     if not p: continue
     peak=max(s[1] for s in p['seq']);l=p['last']
     c=('repair of a red batch' if 'REPAIR r' in r['first'] else 'closing half' if r['task'][2]=='closing-half' and p['task'][2]=='build-half' else
-       'light tree turned back' if re.search(r'refs/l7r/keep/\S*light|light tree',l) else 'waited, nothing built' if 'stopped before building' in l else
+       'light tree turned back' if re.search(r'refs/(?:l7r|karo)/keep/\S*light|light tree',l) else 'waited, nothing built' if 'stopped before building' in l else
        'context cap' if peak>=295000 and 'handed in: ' not in l else 'handed in, briefed again' if 'handed in: ' in l else 'ended mid-work, peak under cap')
     g[c].append((p,r))
 for c,x in sorted(g.items(),key=lambda q:-sum(r['price'] for _,r in q[1])):
@@ -48,7 +48,7 @@ for p,r in g['context cap']:
     a,b=f(p),f(r)
     again={x:v for x,v in b.items() if x in a}
     whole=sum(t[3]/3.3*(2+.05*(r['n']-i)) for i,s in enumerate(r['seq']) for t in s[4] if re.search(r'git (-C \S+ )?(diff|status)',t[2]) )
-    h=sum(t[3] for s in r['seq'] for t in s[4] if 'l7r-handoffs' in t[2] and 'cat' in t[2])
+    h=sum(t[3] for s in r['seq'] for t in s[4] if re.search('(l7r|karo)-handoffs',t[2]) and 'cat' in t[2])
     rows.append((p['task'][1],r['price'],sum(again.values()),sum(b.values()),whole,len(again),sum(v for x,v in again.items() if x in ed)))
 T=sum(x[1] for x in rows)
 print('again',sum(x[2] for x in rows)/1e6,'all by name',sum(x[3] for x in rows)/1e6,'git diff',sum(x[4] for x in rows)/1e6,'of',T/1e6,'again and edited by either',sum(x[6] for x in rows)/1e6)

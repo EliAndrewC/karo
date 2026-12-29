@@ -14,7 +14,7 @@ def crates(sha):
         blob=git('show',f'{sha}:{p}')
         try:t=tomllib.loads(blob)
         except Exception: continue
-        if 'package' in t: out[p[:-11]]=(nz(t['package']['name']),{nz(v.get('package',k) if isinstance(v,dict) else k) for s in('dependencies','dev-dependencies','build-dependencies') for k,v in t.get(s,{}).items()},t['package'].get('metadata',{}).get('l7r',{}).get('reads') or [])
+        if 'package' in t: out[p[:-11]]=(nz(t['package']['name']),{nz(v.get('package',k) if isinstance(v,dict) else k) for s in('dependencies','dev-dependencies','build-dependencies') for k,v in t.get(s,{}).items()},next(iter(t['package'].get('metadata',{}).values()),{}).get('reads') or [])
     memo[sha]=out; return out
 def moved(a,b): return (git('diff','--no-renames','--name-only',a,b) or '').split()
 def added(r): return set(r.get('reverted') or [])|set(r.get('repaired') or [])|set(r.get('cured') or [])
@@ -39,7 +39,7 @@ def failing(path):
     except OSError: return None
     return {json.loads(l.split('AGAIN ',1)[1])['crate']:set(json.loads(l.split('AGAIN ',1)[1])['failed']) for l in t.splitlines() if 'AGAIN {' in l and json.loads(l.split('AGAIN ',1)[1])['failed']}
 by=collections.OrderedDict()
-for l in open(G+'/l7r-lane/lane.jsonl',errors='replace'):
+for l in open(G+'/karo-lane/lane.jsonl',errors='replace'):
     if '"event":"run"' not in l or '"tier":"check"' not in l: continue
     r=json.loads(l)
     if r['utc']>=SINCE: by.setdefault(r['id'],[]).append(r)

@@ -22,7 +22,7 @@ def comment(text,n):
     while a and re.match(r"\s*(//|#\[)",ls[a-1]): a-=1
     ind=re.match(r"\s*",ls[at])[0]; b=next((i for i in range(at+1,len(ls)) if ls[i]==ind+"}"),at)
     return "\n".join(l for l in ls[a:b] if l.strip().startswith("//"))
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"),recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"),recursive=True):
     try:
         if os.path.getmtime(f)<b0: continue
         lines=open(f,errors="replace")

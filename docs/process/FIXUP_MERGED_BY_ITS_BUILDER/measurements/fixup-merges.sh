@@ -8,5 +8,5 @@ count() { printf '%s\t%s\n' "$1" "$2"; }
 printf 'what\tcount\n'
 count 'fix-ups merged by their builder' "$(grep -c . <<<"$subjects" || true)"
 count 'of them a conflict resolved' "$(grep -c 'its conflict resolved' <<<"$subjects" || true)"
-jq -r --arg s "$1" --arg u "$2" 'select(.event=="take-main" and .utc >= $s and .utc < $u) | if ((.conflict // [])|length) > 0 then "stopped" else "clean" end' "$common/l7r-lane/lane.jsonl" \
+jq -r --arg s "$1" --arg u "$2" 'select(.event=="take-main" and .utc >= $s and .utc < $u) | if ((.conflict // [])|length) > 0 then "stopped" else "clean" end' "$common/karo-lane/lane.jsonl" \
   | sort | uniq -c | awk 'BEGIN{OFS="\t"} {print "takings of main " $2, $1}'

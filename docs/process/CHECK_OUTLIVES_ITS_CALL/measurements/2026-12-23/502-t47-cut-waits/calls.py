@@ -9,7 +9,7 @@ lo, hi = at(sys.argv[1]), at(sys.argv[2])
 ROOT = os.path.expanduser("~/.claude/projects/")
 GOAL = re.compile(r"\bmake\b[^|;&\n]*?\b(builder-checks|crate-checks|rust-test|builder-done|decide|plan-delta|process-refs)\b")
 out, nfiles = [], 0
-for path in glob.glob(ROOT + "-diagram*/**/*.jsonl", recursive=True):
+for path in glob.glob(ROOT + "-[dk]*/**/*.jsonl", recursive=True):
     try:
         if os.path.getmtime(path) < lo: continue
         fh = open(path, errors="replace")

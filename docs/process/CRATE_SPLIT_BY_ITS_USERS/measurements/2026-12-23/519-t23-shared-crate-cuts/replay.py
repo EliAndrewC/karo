@@ -11,7 +11,7 @@ MODS = {c: {p.removesuffix(".rs") for p in cr[c]["src"]} for c in SHARED}
 KIT = {c for c, v in cr.items() if v["kit"]}
 
 # each library file's own dependencies and the paths it names, read once
-READ = {(c, p): (set(re.findall(r"\bl7r_\w+(?=::)", strip(lib_text(p, s)))) & v["deps"], [x for x in paths(cr, c, p, lib_text(p, s)) if x[0] in SHARED])
+READ = {(c, p): (set(re.findall(r"\bkaro_\w+(?=::)", strip(lib_text(p, s)))) & v["deps"], [x for x in paths(cr, c, p, lib_text(p, s)) if x[0] in SHARED])
         for c, v in cr.items() for p, s in v["src"].items() if not is_test(p)}
 LEN = {(c, p): s.count("\n") for c, v in cr.items() for p, s in v["src"].items()}
 
@@ -59,7 +59,7 @@ def replay(cut, only=None, code=False, items={}, mend=(), data=()):
         ps = [(c, p) for c, p in ps if (h, c, p) not in free]
         more = {to for (h2, c, p), to in free.items() if h2 == h and to}
         hit = {piece(c, p) for c, p in ps} | more; lib = {piece(c, p) for c, p in ps if not is_test(p)} | more
-        kit = KIT if any(c == "l7r_base" and p.startswith("testkit") for c, p in ps) else set()
+        kit = KIT if any(c == "karo_base" and p.startswith("testkit") for c, p in ps) else set()
         al = up(lib) | hit | kit
         n.append(len(al)); lines.append(sum(size[x] for x in al)); secs.append(sum(sec(x if x in cr else "", size[x]) for x in al))
     return n, lines, secs

@@ -1,7 +1,7 @@
 # Each landed hand-in, by whether it went on after a stop and how the last check since that stop ended; reads what steps.py wrote.
-import json,collections,subprocess,re
+import json,collections,os,subprocess,re
 D=json.load(open('/tmp/standalone-s1808-ev.json'))
-log=subprocess.run(['git','-C','/diagram/.worktrees/b6','log','staging','--since=2026-12-23T10:00','--format=%H%x09%ct%x09%P%x09%s'],capture_output=True,text=True).stdout.splitlines()
+log=subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'log','staging','--since=2026-12-23T10:00','--format=%H%x09%ct%x09%P%x09%s'],capture_output=True,text=True).stdout.splitlines()
 import datetime
 def ts(s): return datetime.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
 G=[l.split('\t',3) for l in log]

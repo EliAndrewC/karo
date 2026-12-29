@@ -4,7 +4,7 @@ import collections, datetime, glob, json, os, re, sys
 S,U=sys.argv[1:3]; b0=datetime.datetime.fromisoformat(S+":00+00:00").timestamp()
 IDS=r"(?:F?\d{3}[ .]T\d+|S\d+)[a-z]?"; ALONE=rf"\({IDS}(?:(?:, and |, | and ){IDS})*\)"
 rows=set()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/-diagram--worktrees-*/**/*.jsonl"),recursive=True):
+for f in glob.glob(os.path.expanduser("~/.claude/projects/-*--worktrees-*/**/*.jsonl"),recursive=True):
     try:
         if os.path.getmtime(f)<b0: continue
         lines=open(f,errors="replace")

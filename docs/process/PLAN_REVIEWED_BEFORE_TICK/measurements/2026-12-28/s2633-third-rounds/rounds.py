@@ -1,12 +1,13 @@
 # S2633: plan review rounds a task, and what became of each finding's kind. usage: rounds.py <SINCE day> [<UNTIL day>]
-# Reads every record of l7r-plan-reviews. A round is a reviewer's: a row by the arbiter or by `make decide` is none. A finding with a `harm`
+# Reads every record of karo-plan-reviews. A round is a reviewer's: a row by the arbiter or by `make decide` is none. A finding with a `harm`
 # should not ship; one without is fixed and gone on from.
-import collections, glob, json, re, sys
+import collections, glob, json, os, re, subprocess, sys
+G = subprocess.run(['git','-C',os.path.dirname(os.path.abspath(__file__)),'rev-parse','--path-format=absolute','--git-common-dir'],capture_output=True,text=True,check=True).stdout.strip()
 since, until = sys.argv[1], (sys.argv[2:] or ['9999'])[0]
 HEAD = re.compile(r'^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b')
 rounds, third, minor, settled = collections.Counter(), 0, [], 0
 harms = []
-for f in sorted(glob.glob('/diagram/.git/l7r-plan-reviews/*.json')):
+for f in sorted(glob.glob(G + '/karo-plan-reviews/*.json')):
     run = collections.Counter(); name = f.split('/')[-1].split('-')[0]
     for r in json.load(open(f)).get('block_reviews') or []:
         tasks = set(r.get('tasks') or [])

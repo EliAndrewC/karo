@@ -6,7 +6,7 @@ since = sys.argv[1] if len(sys.argv) > 1 else ""
 common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
 card = re.compile(r"docs/process/[^/]+/CLAUDE\.md")
 n = collections.Counter()
-for path in sorted(glob.glob(common + "/l7r-hand-fixes/*.json")):
+for path in sorted(glob.glob(common + "/karo-hand-fixes/*.json")):
     row = json.load(open(path))
     if not row.get("small") or row["kept"] < since:
         continue

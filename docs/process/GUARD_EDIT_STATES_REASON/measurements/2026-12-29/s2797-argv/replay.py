@@ -17,9 +17,9 @@ for d,_,fs in os.walk(os.path.expanduser('~/.claude/projects')):
           m=x['input'].get('command','')
           if re.search(r'\b(run|call|check_call|check_output|Popen)\(',m) and re.search(r'''['"](/\S*/)?(sed|perl|cp|ln|install|rsync|truncate|vim?|nano|emacs|tee|rm|mv)['"]''',m): seen[m]=1
 cmds=list(seen)
-env=dict(os.environ,GUARD_LOG_DIR='/tmp/standalone-s2797-d/log',L7R_GUARD_TREE='/diagram/.worktrees/b1')
+env=dict(os.environ,GUARD_LOG_DIR='/tmp/standalone-s2797-d/log',KARO_GUARD_TREE='/karo/.worktrees/b1')
 def ask(g,m):
-  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2797',tool_input=dict(command=m),cwd='/diagram')
+  ev=dict(hook_event_name='PreToolUse',tool_name='Bash',session_id='s2797',tool_input=dict(command=m),cwd='/karo')
   p=subprocess.run([g,'--only','make-only-hooks','PreToolUse'],input=json.dumps(ev),capture_output=True,text=True,env=env,timeout=100)
   return 'GUARD FILE' in p.stdout+p.stderr
 with c.ThreadPoolExecutor(4) as e: res=list(e.map(lambda m:(ask(sys.argv[1],m),ask(sys.argv[2],m)),cmds))
