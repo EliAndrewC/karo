@@ -362,7 +362,15 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/checkpoint/src/checkpoint.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/core/src/cohort.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",

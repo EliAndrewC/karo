@@ -38,20 +38,6 @@
       "at": "rust/guard/session/src/guards/review_round_hooks.rs:SPEC_ROUND_CAP"
     },
     {
-      "name": "ROUND_CAP",
-      "value": 2,
-      "date": "2026-10-28",
-      "measurement": null,
-      "at": "rust/maps/guards/src/guards/check_bundle_hooks/budget.rs:ROUND_CAP"
-    },
-    {
-      "name": "HOLD_AT",
-      "value": 2,
-      "date": "2026-10-19",
-      "measurement": null,
-      "at": "rust/maps/guards/src/guards/check_bundle_hooks/fixloop.rs:HOLD_AT"
-    },
-    {
       "name": "SIMILAR",
       "value": 0.6,
       "date": "2026-10-10",
@@ -187,11 +173,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs, rounds/cap.rs, rust/maps/guards/src/guards/check_bundle_hooks/budget.rs, rust/maps/guards/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/maps/guards/src/guards/check_bundle_hooks/fixloop.rs cites it: a quote-check fix that keeps failing"
+      "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs, rounds/cap.rs and rust/guard/session/src/guards/review_round_hooks.rs cite it: the round caps"
     },
     {
       "kind": "tool",

@@ -7,12 +7,9 @@
       "case": "a check made cheaper that let through what the old one caught"
     }
   ],
-  "enforcement": [
-    {
-      "kind": "checklist",
-      "what": ".claude/agents/record-format.md asks for a ruling on every candidate the script raised"
-    }
-  ],
+  "enforcement": {
+    "none": "no check here is given a script's list of candidates to rule on: record-format, which was, left with the map project"
+  },
   "self_assessment": [
     {
       "kind": "tool",

@@ -39,11 +39,19 @@
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
+      "name": ".settings/project/commands.toml"
+    },
+    {
+      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/held_crates.rs"
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
+      "name": "scripts/make/gate.mk"
     }
   ],
   "rules": [

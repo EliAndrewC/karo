@@ -15,13 +15,6 @@
       "date": "2026-10-21",
       "measurement": null,
       "at": "rust/gate/crates/land_run/src/lib.rs:CLAIMS_POLL_S"
-    },
-    {
-      "name": "MAX_AGE_S",
-      "value": 1200.0,
-      "date": "2026-10-26",
-      "measurement": null,
-      "at": "rust/gate/crates/claims/src/claims/flight.rs:MAX_AGE_S"
     }
   ],
   "triggers": [
@@ -34,15 +27,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_run/src/claims_wait.rs sorts a claims refusal into a stop or a wait, and words the stop"
+      "what": "rust/gate/crates/land_run/src/claims_wait.rs sorts a claims refusal into a stop or a wait, by the checks the project says are in flight, and words the stop"
     },
     {
       "kind": "tool",
       "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and a hand-in's that is not onto `staging`, of which there is none now"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/claims/src/claims/flight.rs keeps the marks of the checks in flight"
     },
     {
       "kind": "tool",

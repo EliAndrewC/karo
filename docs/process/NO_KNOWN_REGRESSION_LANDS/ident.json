@@ -1,9 +1,7 @@
 {
   "label": "RULED",
   "summary": "Work that broke something is not done and does not land until the break is mended, taken out or waived",
-  "values": [
-    {"name": "SEEDS", "value": 48, "date": "2026-10-17", "measurement": null, "at": "rust/maps/landing/src/cohort.rs:SEEDS#1"}
-  ],
+  "values": [],
   "triggers": [
     {
       "kind": "event",
@@ -17,11 +15,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/gates/cohort-gate.sh, run by scripts/sync-with-main.sh on a gated push, refuses engine work whose landing cohort is missing or holds a seed that got worse"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/maps/landing/src/cohort.rs decides it, and cohort/known.rs beside it reads each seed against its baseline"
+      "what": "scripts/sync-with-main.sh asks a project's own cohort-gate on a gated push, and refuses the push where it does; this project has none"
     },
     {
       "kind": "checklist",

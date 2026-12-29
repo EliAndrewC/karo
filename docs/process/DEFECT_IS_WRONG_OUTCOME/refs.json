@@ -87,6 +87,10 @@
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
       "name": "524 T63"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
+      "name": "docs/process/tooling-checklist.md"
     }
   ],
   "rules": [

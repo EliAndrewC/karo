@@ -16,10 +16,8 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it: an Agent call whose prompt repeats a block of an earlier one is refused"},
-    {"kind": "tool", "what": "rust/maps/agent_sync/src/lib.rs cites it: make agent-sync writes a shared source into its agents' files, and its test fails a copy that differs"},
     {"kind": "tool", "what": "rust/gate/crates/lane_tier/src/snapshot/copies.rs cites it: synced writes a stale copy again on staging's tip before the tier takes it"},
     {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch.rs cites it: cache_flags gives the lane's headless launches their flags"},
-    {"kind": "tool", "what": "rust/gate/crates/pages/src/runner.rs cites it: floor_flags gives a page session its flags"},
     {"kind": "tool", "what": "rust/gate/crates/trials/src/measure/model_trial/runs.rs cites it: hold keeps a trial's next run until the one before it is answered"},
     {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs cites it: a runner-started builder's waiting call is cut to what its message has left of 240 s, or refused where a cut would lose its run"},
     {"kind": "checklist", "what": "question 7 of docs/process/question-lists/token-efficiency.md asks it of work on what an agent opens with or how it is started"}

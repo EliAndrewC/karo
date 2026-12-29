@@ -35,10 +35,6 @@
     {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs refuses a builder's timed trial, a build made for one, a callgrind run or a replay over past cases once the task's have taken 10 minutes"},
     {"kind": "checklist", "what": "question 13 of docs/process/question-lists/speed-ups.md, and question 5 of measurements.md for a report of a run by its steps, ask which turns could have been one command and which steps could run side by side"},
     {
-      "kind": "tool",
-      "what": "make work-budget-review refuses a push past a stage's accepted count"
-    },
-    {
       "kind": "checklist",
       "what": "docs/process/question-lists/speed-ups.md, attached by make task-add"
     },

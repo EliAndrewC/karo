@@ -17,9 +17,9 @@
     {"kind": "looks", "task": "S1310", "rule": "plan_text_held", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=record-edit EVENT=blocked FULL=1 whose context holds 'voids its verdict' and '(escape'; 4 of 4 from 2026-12-09 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the other refusals of the same listing whose context names no escape; 0 of 375 from 2026-12-09 to 12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: refusals in that listing of a held section, with those of make guard-log GUARD=check-bundle EVENT=blocked FULL=1 that say 'is already ruled'; 4 and 13 from 2026-12-09 to 12-26, below 1 at the third look is a miss"}}}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/maps/guards/src/guards/check_bundle_hooks.rs and rust/maps/guards/src/guards/pair_hooks/review.rs refuse a check before its task's decisions"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/task.rs (karo-gate plan decided) says whether a check's task is decided, and rust/guard/shared/event_log/src/own.rs which task a check serves; a guard that a project lists asks them and refuses, and this project lists none"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs and rounds/freeze.rs hold the page and the round, and close a silent check"},
-    {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs asks the page and the round again for make apply-edits (rust/gate/crates/record/src/record/apply_edits/frozen.rs), before it writes a block"},
+    {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs asks the page and the round again for the program that puts a reply's edits in, before it writes a block"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/planhold.rs holds a plan section under review and restores it"}
   ],
   "self_assessment": [

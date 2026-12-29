@@ -318,6 +318,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/task.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/gate/crates/plan/src/plan/task/tests"
     },
     {
@@ -347,6 +351,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/guard/shared/event_log/src/own.rs"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",

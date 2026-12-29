@@ -49,10 +49,10 @@
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_brief/rule.rs tells the builder of the rule and what has changed of it since the filing"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions.rs holds the block of questions, and rust/gate/crates/task_add/src/task_add/questions.rs writes it into a tooling task's file"},
     {"kind": "checklist", "what": "docs/process/tooling-checklist.md, its questions on a process change, and question 10 of docs/process/hand-edit-checklist.md"},
-    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions/answers/change.rs refuses a task with no rule or an open question, at make decide; change/left_out.rs one whose answers leave out an entry to read first, which rust/gate/crates/process_checks/src/checks/process_idents/rule_history/left_out.rs finds, or whose none was weighed against no rule"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions/answers/change.rs refuses a task with no rule or an open question, at make decide; change/left_out.rs one whose answers leave out an entry to read first, which rust/gate/crates/plan/src/plan/rule_history/left_out.rs finds, or whose none was weighed against no rule"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule_first/rounds.rs keeps each verdict on a rule, rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs clears a verdict whose findings named no harm, once each is mended, rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs what the six questions took, and rust/gate/crates/measure/src/measure/process_changes.rs, make process-changes, reads both"},
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs refuses the hand-in of a process change with no citation, entry or looks trigger"},
-    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs, make rule-history, prints the earlier attempts, and rust/gate/crates/plan/src/plan/bundle/rule_history.rs puts them in a plan review's bundle"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule_history.rs, make rule-history, prints the earlier attempts, and rust/gate/crates/plan/src/plan/bundle/rule_history.rs puts them in a plan review's bundle"},
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs refuses a finished task that changes or adds a rule whose history does not name it"}
   ],
   "self_assessment": [

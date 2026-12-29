@@ -15,11 +15,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checkpoint/src/checkpoint.rs keeps the hour, the opening, the hold of make tick and the switch"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/maps/guards/src/guards/pair_hooks.rs refuses a gate or a dispatch past the hour, asking checkpoint.rs"
+      "what": "rust/gate/crates/checkpoint/src/checkpoint.rs keeps the hour, the opening, the hold of make tick and the switch, and says whether a gate or a dispatch is past the hour; the guard that refused one on its word left with the map project"
     }
   ],
   "self_assessment": [

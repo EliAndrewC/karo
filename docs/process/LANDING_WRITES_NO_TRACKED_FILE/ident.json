@@ -17,10 +17,6 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs and page.rs write the compared files into the hand-in's commit"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/claims/src/claims/carry/staged.rs reads staging's carries and known drifts for the claims gate"
     }
   ],
   "self_assessment": [

@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "item 12 of docs/process/approach-checklist.md, asked before any fix"
+      "what": "item 12 of docs/process/tooling-checklist.md, asked before any fix"
     },
     {
       "kind": "reviewer",
