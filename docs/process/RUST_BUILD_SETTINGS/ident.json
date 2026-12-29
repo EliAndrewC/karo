@@ -3,6 +3,7 @@
   "summary": "The Rust workspace's build and lint settings are set by what each was measured to cost, and an exception is named",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2715", "rule": "own_crates_unoptimized", "past_cases": "caught 68 of 68, stopped 0 of 1628", "figures": {"works": {"target": "pace-report", "figure": "(?s).*optimized-s ([0-9.]+)", "above": 3, "before": 5.6, "clock": true}, "unbroken": {"target": "pace-report", "figure": "(?s).*crate-times-usual ([0-9.]+)", "above": 3, "before": 2.2, "clock": true}, "used": {"by_hand": "the session: compiles of serde_derive at `opt 0` since the landing, in the units of the event logs' Phase lines but those of step tool-build, which were at 0 before; one or more", "no_command": "the event logs' lines are kept by day and no target prints one crate's"}}},
     {
       "kind": "looks",
       "task": "S2217",

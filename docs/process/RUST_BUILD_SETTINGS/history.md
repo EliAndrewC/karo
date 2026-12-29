@@ -194,3 +194,16 @@
 - **Taken**: `unchanged_from_cache`: every crate it builds is asked of the cache. Its test programs are still compiled, 228 of those seconds: the cache keeps none.
 - **Measurements**: `measurements/2026-12-27/standalone-s2216-second-tree/results.md`.
 - **Reopens**: under 80% (a GUESS) of the libraries it asks for served over a day, by its `units.py`.
+
+## The compile-time libraries unoptimized (2026-12-29, S2715)
+
+- **Weighed**: `serde_derive`, `syn`, `quote` and `proc-macro2` at 0 or at 2; or a new tree given the compiled macro another way. A first attempt at this: 502 T02 put
+  `minijinja` at 0 for its own compile, and the shared cache (S1572, S1947) left out what it cannot keep.
+- **Rejected**: 2: `serde` from nothing takes 170 s of processor against 40, and a crate of 19 derives is checked after an edit in 1.95 s
+  against 1.97, which cannot be told apart. No test runs these four.
+- **Rejected**: the macro copied into new trees: sccache keeps no procedural macro, so it would be a second cache of ours, for the 20 s that are left.
+- **Rejected**: `build-override`, one setting for all such libraries: cargo puts `"*"` above it. Each is named.
+- **Rejected**: a check that names a new such library: there is one macro in the lock, and `optimized-s` of `make pace-report` shows the next.
+- **Taken**: 0, in `own_crates_unoptimized`. Every crate that stands on `serde` is compiled again once.
+- **Measurements**: `measurements/2026-12-29/standalone-s2715-macro-at-0/results.md`.
+- **Reopens**: a second procedural macro in `rust/Cargo.lock`, or `optimized-s` still over 3 a task.

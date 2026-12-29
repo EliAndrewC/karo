@@ -1,0 +1,25 @@
+# trial.sh cold 3
+opt2 serde-from-nothing wall/user/sys 49.362 175.257 7.612 load 37.93
+opt0 serde-from-nothing wall/user/sys 20.648 38.246 4.421 load 37.61
+opt0 serde-from-nothing wall/user/sys 19.039 36.680 4.208 load 34.64
+opt2 serde-from-nothing wall/user/sys 41.473 168.910 6.487 load 31.07
+opt2 serde-from-nothing wall/user/sys 41.238 167.101 6.957 load 32.80
+opt0 serde-from-nothing wall/user/sys 24.893 42.590 4.902 load 34.44
+# trial.sh edit 6
+opt2 first-check wall/user/sys 111.596 295.292 17.867 load 32.13
+opt2 queue-checked-again wall/user/sys 3.075 2.133 0.551 load 36.40
+opt0 first-check wall/user/sys 87.783 155.918 14.724 load 36.40
+opt0 queue-checked-again wall/user/sys 3.506 2.224 0.636 load 33.73
+opt0 queue-checked-again wall/user/sys 2.443 1.875 0.519 load 33.35
+opt2 queue-checked-again wall/user/sys 3.812 1.939 0.555 load 33.35
+opt2 queue-checked-again wall/user/sys 3.002 2.181 0.657 load 33.01
+opt0 queue-checked-again wall/user/sys 2.532 1.891 0.554 load 33.17
+opt0 queue-checked-again wall/user/sys 2.658 2.085 0.541 load 33.17
+opt2 queue-checked-again wall/user/sys 2.433 1.798 0.520 load 32.75
+opt2 queue-checked-again wall/user/sys 2.255 1.703 0.494 load 32.75
+opt0 queue-checked-again wall/user/sys 2.338 1.775 0.538 load 31.97
+opt0 queue-checked-again wall/user/sys 2.538 1.979 0.539 load 31.97
+opt2 queue-checked-again wall/user/sys 2.482 1.954 0.499 load 31.57
+# trial.sh cold 1
+opt2 serde-from-nothing wall/user/sys 47.148 169.985 7.170 load 24.51
+opt0 serde-from-nothing wall/user/sys 24.271 42.560 5.161 load 31.26

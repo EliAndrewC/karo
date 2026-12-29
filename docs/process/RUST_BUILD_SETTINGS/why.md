@@ -10,6 +10,8 @@ seems to.
     shipped guard now. Seven of the eight took 1,185 s of processor to compile from nothing at 2 and take 170 at 0, for suites 7 s dearer
     together; the eighth, `karo_guard_command_rules`, took 115 to 145 and takes 18.
   - `minijinja` is at 0 because the status line's template alone runs in it, once a refresh, so its compile is what it costs.
+  - `serde_derive` and the three libraries it alone stands on run while another crate compiles and in no test. The compiler cache keeps no
+    procedural macro, so each new build directory compiled it, and all that stands on `serde` waited.
   - The crates the guard shares with the gate are at 0, though their tests were measured at about three times the processor time there
     and the guard's at about twice. Whether to raise them is an open task.
 - `no_debug_info`: without it the guard's test build was 399 MB against 693 MB, its build and test times within the noise. A panic's
