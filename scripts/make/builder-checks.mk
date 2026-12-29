@@ -53,7 +53,8 @@
 # citations at the end of a run of over 20 min. So these all run, each red printed, and one red or more ends it there: no test, no
 # compile, no build slot.
 # THEY RUN TOGETHER, AND WHAT FOLLOWS ANOTHER SAYS WHY (S2905; the GM, 2026-12-29: "what else could be parallelized and isn't"):
-# - which build answers (`there`), the base and the reading of the tree come first, since every check is handed all three;
+# - which build answers (`there`, asked of the two programs) and the reading of the tree start at once (S2900), then the base, which such a
+#   build tells: they come first, since every check is handed them all;
 # - the ask of staging, the format's question, md-size, process-idents, feature-sets and make-lists then start at once. The one that
 #   writes is process-idents, a decision's refs.json, which none of the others judges. The words of each are held and printed in this order;
 # - where process-idents wrote, the tree is read once more, and the test run told which file;
@@ -124,9 +125,10 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	KARO_STEP_SPANS=$$(mktemp) && export KARO_STEP_SPANS; trap '$(SPANS_TOLD)' EXIT; \
 	$(if $(strip $(CRATE) $(LAST_RUN_OK) $(filter 1,$(BUILDER_AUDIT_REGISTER) $(BUILDER_LINT) $(BUILDER_COVER))),,if held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" stands --keep); then printf 'builder-checks: the green of the checks that compile nothing still stands, so none ran: nothing they read has moved since (LAST_RUN_OK="<reason>" runs them)\n'; exit 0; fi;) \
 	seen() { [ -n "$$held" ] || held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || held=; }; \
-	there() { KARO_GATE_PRINT_FRESH=1 KARO_GATE_AS_BUILT=1 "$$g" "$$1"; }; r=$$(there rust); h=$$(there check); \
+	there() { KARO_GATE_PRINT_FRESH=1 KARO_GATE_AS_BUILT=1 "$$g" "$$1"; }; \
+	e=$$(mktemp -d) || exit 1; there rust > "$$e/r" & there check > "$$e/h" & seen; wait; r=$$(cat "$$e/r"); h=$$(cat "$$e/h"); rm -rf "$$e"; \
 	ran() { p=$$(cat "$${1%/*}/commit" 2>/dev/null); git -C "$$top" rev-parse -q --verify "$${p:-HEAD}^{commit}" || echo HEAD; }; \
-	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; seen; export KARO_GATE_KEPT_SAID=1; \
+	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; export KARO_GATE_KEPT_SAID=1; \
 	asks_meets() { "$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ]; }; \
 	asks_format() { q rust format --changed --check $(foreach c,$(CRATE),--crate "$(c)") || { [ $$? -eq 2 ] && printf 'builder-checks: format --changed --check skipped - the karo-rust that ran predates it (S2904)\n'; }; }; \
 	asks_size() { q check md-size --base "$${b:-HEAD}"; }; \

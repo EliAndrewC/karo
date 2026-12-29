@@ -282,7 +282,7 @@ echo "case 9: make builder-checks compiles nothing past a quick check's red (497
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
-[ -z "\${KARO_GATE_PRINT_FRESH:-}" ] || { echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
+[ -z "\${KARO_GATE_PRINT_FRESH:-}" ] || { [ ! -e "$T/opening" ] || . "$T/opening"; echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
 [ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
 [ ! -e "$T/together" ] || . "$T/together"
 [ "\$1" != check ] || echo "\${KARO_GATE_AS_BUILT:-}" >> "$T/handed"
@@ -335,11 +335,21 @@ EOF
 steps '1 check process-idents'; rm "$T/together"
 ok "the quick checks and the ask of staging run together, and one's red still stops the run" \
    '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && [ "$(wc -l < "$T/begun")" = 3 ] && [ ! -e "$T/alone" ]'
+# S2900: would catch the two asks which build answers and the first reading of the tree put in a row again: each ask goes on only once the
+# other has begun and the reading is told, or says after ten seconds that it stood alone
+cat > "$T/opening" <<'EOF'
+touch "$KARO_STEP_SPANS.$1"; n=0
+until [ -e "$KARO_STEP_SPANS.rust" ] && [ -e "$KARO_STEP_SPANS.check" ] && grep -q ^green-tree: "$KARO_STEP_SPANS"; do
+  n=$((n + 1)); [ "$n" -le 100 ] || { echo "$1 stood alone" >&2; break; }; sleep 0.1
+done
+EOF
+steps ''; rm -f "$T/opening"
+ok "which build answers is asked for both programs beside the reading of the tree" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && case $OUT in *"stood alone"*) false ;; *) true ;; esac'
 # S2225: which build answers is asked once a program and handed on, and the time between the checks told to the event log in one call.
 # Would catch a check that asks again, and a step of the recipe that nothing logs.
 echo "$T/some/karo-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; steps ''; rm "$T/ran"
 ok "the build that answers is asked once, and handed to every check" \
-   '[ "$RC" = 0 ] && [ "$(paste -sd, "$T/there")" = rust,check ] && [ "$(sort -u "$T/handed")" = "$T/some/karo-gate" ]'
+   '[ "$RC" = 0 ] && [ "$(sort "$T/there" | paste -sd,)" = check,rust ] && [ "$(sort -u "$T/handed")" = "$T/some/karo-gate" ]'
 ok "the steps between them are logged in one call" \
    '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks green-tree:.* meets-staging:" "$T/told"'
 rm -f "$T/told"; steps '1 check md-size'

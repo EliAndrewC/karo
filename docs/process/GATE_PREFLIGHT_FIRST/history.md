@@ -82,3 +82,13 @@
   new by turns: 5.1 against 4.3 s over 10 pairs at a load of 48 to 69 (BETTER), 3.0 against 2.7 over 12 at a load near 20 (CANNOT TELL).
 - **Rejected**: the hand-in's lists beside its ledger rows: 184 `refs.json` name the ledger's files.
 - **Reopens**: a check of these that writes a file another judges, or the span at 1.25 times the longest check or above (a GUESS).
+
+## The opening of `make builder-checks` runs side by side (2026-12-29, S2900)
+
+- **Weighed**: a further attempt after S2225, S2286 and S2905, not enough because other: S2225 asked once which build answers, S2286 read the tree once, and
+  S2905 started the checks together, each leaving what every check is handed in a row before them.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. The two asks which build answers and the first reading of the tree start at once.
+- **Measurements**: that opening alone, 25 times each way by turns at a load of 40 to 46 on 22 cores: a median 0.93 s to 0.47.
+- **Rejected**: the step lines and the kept output written after the run has answered: 0.1 s, and a stopped run would lose them.
+- **Rejected**: the last reading of the tree left out: it alone shows that nothing moved while the checks read.
+- **Reopens**: a median of 0.6 s (GUESS) or above from the end of `run-start` to the start of `base` over a day's runs.
