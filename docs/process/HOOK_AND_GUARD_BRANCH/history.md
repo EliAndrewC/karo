@@ -91,3 +91,13 @@
 - **Taken**: such a project's GitHub is its origin's, read over HTTPS, since the origin may be the GM's own by SSH.
 - **Rejected**: a setting that names the project's GitHub: the origin says it already.
 - **Reopens**: a sync, take or push of another project that finds no script, answers for another tree, or reaches our GitHub.
+
+## The running build follows while Karo alone is worked (2026-12-29, S2946)
+
+- **Weighed**: a further attempt after F532.T33, not enough because its command waited for a person: its own `Reopens` foresaw a mended fault that
+  stood because nobody moved the build. S2916 reached `develop` at 3:09 PM ET and was unused until the move by hand at 3:33 PM ET.
+- **Taken**: `running_build_named`, changed: `develop`'s refresh moves the build while no other project is worked, and a step back is held.
+- **Taken**: `make lane` names the hand-ins on `develop` that are not in use, since the GM was told of one as in effect.
+- **Rejected**: the link taken away while Karo alone is worked: the other project's settings and Makefile start the tools through it.
+- **Rejected**: a step back that the next good build undoes: that build may hold the same fault, and builds come minutes apart.
+- **Reopens**: a good build unused for an hour with no hold and no other project worked, or a hold that nobody remembered.

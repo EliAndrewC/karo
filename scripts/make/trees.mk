@@ -51,5 +51,5 @@ project-add:   ## [project] a project added to this running container, with no r
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" project-add "$$NAME" "$(AT)" "$(FOLDER)"
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 .PHONY: running-build
-running-build:   ## [project] the one build of the tools that every project's hooks and commands run: which it is, the newest good one, and the kept ones; TO= moves it, forward or back, and nothing else does; refused for a build that is not on develop, is not kept whole or does not start; with none named yet, develop's newest good build runs (F532.T33)   [TO=<commit>|newest|back]
+running-build:   ## [project] the one build of the tools that every project's hooks and commands run: which it is, the newest good one, and the kept ones; while the tools' own project alone is worked it follows the newest good one by itself (S2946); TO= moves it, forward or back, and a build named by commit or by back is held till TO=newest; refused for a build that is not on develop, is not kept whole or does not start; with none named yet, develop's newest good build runs (F532.T33)   [TO=<commit>|newest|back]
 	@"$(TOOLS_AT)/scripts/hooks/lib/tool-running.sh" "$(TO)"

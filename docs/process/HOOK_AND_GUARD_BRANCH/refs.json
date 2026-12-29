@@ -10,6 +10,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/gate/crates/lane/src/lane/in_use.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
@@ -123,7 +127,15 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/lib/tool-running.sh",
@@ -202,6 +214,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/layout.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
+    "rust/gate/crates/lane/src/lane/in_use.rs",
+    "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane_batch/src/built/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
@@ -252,6 +266,10 @@
     "tests/hooks/test-project-tools.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": ".settings/project/projects.toml"
+    },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
       "name": "rust/guard/shared/os/src/bounded.rs"
@@ -311,6 +329,14 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2861"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2916"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2946"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -395,6 +421,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
       "name": "532 T40"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": ".settings/project/projects.toml"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -487,6 +517,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2861"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2946"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -640,6 +674,14 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/in_use.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/queued.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

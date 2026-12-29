@@ -44,6 +44,11 @@ pub(crate) trait Asks {
     // The line that says `origin/main` has not moved while `develop` is ahead of it; none where it is not so.
     fn main_report(&self, common: &Path, now: f64) -> Option<String>;
 
+    // The commit of the tools' build that every hook and command runs; none where no build is kept.
+    fn running(&self) -> Option<String> {
+        std::fs::read_to_string(karo_queue::builder_queue::tool_wait::build_file()).ok()
+    }
+
     // The directory that the machine's processes are read under.
     fn proc(&self) -> PathBuf {
         PathBuf::from("/proc")

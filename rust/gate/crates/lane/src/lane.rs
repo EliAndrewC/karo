@@ -445,16 +445,14 @@ fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
         .main_report(common, hold::now())
         .map(|l| l + "\n")
         .unwrap_or_default();
+    let queued = r.queued(common, asks);
+    let unused = in_use::line(&r.hand_ins, &queued.on_develop, asks);
     reply(
         // each runner's supervisor and its last restart or gave-up line, after the tier's
         held + &detection
             + &tree
-            + &report(
-                &r.world(),
-                &r.subjects,
-                &repairs,
-                r.queued(common, asks).promoted,
-            )
+            + &report(&r.world(), &r.subjects, &repairs, queued.promoted)
+            + &unused
             + &ticked
             + &built
             + &check
@@ -571,6 +569,7 @@ impl Reading {
             .as_ref()
             .map(|h| commits.iter().filter(|c| h.contains(*c)).count());
         let on_staging = held
+            .as_ref()
             .map(|h| {
                 commits
                     .iter()
@@ -582,6 +581,7 @@ impl Reading {
         Queued {
             waiting: commits.len(),
             promoted,
+            on_develop: held.unwrap_or_default(),
             on_staging,
         }
     }
@@ -596,6 +596,7 @@ struct Queued {
     waiting: usize,
     // Those `develop` holds; none where there is no `staging`.
     promoted: Option<usize>,
+    on_develop: BTreeSet<String>,
     // The commits of the rest, on `staging` alone: promotion's; none where there is no `staging`.
     on_staging: Vec<String>,
 }
@@ -788,6 +789,7 @@ pub fn report(
 }
 
 mod develop_fix;
+mod in_use;
 mod stop;
 mod ticked_ejected;
 

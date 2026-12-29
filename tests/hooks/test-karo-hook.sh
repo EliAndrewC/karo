@@ -198,7 +198,7 @@ is "a build kept before its scripts were" "$M" "$(cat "$TOOLS/good/main-checkout
 tools_shell_none "$TOOLS/good.$S2"; echo "$S2" > "$TOOLS/good.$S2/commit"; tools_refresh "$C" "$S2" > /dev/null 2>&1
 has "a refusal is the tools' notice" "its hooks' shell has a syntax error in scripts/hooks/lib/guardlog.sh, so every hook runs develop's last good one" "$(cat "$TOOLS/notice" 2>/dev/null)"
 
-echo "6b. the running build: named by one command, run by every hook and command, moved by nothing else"
+echo "6b. the running build: named by one command, run by every hook and command, moved by nothing else while another project is worked"
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a call follows develop's newest once a build is named, where the refresh or
 # the pruning takes it away, or where a build that passed no promotion is named
 running() { KARO_TOOLS_DIR="$TOOLS" "$ROOT/scripts/hooks/lib/tool-running.sh" "$@" 2>&1; }
@@ -249,6 +249,34 @@ is "the search program is the one that build holds" "$TOOLS/side/running.l7r-emb
   "$( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_use "$C" l7r-embed; echo "$TOOLS_BIN $(readlink "$TOOLS/side/running.l7r-embed")")"
 is "...and the one before it is named, which the pruning spares" "l7r-embed.$S2" "$(readlink "$TOOLS/side/before.l7r-embed")"
 is "...so is a program that the project lists" "karo-shop-stock.$S1" "$(readlink "$TOOLS/side/running.karo-shop-stock")"
+
+echo "6b2. it follows develop's newest good build while the tools' own project alone is worked, but for a step back"
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a mended tool stands unused once built, where a step back is undone by the next
+# refresh, or where the build moves by itself under another project that is worked
+was=$(at); before=$(readlink "$TOOLS/running.before"); git -C "$C" checkout -q -f --detach "$S2"
+next() { # <other project worked>: a commit of develop that says so, its build kept, and develop's refresh over it; S6 the commit
+  mkdir -p "$C/.settings/project"; printf 'factory = "karo"\nother = "%s"\n# %s\n' "$1" "$RANDOM$RANDOM" > "$C/.settings/project/projects.toml"
+  S6=$(commit "worked: $1"); git -C "$C" branch -f develop "$S6"; programs "$TOOLS/good.$S6"; echo "$S6" > "$TOOLS/good.$S6/commit"
+  REFRESHED=$(tools_refresh "$C" "$S6" 2>&1)
+}
+rm -f "$TOOLS/running.held"; next beside
+is "another project is worked: the refresh leaves the build that runs" "$was" "$(at)"
+has "...and it is said" "another project is worked, so it moves by make running-build TO= alone" "$(running)"
+next ""; first=$S6
+is "Karo alone is worked: the new good build is in use at once" "good.$S6" "$(at)"; has "...said in the refresh's log" "running-build: ${S6:0:10} is in use" "$REFRESHED"
+has "...and by the command" "it follows develop's newest good build by itself" "$(running)"
+hook PreToolUse; is "...a hook runs it" 0 "$RC"; is "...the one it was moved from is kept for the step back" "$was" "$(readlink "$TOOLS/running.before")"
+next ""; second=$S6; is "...so the next" "good.$S6" "$(at)"
+is "the source is kept beside those two alone" "$(printf '%s\n' "good.$first" "good.$second" | sort | paste -sd' ')" \
+  "$(for d in "$TOOLS"/good.*/source; do d=${d%/source}; echo "${d##*/}"; done | sort | paste -sd' ')"
+has "a step back is said to hold" "HELD there since 20" "$(running back)"; next ""
+is "...and the next good build leaves it" "good.$first" "$(at)"
+running "$second" > /dev/null; next ""; is "...as it does a build named by its commit" "good.$second" "$(at)"
+running newest > /dev/null; is "newest ends the hold" "good.$S6 no" "$(at) $([ -e "$TOOLS/running.held" ] && echo yes || echo no)"
+next ""; is "...and it follows again" "good.$S6" "$(at)"; last=$S6
+export GUARD_RC=1; next ""; unset GUARD_RC
+is "a build that does not start is not moved to" "good.$last" "$(at)"; has "...and that is said" "is not in use: make running-build says which build runs" "$REFRESHED"
+running "$S1" > /dev/null; ln -sfn "$before" "$TOOLS/running.before"; rm -f "$TOOLS/running.held"
 
 echo "6c. another project, with no scripts of its own: its hook settings and its small Makefile start the running build"
 P="$TMP/other"; git init -q "$P"; git -C "$P" commit -q --allow-empty -m base; git -C "$P" worktree add -q --detach "$P/w"

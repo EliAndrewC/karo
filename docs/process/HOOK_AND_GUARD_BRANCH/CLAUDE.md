@@ -18,8 +18,10 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   with exit 97. No other copy is asked: the call goes through unguarded, its reader is told, and the guard log has it as `past-bound`.
 - `failed_build_falls_back`: while `develop`'s last build of the tools stands failed, the last build that passed goes on running.
 - `running_build_named`: once `make running-build TO=<commit>|newest|back` has named a build, that one runs for every project's hooks and
-  commands, in place of `develop`'s newest, and nothing else moves it. It is a kept build that `develop` holds and that starts. With no
-  `TO=` the command says which build runs. Until one is named, `develop`'s newest good build runs. A builder's tree may still run the
+  commands, in place of `develop`'s newest. It is a kept build that `develop` holds and that starts. While the tools' own project alone is
+  worked (`other` empty in `.settings/project/projects.toml`), each refresh moves it to the newest good build; while another is, the command
+  alone does. A build named by commit or by `back` is held until `TO=newest`. With no `TO=` the command says which build runs, and whether
+  it is held; `make lane` names the hand-ins on `develop` that it lacks. Until one is named, `develop`'s newest good build runs. A builder's tree may still run the
   kept build nearest its own code, or its own. Another project's own programs are built from that project's `develop` on the running
   build's source, and again when either moves; a builder's tree there that changed such a program builds and runs its own.
 - `failed_build_opens_repair`: a tip of `develop` whose tools do not build for its code opens one repair, handed out before other work; a

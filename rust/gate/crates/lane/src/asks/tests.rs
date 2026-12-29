@@ -296,6 +296,11 @@ impl Asks for Told<'_> {
         None
     }
 
+    // What the test wrote as the running build's commit, in the clone.
+    fn running(&self) -> Option<String> {
+        std::fs::read_to_string(self.root()?.join(".git/running")).ok()
+    }
+
     // The processes the test showed ([`shown`]) and no other: a reading of all the machine's takes longer the more of them run.
     fn proc(&self) -> PathBuf {
         self.root().map(|r| r.join(PROC)).unwrap_or_default()

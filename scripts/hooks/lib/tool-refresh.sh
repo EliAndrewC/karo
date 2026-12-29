@@ -462,6 +462,10 @@ tools_refresh() {
   [ -z "$TOOLS_SHELL_WHY" ] || printf "l7r-tools: develop's %s: its hooks' shell %s, so every hook runs %s until develop's next build (%s)\n" \
     "${sha:0:10}" "$TOOLS_SHELL_WHY" "$([ -e "$TOOLS/good/main-checkout" ] && echo "develop's last good one" || echo "the main checkout's")" "$TOOLS/build.log" | tee "$TOOLS/notice"
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
+  # into use, where the running build follows develop (tool-running.sh), by that build's own copy: this one's folder may be pruned by now
+  # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+  local follow=$TOOLS/good/scripts/hooks/lib/tool-running.sh
+  [ ! -x "$follow" ] || KARO_TOOLS_DIR=$TOOLS "$follow" follow < /dev/null || echo "l7r-tools: ${sha:0:10} is not in use: make running-build says which build runs"
 }
 
 # tools_prune <clone> <sha>...: the kept builds past KARO_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)

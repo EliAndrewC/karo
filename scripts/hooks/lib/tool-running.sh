@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# tool-running.sh [<commit>|newest|back] - THE RUNNING BUILD (F532.T33): which kept build of the tools every project's hooks and commands
-# run, said, or moved to another good one. `make running-build [TO=]` runs it, and nothing else moves the build.
+# tool-running.sh [<commit>|newest|back|follow] - THE RUNNING BUILD (F532.T33): which kept build of the tools every project's hooks and
+# commands run, said, or moved to another good one: by `make running-build [TO=]`, or by develop's refresh (`follow`).
+#
+# IT FOLLOWS DEVELOP'S NEWEST GOOD BUILD WHILE THE TOOLS' OWN PROJECT ALONE IS WORKED (S2946): each refresh ends by asking `follow`, which moves
+# it where `other` of develop's `.settings/project/projects.toml` is empty. WHY: S2916 reached develop at 3:09 PM ET on 2026-12-29 and
+# was in no hook before 3:33, when somebody thought of the command. While another project is worked, only the command moves it (532 plan D14). A STEP BACK HOLDS:
+# `back`, or a commit named, writes `running.held`, and nothing follows till `newest` takes that away.
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 #
 # `running`, beside `good` under TOOLS, is a link to a kept `good.<commit>/`. `good` goes on following develop, whose refresh builds each
-# tip and never touches `running`; the launchers ask `tools_run` (tool-source.sh) which of the two they run. Until the first move there is no
+# tip; the launchers ask `tools_run` (tool-source.sh) which of the two they run. Until the first move there is no
 # `running`, and every call runs `good`, as before this file. A GOOD BUILD is one develop holds, so it passed its promotion; that is kept
 # whole, with its scripts; and that still starts. `running.before` is the build it was moved from, which `back` returns to; `tools_prune`
 # keeps both. `running.log` has a line a move. The search and browser programs and a project's own follow by `side/running.<name>`, the newest kept one whose
@@ -35,6 +40,10 @@ running_say() {
     [ "$run" = "$new" ] || echo "newest good build: ${new:0:10}, $(git -C "$1" rev-list --count "$run..$new" 2>/dev/null || echo "?") commits on: make running-build TO=newest"
     tools_first "$TOOLS/running.before/commit"
     [ -z "$TOOLS_LINE" ] || echo "the one before: ${TOOLS_LINE:0:10}: make running-build TO=back"
+    if [ -e "$TOOLS/running.held" ]; then
+      tools_first "$TOOLS/running.held"; echo "HELD there since $TOOLS_LINE, so no newer build comes into use: make running-build TO=newest ends that"
+    elif running_alone "$1"; then echo "it follows develop's newest good build by itself, no other project being worked"
+    else echo "another project is worked, so it moves by make running-build TO= alone"; fi
   fi
   while IFS= read -r d; do
     sha=${d%/}; sha=${sha##*/good.}
@@ -42,6 +51,23 @@ running_say() {
       && echo "kept: $(git -C "$1" log -1 --format='%h %cI' --abbrev=10 "$sha")"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   return 0
+}
+
+# running_alone <clone>: true where develop's list of projects names no other one as worked; a list that is missing says nothing, so false
+running_alone() { git -C "$1" show refs/heads/develop:.settings/project/projects.toml 2>/dev/null | grep -qE '^other[[:space:]]*=[[:space:]]*""'; }
+
+# running_follow <clone>: the running build moved to develop's newest good one, where it is to follow (the header). The sources of the builds that
+# are neither it nor the one before go, 100 MB each and a move every few minutes
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+running_follow() {
+  local d
+  [ -e "$TOOLS/running/commit" ] && [ ! -e "$TOOLS/running.held" ] && running_alone "$1" || return 0
+  [ ! "$TOOLS/running" -ef "$TOOLS/good" ] || return 0
+  running_to "$1" newest follow > /dev/null || return 1
+  for d in "$TOOLS"/good.*/source; do
+    [ "$d" -ef "$TOOLS/running/source" ] || [ "$d" -ef "$TOOLS/running.before/source" ] || rm -rf "$d"
+  done
+  tools_first "$TOOLS/running/commit"; echo "running-build: ${TOOLS_LINE:0:10} is in use"
 }
 
 # running_link <target> <link>: the link swapped in one rename, so a call never finds none
@@ -74,7 +100,8 @@ running_source() {
   mv -T "$to/source.new" "$to/source"
 }
 
-# running_to <clone> <commit|newest|back>: the running build moved
+# running_to <clone> <commit|newest|back> [follow]: the running build moved. With `follow` no other project's programs are started on it: none is
+# worked, and a call there starts its own (`tools_check`)
 running_to() {
   local clone=$1 sha was= p
   case $2 in
@@ -86,6 +113,8 @@ running_to() {
   running_good "$clone" "$sha" || { echo "running-build: refused - ${sha:0:10} $RUNNING_WHY; make running-build lists the kept ones" >&2; return 1; }
   [ ! -e "$TOOLS/running" ] || { tools_first "$TOOLS/running/commit"; was=$TOOLS_LINE; }
   running_source "$clone" "$sha" || { echo "running-build: refused - the source of ${sha:0:10} could not be kept beside it" >&2; return 1; }
+  # before the move, so that a refresh beside it does not move it on
+  [ "$2" = newest ] || date -u +%FT%TZ > "$TOOLS/running.held" || return 1
   if [ "$sha" != "$was" ]; then
     printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
     [ -z "$was" ] || running_link "good.$was" "$TOOLS/running.before" || return 1
@@ -96,8 +125,9 @@ running_to() {
     # last, so that a move cut short is made whole by the same command again
     running_link "good.$sha" "$TOOLS/running" || return 1
     # every other project's programs are built on that build's source
-    for p in "$TOOLS"/projects/*/clone; do tools_first "$p"; [ -z "$TOOLS_LINE" ] || ( tools_side_start "$TOOLS_LINE" ); done
+    [ -n "${3:-}" ] || for p in "$TOOLS"/projects/*/clone; do tools_first "$p"; [ -z "$TOOLS_LINE" ] || ( tools_side_start "$TOOLS_LINE" ); done
   fi
+  [ "$2" != newest ] || rm -f "$TOOLS/running.held"
   running_say "$clone"
 }
 
@@ -107,5 +137,5 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   [ -n "$clone" ] || { echo "running-build: no shared tools are kept in $TOOLS" >&2; exit 1; }
   [ -n "${1:-}" ] || { running_say "$clone"; exit; }
   exec 8> "$TOOLS/running.lock"; flock 8
-  running_to "$clone" "$1"
+  if [ "$1" = follow ]; then running_follow "$clone"; else running_to "$clone" "$1"; fi
 fi

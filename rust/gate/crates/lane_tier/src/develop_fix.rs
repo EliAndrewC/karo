@@ -135,7 +135,7 @@ fn steps(f: &Fix, ask: &Ask) -> Result<String, No> {
     told(f, &read, &moved, ask.reason.trim())?;
     (f.refresh)(f.common);
     Ok(format!(
-        "develop-fix: {} is on develop as {} (from {}), tested and moved in {minutes} min; staging {} holds it\n{resumed}",
+        "develop-fix: {} is on develop as {} (from {}), tested and moved in {minutes} min; staging {} holds it. It is not in use before the tools' build of it runs: make lane says\n{resumed}",
         short(&read.sha),
         short(&moved.to),
         short(&moved.from),

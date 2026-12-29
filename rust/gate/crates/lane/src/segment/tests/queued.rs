@@ -167,3 +167,35 @@ fn a_category_on_hold_is_named_with_how_many_wait() {
     put(root, "specs/open/standalone-tasks/S1.md", task);
     assert_eq!(super::super::on_hold(&common), ["1 research"]);
 }
+
+// Catches a hand-in that `develop` holds told as in use while the build that hooks and commands run lacks it (S2946).
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_hand_in_on_develop_is_told_apart_from_one_in_use() {
+    let dir = repo("lane-in-use");
+    let root = dir.path();
+    staged(root);
+    let base = tip(root, "HEAD");
+    let c = hand_in(root, "494 T1");
+    point(root, "refs/heads/staging", &c);
+    point(root, "refs/heads/develop", &base);
+    let said = || {
+        let all = crate::lane::tests::ask(&["status"], root).stdout;
+        let line = all.lines().find(|l| l.to_lowercase().contains("in use"));
+        line.map(str::to_owned)
+    };
+    let runs = |sha: &str| std::fs::write(root.join(".git/running"), format!("{sha}\n")).unwrap();
+    runs(&base);
+    assert_eq!(said(), None, "on staging alone");
+    point(root, "refs/heads/develop", &c);
+    let lacks = format!("lane: ON DEVELOP, NOT IN USE: 1 hand-in(s), the newest 494 T1 ({}) - every hook and command runs the tools' build of {}, which lacks them (make running-build)", &c[..10], &base[..10]);
+    assert_eq!(said(), Some(lacks));
+    runs(&c);
+    let used = format!(
+        "lane: every waiting hand-in on develop is in use, by the tools' build of {}",
+        &c[..10]
+    );
+    assert_eq!(said(), Some(used));
+    std::fs::remove_file(root.join(".git/running")).unwrap();
+    assert_eq!(said(), None, "no build is known");
+}
