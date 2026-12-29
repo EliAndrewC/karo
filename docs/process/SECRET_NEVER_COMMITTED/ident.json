@@ -26,14 +26,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/archive/src/store/tests.rs",
-      "why": "the archive's lock, copies, captures and failures, not how the token reaches git"
-    },
-    {
-      "tests": "rust/gate/crates/archive/src/store/tests/e2e.rs",
-      "why": "an empty remote's first copy and push, with no token in it"
-    },
-    {
       "tests": "rust/gate/crates/ci/src/ci/config/tests.rs",
       "why": "the file's form, the order of the places looked in and a missing file's words"
     },

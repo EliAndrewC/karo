@@ -189,20 +189,12 @@
       "why": "the knobs' values, their list and where the record is found, with the record present or in a scratch tree"
     },
     {
-      "tests": "rust/maps/shared/src/switches/tests.rs",
-      "why": "how a research entry that is there reads"
-    },
-    {
       "tests": "rust/gate/crates/core/src/cohort/tests.rs",
       "why": "git's answer, a record's values and a port entry that is there"
     },
     {
       "tests": "rust/gate/programs/rest/src/tests.rs",
       "why": "the program's other verbs, which start no program of a project's list"
-    },
-    {
-      "tests": "rust/maps/checks/src/switches/tests.rs",
-      "why": "the switches as set, thrown and shown, their record present or in a scratch tree"
     },
     {
       "tests": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",

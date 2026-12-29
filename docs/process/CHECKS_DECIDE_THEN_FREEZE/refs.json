@@ -139,7 +139,6 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "docs/process/GUARD_MESSAGE_TERSE/ident.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -490,14 +489,6 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
       "file": "docs/process/claims-index.json",

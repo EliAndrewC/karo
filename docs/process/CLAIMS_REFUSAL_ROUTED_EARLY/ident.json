@@ -99,14 +99,6 @@
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs::a_candidate_with_no_engine_holds_nothing",
       "why": "plumbing: a tree with no engine has no claim to owe"
-    },
-    {
-      "tests": "rust/gate/crates/claims/src/claims/owed_in/tests.rs::a_key_s_unit_is_its_file",
-      "why": "plumbing: how a claim's key is read"
-    },
-    {
-      "tests": "rust/gate/crates/claims/src/claims/owed_in/tests.rs::specs_alone_and_a_tree_with_no_engine_owe_nothing",
-      "why": "plumbing: files no claim can bear on"
     }
   ]
 }

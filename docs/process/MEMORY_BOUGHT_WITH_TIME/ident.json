@@ -23,14 +23,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/building_maps/src/raster/tests.rs",
-      "why": "the host read, a render's refusals and the id map's, which share a file with the worker setting; no rule of this card"
-    },
-    {
-      "tests": "rust/embed/src/tests.rs",
-      "why": "the embedder's command line and where it finds its model, plumbing; the server's and the places' tests name the rule"
-    },
-    {
       "tests": "rust/gate/crates/measure/src/preflight/tests.rs",
       "why": "the preflight's own steps, GATE_PREFLIGHT_FIRST's; the test of a landing's bounded wait names its rule"
     },

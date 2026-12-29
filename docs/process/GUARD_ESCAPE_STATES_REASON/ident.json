@@ -23,14 +23,11 @@
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/core/src/logs/usage/tests.rs", "why": "the usage and goal records this file also writes, no escape in them"},
-    {"tests": "rust/gate/crates/pages/src/escape_log/tests.rs", "why": "where the log stands and that a failed write stops nothing (GUARD_FIRINGS_LOGGED), no rule of an escape"},
     {"tests": "rust/gate/crates/measure/src/measure/audit/tests.rs", "why": "the rest of what make audit prints and how it reads its rows (GUARD_FIRINGS_LOGGED), not the escapes it lists"},
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
-    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds, holds and batches this file also keeps, not the escape it reads"},
     {"tests": "rust/guard/shared/records/src/records.rs", "why": "where the run records stand in a checkout and its trees, not what an escape writes"},
-    {"tests": "rust/maps/checks/src/question_size/tests.rs", "why": "a question's size, its cap and its split (the other tests), not the record of a size edit let through"},
     {"tests": "rust/gate/crates/ci/src/ci/gated/tests.rs", "why": "the route and a gated push's conditions, not the record of an expedite"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs", "why": "the repeated block and the hand-launched wave (AGENT_SHARED_PROMPT_IN_FILE, AGENT_WAVE_THROUGH_WORKFLOW), not the record of an escape"},
     {"tests": "tests/hooks/test-agent-prefix-hooks.sh", "why": "the repeated block and the hand-launched wave (AGENT_SHARED_PROMPT_IN_FILE, AGENT_WAVE_THROUGH_WORKFLOW), not the record of an escape"}

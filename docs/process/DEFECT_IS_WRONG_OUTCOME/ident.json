@@ -15,7 +15,7 @@
     {
       "kind": "reviewer",
       "what": "Each mismatch names its fix and its effect",
-      "agent": "impl-drift"
+      "agent": "process-drift"
     }
   ],
   "self_assessment": [

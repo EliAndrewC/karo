@@ -41,6 +41,10 @@
       "name": "docs/process/tooling-checklist.md"
     },
     {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/criteria.md",
+      "name": ".claude/agents/process-drift.md"
+    },
+    {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
       "name": "docs/process/feature-work/part-2.md"
     },

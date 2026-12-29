@@ -61,10 +61,6 @@
       "why": "where a ruling is filed and what its accept closes, and how a fix waits for its landing"
     },
     {
-      "tests": "rust/gate/crates/claims/src/claims/carry/tests.rs",
-      "why": "the carry record, its switch and the claims gate's verdict on a push"
-    },
-    {
       "tests": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs",
       "why": "the wording and the width of a listing, and EXPLAIN=1's account of each row"
     },

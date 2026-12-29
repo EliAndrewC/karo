@@ -26,10 +26,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/maps/checks/src/switches/tests.rs",
-      "why": "the other switches, the knobs and how the command line answers"
-    },
-    {
       "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
       "why": "how every knob is read, set and shown, whichever it is"
     }
