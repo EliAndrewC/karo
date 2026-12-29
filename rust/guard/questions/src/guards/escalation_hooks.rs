@@ -7,8 +7,8 @@
 // the dispatch prompt is the escape.
 //
 // Promises: a Stop also reads the turn for a deferred one-off, held until it is on the owed list, and a standing change in how
-// the session works, held until the filter has ruled it - `promise.rs` the detection and the two rules, `owed.rs` the list and
-// its commands.
+// the session works is read here by its words and held by no Stop (`lapse.rs` has the message read) - `promise.rs` the detection and
+// the rules, `owed.rs` the list and its commands.
 //
 // A lapse of the session's own admitted to the GM with nothing that mends it is read for by a small model from the Stop's background
 // check, never here: `lapse.rs`. The GM's own words are read there too, for a correction that a question of our lists should have
@@ -682,7 +682,7 @@ fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let fire =
         |what: &str, rule: &str| log::fire("escalation", what, kind, rule, &event.input, session);
     if kind == FILTER {
-        // the filter is out until it returns, which the promise rule's Stop reads
+        // the filter is out until it returns, which the Stop over a question kept for the GM reads
         promise::filter_out(clone, true);
         disarm(clone);
         fire("permitted", "filter-ran");
@@ -775,7 +775,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
-        // the filter's return ends the promise rule's wait
+        // the filter's return ends that Stop's wait
         if field(&event.input, "agent_type") == FILTER {
             promise::filter_out(&clone, false);
         }

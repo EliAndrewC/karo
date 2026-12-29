@@ -98,3 +98,13 @@
   - `measurements/results/2026-12-29T20-00-00Z/`: 89 fresh messages, 12 of 12 serious cases caught and 18 of 21 edge, 11 of 45 held wrongly; one call against
     three; the second read of questions.
 - **Reopens**: over a third of the messages held found wrong by one who did not write them, or the GM meeting a question with no reason that nothing flagged.
+
+## The ruling on a promise goes with the hold that asked for it (2026-12-29, S2924)
+
+- **Weighed**: a further attempt after 461 T143, 461 T224 and 477 T559, not enough because the rule was too loose: a hold on words alone, which S2916 replaced. Weighed
+  now: `make promise-ruled` and `escalation-check`'s `MODE: PROMISE`, which only that hold asked for, left standing or taken out.
+  They had recorded 18 rulings from 2026-11-29 to 2026-12-23, 10 of them FILE; since 2026-12-15 the hold was escaped 43 times.
+- **Taken**: both are out, with the mode's page and the ranking of a FILE ruling's task (461 T224). `standing_change_ruled` reads as S2916 left it: the message
+  names what holds the promise. A task that holds one is ranked at its filing, by `make task-add BUGFIX=`.
+- **Rejected**: the command kept for a session that wants a ruling: a tool no step asks for is read and paid for, and tells its reader of a hold that is gone.
+- **Reopens**: a promise whose message named what holds it, broken all the same, more than once in a week.

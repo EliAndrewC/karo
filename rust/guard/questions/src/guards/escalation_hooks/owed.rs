@@ -1,11 +1,11 @@
-// The owed list and the promise rulings: the two files the promise rules ([`super::promise`]) read, and their commands - `make
-// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled`, `make stop-pass` ([`stop_pass`]) - with the replay that shows what the detection
+// The owed list, which the promise rules ([`super::promise`]) read, and its commands - `make
+// owe`, `make owed`, `make owed-done`, `make wait-for`, `make stop-pass` ([`stop_pass`]) - with the replay that shows what the detection
 // reads in a transcript, `karo-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
 //
-// Both files are in the clone's common git directory, one JSON line a row, so writing one is no tracked write and works while a
+// The list is in the clone's common git directory, one JSON line a row, so writing it is no tracked write and works while a
 // landing's gate runs, which is when items are owed: `karo-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state`
 // (`open` or `done`), `reminded` (the seconds it was last named by a held Stop), and once closed `done` and `done_note`; an
-// item's id is its line number. `karo-promises.jsonl` - `utc`, `ruling`, `promise`, `named`.
+// item's id is its line number.
 //
 // Only a due item is named, since naming every open item at each Stop and prompt costs a turn and its text each time. An item is
 // due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]), or a condition that holds
@@ -33,34 +33,22 @@ use karo_lane::owed_due::stamp;
 use karo_lane::owed_due::{locked, named, AtWork, GM_NEWS};
 use karo_lane::wait_for;
 use karo_lane_facts::wait_cond;
-use karo_records::features::{task_file, task_view};
 use reads::Reads;
 
 // GUESS knob (no measurement yet; `KARO_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const HOLD_MINUTES: u64 = 60;
-// GUESS knob (`KARO_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over an open
-// promise before the check is taken as lost. About five times the longest run of that check found, 110 s; most take about half a
-// minute.
-// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
-const WAIT_MINUTES: u64 = 10;
 // CONVENTION: how many due items the prompt's note names before `and <n> more due`.
 const NOTED: usize = 3;
 // GUESS knob: how many significant words a promise's line shares with an open item's note and trigger for the item to hold it. A
 // promise and the item that recorded it have been seen to share five.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const SHARED: usize = 3;
-const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
     let set = karo_text::env::opt("KARO_OWED_HOLD_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(HOLD_MINUTES)
-}
-
-pub(crate) fn wait_minutes() -> u64 {
-    let set = karo_text::env::opt("KARO_PROMISE_WAIT_MINUTES");
-    set.and_then(|v| v.parse().ok()).unwrap_or(WAIT_MINUTES)
 }
 
 // Now, in seconds: a suite's `KARO_OWED_NOW`, else the clock.
@@ -76,10 +64,6 @@ pub(crate) fn dir(clone: &Path) -> PathBuf {
 
 fn owed_file(clone: &Path) -> PathBuf {
     dir(clone).join("karo-owed.jsonl")
-}
-
-fn rulings_file(clone: &Path) -> PathBuf {
-    dir(clone).join("karo-promises.jsonl")
 }
 
 pub(super) fn rows(path: &Path) -> Vec<Value> {
@@ -606,108 +590,6 @@ fn close(row: &mut Value, note: &str) -> String {
     field(row, "note").to_owned()
 }
 
-// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
-fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
-    if !RULINGS.contains(&ruling) || promise.trim().is_empty() {
-        return no(&format!(
-            "make promise-ruled: RULING= is one of {} and PROMISE=\"<its words>\" is required",
-            RULINGS.join(", ")
-        ));
-    }
-    if ruling != "NOT-ENFORCED" && named.trim().is_empty() {
-        return no(&format!("make promise-ruled: RULING={ruling} names its guard or its task: NAMED=\"<the guard file, or the task's id>\""));
-    }
-    let ranked = if ruling == "FILE" {
-        match rank(clone, promise, named.trim()) {
-            Ok(said) => format!("\n{said}"),
-            Err(why) => return no(&why),
-        }
-    } else {
-        String::new()
-    };
-    let path = rulings_file(clone);
-    let mut all = rows(&path);
-    all.push(json!({"utc": stamp(now()), "ruling": ruling, "promise": promise, "named": named}));
-    write_rows(&path, &all);
-    let event = format!("ruled-{}", ruling.to_lowercase());
-    record("promise", &event, promise, given_or(named, "no-name"));
-    let tail = if ruling == "NOT-ENFORCED" {
-        "\nsay in the final message that it is an intention and no guarantee"
-    } else {
-        ""
-    };
-    ok(format!("promise ruled {ruling}: {promise}{ranked}{tail}"))
-}
-
-// A FILE ruling ranks its task, so that the promise is not left to wait as ordinary work: NAMED is `<feature> T<n>`, an open task,
-// and its file's header is given `bugfix: yes` - the scheduling policy's bugfix class (`builder_queue::policy::bugfix`), ranked before
-// ordinary work of any feature. One already `bugfix` or `blocking` is left as it is. A bare id is refused, naming the re-run with its feature; a title or a task with no open box is refused, naming `make
-// task-add ... BUGFIX=` and the re-run: the filing allots its id under the feature's lock (the gate's), which this command does
-// not take, so it files nothing itself.
-fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
-    let key = karo_text::env::opt("SPECIFY_FEATURE").unwrap_or_default();
-    let key: String = key.chars().take_while(char::is_ascii_digit).collect();
-    let feature = if key.is_empty() {
-        "<feature>"
-    } else {
-        key.as_str()
-    };
-    let words: Vec<&str> = named.split_whitespace().collect();
-    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
-    let is_id = |w: &str| w.strip_prefix('T').is_some_and(digits);
-    let rerun =
-        |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
-    let (f, id) = match words[..] {
-        [f, id] if is_id(id) && digits(f) => (f, id),
-        [id] if karo_text::py_text::is_standalone(id) => (karo_text::names::STANDALONE, id),
-        [id] if is_id(id) => {
-            return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
-        }
-        _ => {
-            return Err(format!("make promise-ruled: RULING=FILE names a task to rank, and NAMED=\"{named}\" is no `<feature> T<n>`. File it in the bugfix class, then record the ruling on its id:\n  make task-add F={feature} KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"{named}\"\n  {}", rerun(&format!("{feature} T<n>"))));
-        }
-    };
-    let filing = || {
-        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
-    };
-    let found = karo_records::features::spec_dir::matching(clone, f);
-    let mut open = found
-        .iter()
-        .filter_map(|dir| karo_records::features::task_view::file_of(dir, id));
-    match open.next() {
-        Some((path, true)) => rank_file(clone, &path, &format!("{f} {id}")),
-        _ => Err(filing()),
-    }
-}
-
-fn ranked_already(task: &str) -> String {
-    format!("{task} is already ranked (its box is tagged [bugfix] or [blocking]): nothing written")
-}
-
-// What is said of `task`, tagged in the file `shown`.
-fn ranked(task: &str, shown: &str) -> String {
-    let then = "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\"";
-    format!("{task} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}")
-}
-
-// [`rank`] of the open task `task` (`<feature> T<n>`), whose file is `path`: its tag is the header's field `bugfix: yes`.
-fn rank_file(clone: &Path, path: &Path, task: &str) -> Result<String, String> {
-    let shown = path.strip_prefix(clone).unwrap_or(path).display();
-    let unread = |why: String| {
-        format!("make promise-ruled: {shown} cannot be tagged ({why}), so {task} is not ranked; nothing recorded")
-    };
-    let text = std::fs::read_to_string(path).map_err(|e| unread(e.to_string()))?;
-    let (fields, _) = task_file::split(&text).map_err(|why| unread(why.join("; ")))?;
-    if fields
-        .iter()
-        .any(|(k, _)| ["bugfix", "blocking"].contains(k))
-    {
-        return Ok(ranked_already(task));
-    }
-    task_view::set_field(path, "bugfix", "yes").map_err(unread)?;
-    Ok(ranked(task, &shown.to_string()))
-}
-
 // The replay: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a turn), with
 // what the detection reads in each - in the final message alone, and in the whole turn as the Stop rule reads it. A hit is
 // counted once a turn.
@@ -808,7 +690,6 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "owe",
         "owed",
         "owed-done",
-        "promise-ruled",
         "stop-pass",
         "wait-for",
         "prompt-reads",
@@ -829,8 +710,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
             ok(String::new())
         }
         "wait-for" => wait_cmd(&clone, arg(2), pace),
-        "stop-pass" => stop_pass::pass(&clone, arg(2), arg(3)),
-        _ => ruled(&clone, arg(2), arg(3), arg(4)),
+        _ => stop_pass::pass(&clone, arg(2), arg(3)),
     })
 }
 

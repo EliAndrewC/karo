@@ -27,7 +27,7 @@
 use std::path::Path;
 
 use karo_text::regex::Lazy;
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
@@ -105,6 +105,7 @@ static TO_DO_LEAD: Lazy = Lazy::new(
 );
 // `I'll always`, `I'll make sure to always` (`where it always has` is no promise), `I'll make future briefs` and `What I'll change
 // now.` (a heading over how the session will work).
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 static STANDING: Lazy = Lazy::new(could_stand, || {
     re(&format!(
         r"(?i)(?:{FIRST}{GAP}{STANDS}|{STANDS},?\s+I\b|\bI(?:'ll| will)\s+(?:\w+\s+){{0,3}}?always\b|\bI(?:'ll| will)\s+make\s+(?:all\s+|every\s+|my\s+)?future\b|\bwhat I(?:'ll| will)\s+(?:change|do differently)\b|{CEASE})"
@@ -152,12 +153,6 @@ static FILING: Lazy = Lazy::new(
 );
 // A deferral whose verb is `file`: the one verb with a command that does it.
 static FILES: Lazy = Lazy::new(|t| said(t, &["file"]), || re(r"(?i)\bfile\b"));
-// What a NOT ENFORCED promise must be called in the final message.
-static INTENTION: Lazy = Lazy::new(|t| said(t, &["intention"]), || re(r"(?i)\bintention\b"));
-static NO_GUARANTEE: Lazy = Lazy::new(
-    |t| said(t, &["guarantee"]),
-    || re(r"(?i)\b(?:no|not a|not|without a?)\s*guarantee"),
-);
 
 // The rule a line was read by.
 pub(crate) const DEFERRAL: &str = "deferred-one-off";
@@ -516,9 +511,9 @@ fn owed_rule(
     Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
 }
 
-// The filter's own dispatch and return, kept for the promise rule: the check runs in the background and its return is a task
+// The filter's own dispatch and return, kept for the rule on questions kept for the GM (`super::questions`): the check runs in the background and its return is a task
 // notification, a NEW turn, so the turn's text alone cannot say a check is out. Out, it is marked with the second of its dispatch: a
-// check not back `owed::wait_minutes` later (killed, no `SubagentStop`) is waited for no longer.
+// check not back `super::questions::WAIT_MINUTES` later (killed, no `SubagentStop`) is waited for no longer.
 pub(crate) fn filter_out(clone: &Path, out: bool) {
     let mark = if out {
         owed::now().to_string()
@@ -526,16 +521,6 @@ pub(crate) fn filter_out(clone: &Path, out: bool) {
         String::new()
     };
     write_fields(clone, &[("filter_out", mark)]);
-}
-
-// When the `escalation-check` that is still out was dispatched, in seconds; none where none is.
-fn filter_since(state: &Map<String, Value>) -> Option<u64> {
-    get(state, "filter_out").parse().ok()
-}
-
-// Whether an `escalation-check` is out at `now` and not yet overdue: a Stop asks for no verdict that it is about to bring.
-pub(super) fn filter_awaited(state: &Map<String, Value>, now: u64) -> bool {
-    filter_since(state).is_some_and(|at| now < at + owed::wait_minutes() * 60)
 }
 
 // One rule of the Stop: its refusal, or none.

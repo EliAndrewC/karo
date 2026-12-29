@@ -15,13 +15,20 @@ use karo_os::iso::{epoch, now, utc};
 use karo_os::session::Session;
 use karo_records::gm_questions::{self as list, Level, Question, Status, Turn};
 use karo_text::regex::Lazy;
+use serde_json::{Map, Value};
 
-use super::{get, gm_last_at, message_key, promise, re, read_state, refuse_stop, write_fields};
+use super::{get, gm_last_at, message_key, re, read_state, refuse_stop, write_fields};
 
 // The guards' state's fields: whether the GM opened the turn, whether his message was a return, and the ids it may answer.
 const HIS: &str = "gm_turn";
 const BACK: &str = "gm_back";
 const ANSWERS: &str = "gm_may_answer";
+
+// GUESS knob (`KARO_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over a
+// question kept for the GM before the check is taken as lost. About five times the longest run of that check found, 110 s; most take
+// about half a minute.
+// PROCESS: GM_REVIEW_AFTER_LANDING.said_until_answered
+const WAIT_MINUTES: f64 = 10.0;
 
 // The words of a return, as he says it: "I'm back", "hey, how's it going?".
 static RETURN: Lazy = Lazy::new(
@@ -42,6 +49,13 @@ fn knob(name: &str, default: f64) -> f64 {
     karo_text::env::opt(name)
         .and_then(|v| v.parse().ok())
         .unwrap_or(default)
+}
+
+// Whether an `escalation-check` is out at `now` and not yet overdue, by the second of its dispatch (`super::promise::filter_out`): a Stop
+// asks for no verdict that it is about to bring.
+fn filter_awaited(state: &Map<String, Value>, now: f64) -> bool {
+    let since: Option<f64> = get(state, "filter_out").parse().ok();
+    since.is_some_and(|at| now < at + knob("KARO_PROMISE_WAIT_MINUTES", WAIT_MINUTES) * 60.0)
 }
 
 // The time `t` in whole seconds.
@@ -203,7 +217,7 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path, at: f64) -> V
     }
     let now = turn(clone, since, at);
     let answers = get(&state, ANSWERS);
-    let judging = promise::filter_awaited(&state, whole(at));
+    let judging = filter_awaited(&state, at.floor());
     // an urgent one is said to him first and judged after
     let awaits = |q: &Question| judging && q.status == Status::Owed && q.level != Level::Urgent;
     let due: Vec<&Question> = unput

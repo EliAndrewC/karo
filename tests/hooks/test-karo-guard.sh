@@ -565,7 +565,7 @@ check "tools on: a hook's call runs develop's guard" "$(KARO_TOOLS_DIR="$TD" hoo
 check "tools on: and builds nothing here" "$(calls)" 0
 check "tools on: an unmarked call (a suite, a make target) runs this tree's" "$(KARO_TOOLS_DIR="$TD" run ok d3)" "d3 PreToolUse"
 check "tools on: a print-fresh call names this tree's" "$(KARO_TOOLS_DIR="$TD" KARO_GUARD_PRINT_FRESH=1 hook ok d4)" "$GOOD"
-# 6i2. THE OWED LIST'S COMMANDS RUN THE HOOKS' GUARD (477 T357): `make owe`, `owed`, `owed-done` and `promise-ruled` reach this
+# 6i2. THE OWED LIST'S COMMANDS RUN THE HOOKS' GUARD (477 T357): `make owe`, `owed` and `owed-done` reach this
 # launcher unmarked, so in the coordinator's tree each staging move touching rust/guard rebuilt its guard first (owe 47.6 s, owed-done
 # 23.1 s, one build 136 s of which a 79 s slot wait, 2026-12-10) while the hooks that read the list run develop's. An `--escalation`
 # call runs develop's guard where a hook's would, builds nothing here, and never reads its stdin; a crash (a panic's 101, an exec

@@ -1,11 +1,11 @@
-// The owed list's and the rulings' commands, and the replay (`promise-scan`) over a fixture transcript.
+// The owed list's commands, and the replay (`promise-scan`) over a fixture transcript.
 
 use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
 use super::reads::Reads;
-use super::{cli, hold_minutes, list, now, rows, rulings_file, written_since};
+use super::{cli, hold_minutes, list, now};
 use crate::guards::escalation_hooks::run_cli;
 
 fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
@@ -29,13 +29,6 @@ fn the_clock_and_the_knob_have_their_seams() {
     karo_text::env::set("KARO_OWED_NOW", "86400");
     karo_text::env::set("KARO_OWED_HOLD_MINUTES", "5");
     assert_eq!((now(), hold_minutes()), (86400, 5));
-}
-
-// The rulings recorded at or after `start`.
-fn rulings_since(clone: &std::path::Path, start: &str) -> Vec<Value> {
-    let mut all = rows(&rulings_file(clone));
-    all.retain(|r| written_since(r, start));
-    all
 }
 
 // The list is written in the clone's git directory, an item's id its line; a wrong call says what it takes.
@@ -89,17 +82,18 @@ fn the_list_s_commands() {
         (err.as_str(), code),
         ("make owe: the owed list could not be written\n", 2)
     );
-    // a path in no git tree, and a word that is no command of these
+    // a path in no git tree, and a word that is no command of these, the promise rulings' own among them
     assert_eq!(run(&["owed", "/"]).1, "owed: / is in no git tree\n");
-    assert!(cli(&["state".to_owned()]).is_none());
+    for word in ["state", "promise-ruled"] {
+        assert!(cli(&[word.to_owned()]).is_none(), "{word}");
+    }
     assert_eq!(
         run_cli(&["owed".to_owned(), at], &d).stdout,
         "#2 tag T117 (when: r9 lands; owed 1970-01-02T00:00:00Z)\n"
     );
 }
 
-// Catches an entry that names no rule because the command was given no note, or no name.
-// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
+// Catches an entry that names no rule because the command was given no note.
 #[test]
 fn a_command_given_no_note_is_logged_under_a_rule_all_the_same() {
     let d = world("no-note");
@@ -107,47 +101,8 @@ fn a_command_given_no_note_is_logged_under_a_rule_all_the_same() {
     let rows = karo_os::testkit::logged(|| {
         run(&["owe", &at, "file it", "the landing"]);
         run(&["owed-done", &at, "1"]);
-        run(&["promise-ruled", &at, "NOT-ENFORCED", "read less"]);
     });
-    assert_eq!(
-        rows,
-        [
-            "owed done no-note",
-            "owed owed the landing",
-            "promise ruled-not-enforced no-name",
-        ]
-    );
-}
-
-// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-#[test]
-fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
-    let d = world("ruled");
-    let at = d.to_string_lossy().into_owned();
-    karo_text::env::set("KARO_OWED_NOW", "86400");
-    let (_, err, code) = run(&["promise-ruled", &at, "MAYBE", "check hourly", "x"]);
-    assert_eq!((err.as_str(), code), ("make promise-ruled: RULING= is one of ALREADY-ENFORCED, EXTEND, FILE, NOT-ENFORCED and PROMISE=\"<its words>\" is required\n", 2));
-    assert_eq!(run(&["promise-ruled", &at, "FILE", " ", "T150"]).2, 2);
-    let (_, err, code) = run(&["promise-ruled", &at, "EXTEND", "check hourly"]);
-    assert_eq!((err.as_str(), code), ("make promise-ruled: RULING=EXTEND names its guard or its task: NAMED=\"<the guard file, or the task's id>\"\n", 2));
-    assert_eq!(
-        run(&[
-            "promise-ruled",
-            &at,
-            "ALREADY-ENFORCED",
-            "check hourly",
-            "pool_idle_hooks.rs"
-        ])
-        .0,
-        "promise ruled ALREADY-ENFORCED: check hourly\n"
-    );
-    assert_eq!(run(&["promise-ruled", &at, "NOT-ENFORCED", "read less"]).0, "promise ruled NOT-ENFORCED: read less\nsay in the final message that it is an intention and no guarantee\n");
-    assert_eq!(rulings_since(&d, "1970-01-02T00:00:00").len(), 2);
-    assert_eq!(rulings_since(&d, "1970-01-02T00:00:01").len(), 0);
-    assert_eq!(
-        rulings_since(&d, "")[0],
-        json!({"utc": "1970-01-02T00:00:00Z", "ruling": "ALREADY-ENFORCED", "promise": "check hourly", "named": "pool_idle_hooks.rs"})
-    );
+    assert_eq!(rows, ["owed done no-note", "owed owed the landing",]);
 }
 
 // The replay reads a day's final messages as the Stop rule would: a hit once a turn, marked by where it was said.
@@ -216,90 +171,6 @@ fn the_replay_counts_a_day_s_final_messages() {
         run(&["promise-scan", "/nonexistent", "2026-11-28"]).1,
         "promise-scan: /nonexistent cannot be read\n"
     );
-}
-
-// A FILE ruling ranks the task it names: its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is not
-// left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
-// with the filing that ranks it.
-#[test]
-fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
-    let d = world("file-tags");
-    let at = d.to_string_lossy().into_owned();
-    karo_text::env::set("KARO_OWED_NOW", "86400");
-    let dir = d.join("specs/open/features/461-landing-lane");
-    let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
-    karo_os::testkit::tasks::put(&dir, tasks);
-    let task = |id: &str| std::fs::read_to_string(dir.join(format!("tasks/F461.{id}.md"))).unwrap();
-    let (out, _, code) = run(&[
-        "promise-ruled",
-        &at,
-        "FILE",
-        "restart, never kill",
-        "461 T89",
-    ]);
-    assert_eq!(code, 0);
-    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks/F461.T89.md"), "{out}");
-    let now = task("T89");
-    assert!(now.contains("\nbugfix: yes\n"), "{now}");
-    assert!(karo_queue::builder_queue::policy::bugfix(
-        "[bugfix] restart with lane-stop"
-    ));
-    // already in a class: nothing written, said so
-    for id in ["T90", "T91", "T89"] {
-        let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", &format!("461 {id}")]);
-        assert_eq!(code, 0);
-        let said = format!("461 {id} is already ranked");
-        assert!(out.contains(&said), "{out}");
-    }
-    assert_eq!(task("T89"), now);
-    // no open box: ticked, absent, a feature with no directory
-    for named in ["461 T92", "461 T93", "999 T1"] {
-        let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", named]);
-        assert_eq!(code, 2, "{named}");
-        let of = named.split(' ').next().unwrap();
-        let said = format!("names no open task (no open box in feature {of})");
-        assert!(err.contains(&said), "{err}");
-        let line = format!("make task-add F={of} KIND=<kind>/<domain> BUGFIX=");
-        assert!(err.contains(&line), "{err}");
-    }
-    // a title, or a bare id: refused with the filing and the re-run
-    karo_text::env::set("SPECIFY_FEATURE", "461-landing-lane");
-    let (_, err, code) = run(&[
-        "promise-ruled",
-        &at,
-        "FILE",
-        "restart, never kill",
-        "a restart rule",
-    ]);
-    assert_eq!(code, 2);
-    let filing =
-        "make task-add F=461 KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"a restart rule\"";
-    assert!(err.contains(filing), "{err}");
-    let rerun = "RULING=FILE PROMISE=\"restart, never kill\" NAMED=\"461 T<n>\"";
-    assert!(err.contains(rerun), "{err}");
-    let (_, err, _) = run(&["promise-ruled", &at, "FILE", "x y", "T89"]);
-    assert!(err.contains("NAMED=\"461 T89\""), "{err}");
-    // nothing refused was recorded
-    assert_eq!(rulings_since(&d, "").len(), 4);
-    // the tag is filed onto staging; a task's file that cannot be written is refused, nothing recorded
-    karo_os::testkit::tasks::add(&dir, "- [ ] T94 at staged\n- [ ] T95 unwritable\n");
-    let shut = dir.join("tasks/F461.T95.md");
-    let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T94"]);
-    assert_eq!(code, 0);
-    assert!(out.contains("make file-staged MSG="));
-    let mut ro = std::fs::metadata(&shut).unwrap().permissions();
-    ro.set_readonly(true);
-    std::fs::set_permissions(&shut, ro.clone()).unwrap();
-    let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T95"]);
-    #[expect(
-        clippy::permissions_set_readonly_false,
-        reason = "the fixture's file is made writable again so its directory can be removed"
-    )]
-    ro.set_readonly(false);
-    std::fs::set_permissions(&shut, ro).unwrap();
-    assert_eq!(code, 2);
-    assert!(err.contains("F461.T95.md cannot be tagged ("), "{err}");
-    assert_eq!(rulings_since(&d, "").len(), 5);
 }
 
 // A date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item whose
@@ -535,43 +406,6 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
         .unwrap_or_default()
         .contains("#1"));
     karo_text::env::unset("USAGE_CAP_DIR");
-}
-
-// A FILE ruling on a task that is a file of its own tags its header; a finished one is no open task, and one that cannot be read or is
-// ranked already is said so.
-#[test]
-fn a_file_ruling_ranks_a_task_that_is_a_file_of_its_own() {
-    let d = world("rank-file");
-    let at = d.display().to_string();
-    let tasks = d.join("specs/open/features/461-landing-lane/tasks");
-    std::fs::create_dir_all(tasks.join("closed")).unwrap();
-    std::fs::write(
-        d.join("specs/open/features/461-landing-lane/tasks.md"),
-        "# Tasks\n",
-    )
-    .unwrap();
-    let own = |id: &str| format!("---\nid: F461.{id}\ntitle: a step\n---\n\nWhy.\n");
-    std::fs::write(tasks.join("F461.T89.md"), own("T89")).unwrap();
-    std::fs::write(tasks.join("closed/F461.T90.md"), own("T90")).unwrap();
-    std::fs::write(tasks.join("F461.T91.md"), "no header\n").unwrap();
-    let ruled = |id: &str| {
-        let (out, err, code) = run(&["promise-ruled", &at, "FILE", "x y", &format!("461 {id}")]);
-        (format!("{out}{err}"), code)
-    };
-    let (said, code) = ruled("T89");
-    let told = "461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks/F461.T89.md";
-    assert!(code == 0 && said.contains(told), "{said}");
-    let text = std::fs::read_to_string(tasks.join("F461.T89.md")).unwrap();
-    assert!(text.contains("title: a step\nbugfix: yes\n---\n"), "{text}");
-    let (said, code) = ruled("T89");
-    assert!(code == 0 && said.contains("already ranked"), "{said}");
-    for (id, why) in [
-        ("T90", "names no open task"),
-        ("T91", "cannot be tagged (its first line is not"),
-    ] {
-        let (said, code) = ruled(id);
-        assert!(code != 0 && said.contains(why), "{said}");
-    }
 }
 
 // A trigger of a task ticked since is dropped from the line, which the list it is read from decides (`checks::arbiter::to_rule`).

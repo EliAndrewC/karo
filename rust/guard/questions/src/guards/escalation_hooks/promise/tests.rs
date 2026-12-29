@@ -376,7 +376,7 @@ fn agent_event(name: &str, input: Value, d: &Path) {
 fn dispatch(d: &Path) {
     agent_event(
         "PreToolUse",
-        json!({"tool_name": "Agent", "tool_input": {"subagent_type": "escalation-check", "prompt": "MODE: PROMISE"}}),
+        json!({"tool_name": "Agent", "tool_input": {"subagent_type": "escalation-check", "prompt": "a draft"}}),
         d,
     );
 }
@@ -389,10 +389,10 @@ fn check_returns(d: &Path) {
     );
 }
 
-// Each deferral is recorded as detected once, however often its Stop is held, and each hold, escape and ruling is on the guard log. A
+// Each deferral is recorded as detected once, however often its Stop is held, and each hold and escape is on the guard log. A
 // standing change is held by no Stop: a model reads it after the turn.
 #[test]
-fn detections_holds_and_rulings_are_recorded() {
+fn detections_and_holds_are_recorded() {
     let d = world("log");
     let log = karo_os::tempdir::TempDir::new("guard-promise-log-dir");
     karo_text::env::set("GUARD_LOG_DIR", &*log);
@@ -403,13 +403,6 @@ fn detections_holds_and_rulings_are_recorded() {
     run(&d, &["stop-pass", "owed", "filed it already"]);
     run(&d, &["owe", "file the gap", "the landing"]);
     run(&d, &["owed-done", "1", "filed as T150"]);
-    // a FILE ruling ranks an open box of its feature
-    std::fs::create_dir_all(d.join("specs/open/features/461-x")).unwrap();
-    karo_os::testkit::tasks::put(&d.join("specs/open/features/461-x"), "- [ ] T150 the gap\n");
-    run(
-        &d,
-        &["promise-ruled", "FILE", "check the lane hourly", "461 T150"],
-    );
     let mut seen: Vec<String> = std::fs::read_dir(&*log)
         .unwrap()
         .map(|f| {
@@ -433,7 +426,6 @@ fn detections_holds_and_rulings_are_recorded() {
         "owed done filed as T150",
         "owed escaped stop-pass",
         "owed owed the landing",
-        "promise ruled-file 461 T150",
     ];
     assert_eq!(seen, want);
 }
@@ -776,11 +768,6 @@ fn each_branch_of_a_promise_passes_its_word_check() {
         &["make task-add", "make claim", "make -C x claim"],
     );
     matched(&super::FILES, &["File"]);
-    matched(&super::INTENTION, &["an intention"]);
-    matched(
-        &super::NO_GUARANTEE,
-        &["no guarantee", "not a guarantee", "without guarantee"],
-    );
 }
 
 // The word check of a promise's patterns names every verb the patterns do: a verb added to `verbs!` alone would never be read.

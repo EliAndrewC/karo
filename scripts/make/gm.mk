@@ -59,7 +59,7 @@ wait-for:       ## [project] the conditional waiter, run with run_in_background:
 # PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
 owed-done:      ## [project] close an owed item once it is done (461 T143); news for the GM, once they have answered it, by their words, which are looked up in the session's transcripts (S2388)   ID=<n> [NOTE="<what was done>"] | ID=<n> ANSWERED="<two words or more of the GM's, or of another session's message that name the GM; a cut marked [...]>"
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE" "$$ANSWERED"
-# PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
+# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled WHY="<reason>"
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation stop-pass "$$root" "$(RULE)" "$$WHY"
 
@@ -90,9 +90,6 @@ complaint-tick:  ## [project] {internal} the lane's runner, each hour: the numbe
 	$(COMPLAINT_ASK)
 complaints:  ## [project] the GM's complaints: their words each time, whose turn each is and why, its numbers, the wrong ones, and its sources (S1842)
 	$(COMPLAINT_ASK)
-
-promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX= (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
-	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"
 
 # PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
 # PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row

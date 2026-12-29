@@ -120,15 +120,12 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
    edge cases in 20%. CUT: the session does so and tells him, quoting any words of his that asked for that check.
 3. **Does the GM's answer change what ships?** If the work lands the same either way, it is a line in
    a notes file, not a question. "Worth knowing" is not an escalation.
-<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.question_cut -->
-<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.application_settled -->
 4. **Is it asking whether a research finding APPLIES to a case, a form or a map?** ("Is a dispersed
    hamlet's track ending among its farms the 'open country' the page means?") That is the record's to
    answer - read the pages, run a research pass, and the reviewers and the round arbiter rule on it -
    never the GM's. The GM, 2026-10-25: *"You're basically asking me whether our research findings apply
    to a certain type of map, and my answer is that that is the kind of question that our processes are
    supposed to answer."* CUT, and name the pass or page that answers it.
-<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier -->
 5. **Is the record silent on a choice between two ways to build it?** (Which of two placements, which
    of two values, which order.) Then the session takes a knob rolled per settlement, or the
    algorithmically easier route, and says which - never the GM. The GM, 2026-10-25: *"if our research
@@ -178,14 +175,6 @@ their own time, a tier's scope, never a required fix's); the acceptance of a fin
 they themselves asked in this session, which is answered rather than filtered.
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->
 KEEP, `LEVEL=know`, an exception left standing to a rule he agreed, told with its reason and cost: no test cuts it.
-
-## MODE: PROMISE - a standing change in how the session works
-
-<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->
-A prompt that opens `MODE: PROMISE` hands you no draft but one or more PROMISES the session made the GM. **Before anything else,
-read `docs/process/reviews/escalation-check-promise.md` WHOLE**, in the checkout you run in: it holds this mode's four rulings, the
-rule for choosing among them and the reply's form. Rule on no promise without it; if you cannot read it, say so in place of a
-ruling. The five tests above and KEEP / CUT / REWRITE are for a draft; they do not apply in this mode.
 
 ## How to work
 
