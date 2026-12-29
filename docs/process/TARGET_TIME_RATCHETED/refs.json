@@ -284,6 +284,7 @@
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -1246,6 +1247,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
