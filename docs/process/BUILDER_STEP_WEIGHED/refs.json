@@ -379,6 +379,7 @@
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
