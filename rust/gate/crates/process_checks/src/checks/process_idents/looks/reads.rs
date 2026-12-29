@@ -8,7 +8,7 @@ use serde_json::Value;
 // What `git` may be asked.
 pub const GIT: [&str; 4] = ["grep", "log", "rev-list", "show"];
 // What `make` may be asked: the reports a process change's own figures are taken from.
-pub const MAKE: [&str; 14] = [
+pub const MAKE: [&str; 15] = [
     "guard-log",
     "pace-report",
     "pre-review-figures",
@@ -21,6 +21,7 @@ pub const MAKE: [&str; 14] = [
     "tasks-landed",
     "tool-yield",
     "tier-counts",
+    "ttt",
     "watchdog-report",
     "where-time",
 ];

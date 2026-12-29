@@ -75,6 +75,16 @@ pub const REPORTS: &[Report] = &[
         ],
     ),
     (
+        "ttt",
+        &[
+            (
+                Waited,
+                "a task's time, and the rows under each of its stretches (each second booked once)",
+            ),
+            (Beside, "the rows that open `at the same time`"),
+        ],
+    ),
+    (
         "where-time",
         &[
             (

@@ -1,4 +1,4 @@
-// THE LINES THAT GIVEN TASKS CHANGED, by commit, for `make busy-spend` (S2823), which sets work done beside what it cost. A task's commits are
+// THE LINES THAT GIVEN TASKS CHANGED, by commit, for `make busy-spend` (S2823) and `make ttt` (S2888), of which the first sets work done beside what it cost. A task's commits are
 // those that [`Done::owns`] finds and their lines those of [`code_lines`], code and tests both.
 //
 // UNKNOWN IS TOLD APART FROM NOTHING CHANGED: a task whose commits hold documents alone changed 0 lines, and one with no commit of its work has
@@ -6,15 +6,66 @@
 // own that changed a file outside `specs/`.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::finished::{branch, closings, commits, Commit, Done};
-use super::minutes::code_lines;
+use super::finished::{branch, closings, commits, parsed, Commit, Done};
+use super::minutes::{code_lines, new_place, Lines};
 
 // A task: its feature and its ids, several where they were handed in as one.
 pub type Key = (String, Vec<String>);
 // The commits of a task, each with the lines it changed; none where no commit of its work is found.
 pub type Own = Option<Vec<(String, usize)>>;
+
+// The size of a task's change, for `make ttt`: the crates it touched, and the lines of code, of tests and of everything else.
+pub type Size = Option<[usize; 4]>;
+
+// The crate of the file at `path`, the folder over its `src` or `tests`; none for a file of no crate.
+fn crate_of(path: &str) -> Option<&str> {
+    let inside = path.strip_prefix("rust/")?;
+    let at = ["/src/", "/tests/"].iter().filter_map(|d| inside.find(d));
+    at.min().map(|n| &inside[..n])
+}
+
+// The size of each of `tasks`, over all its commits made since `since`.
+//
+// # Errors
+// Git's own words.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, String> {
+    let own = changed(common, since, tasks)?;
+    let hashes: Vec<&str> = own.iter().flatten().flatten().map(|c| &*c.0).collect();
+    if hashes.is_empty() {
+        return Ok(vec![None; own.len()]);
+    }
+    let code = code_lines(common, &hashes)?;
+    let mut words = vec!["log", "--no-walk=unsorted", "--format=%x01%h", "--numstat"];
+    words.extend(&hashes);
+    let rows: BTreeMap<String, Vec<String>> = parsed(&super::git(common, &words)?)
+        .into_iter()
+        .map(|(hash, _, rows)| (hash, rows))
+        .collect();
+    let size = |commits: &Vec<(String, usize)>| {
+        let (mut crates, mut all, mut of) = (BTreeSet::new(), 0, Lines::default());
+        for (hash, _) in commits {
+            of = of.plus(code.get(hash).copied().unwrap_or_default());
+            for row in rows.get(hash).into_iter().flatten() {
+                let cells: Vec<&str> = row.splitn(3, '\t').collect();
+                let count = |n: usize| cells.get(n).and_then(|c| c.parse::<usize>().ok());
+                all += count(0).unwrap_or(0) + count(1).unwrap_or(0);
+                let path = new_place(cells.last().copied().unwrap_or_default());
+                crates.extend(crate_of(&path).map(str::to_owned));
+            }
+        }
+        [
+            crates.len(),
+            of.code,
+            of.tests(),
+            all.saturating_sub(of.code + of.tests()),
+        ]
+    };
+    Ok(own.iter().map(|o| o.as_ref().map(size)).collect())
+}
 
 // The commits of each of `tasks`, in their order, among those made since `since`.
 //

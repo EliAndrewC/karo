@@ -21,5 +21,7 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
 - `filled_and_marked`: `make usage-fill` writes the lines that are missing from the transcripts that still stand, each marked `filled`,
   and names the tasks briefed with no finished hand-in.
 - `reported_from_log_alone`: `make task-time-turns-and-tokens` reads this log and no transcript, and names each task or hour it lacks.
+- `ttt_told_one_way`: whoever tells the GM of the tasks' time, turns and tokens shows what `make ttt SINCE=<utc> [UNTIL=<utc>]` prints, as it prints
+  it. Its time, turns and tokens are that report's own; the steps it tells four tasks by come from the event logs and the transcripts.
 
 Nothing here refuses a call, so there is no escape.

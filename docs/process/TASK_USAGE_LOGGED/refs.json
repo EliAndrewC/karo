@@ -106,6 +106,14 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -122,6 +130,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
     },
@@ -132,6 +144,10 @@
     {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     }
   ],
   "named_by": [
@@ -182,12 +198,17 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/totals.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
+    "rust/gate/crates/pace/src/pace/changed.rs",
+    "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
     "rust/guard/shared/lane_facts/src/short_reads.rs",
     "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
     "scripts/make/measure.mk"
@@ -291,6 +312,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2888"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "494 T84"
     },
     {
@@ -356,6 +381,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2735"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2888"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -880,6 +909,18 @@
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
       "rule": "TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -932,6 +973,14 @@
       "rule": "TASK_USAGE_LOGGED.account_never_email"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
       "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
     },
@@ -946,6 +995,10 @@
     {
       "file": "scripts/make/measure.mk",
       "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     }
   ]
 }

@@ -1,0 +1,384 @@
+// ONE BUILDER'S WORK TOLD FROM START TO END: stretches in the order they happened, lying end to end from its first row to its last, so that
+// they add up to its clock.
+//
+// A STRETCH is what one command, or the thinking before it, was for ([`super::calls::kind`]); each check run is one of its own. Thinking
+// before a command that both edits and checks is of the edit. Reading on the way to an edit or a check is told inside that.
+//
+// INSIDE A COMMAND each second goes to the innermost logged step of its own `make` ([`super::names`]). A second that no step covers is told
+// by the steps on its two sides. A step of another run, one that went on without its call, ran beside and is never added.
+
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, HashMap};
+
+use super::super::super::read::{Agent, Call};
+use super::calls::{bare, kind, targets, told, writes, Kind};
+use super::names::{name, waits, Waits};
+use super::several;
+use super::steps::Step;
+
+// A stretch's title is kept by what follows it: one shorter than this is told inside the one before.
+// PROCESS: GUESS (the GM's third draft of 2026-12-29 leaves nothing out above it)
+const SHORT_S: f64 = 1.0;
+
+// How the row of a gap between steps opens.
+pub const GAP: &str = "not logged";
+
+type Rows = BTreeMap<String, f64>;
+
+#[derive(Debug, Clone)]
+pub struct Stretch {
+    pub kind: Kind,
+    pub span: (f64, f64),
+    pub rows: Rows,
+    // What ran at the same time, never added to the rows.
+    pub beside: Rows,
+    // The calls it holds, by their id.
+    pub calls: Vec<Call>,
+    // The seconds in no logged step.
+    pub unnamed: f64,
+    // The steps that ran alone in a run, with what each waits for.
+    pub alone: BTreeMap<String, (f64, Waits)>,
+    ran: bool,
+}
+
+impl Stretch {
+    fn new(kind: Kind, span: (f64, f64)) -> Self {
+        Self {
+            kind,
+            span,
+            rows: Rows::new(),
+            beside: Rows::new(),
+            calls: Vec::new(),
+            unnamed: 0.0,
+            alone: BTreeMap::new(),
+            ran: false,
+        }
+    }
+
+    pub fn secs(&self) -> f64 {
+        self.span.1 - self.span.0
+    }
+
+    // The steps that went on past their call, beside this thinking.
+    fn went_on(&mut self, steps: &[&Step]) {
+        for s in steps.iter().filter(|s| overlap(s, self.span) > 0.0) {
+            *self.beside.entry(name(&s.step, &s.make)).or_default() += overlap(s, self.span);
+        }
+    }
+
+    fn take(&mut self, other: Self) {
+        self.span.1 = other.span.1;
+        for (into, from) in [
+            (&mut self.rows, other.rows),
+            (&mut self.beside, other.beside),
+        ] {
+            for (row, secs) in from {
+                *into.entry(row).or_default() += secs;
+            }
+        }
+        for (step, (secs, waits)) in other.alone {
+            self.alone.entry(step).or_insert((0.0, waits)).0 += secs;
+        }
+        self.calls.extend(other.calls);
+        self.unnamed += other.unnamed;
+        self.ran |= other.ran;
+    }
+}
+
+// From a builder's first row to its last.
+pub fn clock(agent: &Agent) -> (f64, f64) {
+    let from = agent.turns.iter().map(|t| t.from);
+    let to = agent.turns.iter().map(|t| t.to);
+    let ends = agent.calls.iter().filter_map(|c| c.t1);
+    let lo = from.fold(f64::MAX, f64::min);
+    (lo.min(f64::MAX), to.chain(ends).fold(0.0, f64::max))
+}
+
+// Calls that overlap, as one.
+struct Window {
+    span: (f64, f64),
+    calls: Vec<Call>,
+}
+
+impl Window {
+    fn kind(&self) -> Kind {
+        let least = self.calls.iter().map(kind).min();
+        least.unwrap_or(Kind::Read)
+    }
+}
+
+fn windows(agent: &Agent) -> Vec<Window> {
+    let mut calls: Vec<&Call> = agent.calls.iter().collect();
+    calls.sort_by(|a, b| a.t0.total_cmp(&b.t0));
+    let mut out: Vec<Window> = Vec::new();
+    for call in calls {
+        let end = call.t1.unwrap_or(call.t0).max(call.t0);
+        match out.last_mut().filter(|w| call.t0 < w.span.1) {
+            Some(w) => {
+                w.span.1 = w.span.1.max(end);
+                w.calls.push(call.clone());
+            }
+            None => out.push(Window {
+                span: (call.t0, end),
+                calls: vec![call.clone()],
+            }),
+        }
+    }
+    out
+}
+
+// The files that `calls` write, by their names alone.
+fn files(calls: &[Call]) -> String {
+    let edited = calls.iter().filter(|c| c.tool != "Bash");
+    let edited = edited.filter(|c| ["Edit", "Write"].contains(&c.tool.as_str()));
+    let mut names: Vec<&str> = edited
+        .filter_map(|c| c.command.rsplit('/').next())
+        .collect();
+    names.dedup();
+    if names.is_empty() {
+        "the edits".to_owned()
+    } else {
+        names.join(", ")
+    }
+}
+
+// What the thinking before a command wrote.
+fn wrote(kind: Kind, calls: &[Call]) -> String {
+    match kind {
+        Kind::Read => "deciding what to read".to_owned(),
+        Kind::Write | Kind::Plan => format!("writing {}", files(calls)),
+        Kind::Check => "writing the check's command".to_owned(),
+        Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
+            "writing the final report and the hand-in's command".to_owned()
+        }
+        Kind::HandIn => "writing the hand-in's command and its commit message".to_owned(),
+        Kind::File => "writing the titles of the tasks it files".to_owned(),
+        Kind::Report => "writing the report and the final message".to_owned(),
+        Kind::Review => "writing to the reviewer, and reading its answer".to_owned(),
+        Kind::Own => "writing commands and scripts of its own".to_owned(),
+        Kind::Wait => "deciding to wait".to_owned(),
+    }
+}
+
+fn overlap(s: &Step, (a, b): (f64, f64)) -> f64 {
+    s.span.1.min(b) - s.span.0.max(a)
+}
+
+fn holds(outer: &Step, inner: &Step) -> bool {
+    outer.span.0 <= inner.span.0 && outer.span.1 >= inner.span.1
+}
+
+// The step that a moment is booked to of those `on`: a wait for a slot, for nothing is done in it, else the shortest.
+fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
+    let waits = on.iter().find(|s| s.step == "slot-wait");
+    // the cache's span stands around a compile, and is told where nothing else is
+    let least = || {
+        on.iter().min_by(|a, b| {
+            (a.is_cache(), a.secs())
+                .partial_cmp(&(b.is_cache(), b.secs()))
+                .unwrap_or(Ordering::Equal)
+        })
+    };
+    waits.or_else(least).copied()
+}
+
+// The window `w` run, `steps` those of the builder.
+fn run(w: &Window, steps: &[&Step], out: &mut Stretch) {
+    let asked: Vec<String> = w.calls.iter().flat_map(|c| targets(&c.command)).collect();
+    let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
+    let (own, others): (Vec<&Step>, Vec<&Step>) =
+        on.partition(|s| !asked.is_empty() && (s.make.is_empty() || asked.contains(&s.make)));
+    for s in others {
+        *out.beside.entry(name(&s.step, &s.make)).or_default() += overlap(s, w.span);
+    }
+    let mut cuts = vec![w.span.0, w.span.1];
+    let edges = own.iter().flat_map(|s| [s.span.0, s.span.1]);
+    cuts.extend(edges.filter(|t| *t > w.span.0 && *t < w.span.1));
+    cuts.sort_by(f64::total_cmp);
+    let mut told_as: Vec<(Option<String>, f64)> = Vec::new();
+    for at in cuts.windows(2).filter(|c| c[1] > c[0]) {
+        let secs = at[1] - at[0];
+        let now: Vec<&Step> = own
+            .iter()
+            .copied()
+            .filter(|s| overlap(s, (at[0], at[1])) > 0.0)
+            .collect();
+        let main = innermost(&now);
+        if let Some(m) = main {
+            let apart = now
+                .iter()
+                .filter(|s| !s.is_cache() && !holds(s, m) && !holds(m, s));
+            let apart: Vec<&&Step> = apart.collect();
+            for s in &apart {
+                *out.beside.entry(name(&s.step, &s.make)).or_default() += secs;
+            }
+            if apart.is_empty() {
+                let one = out.alone.entry(name(&m.step, &m.make));
+                one.or_insert((0.0, waits(&m.step, &m.make))).0 += secs;
+            }
+        }
+        let row = main.map(|m| name(&m.step, &m.make));
+        match told_as.last_mut().filter(|l| l.0 == row) {
+            Some(last) => last.1 += secs,
+            None => told_as.push((row, secs)),
+        }
+    }
+    let edits = w.calls.iter().any(|c| writes(&c.command));
+    for (i, (row, secs)) in told_as.iter().enumerate() {
+        let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
+        let row = row.clone().unwrap_or_else(|| {
+            let saved = if edits { "the edits saved and " } else { "" };
+            match (side(i.checked_sub(1)), side(Some(i + 1))) {
+                (None, None) => {
+                    let mut each: Vec<String> = w.calls.iter().map(told).collect();
+                    each.sort();
+                    each.dedup();
+                    each.join("; ")
+                }
+                (None, Some(next)) => format!("{GAP}: {saved}`make` starting, before \"{next}\""),
+                (Some(last), None) => format!("{GAP}: the end, after \"{last}\""),
+                (Some(last), Some(next)) => format!("{GAP}: between \"{last}\" and \"{next}\""),
+            }
+        });
+        if row.starts_with(GAP) || row.contains("logs no step") {
+            out.unnamed += secs;
+        }
+        *out.rows.entry(row).or_default() += secs;
+    }
+}
+
+// The builder `agent` told by its `steps`; `others`, the agents under it, ran beside.
+pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stretch> {
+    let (lo, hi) = clock(agent);
+    // each piece with the kind of what it is on the way to: none for a read once the work began, till what follows says
+    let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
+    let (mut at, mut began) = (lo, false);
+    for w in windows(agent) {
+        let kind = w.kind();
+        began |= kind != Kind::Read;
+        let of = Some(kind).filter(|k| *k != Kind::Read || !began);
+        let mut thought = Stretch::new(kind, (at, w.span.0.max(at)));
+        let edits = kind == Kind::Check && w.calls.iter().any(|c| writes(&c.command));
+        let on = if edits { Kind::Write } else { kind };
+        thought.rows.insert(wrote(on, &w.calls), thought.secs());
+        thought.went_on(steps);
+        pieces.push((of.map(|_| on), thought));
+        let mut ran = Stretch::new(kind, (w.span.0.max(at), w.span.1.max(at)));
+        run(&w, steps, &mut ran);
+        ran.ran = true;
+        at = ran.span.1;
+        ran.calls = w.calls;
+        pieces.push((of, ran));
+    }
+    let mut last = Stretch::new(Kind::Report, (at, hi.max(at)));
+    last.rows.insert(wrote(Kind::Report, &[]), last.secs());
+    last.went_on(steps);
+    pieces.push((Some(Kind::Report), last));
+    let mut next = Kind::Report;
+    for (kind, piece) in pieces.iter_mut().rev() {
+        next = kind.unwrap_or(next);
+        piece.kind = next;
+    }
+    let mut out: Vec<Stretch> = Vec::new();
+    for (_, piece) in pieces {
+        let another = |l: &Stretch| {
+            piece.kind == Kind::Check && l.ran && l.calls.iter().any(|c| kind(c) == Kind::Check)
+        };
+        match out.last_mut() {
+            Some(l) if l.kind == piece.kind && !another(l) => l.take(piece),
+            _ => out.push(piece),
+        }
+    }
+    let mut kept: Vec<Stretch> = Vec::new();
+    for s in out {
+        match kept.last_mut() {
+            Some(l) if s.secs() < SHORT_S => l.take(s),
+            _ => kept.push(s),
+        }
+    }
+    for s in &mut kept {
+        for other in others {
+            let (a, b) = clock(other);
+            let secs = b.min(s.span.1) - a.max(s.span.0);
+            if secs > 0.0 {
+                let row = format!(
+                    "the agent `{}`, {} in all",
+                    other.kind,
+                    several(other.turns.len(), "turn")
+                );
+                *s.beside.entry(row).or_default() += secs;
+            }
+        }
+    }
+    kept
+}
+
+// What a turn's calls got back, by the call's id: the text, and whether it was an error.
+pub type Answers = HashMap<String, (String, bool)>;
+
+// The words of `text` that name something: a path, a file, an identifier.
+fn names_in(text: &str) -> impl Iterator<Item = &str> {
+    let apart = |c: char| !(c.is_ascii_alphanumeric() || "_-./".contains(c));
+    let names = |w: &&str| w.len() > 5 && w.contains(['/', '.', '_', '-']) && !w.starts_with('-');
+    text.split(apart).filter(names)
+}
+
+// THE TURNS ONE COMMAND COULD HAVE DONE: each turn's number, its command, and what it waited for, or none where it could have gone with the
+// turn before. It waited where that turn's answer first showed a name it uses, came back red, or was a run whose end decides what is next;
+// and an edit waits for what was read. A turn with no call of its own is none.
+pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<String>)> {
+    let mut out = Vec::new();
+    let mut before: Option<(Vec<&Call>, String)> = None;
+    let mut said = String::new();
+    for (n, turn) in agent.turns.iter().enumerate() {
+        let of = |c: &&Call| c.t0 >= turn.at && c.t0 <= turn.to;
+        let calls: Vec<&Call> = agent.calls.iter().filter(of).collect();
+        let Some(one) = calls.first() else {
+            continue;
+        };
+        let kinds = |of: &[&Call]| of.iter().map(|c| kind(c)).min().unwrap_or(Kind::Read);
+        let now = kinds(&calls);
+        let asked: String = calls
+            .iter()
+            .map(|c| c.command.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if let Some((last, text)) = &before {
+            let was = kinds(last);
+            let first = last.first().map_or("", |c| c.command.as_str());
+            let on = targets(first).first().map_or_else(
+                || "the command before".to_owned(),
+                |t| format!("`make {t}`"),
+            );
+            let red = last.iter().any(|c| answers.get(&c.id).is_some_and(|a| a.1));
+            let shown = names_in(&asked).any(|w| text.contains(w) && !said.contains(w));
+            let edits = [Kind::Write, Kind::Plan, Kind::Report];
+            let waited = if red {
+                Some(format!("the refusal or red of {on}"))
+            } else if was == Kind::Read && now != Kind::Read {
+                Some("what it had read".to_owned())
+            } else if was == Kind::Read && shown {
+                Some("a name that the turn before first showed".to_owned())
+            } else if was == Kind::Read || edits.contains(&was) {
+                None
+            } else {
+                Some(format!("the end of {on}"))
+            };
+            let line = bare(&one.command);
+            let line = if line.is_empty() {
+                one.tool.clone()
+            } else {
+                line
+            };
+            out.push((n + 1, super::calls::short(&line, 50), waited));
+            said.push_str(text);
+            said.push_str(first);
+        }
+        let text = calls
+            .iter()
+            .filter_map(|c| answers.get(&c.id))
+            .map(|a| a.0.as_str());
+        before = Some((calls.clone(), text.collect::<Vec<_>>().join("\n")));
+    }
+    out
+}

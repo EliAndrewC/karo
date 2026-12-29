@@ -373,7 +373,7 @@ pub fn meta(path: &Path, key: &str) -> String {
 }
 
 // The session a transcript's calls are logged under: the folder above `subagents`, else its own name.
-fn session(path: &Path) -> String {
+pub fn session(path: &Path) -> String {
     let folder = path
         .ancestors()
         .find(|a| a.file_name().is_some_and(|n| n == "subagents"))
@@ -449,7 +449,7 @@ fn still_waited(text: &str) -> bool {
 }
 
 // A tool result's text.
-fn result_text(block: &Value) -> String {
+pub fn result_text(block: &Value) -> String {
     match &block["content"] {
         Value::String(t) => t.clone(),
         other => texts(&json!({ "content": other })).join("\n"),

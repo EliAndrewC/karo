@@ -152,3 +152,13 @@
 - **Rejected**: the start taken from the earlier call's result in the transcript: it cannot tell a queued call from one run beside another.
 - **Rejected**: the older lines written again, so figures for hours before this landing still read high.
 - **Reopens**: a look's miss on any of the three figures of the S2619 trigger.
+
+## 2026-12-29: the tasks' time, turns and tokens are told one way (S2888)
+
+- **Weighed**: a first attempt. The GM got three forms of the report in one day, each written by hand from a session's own scripts, and asked for one
+  ("I would like for it to be standardized"); on the third: "I think this is perfect". No command printed it.
+- **Taken**: `ttt_told_one_way`: `make ttt` prints that form, a table and four tasks told from start to end, each second under a step's plain name.
+- **Rejected**: the form built into `make task-time-turns-and-tokens`: `reported_from_log_alone` keeps it off the transcripts, and six looks read its lines.
+- **Rejected**: a row for the rest. The GM: "I don't like seeing other as a category". The shortest rows are named in one line, under 5% of their stretch
+  (a GUESS), and time in no logged step is told by the steps on its two sides.
+- **Reopens**: the trigger's case, a report told to the GM otherwise than `make ttt` prints it.

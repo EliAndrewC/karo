@@ -1,6 +1,6 @@
 // The lines that given tasks changed, over a scratch clone.
 
-use super::super::changed::{changed, Key};
+use super::super::changed::{changed, sizes, Key};
 use super::World;
 
 fn key(feature: &str, ids: &[&str]) -> Key {
@@ -48,4 +48,29 @@ fn a_task_s_commits_are_told_with_their_lines_and_none_is_no_zero() {
         None,
     ];
     assert_eq!(of, want);
+}
+
+// Catches a crate counted once a file, one a file moved out of lost, a test's lines counted as code, and a task with no commit told as one
+// that changed nothing.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_task_s_size_is_its_crates_and_its_lines_of_each_kind() {
+    let w = World::new("pace-sizes");
+    for id in ["S1", "S2"] {
+        w.file(
+            &format!("specs/open/standalone-tasks/{id}.md"),
+            "its section\n",
+        );
+    }
+    w.commit("S2 filed from the coordinator's tree");
+    w.file("rust/gate/low/src/a.rs", "let x = 1;\nlet y = 2;\n");
+    w.file("rust/gate/low/src/b.rs", "let z = 3;\n");
+    w.file("rust/gate/top/tests/t.rs", "let t = 1;\n");
+    w.file("docs/a.md", "one\ntwo\n");
+    w.commit("S1: the code");
+    let since = "2026-01-01T00:00:00Z";
+    let asked = [key("standalone", &["S1"]), key("standalone", &["S2"])];
+    let of = sizes(&w.place.common, since, &asked).unwrap();
+    assert_eq!(of, [Some([2, 3, 1, 2]), None]);
+    assert_eq!(sizes(&w.place.common, since, &asked[1..]).unwrap(), [None]);
 }

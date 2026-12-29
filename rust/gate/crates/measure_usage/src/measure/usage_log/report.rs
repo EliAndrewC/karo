@@ -49,6 +49,7 @@ pub mod rate;
 pub mod spend;
 pub mod throttle_spend;
 pub mod token_spend;
+pub mod ttt;
 
 type Row = Map<String, Value>;
 
@@ -188,12 +189,8 @@ impl Sum {
     }
 }
 
-// The whole of the task line `key` names (its feature's number and its tasks, joined), from the log's `rows`.
-fn whole(rows: &[Row], key: &(String, String)) -> Option<(Vec<String>, Known, Sum)> {
-    let mut own: Vec<&Row> = rows
-        .iter()
-        .filter(|r| key_of(r).as_ref() == Some(key))
-        .collect();
+// The whole of the task whose rows of the log are `own`.
+fn whole(mut own: Vec<&Row>) -> Option<(Vec<String>, Known, Sum)> {
     // stable: of two lines at one moment the later written stands, a `filled` one in place of the line it was filled in for
     own.sort_by_key(|r| text(r, "utc"));
     let last = own.iter().rposition(|r| !r.contains_key("after"))?;
@@ -290,15 +287,19 @@ fn read(
     done: &[(String, String)],
     kind: &mut dyn FnMut(&str, &str) -> Option<String>,
 ) -> Read {
-    let keys: BTreeSet<(String, String)> = rows.iter().filter_map(key_of).collect();
+    // each task's rows found in one pass: the log holds thousands of tasks, and a pass for each took a minute (S2888)
+    let mut keys: BTreeMap<(String, String), Vec<&Row>> = BTreeMap::new();
+    for (row, key) in rows.iter().filter_map(|r| Some((r, key_of(r)?))) {
+        keys.entry(key).or_default().push(row);
+    }
     let mut window: BTreeSet<(String, String)> = done
         .iter()
         .map(|(f, t)| (number(f).to_owned(), id_key(t)))
         .collect();
     let (mut tasks, mut rest) = (Vec::new(), Vec::new());
     let mut logged = BTreeSet::new();
-    for key in &keys {
-        let Some((mends, known, sum)) = whole(rows, key) else {
+    for (key, own) in &keys {
+        let Some((mends, known, sum)) = whole(own.clone()) else {
             continue;
         };
         let ids = tasks_of(key);
@@ -761,7 +762,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     let _ = writeln!(
         out,
         "# Time, turns and tokens, {} to {}\n\n{} task(s) done on develop, from the usage log; a task's figures are its whole, the work \
-         before the window too.\n",
+         before the window too. The report to show whoever asks what tasks take is `make ttt`, as it prints it.\n",
         iso_of(window.0),
         iso_of(window.1),
         read.done

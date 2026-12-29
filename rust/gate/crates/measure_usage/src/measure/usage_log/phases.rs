@@ -16,7 +16,7 @@ use super::read::{written, Agent};
 // The bytes first read from a log's end, then eight times as many until they reach back far enough. GUESS: a busy log grows by some 2 MB
 // an hour, and a task takes one to three.
 // PROCESS: NONE (a record's reading, no process decision)
-const TAIL: u64 = 8 << 20;
+pub const TAIL: u64 = 8 << 20;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Phase {
@@ -104,6 +104,16 @@ pub struct Logged {
 }
 
 impl Logged {
+    // What a log's `text` holds that ended at or after `since`, added.
+    pub fn take(&mut self, text: &str, since: f64) {
+        let lines = text.lines().filter(|l| l.contains("\"Phase\""));
+        let phases = lines.filter_map(phase).filter(|p| p.span.1 >= since);
+        self.phases.extend(phases);
+        let lines = text.lines().filter(|l| l.contains("\"PreToolUse\""));
+        let starts = lines.filter_map(start).filter(|(_, at)| *at >= since);
+        self.starts.extend(starts);
+    }
+
     // `agents`, each call begun when its hook saw it: one the logs do not hold keeps its message's time.
     // PROCESS: TASK_USAGE_LOGGED.spend_by_rule
     pub fn started(&self, agents: &[Agent]) -> Vec<Agent> {
@@ -132,21 +142,20 @@ pub fn load(common: &Path, since: f64) -> Logged {
 }
 
 fn load_by(common: &Path, since: f64, first: u64) -> Logged {
-    let logs = std::fs::read_dir(common.join("karo-events"));
     let mut out = Logged::default();
+    each(common, since, first, &mut |text| out.take(text, since));
+    out
+}
+
+// Every feature's event log under `common` written at or after `since`, `see` given the text of each from then on.
+pub fn each(common: &Path, since: f64, first: u64, see: &mut dyn FnMut(&str)) {
+    let logs = std::fs::read_dir(common.join("karo-events"));
     for file in logs.into_iter().flatten().flatten().map(|e| e.path()) {
         if file.extension().is_none_or(|x| x != "jsonl") || written(&file) < since {
             continue;
         }
-        let text = tail(&file, since, first).unwrap_or_default();
-        let lines = text.lines().filter(|l| l.contains("\"Phase\""));
-        out.phases
-            .extend(lines.filter_map(phase).filter(|p| p.span.1 >= since));
-        let lines = text.lines().filter(|l| l.contains("\"PreToolUse\""));
-        out.starts
-            .extend(lines.filter_map(start).filter(|(_, at)| *at >= since));
+        see(&tail(&file, since, first).unwrap_or_default());
     }
-    out
 }
 
 #[cfg(test)]

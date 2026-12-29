@@ -2,10 +2,12 @@
 // Being a program of its own, it is built from the crates its `Cargo.toml` names and those they build on, so an edit of any other crate
 // of the gate does not rebuild it. `karo-gate` answers the same verbs, through [`dispatch`].
 
+use std::path::PathBuf;
+
 use karo_gate_core::Reply;
-use karo_gate_measure::measure::usage_log::report::{busy_spend, rate};
+use karo_gate_measure::measure::usage_log::report::{busy_spend, rate, ttt};
 use karo_gate_measure::{measure, preflight};
-use karo_gate_pace::pace::{self, changed::changed};
+use karo_gate_pace::pace::{self, changed};
 use karo_gate_split::{count, rename};
 use karo_gate_tree::top;
 
@@ -40,11 +42,16 @@ pub fn arm(verb: &str) -> Option<Arm> {
             Some((word, rest)) if word == "pace" => paced(rest),
             // the points of the week's usage risen an hour, whose WORK reads those lines too
             Some((word, rest)) if word == "week-usage" => {
-                rate::cli(rest, measure::now_secs(), &changed)
+                rate::cli(rest, measure::now_secs(), &changed::changed)
             }
             // the tokens of the busiest hours beside the work done, whose lines `pace` reads
             Some((word, rest)) if word == "busy-spend" => {
-                busy_spend::cli(rest, measure::now_secs(), &changed)
+                busy_spend::cli(rest, measure::now_secs(), &changed::changed)
+            }
+            // the report of the finished tasks' time, turns and tokens, whose sizes `pace` reads
+            Some((word, rest)) if word == "ttt" => {
+                let home = PathBuf::from(karo_text::env::var("HOME"));
+                ttt::cli(rest, measure::now_secs(), &home, &changed::sizes)
             }
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),

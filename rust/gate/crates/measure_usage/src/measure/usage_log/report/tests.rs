@@ -17,7 +17,7 @@ fn rows(each: &[Value]) -> Vec<Row> {
 }
 
 // A line of `task`, `wall` minutes of which 2 a compile's, its builder's and its review's tokens `n` each.
-fn line_of(at: u64, feature: &str, tasks: &[&str], wall: f64, n: i64) -> Value {
+pub fn line_of(at: u64, feature: &str, tasks: &[&str], wall: f64, n: i64) -> Value {
     let tokens =
         |n: i64| json!({"fresh": n, "cache_write": 0, "cache_read": 0, "output": 0, "total": n});
     json!({

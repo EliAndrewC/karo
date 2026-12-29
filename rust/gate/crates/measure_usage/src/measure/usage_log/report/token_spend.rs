@@ -102,7 +102,7 @@ fn on_key(out: &mut String, starts: &[Start], (lo, hi): (f64, f64)) {
 }
 
 // The tokens a point of the week went with, on each of the last [`DAYS`] whole days before `hi`.
-fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
+fn each_day(rows: &[Row], starts: &[Start], hi: f64) -> Vec<(f64, String)> {
     let held = lines(rows);
     let end = (hi / DAY).floor() * DAY;
     let mut each = Vec::new();
@@ -127,6 +127,23 @@ fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
         }
     }
     each.sort_by(|a, b| a.0.total_cmp(&b.0));
+    each
+}
+
+// The day in the middle of `each`, in its order; of an even number the two in the middle halved, of none nothing.
+fn middle(each: &[(f64, String)]) -> Option<f64> {
+    let n = each.len().checked_sub(1)?;
+    Some(f64::midpoint(each[n / 2].0, each[n.div_ceil(2)].0))
+}
+
+// The weighted tokens a point of the week went with before `hi`, for a report that tells a task's points; none where no day tells.
+pub(super) fn of_a_point(common: &Path, home: &Path, rows: &[Row], hi: f64) -> Option<f64> {
+    middle(&each_day(rows, &starts(common, home), hi))
+}
+
+// That, told.
+fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
+    let each = each_day(rows, starts, hi);
     let (Some(least), Some(most)) = (each.first(), each.last()) else {
         let _ = writeln!(
             out,
@@ -134,16 +151,13 @@ fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
         );
         return;
     };
-    // of an even number of days, the two in the middle halved
-    let n = each.len();
-    let middle = f64::midpoint(each[(n - 1) / 2].0, each[n / 2].0);
     let _ = writeln!(
         out,
         "A point of the week went with {} million weighted tokens in the middle of {} days, from {} ({}) to {} ({}): days of the last \
          {DAYS} with {FEW} points or more, hours with builders on a key left out. Other projects raise points too, and their tokens are \
          not here.",
-        millions(middle),
-        n,
+        millions(middle(&each).unwrap_or_default()),
+        each.len(),
         millions(least.0),
         least.1,
         millions(most.0),
