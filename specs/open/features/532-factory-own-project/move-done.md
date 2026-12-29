@@ -1,6 +1,6 @@
 # The move, as it was made (F532.T40), 2026-12-29
 
-The steps are `move-steps.md`'s. From the first step to the last, 1:52 to 2:30 PM ET.
+The steps are `move-steps.md`'s. From the first step to the last, 1:52 to 2:23 PM ET.
 
 | step | when (ET) | took | what was seen |
 |---|---|---|---|
@@ -13,7 +13,7 @@ The steps are `move-steps.md`'s. From the first step to the last, 1:52 to 2:30 P
 | 11 | 2:06 to 2:10 PM | 229 s | develop d588271687 and main 9a7fb23c19 on GitHub, default branch develop |
 | 12 | 2:10 to 2:14 PM | 6 s, the map programs 248 s | develop and staging of /diagram at ad46d6851d; its own guards answer |
 | 13 | 2:15 to 2:21 PM | 6 min | the session restarted in /karo by Host; its five checks pass |
-| 14 | 2:22 to 2:30 PM | about 8 min | /diagram pushed (develop ad46d6851d); the promotion runner started; the compile cache found under its old name and given back |
+| 14 | 2:22 to 2:23 PM | about 2 min | /diagram pushed (develop ad46d6851d); the promotion runner started; the compile cache found under its old name and given back |
 
 What was mended on the way, and why:
 
