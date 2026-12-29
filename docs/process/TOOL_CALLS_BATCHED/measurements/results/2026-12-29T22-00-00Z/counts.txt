@@ -1,0 +1,11 @@
+turns 93435
+batches 42770
+batch of seen, first result 40449
+...result written before the 2nd call 19394
+notices 42
+notice, batch 36
+notice, batch, of one seen call 5
+notice, batch, first ended before next written 7
+notice, single 6
+notice, single, call failed 0
+Counter({'PreToolUse': 42})

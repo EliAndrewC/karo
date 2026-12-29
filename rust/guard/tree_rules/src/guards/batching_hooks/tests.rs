@@ -31,10 +31,10 @@ fn read() -> Value {
     json!({"session_id": "s", "tool_name": "Read", "tool_input": {"file_path": "/a.md"}})
 }
 
-// A serial turn at `at`: a pre, then a post a moment later.
+// A serial turn at `at`: a pre, then a post a moment later; what both said.
 fn turn(d: &Path, input: &Value, at: u64) -> Vec<Answer> {
-    let got = fire(d, "PreToolUse", input, at);
-    fire(d, "PostToolUse", input, at + 5);
+    let mut got = fire(d, "PreToolUse", input, at);
+    got.extend(fire(d, "PostToolUse", input, at + 5));
     got
 }
 
@@ -66,6 +66,40 @@ fn a_run_of_bare_reads_is_noticed_then_refused_and_the_window_clears() {
     assert_eq!(history(&d), "111");
     assert!(refused(&fire(&d, "PreToolUse", &read(), 40_000)));
     assert_eq!(history(&d), "");
+}
+
+// Would catch the notice said at the call, before the turn's other calls are seen: a batch's first call carried it (S1306).
+// Asserts TOOL_CALLS_BATCHED.notice_first.
+#[test]
+fn a_batch_carries_no_notice_and_a_single_call_has_it_with_its_result() {
+    let d = dir("batch-notice");
+    turn(&d, &read(), 10_000);
+    turn(&d, &read(), 20_000);
+    let grep = json!({"session_id": "s", "tool_name": "Grep"});
+    for (name, input, at) in [
+        ("PreToolUse", &read(), 30_000),
+        ("PreToolUse", &grep, 30_100),
+        ("PostToolUse", &read(), 30_150),
+        ("PostToolUse", &grep, 30_200),
+    ] {
+        assert!(fire(&d, name, input, at).is_empty(), "{name} at {at}");
+    }
+    assert_eq!(history(&d), "110");
+    assert!(fire(&d, "PreToolUse", &read(), 40_000).is_empty());
+    assert!(noticed(&fire(&d, "PostToolUse", &read(), 40_005)));
+}
+
+// Would catch a session refused with no warning because the call before was one that failed, which has no `PostToolUse`.
+// Asserts TOOL_CALLS_BATCHED.notice_first.
+#[test]
+fn a_failed_single_call_carries_the_notice_and_counts_as_no_bare_read() {
+    let d = dir("failed");
+    assert!(fire(&d, "PostToolUseFailure", &read(), 5_000).is_empty());
+    turn(&d, &read(), 10_000);
+    turn(&d, &read(), 20_000);
+    assert!(fire(&d, "PreToolUse", &read(), 30_000).is_empty());
+    assert!(noticed(&fire(&d, "PostToolUseFailure", &read(), 30_005)));
+    assert_eq!(history(&d), "110");
 }
 
 // Asserts TOOL_CALLS_BATCHED.bare_read_counted.

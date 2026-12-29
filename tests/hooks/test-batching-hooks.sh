@@ -46,7 +46,9 @@ check() { # label, expected(ok|blocked), actual_rc
 }
 
 # GUARD_EDIT_OK: feature 375 amendment 7, FR-031 - helpers some cases share, defined once before the cases
-fold() { tick 750; "$HOOK" pretool <<<"$FOLD" 2>/dev/null; RC=$?; "$HOOK" posttool <<<"$FOLD" >/dev/null 2>&1; return $RC; }
+# GUARD_EDIT_OK: S1306 - the notice comes with a call's result, so a case that reads it sends both events
+noticed_turn() { "$HOOK" pretool <<<"$1" 2>/dev/null || return $?; "$HOOK" posttool <<<"$1" 2>/dev/null; return 0; }
+fold() { tick 750; noticed_turn "$FOLD"; }
 batched_turn() {  # two calls in one turn; echoes the rc of each
   # GUARD_EDIT_OK: feature 164 - the hook's own STDOUT is discarded here. It carries a JSON notice one
   # turn before a block now, and this helper claims to echo the two exit codes and nothing else - so
@@ -110,7 +112,7 @@ echo "2b. the notice arrives one turn early, and refuses nothing (feature 164)"
 setup
 serial_turn; serial_turn                       # window "11" - one turn below the bar of 3
 tick 750                                     # a NEW turn: without the gap this is call 2 of the last one
-NOTICE=$("$HOOK" pretool <<<"$(ev Read)" 2>/dev/null); RC=$?
+NOTICE=$(noticed_turn "$(ev Read)"); RC=$?
 check "the turn below the bar is still allowed" ok $RC
 seen NOTICE -q "BATCHING NOTICE" && { echo "  ok    ...and it carries the notice"; PASS=$((PASS+1)); } || { echo "  FAIL  no notice one turn before the block"; FAIL=$((FAIL+1)); }
 printf '%s' "$NOTICE" | jq empty 2>/dev/null && { echo "  ok    ...as valid JSON"; PASS=$((PASS+1)); } || { echo "  FAIL  the notice is not valid JSON"; FAIL=$((FAIL+1)); }
@@ -123,7 +125,7 @@ for _ in $(seq 20); do grep -rlq "serial-recon-notice" "$GUARD_LOG_ROOT" && brea
 grep -rhq '"event": *"reminded"' "$GUARD_LOG_ROOT" 2>/dev/null || grep -rhq 'reminded' "$GUARD_LOG_ROOT" 2>/dev/null && { echo "  ok    ...as a reminder rather than a block"; PASS=$((PASS+1)); } || { echo "  FAIL  the notice recorded itself as something other than a reminder"; FAIL=$((FAIL+1)); }
 teardown
 setup
-QUIET=$("$HOOK" pretool <<<"$(ev Read)" 2>/dev/null)
+QUIET=$(noticed_turn "$(ev Read)")
 seen QUIET -q "BATCHING NOTICE" && { echo "  FAIL  a notice on the first turn of all"; FAIL=$((FAIL+1)); } || { echo "  ok    a quiet session gets no notice"; PASS=$((PASS+1)); }
 teardown
 }
@@ -139,7 +141,7 @@ echo "2c. the notice arrives on a FOLDED single call one turn below the bar (fea
 setup
 serial_turn; serial_turn                       # window "11" - one below the bar of 3
 tick 750
-NOTICE=$("$HOOK" pretool <<<'{"session_id":"t1","tool_name":"Bash","tool_input":{"command":"grep -n a f; grep -n b g"}}' 2>/dev/null); RC=$?
+NOTICE=$(noticed_turn '{"session_id":"t1","tool_name":"Bash","tool_input":{"command":"grep -n a f; grep -n b g"}}'); RC=$?
 check "the folded call is allowed" ok $RC
 seen NOTICE -q "BATCHING NOTICE" && { echo "  ok    ...and it carries the notice"; PASS=$((PASS+1)); } || { echo "  FAIL  a folded call one below the bar got no notice"; FAIL=$((FAIL+1)); }
 teardown
@@ -150,7 +152,7 @@ echo "2d. ...and on a BACKGROUNDED single call (feature 249: the GM's 'any singl
 setup
 serial_turn; serial_turn
 tick 750
-NOTICE=$("$HOOK" pretool <<<'{"session_id":"t1","tool_name":"Bash","tool_input":{"command":"make done","run_in_background":true}}' 2>/dev/null); RC=$?
+NOTICE=$(noticed_turn '{"session_id":"t1","tool_name":"Bash","tool_input":{"command":"make done","run_in_background":true}}'); RC=$?
 check "the backgrounded call is allowed" ok $RC
 seen NOTICE -q "BATCHING NOTICE" && { echo "  ok    ...and it carries the notice"; PASS=$((PASS+1)); } || { echo "  FAIL  a backgrounded call one below the bar got no notice"; FAIL=$((FAIL+1)); }
 teardown

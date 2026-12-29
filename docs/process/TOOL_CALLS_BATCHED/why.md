@@ -31,8 +31,10 @@ next bare read is refused, however many such turns there were. A read sent in on
 
 `notice_first` exists because a refusal spends the round trip it is there to save and a notice on an allowed call spends none. It speaks on
 any shape and on every single-call turn from there up, since a session that folded on hearing it stayed at the bar, heard nothing more
-and was refused later without warning. The guard falls short of `notice_first` here: it speaks on a
-turn's first call, before it can know whether a second is coming, so a batch's first call carries the notice too, a fault of the code.
+and was refused later without warning. It comes with the call's result because at the call itself no other call of the message has been
+seen, and most notices then fell on messages that had batched as asked. The session reads it at the same moment either way, before its
+next turn. A first call that ends before the second begins still looks alone; waiting for the next turn to be sure would bring the
+notice too late to act on.
 
 `bar_rearmed` keeps the refusal a reminder: a session in a long chain of dependent reads was stopped once every 14 turns. The bar stops at 6
 because above the window's length it could never be reached. That it doubles going up and falls by 1 a call is a GUESS.

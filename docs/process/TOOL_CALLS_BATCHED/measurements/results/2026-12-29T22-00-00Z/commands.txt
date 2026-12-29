@@ -1,0 +1,49 @@
+# run by S1306 on 2026-12-29 over the transcripts written in the 4 days before, their lines since 2026-12-26: the batching notices, by
+# whether their call was alone in its message, and whether a batch's first call had its result before the next call was written
+python3 -I scan.py > counts.txt
+# scan.py:
+import json,glob,os,sys,time,collections as C
+cut=time.time()-4*86400
+c=C.Counter(); gaps=[]; at=C.Counter(); lag=[]
+for f in glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'),recursive=True):
+    if os.path.getmtime(f)<cut: continue
+    msgs=C.OrderedDict(); note={}; res={}; bad=set()
+    for l in open(f,errors='replace'):
+        try:d=json.loads(l)
+        except: continue
+        t=d.get('timestamp','')
+        if t<'2026-12-26': continue
+        if d.get('type')=='assistant':
+            m=d['message']
+            for b in m.get('content') or []:
+                if isinstance(b,dict) and b.get('type')=='tool_use': msgs.setdefault(m['id'],[]).append((b['id'],b['name'],t))
+        elif d.get('type')=='attachment':
+            a=d['attachment']
+            if 'BATCHING NOTICE' in json.dumps(a): note[a.get('toolUseID')]=a.get('hookEvent') or a.get('hookName')
+        elif d.get('type')=='user' and isinstance(d['message'].get('content'),list):
+            for b in d['message']['content']:
+                if isinstance(b,dict) and b.get('type')=='tool_result':
+                    res[b['tool_use_id']]=t
+                    if b.get('is_error'): bad.add(b['tool_use_id'])
+    p=lambda s: time.mktime(time.strptime(s[:19],'%Y-%m-%dT%H:%M:%S'))+float(s[19:23])
+    K={'Read','Grep','Glob','Bash'}
+    for ids in msgs.values():
+        n=len(ids); seen=[x for x in ids if x[1] in K]
+        c['turns']+=1; c['batches']+=n>1
+        if n>1 and len(seen)>1 and seen[0][0] in res:
+            g=p(seen[1][2])-p(res[seen[0][0]])
+            c['batch of seen, first result']+=1
+            c['...result written before the 2nd call']+= g>0
+        for i,x in enumerate(ids):
+            if x[0] in note:
+                at[note[x[0]]]+=1
+                c['notices']+=1
+                if n==1: c['notice, single']+=1; c['notice, single, call failed']+= x[0] in bad
+                else:
+                    c['notice, batch']+=1; c['notice, batch, of one seen call']+=len(seen)==1
+                    if i==0 or True:
+                        s=[y for y in seen if y[0]!=x[0]]
+                        if s and x[0] in res:
+                            c['notice, batch, first ended before next written']+= p(min(y[2] for y in s))>p(res[x[0]])
+for k,v in c.items(): print(k,v)
+print(at)

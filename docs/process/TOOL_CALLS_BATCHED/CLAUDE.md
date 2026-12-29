@@ -10,7 +10,8 @@ Lookups a session knows it needs go in one message; a run of single bare reads i
   anything but an image, or a Bash command that is no fold (`&&`, `;` or a line break in the command), heredoc, test, lint, make
   or commit run. Every other turn counts as none and ages the window. Calls under 3 s apart are one turn.
 - `notice_first`: from one turn below the bar, every single-call turn that is not refused carries a notice, whatever its
-  shape, folded and background ones included. It refuses nothing.
+  shape, folded, background and failed ones included. It comes with the call's result and refuses nothing. A message of several
+  calls carries none, unless its first call ended before the second began.
 - `bar_rearmed`: a refusal clears the window and doubles the bar, to 6 at most; each call that is not a quick bare read lowers
   it by 1, so a batch lowers it once for each of its calls, to 3 at least.
 - `window_per_session`: each session has a window of its own, and so has each agent it runs: kept under the session id, and for an

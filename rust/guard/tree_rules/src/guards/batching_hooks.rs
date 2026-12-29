@@ -1,7 +1,7 @@
 // PROCESS: TOOL_CALLS_BATCHED
 // `batching-hooks`: A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a round trip of the whole context, so lookups a session already
 // knows it needs go together, as parallel tool calls. History is one entry a TURN, `1` for a bare quick read and `0` for anything else. A
-// notice speaks from one turn before the bar, on a turn's first call, and costs no round trip. A refusal clears the window and doubles
+// notice speaks from one turn before the bar, with the result of a call alone in its turn, and costs no round trip. A refusal clears the window and doubles
 // the bar, which comes down again by one with each call that is not a quick bare read. Reading an image is looking at a result, so it
 // never counts as a lookup.
 
@@ -16,7 +16,7 @@ use karo_os::session::Session;
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "batching-hooks",
-    events: &["PreToolUse", "PostToolUse", "status"],
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure", "status"],
     matcher: "Read|Grep|Glob|Bash",
     decide,
 };
@@ -184,9 +184,12 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer>
     match event.name.as_str() {
         "PreToolUse" => pretool(event, session, c, &mut st, &text),
         "PostToolUse" => {
+            let said = notice(event, session, &st);
             posttool(event, c, &mut st, &text);
-            Vec::new()
+            said
         }
+        // a failed call is a turn too: its entry stays the `0` it was given
+        "PostToolUseFailure" => notice(event, session, &st),
         _ => {
             let tool = Some(event.tool())
                 .filter(|t| !t.is_empty())
@@ -235,23 +238,6 @@ fn pretool(
 Send the lookups you already know you need TOGETHER, as parallel tool calls in one message. A folded command (a; b; c) does not count. After a patch MISS, send the corrected patch and its check as one command. Never pad with no-op turns."
         ))];
     }
-    let mut out = Vec::new();
-    // PROCESS: TOOL_CALLS_BATCHED.notice_first
-    if st.calls == 1 && n + 1 >= st.rearm {
-        out.push(Answer::Notice(format!(
-            // short, since it is said often and each saying is text the agent must read
-            "BATCHING NOTICE: {n} of your last {turns} turns were one bare read each (a folded command does not count); the next bare Read/Grep/Glob or single-command Bash alone is refused. Send the calls you know you need in PARALLEL, in one message."
-        )));
-        let detail = format!("{n} of the last {turns} turns were single bare reads - at or above one below the bar (history {}, bar {})", st.hist, st.rearm);
-        log::fire(
-            "batching",
-            "reminded",
-            &detail,
-            "serial-recon-notice",
-            &event.input,
-            session,
-        );
-    }
     // a new turn appends its own provisional entry, after the check above has read the window; posttool promotes it
     if st.calls == 1 {
         st.hist.push('0');
@@ -261,7 +247,32 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
     }
     let hist = st.hist.clone();
     st.write(c.now_ms, &hist);
-    out
+    Vec::new()
+}
+
+// The notice, said with a call's result: by then the other calls of its message have mostly been seen, where at the call itself none has.
+// It reads the window before this turn, so the turn's own entry, the last, is left out.
+// PROCESS: TOOL_CALLS_BATCHED.notice_first
+fn notice(event: &Event, session: &Session, st: &State) -> Vec<Answer> {
+    let before = &st.hist[..st.hist.len().saturating_sub(1)];
+    let n = before.matches('1').count() as u64;
+    let turns = before.len();
+    if st.calls != 1 || n + 1 < st.rearm {
+        return Vec::new();
+    }
+    let detail = format!("{n} of the last {turns} turns were single bare reads - at or above one below the bar (history {before}, bar {})", st.rearm);
+    log::fire(
+        "batching",
+        "reminded",
+        &detail,
+        "serial-recon-notice",
+        &event.input,
+        session,
+    );
+    vec![Answer::Notice(format!(
+        // short, since it is said often and each saying is text the agent must read
+        "BATCHING NOTICE: {n} of your last {turns} turns were one bare read each (a folded command does not count); the next bare Read/Grep/Glob or single-command Bash alone is refused. Send the calls you know you need in PARALLEL, in one message."
+    ))]
 }
 
 // EXACTLY ONE history entry per TURN: a second call in the same turn rewrites the entry to `0`, the turn having been batched.

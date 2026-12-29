@@ -156,3 +156,15 @@
 - **Reopens**: a refusal of an agent that counts lookups it did not make.
 - **Measurements**:
   - `measurements/results/2026-12-29T16-45-00Z/`: 34 refusals in agent transcripts, 33 of them, 2026-12-23 to 2026-12-25, counting others' lookups.
+
+## 2026-12-29: the notice comes with the call's result (S1306)
+
+- **Weighed**: the notice said at the call, with the rule widened to a turn's first call; with the call's result; or at the next turn's
+  first call, when the turn before is known to be single. This answers what 519 T83 asked.
+- **Taken**: `notice_first` with the result, on a failed call too (`why.md`). Of the 42 notices kept in transcripts since 2026-12-26, 36
+  were on messages of several calls; in 7 of the 36 the noticed call had its result before the next call was written.
+- **Rejected**: the rule widened: it would tell a session that has just batched to batch.
+- **Rejected**: the next turn's first call: that is the call the notice warns of, so it would come beside the refusal.
+- **Reopens**: over half of the notices of a week still falling on messages of several calls (a GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-29T22-00-00Z/`: 42 notices, 36 of them on messages of several calls.
