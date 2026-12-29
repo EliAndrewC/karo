@@ -24,12 +24,15 @@ pub mod projects;
 pub mod settings;
 // A made-up project, for tests.
 pub mod testkit;
+// The tools' own texts with a name of the project in them.
+mod text;
+pub use text::{is_key, pattern, text};
 
 // The file, from the tree's top.
 pub const FILE: &str = ".settings/project/names.toml";
 
 // A project's names.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Names {
     // The top of the tree they were read from; none where no project was found.
     pub top: Option<PathBuf>,
@@ -82,6 +85,14 @@ impl Names {
     #[must_use]
     pub fn file(&self, key: &str) -> Option<&str> {
         self.text("files", key)
+    }
+
+    // The name that `key` says, a table and a key of it: `branches.staging`. A branch that the project does not name is the tools' own.
+    #[must_use]
+    pub fn name(&self, key: &str) -> Option<&str> {
+        let (table, key) = key.split_once('.')?;
+        let own = || text::branches().text(table, key);
+        self.text(table, key).or_else(own)
     }
 
     // The list of the key `key`; empty where the project has none.

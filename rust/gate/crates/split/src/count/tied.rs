@@ -60,29 +60,33 @@ impl<'t> Ties<'t> {
                 Place::Comment => " (comment)",
                 Place::Test => " (test)",
                 Place::Record => " (record)",
+                Place::Name => " (name)",
+                Place::Message => " (message)",
             };
             let _ = writeln!(out, "{path}:{}: {}{place}", tie.line, tie.name);
         }
         out
     }
 
-    // A row a kind, the four places apart, then how far the candidates are marked.
+    // A row a kind, the six places apart, then how far the candidates are marked.
     pub fn table(&self, lists: &Lists) -> String {
         let mut out = String::from(
-            "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests and in records of work done apart:\n",
+            "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing and in messages apart, the last two excepted:\n",
         );
-        out.push_str("   ties  files  plain comment   test record\n");
+        out.push_str("   ties  files  plain comment   test record   name message\n");
         for kind in Kind::ALL {
             let at = |place| self.of_kind(*kind).filter(|t| t.1.place == place).count();
             let _ = writeln!(
                 out,
-                "{:>7} {:>6} {:>6} {:>7} {:>6} {:>6}  {}: {}",
+                "{:>7} {:>6} {:>6} {:>7} {:>6} {:>6} {:>6} {:>7}  {}: {}",
                 self.of_kind(*kind).count(),
                 self.files(*kind).len(),
                 at(Place::Code),
                 at(Place::Comment),
                 at(Place::Test),
                 at(Place::Record),
+                at(Place::Name),
+                at(Place::Message),
                 kind.name(),
                 kind.what()
             );

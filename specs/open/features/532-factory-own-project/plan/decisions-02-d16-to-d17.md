@@ -22,8 +22,9 @@ Turned down: a project made inside the container and copied out before a remake,
 
 T48's script is given a list: each name, path, or lookup, and the key in `.settings/project/` that holds it. In a package it changes the code
 that runs and the tests that compare with that code together, since the trial T09, which changed the tests alone, saw 98 of 191 fail. Comments and made-up
-examples stay. T48's first idea for the tests, to be settled there: a package's tests get a settings file of their own, holding the names they use, so
-they compare as before in either repository. What the script cannot do, such as behavior made for the maps, it lists with why, and T53 does by hand.
+examples stay. So do the code's own names, of functions, modules, fields and variables, and messages, but for one that would mislead someone at work on another
+project (Q15, 2026-12-29). The packages' tests share one settings file, `rust/names-in-tests.toml`, holding the names they were written with, so they compare as before in
+either repository; one file for each package would have to repeat the names of every package it calls (T48). What the script cannot do, such as behavior made for the maps, it lists with why, and T53 does by hand.
 T53 also builds and tests the factory's files alone in a copy, which shows the tests that read the maps' files, and mends them (FR-020).
 It also has the running build ask for a hand-in's green where the tree lacks the factory's scripts (D9; FR-017).
 
@@ -31,8 +32,12 @@ T48 finishes one package alone: it builds, its tests pass, its ties are counted.
 the session goes on by itself. T48 says too what it cost; trouble that changes the plan, or a price far past what the GM was told, stops the work for a talk with
 them (FR-036).
 
-The batches T49 to T52 then go side by side, each on packages whose hand-over (D8) is done, so that no two tasks edit one file at the same time. T53 goes beside them: it takes
-whole each file that holds a line the script cannot do, and the batches pass over those. Four batches is a GUESS, within 3 to 5.
+The batches T49 to T52 then go side by side, each on packages whose hand-over (D8) is done, so that no two tasks edit one file at the same time. The script changes what it can in
+every file, those too that hold a line it cannot do, and T53 comes after the batches and does those lines (changed by T48, 2026-12-29: the first plan had T53 beside the
+batches, taking such a file whole, so that lines a program can change would have been done by hand). Four batches is a GUESS, within 3 to 5.
+
+A branch that a project does not name is `karo`'s own, built in from `karo`'s `names.toml`; any other name it does not give is written as one that fits nothing. So the script may
+run on a guard before the map project names its branches (T48).
 
 **Exception, allowed by `spec-fidelity` on 2026-12-28: T49 to T52 owe no plan review and no rule check of their own.** They repeat what was
 reviewed here and in T48, and change no rule. It covers only what the script changes; a line altered by hand is T53's. Each is checked by the compiler, the tests and `make builder-checks`, and its hand-in names this ruling in

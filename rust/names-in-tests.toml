@@ -1,0 +1,67 @@
+# The names that the packages' tests were written with (F532 T48): a test compares with these, whichever project the tools stand in, for
+# `rust/guard/shared/project` lays them over the tree's own in a package's test. A name of the tests alone changes here, with them.
+
+[branches]
+staging = "staging"
+develop = "develop"
+main = "main"
+task = "task"
+
+[checks]
+drawn-maps = "building-maps"
+drawn-programs = "building-programs"
+drawing = "building-review"
+symbols = "glyph-check"
+code-agrees = "impl-drift"
+page-openings = "intro-check"
+panel-truth = "modal-accuracy"
+panel-pictures = "modal-depiction"
+panel-form = "modal-form"
+panel-gaps = "modal-gaps"
+panel-sources = "modal-references"
+panel-facts = "modal-research"
+panel-choice = "modal-triage"
+reading-run = "page-session"
+quotes = "quote-check"
+quotes-exact = "quote-verbatim"
+pages = "record-checks"
+page-form = "record-format"
+pages-owed = "record-owed"
+page-prose = "record-style"
+large-drawing = "settlement-review"
+sizes = "size-audit"
+sources-fit = "source-applicability"
+sources-first = "source-filter"
+sources-read = "source-reader"
+translations = "translation-check"
+stage-times = "work-budget"
+
+[files]
+budget-table = "rust/gate/crates/trials/work-budget.json"
+claims-index = "docs/generated/claims-index.json"
+claims-pages = "docs/generated/claims-pages.json"
+approach-questions = "docs/process/approach-checklist.md"
+questions-on-drawings = "docs/process/question-lists/maps.md"
+questions-on-facts = "docs/process/question-lists/research.md"
+claims-carried = "claims-carried.jsonl"
+claims-script = "claims-gate.sh"
+
+[folders]
+data = "map-data"
+facts = "research"
+made = "pool"
+made-before = "pool/legacy"
+panels = "interactive/assets/modals"
+terms = "interactive/assets/glossary"
+stages-kept = "docs/generated/placement-stages-frozen"
+reading-runs = "page-sessions"
+
+[packages]
+drawing = "rust/building_maps"
+likeness = "rust/embed"
+browser = "rust/browser"
+phases = "rust/phases"
+parked = "rust/parked"
+claims = "rust/gate/crates/claims"
+downloads = "rust/gate/crates/downloads"
+registry = "rust/gate/crates/registry"

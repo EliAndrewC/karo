@@ -13,10 +13,11 @@ pub mod place;
 pub mod single;
 pub mod words;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::sides::{Lists, Matter, Side, DECISIONS, DIR};
 use crate::source::Source;
+use crate::taken::code::Code;
 use modules::Modules;
 use paths::Paths;
 use place::{Line, Place, Places};
@@ -125,6 +126,8 @@ pub struct Reader<'t> {
     paths: Paths<'t>,
     modules: Modules,
     single: Single,
+    // the Rust files that only a test's module declares
+    tests: BTreeSet<&'t str>,
     // the factory's process decisions, and the make targets of its make files
     decisions: BTreeSet<&'t str>,
     targets: BTreeSet<String>,
@@ -149,6 +152,13 @@ impl<'t> Reader<'t> {
             let name = p.strip_prefix(DECISIONS)?.strip_prefix('/')?;
             name.strip_suffix("/ident.json").filter(|_| factory(p))
         });
+        let rust = tracked.iter().map(String::as_str);
+        let rust: Vec<&str> = rust.filter(|p| p.ends_with(".rs") && factory(p)).collect();
+        let read = source.texts(&rust);
+        let read: BTreeMap<&str, &str> = rust
+            .into_iter()
+            .zip(read.iter().map(String::as_str))
+            .collect();
         let words = Words::of(&text)?;
         let at = format!("{DIR}/{}", single::FILE);
         let branches = source.text(&at).unwrap_or_else(|| "{}".to_owned());
@@ -156,6 +166,7 @@ impl<'t> Reader<'t> {
             lists,
             single: Single::of(&branches).map_err(|e| format!("{at}: {e}"))?,
             words,
+            tests: place::of_tests(&read),
             paths: Paths::of(tracked, lists),
             modules: Modules::of(source.clone(), tracked),
             decisions: decisions.collect(),
@@ -227,6 +238,16 @@ impl<'t> Reader<'t> {
                 name,
                 place,
             }));
+        }
+        if self.tests.contains(path) {
+            out.iter_mut().for_each(|t| t.place = Place::Test);
+        }
+        let words = |t: &&mut Tie| t.kind == Kind::Words && t.place == Place::Code;
+        let mut code = None;
+        let rust = path.ends_with(".rs");
+        for tie in out.iter_mut().filter(|_| rust).filter(words) {
+            let code = code.get_or_insert_with(|| Code::of(text));
+            tie.place = place::within(code, tie.line, &tie.name);
         }
         if matter == Some(Matter::Held) && !out.iter().any(|t| t.kind == names) {
             out.push(Tie {

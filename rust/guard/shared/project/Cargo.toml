@@ -9,11 +9,13 @@ publish = false
 
 # What the tests read of the tree at run time
 [package.metadata.karo]
-reads = [".settings/project/", "scripts/gates/", ".settings/split/elsewhere.json"]
+reads = [".settings/project/", "scripts/gates/", ".settings/split/elsewhere.json", "rust/names-in-tests.toml"]
 readers = [
   "projects::tests::this_repository_s_own_list_holds_the_tools",
-  "testkit::tests::the_names_that_stand_elsewhere_are_read_by_kind",
-  "testkit::tests::the_names_that_stand_elsewhere_are_read_by_kind",
+  "here",
+  "testkit::tests::",
+  "text::given",
+  "text::tests::",
 ]
 
 [lib]

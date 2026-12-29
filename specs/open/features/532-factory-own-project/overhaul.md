@@ -6,6 +6,39 @@ Points are of the week's limit of the account in use. Each is an estimate: the s
 |---|---|---|---|
 | 2026-12-29T00Z to 13:26Z | the packages' ties, the settings, the first practice run (T39) | 50% to 64% | about 10 points; about 12 since the feature began |
 | 2026-12-29T13:26Z to 18:40Z | what the first run found (S2836 to S2841, S2844), the second run (S2835), T40's section and its review | 64% to 70% | not summed apart: speed-up tasks ran beside it, so at most 6 points |
+| 2026-12-29T05:01Z to 06:08Z and 20:12Z to 21:55Z | T48, the script and its first package, by three builders | 75% at 20:00Z | not measured in points; in tokens, below |
+
+**The running sum**, by the lines above: about 12 points to 13:26Z, at most 6 more to 18:40Z, and T48, which no reading of the week separates from what ran beside it.
+
+**T48's tokens**, read from its builders' transcripts: the first wrote 98,604 out, the second 66,722, the third about 20,000; read from the cache 13.4, 16.0 and some 4 million.
+
+**The script's first package** (T48, 2026-12-29), `rust/gate/crates/task_base`: 9 places in its code that named a branch before, none after (`make split-count TIES=one-project`); it builds and its 47
+tests pass. No line of it was left to do by hand.
+
+**The script over every package**, in a throwaway copy of c8aaf4c994 (`make split-names`): 1,742 lines changed in 385 files, 903 names left in 245 files, 62 files with both. The changed copy compiles, and
+its 13,306 tests pass. About 7 minutes for the script and 5 to 7 for the compile. The names left:
+
+| names | why the script leaves them | one of them |
+|---|---|---|
+| 255 | no row of `renames.toml` names it | - |
+| 210, 132, 60, 19 | a file of data, a shell script, a make file, a workflow | - |
+| 163 | a lookup that reads a task's id | `rust/gate/crates/plan/src/plan/lint.rs`, `T\d` |
+| 25 | a constant that a check looks for in the file's text | `rust/gate/crates/core/src/via_make.rs` |
+| 19 | a constant with a list inside a list | `rust/gate/crates/cohort/src/push.rs` |
+| 20 | matched against in a pattern (14 there, 5 as a constant), or read when the code is compiled (1) | `rust/gate/crates/checks/src/checks/spec_paths.rs` |
+
+**Faults of the script the trial found**, each mended, with a test:
+
+| fault | how it showed |
+|---|---|
+| a constant kept the names of whichever test asked first | tests that passed alone failed together |
+| a constant became a `static` where a check looks for `pub const` in the text | `make_files` found no `OPERATIONS` |
+| a test in the made-up project was given that project's names, and compared with its own | `comments`, `cohort`, `land_carry` |
+| the count called a string that code looks for a message, which is excepted | the plan review read two; 4 of 168 were such |
+| a name the project does not give began with `/`, and git ends a call that lists a path outside its tree | `ci`'s `gated-check` ended in an error; `karo` itself, which names no such folder, would have met it at once |
+
+No fault changed the plan, so none was a case for a talk. For the batches (T49 to T52): most of what the script changes is branches; a batch that would only change words may be closed as not needed (the GM,
+2026-12-29, 3:15 PM ET), so fewer than four may do.
 
 **Trouble met.** The first run's: `move-steps-first-run.md`. The second's: `move-steps.md`, "What would have stopped the move"; all of it is in the steps now.
 

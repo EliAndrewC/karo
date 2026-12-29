@@ -169,7 +169,12 @@ fn made(at: &Home, name: &str, now: &str) -> Result<Reply, String> {
     }
     let Ok(tip) = git(
         &at.main,
-        &["rev-parse", "--verify", "-q", "refs/heads/staging^{commit}"],
+        &[
+            "rev-parse",
+            "--verify",
+            "-q",
+            karo_project::text("refs/heads/{branches.staging}^{commit}"),
+        ],
     ) else {
         return Ok(refused("staging does not exist - make tiers-init makes it"));
     };

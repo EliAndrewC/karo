@@ -17,7 +17,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 // The branch the clone files onto.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // A commit of `staging..head` and its parents, full shas.
 struct Listed {
@@ -39,7 +40,7 @@ pub struct Lacked {
 //
 // Where a `git` call fails: its own words.
 pub fn lacked(tree: &Path, head: &str) -> Result<usize, String> {
-    lacking(tree, STAGING, head).map(|l| l.len())
+    lacking(tree, *STAGING, head).map(|l| l.len())
 }
 
 // The commits of `tip..head` whose change `tip` lacks by content (the module's rule, `tip` standing for `staging`), in

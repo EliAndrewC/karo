@@ -9,7 +9,7 @@ use super::{diffs, lacked, lacking, must, split, STAGING};
 // A repository at `tag` with one commit, `staging` at it.
 fn based(tag: &str) -> TempDir {
     let root = held_repo(tag);
-    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["update-ref", *STAGING, "HEAD"]);
     root
 }
 
@@ -21,11 +21,11 @@ fn a_change_the_clone_undid_reads_held_and_a_merge_of_staging_brings_nothing() {
     assert_eq!(lacked(&root, "HEAD").unwrap(), 0);
     // staging moves on; the clone merges it and changes a file of its own: only that commit is lacked
     let at = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["checkout", "-q", "--detach", STAGING]);
+    git(&root, &["checkout", "-q", "--detach", *STAGING]);
     commit(&root, "s.md", "s\n");
-    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["update-ref", *STAGING, "HEAD"]);
     git(&root, &["checkout", "-q", "--detach", at.trim()]);
-    git(&root, &["merge", "-q", "--no-edit", STAGING]);
+    git(&root, &["merge", "-q", "--no-edit", *STAGING]);
     commit(&root, "c.md", "c\n");
     assert_eq!(lacked(&root, "HEAD").unwrap(), 1);
 }
@@ -83,7 +83,7 @@ fn the_lacked_commits_are_named_with_their_paths_and_merges() {
     git(&root, &["checkout", "-q", "--detach", base.trim()]);
     commit(&root, "b.md", "b\n");
     git(&root, &["merge", "-q", "--no-edit", side.trim()]);
-    let named = lacking(&root, STAGING, "HEAD").unwrap();
+    let named = lacking(&root, *STAGING, "HEAD").unwrap();
     let mut merges: Vec<(bool, Vec<String>)> =
         named.into_iter().map(|c| (c.merge, c.paths)).collect();
     merges.sort();

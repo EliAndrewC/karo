@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use karo_os::tempdir::TempDir;
 
-use super::{found, here, places, Names, FILE};
+use super::{found, places, Names, FILE};
 
 fn project(top: &Path, text: &str) {
     let file = top.join(FILE);

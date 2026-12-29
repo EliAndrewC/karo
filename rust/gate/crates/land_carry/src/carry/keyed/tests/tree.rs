@@ -119,6 +119,7 @@ const BY_HAND: &[&str] = &[
     "rust/gate/crates/research/src/verbatim/codecs.tsv",
     "rust/gate/crates/tree/ratchets.json",
     "rust/gate/crates/trials/work-budget.json",
+    "rust/names-in-tests.toml",
     "rust/guard/shared/os/src/html5_entities.tsv",
     "rust/guard/session/src/guards/agent_model_rule.txt",
     "rust/guard/shared/hooks/src/guards/house_style_words.tsv",

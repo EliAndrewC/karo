@@ -5,3 +5,11 @@
 [files]
 
 [lists]
+
+# The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
+# here, built into the tools (`rust/guard/shared/project/src/text.rs`).
+[branches]
+staging = "staging"
+develop = "develop"
+main = "main"
+task = "task"

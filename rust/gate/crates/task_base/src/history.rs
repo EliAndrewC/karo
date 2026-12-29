@@ -15,14 +15,16 @@ use crate::held::git;
 
 // The branches kept, as their readers name them.
 // NAMES MAIN: reads main beside staging or develop
-const BRANCHES: [&str; 6] = [
-    "refs/heads/staging",
-    "refs/heads/develop",
-    "origin/main",
-    "refs/remotes/origin/main",
-    "staging",
-    "develop",
-];
+static BRANCHES: karo_project::Kept<[&str; 6]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("origin/{branches.main}"),
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+    ]
+});
 
 const FORMAT: &str = "--format=%H%x09%at%x09%ct%x09%s";
 

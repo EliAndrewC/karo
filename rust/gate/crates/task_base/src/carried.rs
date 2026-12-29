@@ -130,7 +130,13 @@ fn brought(clone: &Path, range: &str) -> Option<Vec<Brought>> {
 // PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first
 #[must_use]
 pub fn lacked(clone: &Path, at: &str, batch: &str) -> Vec<(String, String)> {
-    let new = brought(clone, &format!("{at}..refs/heads/staging"));
+    let new = brought(
+        clone,
+        &format!(
+            "{at}..refs/heads/{staging}",
+            staging = karo_project::text("{branches.staging}")
+        ),
+    );
     let (Some(held), Some(new)) = (brought(clone, at), new) else {
         return Vec::new();
     };

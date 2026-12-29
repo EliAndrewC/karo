@@ -145,7 +145,8 @@ fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
-    write("tools/a.rs", b"icing cakes/held.md\n// icing\nT1 S2\n");
+    let code = "f(\"icing\", \"cakes/held.md\")\n// icing\nT1 S2\nfn icing()\nf(\"the icing dries in air\")\n";
+    write("tools/a.rs", code.as_bytes());
     write("tools/tests.rs", b"icing T1\n");
     write("tools/logs/b.txt", b"icing\n");
     write("tools/packed", &[0xff, 0xfe]);
@@ -159,16 +160,16 @@ fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
         "cakes/held.md",
         "cakes/more.md",
     ];
-    let table = "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests and in records of work done apart:
-   ties  files  plain comment   test record
-      0      0      0       0      0      0  dependencies: factory code built on the map project's code
-      1      1      1       0      0      0  paths: factory code naming the map project's folders and files
-      3      2      1       1      1      0  words: factory code naming maps, research or the setting otherwise
-      1      1      0       0      0      1  documents: factory decisions and documents naming any of these
-      2      2      2       0      0      0  candidates: the map project's files naming the factory's, which may hold its rules or code
-      0      0      0       0      0      0  needs: the map project's code built on factory code, not to be removed
-      0      0      0       0      0      0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
-      3      2      2       0      1      0  one-project: left out of the ties: places in factory code that take it there is one project
+    let table = "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing and in messages apart, the last two excepted:
+   ties  files  plain comment   test record   name message
+      0      0      0       0      0      0      0       0  dependencies: factory code built on the map project's code
+      1      1      1       0      0      0      0       0  paths: factory code naming the map project's folders and files
+      5      2      1       1      1      0      1       1  words: factory code naming maps, research or the setting otherwise
+      1      1      0       0      0      1      0       0  documents: factory decisions and documents naming any of these
+      2      2      2       0      0      0      0       0  candidates: the map project's files naming the factory's, which may hold its rules or code
+      0      0      0       0      0      0      0       0  needs: the map project's code built on factory code, not to be removed
+      0      0      0       0      0      0      0       0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
+      3      2      2       0      1      0      0       0  one-project: left out of the ties: places in factory code that take it there is one project
 one-project by sort, a path being one of `paths` too:
       0 path, and 0 in tests
       0 git directory, and 0 in tests
@@ -181,7 +182,7 @@ files of either side that hold no text, not read for ties: 1
     let out = said(&[], tree.path(), &files);
     assert!(out.ends_with(table), "{out}");
     let words =
-        "tools/a.rs:1: icing\ntools/a.rs:2: icing (comment)\ntools/tests.rs:1: icing (test)\n";
+        "tools/a.rs:1: icing\ntools/a.rs:2: icing (comment)\ntools/a.rs:4: icing (name)\ntools/a.rs:5: icing (message)\ntools/tests.rs:1: icing (test)\n";
     assert_eq!(said(&["--ties", "words"], tree.path(), &files), words);
     let record = "tools/logs/b.txt:1: icing (record)\n";
     assert_eq!(said(&["--ties", "documents"], tree.path(), &files), record);
