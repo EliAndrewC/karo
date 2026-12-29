@@ -238,11 +238,9 @@ echo "4. the escape hatch works for genuine external waits"
 check "POLL_OK allows a real port wait" ok '# POLL_OK: waiting for the dev server port to open
 until curl -s localhost:8080 >/dev/null; do sleep 2; done'
 check "POLL_OK allows a bare sleep bypass" ok 'command sleep 5  # POLL_OK: external deploy settling'
-# the wait `make page-session` prints (the runner's `WAIT`, rust/gate/crates/pages/src/runner.rs since feature 449 T137) passes as
-# printed (feature 412: it was refused)
-PS_WAIT=$(grep -o "POLL_OK='a detached page-session queue[^\"]*" "$HERE/../../rust/gate/crates/pages/src/runner.rs" | sed 's/{run_log}/\/tmp\/run-x.log/g')
-[ -n "$PS_WAIT" ] && { echo "  ok      the page-session runner prints its wait with the escape"; PASS=$((PASS+1)); } || { echo "  FAIL    the page-session runner's printed wait carries no POLL_OK - the guard refuses it as printed"; FAIL=$((FAIL+1)); }
-check "the page-session runner's printed wait is allowed" ok "$PS_WAIT"
+# a wait as a project's own tool prints it for a queue the harness cannot track passes as printed (feature 412: it was refused). The
+# words stand here: the tool that prints them, `make page-session`, is another project's (S2975), whose own test pins its escape
+check "a wait a project's tool prints, with its escape, is allowed" ok "POLL_OK='a detached page-session queue the harness cannot track'; until grep -q '^ALL DONE' /tmp/run-x.log; do sleep 60; done; tail -20 /tmp/run-x.log"
 # GUARD_EDIT_OK: a check for the 2026-09-27 prefilter in guardlog.sh's escape_or_refuse, which skips the
 # python when the token is not in the raw payload. A JSON encoder MAY write the token's letters as \u escapes;
 # the prefilter must then fall through to the full check, which decodes them and still honors the escape.

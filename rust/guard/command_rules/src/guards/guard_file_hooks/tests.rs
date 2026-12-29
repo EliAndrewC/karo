@@ -676,9 +676,9 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
-        p(&s, "rust/gate/crates/trials/work-budget.json"),
+        p(&s, "rust/shop/budgets.json"),
         p(&s, "rust/guard/src/guards/a.rs"),
-        "/tmp/tmp.XXXXXXXXXX/rust/gate/crates/trials/work-budget.json".to_owned(),
+        "/tmp/tmp.XXXXXXXXXX/rust/shop/budgets.json".to_owned(),
         // where `/tmp/karo-check` leads
         "/karo/.git/karo-tmp-kept/karo-check/one/Makefile".to_owned(),
     ];

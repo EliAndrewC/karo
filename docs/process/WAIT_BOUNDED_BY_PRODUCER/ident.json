@@ -94,7 +94,7 @@
     {"tests": "tests/hooks/test-no-poll-hooks.sh::the word sleep inside a string, not invoked", "why": "NO_POLLING's sections of the shared suite, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::POLL_OK allows a real port wait", "why": "NO_POLLING's sections of the shared suite, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::POLL_OK allows a bare sleep bypass", "why": "NO_POLLING's sections of the shared suite, cited there"},
-    {"tests": "tests/hooks/test-no-poll-hooks.sh::the page-session runner's printed wait is allowed", "why": "NO_POLLING's sections of the shared suite, cited there"},
+    {"tests": "tests/hooks/test-no-poll-hooks.sh::a wait a project's tool prints, with its escape, is allowed", "why": "NO_POLLING's sections of the shared suite, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::an escaped wait with a bracketed pattern is untouched", "why": "NO_POLLING's sections of the shared suite, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::R4's run: a make detached by a lone & with no wait", "why": "NO_POLLING's sections of the shared suite, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::nohup make", "why": "NO_POLLING's sections of the shared suite, cited there"},
