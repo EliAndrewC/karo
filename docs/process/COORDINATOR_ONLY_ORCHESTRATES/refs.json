@@ -46,6 +46,10 @@
       "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/waits.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
       "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
@@ -469,7 +473,9 @@
     "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs",
     "rust/gate/crates/lane_watch/src/turns.rs",
+    "rust/gate/crates/lane_watch/src/turns/bought/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/waits.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/guard/guide/03-guards.md",
@@ -541,6 +547,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S1544"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S1634"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -829,6 +839,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "tests/hooks/test-wake-calls-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "S1634"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md",
@@ -1777,8 +1791,16 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/bought/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/waits.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",

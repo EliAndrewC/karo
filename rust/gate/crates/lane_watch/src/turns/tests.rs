@@ -193,7 +193,7 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true, "judged": true, "once": true,
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true, "judged": true, "once": true, "waits": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
     let mut state = state;
     state["days"]["2026-12-23"]["quiet"] = json!({"command": 41, "hook": 2});
@@ -204,7 +204,7 @@ fn the_command_prints_a_row_a_day() {
         .lines()
         .map(|l| l.split_whitespace().collect())
         .collect();
-    assert_eq!(rows.len(), 16, "{said}");
+    assert_eq!(rows.len(), 22, "{said}");
     assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all)\n"));
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted

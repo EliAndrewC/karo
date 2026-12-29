@@ -191,7 +191,7 @@ slow-run:       ## [project] a slow run's flag gone through: a figure for each q
 	@SLOW_RUN="$(RUN)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog slow-run
 
 # PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said
-session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark   [DAYS=<n>, 14]
+session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark; then the tokens read for each task closed that day, and how long the GM's messages sent while it worked stood queued, median and longest   [DAYS=<n>, 14]
 	@DAYS="$(DAYS)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog turns
 
 # PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at

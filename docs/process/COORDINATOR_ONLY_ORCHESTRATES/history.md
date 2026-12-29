@@ -238,3 +238,14 @@
 - **Rejected**: kept: it waits on nothing since 526 T20, and started in the background its end wakes the session.
 - **Taken**: `long_calls_leave_turn` as it stands, `owe` a call like any other: in the foreground, up to the cap.
 - **Reopens**: `make owe` calls that often run past the cap.
+
+## How long the GM's messages wait (2026-12-29, S1634; the GM, RN-081)
+
+- **Weighed**: a further attempt after 501 T30, not enough because other: it counts the minutes a call holds the turn, from which no message's wait
+  can be read. The wait till the session takes a message up, or till it answers.
+- **Taken**: till it leaves the queue, which `long_calls_leave_turn` hastens: `make session-turns` prints the day's median and longest, from the
+  transcript's queue lines. One the GM took back stood queued till then, and counts so. Answers RN-081 with `long_calls_leave_turn`.
+- **Rejected**: till the answer: it holds the work the message asked for, and the GM asked how long messages "stay queued and not delivered".
+- **Measurements**: `make session-turns`, 2026-12-29: 407 waits from 2026-12-17, a day's median 3.7 to 11.8 s, the longest 401.4 s (2026-12-21) and
+  none past 32 s since 2026-12-24. By hand on 2026-12-05: 18 messages, median 20.0 s, longest 71.1 s.
+- **Reopens**: a day's median past 9 s two days running, since the GM asked for "a single-digit number of seconds" (2026-12-05).

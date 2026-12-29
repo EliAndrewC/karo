@@ -17,10 +17,12 @@
 //
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
 //         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>",
-//         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
-//      "ends": true, "hours": true, "judged": true, "once": true,
+//         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>,
+//         "queued": {"waiting": [["<when it was sent>", "<a message not taken up yet>"]], "read": "<the time of the last queue line read>"}}},
+//      "ends": true, "hours": true, "judged": true, "once": true, "waits": true,
 //      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
-//         "spoke": 1, "held": 1, "needed": 1, "needless": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
+//         "spoke": 1, "held": 1, "needed": 1, "needless": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>},
+//         "waits": {"<when the GM sent a message>": <the seconds it waited>}}}}
 //
 // The status line and `make session-turns` read that file. A session's transcript may stand in two folders, one a copy that its project's new
 // name began: a record counts once, whichever of them hold it ([`once`], S2928).
@@ -38,9 +40,11 @@ use serde_json::{json, Value};
 
 use crate::watchdog::reply;
 
+mod bought;
 pub mod drawn;
 mod once;
 pub mod screen;
+mod waits;
 
 // The counts' file and the lock of its writers, in the lane's directory.
 pub use karo_lane_facts::turns::FILE;
@@ -82,6 +86,16 @@ pub fn local_day(hour: &str) -> Option<String> {
     let done = karo_os::spawn::output(c.args(["-d", &format!("{hour}:00Z"), "+%F"])).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
+}
+
+// The local day of the UTC hour `hour`, by `day`, asked once an hour and kept in `known`.
+fn local(known: &mut HashMap<String, String>, hour: &str, day: &Day) -> Result<String, String> {
+    if let Some(d) = known.get(hour) {
+        return Ok(d.clone());
+    }
+    let d = day(hour).ok_or_else(|| format!("turns: `date` did not read {hour}"))?;
+    known.insert(hour.to_owned(), d.clone());
+    Ok(d)
 }
 
 fn file(common: &Path) -> PathBuf {
@@ -317,6 +331,7 @@ struct Place {
     end: End,
     held: bool,
     spoke: bool,
+    queued: waits::Queue,
 }
 
 impl Place {
@@ -332,6 +347,7 @@ impl Place {
                 .map_or(End::Open, |(end, _)| end),
             held: kept["held"] == true,
             spoke: kept["spoke"] == true,
+            queued: waits::Queue::of(&kept["queued"]),
         }
     }
 
@@ -339,7 +355,7 @@ impl Place {
     fn kept(&self) -> Value {
         let end = ENDS.iter().find(|(e, _)| *e == self.end).map(|(_, s)| *s);
         json!({"at": self.at, "request": self.request, "gm": self.gm, "by": self.by, "end": end,
-            "held": self.held, "spoke": self.spoke})
+            "held": self.held, "spoke": self.spoke, "queued": self.queued.kept()})
     }
 
     // What started the turn that `r` ends, where it ended with nothing to tell and the GM neither started it nor wrote into it, and
@@ -461,17 +477,17 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         let Some(hour) = r["timestamp"].as_str().and_then(|t| t.get(..13)) else {
             continue;
         };
+        for (sent, waited) in place.queued.after(&r) {
+            let of = local(&mut days, &sent[..13], day)?;
+            state["days"][&of]["waits"][&sent] = json!(waited);
+        }
         let quiet = place.quiet(&r);
         let added = place.adds(&r);
         if quiet.is_none() && added.is_none() {
             continue;
         }
         let new = added.unwrap_or_default();
-        if !days.contains_key(hour) {
-            let local = day(hour).ok_or_else(|| format!("turns: `date` did not read {hour}"))?;
-            days.insert(hour.to_owned(), local);
-        }
-        let today = &mut state["days"][&days[hour]];
+        let today = &mut state["days"][&local(&mut days, hour, day)?];
         if let Some(c) = new.by {
             add(&mut today["turns"][c], 1);
         }
@@ -500,8 +516,9 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
     Ok(())
 }
 
-// What the kept counts say they hold: the quiet ends, the commands, the verdicts that stand below a text's first line, and each record once.
-const WHOLE: [&str; 4] = ["ends", "hours", "judged", "once"];
+// What the kept counts say they hold: the quiet ends, the commands, the verdicts that stand below a text's first line, each record once, and the
+// waits of the GM's messages.
+const WHOLE: [&str; 5] = ["ends", "hours", "judged", "once", "waits"];
 
 // `state` with the words, the lines and what [`WHOLE`] names counted too: counts kept before the last of them was are made again, so that the days before
 // a change of the prompt's line can be set against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
@@ -793,6 +810,10 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
         .iter()
         .map(|(day, _)| spoke_line(&state, day))
         .collect();
+    let bought = match bought::table(&state, last, common, day) {
+        Ok(said) => said,
+        Err(e) => return reply(String::new(), format!("{e}\n"), 1),
+    };
     let gap = |part: &str| if part.is_empty() { "" } else { "\n" };
     let pace = pace_table(&state, last);
     let said = table(&state, last)
@@ -800,7 +821,8 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
         + gap(&spoke)
         + &spoke
         + gap(&pace)
-        + &pace;
+        + &pace
+        + &bought;
     reply(said, String::new(), 0)
 }
 

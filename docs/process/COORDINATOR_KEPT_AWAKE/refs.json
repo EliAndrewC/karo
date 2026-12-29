@@ -102,6 +102,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/bought.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`"
     },
@@ -1029,6 +1033,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs",
     "rust/gate/crates/lane_tier/src/snapshot/watched.rs",
+    "rust/gate/crates/lane_watch/src/turns/bought.rs",
+    "rust/gate/crates/lane_watch/src/turns/bought/tests.rs",
     "rust/gate/crates/lane_watch/src/wake.rs",
     "rust/gate/crates/lane_watch/src/wake/promotion.rs",
     "rust/gate/crates/lane_watch/src/wake/promotion/tests.rs",
@@ -1182,6 +1188,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S153"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S863"
     },
     {
@@ -1203,6 +1213,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1532"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1588"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1634"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1306,6 +1324,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2928"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2945"
     },
     {
@@ -1351,6 +1373,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "501 T34"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "524 T13"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -3181,6 +3207,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/watched.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/bought.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/bought/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",

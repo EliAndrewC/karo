@@ -132,3 +132,12 @@
 - **Rejected**: the holds taken out: they read what runs, not words alone. A reason checked at the Stop: the command refuses it at once.
 - **Measurements**: `make guard-log GUARD=pool-idle SINCE=2026-12-22T00:00:00Z`, 2026-12-29: 4 such lines, one reason in 5 minutes.
 - **Reopens**: a session asleep over work that a pass was given for, or a pass line in a message to the GM.
+
+## What the session's reading buys (2026-12-29, S1634; the GM, RN-069)
+
+- **Weighed**: a further attempt after 524 T13, S153, S1509, S1532, S1588, S1780 and S2928, not enough because other: they count what the session
+  costs, and none sets it beside what was closed. The tasks closed a day by the log of hand-ins, or by the moves of the task files in git.
+- **Taken**: the log: `make session-turns` prints the tokens the session read for each task closed that day. Answers RN-069 with `woken_only_to_act`.
+- **Rejected**: git's moves: 319 and 347 on 2026-12-27 and 12-29, where 135 and 148 were handed in; the rest were withdrawn or left with the map project.
+- **Measurements**: `make session-turns`, 2026-12-29: 0.16 to 2.64 million tokens a closed task over 13 days, the most on 2026-12-23.
+- **Reopens**: a change that saves the session turns and leaves the tokens a closed task where they were.
