@@ -167,3 +167,17 @@
 - **Measurements**: measured 2026-12-29: 1,597 transcripts in two folders or more, all the same but one; `make throttle-spend` gives 53.2 and 19.2 builder-hours over
   2026-12-28 12Z to 17Z and 23Z to 04Z, the very hours of S2780, and 95.5 over the 24 hours to 12-29T19Z.
 - **Reopens**: a stretch whose transcripts still stand and that gives no `NUMBER`, or a transcript counted twice. From 2027-01-09 the old name can go.
+
+## The complaint of agents on high effort has a number, the kinds that stand there (2026-12-29, S2874)
+
+- **Weighed**: a first attempt. The GM, shown a list of agents with three at high: "I thought that we had already fixed that." The kinds set at high, or the runs
+  at high: a kind set there may not have run, and one on the session's effort says nothing of its runs.
+- **Taken**: `complaint_proved` served: `make high-effort`, the kinds set at high in the history of `staging` at that time, or with a run at high begun after
+  their last change; WORK, the runs that began.
+- **Taken**: the map and research kinds apart, which the GM had left out, by a list in the code; one with a run not known to be the maps' counts.
+  Runs in the map project's own folder since it parted are in no figure.
+- **Rejected**: runs from before the change counted: `rule-check` had 82 and had been moved three minutes before.
+- **Rejected**: the share of runs at high for the number: 0% over the hour before the complaint, with three kinds on the screen.
+- **Measurements**: measured 2026-12-29 by `make high-effort`: 3 kinds over the 1, 6 and 24 hours before 16:15:51Z, with 45, 149 and 1167 runs; 2 from 16:17Z to
+  22:40Z, `rule-check` and `round-arbiter`, whose 6 runs at high began by 16:40Z in trees that still held the old files.
+- **Reopens**: a way found to lower the figure with agents still at high on the list, or the GM raising it again while it stands within its bar.

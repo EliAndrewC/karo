@@ -44,6 +44,7 @@ use crate::Reply;
 pub mod busy_spend;
 mod hand_ins;
 mod held;
+pub mod high_effort;
 mod memory;
 pub mod rate;
 pub mod spend;

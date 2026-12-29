@@ -324,7 +324,7 @@ fn counts(usage: &Value) -> Counts {
 }
 
 // Whether the transcript at `path` is another project's, by its folder.
-fn theirs(path: &Path) -> bool {
+pub(super) fn theirs(path: &Path) -> bool {
     let opens = |folder: &std::ffi::OsStr| {
         let folder = folder.to_string_lossy();
         THEIRS.iter().any(|t| folder.starts_with(t))

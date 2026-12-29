@@ -190,7 +190,7 @@ fn head(path: &Path) -> Head {
 }
 
 // Every `.jsonl` under `dir` last written at or after `since`.
-fn walk(dir: &Path, since: f64, out: &mut Vec<PathBuf>) {
+pub(super) fn walk(dir: &Path, since: f64, out: &mut Vec<PathBuf>) {
     for path in std::fs::read_dir(dir)
         .into_iter()
         .flatten()
