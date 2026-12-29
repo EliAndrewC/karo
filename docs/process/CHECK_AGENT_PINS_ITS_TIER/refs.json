@@ -435,10 +435,6 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/results.md",
-      "name": "rust/gate/crates/owed"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/results.md",
       "name": "rust/gate/crates/plan"
     },
     {
@@ -1180,10 +1176,6 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
       "name": "docs/process/audits/builder-model.md"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
-      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
