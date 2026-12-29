@@ -145,3 +145,14 @@
 - **Measurements**: measured 2026-12-29 by `make week-usage BUSIEST=6`, over the 24 hours to each: 3.11 and 12.1 tasks an hour to 2026-12-28T17:41Z, 3.41 and
   15.3 to 12-29T04:02Z, 2.34 and 8.3 to 12-27T21Z, 2.59 and 10.5 to 12-29T19Z.
 - **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.
+
+## A session's transcript in two folders is counted once (2026-12-29, S2928)
+
+- **Weighed**: a first attempt. The rename of the project's path (F532.T40) left the session's transcript in the old folder and a copy that goes on in the
+  new one, and `make screen-turns`, `make screen-drawn` and `make session-turns` added both up. The older file left out, or each record counted once.
+- **Taken**: `complaint_proved` served: each record once by its `uuid`, whichever copies hold it, and the kept days counted again. Where one transcript is
+  wanted, the copy written last.
+- **Rejected**: the older file left out: a session that wrote on in both would lose the records of one.
+- **Measurements**: read 2026-12-29: 88,796 records in both copies, 0 in the old one alone, 819 in the new one alone; 110 turns printed for 55;
+  the kept days of 2026-12-17 to 28 each twice what a recount gives.
+- **Reopens**: a turn printed twice by `make screen-turns`, or a record of the session's in no count.

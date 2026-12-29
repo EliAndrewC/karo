@@ -216,3 +216,50 @@ fn a_stretch_or_a_transcript_that_cannot_be_read_is_refused() {
     let said = cli(&d, (NOON, ""), "2026-12-25T14:00:00Z");
     assert!(said.stderr.contains("could not be read"));
 }
+
+// `r` with the id `id`.
+fn named(id: &str, mut r: Value) -> Value {
+    r["uuid"] = json!(id);
+    r
+}
+
+// The session's transcript in two folders, as a clone's counts name them: `old` holds one set of records, `new` the other.
+pub(in crate::turns) fn copied(tag: &str, old: &[Value], new: &[Value]) -> TempDir {
+    let d = world(tag, &[]);
+    let mut files = json!({});
+    for (folder, records) in [("old", old), ("new", new)] {
+        let at = d.join(folder).join("s.jsonl");
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        let lines: String = records.iter().map(|r| format!("{r}\n")).collect();
+        std::fs::write(&at, lines).unwrap();
+        files[at.display().to_string()] = json!({"at": 0});
+    }
+    let counts = karo_text::names::lane_dir(&d).join("turns.json");
+    std::fs::write(counts, json!({"files": files}).to_string()).unwrap();
+    d
+}
+
+// A turn in both copies, one that runs on in the newer alone, and one that the older alone holds.
+pub(in crate::turns) fn halves() -> [Vec<Value>; 2] {
+    let both = [
+        named("a", at(1, sent(JOB))),
+        named("b", at(1, call())),
+        named("c", at(2, sent(JOB))),
+    ];
+    let old = [&both[..], &[named("d", at(3, sent(JOB)))]].concat();
+    let new = [&both[..], &[named("e", at(4, call()))]].concat();
+    [old, new]
+}
+
+// Would catch each turn printed twice where the session's transcript stands in two folders, as on 2026-12-29, and one lost that stands in one alone.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_record_in_two_copies_of_a_transcript_counts_once() {
+    let [old, new] = halves();
+    let d = copied("screen-copied", &old, &new);
+    assert_eq!(last(&d, NOON, "2026-12-25T13:00:00Z"), "NUMBER 3.0 WORK 3");
+    let d = copied("screen-went-on", &old[..3], &new);
+    let said = cli(&d, (NOON, "2026-12-25T13:00:00Z"), "").stdout;
+    let turn = "2026-12-25T12:02:00.000Z command: 0 texts shown, 1 tool calls\n";
+    assert!(said.contains(turn), "{said}");
+}

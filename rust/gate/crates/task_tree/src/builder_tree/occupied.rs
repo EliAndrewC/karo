@@ -12,7 +12,7 @@
 // base, which [`super::rehold`] reads.
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use karo_gate_core::Reply;
 use karo_text::builder_pool::{self, Tree};
@@ -89,22 +89,9 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
 // no transcript is found or it cannot be read.
 #[must_use]
 pub fn briefs(env: &Env) -> Vec<String> {
-    transcript(&env.config, &env.session)
+    karo_lane_facts::turns::newest(&env.config.join("projects"), &env.session)
         .and_then(|t| karo_set_down::guards::set_down_hooks::running_briefs(&t).ok())
         .unwrap_or_default()
-}
-
-// The session `sid`'s transcript, `<config>/projects/<any>/<sid>.jsonl`; none where `sid` is empty or no such file stands.
-fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
-    if sid.is_empty() {
-        return None;
-    }
-    let name = format!("{sid}.jsonl");
-    std::fs::read_dir(config.join("projects"))
-        .ok()?
-        .flatten()
-        .map(|d| d.path().join(&name))
-        .find(|p| p.is_file())
 }
 
 // What says `tree`'s builder is at work, "" where nothing does: the processes [`standing`] in it, and a running agent's brief

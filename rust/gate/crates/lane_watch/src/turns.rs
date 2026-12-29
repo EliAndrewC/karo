@@ -18,13 +18,14 @@
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
 //         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>",
 //         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
-//      "ends": true, "hours": true, "judged": true,
+//      "ends": true, "hours": true, "judged": true, "once": true,
 //      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
 //         "spoke": 1, "held": 1, "needed": 1, "needless": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
 //
-// The status line and `make session-turns` read that file.
+// The status line and `make session-turns` read that file. A session's transcript may stand in two folders, one a copy that its project's new
+// name began: a record counts once, whichever of them hold it ([`once`], S2928).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -38,6 +39,7 @@ use serde_json::{json, Value};
 use crate::watchdog::reply;
 
 pub mod drawn;
+mod once;
 pub mod screen;
 
 // The counts' file and the lock of its writers, in the lane's directory.
@@ -401,12 +403,41 @@ impl Place {
     }
 }
 
+// The place a first reading of `transcript` starts from, and the records it passes over: those that a copy of it, counted before, holds. The
+// copy is read to its end first, and the turn that runs there goes on here. Of a copy that is gone the count goes on at the same offset.
+fn begun(
+    state: &mut Value,
+    transcript: &Path,
+    day: &Day,
+) -> Result<(Place, HashSet<String>), String> {
+    let (mut place, mut seen) = (Place::of(&Value::Null), HashSet::new());
+    let files = state["files"].as_object().into_iter().flatten();
+    let known: Vec<PathBuf> = files.map(|(f, _)| f.into()).collect();
+    let name = transcript.file_name();
+    for copy in known.iter().filter(|f| f.file_name() == name) {
+        if copy.is_file() {
+            gained(state, copy, day)?;
+        }
+        place = Place::of(&state["files"][&copy.display().to_string()]);
+        if copy.is_file() {
+            once::records(copy, place.at, &mut seen)
+                .map_err(|e| format!("turns: {} not read: {e}", copy.display()))?;
+            place.at = 0;
+        }
+    }
+    Ok((place, seen))
+}
+
 // The records that `transcript` has gained since `state` was last kept, counted into it. A last line not yet ended is left for the next
 // reading.
 fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String> {
     let failed = |e: std::io::Error| format!("turns: {} not read: {e}", transcript.display());
     let name = transcript.display().to_string();
-    let mut place = Place::of(&state["files"][&name]);
+    let (mut place, seen) = if state["files"][&name].is_object() {
+        (Place::of(&state["files"][&name]), HashSet::new())
+    } else {
+        begun(state, transcript, day)?
+    };
     let mut lines = BufReader::new(std::fs::File::open(transcript).map_err(failed)?);
     lines.seek(SeekFrom::Start(place.at)).map_err(failed)?;
     let mut days: HashMap<String, String> = HashMap::new();
@@ -418,6 +449,9 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
             break;
         }
         place.at += read as u64;
+        if !seen.is_empty() && once::uuid(&line).is_some_and(|u| seen.contains(&u)) {
+            continue;
+        }
         let Ok(r) = serde_json::from_slice::<Value>(&line) else {
             continue;
         };
@@ -466,8 +500,8 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
     Ok(())
 }
 
-// What the kept counts say they hold: the quiet ends, the commands, and the verdicts that stand below a text's first line.
-const WHOLE: [&str; 3] = ["ends", "hours", "judged"];
+// What the kept counts say they hold: the quiet ends, the commands, the verdicts that stand below a text's first line, and each record once.
+const WHOLE: [&str; 4] = ["ends", "hours", "judged", "once"];
 
 // `state` with the words, the lines and what [`WHOLE`] names counted too: counts kept before the last of them was are made again, so that the days before
 // a change of the prompt's line can be set against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.

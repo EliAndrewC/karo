@@ -201,14 +201,7 @@ pub fn working(transcript: Option<&Path>) -> Vec<String> {
 // The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
 #[must_use]
 pub fn transcript(home: Option<&str>, sid: Option<&str>) -> Option<PathBuf> {
-    let (home, sid) = (home?, sid.filter(|s| !s.is_empty())?);
-    let projects = Path::new(home).join(".claude/projects");
-    let name = format!("{sid}.jsonl");
-    std::fs::read_dir(projects)
-        .ok()?
-        .flatten()
-        .map(|d| d.path().join(&name))
-        .find(|p| p.is_file())
+    karo_lane_facts::turns::newest(&Path::new(home?).join(".claude/projects"), sid?)
 }
 
 // The session's last activity, epoch seconds: its transcript's last write; none with no transcript.

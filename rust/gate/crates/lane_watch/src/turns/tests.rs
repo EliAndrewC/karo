@@ -193,7 +193,7 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true, "judged": true,
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true, "judged": true, "once": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
     let mut state = state;
     state["days"]["2026-12-23"]["quiet"] = json!({"command": 41, "hook": 2});
@@ -633,4 +633,50 @@ fn an_ended_day_past_either_line_waits_to_be_filed() {
     );
     let [_, said, _] = ended("turns-pace-commands", 1, 161).unwrap();
     assert!(said.contains("ran 80.5 commands an hour"), "{said}");
+}
+
+// A session whose transcript goes on in a copy in another folder: the copy adds only what the first did not hold, the turn that ran there goes on, and
+// what the first gained unread is read. Would catch the days doubled as on 2026-12-29, when the copy was read from its start.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn a_copy_of_a_transcript_adds_only_what_is_new() {
+    let named = |id: &str, mut r: Value| {
+        r["uuid"] = json!(id);
+        r
+    };
+    let first = [
+        named("a", typed()),
+        named("b", reply("r1", 1000)),
+        named("c", notice("<task-id>b1</task-id>")),
+    ];
+    let unread = [named("d", wrote("r2", "a b").remove(1))];
+    let more = [named("e", wrote("r2", "c").remove(1))];
+    let days = json!({"turns": {"gm": 1, "command": 1}, "tokens": 1046, "words": 3, "lines": 2, "spoke": 1, "held": 0, "hours": {"2026-12-24T12": 0}});
+    for gone in [false, true] {
+        let (d, _) = scratch("turns-copied");
+        let [old, new] = ["old", "new"].map(|f| d.join(f).join("s.jsonl"));
+        for at in [&old, &new] {
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        }
+        put(&old, &first);
+        count(&d, &old, &day).unwrap();
+        put(&old, &unread);
+        put(&new, &[&first[..], &unread, &more].concat());
+        if gone {
+            std::fs::remove_file(&old).unwrap();
+        }
+        for _ in 0..2 {
+            count(&d, &new, &day).unwrap();
+            assert_eq!(kept(&d)["days"]["2026-12-24"], days, "gone: {gone}");
+        }
+        // counts kept while each copy was counted whole are made again
+        if !gone {
+            let mut state = kept(&d);
+            state["once"] = Value::Null;
+            state["days"]["2026-12-24"]["tokens"] = json!(2092);
+            std::fs::write(file(&d), state.to_string()).unwrap();
+            count(&d, &new, &day).unwrap();
+            assert_eq!(kept(&d)["days"]["2026-12-24"], days);
+        }
+    }
 }

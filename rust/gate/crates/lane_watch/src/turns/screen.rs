@@ -17,6 +17,7 @@
 // The line before it gives the same figure with its standard error, for the looks at landed changes, which read the first `NUMBER` (S2714): the last
 // keeps the form its other readers take.
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
@@ -26,7 +27,7 @@ use karo_gate_core::Reply;
 use karo_lane_facts::shown;
 use serde_json::Value;
 
-use super::{cause, commands, holds, text, theirs, wrote, CAUSES};
+use super::{cause, commands, holds, once, text, theirs, wrote, CAUSES};
 use crate::watchdog::reply;
 
 // The causes whose own notice is a line on the screen.
@@ -142,20 +143,28 @@ pub(super) trait Reads: Default {
     fn line(&mut self, line: &str, inside: bool);
 }
 
-// `transcript` read by an `R` from `back` to `until`, the window opening at `since`, each a time as the transcript writes it.
-fn window<R: Reads>(transcript: &Path, [back, since, until]: [&str; 3]) -> std::io::Result<R> {
-    let mut seen = R::default();
+// `transcript` read on into `into` from `back` to `until`, the window opening at `since`, each a time as the transcript writes it; a record
+// already `seen` is passed over.
+fn window<R: Reads>(
+    transcript: &Path,
+    [back, since, until]: [&str; 3],
+    seen: &mut HashSet<String>,
+    into: &mut R,
+) -> std::io::Result<()> {
     for line in BufReader::new(std::fs::File::open(transcript)?).split(b'\n') {
-        let line = line?;
-        let line = String::from_utf8_lossy(&line);
-        if let Some(m) = moment(&line).filter(|m| back <= *m && *m < until) {
-            seen.line(&line, since <= m);
+        let bytes = line?;
+        let line = String::from_utf8_lossy(&bytes);
+        let Some(m) = moment(&line).filter(|m| back <= *m && *m < until) else {
+            continue;
+        };
+        if once::uuid(&bytes).is_none_or(|u| seen.insert(u)) {
+            into.line(&line, since <= m);
         }
     }
-    Ok(seen)
+    Ok(())
 }
 
-// The hours from `since` to `until`, `now` where that is empty, and every transcript of the session's read by an `R` of its own; the refusal
+// The hours from `since` to `until`, `now` where that is empty, and every session's transcripts read by an `R` of its own, its copies as one ([`once`]); the refusal
 // of the target `name` where they are no stretch of time or a transcript cannot be read.
 pub(super) fn read<R: Reads>(
     common: &Path,
@@ -178,14 +187,21 @@ pub(super) fn read<R: Reads>(
     let back = karo_os::iso::utc((opens - R::BACK_S) as u64);
     let times = [&back, since, until].map(|t| t.trim_end_matches('Z'));
     // a transcript the harness has deleted holds nothing of the window
-    let read = karo_lane_facts::turns::transcripts(common)
-        .iter()
-        .filter(|t| t.exists())
-        .map(|at| {
-            window(at, times)
-                .map_err(|e| refused(format!("{} could not be read: {e}", at.display())))
-        })
-        .collect::<Result<_, _>>()?;
+    let files = karo_lane_facts::turns::transcripts(common);
+    let mut left: Vec<PathBuf> = files.into_iter().filter(|t| t.exists()).collect();
+    let (mut read, mut seen) = (Vec::new(), HashSet::new());
+    while let Some(first) = left.first().cloned() {
+        let (copies, others): (Vec<_>, _) = left
+            .into_iter()
+            .partition(|t| t.file_name() == first.file_name());
+        left = others;
+        let mut one = R::default();
+        for at in copies {
+            window(&at, times, &mut seen, &mut one)
+                .map_err(|e| refused(format!("{} could not be read: {e}", at.display())))?;
+        }
+        read.push(one);
+    }
     Ok((hours, read))
 }
 

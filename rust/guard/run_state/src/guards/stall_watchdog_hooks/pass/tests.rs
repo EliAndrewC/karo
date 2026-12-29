@@ -371,7 +371,19 @@ fn what_is_not_a_stall() {
     let ask_rec = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion"}]}});
     std::fs::write(w.root.join("projects/p/s.jsonl"), format!("{ask_rec}\n")).unwrap();
     assert!(judge(&w.p, &e, now() + 7200.0).is_none());
+    // of two copies, one left by a renamed project, the one written last says whether it asks
+    std::fs::create_dir_all(w.root.join("projects/o")).unwrap();
+    let old = w.root.join("projects/o/s.jsonl");
+    std::fs::write(&old, "{}\n").unwrap();
+    let left = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+    let f = std::fs::File::options().write(true).open(&old).unwrap();
+    f.set_modified(left).unwrap();
+    assert!(judge(&w.p, &e, now() + 7200.0).is_none());
+    std::fs::write(&old, format!("{ask_rec}\n")).unwrap();
+    f.set_modified(left).unwrap();
     std::fs::write(w.root.join("projects/p/s.jsonl"), "{}\n").unwrap();
+    assert!(judge(&w.p, &e, now() + 7200.0).is_some());
+    std::fs::remove_file(&old).unwrap();
     std::fs::remove_file(w.p.mirror.join(karo_text::session_claims::DIR).join("s")).unwrap();
     assert!(judge(&w.p, &json!({"sessionId": "s", "cwd": "/"}), now() + 7200.0).is_none());
     std::fs::create_dir_all(w.root.join("projects/p/q/subagents")).unwrap();

@@ -78,6 +78,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/once.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/screen.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
@@ -519,6 +523,7 @@
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/drawn/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/once.rs",
     "rust/gate/crates/lane_watch/src/turns/screen.rs",
     "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
@@ -683,6 +688,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2928"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2939"
     },
     {
@@ -708,6 +717,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "526 T81"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -1239,6 +1252,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2928"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2939"
     },
     {
@@ -1746,6 +1763,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/turns/drawn/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/once.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/turns/screen.rs",

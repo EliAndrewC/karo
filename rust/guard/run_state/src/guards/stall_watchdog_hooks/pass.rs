@@ -590,12 +590,7 @@ pub(crate) fn judge(p: &Paths, entry: &Value, now: f64) -> Option<Stall> {
     if now - last < p.stall_after || text(entry, "status") == "waiting" {
         return None;
     }
-    let name = format!("{sid}.jsonl");
-    if all
-        .iter()
-        .find(|t| t.file_name().is_some_and(|n| n.to_string_lossy() == name))
-        .is_some_and(|t| asking_gm(t))
-    {
+    if karo_lane_facts::turns::newest(&p.projects, sid).is_some_and(|t| asking_gm(&t)) {
         return None;
     }
     let clone = clone_of(p, entry);

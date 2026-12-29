@@ -3,7 +3,9 @@
 use serde_json::{json, Value};
 
 use super::cli;
-use crate::turns::screen::tests::{at, call, from, quiet, sent, world, wrote, JOB, NOON};
+use crate::turns::screen::tests::{
+    at, call, copied, from, halves, quiet, sent, world, wrote, JOB, NOON,
+};
 
 const WAKE: &str =
     "<task-notification>\n<summary>Stop hook feedback</summary>\n</task-notification>";
@@ -192,4 +194,15 @@ fn no_stretch_of_time_is_refused() {
     );
     assert_eq!(said.code, 2);
     assert!(said.stderr.starts_with("screen-drawn: SINCE="));
+}
+
+// Would catch each thing drawn counted twice where the session's transcript stands in two folders, as on 2026-12-29.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_thing_in_two_copies_of_a_transcript_is_drawn_once() {
+    let [old, new] = halves();
+    let d = copied("drawn-copied", &old, &new);
+    let said = cli(&d, (NOON, "2026-12-25T13:00:00Z"), "").stdout;
+    assert!(said.contains("notices of a command's end: 3, 0"), "{said}");
+    assert!(said.contains("tool calls: 2, 0"), "{said}");
 }
