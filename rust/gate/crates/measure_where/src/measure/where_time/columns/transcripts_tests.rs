@@ -10,6 +10,7 @@ use super::*;
 const SESSIONS: Each = Each {
     sessions: true,
     agents: false,
+    own: false,
 };
 
 fn iso(when: SystemTime) -> String {
@@ -114,7 +115,14 @@ fn a_call_in_two_projects_is_one_and_calls_are_given_only_where_asked() {
     let every = ask(Each {
         sessions: true,
         agents: true,
+        own: false,
     });
     assert_eq!((every.session["s"].len(), every.timed["new"].len()), (1, 1));
     assert_eq!((every.calls, every.tokens), (sums.calls, sums.tokens));
+    // red if an agent's transcript were read for a reader of the sessions' own runs, or the session's were not
+    let own = ask(Each {
+        own: true,
+        ..Each::default()
+    });
+    assert!(!own.calls.contains_key("new") && own.enqueued.contains_key("toolu_q"));
 }

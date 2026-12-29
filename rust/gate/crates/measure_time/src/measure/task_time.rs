@@ -36,6 +36,7 @@ pub mod beside;
 pub mod book;
 pub mod compare;
 pub mod cross;
+mod crossing;
 mod gathered;
 pub mod handed;
 pub mod headless;
@@ -55,7 +56,7 @@ pub mod warm;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, Pick, CARRY};
 pub use gathered::waited;
-use gathered::{booked, flown, gather, waited_last};
+use gathered::{booked, flown, gather, waited_last, Asked};
 use prepared::Prepared;
 
 // Every event log in the root's git common directory, each once, as (feature, path); the feature is the file's name.
@@ -126,9 +127,10 @@ fn log_lines(
     (feature, p): &(String, PathBuf),
     since: &str,
     until: &str,
+    keep: fn(&Event) -> bool,
 ) -> Result<(Vec<Event>, Vec<Event>), Raised> {
     // The set-aside lines are read to the end of the logs, past `until`: a run's end may be written after the window.
-    let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until)?;
+    let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until, keep)?;
     let tag = |mut e: Event| {
         e.insert("feature", &Value::String(feature.clone()));
         e
@@ -172,7 +174,7 @@ fn window_of(since: &str, until: &str, last: f64) -> Result<(f64, f64), Raised> 
 pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Loaded, Raised> {
     let (mut keyed, mut aside, mut last) = (Vec::new(), Vec::new(), f64::NEG_INFINITY);
     for log in logs {
-        let (lines, apart) = log_lines(log, since, until)?;
+        let (lines, apart) = log_lines(log, since, until, |_| true)?;
         for e in lines {
             keyed.push((t_of(&e)?, e));
         }
@@ -731,7 +733,7 @@ pub fn figures(
     only: &str,
     projects: &Path,
 ) -> Result<compare::Figures, Raised> {
-    let mut g = gather(root, (since, until, back_h), projects, false)?;
+    let mut g = gather(root, (since, until, back_h), projects, Asked::Sums)?;
     let flown = flown(&g)?;
     let (l, _) = booked(&mut g, &flown)?;
     let cross = waited_last(&mut g);
@@ -769,7 +771,7 @@ pub fn run(
     only: &str,
     projects: &Path,
 ) -> Result<(String, f64), Raised> {
-    let mut g = gather(root, (since, until, back_h), projects, true)?;
+    let mut g = gather(root, (since, until, back_h), projects, Asked::Calls)?;
     let flown = flown(&g)?;
     let landed = ticked::with(
         landed(&g.got.aside, g.window, only)?,

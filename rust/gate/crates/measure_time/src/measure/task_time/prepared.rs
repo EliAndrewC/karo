@@ -24,7 +24,7 @@ pub(super) struct Written {
     lines: Stored,
     stream: Vec<Stretch>,
     aside: Vec<Stretch>,
-    // Every session a line of the stream names.
+    // Every session that a line of the stream names, of the lines whose session is read ([`Reading`]).
     pub(super) sids: Vec<String>,
     window: (f64, f64),
 }
@@ -39,7 +39,20 @@ pub(super) struct Prepared {
     pub(super) window: (f64, f64),
 }
 
-// Reads the lines [`super::load`] names into a file.
+// Which lines a report reads: those `keep` takes, and of the stream's the ones whose session it reads, `session`.
+#[derive(Clone, Copy)]
+pub(super) struct Reading {
+    pub(super) keep: fn(&Event) -> bool,
+    pub(super) session: fn(&Event) -> bool,
+}
+
+// Every line, and every session.
+pub(super) const WHOLE: Reading = Reading {
+    keep: |_| true,
+    session: |_| true,
+};
+
+// Reads the lines [`super::load`] names, of them those `reading` takes, into a file.
 //
 // # Errors
 //
@@ -48,13 +61,14 @@ pub(super) fn read(
     logs: &[(String, PathBuf)],
     since: &str,
     until: &str,
+    reading: Reading,
 ) -> Result<Written, Raised> {
     let mut w = Writing::new()?;
     let (mut stream, mut aside) = (Vec::new(), Vec::new());
     let (mut sids, mut last) = (BTreeSet::new(), f64::NEG_INFINITY);
     for log in logs {
-        let (lines, apart) = log_lines(log, since, until)?;
-        for e in &lines {
+        let (lines, apart) = log_lines(log, since, until, reading.keep)?;
+        for e in lines.iter().filter(|e| (reading.session)(e)) {
             let sid = s(e, "sid");
             if !sids.contains(&sid) {
                 sids.insert(sid);

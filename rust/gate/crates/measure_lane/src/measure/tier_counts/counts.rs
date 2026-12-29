@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use karo_lane::lane_log::{names, superseded, DoneLines, HandIn, Mentions};
+use karo_lane::lane_log::{names, DoneLines, HandIn, Mentions};
 use serde_json::Value;
 
 use super::super::events::{fixed, ts};
@@ -188,30 +188,45 @@ impl<'a> Lane<'a> {
     }
 }
 
-// When the hand-in `h` (handed in at `after`) reached main, read from the lane's state (`karo_lane::lane_log`) as well as a batch's push:
+// When hand-in `i` of `all` (handed in at `after`) reached main, read from the lane's state (`karo_lane::lane_log`) as well as a batch's push:
 // the earliest of the successful push of a batch holding it ([`Lane::pushed`]); a `landed` line listing it, or the first `origin/main`
 // that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log reads it ejected
-// ([`Mentions::ejected`]); and, where a later hand-in of its task supersedes it (`lane_log::superseded`), that later one's landing, whose
+// ([`Mentions::ejected`]); and, where a later hand-in of its task supersedes it ([`successors`]), that later one's landing, whose
 // commit carried its work. The push alone is not enough: most hand-ins it leaves open are on main, landed after a push that exited
 // other than 0, by hand, or in the hand-in that superseded them.
-fn landed(logs: &Logs, lane: &Lane, all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
-    let sha = h.commit.as_str();
+fn landed(
+    logs: &Logs,
+    lane: &Lane,
+    (all, next): (&[HandIn], &[Option<usize>]),
+    i: usize,
+    after: f64,
+) -> Option<f64> {
+    let sha = all[i].commit.as_str();
     let held = [lane.listed(sha, after), logs.main.get(sha).copied()]
         .into_iter()
         .flatten()
         .reduce(f64::min)
         .filter(|_| !lane.mentions.ejected(sha, lane.values));
-    // the first later hand-in `superseded` reads as superseding it, asked one candidate at a time so the rule stays lane_log's
-    let later = all
-        .iter()
-        .skip_while(|o| o.commit != h.commit)
-        .skip(1)
-        .find(|o| superseded(h, &[h.clone(), (*o).clone()]))
-        .and_then(|o| landed(logs, lane, all, o, ts(&o.at).unwrap_or(after)));
+    let later =
+        next[i].and_then(|o| landed(logs, lane, (all, next), o, ts(&all[o].at).unwrap_or(after)));
     [lane.pushed(sha, after), held, later]
         .into_iter()
         .flatten()
         .reduce(f64::min)
+}
+
+// Of each hand-in of `all`, the place of the first later one that shares a task with it and so supersedes it, as
+// `karo_lane::lane_log::superseded` reads it, in one pass from the end: a week's 2,250 hand-ins, each asked against every later one, took
+// 22 s of an unoptimized build's processor time (S899).
+pub(super) fn successors(all: &[HandIn]) -> Vec<Option<usize>> {
+    let mut at: HashMap<(String, String), usize> = HashMap::new();
+    let mut out = vec![None; all.len()];
+    for (i, h) in all.iter().enumerate().rev() {
+        let owned = h.owned();
+        out[i] = owned.iter().filter_map(|t| at.get(t).copied()).min();
+        at.extend(owned.into_iter().map(|t| (t, i)));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -242,6 +257,10 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     let mut done = DoneLines::default();
     logs.pool.iter().for_each(|(_, v)| done.fold(v));
     let all = done.hand_ins(false);
+    let next = successors(&all);
+    // each commit's first hand-in: collected from the end, the first is put in last
+    let places = all.iter().enumerate().rev();
+    let first: HashMap<&str, usize> = places.map(|(i, h)| (h.commit.as_str(), i)).collect();
     for (t, v) in logs.pool.iter().filter(|(t, _)| inside(*t)) {
         match v["event"].as_str() {
             Some("done") if v["handed_in"] == true => {
@@ -249,8 +268,8 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
                 if base == "start" || (base == "staged") != staged {
                     continue;
                 }
-                let landed = match all.iter().find(|h| h.commit == sha) {
-                    Some(h) => landed(logs, &lane, &all, h, *t),
+                let landed = match first.get(sha.as_str()) {
+                    Some(i) => landed(logs, &lane, (&all, &next), *i, *t),
                     None => lane.pushed(&sha, *t),
                 };
                 c.hand_in_to_main.add(*t, landed);

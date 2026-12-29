@@ -313,10 +313,16 @@ fn the_seconds_inside_a_soft_cap_window_are_cut_out_of_both_sources() {
 // command), or kept them while the text is made: a week's are 42 MB.
 #[test]
 fn the_runs_are_let_go_once_the_wait_is_read() {
-    use super::gathered::{gather, waited_in, waited_last};
+    use super::gathered::{gather, waited_in, waited_last, Asked};
     let dir = fixture("task-time-cross-let-go");
     let (root, home) = (dir.join("root"), dir.join("home"));
-    let mut g = gather(&root, (&at("00:00"), &at("05:30"), 48.0), &home, false).unwrap();
+    let mut g = gather(
+        &root,
+        (&at("00:00"), &at("05:30"), 48.0),
+        &home,
+        Asked::Sums,
+    )
+    .unwrap();
     g.runs.waits.push((0.0, 1.0));
     assert!(!g.runs.runs.is_empty() && !g.subs.commands.is_empty());
     let first = waited_in(&g, g.window);
@@ -325,4 +331,68 @@ fn the_runs_are_let_go_once_the_wait_is_read() {
     assert_eq!((g.runs.runs.capacity(), g.subs.commands.capacity()), (0, 0));
     // what the footnotes read of the runs stays
     assert_eq!(g.runs.waits.len(), 1);
+}
+
+// Red if the narrow reading of `make tier-counts` (`crossing.rs`) let go a line that the figure rests on, so that the figure were not
+// `make task-time`'s; or if it read again what the figure does not ask: other calls and prompts, another session's transcript, an agent's.
+// The landing l2 wrote no end line and ends only where the session stopped it, l3 only at the stop line that no longer lists it.
+#[test]
+fn the_narrow_reading_gives_the_whole_ones_figure() {
+    use super::gathered::{gather, waited_in, Asked};
+    let land = |task: &str| json!({"make": "land", "bg": task});
+    let mut extra: Vec<Value> = Vec::new();
+    extra.extend(bash("04:05", "04:06", "l2", &land("xl2"), "PostToolUse"));
+    extra.extend(bash("04:36", "04:37", "l3", &land("xl3"), "PostToolUse"));
+    extra.extend(bash("04:38", "04:39", "o1", &json!({}), "PostToolUse"));
+    let by = json!({"make": "carry", "by": "B2"});
+    extra.extend(bash("04:38", "04:39", "o2", &by, "PostToolUse"));
+    extra.push(line(
+        "04:15",
+        "PreToolUse",
+        &json!({"tool": "TaskStop", "id": "k2"}),
+    ));
+    extra.push(line("04:45", "Stop", &json!({"inflight": []})));
+    let mut other = line("04:46", "Stop", &json!({"inflight": []}));
+    other["sid"] = json!("s2");
+    extra.push(other);
+    let dir = fixture_with("task-time-cross-narrow", &extra);
+    let (root, home) = (dir.join("root"), dir.join("home"));
+    let row = |id: &str| json!({"timestamp": at("04:00"), "message": {"id": id, "model": "m", "usage": {"input_tokens": 1}}});
+    let stop = json!({"message": {"content": [{"type": "tool_use", "id": "k2", "name": "TaskStop", "input": {"task_id": "xl2"}}]}});
+    let own = std::fs::read_to_string(home.join("p/s.jsonl")).unwrap();
+    std::fs::create_dir_all(home.join("p/s/subagents")).unwrap();
+    std::fs::write(
+        home.join("p/s.jsonl"),
+        format!("{own}{stop}\n{}\n", row("m1")),
+    )
+    .unwrap();
+    std::fs::write(
+        home.join("p/s2.jsonl"),
+        format!("{}\n{}\n", row("m2"), row("m3")),
+    )
+    .unwrap();
+    std::fs::write(
+        home.join("p/s/subagents/agent-B2.jsonl"),
+        format!("{}\n", row("m4")),
+    )
+    .unwrap();
+    let read = |asked| gather(&root, (&at("00:00"), &at("05:30"), 48.0), &home, asked).unwrap();
+    let (whole, narrow) = (read(Asked::Sums), read(Asked::Crossing));
+    let figure = waited_in(&whole, whole.window);
+    assert_eq!(waited_in(&narrow, narrow.window), figure);
+    let ends = |g: &super::gathered::Gathered| -> Vec<(String, f64)> {
+        let runs = g.runs.runs.iter().filter(|r| !r.id.starts_with('o'));
+        runs.map(|r| (r.id.to_string(), r.t1)).collect()
+    };
+    assert_eq!(ends(&whole), ends(&narrow));
+    let end = |id: &str| ends(&narrow).into_iter().find(|r| r.0 == id).unwrap().1;
+    assert_eq!(
+        [end("l2"), end("l3")],
+        ["04:15", "04:45"].map(|m| ts(&at(m)).unwrap())
+    );
+    assert_eq!((whole.runs.runs.len(), narrow.runs.runs.len()), (6, 4));
+    let named = |g: &super::gathered::Gathered| {
+        ["B2", "s2"].map(|who| g.subs.tokens.contains_key(who) || g.subs.calls.contains_key(who))
+    };
+    assert_eq!((named(&whole)[0], named(&narrow)), (true, [false, false]));
 }

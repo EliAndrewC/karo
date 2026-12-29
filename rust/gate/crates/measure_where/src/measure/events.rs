@@ -604,11 +604,12 @@ pub fn load_all(
     since: &str,
     until: &str,
 ) -> Result<Loaded, Raised> {
-    load_cut(logs, transcripts, (since, until), until)
+    load_cut(logs, transcripts, (since, until), until, |_| true)
 }
 
 // [`load_all`] with the stream cut at `stream_until` and the lines set aside at `until`. `make task-time` reads the set-aside lines to
-// the end of the logs but the stream only to the end of its window, and a stream line past that is never built.
+// the end of the logs but the stream only to the end of its window, and a stream line past that is never built. A line that `keep` does not
+// take is let go as it is read.
 //
 // # Errors
 //
@@ -618,6 +619,7 @@ pub fn load_cut(
     transcripts: &[PathBuf],
     (since, until): (&str, &str),
     stream_until: &str,
+    keep: fn(&Event) -> bool,
 ) -> Result<Loaded, Raised> {
     let open = |p: &Path| read_jsonl(p).map_err(|e| format!("OSError: {}: {e}", p.display()));
     let mut kept = Kept::default();
@@ -628,7 +630,12 @@ pub fn load_cut(
     };
     for p in logs {
         // each line is packed as it is read, so that no log is ever held whole
-        kept_lines::read(p, asked, &mut |e| kept.take(e, cut))?;
+        kept_lines::read(p, asked, &mut |e| {
+            if keep(&e) {
+                return kept.take(e, cut);
+            }
+            Ok(())
+        })?;
     }
     for p in transcripts {
         for row in from_transcript(&open(p)?)? {

@@ -10,7 +10,7 @@ use super::super::events::{is, or_s, ts, Event, Lines, Raised};
 use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
 use super::prepared::{self, Prepared};
-use super::{all_logs, bases, cross, headless, held, iso_of, pages, tiers, warm};
+use super::{all_logs, bases, cross, crossing, headless, held, iso_of, pages, tiers, warm};
 
 // What the report and [`waited`] both read: the window's lines, the pool's logs and holds, the transcripts' subagents, the
 // runs, the handouts, the carries, the landings' batches and the lane's runs.
@@ -32,18 +32,35 @@ pub(super) struct Gathered {
     pub(super) caps: Vec<(f64, f64)>,
 }
 
+// What a report asks of [`gather`].
+#[derive(Clone, Copy)]
+pub(super) enum Asked {
+    // The whole reading, the model calls as sums.
+    Sums,
+    // The whole reading, the model calls one by one too.
+    Calls,
+    // What [`waited_in`] reads and no more.
+    Crossing,
+}
+
 // The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it; the model calls one by one only
-// where `calls` asks for them.
+// where `asked` asks for them.
 pub(super) fn gather(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
     projects: &Path,
-    calls: bool,
+    asked: Asked,
 ) -> Result<Gathered, Raised> {
     let logs = all_logs(root);
+    let crossing = matches!(asked, Asked::Crossing);
+    let reading = if crossing {
+        crossing::ONLY
+    } else {
+        prepared::WHOLE
+    };
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
     let lo = ts(since)?;
-    let written = prepared::read(&logs, &iso_of(lo - back_h * 3600.0), until)?;
+    let written = prepared::read(&logs, &iso_of(lo - back_h * 3600.0), until, reading)?;
     // a headless run-list builder's lines are retagged with its brief's task before anything is booked by them
     let features: Vec<String> = logs.iter().map(|(f, _)| f.clone()).collect();
     let briefed = headless::briefed(&written.sids, projects, &features);
@@ -63,9 +80,11 @@ pub(super) fn gather(
     let makefile = karo_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     // an agent's calls are asked one by one only where a warm brief splits them
+    let calls = matches!(asked, Asked::Calls);
     let each = columns::Each {
         sessions: calls,
         agents: calls && warm::any(&pools),
+        own: crossing,
     };
     let subs = columns::read_subagents(&sids, projects, got.window, each);
     let w = columns::Window {
@@ -135,7 +154,7 @@ pub(super) fn waited_last(g: &mut Gathered) -> cross::Cross {
 
 // The cross-blocking figure of each of `pieces`, for `make tier-counts`: what `make task-time SINCE=<from> UNTIL=<to>` prints
 // for that piece, with the logs and transcripts read once, from `back_h` hours before the first piece's start to the last one's
-// end.
+// end, and of them only what the figure asks (`crossing.rs`).
 //
 // # Errors
 //
@@ -152,7 +171,12 @@ pub fn waited(
     ) else {
         return Ok(Vec::new());
     };
-    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), projects, false)?;
+    let g = gather(
+        root,
+        (&iso_of(lo), &iso_of(hi), back_h),
+        projects,
+        Asked::Crossing,
+    )?;
     let out = pieces.iter().map(|p| waited_in(&g, *p)).collect();
     g.got.stream.whole()?;
     Ok(out)

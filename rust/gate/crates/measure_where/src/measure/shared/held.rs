@@ -124,7 +124,9 @@ pub fn holds(bases: &[PathBuf]) -> Vec<Hold> {
 pub fn holds_in(texts: &[String]) -> Vec<Hold> {
     let mut out: Vec<Hold> = Vec::new();
     for text in texts {
-        let from = out.len();
+        // each tree's hold still open, at most one: a handout ends the one before it. Looking through every hold for each row was most of what
+        // was left of `make tier-counts`' text (S899)
+        let mut open: HashMap<String, usize> = HashMap::new();
         for v in text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -140,13 +142,11 @@ pub fn holds_in(texts: &[String]) -> Vec<Hold> {
                 continue;
             };
             // the tree's hold still open ends here: at its release, or at the handout that follows with none
-            for h in out[from..]
-                .iter_mut()
-                .filter(|h| h.tree == tree && h.until.is_infinite())
-            {
-                h.until = at;
+            if let Some(i) = open.remove(&tree) {
+                out[i].until = at;
             }
             if opens {
+                open.insert(tree.clone(), out.len());
                 out.push(Hold {
                     from: at,
                     until: f64::INFINITY,

@@ -598,3 +598,30 @@ fn a_column_reads_the_lane_about_once() {
     let (read, lines) = (super::counts::READ.get(), l.lane.len());
     assert!(read <= 4 * lines, "{read} lane lines read for {lines}");
 }
+
+// Red if a hand-in were given another successor than the first later one that `lane_log::superseded` reads as superseding it: a bundle's
+// tasks, a task named with its own feature, the same task of another feature.
+#[test]
+fn a_hand_ins_successor_is_the_first_later_one_sharing_a_task() {
+    let tasks = [
+        "464 T1",
+        "464 T2,T3",
+        "465 T1",
+        "462 T9,464:T3",
+        "464 T3",
+        "464 T1,T2",
+    ];
+    let mut done = karo_lane::lane_log::DoneLines::default();
+    for (i, detail) in tasks.iter().enumerate() {
+        done.fold(&json!({"utc": format!("2026-11-29T00:0{i}:00Z"), "event": "done", "tree": "/c/t1", "detail": detail,
+            "commit": format!("{i}").repeat(8), "handed_in": true, "base": "staged"}));
+    }
+    let all = done.hand_ins(false);
+    let next = super::counts::successors(&all);
+    assert_eq!(next, [Some(5), Some(3), None, Some(4), None, None]);
+    for (i, h) in all.iter().enumerate() {
+        let read = (i + 1..all.len())
+            .find(|o| karo_lane::lane_log::superseded(h, &[h.clone(), all[*o].clone()]));
+        assert_eq!(next[i], read);
+    }
+}

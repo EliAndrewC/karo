@@ -98,7 +98,8 @@ pub const PRECEDENCE: [&str; 7] = [
 ];
 
 // A line's make targets: its `makes` when it runs several, else its `make`; each [`target`]ed.
-fn targets_of(e: &Event, goal: &str) -> Vec<String> {
+#[must_use]
+pub fn targets_of(e: &Event, goal: &str) -> Vec<String> {
     let all: Vec<String> = match get(e, "makes") {
         Value::Array(list) => list
             .iter()
@@ -215,6 +216,8 @@ pub struct Each {
     pub sessions: bool,
     // Each agent's: [`Subagents::timed`].
     pub agents: bool,
+    // No agent's transcript is read, for a reader of the sessions' own runs.
+    pub own: bool,
 }
 
 impl Subagents {
@@ -248,7 +251,8 @@ pub fn read_subagents(
     each: Each,
 ) -> Subagents {
     let mut out = Subagents::default();
-    let files = transcripts(sids, projects);
+    let mut files = transcripts(sids, projects);
+    files.retain(|(path, session)| !each.own || path.parent() == session.parent());
     // a session or an agent may have a file in two projects, and a message that both hold is one call: how many are left to read of each
     let mut left: HashMap<String, usize> = HashMap::new();
     let name = |path: &Path| kept_rows::stem(path).unwrap_or_default().to_owned();

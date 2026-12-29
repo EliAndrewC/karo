@@ -137,6 +137,7 @@ fn a_second_report_reads_only_what_was_added() {
     let each = Each {
         sessions: true,
         agents: true,
+        own: false,
     };
     let ask = || {
         READS.with(|r| r.borrow_mut().clear());

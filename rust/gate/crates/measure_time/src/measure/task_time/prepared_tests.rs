@@ -78,7 +78,7 @@ fn lines_prepared_in_files_are_the_lists_changed_in_place() {
     for until in ["2026-12-23T10:30:00Z", ""] {
         let since = "2026-12-23T10:02:00Z";
         let mut held = load(&logs, since, until).unwrap();
-        let written = read(&logs, since, until).unwrap();
+        let written = read(&logs, since, until, WHOLE).unwrap();
         assert_eq!(written.sids, ["s0", "s1", "s2"]);
         let (got, every) = written.prepared(&task, &task).unwrap();
         task(&mut held.stream);
@@ -96,5 +96,5 @@ fn lines_prepared_in_files_are_the_lists_changed_in_place() {
             .retain(|p| seen.insert(or_s(p, "feature")) || !runs_alone(p));
         assert!(got.aside == held.aside && got.aside.len() < aside.len());
     }
-    assert!(read(&logs, "no time", "").is_err());
+    assert!(read(&logs, "no time", "", WHOLE).is_err());
 }

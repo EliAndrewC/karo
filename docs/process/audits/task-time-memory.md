@@ -134,3 +134,36 @@ What the booking's end held before, 158 MB in use: the runs 42, the texts every 
 - **Turned down: only the commands of the window's own runs kept.** It would save under 2 MB. What would change that: commands over 10 MB (GUESS).
 - **Turned down: freed memory given back after the transcripts and after each booked day.** Tried in a run of its own: the highest of those steps was 191 and 199 MB with it, 192 and 200 without.
 - What sets the highest now is the booking, which needs the runs. Less of it means a smaller run or a smaller ledger.
+
+## `make tier-counts` reads only what it asks (S899, 2026-12-29)
+
+`make tier-counts` read and tied every run of its window, as `make task-time` does, for one row: the time tasks waited on a landing. That row asks
+only of the main sessions' own runs of `builder-tree`, `builder-brief`, `carry` and `land`: 86 of 402 thousand calls in nine days, in 28 sessions. It now
+keeps those lines and the few that end a run, and opens the transcripts of those sessions alone (`task_time/crossing.rs`).
+
+The seven days to 2026-12-29T22:58:20Z with 48 hours read back. Unoptimized builds, a print of the processor time after each step, one run each at a load of 20 to
+42 with the transcripts' rows kept. Every run's report is the same byte for byte.
+
+| step | processor time before, s | after, s |
+|---|---|---|
+| the logs read | 126 | 12 |
+| the transcripts' first prompts, the pool's log and the lane's | 22 | 2 |
+| the lines retagged and written again | 174 | under 1 |
+| the transcripts | 190 | under 1 |
+| the runs, the carries and the figure | 136 | 5 |
+| the counts' own logs | 36 | 9 |
+| the report's text | 50 | 2 |
+| the whole | 734 | 30 |
+
+- The highest memory went from 354 to 134 MB, and the bytes read from 2.6 GB to 0.5.
+- **The load moves these times up to four times**: three more runs of the narrow reading took 102 to 153 s, two of them before the text was mended and one with no transcript's rows
+  kept; a last run took 23 s with its launcher. So the 30 s is a good hour's, and the table's sides are not to be divided step by step.
+- **The text** compared each hand-in with every later one, 21.8 s against 0.08 in one run of both, with the same answers; and it looked through every hold for each row of the
+  pool's log (`shared/held.rs`), which `make task-time` does too.
+- The installed, optimized build of the code before took 165 and 45 s of processor time in two runs (183 and 55 s by the clock, 356 and 361 MB), and 382 s in one with no
+  transcript's rows kept. The new one was not measured: a builder's own build is not optimized.
+- `make how-sure` on the unoptimized totals, 734 against 30, 102, 140 and 153, says CANNOT TELL, since the old code has one run. What does not move with the load is the count:
+  86 runs tied where 402 thousand were.
+- `make task-time` asks every run, so its reading stays as it was.
+- **Falsifier of this part**: a window whose "tasks that waited on a landing" is not the figure `make task-time` prints for it. One takes the narrow reading out. Two known ways to
+  it, neither seen: a call whose log line names no target though its command runs one, and an agent that stopped its session's background run.

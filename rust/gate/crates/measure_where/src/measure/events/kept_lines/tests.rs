@@ -233,7 +233,7 @@ fn the_lines_are_those_that_name_a_time_and_an_event() {
     std::fs::write(&log, bytes).unwrap();
     let want = ["a", "b", "c\u{fffd}", "d"];
     assert_eq!(ids(&log, ALL).0, want);
-    let e = load_cut(std::slice::from_ref(&log), &[], ("", ""), "").unwrap_err();
+    let e = load_cut(std::slice::from_ref(&log), &[], ("", ""), "", |_| true).unwrap_err();
     assert_eq!(e, "TypeError: an event's time is no text");
     let mut last = Event::default();
     read(&log, ALL, &mut |e| {
