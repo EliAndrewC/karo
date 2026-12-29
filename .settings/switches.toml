@@ -28,10 +28,10 @@ who = "Eli Courtwright"
 utc = "2026-12-20T20:37:30Z"
 
 [compiler-places]
-state = "12"
-why = "the GM, 2026-12-29: 'Like, literally just raise it and see what happens'; from 01:00Z to 17:00Z builds waited 339 minutes with 7 to 9 compilers running at most looks and the processor waited for 16% of that time; 12 with 8 builders (2026-12-21) was before the crates were split"
+state = "13"
+why = "owed #761 and the 9-to-12 look's UP: since 19:24Z 17 of 65 builders (26 of a hundred) waited over a minute for a first place, memory stall 0.5%, no OOM kill. 13, not 15: under the 10 GiB memory limit the builds take at most 13 (mem_limit::tokens), so 15 would record a value that never runs; the GM 2026-12-29: 'literally just raise it and see what happens'"
 who = "Eli Courtwright"
-utc = "2026-12-29T17:16:38Z"
+utc = "2026-12-29T22:53:03Z"
 
 [other-cpu-cores]
 state = "4"
