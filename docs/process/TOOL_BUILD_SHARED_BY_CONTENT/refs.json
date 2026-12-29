@@ -366,10 +366,6 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
-      "name": "rust/gate/crates/claims"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
       "name": "rust/gate/crates/land"
     },
     {
@@ -1162,14 +1158,6 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
-      "name": "rust/browser"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
-      "name": "rust/embed"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
       "name": "rust/gate/crates/land"
     },
     {
@@ -1179,10 +1167,6 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
-      "name": "rust/gate/crates/research"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",

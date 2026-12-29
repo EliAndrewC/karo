@@ -148,22 +148,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/parked.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
-    },
-    {
-      "file": "rust/maps/checks/src/switches.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/maps/guards/src/lib.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
-    },
-    {
-      "file": "rust/maps/shared/src/switches.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "scripts/gates/entry-gate.sh",
-      "citation": "# PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     }
   ],
   "named_by": [
@@ -174,7 +158,6 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
-    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/measurements/looks.jsonl",
@@ -245,15 +228,6 @@
     "rust/guard/shared/project/src/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/parked.rs",
     "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
-    "rust/maps/checks/src/switches.rs",
-    "rust/maps/checks/src/switches/tests.rs",
-    "rust/maps/guards/src/lib.rs",
-    "rust/maps/guards/src/tests.rs",
-    "rust/maps/shared/src/switches.rs",
-    "rust/maps/shared/src/switches/tests.rs",
-    "rust/maps/tasks/src/own_lists.rs",
-    "scripts/gates/entry-gate.sh",
-    "tests/hooks/test-entry-gate.sh",
     "tests/hooks/test-karo-gate.20.sh",
     "tests/hooks/test-listed-hooks.sh"
   ],
@@ -281,14 +255,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
-      "name": "rust/maps/reviews"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -460,26 +426,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/maps/checks/src/switches.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/maps/checks/src/switches/tests.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/maps/shared/src/switches.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/maps/shared/src/switches/tests.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "scripts/gates/karo-gate.sh"
     },
     {
@@ -544,14 +490,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
       "name": "S2299"
     },
     {
@@ -596,14 +534,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "rust/gate/crates/claims/src/claims/carry.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "rust/gate/crates/claims/src/claims/carry/more.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
       "name": "rust/gate/crates/core/src/cohort.rs"
     },
     {
@@ -633,10 +563,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
       "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "scripts/gates/claims-gate.sh"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
@@ -938,42 +864,6 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
-    },
-    {
-      "file": "rust/maps/checks/src/switches.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/maps/checks/src/switches/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/maps/guards/src/lib.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
-    },
-    {
-      "file": "rust/maps/guards/src/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
-    },
-    {
-      "file": "rust/maps/shared/src/switches.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/maps/shared/src/switches/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/maps/tasks/src/own_lists.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
-    },
-    {
-      "file": "scripts/gates/entry-gate.sh",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
-    },
-    {
-      "file": "tests/hooks/test-entry-gate.sh",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
