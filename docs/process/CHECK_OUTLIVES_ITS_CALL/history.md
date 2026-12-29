@@ -152,3 +152,15 @@
 - **Reopens**: a promotion red for a document that moved while a builder's check ran, in work whose green was given so.
 - **Measurements**: what the runs of `make builder-checks` ended as.
   - `measurements/2026-12-28/s2397-check-runs/` - 41 of 807 runs, in 38 of 174 tasks, were the tool's own second ask.
+
+## The lock file cargo writes is no moved code (2026-12-29, S2894, `unread_edit_stops_no_run`)
+
+- **Weighed**: a further attempt after 494 T95, 497 T15 and 511 T84, each of which took one thing out of what reads as an edit. Not enough,
+  because a plain bug: cargo writes `rust/Cargo.lock` as a check compiles, and no test had a check write it.
+- **Taken**: `rust/Cargo.lock` in `unread_edit_stops_no_run`. The manifests it is written from stay code.
+- **Rejected**: the lock file left out of the key altogether: after a `cargo update` alone, the old answer would be given.
+- **Rejected**: each start of cargo said as the checks' own rewrite (`own_writes.rs`): an edit made while it compiles would be said to be
+  cargo's.
+- **Reopens**: a check started over with nothing changed but what the check itself wrote, or a green given for an older lock file.
+- **Measurements**: the runs ended before their compile did, and asked again.
+  - `measurements/2026-12-29/s2894-lock-moved/` - 13 of 1160 runs in 16 hours, a manifest edited before them and no code after.

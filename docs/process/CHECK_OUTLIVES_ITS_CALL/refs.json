@@ -124,7 +124,15 @@
   "names": [
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
       "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "rust/Cargo.lock"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -157,6 +165,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "S2397"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S2894"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -232,6 +244,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs"
     },
     {
@@ -275,6 +291,10 @@
       "name": "S2397"
     },
     {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S2894"
+    },
+    {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
       "name": "scripts/gates/last-run.sh"
     },
@@ -315,6 +335,22 @@
       "name": "S2501"
     },
     {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-29/s2894-lock-moved/ended.py",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-29/s2894-lock-moved/results.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-29/s2894-lock-moved/results.md",
+      "name": "rust/gate/crates/rustc/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-29/s2894-lock-moved/results.md",
+      "name": "S2894"
+    },
+    {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
       "name": "S1937"
     },
@@ -325,6 +361,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
       "name": "S2397"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/why.md",
+      "name": "rust/Cargo.lock"
     }
   ],
   "rules": [

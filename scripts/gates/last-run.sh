@@ -27,6 +27,8 @@
 # So is a run that ended before the next ask, where no call had read it.
 # THE BASE A CHECK READS ITS CHANGE FROM STANDS BESIDE THE CODE TOO (497 T15; 494 T41's check, 15 min in, was started over when develop
 # took in the commit its tree stood on, no file changed): the merge base with develop, and with the revision RUST_OWN= names.
+# SO DOES `rust/Cargo.lock` (S2894): cargo writes it as a check compiles, from the manifests, which are code. After a new dependency it read as
+# moved code, and the run was ended as soon as its call was cut, then compiled again (2026-12-29).
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 # A KEY THAT CANNOT BE READ IS NO MOVED CODE (497 T15): a git call failing on a busy machine prints nothing, which read as code that
 # moved, so a run no call followed was ended. A run is ended on a key read and different alone ([stands]). Where the checks' own rewrite
@@ -83,8 +85,8 @@ top=''  # the top of the tree the check runs in, once [main] has read it; the di
 
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
 # The files beside the code, as git's own path words, and the code, all else, the settings among it; each crate of [apart] joins them.
-BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md')
-CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
+BESIDE=(specs docs rust/Cargo.lock ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md')
+CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude)rust/Cargo.lock' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
 TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
 # Our script $1 for the tree: its own, else, in a project that holds none of ours, the one beside this script.
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -739,8 +741,8 @@ main() {
   [ -n "$joined" ] || { red red "$rc" "$d/part"; exit "$rc"; }
   case $(told_as "$d" "$rc") in
     unread) once_more "the code could not be read while this ran, so its answer may be another code's - asked once more, the rest from its kept greens" "$@" ;;
-    green) once_more "green, but specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@" ;;
-    red) echo "last-run: specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2 ;;
+    green) once_more "green, but specs/, docs/, a crate's notes, rust/Cargo.lock, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@" ;;
+    red) echo "last-run: specs/, docs/, a crate's notes, rust/Cargo.lock, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2 ;;
   esac
   said "$rc" "$d/part"
   red red "$rc" "$d/part"

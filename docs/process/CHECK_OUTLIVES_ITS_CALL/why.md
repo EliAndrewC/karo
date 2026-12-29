@@ -19,6 +19,7 @@ with its call and paid the queue again, so the check no longer runs inside the c
     crate, so a doubt costs a run and never an old answer.
   - A merge base moves when `develop` takes in a commit the tree stands on, with no file of the tree changed, so it stops no run. The checks
     read the tree's change from it, so a green is asked once more for it too.
+  - Cargo writes `rust/Cargo.lock` from the manifests while a check compiles. They are code, so a new dependency still moves the run.
   - Some of a check does read these files, so a green alone could be old. Asked once more, `make`'s kept greens answer all but what reads
     the moved file. A red is kept by nothing, and its reader has an edit to make first, so it is not run again.
 - **`ended_on_moved_code_alone`**: a run on code since changed answers nobody and holds a build slot.

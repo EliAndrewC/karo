@@ -232,12 +232,13 @@ fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
 }
 
 // Kept: the second ask is the script started over by itself, over a check's real rewrite of its own code. The run follows on by the code
-// it left, and its green, over a plan written meanwhile, is asked once more and kept.
+// it left, and its green, over a plan written meanwhile, is asked once more and kept. Catches too the lock file that cargo writes, after a
+// new dependency, taken for an edit of the code: the run was ended and compiled again (S2894).
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left() {
     // the checks' own rewrite as `karo-gate rust format` says it (`own_writes.rs`)
-    let own = "[ -e made.rs ] || { echo x > made.rs; bash scripts/gates/last-run.sh --state > $$KARO_LAST_RUN_STATE; }";
+    let own = "[ -e made.rs ] || { echo x > made.rs; bash scripts/gates/last-run.sh --state > $$KARO_LAST_RUN_STATE; mkdir -p rust; echo x > rust/Cargo.lock; }";
     let then = "cat specs/open/features/494-x/plan.md";
     let w = gated("last-run-green", "builder-checks", own, then);
     let plan = w.tree.join("specs/open/features/494-x/plan.md");
@@ -294,6 +295,7 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         echo n > out.log; moved 'a log added'
         echo n > .settings/x.json; moved 'a setting'
         echo figure > specs/plan.md; moved 'a plan'
+        echo n > rust/Cargo.lock; moved 'the lock file cargo writes'
         g branch -f develop HEAD; moved 'the base'
         g branch theirs HEAD~1; moved 'the base named'
         aside rust/a; moved 'a crate set apart'
@@ -327,6 +329,7 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         "a log added: nothing",
         "a setting: code",
         "a plan: beside",
+        "the lock file cargo writes: beside",
         "the base: beside",
         "the base named: beside",
         "a crate set apart: code beside",
