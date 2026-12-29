@@ -468,6 +468,7 @@
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/why.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
@@ -2307,6 +2308,18 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S945"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S954"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S962"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
