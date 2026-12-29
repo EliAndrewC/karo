@@ -361,6 +361,7 @@
     "docs/process/GUARD_MESSAGE_TERSE/why.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -2355,6 +2356,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
