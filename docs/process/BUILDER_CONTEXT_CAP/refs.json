@@ -3141,6 +3141,14 @@
       "name": "S2546"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
+      "name": "S2953"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
+      "name": "S2954"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/results/2026-12-21T04-17-49Z/commands.txt",
       "name": "500 T04"
     },
