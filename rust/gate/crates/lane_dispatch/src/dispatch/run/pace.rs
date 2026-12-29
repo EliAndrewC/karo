@@ -1,13 +1,13 @@
 // THE LOOK AT FINISHED TASKS, STARTED BY THE RUNNER: every [`EVERY_S`] `make pace` (the `pace` crate) holds what the tasks finished since the last
 // look took against what their changes needed, and writes a row. Where the row names a figure past its limit, one headless reader is started,
-// [`AGENT`] (`.claude/agents/pace-look.md`), on the look's page; once it has ended, `make pace-answered` takes its answers and files what has none. A
+// [`AGENT`] (`.claude/agents/pace-look.md`), on the look's page; once it has ended, `make pace-answered` takes its answers and files what two looks running had none to. A
 // look with nothing past starts nobody.
 //
 // Each step is a `move` line of the lane's log: [`LOOKED`], a look started; [`ASKED`], its reader started; [`CLOSED`], its answers taken.
 //
 // Nothing of the lane waits for it: the look runs apart at a low priority, and builds nothing. It is noticed when it stops: starts that have
 // left no row for [`LATE_S`] are filed as a task ([`late`]), and a look that no reader could be started on by the time the next is due is closed
-// with no answer, by which each of its figures is filed.
+// with no answer, by which its figures are left to the next look, or filed where the one before had none either.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::path::Path;

@@ -116,3 +116,15 @@
 - **Taken**: a verdict stored within the call drops what was held of the record, so what follows reads it anew.
 - **Rejected**: here, what costs most now: patterns compiled by the lint, digests, histories read whole, some 0.8 G together. The step is under twice its sum.
 - **Reopens**: `make decide` at 3 processor seconds or above at the median of a day, its ends in it, or a verdict just stored that the same call did not see.
+
+## 2026-12-29: a figure is filed once two looks running had no answer to it (S2122)
+
+- **Weighed**: a first attempt at this trouble. S1927 filed a task for every figure that a look's reader left unanswered, so that nothing found is lost.
+  A reader cut off by the account's weekly limit, or ended at its bound, left all of them, and each task sent a builder to look for a cause that the
+  reader had not judged. Of the 46 names left so in 27 looks, 29 would have waited for the next look, and a later reader answered all 29
+  (measured 2026-12-29, the kept rows of `karo-lane/pace.jsonl` replayed by the new rule).
+- **Taken**: `finished_tasks_looked_at` leaves such a figure to the next look and files it where the look before had no answer to it either. A closed
+  speed task and a step are filed at once as before: each is asked of once.
+- **Rejected**: the reader started again on the same look. Under the weekly limit it ends again at once, and the next look asks within four hours.
+- **Rejected**: the limit on `turns` raised, or held to code lines. No reader found it wrong, and turns by size are not settled (S2475).
+- **Reopens**: a figure past its limit in three looks running with neither an answer nor a task.

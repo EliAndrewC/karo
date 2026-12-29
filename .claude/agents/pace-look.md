@@ -110,8 +110,8 @@ You edit no file and run no make but `task-add`, `task-files`, `pace-report` and
 
 ## Your reply
 
-A line for each heading of the page, a figure or a task's id, and for each step marked ASKED, and nothing else, its name as the page has it. A program reads them, and files each that has
-no such line:
+A line for each heading of the page, a figure or a task's id, and for each step marked ASKED, and nothing else, its name as the page has it. A program reads them. A step or
+a closed task with no such line is filed, and so is a figure that the look before had no answer to either:
 
     moved-s: NOTE S1516 the base moved under 22 of 40 tasks, as at the look before
     optimized-s: OUT S2001 a1b2c3d set the guard crates to opt-level 2

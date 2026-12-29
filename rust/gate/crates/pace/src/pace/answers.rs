@@ -2,7 +2,9 @@
 // `<figure>: <answer>`, the answer opening with one of [`KINDS`]; and one for each closed speed task it names, `<its id>: <answer>`. The answers are a row of their own, which the next look's page quotes.
 //
 // A figure with no such line, or a look whose reader never ran or said nothing, is left for promotion's runner to file
-// (`karo_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it.
+// (`karo_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it. A figure past its limit is
+// left so only where the look before had no answer to it either: the next look asks of it again where it is still past, and a reader cut off says
+// nothing of the figure. A closed speed task and a step are asked of once, so each is filed at once.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::fmt::Write as _;
@@ -54,6 +56,27 @@ fn answer(said: &str, figure: &str) -> Option<String> {
     holds.then(|| line.to_owned())
 }
 
+// How an answer that was not given opens, in the row kept.
+const NONE: &str = "no answer";
+
+// Whether `figure`, with no answer to `look`, waits for the next look to ask again: it is one held to a limit, and the look before, in `all`, was
+// not left without an answer to it.
+fn asked_again(all: &[Value], look: &Value, figure: &str) -> bool {
+    if !mends::said(look, figure).is_empty() || walk::said(look, figure).is_some() {
+        return false;
+    }
+    let looks = all.iter().filter(|r| r["utc"].is_string());
+    let before = looks.take_while(|r| r["utc"] != look["utc"]).last();
+    let unanswered = |r: &Value| {
+        let given = r["answers"][figure].as_str();
+        given.is_some_and(|a| a.starts_with(NONE))
+    };
+    !before.is_some_and(|b| {
+        let of = |r: &&Value| r["answered"] == b["utc"];
+        all.iter().filter(of).any(unanswered)
+    })
+}
+
 fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     let utc = look["utc"].as_str().unwrap_or_default();
     // a figure of the whole look is past its limit in no task
@@ -94,7 +117,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     }
 }
 
-// The answers to the look `utc` in its reader's log `at`, kept and what has none filed; what was done.
+// The answers to the look `utc` in its reader's log `at`, kept, and what has none filed or left to the next look ([`asked_again`]); what was done.
 //
 // # Errors
 // There is no such look, or a file could not be written.
@@ -111,12 +134,15 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
         .flatten()
         .map(|(k, _)| k)
     {
-        let given = answer(&said, figure);
-        if given.is_none() {
+        let given = if let Some(given) = answer(&said, figure) {
+            given
+        } else if asked_again(&all, look, figure) {
+            format!("{NONE}, asked again at the next look that has it past its limit")
+        } else {
             let left = filing(look, figure, &page_of(common, utc)).keep(common);
             left.map_err(|e| format!("its filing could not be written: {e}"))?;
-        }
-        let given = given.unwrap_or_else(|| "no answer, left to be filed".to_owned());
+            format!("{NONE}, left to be filed")
+        };
         let _ = writeln!(out, "{figure}: {given}");
         answers.insert(figure.clone(), json!(given));
     }

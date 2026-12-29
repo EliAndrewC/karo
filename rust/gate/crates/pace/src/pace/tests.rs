@@ -727,10 +727,10 @@ fn a_quiet_night_files_nothing_and_a_log_gone_in_one_is_filed() {
     assert!(gone.iter().all(|l| l.as_array().unwrap().len() == 2) && filed() == 2);
 }
 
-// Catches an answer that names no task taken for one, a figure left unanswered lost, and a mend that did not work passed as one that did.
+// Catches an answer that names no task taken for one, a figure left unanswered passed over, and a mend that did not work passed as one that did.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
-fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
+fn the_answers_are_kept_and_a_figure_without_one_is_asked_of_again() {
     let w = World::new("pace-answers");
     night(&w);
     w.look(T0);
@@ -739,12 +739,9 @@ fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
     let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
     assert_eq!(code, 0, "{said}");
     assert!(said.contains("moved-s: NOTE S1516 the base moved"));
-    let filed = watch_filing::waiting(&w.place.common);
-    let marks: Vec<&str> = filed.iter().map(|f| f.mark.as_str()).collect();
-    assert_eq!(marks.len(), 2, "{marks:?}");
-    assert!(marks.iter().any(|m| m.ends_with("optimized-s")));
+    assert!(watch_filing::waiting(&w.place.common).is_empty());
     let (report, _) = w.cli(&["report"]);
-    assert!(report.contains("optimized-s: no answer, left to be filed"));
+    assert!(report.contains("optimized-s: no answer, asked again at the next look"));
     assert!(report.contains("a change needs none, its limit is 60"));
     // the next page says what was answered, and that its task is closed and the figure no lower
     w.file("specs/closed/standalone-tasks/S1516.md", "done\n");
@@ -913,6 +910,35 @@ fn a_task_with_no_answer_is_filed_and_one_answered_is_kept() {
         filed[0].mark,
         "the look at finished tasks, S20 and what it was to lower"
     );
+}
+
+// Catches a task filed for each figure of one look whose reader was cut off, which the next look's reader answers (S2122), and a figure that two
+// looks running had no answer to never filed.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_figure_is_filed_once_two_looks_running_had_no_answer_to_it() {
+    let w = World::new("pace-unanswered");
+    let log = w.t.path().join("reader.log");
+    let filed = |hour: u32, past: &Value, reader: &str| {
+        let utc = format!("2026-12-27T{hour:02}:00:00Z");
+        keep(&w.place.common, &json!({"utc": utc, "past": past})).unwrap();
+        std::fs::write(&log, reader).unwrap();
+        let (said, code) = w.cli(&["answered", &utc, log.to_str().unwrap()]);
+        assert_eq!(code, 0, "{said}");
+        watch_filing::waiting(&w.place.common).len()
+    };
+    let both = json!({TURNS: 6, MOVED: 2});
+    let cut = "You've hit your weekly limit\n";
+    assert_eq!(filed(1, &both, cut), 0);
+    // the next reader answers one of them, and the other has now gone two looks without
+    assert_eq!(filed(5, &both, "turns: CHANCE one task of forty\n"), 1);
+    let first = &watch_filing::waiting(&w.place.common)[0];
+    assert!(first.mark.ends_with(MOVED));
+    // the answered one begins anew, and a look between that has it within its limit does too
+    assert_eq!(filed(9, &json!({TURNS: 1}), cut), 1);
+    assert_eq!(filed(13, &json!({}), cut), 1);
+    assert_eq!(filed(17, &json!({TURNS: 1}), cut), 1);
+    assert_eq!(filed(21, &json!({TURNS: 1}), cut), 2);
 }
 
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
@@ -1143,8 +1169,12 @@ fn promotion_s_inputs_gone_are_said_and_a_lost_move_stops_no_look() {
 fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
     let w = World::new("pace-promotion-filed");
     let look = json!({"utc": T0, "past": {TO_DEVELOP: 0, MOVED: 2}});
-    keep(&w.place.common, &look).unwrap();
-    w.cli(&["answered", T0, ""]);
+    let mut before = look.clone();
+    before["utc"] = json!("2026-12-26T04:00:00Z");
+    for row in [before, look] {
+        keep(&w.place.common, &row).unwrap();
+        w.cli(&["answered", row["utc"].as_str().unwrap(), ""]);
+    }
     let notes = watch_filing::waiting(&w.place.common);
     let has = |s: &str| notes.iter().any(|f| f.note.starts_with(s));
     assert!(has("wait-to-develop-min past its limit at"));
