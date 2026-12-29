@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_os::plan_text::leading_task;
 
 use super::lookup::{At, Which};
 use super::{re, read_text, task_view};
@@ -24,15 +25,17 @@ pub const DONE: &str = "tasks-done.md";
 // The line a tasks.md carries whose ticked lines were moved out of it.
 pub const POINTER: &str = "Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.";
 
-static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] ([ST]\d+[a-z]?)\b"));
-// A task line's id: a column-0 box with a `T<n>` id, or a standalone task's `S<n>` (spec-lint's check 7 reads ids by it too).
-static ID_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
-
-// The task id `line` carries, where it is a column-0 task line: what spec-lint's check 7 and [`taken`] read.
+// The task id `line` carries, where it is a column-0 task line, a box and then a `T<n>` id or a standalone task's `S<n>`: what
+// spec-lint's check 7 and [`taken`] read. By hand, as [`leading_task`] is: it is asked of every line of a feature's tasks.
 #[must_use]
 pub fn line_id(line: &str) -> Option<&str> {
-    let c = ID_LINE.captures(line).ok().flatten()?;
-    c.get(1).map(|m| m.as_str())
+    let boxed = line.strip_prefix("- [")?.strip_prefix([' ', 'x', 'X'])?;
+    leading_task(boxed.strip_prefix("] ")?)
+}
+
+// [`line_id`] of a line whose box is ticked.
+fn ticked_id(line: &str) -> Option<&str> {
+    line_id(line).filter(|_| !line.starts_with("- [ ]"))
 }
 
 // The id a task id names, its number's leading zeros dropped: `T076` and `T76` are one id, `T076a` is `T76a`, `T00` is `T0`. Were
@@ -419,8 +422,8 @@ fn parse_batch(
 #[must_use]
 pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
     text.lines()
-        .filter(|l| l.starts_with("- [x] ") || l.starts_with("- [X] "))
-        .filter_map(|l| TICKED.captures(l).ok().flatten().map(|c| c[1].to_owned()))
+        .filter_map(ticked_id)
+        .map(str::to_owned)
         .collect()
 }
 
@@ -451,23 +454,7 @@ pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
 // Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {
-    // only a line opening `- [x] <task>` or `- [X] <task>` can match, so the regex reads those alone: a hand-in is asked over a
-    // feature's whole task text, and run on every line the regex took about a third of `make lane`'s time
-    let could = |l: &str| {
-        let b = l.as_bytes();
-        b.len() > 6
-            && b.starts_with(b"- [")
-            && matches!(b[3], b'x' | b'X')
-            && b[4..6] == *b"] "
-            && b[6..].starts_with(task.as_bytes())
-    };
-    done.lines().filter(|l| could(l)).any(|l| {
-        TICKED
-            .captures(l)
-            .ok()
-            .flatten()
-            .is_some_and(|c| &c[1] == task)
-    })
+    done.lines().any(|l| ticked_id(l) == Some(task))
 }
 
 fn blank(line: &str) -> bool {

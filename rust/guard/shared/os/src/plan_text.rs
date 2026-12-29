@@ -200,14 +200,17 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
 // The tasks whose own heading `title` is: every id that a bundle lists, else the id it opens with, else none.
 #[must_use]
 pub fn leading_tasks(title: &str) -> Vec<&str> {
-    let bundle = title.contains(',').then(|| BUNDLE.captures(title));
+    let first = leading_task(title);
+    // the pattern is run only where a comma follows the first id: a title with one further on is no list, and most that hold one are so
+    let lists = first.is_some_and(|id| title[id.len()..].starts_with(','));
+    let bundle = lists.then(|| BUNDLE.captures(title));
     let listed = bundle
         .and_then(|found| found.ok().flatten())
         .and_then(|c| c.get(1))
         .map(|m| m.as_str());
     match listed {
         Some(list) => list.split(',').map(str::trim).collect(),
-        None => leading_task(title).into_iter().collect(),
+        None => first.into_iter().collect(),
     }
 }
 
@@ -265,7 +268,7 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 mod tests {
     use super::{
         blocks, built_here, headed_spans, leading_task, leading_tasks, ordered_sections,
-        section_places, task_sections, tasks_in, TASK_ID,
+        section_places, task_sections, tasks_in, BUNDLE, TASK_ID,
     };
 
     #[test]
@@ -359,6 +362,27 @@ mod tests {
         assert_eq!(not, ["T17"]);
         let none = leading_tasks("the T5");
         assert!(none.is_empty());
+    }
+
+    // Would catch a list missed because its pattern was not run, and one read where a comma stands further on.
+    #[test]
+    fn a_title_lists_what_the_bundle_s_pattern_finds() {
+        for title in [
+            "T05, S6a,T07 (bundle)",
+            "T5a,\u{a0}T6 part B",
+            "T5 , T6 (bundle)",
+            "T5 a fix, T6 (bundle)",
+            "T5ab, T6 (bundle)",
+            "the T5, T6 (bundle)",
+            "T5, a fix (bundle)",
+            "T5,",
+        ] {
+            let found = BUNDLE.captures(title).unwrap().map(|c| c[1].to_owned());
+            let listed = found.map(|l| l.split(',').map(|t| t.trim().to_owned()).collect());
+            let own = leading_task(title).map(str::to_owned).into_iter().collect();
+            let want: Vec<String> = listed.unwrap_or(own);
+            assert_eq!(leading_tasks(title), want, "{title}");
+        }
     }
 
     // Would catch the ids read by hand told apart from those the pattern reads: a letter too many, a word on either side, one at the end.

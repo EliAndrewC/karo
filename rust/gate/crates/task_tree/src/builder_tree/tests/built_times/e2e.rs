@@ -4,6 +4,7 @@
 use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{aged, time};
+use crate::builder_tree::built_times::{given_back, note, put_back};
 use crate::builder_tree::run;
 use crate::world::{develops, env, layout_world, words};
 
@@ -37,4 +38,33 @@ fn a_tree_parked_and_handed_out_again_keeps_the_times_its_build_read() {
     assert_ne!(git(&b1, &["rev-parse", "HEAD"]), was);
     assert_eq!(time(&b1.join("rust/same.rs")), old);
     assert!(time(&b1.join("rust/moved.rs")) > old);
+}
+
+// Would catch a file left looking changed to git once its time is given back: by `put_back` at once, and after `given_back` by the
+// `git status` its caller goes on to, without which the next `checkout -f` would write the file anew.
+// Asserts BUILDER_TREES_FROM_POOL.built_times_kept.
+#[test]
+fn a_time_given_back_is_in_the_index_at_once_or_from_the_next_status() {
+    let (dir, root) = layout_world("built-times-index");
+    let cache = dir.join("cache/coordinator");
+    put(&cache, "build.log", "");
+    commit(&root, "rust/a.rs", "one\n");
+    let a = root.join("rust/a.rs");
+    let stale = || git(&root, &["diff-files", "--name-only"]);
+    let old = aged(&a, 3600);
+    git(&root, &["update-index", "--refresh"]);
+    note(&root, &cache, "HEAD");
+    // the file written again as a checkout writes it, its new time in the index
+    let written = || {
+        put(&root, "rust/a.rs", "one\n");
+        git(&root, &["update-index", "--refresh"]);
+    };
+    written();
+    assert_eq!((put_back(&root, &cache), time(&a)), (1, old));
+    assert_eq!(stale(), "");
+    written();
+    assert_eq!((given_back(&root, &cache), time(&a)), (1, old));
+    assert_eq!(stale(), "rust/a.rs");
+    git(&root, &["status", "--porcelain"]);
+    assert_eq!(stale(), "");
 }

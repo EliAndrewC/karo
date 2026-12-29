@@ -782,7 +782,10 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     hand.f.part("detach", began);
     let began = karo_os::cpu::began();
     let applied = apply_onto(&hand.tree, &hand.sha, &hand.base, false);
-    hand.times_back();
+    // the staging that follows an apply opens with a `git status`, which takes the times given back into the index
+    if let Some(cache) = hand.cache() {
+        built_times::given_back(&hand.tree, &cache);
+    }
     hand.f.part("pick", began);
     applied
 }

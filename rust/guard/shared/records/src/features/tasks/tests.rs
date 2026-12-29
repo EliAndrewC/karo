@@ -44,6 +44,35 @@ fn taken_names_each_id_on_two_task_lines_once() {
     assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
 }
 
+// Would catch the hand reading of a task line's box or id told apart from the pattern it stands for.
+#[test]
+fn a_line_s_id_is_the_one_the_pattern_finds() {
+    let pattern = super::re(r"^- \[([ xX])\] ([ST]\d+[a-z]?)\b");
+    for line in [
+        "- [ ] T12 a",
+        "- [x] S7b",
+        "- [X] T1, T2",
+        "- [y] T1 a",
+        "- [] T1 a",
+        "- [x]T1 a",
+        "- [x]  T1 a",
+        "- [x] T1ab",
+        "- [x] T1_",
+        "- [x] GM",
+        "- [x",
+        "* [x] T1 a",
+        " - [x] T1 a",
+        "",
+    ] {
+        let found = pattern.captures(line).unwrap();
+        let id = found.as_ref().map(|c| c[2].to_owned());
+        assert_eq!(line_id(line).map(str::to_owned), id, "{line}");
+        let ticked = found.filter(|c| &c[1] != " ").map(|c| c[2].to_owned());
+        let ids: Vec<String> = ticked_ids(line).into_iter().collect();
+        assert_eq!(ids, ticked.into_iter().collect::<Vec<_>>(), "{line}");
+    }
+}
+
 // Ids of two widths are one id, `T076` and `T76`, named as the later line writes it; a suffix keeps its own.
 #[test]
 fn ids_of_two_widths_are_one() {
