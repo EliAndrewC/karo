@@ -20,7 +20,10 @@ const BY: By = By {
 };
 
 // The secrets of a test: both keys, their workspaces and budgets, a margin.
-const KEYS: &str = "# keys\nKARO_KEY_JULIE='sk-julie-secret'\nKARO_KEY_ELI=\"sk-eli-secret\"\nKARO_WORKSPACE_JULIE=wrkspc_j\nKARO_WORKSPACE_ELI=wrkspc_e\nKARO_BUDGET_JULIE=100\nKARO_BUDGET_ELI=200\nKARO_MARGIN=10\nKARO_SPENT_BEFORE_ELI=5\n";
+const KEYS: &str = "# keys\nKARO_KEY_JULIE='sk-julie-secret'\nKARO_KEY_ELI=\"sk-eli-secret\"\nKARO_WORKSPACE_JULIE=wrkspc_j\nKARO_WORKSPACE_ELI=wrkspc_e\nKARO_BUDGET_JULIE=100\nKARO_BUDGET_ELI=200\nKARO_MARGIN=10\nKARO_SPENT_BEFORE_ELI=2026-12:5\n";
+
+// The month the tests' keys are spent in.
+const MONTH: &str = "2026-12";
 
 // A clone at a scratch directory, its common directory made and its builders on `account`, the secrets `keys` where given.
 fn clone(tag: &str, account: &str, keys: Option<&str>) -> (TempDir, PathBuf) {
@@ -53,7 +56,7 @@ fn the_login_is_passed_through_at_the_knob_s_default() {
     let t = TempDir::new("account-inherit");
     let common = t.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let c = choose(&common, &home(&common), &none).unwrap();
+    let c = choose(&common, &home(&common), MONTH, &none).unwrap();
     assert_eq!(c, Chosen::inherit());
     assert!(!c.keyed());
     assert!(c.vars().is_empty());
@@ -69,7 +72,7 @@ fn the_login_is_passed_through_at_the_knob_s_default() {
 #[test]
 fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     let (_t, common) = clone("account-julie", "julie", Some(KEYS));
-    let c = choose(&common, &home(&common), &none).unwrap();
+    let c = choose(&common, &home(&common), MONTH, &none).unwrap();
     assert_eq!(c.name, "julie");
     // at a dispatch with no transcripts named, nothing is spent: the same key
     assert_eq!(super::at_dispatch(&common, &home(&common)).unwrap(), c);
@@ -105,7 +108,7 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     let (_t, common) = clone("account-failover", "julie", Some(KEYS));
     // julie's 90 is at her 100 less the 10 margin: passed over; 89.99 is not
     assert_eq!(
-        choose(&common, &home(&common), &|a| if a == "julie" {
+        choose(&common, &home(&common), MONTH, &|a| if a == "julie" {
             89.99
         } else {
             0.0
@@ -114,7 +117,7 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
         .name,
         "julie"
     );
-    let c = choose(&common, &home(&common), &|a| {
+    let c = choose(&common, &home(&common), MONTH, &|a| {
         if a == "julie" {
             90.0
         } else {
@@ -126,7 +129,7 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     assert!(c.keyed());
     // eli's spent-before counts: 184 + 5 is under 190, 185 + 5 is not
     assert_eq!(
-        choose(&common, &home(&common), &|a| if a == "julie" {
+        choose(&common, &home(&common), MONTH, &|a| if a == "julie" {
             90.0
         } else {
             184.0
@@ -135,7 +138,7 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
         .name,
         "eli"
     );
-    let err = choose(&common, &home(&common), &|a| {
+    let err = choose(&common, &home(&common), MONTH, &|a| {
         if a == "julie" {
             90.0
         } else {
@@ -153,24 +156,76 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
 fn the_account_named_missing_a_variable_refuses_the_start_naming_it() {
     let keys = "KARO_KEY_JULIE=sk-julie-secret\nKARO_BUDGET_JULIE=100\n";
     let (_t, common) = clone("account-missing", "julie", Some(keys));
-    let err = choose(&common, &home(&common), &none).unwrap_err();
+    let err = choose(&common, &home(&common), MONTH, &none).unwrap_err();
     assert_eq!(err, format!("builder-account is julie but {} has no KARO_WORKSPACE_JULIE - no builder started; add KARO_WORKSPACE_JULIE= to it, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
     // every one it lacks named, an empty value lacking too
     let (_t, common) = clone("account-missing-all", "eli", Some("KARO_KEY_ELI=\n"));
-    let err = choose(&common, &home(&common), &none).unwrap_err();
+    let err = choose(&common, &home(&common), MONTH, &none).unwrap_err();
     assert!(err.contains("has no KARO_KEY_ELI, KARO_WORKSPACE_ELI, KARO_BUDGET_ELI - no builder started; add KARO_KEY_ELI= KARO_WORKSPACE_ELI= KARO_BUDGET_ELI= to it"), "{err}");
     // the next account missing one is passed over, said
     let keys = "KARO_KEY_JULIE=k\nKARO_WORKSPACE_JULIE=w\nKARO_BUDGET_JULIE=10\n";
     let (_t, common) = clone("account-next-missing", "julie", Some(keys));
-    let err = choose(&common, &home(&common), &|_| 1.0).unwrap_err();
+    let err = choose(&common, &home(&common), MONTH, &|_| 1.0).unwrap_err();
     assert!(err.contains("julie's key has spent $1.00 of $10.00 this month (margin $30.00); eli's key has no KARO_KEY_ELI, KARO_WORKSPACE_ELI, KARO_BUDGET_ELI - no builder started"), "{err}");
+}
+
+// Catches the spending before a key's launches counted in a month other than its own, or left out of its own.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
+#[test]
+fn the_spending_before_a_key_s_launches_counts_in_its_month_alone() {
+    let keys = "KARO_KEY_ELI=k\nKARO_WORKSPACE_ELI=w\nKARO_BUDGET_ELI=200\nKARO_MARGIN=10\nKARO_SPENT_BEFORE_ELI=2026-12:150\n";
+    let (_t, common) = clone("account-before-month", "eli", Some(keys));
+    let at = |month: &str| choose(&common, &home(&common), month, &|_| 40.0);
+    let err = at("2026-12").unwrap_err();
+    let held = err.contains("eli's key has spent $190.00 of $200.00");
+    assert!(held, "{err}");
+    for other in ["2027-01", "2026-11", "2027-12"] {
+        assert_eq!(at(other).unwrap().name, "eli", "{other}");
+    }
+}
+
+// Catches a spending before that names no month, or does not read, counted as nothing or in every month.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
+#[test]
+fn a_spending_before_with_no_month_refuses_the_start_naming_its_form() {
+    for bad in [
+        "5",
+        "2026-12",
+        "2026:5",
+        "2026-13:5",
+        "26-12:5",
+        "2026-1x:5",
+        "2026-12:x",
+        "2026-12:-5",
+        "2026-12:inf",
+    ] {
+        assert_eq!(super::before_of(bad), None, "{bad}");
+    }
+    assert_eq!(super::before_of("2026-12: 98.67"), Some(("2026-12", 98.67)));
+    let both = KEYS.replace("2026-12:5", "5");
+    let (_t, common) = clone("account-before-bare", "eli", Some(&both));
+    let err = choose(&common, &home(&common), MONTH, &none).unwrap_err();
+    assert!(err.contains(" has no KARO_SPENT_BEFORE_ELI of the form <YYYY-MM>:<dollars> - no builder started; add KARO_SPENT_BEFORE_ELI=<YYYY-MM>:<dollars> to it, or "), "{err}");
+    // as the next account it is passed over, said
+    set(common.parent().unwrap(), BUILDER_ACCOUNT, "julie", BY).unwrap();
+    let err = choose(&common, &home(&common), MONTH, &|_| 90.0).unwrap_err();
+    assert!(err.contains("; eli's key has no KARO_SPENT_BEFORE_ELI of the form <YYYY-MM>:<dollars> - no builder started"), "{err}");
+    // an empty one is none given
+    let empty = KEYS.replace("2026-12:5", "");
+    let (_t, common) = clone("account-before-empty", "eli", Some(&empty));
+    assert_eq!(
+        choose(&common, &home(&common), MONTH, &none).unwrap().name,
+        "eli"
+    );
 }
 
 // Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn a_key_account_with_no_secrets_file_refuses_the_start() {
     let (_t, common) = clone("account-no-file", "eli", None);
-    let err = choose(&common, &home(&common), &none).unwrap_err();
+    let err = choose(&common, &home(&common), MONTH, &none).unwrap_err();
     let file = path(&home(&common)).unwrap();
     let opens = format!(
         "builder-account is eli but its secrets file {} does not read (",
@@ -194,10 +249,10 @@ fn the_keys_are_read_under_home_alone() {
     let old = common.join("karo-secrets");
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("builder-keys.env"), KEYS).unwrap();
-    assert!(choose(&common, &home(&common), &none).is_err());
+    assert!(choose(&common, &home(&common), MONTH, &none).is_err());
     for no_home in [None, Some(String::new())] {
         let env = |_: &str| no_home.clone();
-        let err = choose(&common, &env, &none).unwrap_err();
+        let err = choose(&common, &env, MONTH, &none).unwrap_err();
         assert_eq!(err, "builder-account is eli but its secrets file ~/.config/l7r/builder-keys.env is not looked for, the runner's environment naming no HOME - no builder started; start the runner with HOME set, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account");
     }
 }
@@ -234,7 +289,7 @@ fn a_launch_on_a_key_records_its_account() {
     let stub = t.path().join("stub");
     stand::script(&stub, "#!/bin/sh\nexit 0\n");
     let cmd = vec![stub.to_string_lossy().into_owned()];
-    let c = choose(&common, &home(&common), &none).unwrap();
+    let c = choose(&common, &home(&common), MONTH, &none).unwrap();
     let tree = t.path().join("b1");
     std::fs::create_dir_all(&tree).unwrap();
     crate::dispatch::alone::start(&common, &tree, "run-499-T26", &cmd, ("P", &c)).unwrap();

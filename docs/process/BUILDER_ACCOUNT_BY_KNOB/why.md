@@ -27,8 +27,9 @@ recorded beyond that.
   - A version the price table does not name is priced as its family's newest, since releases have mostly kept their family's price (Opus and
     Sonnet 5.6 cost what 5.5 did); a family it does not name, as Opus 5.5.
   - Tokens are cached, never dollars, so that a price put right reaches what was counted before it.
-  - The code falls short of a month's count in `KARO_SPENT_BEFORE_<ACCOUNT>`, the spending no launch records: it carries no month, so until
-    it is edited it counts in every later month too, and the key is passed over early.
+  - `KARO_SPENT_BEFORE_<ACCOUNT>` is the spending no launch records. It names its month because the budget is a month's: with none it
+    counted in every later month too, and the key was passed over early. One with no month is refused, not guessed at: counted, it holds
+    the key back; left out, the key runs past its budget.
 - `soft_cap_not_for_keys`: the soft cap is the login's, and a builder on a key uses none of it. It is 90% of the week's usage unless
   `~/.claude/usage-cap/caps.json` gives the account another, a default of the user's own usage hook and not of this project.
   - A standing pause is passed by and not lifted, so it stays the record of the session that wrote it, and holds again the moment the keys

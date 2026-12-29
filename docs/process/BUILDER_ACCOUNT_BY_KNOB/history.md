@@ -64,3 +64,14 @@
 - **Measurements**: read 2026-12-29: prices from platform.claude.com/docs/en/about-claude/pricing; no launch of 3,019 was on a key, and no cache of
   dollars stood, so no recorded dollar moves.
 - **Reopens**: a release whose price is not its family's last, counted wrong for over a week (a GUESS).
+
+## The spending before a key's launches carries its month (2026-12-29, S1687, `spend_from_transcripts`)
+
+- **Weighed**: a further attempt after 499 T26, not enough because its `KARO_SPENT_BEFORE_<ACCOUNT>` was a bare amount, added to every
+  month's spending until someone edited it (found by 528 T02). The month in the value, or in the variable's name; and a bare amount
+  refused, counted in every month as before, or counted as nothing.
+- **Taken**: `<YYYY-MM>:<dollars>`, counted in that month (UTC) alone; a value of any other form is a line the key lacks.
+- **Rejected**: the month in the name: a line for a past month would look like any other variable the program does not read.
+- **Rejected**: a bare amount counted, the fault itself, or counted as nothing: the key would run past its budget with nothing said.
+- **Measurements**: none new; no launch of 3,019 was on a key (S1079, 2026-12-29), so no recorded start moves.
+- **Reopens**: a key passed over, or started, on another month's spending; once (a GUESS).

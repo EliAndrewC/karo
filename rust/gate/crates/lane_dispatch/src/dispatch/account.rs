@@ -116,11 +116,26 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`
+// The form of a `KARO_SPENT_BEFORE_<ACCOUNT>`: the month its dollars were spent in, then the dollars.
+const BEFORE_FORM: &str = "<YYYY-MM>:<dollars>";
+
+// The month and dollars of a value in [`BEFORE_FORM`]; none for any other, a bare amount among them.
+fn before_of(value: &str) -> Option<(&str, f64)> {
+    let (month, usd) = value.split_once(':')?;
+    let (year, of_year) = month.split_once('-')?;
+    let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
+    let dated = digits(year, 4) && digits(of_year, 2) && ("01"..="12").contains(&of_year);
+    let usd = usd.trim().parse::<f64>().ok()?;
+    (dated && usd.is_finite() && usd >= 0.0).then_some((month, usd))
+}
+
 // One key account as the file gives it.
 struct Key {
     secret: String,
     workspace: String,
     budget: f64,
+    // What it spent in the month asked of that no launch records.
     before: f64,
 }
 
@@ -129,8 +144,36 @@ fn var(field: &str, account: &str) -> String {
     format!("KARO_{field}_{}", account.to_uppercase())
 }
 
-// `account`'s key, workspace and budget from `vars`, or the variables it lacks.
-fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> {
+// A variable the file lacks: its name, and the form its value takes where that is not plain.
+struct Lacks {
+    name: String,
+    form: &'static str,
+}
+
+impl Lacks {
+    // It as the file has none of it.
+    fn said(&self) -> String {
+        if self.form.is_empty() {
+            self.name.clone()
+        } else {
+            format!("{} of the form {}", self.name, self.form)
+        }
+    }
+
+    // The line to add.
+    fn line(&self) -> String {
+        format!("{}={}", self.name, self.form)
+    }
+}
+
+// Each of `lacks` in the words of `say`, joined by `by`.
+fn told(lacks: &[Lacks], say: fn(&Lacks) -> String, by: &str) -> String {
+    lacks.iter().map(say).collect::<Vec<_>>().join(by)
+}
+
+// `account`'s key, workspace, budget and spending before its launches in `month` from `vars`, or the variables it lacks: a
+// spending before that names no month is one, since it cannot be told whether it counts.
+fn key_of(vars: &[(String, String)], account: &str, month: &str) -> Result<Key, Vec<Lacks>> {
     let get = |f: &str| {
         let name = var(f, account);
         let v = vars
@@ -144,21 +187,27 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
     let (wn, workspace) = get("WORKSPACE");
     let (bn, budget) = get("BUDGET");
     let budget = budget.and_then(|b| b.parse::<f64>().ok());
-    let before = get("SPENT_BEFORE")
-        .1
-        .and_then(|b| b.parse::<f64>().ok())
-        .unwrap_or(0.0);
-    match (key, workspace, budget) {
-        (Some(key), Some(workspace), Some(budget)) => Ok(Key {
+    let (sn, before) = get("SPENT_BEFORE");
+    let before = match before.as_deref().map(before_of) {
+        None => Some(0.0),
+        Some(given) => given.map(|(of, usd)| if of == month { usd } else { 0.0 }),
+    };
+    match (key, workspace, budget, before) {
+        (Some(key), Some(workspace), Some(budget), Some(before)) => Ok(Key {
             secret: key,
             workspace,
             budget,
             before,
         }),
-        (k, w, b) => Err([(kn, k.is_none()), (wn, w.is_none()), (bn, b.is_none())]
-            .into_iter()
-            .filter_map(|(n, missing)| missing.then_some(n))
-            .collect()),
+        (k, w, b, s) => Err([
+            (kn, "", k.is_none()),
+            (wn, "", w.is_none()),
+            (bn, "", b.is_none()),
+            (sn, BEFORE_FORM, s.is_none()),
+        ]
+        .into_iter()
+        .filter_map(|(name, form, missing)| missing.then_some(Lacks { name, form }))
+        .collect()),
     }
 }
 
@@ -189,7 +238,7 @@ pub fn order(common: &Path, named: &str) -> Vec<String> {
 
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`
 // Chooses the account in the clone of `common` (see the module's comment), the secrets file read under the `HOME` of `env`; `spent`
-// gives each key account's month-to-date dollars ([`spend::spent`]).
+// gives each key account's dollars so far in `month`, `YYYY-MM` ([`spend::spent`]).
 //
 // # Errors
 //
@@ -198,6 +247,7 @@ pub fn order(common: &Path, named: &str) -> Vec<String> {
 pub fn choose(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
+    month: &str,
     spent: &dyn Fn(&str) -> f64,
 ) -> Result<Chosen, String> {
     let one = env(ONE).filter(|a| !a.is_empty());
@@ -221,13 +271,16 @@ pub fn choose(
         .unwrap_or(MARGIN);
     let mut passed = Vec::new();
     for account in order(common, &named) {
-        let key = match key_of(&vars, &account) {
+        let key = match key_of(&vars, &account, month) {
             Ok(key) => key,
             Err(missing) if account == named => {
-                return Err(format!("builder-account is {named} but {} has no {} - no builder started; add {} to it, {inherit}", file.display(), missing.join(", "), missing.iter().map(|m| format!("{m}=")).collect::<Vec<_>>().join(" ")));
+                return Err(format!("builder-account is {named} but {} has no {} - no builder started; add {} to it, {inherit}", file.display(), told(&missing, Lacks::said, ", "), told(&missing, Lacks::line, " ")));
             }
             Err(missing) => {
-                passed.push(format!("{account}'s key has no {}", missing.join(", ")));
+                passed.push(format!(
+                    "{account}'s key has no {}",
+                    told(&missing, Lacks::said, ", ")
+                ));
                 continue;
             }
         };
@@ -267,7 +320,7 @@ pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Resul
     let projects = spend::projects(env);
     let month = karo_gate_core::record::repo::utc_now()[..7].to_owned();
     let unlisted = RefCell::new(Unlisted::new());
-    let chosen = choose(common, env, &|a| {
+    let chosen = choose(common, env, &month, &|a| {
         let spent = spend::spent(common, projects.as_deref(), a, &month);
         unlisted.borrow_mut().extend(spent.unlisted);
         spent.usd
