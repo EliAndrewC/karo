@@ -166,3 +166,14 @@
   filer's to say. A tree freed though its report asks the session something: the answer is taken up in that tree.
 - **Reopens**: a task whose title says it waits for a day handed out before it, or a tree held with nothing changed in it while its task's hold stands and
   its report asks nothing.
+
+## Every hold lifted by a command that named none (2026-12-29, S2942, `decision_clears`)
+
+- **Weighed**: a further attempt after 498 T08, whose `Reopens` came true, not enough because of a plain bug: a lift took an empty list for every
+  hold, so a caller whose list came out empty lifted all. `make designate DROP=... GM=...` did at 20:19:48Z on 2026-12-29, and the runner briefed
+  S2878 and S2723 within the minute. Three lifts read a list so (the hold's, a `SCHED_OK` pass's, a stopped builder's), and `CLEAR=1 TASKS=""`
+  too. Beside it each writer took a file it could not read for an empty one and wrote that back.
+- **Taken**: a lift of no names lifts none; lifting every one is a call of its own, `make pool-hold CLEAR=1`'s alone. No write is made over a hold file
+  that cannot be read, and the command says so. Each lift is a `hold-lifted` line of the pool's log, its tasks and what lifted them.
+- **Rejected**: a check at `make designate` alone: the next caller with an empty list would do the same.
+- **Reopens**: a hold gone from the file with no `hold-lifted` line, or one lifted by a command that did not name it.

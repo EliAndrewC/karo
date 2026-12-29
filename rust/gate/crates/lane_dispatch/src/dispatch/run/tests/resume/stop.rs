@@ -101,7 +101,7 @@ fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended()
         (1, &json!("/a/2.log"))
     );
     // its end the session's stop: no wake, no resume, though its tree is its task's still and the hold lifted
-    let _ = pool_hold::clear(&h.common, &[]);
+    pool_hold::clear_all(&h.common, "a test").unwrap();
     let _ = swept(&h);
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends[1]["stopped"], WHY);

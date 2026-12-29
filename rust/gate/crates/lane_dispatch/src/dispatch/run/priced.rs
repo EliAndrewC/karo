@@ -345,19 +345,27 @@ fn held_to(at: At<'_>, rows: &[Row]) -> Vec<Value> {
         .filter(|h| h.on == [on::PRICE] && !stands(&h.reason));
     let over: Vec<String> = over.map(|h| h.name.clone()).collect();
     if !over.is_empty() {
-        let gone = pool_hold::clear(at.common, &over);
-        held.retain(|h| !gone.contains(&h.name));
-        let line = format!(
-            "lane: {} are handed out again, their feature with a new price, or closed",
-            gone.join(", ")
-        );
-        let owed = json!({"why": WHY, "line": line, super::INFO: true});
-        made.extend(super::said(
+        let gone = pool_hold::clear(
             at.common,
-            at.now,
-            &owed,
-            &json!({"move": LIFTED, "tasks": gone}),
-        ));
+            &over,
+            "the runner: a new price, or the feature closed",
+        )
+        .unwrap_or_default();
+        held.retain(|h| !gone.contains(&h.name));
+        // none lifted, the file unreadable or unwritable, is nothing to say: the next look tries again
+        if !gone.is_empty() {
+            let line = format!(
+                "lane: {} are handed out again, their feature with a new price, or closed",
+                gone.join(", ")
+            );
+            let owed = json!({"why": WHY, "line": line, super::INFO: true});
+            made.extend(super::said(
+                at.common,
+                at.now,
+                &owed,
+                &json!({"move": LIFTED, "tasks": gone}),
+            ));
+        }
     }
     for r in rows {
         let before = said_of(&lines, r);

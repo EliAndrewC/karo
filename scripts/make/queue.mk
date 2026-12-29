@@ -11,6 +11,7 @@ queue:          ## [project] the builders' queue: every piece of work the schedu
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" queue "$(or $(F),$(SPECIFY_FEATURE))"
 # PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 pool-hold: export POOL_HOLD_TASKS = $(TASKS)
+pool-hold: export POOL_HOLD_GIVEN = $(origin TASKS)
 pool-hold: export POOL_HOLD_REASON = $(REASON)
 pool-hold: export POOL_HOLD_CLEAR = $(CLEAR)
 pool-hold: export POOL_HOLD_UNTIL = $(UNTIL)

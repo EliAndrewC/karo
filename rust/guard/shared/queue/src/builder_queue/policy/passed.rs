@@ -47,7 +47,7 @@ pub(super) fn held_over(
     let _ = karo_lane::pool_hold::ended::sweep(&common, &past);
     let done: Vec<String> = done.into_iter().map(|h| h.name).collect();
     if !done.is_empty() {
-        let _ = karo_lane::pool_hold::clear(&common, &done);
+        let _ = karo_lane::pool_hold::clear(&common, &done, "done, its box ticked");
         holds.retain(|h| !done.contains(&h.name));
     }
     // a `SCHED_OK`'s pass stands while its pick reads the same; a ticked task's pass is ended as its hold is

@@ -44,7 +44,8 @@ fn a_pass_stands_in_its_state_alone_and_ends_by_name_or_whole() {
     assert!(!common.join(karo_lane::pool_hold::FILE).exists());
     assert!(clear(&common, &["999 T1".to_owned()]).is_empty());
     assert_eq!(clear(&common, &["r2".to_owned()]), ["r2"]);
-    assert_eq!(clear(&common, &[]), ["468 T5"]);
+    assert!(clear(&common, &[]).is_empty());
+    assert_eq!(clear_all(&common), ["468 T5"]);
     assert!(!path(&common).exists());
     // nothing to remove: no error
     record(&common, &[], "nothing", "u3").unwrap();

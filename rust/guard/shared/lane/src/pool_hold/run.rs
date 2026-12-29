@@ -610,6 +610,7 @@ pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), Stri
 // The hold file's path and the write's error, where it cannot be written.
 pub fn clear(common: &Path) -> Result<Option<Run>, String> {
     let _lists = super::lock::taken(common)?;
+    super::sound(common)?;
     let Some(r) = list(common) else {
         return Ok(None);
     };

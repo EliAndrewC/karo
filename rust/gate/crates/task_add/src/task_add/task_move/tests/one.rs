@@ -243,6 +243,22 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
     assert!(super::super::unclaimed("z-2").unwrap_err().contains("z-2"));
 }
 
+// Would catch: a held task given a new id while the hold's file cannot be read, so that its hold names the old one once that is mended.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_move_over_a_hold_file_that_cannot_be_read_is_refused() {
+    let (_dir, root) = world("one-torn");
+    let hold = common(&root).join("pool-hold.json");
+    put(&hold, "{torn");
+    let no = moved(&root, &["T05", "9001", "9002"]);
+    assert_eq!(no.code, 2);
+    let why = "refused, nothing written - ";
+    assert!(no.stderr.contains(why), "{}", no.stderr);
+    assert!(no.stderr.contains("move it aside"), "{}", no.stderr);
+    assert_eq!(read(&hold), "{torn");
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}
+
 // The move of a feature's last open task closes the feature in the same command, its report written; one whose close cannot be settled says
 // so, the move standing.
 // Asserts FEATURE_CLOSES_WITH_REPORT.last_task_moved_away.

@@ -5,6 +5,9 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use super::*;
 use karo_os::tempdir::TempDir;
 
+// What a lift here says lifted it.
+const BY: &str = "a test";
+
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_tasks_are_read_with_their_feature() {
@@ -49,7 +52,7 @@ fn a_hold_is_set_beside_what_stands_and_lifted_by_name_or_whole() {
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     assert!(read(&common).is_empty());
-    assert!(clear(&common, &[]).is_empty());
+    assert!(clear_all(&common, BY).unwrap().is_empty());
     let n = |s: &str| parse(s).unwrap();
     set(
         &common,
@@ -74,9 +77,9 @@ fn a_hold_is_set_beside_what_stands_and_lifted_by_name_or_whole() {
         "2026-12-03T11:00:00Z"
     );
     assert!(holding(&held, "468 T1").is_none());
-    assert_eq!(clear(&common, &n("468 T109")), ["468 T109"]);
-    assert!(clear(&common, &n("468 T7")).is_empty());
-    assert_eq!(clear(&common, &[]), ["468 T108", "451 T3"]);
+    assert_eq!(clear(&common, &n("468 T109"), BY).unwrap(), ["468 T109"]);
+    assert!(clear(&common, &n("468 T7"), BY).unwrap().is_empty());
+    assert_eq!(clear_all(&common, BY).unwrap(), ["468 T108", "451 T3"]);
     assert!(!path(&common).exists());
     // an empty hold over a missing file writes nothing; a directory in the file's place is an error said
     write(&common, &[]).unwrap();
@@ -85,6 +88,116 @@ fn a_hold_is_set_beside_what_stands_and_lifted_by_name_or_whole() {
     assert!(set(&common, &n("468 T1"), "the GM's go", "t").is_err());
 }
 
+// Would catch: a lift of no names that lifts every hold, as `make designate DROP=` did on 2026-12-29; a lift that no log names.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_lift_of_no_names_lifts_none_and_each_lift_is_logged() {
+    let dir = TempDir::new("pool-hold-named");
+    let common: &Path = &dir;
+    set(common, &parse("468 T1 T2 T3").unwrap(), "the GM's go", "t").unwrap();
+    let log = common.join(karo_text::names::POOL_LOG);
+    assert!(clear(common, &[], BY).unwrap().is_empty());
+    assert_eq!(recorded(common).len(), 3);
+    assert!(!log.exists());
+    clear(common, &parse("468 T2").unwrap(), "make designate GM=").unwrap();
+    clear_all(common, "make pool-hold CLEAR=1").unwrap();
+    let said: Vec<Value> = std::fs::read_to_string(&log)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let of = |i: usize| (said[i]["names"].clone(), said[i]["by"].clone());
+    assert_eq!(said.len(), 2);
+    assert_eq!(said[0]["event"], log::EVENT);
+    assert_eq!(of(0), (json!(["468 T2"]), json!("make designate GM=")));
+    assert_eq!(
+        of(1),
+        (json!(["468 T1", "468 T3"]), json!("make pool-hold CLEAR=1"))
+    );
+    // a lift that cannot be logged is not made
+    std::fs::remove_file(&log).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    set(common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
+    assert!(clear_all(common, BY).is_err());
+    assert_eq!(recorded(common).len(), 1);
+}
+
+// Would catch: a lift cut off between its line in the log and its write that loses a hold, or one run again that leaves some behind.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_lift_cut_short_loses_no_hold_and_run_again_lifts_each() {
+    let dir = TempDir::new("pool-hold-cut");
+    let common: &Path = &dir;
+    set(
+        common,
+        &parse("468 T1 T2 T3 T4").unwrap(),
+        "the GM's go",
+        "t",
+    )
+    .unwrap();
+    // the write that follows the line stopped: its scratch file cannot be made
+    std::fs::create_dir(scratch(common)).unwrap();
+    let three = parse("468 T1 T2 T4").unwrap();
+    assert!(clear(common, &three, BY).is_err());
+    assert_eq!(recorded(common).len(), 4);
+    std::fs::remove_dir(scratch(common)).unwrap();
+    assert_eq!(clear(common, &three, BY).unwrap(), three);
+    let left: Vec<String> = recorded(common).into_iter().map(|h| h.name).collect();
+    assert_eq!(left, ["468 T3"]);
+    let log = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap();
+    assert_eq!(log.matches(log::EVENT).count(), 2);
+}
+
+// Would catch: a writer that takes a file it cannot read for an empty list and writes that back, every hold in it lost.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_damaged_file_is_written_over_by_nothing() {
+    let dir = TempDir::new("pool-hold-kept");
+    let common: &Path = &dir;
+    let one = parse("468 T1").unwrap();
+    let hold = [Held {
+        name: "468 T1".to_owned(),
+        reason: String::new(),
+        utc: String::new(),
+        until: None,
+        on: Vec::new(),
+        covers: None,
+    }];
+    for text in [
+        &b"{\"tasks\": [{\"name\": \"468 T9\""[..],
+        b"",
+        b"[]",
+        b"{\"tasks\": 3}",
+        b"\xff",
+    ] {
+        std::fs::write(path(common), text).unwrap();
+        let tried = [
+            set(common, &one, "the GM's go", "t").err(),
+            clear(common, &one, BY).err(),
+            clear_all(common, BY).err(),
+            write(common, &hold).err(),
+            pause(common, "the GM stopped the run", "t").err(),
+            resume(common).err(),
+            filings_on(common, "the GM decides each", "t").err(),
+            filings_off(common).err(),
+            run::set(
+                common,
+                &run::parse("468 T1").unwrap(),
+                ("r", "u"),
+                (false, 0, 0),
+            )
+            .err(),
+            run::clear(common).err(),
+        ];
+        for (i, no) in tried.into_iter().enumerate() {
+            let no = no.unwrap_or_else(|| panic!("writer {i} wrote over {text:?}"));
+            assert!(no.contains(FILE) && no.contains("move it aside"), "{no}");
+        }
+        assert_eq!(std::fs::read(path(common)).unwrap(), text);
+    }
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_damaged_file_holds_nothing() {
     let dir = TempDir::new("pool-hold-damaged");
@@ -113,7 +226,7 @@ fn a_damaged_file_holds_nothing() {
     set(&common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
     let ro = std::fs::Permissions::from_mode(0o555);
     std::fs::set_permissions(&common, ro).unwrap();
-    let lifted = clear(&common, &[]);
+    let lifted = clear_all(&common, BY).unwrap_or_default();
     std::fs::set_permissions(&common, std::fs::Permissions::from_mode(0o755)).unwrap();
     // root ignores a directory's mode, so the failing write is not reached there
     let root = std::fs::metadata("/proc/self").is_ok_and(|m| m.uid() == 0);
@@ -149,7 +262,7 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
         format!("{FILED} - the GM stopped the run")
     );
     // lifting every task keeps the pause; the resume ends the hold of what was filed under it
-    assert_eq!(clear(&common, &[]), ["468 T2", "470 T86"]);
+    assert_eq!(clear_all(&common, BY).unwrap(), ["468 T2", "470 T86"]);
     assert!(paused(&common).is_some());
     hold_filed(&common, "470 T87", "t2").unwrap();
     assert_eq!(
@@ -158,7 +271,7 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
     );
     assert_eq!(paused(&common), None);
     assert_eq!((read(&common).len(), recorded(&common).len()), (0, 1));
-    assert_eq!(clear(&common, &[]), ["470 T87"]);
+    assert_eq!(clear_all(&common, BY).unwrap(), ["470 T87"]);
     assert!(!path(&common).exists());
     // a pause with no reason, or a damaged file, is none
     std::fs::write(path(&common), r#"{"tasks": [], "paused": {"utc": "t"}}"#).unwrap();
@@ -222,7 +335,7 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     resume(&common).unwrap();
     assert!(filings(&common).is_some());
     // lifting every task keeps it; lifting it keeps the tasks
-    assert_eq!(clear(&common, &[]).len(), 3);
+    assert_eq!(clear_all(&common, BY).unwrap().len(), 3);
     assert!(filings(&common).is_some());
     hold_filed(&common, "470 T88", "t3").unwrap();
     assert_eq!(
@@ -231,7 +344,7 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     );
     assert_eq!(filings(&common), None);
     assert_eq!(hold_filed(&common, "470 T89", "t4").unwrap(), None);
-    assert_eq!(clear(&common, &[]), ["470 T88"]);
+    assert_eq!(clear_all(&common, BY).unwrap(), ["470 T88"]);
     assert!(!path(&common).exists());
     // one with no reason, or a damaged file, is none
     std::fs::write(

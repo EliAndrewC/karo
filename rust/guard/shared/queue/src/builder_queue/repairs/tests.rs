@@ -505,7 +505,10 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     // holds up the lane
     karo_lane::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
-    assert_eq!(karo_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
+    assert_eq!(
+        karo_lane::pool_hold::clear_all(&common, "a test").unwrap(),
+        ["461 T13"]
+    );
     // with no task open, the repair still
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),

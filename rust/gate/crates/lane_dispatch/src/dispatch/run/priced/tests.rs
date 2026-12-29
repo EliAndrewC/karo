@@ -141,7 +141,10 @@ fn a_feature_far_past_its_price_is_held_until_a_new_price_stands() {
     assert!(held_3, "{stopped}");
     // one the session let go stays free, and one filed since is held, waking no one
     let let_go = ["standalone S7".to_owned()];
-    assert_eq!(pool_hold::clear(&common, &let_go), let_go);
+    assert_eq!(
+        pool_hold::clear(&common, &let_go, "a test").unwrap(),
+        let_go
+    );
     assert!(swept(&common, "2026-12-29T03:20:00Z").is_empty());
     came_of::record(&common, "standalone S8", &let_go).unwrap();
     let more = swept(&common, "2026-12-29T03:40:00Z");

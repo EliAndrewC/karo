@@ -36,6 +36,8 @@ pub fn sweep(common: &Path, past: &[Held]) -> Result<(), String> {
         .open(&p)
         .and_then(|mut f| f.write_all(lines.as_bytes()))
         .map_err(|e| format!("{}: {e}", p.display()))?;
+    let names: Vec<String> = gone.into_iter().map(|h| h.name).collect();
+    super::log::lifted(common, &names, "its end came")?;
     super::write(common, &kept)
 }
 

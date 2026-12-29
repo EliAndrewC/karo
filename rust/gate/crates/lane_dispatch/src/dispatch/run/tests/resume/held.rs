@@ -174,7 +174,7 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_held_task_s_end_reads_the_hold_and_the_tree_again_under_the_lock() {
-    let lift: Did = |common, _| drop(pool_hold::clear(common, &[]));
+    let lift: Did = |common, _| drop(pool_hold::clear_all(common, "a test"));
     let free: Did = |common, tree| pool(common, tree, &[]);
     for (tag, did, briefed, said) in [
         ("t76-lifted", Some(lift), 2, None),

@@ -91,6 +91,7 @@ fn a_hold_is_set_listed_and_lifted() {
         "{}",
         unwritten.stderr
     );
+    std::fs::remove_dir_all(pool_hold::path(&common)).unwrap();
     // the binary's verb, its words from the environment (no POOL_HOLD_* set in a test): the hold listed
     let listed = crate::pool_hold::cli(&root);
     assert_eq!(
@@ -175,7 +176,7 @@ fn the_pool_is_paused_listed_and_resumed() {
     assert!(listed.contains(unnamed), "{listed}");
     // a resume with nothing filed under the pause names none
     assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 0);
-    assert_eq!(pool_hold::clear(&common, &[]).len(), 2);
+    assert_eq!(pool_hold::clear_all(&common, "a test").unwrap().len(), 2);
     assert!(!super::resume(&root).stdout.contains("filed under it"));
     // the binary's verbs (no POOL_PAUSE_REASON in a test: refused)
     assert_eq!(crate::pool_hold::pause_cli(&root).code, 2);
@@ -386,7 +387,10 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
         };
         let set = super::run_turned(&root, name, "waits its turn", (false, utc, None), &waited);
         assert_eq!((set.code, asked.get()), (0, true), "{}", set.stderr);
-        assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
+        assert_eq!(
+            pool_hold::clear_all(&common, "a test").unwrap(),
+            [name.to_owned()]
+        );
     }
     // the hold names itself in the lock it takes, by the verb itself
     assert_eq!(run(&root, "9001 T02", "waits its turn", false, utc).code, 0);
@@ -526,4 +530,48 @@ fn a_prioritized_task_held_off_as_too_early_is_said() {
     assert!(lifted.contains("lifted 9001 T02"), "{lifted}");
     let again = first("T02");
     assert!(!again.contains("NOT offered"), "{again}");
+}
+
+// Would catch: `TASKS=` given and come out empty (a shell variable never set) lifting every hold; `CLEAR=1` alone lifting none; a damaged
+// file listed as nothing held, or its lift said as nothing to lift; a hold lifted with no line of it by the commands that take a list.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn an_empty_list_lifts_nothing_and_an_unread_file_is_said() {
+    let (_dir, root) = layout_world("pool-hold-empty");
+    let common = common_of(&root);
+    let names = ["9001 T01".to_owned(), "9001 T02".to_owned()];
+    pool_hold::set(&common, &names, "the GM's go", "t").unwrap();
+    let clear = |given: &'static str| {
+        super::cli_with(&root, &|k: &str| match k {
+            "CLEAR" => "1".to_owned(),
+            "GIVEN" => given.to_owned(),
+            _ => String::new(),
+        })
+    };
+    let no = clear("command line");
+    assert_eq!(no.code, 2);
+    assert!(no.stderr.contains("names no task"), "{}", no.stderr);
+    assert_eq!(pool_hold::recorded(&common).len(), 2);
+    // a list that cannot lift says why and sets nothing
+    let log = common.join("builder-pool.log");
+    let _ = std::fs::remove_file(&log);
+    std::fs::create_dir(&log).unwrap();
+    let w = super::run::Words {
+        tasks: "9001 T01".to_owned(),
+        ..super::run::Words::default()
+    };
+    let stuck = super::run::run(&root, &w, "u");
+    assert_eq!(stuck.code, 1);
+    assert!(stuck.stderr.contains("pool-run: not written"));
+    assert_eq!(pool_hold::recorded(&common).len(), 2);
+    std::fs::remove_dir(&log).unwrap();
+    let all = clear("undefined");
+    assert!(all.stdout.contains("lifted 9001 T01, 9001 T02"));
+    std::fs::write(pool_hold::path(&common), "{torn").unwrap();
+    let no = clear("undefined");
+    assert_eq!(no.code, 1);
+    assert!(no.stderr.contains("nothing lifted"), "{}", no.stderr);
+    let listed = run(&root, "", "", false, "t");
+    assert_eq!(listed.code, 1);
+    assert!(listed.stderr.contains("cannot be read"));
 }

@@ -220,10 +220,10 @@ pub fn waited(common: &Path, name: &str, since: f64) -> bool {
         && standing_in(&lines, &clone, karo_os::iso::now()).is_empty()
 }
 
-// The holds of `names` lifted at `utc`, every one standing where `names` is empty; the names lifted. Each lift is an [`EARLY`] move of
+// The holds of the names `takes` takes lifted at `utc`; the names lifted. Each lift is an [`EARLY`] move of
 // its own whose time has come, which stands as the task's last. A lift that cannot be written is not named.
 #[must_use]
-pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<String> {
+pub fn clear(common: &Path, clone: &Path, takes: &dyn Fn(&str) -> bool, utc: &str) -> Vec<String> {
     let lift = |name: &String| {
         let mv = json!({"move": EARLY, "task": name, "why": "lifted by make pool-hold CLEAR=1", "until": utc});
         karo_lane::lane_log::write::append(common, utc, "move", &mv).is_ok()
@@ -231,7 +231,7 @@ pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<St
     standing(common, clone, karo_os::iso::now())
         .into_iter()
         .map(|e| e.name)
-        .filter(|n| names.is_empty() || names.contains(n))
+        .filter(|n| takes(n))
         .filter(lift)
         .collect()
 }

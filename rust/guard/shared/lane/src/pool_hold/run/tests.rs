@@ -74,7 +74,7 @@ fn a_run_is_set_and_ended_beside_the_pause_and_the_hold() {
     assert_eq!(super::super::read(&common).len(), 2);
     // a run alone keeps the file, its end with nothing else standing removes it
     resume(&common).unwrap();
-    let _ = super::super::clear(&common, &[]);
+    super::super::clear_all(&common, "a test").unwrap();
     set(
         &common,
         &parse("477 T1").unwrap(),

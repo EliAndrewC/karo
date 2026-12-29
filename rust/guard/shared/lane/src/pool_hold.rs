@@ -6,8 +6,8 @@
 //
 // The hold is a file, `pool-hold.json` of the git common directory beside the pool's registry: `{"tasks": [{"name": "468 T108",
 // "reason": ..., "utc": ...}]}`, one entry a task, each with the reason it was held for. `make pool-hold TASKS="<F> T<n> [T<n> ...]
-// [<F> T<n> ...]" REASON="<why>"` adds to it ([`set`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts the named tasks, or every one
-// ([`clear`]); a builder's tree taken for a held task (`make builder-brief`, the GM's go acted on) lifts that task too, and a
+// [<F> T<n> ...]" REASON="<why>"` adds to it ([`set`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts the named tasks ([`clear`]), or
+// every one ([`clear_all`]); a builder's tree taken for a held task (`make builder-brief`, the GM's go acted on) lifts that task too, and a
 // task's tick ends its hold (the policy's `passed::held_over`). The policy's gather (`builder_queue::policy::gather_passed`) passes
 // a held task over, said as `passed` with its reason; a lane repair is held by its id alone,
 // `TASKS=r224`, and the repairs' offer passes it over (`builder_queue::repairs::set_aside`) - so the memory line's yield and the
@@ -37,6 +37,10 @@
 // A file that does not parse holds nothing ([`read`]): a hold only silences a nudge, so failing open costs one more naming of the
 // pick, never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand
 // landing).
+//
+// NO WRITE IS MADE OVER SUCH A FILE ([`sound`]): each reads the file and writes it whole, so what could not be read would be lost for good.
+// And a hold is lost by nothing but its own lift, which names its tasks and is a line of the pool's log ([`log`]).
+// WHY: on 2026-12-29 a `make designate DROP=` that named no task to lift lifted every hold, and no log said so (S2942).
 
 use std::path::{Path, PathBuf};
 
@@ -278,6 +282,7 @@ fn write_all(
 // The run list set to `r`, or ended where none, the rest of the hold's file kept; its own priority before a change of it goes to the
 // pool's log first ([`run::was`]).
 fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
+    sound(common)?;
     let was = run::list(common).unwrap_or_default();
     let now = r.map(|r| r.priority.as_slice()).unwrap_or_default();
     let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
@@ -289,6 +294,29 @@ fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
         &recorded(common),
         r,
     )
+}
+
+// Asked before each write of the hold's file under `common`: whether it can be read, so that the write loses nothing. A missing one can.
+//
+// # Errors
+// The file's path, why it cannot be read, and what to do.
+pub fn sound(common: &Path) -> Result<(), String> {
+    let p = path(common);
+    let why = match std::fs::read_to_string(&p) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => e.to_string(),
+        Ok(text) => match serde_json::from_str::<Value>(&text) {
+            Err(e) => e.to_string(),
+            Ok(v) if v.is_object() && (v["tasks"].is_array() || v["tasks"].is_null()) => {
+                return Ok(())
+            }
+            Ok(_) => "no list of tasks in it".to_owned(),
+        },
+    };
+    Err(format!(
+        "{} cannot be read ({why}), so it is left as it is, or its holds would be lost - mend it, or move it aside if none of it is to be kept",
+        p.display()
+    ))
 }
 
 // The hold's file as a value, `Null` where it is absent or does not parse.
@@ -305,6 +333,7 @@ fn write_full(
     held: &[Held],
     run: Option<&run::Run>,
 ) -> Result<(), String> {
+    sound(common)?;
     let p = path(common);
     if held.is_empty() && pause.is_none() && on_file.is_none() && run.is_none() {
         return match std::fs::remove_file(&p) {
@@ -395,21 +424,34 @@ pub fn set_as(
     write(common, &held)
 }
 
-// `names` lifted from the hold, every task where `names` is empty; the tasks lifted, in the hold's order. A write that fails lifts
-// none (an error is the caller's to say, read back as nothing lifted).
-#[must_use]
-pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
-    let Ok(_lists) = lock::taken(common) else {
-        return Vec::new();
-    };
-    let held = recorded(common);
-    let (gone, kept): (Vec<Held>, Vec<Held>) = held
-        .into_iter()
-        .partition(|h| names.is_empty() || names.contains(&h.name));
-    if gone.is_empty() || write(common, &kept).is_err() {
-        return Vec::new();
+// `names` lifted from the hold by the command or the reason `by`, none where `names` is empty; the tasks lifted, in the hold's order.
+//
+// # Errors
+// Why the hold's file or the pool's log cannot be read or written: nothing is lifted then.
+pub fn clear(common: &Path, names: &[String], by: &str) -> Result<Vec<String>, String> {
+    lift(common, &|n| names.iter().any(|m| m == n), by)
+}
+
+// Every hold lifted: `make pool-hold CLEAR=1` with no `TASKS=`, and nothing else. As [`clear`] otherwise.
+//
+// # Errors
+// As [`clear`]'s.
+pub fn clear_all(common: &Path, by: &str) -> Result<Vec<String>, String> {
+    lift(common, &|_| true, by)
+}
+
+// The holds of the names `takes` takes, lifted by `by`.
+fn lift(common: &Path, takes: &dyn Fn(&str) -> bool, by: &str) -> Result<Vec<String>, String> {
+    let _lists = lock::taken(common)?;
+    sound(common)?;
+    let (gone, kept): (Vec<Held>, Vec<Held>) =
+        recorded(common).into_iter().partition(|h| takes(&h.name));
+    let gone: Vec<String> = gone.into_iter().map(|h| h.name).collect();
+    if !gone.is_empty() {
+        log::lifted(common, &gone, by)?;
+        write(common, &kept)?;
     }
-    gone.into_iter().map(|h| h.name).collect()
+    Ok(gone)
 }
 
 // The pool's pause: while the run is stopped, `make pool-pause REASON=` records it here, in the hold's own file as `"paused":
@@ -532,6 +574,7 @@ pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
 // The hold file's path and the write's error, where it cannot be written.
 pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
     let _lists = lock::taken(common)?;
+    sound(common)?;
     let Some(z) = stored(common) else {
         return Ok(None);
     };
@@ -574,6 +617,7 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
 // The hold file's path and the write's error, where it cannot be written.
 pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
     let _lists = lock::taken(common)?;
+    sound(common)?;
     let Some(f) = filings(common) else {
         return Ok(None);
     };
@@ -729,6 +773,7 @@ pub mod detection;
 pub mod ended;
 pub mod first;
 pub mod lock;
+pub mod log;
 pub mod named;
 pub mod on;
 pub mod run;

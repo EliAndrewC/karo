@@ -134,7 +134,7 @@ fn a_task_held_off_during_a_sweep_is_no_later_pick_of_it() {
     let mv = serde_json::json!({"move": super::super::early::EARLY, "task": "462 T3", "why": "too early", "until": "2999-01-01T00:00:00Z"});
     karo_lane::lane_log::write::append(&common, now, "move", &mv).unwrap();
     assert!(!has(), "held off");
-    let lifted = super::super::early::clear(&common, &clone, &["462 T3".to_owned()], now);
+    let lifted = super::super::early::clear(&common, &clone, &|n| n == "462 T3", now);
     assert_eq!(lifted, ["462 T3"]);
     assert!(has(), "lifted");
 }

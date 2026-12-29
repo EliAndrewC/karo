@@ -266,7 +266,11 @@ fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
 // be passed over as waiting for the GM's go, and sit first and unbuilt.
 fn lift(p: &Pool, ids: &[String], out: &mut String) {
     let held = pool_hold::read(&p.common);
-    for name in pool_hold::clear(&p.common, ids) {
+    let lifted = pool_hold::clear(&p.common, ids, "make prioritize").unwrap_or_else(|e| {
+        let _ = writeln!(out, "prioritize: no hold lifted - {e}");
+        Vec::new()
+    });
+    for name in lifted {
         let why = pool_hold::holding(&held, &name).map_or("", |h| h.reason.as_str());
         let _ = writeln!(
             out,

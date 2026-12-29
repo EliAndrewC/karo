@@ -3,10 +3,8 @@
 // put back from there. Both writers of a list ask it: the standing priority's file's ([`super::write_file`]) and the run list's
 // ([`super::super::write_run`]). WHY: on 2026-12-23 one `make prioritize` ended a priority of 118 tasks, and no log held its names.
 
-use std::io::Write as _;
 use std::path::Path;
 
-use karo_text::names::POOL_LOG;
 use serde_json::json;
 
 // The event of the line, in the pool's log.
@@ -29,13 +27,7 @@ pub fn kept(
     }
     let joined: Vec<&String> = joined.iter().filter(|j| was.contains(j)).collect();
     let line = json!({"utc": utc, "event": EVENT, "list": kind, "was": was, "joined": joined});
-    let log = common.join(POOL_LOG);
-    std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&log)
-        .and_then(|mut f| f.write_all(format!("{line}\n").as_bytes()))
-        .map_err(|e| format!("{}: {e}", log.display()))
+    super::super::log::line(common, &line)
 }
 
 #[cfg(test)]

@@ -42,6 +42,10 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     if !var("CATEGORY").trim().is_empty() || !var("RUNNING").trim().is_empty() {
         return category::cli(cwd, var, (clear, &utc));
     }
+    // a list that came out empty names nothing to lift, and is no word to lift every hold
+    if clear && tasks.trim().is_empty() && !matches!(var("GIVEN").as_str(), "" | "undefined") {
+        return refused("pool-hold: TASKS= is given and names no task, so nothing is lifted - make pool-hold CLEAR=1 with no TASKS= lifts every hold\n".to_owned());
+    }
     let (word, on) = (var("UNTIL"), var("ON"));
     if !on.trim().is_empty() {
         if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
@@ -156,23 +160,48 @@ fn run_turned(
     }
 }
 
-// The holds over `names` lifted at `utc`, every task where none is named.
+// The holds over `names` lifted at `utc`, every task where none is named ([`cli_with`] refuses a `TASKS=` given empty).
 fn lift(p: &Pool, names: &[String], utc: &str) -> Reply {
     let common = &p.common;
-    let mut lifted = pool_hold::clear(common, names);
+    let every = names.is_empty();
+    let hold = if every {
+        pool_hold::clear_all(common, "make pool-hold CLEAR=1")
+    } else {
+        pool_hold::clear(common, names, "make pool-hold CLEAR=1 TASKS=")
+    };
+    let mut lifted = match hold {
+        Ok(l) => l,
+        Err(e) => {
+            return reply(
+                String::new(),
+                format!("pool-hold: nothing lifted - {e}\n"),
+                1,
+            )
+        }
+    };
     // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
     // a SCHED_OK's pass (karo_queue::sched_pass, its own record) ends here too
-    lifted.extend(
+    let passes = if every {
+        karo_queue::sched_pass::clear_all(common)
+    } else {
         karo_queue::sched_pass::clear(common, names)
+    };
+    lifted.extend(
+        passes
             .into_iter()
             .map(|n| format!("{n} (a SCHED_OK's pass)")),
     );
     // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
     // so does the hold a builder that stopped before building left, the lane's log its record
     lifted.extend(
-        early::clear(common, &p.clone, names, utc)
-            .into_iter()
-            .map(|n| format!("{n} (held off: its builder stopped before building)")),
+        early::clear(
+            common,
+            &p.clone,
+            &|n| every || names.iter().any(|m| m == n),
+            utc,
+        )
+        .into_iter()
+        .map(|n| format!("{n} (held off: its builder stopped before building)")),
     );
     let said = if lifted.is_empty() {
         "pool-hold: nothing lifted - no such task is held\n".to_owned()
@@ -202,6 +231,14 @@ pub(crate) fn held_off(p: &Pool, ids: &[String], out: &mut String) {
 // The hold under `common` listed, the pause, the hold on filing and the kept passes with it.
 fn list(p: &Pool) -> Reply {
     let common = &p.common;
+    // a file that cannot be read holds nothing, which is not the same as nothing held
+    if let Err(e) = pool_hold::sound(common) {
+        return reply(
+            String::new(),
+            format!("pool-hold: no hold stands while {e}\n"),
+            1,
+        );
+    }
     let held = pool_hold::read(common);
     let mut out = String::new();
     if let Some(z) = pool_hold::paused(common) {

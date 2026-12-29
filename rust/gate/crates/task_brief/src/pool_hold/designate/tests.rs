@@ -122,6 +122,40 @@ fn work_is_set_changed_listed_and_ended() {
     assert!(log.contains("\"event\":\"designated\"") && log.contains("\"ended\""));
 }
 
+// Would catch: his words beside a change that names no task to take, `DROP=`, `GOAL=`, `LEAVE=` or a whole feature, lifting every hold, as on
+// 2026-12-29 (S2942); a damaged hold file written over, or its refusal not said.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn his_words_beside_a_change_that_takes_no_task_lift_no_hold() {
+    let (_dir, root) = world("designate-drop");
+    let common = common_of(&root);
+    ask(&root, &work("9001 T01 T03"));
+    let held = ["9001 T02".to_owned(), "standalone S7".to_owned()];
+    pool_hold::set(&common, &held, "wait for the go", "t").unwrap();
+    let said = |turn: &dyn Fn(&mut Words)| {
+        let mut w = Words {
+            gm: "take it off".to_owned(),
+            ..Words::default()
+        };
+        turn(&mut w);
+        let out = ask(&root, &w);
+        assert!(!out.contains("lifted from"), "{out}");
+        assert_eq!(pool_hold::recorded(&common).len(), 2, "{out}");
+    };
+    said(&|w| w.drop = "9001 T03".to_owned());
+    said(&|w| w.goal = "miscounts".to_owned());
+    said(&|w| w.leave = "9001 T07: not now".to_owned());
+    said(&|w| w.add = "9001".to_owned());
+    // a hold file that cannot be read is left as it was, and that is said
+    std::fs::write(pool_hold::path(&common), "{torn").unwrap();
+    let mut w = work("9001 T02");
+    w.gm = "do T02".to_owned();
+    let out = ask(&root, &w);
+    assert!(out.contains("designate: no hold lifted - "), "{out}");
+    let left = std::fs::read_to_string(pool_hold::path(&common)).unwrap();
+    assert_eq!(left, "{torn");
+}
+
 // Would catch: a category's hold said to be lifted by his words, a feature whose tasks are done listed as open work, and a list that an
 // older tree set beside the designation not named.
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.

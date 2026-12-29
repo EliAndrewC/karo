@@ -150,7 +150,12 @@ fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
     };
     let lift = |names: &[&str]| {
         let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
-        clear(&common, &clone, &names, "2026-12-25T15:10:00Z")
+        clear(
+            &common,
+            &clone,
+            &|n| names.iter().any(|m| m == n),
+            "2026-12-25T15:10:00Z",
+        )
     };
     hold("462 T533");
     hold("462 T550");
@@ -160,7 +165,11 @@ fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
     let r = names(&ranked(&clone, "").work);
     assert!(r.contains(&"462 T533".to_owned()) && !r.contains(&"462 T550".to_owned()));
     hold("462 T533");
-    assert_eq!(lift(&[]).len(), 2);
+    assert!(lift(&[]).is_empty());
+    assert_eq!(
+        clear(&common, &clone, &|_| true, "2026-12-25T15:10:00Z").len(),
+        2
+    );
     assert!(standing(&common, &clone, karo_os::iso::now()).is_empty());
 }
 

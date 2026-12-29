@@ -129,7 +129,10 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(None) => {}
     }
     let plain: Vec<String> = names.iter().map(|(n, _)| n.clone()).collect();
-    let lifted = pool_hold::clear(&p.common, &plain);
+    let lifted = match pool_hold::clear(&p.common, &plain, "make pool-run TASKS=") {
+        Ok(l) => l,
+        Err(e) => return reply(out, format!("pool-run: not written - {e}\n"), 1),
+    };
     if !lifted.is_empty() {
         let _ = writeln!(
             out,

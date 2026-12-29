@@ -321,7 +321,10 @@ fn reset(env: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
 fn lifted(p: &Pool, w: &Words, all: &[String], out: &mut String) {
     let tasks: Vec<String> = all.iter().filter(|n| n.contains(' ')).cloned().collect();
     if !w.gm.trim().is_empty() {
-        let off = pool_hold::clear(&p.common, &tasks);
+        let off = pool_hold::clear(&p.common, &tasks, "make designate GM=").unwrap_or_else(|e| {
+            let _ = writeln!(out, "designate: no hold lifted - {e}");
+            Vec::new()
+        });
         if !off.is_empty() {
             let _ = writeln!(out, "designate: {} lifted from make pool-hold's hold - designated in the GM's words (\"{}\")", off.join(", "), w.gm.trim());
         }

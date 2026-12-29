@@ -21,11 +21,16 @@ pub fn go(common: &Path, tasks: &[String], feature: &str) -> String {
     if ours.is_empty() {
         return String::new();
     }
-    let lifted = pool_hold::clear(common, &ours);
-    format!(
-        "builder-tree: {} lifted from make pool-hold's hold - taken, its go given\n",
-        lifted.join(", ")
-    )
+    match pool_hold::clear(common, &ours, "a builder's tree taken") {
+        Ok(lifted) => format!(
+            "builder-tree: {} lifted from make pool-hold's hold - taken, its go given\n",
+            lifted.join(", ")
+        ),
+        Err(e) => format!(
+            "builder-tree: {} taken, its hold not lifted - {e}\n",
+            ours.join(", ")
+        ),
+    }
 }
 
 #[cfg(test)]
@@ -52,5 +57,13 @@ mod tests {
         karo_lane::pool_hold::set(common, &whole, "its own reason", "2026-12-25T07:00:00Z")
             .unwrap();
         assert_eq!(super::go(common, &tasks, "9001-x"), "");
+        // a lift that cannot be made is said, its hold left
+        karo_lane::pool_hold::set(common, &names, "the GM's word", "t").unwrap();
+        let log = common.join(karo_text::names::POOL_LOG);
+        std::fs::remove_file(&log).unwrap();
+        std::fs::create_dir(&log).unwrap();
+        let said = super::go(common, &tasks, "9001-x");
+        assert!(said.contains("9001 T01 taken, its hold not lifted - "));
+        assert_eq!(karo_lane::pool_hold::read(common).len(), 3);
     }
 }

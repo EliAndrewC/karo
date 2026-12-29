@@ -338,6 +338,19 @@ fn a_wait_clause_naming_several_tasks_pulls_each() {
     assert!(got.stdout.contains("9001 T38, 9001 T39, 9001 T40"));
 }
 
+// Would catch: a hold file that cannot be read written over by a priority's lift, or passed over in silence.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_hold_that_cannot_be_lifted_is_said_with_the_priority_set() {
+    let (_dir, root) = world("prioritize-torn");
+    let common = common_of(&root);
+    std::fs::write(pool_hold::path(&common), "{torn").unwrap();
+    let got = prioritize(&root, "T02", "9001");
+    assert!(got.stdout.contains("prioritize: no hold lifted - "));
+    let left = std::fs::read_to_string(pool_hold::path(&common)).unwrap();
+    assert_eq!(left, "{torn");
+}
+
 // 511 T21: `NAMED=` marks a task with the GM's words and moves nothing; `CLEAR=1` with a task takes its mark off and leaves the priority.
 #[test]
 fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {

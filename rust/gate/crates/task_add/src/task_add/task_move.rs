@@ -343,6 +343,11 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     let map = root.join(MAP);
     let was = std::fs::read_to_string(&map).unwrap_or_default();
     moved::parse(&was).map_err(refused)?;
+    // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+    // a hold that cannot be read could not follow its task to the new id, and would hold nothing once the file is mended
+    if let Some(common) = &s.common {
+        karo_lane::pool_hold::sound(common).map_err(refused)?;
+    }
     let m = settle(d, to, s)?;
     let map_lines: Vec<(String, String)> = m
         .dirs

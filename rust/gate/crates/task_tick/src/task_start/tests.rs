@@ -92,7 +92,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     // `.tooling` a file: the mark written, then the raise
     std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(
-        karo_lane::pool_hold::clear(&root.join(".git"), &whole),
+        karo_lane::pool_hold::clear(&root.join(".git"), &whole, "a test").unwrap(),
         whole
     );
     std::fs::remove_dir_all(root.join(".tooling")).ok();

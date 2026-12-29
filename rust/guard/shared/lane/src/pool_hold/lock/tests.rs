@@ -69,7 +69,7 @@ fn a_lock_that_cannot_be_had_changes_nothing() {
     set(c, &one, "why", "u").unwrap();
     std::fs::remove_file(c.join(FILE)).unwrap();
     std::fs::create_dir(c.join(FILE)).unwrap();
-    assert!(clear(c, &one).is_empty());
+    assert!(clear(c, &one, "a test").unwrap_err().contains(FILE));
     assert_eq!(read(c).len(), 1);
     assert!(run::last(c, "900 T2", "u").unwrap_err().contains(FILE));
 }

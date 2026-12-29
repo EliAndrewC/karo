@@ -203,15 +203,25 @@ pub fn record(
     write(common, &kept)
 }
 
-// `names` ended, every pass where `names` is empty; the names ended, in the record's order. A write that fails ends none.
+// `names` ended, none where `names` is empty; the names ended, in the record's order. A write that fails ends none.
 #[must_use]
 pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
+    end(common, &|n| names.iter().any(|m| m == n))
+}
+
+// Every pass ended, as [`clear`] ends those it names.
+#[must_use]
+pub fn clear_all(common: &Path) -> Vec<String> {
+    end(common, &|_| true)
+}
+
+// The passes of the names `takes` takes, ended.
+fn end(common: &Path, takes: &dyn Fn(&str) -> bool) -> Vec<String> {
     let Ok(_lists) = karo_lane::pool_hold::lock::taken(common) else {
         return Vec::new();
     };
-    let (gone, kept): (Vec<Pass>, Vec<Pass>) = read(common)
-        .into_iter()
-        .partition(|p| names.is_empty() || names.contains(&p.name));
+    let (gone, kept): (Vec<Pass>, Vec<Pass>) =
+        read(common).into_iter().partition(|p| takes(&p.name));
     if gone.is_empty() || write(common, &kept).is_err() {
         return Vec::new();
     }
