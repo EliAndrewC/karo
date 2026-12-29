@@ -360,6 +360,18 @@
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/stops.sh",
       "name": "477 T577"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/looks.jsonl",
+      "name": "S2977"
     }
   ],
   "rules": [
