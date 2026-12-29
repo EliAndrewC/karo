@@ -62,6 +62,10 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/elsewhere.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
     },
@@ -167,12 +171,14 @@
     "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/hand_in_green.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/elsewhere.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/elsewhere.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/later_run.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
@@ -186,6 +192,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/CLAUDE.md",
       "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": ".settings/project/decisions-elsewhere.json"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -246,6 +256,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S2736"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2950"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -345,6 +359,14 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": ".settings/project/decisions-elsewhere.json"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "docs/process/process-format.md"
     },
     {
@@ -366,6 +388,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
@@ -410,6 +436,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S2736"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2950"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
@@ -750,6 +780,10 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/elsewhere.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
     },
@@ -775,6 +809,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/elsewhere.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {

@@ -227,9 +227,11 @@ pub(super) fn stated(name: &str, card: &[(String, usize)], t: &Listed) -> bool {
         .any(|said| named(name, card, said).is_some())
 }
 
-// Whether the test `t` states a rule of any decision whose card, as it stands under `root`, names it: a name no card has is no rule.
+// Whether the test `t` states a rule of any decision whose card, as it stands under `root`, names it, or that the list of those
+// standing elsewhere gives it: a name neither has is no rule.
 fn states_another(root: &Path, t: &Listed) -> bool {
     let word = |c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.');
+    let far = super::elsewhere::read(root, &mut Vec::new());
     t.text
         .lines()
         .filter_map(ident_scope::asserted)
@@ -237,6 +239,9 @@ fn states_another(root: &Path, t: &Listed) -> bool {
         .filter_map(|w| Some((w.split_once('.')?.0, w)))
         .filter(|(name, _)| crate::checks::process_coverage::ledger::ident_form(name))
         .any(|(name, w)| {
+            if far.has_rule(w) {
+                return true;
+            }
             let card = super::rules::card(root, name, &mut Vec::new());
             named(name, &card, w).is_some()
         })

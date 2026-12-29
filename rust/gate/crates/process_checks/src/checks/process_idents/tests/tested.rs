@@ -97,12 +97,17 @@ fn a_test_naming_another_decision_s_rule_passes_and_one_naming_a_rule_no_card_ha
     let root = repo("pf-tested-another");
     tested_ident(
         &root,
-        "// Asserts OTHER_RULE.holds.\n#[test]\nfn of_the_other() {}\n\n// Asserts what it says, OTHER_RULE.holds and more.\n#[test]\nfn in_words() {}\n\n// Asserts OTHER_RULE.gone.\n#[test]\nfn of_no_rule() {}\n\n// Asserts NO_SUCH.holds.\n#[test]\nfn of_no_decision() {}\n\n// Asserts OTHER_RULE alone.\n#[test]\nfn of_no_name() {}\n\n// it holds, OTHER_RULE.holds\n#[test]\nfn in_no_asserts() {}\n",
+        "// Asserts OTHER_RULE.holds.\n#[test]\nfn of_the_other() {}\n\n// Asserts what it says, OTHER_RULE.holds and more.\n#[test]\nfn in_words() {}\n\n// Asserts FAR_RULE.holds.\n#[test]\nfn of_a_far_one() {}\n\n// Asserts OTHER_RULE.gone.\n#[test]\nfn of_no_rule() {}\n\n// Asserts NO_SUCH.holds.\n#[test]\nfn of_no_decision() {}\n\n// Asserts OTHER_RULE alone.\n#[test]\nfn of_no_name() {}\n\n// it holds, OTHER_RULE.holds\n#[test]\nfn in_no_asserts() {}\n",
     );
     put(
         &root,
         "docs/process/OTHER_RULE/CLAUDE.md",
         "Another rule\n\n- `holds`: it holds.\n",
+    );
+    put(
+        &root,
+        ".settings/project/decisions-elsewhere.json",
+        r#"{"other": {"FAR_RULE": ["holds"]}}"#,
     );
     let got = tested_problems(&root);
     assert_eq!(got.len(), 1, "{got:?}");

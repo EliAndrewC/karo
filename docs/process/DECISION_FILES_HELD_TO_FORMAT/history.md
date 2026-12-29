@@ -142,3 +142,13 @@
   `staging` naming no rule that no builder's check had asked, a merge's say.
 - **Measurements**: how many of those older tests had been edited.
   - `measurements/2026-12-28/s2736-stood/` - at least 124 of 143 stood unedited.
+
+## A citation of a decision the map project holds (2026-12-29, S2950)
+
+- **Weighed**: a first attempt. The map project's side left this repository (d96f2db62b) with cards the factory's code still cites: 73
+  citations of 12 decisions had no directory, and `make builder-checks` stopped whoever edited such a file.
+- **Taken**: `tests_name_their_rule` as it stands. `.settings/project/decisions-elsewhere.json` lists each such decision with the rules
+  cited; its citations pass, and a test may state one of those rules as another decision's.
+- **Rejected**: the check reading the other project's cards: its answer would follow that tree's branch and state.
+- **Rejected**: the cards copied back: two homes for one decision. Citing other decisions: none here says the same.
+- **Reopens**: a listed decision retired or renamed in the map project while cited here as before, which the list cannot see.

@@ -554,6 +554,7 @@ mod criteria;
 mod delta;
 mod delta_reads;
 mod e2e;
+mod elsewhere;
 mod exits;
 mod expand;
 mod finished;

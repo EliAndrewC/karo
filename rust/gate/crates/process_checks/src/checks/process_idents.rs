@@ -45,6 +45,7 @@ mod capture;
 mod checklist;
 mod cite;
 pub mod criteria;
+mod elsewhere;
 mod exits;
 mod expand;
 mod finished;
@@ -324,6 +325,7 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     let idents = ident::read(root, &cited, reach, &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);
+    let elsewhere = elsewhere::read(root, &mut problems);
     let mut owed = Vec::new();
     for c in &cited {
         for name in &c.names {
@@ -333,6 +335,8 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
                     "{}:{} cites {name}, not an ident's form - an ident is upper snake case, two words or more (plan D8), or the citation says GUESS or NONE",
                     c.path, c.line
                 )),
+                // its card is in the project that holds it
+                _ if elsewhere.holds(name) && !idents.contains_key(name) => {}
                 _ => match idents.get(name) {
                     None => problems.push(format!(
                         "{}:{} cites {name}, which has no directory {} - write it (docs/process/process-idents.md), or cite GUESS where no ident stands yet",

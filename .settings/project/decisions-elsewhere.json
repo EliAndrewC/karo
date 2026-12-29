@@ -1,0 +1,16 @@
+{
+  "diagram": {
+    "GLYPH_CHECK_HOURLY": ["landing_due"],
+    "HEADLESS_SESSION_RESUMED": [],
+    "PAGES_TREE_FILED_AT_QUEUE_END": ["own_door", "synced_for_next_queue"],
+    "PORT_DEFERRED_REVIEWS_RECORDED": ["failed_draw_recorded", "hamlet_waits", "moved_hamlets_recorded", "owed_until_reviewed", "rename_carries_rows", "units_recorded"],
+    "RECORD_CHECKS_OWED_BY_WORDS": ["answered_elsewhere_named", "foreign_build_reasked", "moved_link_owes"],
+    "RESEARCH_CLAIMS_CHECKED": ["carried_filed", "closes_checked", "every_decision_claimed", "known_drift_recorded", "phase_task_clean"],
+    "RESEARCH_POINTER_NAMES_FRAGMENT": ["asked_before_main"],
+    "RESEARCH_WAITS_ON_SWITCH": ["asked_at_filing", "boxes_answered", "follow_up_filed", "open_is_silent", "tasks_passed_over", "work_ends_at_its_page"],
+    "REVIEW_ONE_UNIT_PER_DISPATCH": [],
+    "REVIEW_ON_GREEN_GATE": [],
+    "REVIEW_OWED_ON_OCCASION": ["change_detected", "dispatch_answered", "drawn_first", "escape_skips_refusal", "failed_ask_refused", "line_runnable", "occasion_declared", "ruling_discharges", "ships_on_verdict", "undeclared_refused"],
+    "ROOM_GIVEN_BEFORE_PACKING": []
+  }
+}
