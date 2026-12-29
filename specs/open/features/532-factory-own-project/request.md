@@ -134,3 +134,11 @@ Asked whether to go on with the split at 68% of the week, 1 to 1.5 points more, 
 ## 2026-12-29, 1 PM ET: the speed-up tasks beside the split, and the cap at 80% (Q18)
 
 Asked whether to pull in seven tasks that make a builder's checks, make decide and test picking faster (1 to 3 points, a guess), and to raise the soft cap from 75% to 80%. The GM: "I do want to do both, although I think my question for you is whether we should get started on that now, or if you think that we should wait until the karo split happens. ... if we're just about to start it, then we should do it first. But if it's gonna be a while longer, then yeah, let's just do that now."
+
+## 2026-12-29, 3:15 PM ET: the map names, and the Python work put off (Q19)
+
+On the map names left: "as long as we're cleaning them up smartly again, it's totally fine to have references to maps in examples tests, things like that. I mean, we don't have to remove all map references or anything silly like that. Just as long as we don't say that the purpose of this project is making maps or whatever. Like, we can say that it used to be and that this was a kind of split out from that".
+
+On the rest: "why don't we undesignate the Python work related to karo? Like, we can do the rest of the split, but let's get rid of the other "what's left before Python" items you listed other than the map names cleanup by un-designating it for now."
+
+The session's reading: T28, T30, T41, T48 to T53 and T87 go on. T31, T32, T34 to T37, T43 and T54 to T59, which serve a second or a Python project, stay open and are handed out to nobody until the GM says so.
