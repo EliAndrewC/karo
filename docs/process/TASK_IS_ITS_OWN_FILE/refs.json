@@ -206,6 +206,7 @@
     "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
     "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
     "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",

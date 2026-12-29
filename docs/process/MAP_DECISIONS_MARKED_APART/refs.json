@@ -139,6 +139,7 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
