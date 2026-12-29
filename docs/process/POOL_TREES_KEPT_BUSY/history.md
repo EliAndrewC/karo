@@ -153,3 +153,16 @@
   A pause of before this has none recorded and lifts as it did. The runner's pause was said once for good under a run list, so with the
   first week's lifted the second week to reach the cap would have paused nothing: it is said once a week there too.
 - **Reopens**: a soft cap's pause lifted while the week of its figure still ran and its account's cap stood at or under the figure.
+
+## A day named in a title held nothing, and the tree stood after it (2026-12-29, S2934, `day_held_at_filing`, `too_early_held_off`)
+
+- **Weighed**: the GM, 2026-12-29: "why do I see waiting: light1?". S2931 was filed with "this waits till 2027-01-01" in its title and handed out the same
+  day; its builder stopped in 29 s and its task was held off as it should be, but its tree, nothing changed in it, stood held until a hand freed it 5
+  minutes later. A first attempt at both: `(waits: <time>)` was there to be written, and no filing was asked for it; `too_early_held_off` held the
+  task and said nothing of its tree, which most builders freed themselves. Measured 2026-12-29 (git, each title filed since 2026-12-01, by its UTC day):
+  21 of 2,789 filings would have been asked, 4 of them waiting for a day (S2931, S2723, S1199, S1978).
+- **Taken**: `NOT_BEFORE=` at the filing, and the runner frees the unchanged tree as it holds the task off.
+- **Rejected**: the clause written from the title's words by itself: which hour a day begins at, and whether the title means a wait at all, is the
+  filer's to say. A tree freed though its report asks the session something: the answer is taken up in that tree.
+- **Reopens**: a task whose title says it waits for a day handed out before it, or a tree held with nothing changed in it while its task's hold stands and
+  its report asks nothing.

@@ -24,7 +24,7 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
 - **`unread_wait_refused`: a clause no tool reads is taken as no wait**, so its task would start too early.
   Only one after the task's tags or ending its line is read; in the middle it is prose. A time already past is
   refused at the filing too. So is any time on a `[perf]` line: performance work goes first, and the line would put it off with no reason
-  recorded. That wait goes on the hold, `make pool-hold UNTIL=`, which asks a `REASON=`. No escape: write a form the refusal prints.
+  recorded. That wait goes on the hold, `make pool-hold UNTIL=`, which asks a `REASON=`.
 - **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the watchdog's wake
   names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; a lane repair the policy ranks
   first is offered before the open tasks. A task whose line names a new mechanism (a command or a guard) is offered with
@@ -95,12 +95,13 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   a list set again before it lands keeps that landing's saying owed.
 - **`refused_task_carried`: a task refused for a passing want, such as memory, and left off the next list would never be briefed again.**
   Setting a list again is no choice to drop what was refused. That it is carried, not only named, is unmeasured.
+- **`day_held_at_filing`: a day said in words alone holds nothing**, and its builder can only stop.
 - **`dry_list_said`: only the GM lifts his hold**, so the line comes while he may still be there to ask. A task held back after a refused
   brief counts as one to start, since its refusal clears by itself. Light tasks and light trees are
   left out, since neither has to do with a Rust tree standing free; nothing says the light set is dry.
 - **`too_early_held_off`: briefed again at once, the next builder stops for the same reason.** Four hours is long beside the minutes
   between two briefs, short beside a day's wait. `already built` is no such stop.
-  A task changed since the stop may have its reason mended, so it is offered again at once.
+  A change to the task may have mended its reason.
   A later builder's own end says what holds the task then, so the earlier one's word is spent.
   Built work that waits is the same case: the next builder can only wait too, in a builder's place, and uses up a try.
   A lane repair is never held off; no source gives its reason.

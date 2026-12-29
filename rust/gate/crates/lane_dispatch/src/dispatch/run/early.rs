@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 
 use karo_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
 
+use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
 
 // The words of a STATE that say its builder stopped before building.
@@ -43,6 +44,22 @@ pub fn held(common: &Path, name: &str, text: Option<&str>) -> bool {
     }
     let written = karo_gate_core::record::repo::utc_now();
     log::append(common, &written, moves::MOVE, &mv).is_ok()
+}
+
+// The tree of dispatch line `d`, whose builder's end left its task held off and asks nothing, freed where nothing is changed in it: what the
+// end's line says of it, "" where the tree stays held. Kept, it stood for as long as the hold with nobody in it (S2931's light1, held to
+// 2027-01-01), and the status line named it as waiting. The hold is the task's and stands without its tree.
+#[must_use]
+pub fn freed(common: &Path, now: &str, d: &Value) -> String {
+    let name = d["task"].as_str().unwrap_or_default();
+    let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
+    let (feature, tasks) = name.split_once(' ').unwrap_or_default();
+    let tasks: Vec<String> = tasks.split(',').map(str::to_owned).collect();
+    match karo_gate_task_tree::builder_tree::unchanged(common, tree, (feature, &tasks), now) {
+        Ok(true) => ", its tree freed with nothing changed in it".to_owned(),
+        Ok(false) => String::new(),
+        Err(why) => format!(", its tree unchanged and still held ({why})"),
+    }
 }
 
 // The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or built and

@@ -598,6 +598,12 @@ fn ended_until(
         let early = !turned && early::held(common, name, text.as_deref());
         // one held off that asks nothing is left to its hold: its end wakes no one
         owed = owed.filter(|_| !(early && text.as_deref().is_some_and(asks::nothing_asked)));
+        // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+        let freed = if early && owed.is_none() {
+            early::freed(common, now, d)
+        } else {
+            String::new()
+        };
         let again = match owed {
             Some(_) if !early => resume::again(common, env, now, (&lines, d), text.as_deref()),
             _ => resume::Again::No,
@@ -635,7 +641,7 @@ fn ended_until(
             ),
             (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
             (None, None) if turned => format!("lane: the runner's run-list builder for {name} gave it to a Rust builder, nothing owed{noted} (its report {report}{reaped})"),
-            (None, None) if early => format!("lane: the runner's run-list builder for {name} stopped and its task is held off (make pool-hold lists it), nothing owed{noted} (its report {report}{reaped})"),
+            (None, None) if early => format!("lane: the runner's run-list builder for {name} stopped and its task is held off (make pool-hold lists it){freed}, nothing owed{noted} (its report {report}{reaped})"),
             (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
             (Some(o), _) => format!(
                 "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{reaped})",

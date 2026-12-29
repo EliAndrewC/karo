@@ -87,3 +87,60 @@ fn a_stopping_runner_leaves_the_ends_it_has_not_read_to_the_next_one() {
     let _ = ends(&w.common, &|_| None, &now, proc);
     assert_eq!(read(), 3);
 }
+
+// Would catch S2931's light1, which stood held after its builder stopped, nothing changed in it, till a day three days off: the status line said
+// `waiting: light1`. One that asks the session something keeps its tree, where its answer is taken up.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tree_free() {
+    use karo_text::builder_pool::{self, Tree};
+    let w = super::light::world("flow-too-early-tree", &["T09 [kind: docs/tooling] a guide"]);
+    let tree = w.root.join(".worktrees/light1");
+    let at = tree.to_string_lossy().into_owned();
+    let add = ["worktree", "add", "-q", "--detach", &at, super::STAGING];
+    super::git(&w.root, &add);
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(Tree {
+        tree: tree.clone(),
+        feature: "900".to_owned(),
+        tasks: vec!["T09".to_owned()],
+        since: String::new(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let report = w.common.join("karo-reports/900-T09.md");
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    let ends = |run: &str, asks: &str| {
+        std::fs::write(&report, format!("STATE: 900 T09 - stopped before building: NOT met: a whole day, not before 2999-01-01T05:00Z\nFOR THE SESSION: {asks}\n")).unwrap();
+        let mv = json!({"move": DISPATCHED, "task": "900 T09", "run": "u", "pid": 4242, "agent_log": format!("/a/{run}.log"), FIELD: tree, "marker": "u", "report": report});
+        log::append(&w.common, "2026-12-25T15:00:00Z", moves::MOVE, &mv).unwrap();
+        let now = karo_gate_core::record::repo::utc_now();
+        let made = ended(&w.common, &|_| None, &now, Path::new("/no-proc"));
+        let free = builder_pool::read_all(&w.common)
+            .iter()
+            .any(|t| t.tree == tree && t.free());
+        (format!("{made:?}"), free)
+    };
+    assert!(!ends("one", "which day is meant").1);
+    // nor is one with work in it freed
+    std::fs::write(tree.join("found.md"), "a note\n").unwrap();
+    assert!(!ends("two", "nothing owed").1);
+    std::fs::remove_file(tree.join("found.md")).unwrap();
+    let (said, free) = ends("three", "nothing owed");
+    assert!(free, "{said}");
+    assert!(
+        said.contains("its tree freed with nothing changed in it, nothing owed"),
+        "{said}"
+    );
+    let held = standing(&w.common, &w.root, karo_os::iso::now());
+    assert_eq!(held.len(), 1);
+    assert!(held[0].why.contains("not before 2999-01-01T05:00:00Z"));
+    // a release refused, as of a name the pool keeps for itself, is said
+    let mut trees = builder_pool::read_all(&w.common);
+    let own = trees.iter_mut().find(|t| t.tree == tree).unwrap();
+    own.feature = "900".to_owned();
+    own.tasks = vec!["lane".to_owned()];
+    builder_pool::write(&w.common, &trees).unwrap();
+    let d = json!({"task": "900 lane", FIELD: tree});
+    let said = crate::dispatch::run::early::freed(&w.common, "2026-12-25T15:00:00Z", &d);
+    assert!(said.contains("unchanged and still held ("), "{said}");
+}

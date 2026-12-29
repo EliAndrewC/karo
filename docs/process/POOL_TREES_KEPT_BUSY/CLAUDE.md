@@ -9,6 +9,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   A folder of crates named bare (`rust/gate`) is where a search ran and overlaps nothing.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
   forms and writes nothing, and by spec-lint.
+- `day_held_at_filing`: a task that must wait for a day is filed with `NOT_BEFORE=<UTC time>`, which `make task-add` writes as its line's `(waits: <time>)`.
+  A filing by hand whose title says `waits till`, `not before` or a coming date is asked for it; `NOT_BEFORE=no` where it waits for none.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and `make builder-next` first each task
   whose builder stopped in the tree it holds, and each task of the run list or the priority left out, with why.
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made (one may while the trees are fewer than the count), its set's count, Rust or light, is
@@ -43,7 +45,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names (each on
   `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes (a note folded into it aside), a later builder of it is briefed or
   `make pool-hold CLEAR=1` lifts it; never a lane repair. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says
-  `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends.
+  `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends. A tree with nothing changed in it is freed by the
+  runner as the task is held off, unless the report asks the session something.
 - `answered_taken_up`: a stopped builder's task whose question, or refused hand-in, the session answered in a handoff of the task is briefed
   again in its tree, once the answer has stood 5 minutes (a GUESS) and no hold or named wait stands. An answered refusal is no failed try.
 - `oversized_set_aside`: a task whose own brief the sizing rule refuses is no pick, so the next one is briefed; a listed one is said once

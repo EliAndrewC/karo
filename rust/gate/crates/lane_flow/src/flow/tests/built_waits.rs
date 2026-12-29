@@ -36,6 +36,8 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
         json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix"});
     let pool = format!(".git/{}", karo_text::names::POOL_LOG);
     put(&w.root, &pool, &format!("{brief}\n"));
+    // what it built, for which its tree stays its own
+    put(&w.tree, "built.md", "its work\n");
     let report = w.common.join("karo-reports/900-T01.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     std::fs::write(&report, "STATE: 900 T01, built but not handed in: T02 was reverted; NOT met: the old files still stand, until T02 lands; nothing staged or committed\nFOR THE SESSION: nothing owed\n").unwrap();

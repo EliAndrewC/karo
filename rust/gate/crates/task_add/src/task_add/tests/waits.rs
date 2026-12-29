@@ -4,7 +4,9 @@
 use karo_gate_core::ci::fixtures::put;
 use karo_gate_core::ci::fixtures::task_files;
 
+use super::super::waits::dated;
 use super::env_of;
+use super::own_file::{file, refused, world, KIND};
 use super::{landed, quick_repo, words};
 
 // Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
@@ -100,4 +102,58 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
     let tasks = super::listed(&root);
     let line = format!("- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] {far}\n");
     assert!(tasks.contains(&line), "{tasks}");
+}
+
+// Would catch S2931 filed again: `this waits till 2027-01-01` in its title, no hold, and a builder sent to it the same day.
+// Asserts POOL_TREES_KEPT_BUSY.day_held_at_filing.
+#[test]
+fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_task() {
+    let (_dir, root) = world("task-add-not-before");
+    let of = |given| [KIND, ("TASK_NOT_BEFORE", given)];
+    for (title, says) in [
+        ("this waits till the look", "`waits till`"),
+        ("a look, Not before the day's end", "`Not before`"),
+        ("the rows of 2026-01-01, read on 2999-01-01", "`2999-01-01`"),
+    ] {
+        refused(&root, &[], title, &of(""), says);
+        refused(
+            &root,
+            &[],
+            title,
+            &of(""),
+            "NOT_BEFORE='<a UTC time, or no>'",
+        );
+        let no = env_of(&[("TASK_NOT_BEFORE", "no")]);
+        assert_eq!(dated(title, &no, true).unwrap(), title);
+        // a program has nobody to ask
+        assert_eq!(dated(title, &env_of(&[]), false).unwrap(), title);
+    }
+    let day = "read on 2999-01-01";
+    refused(
+        &root,
+        &[],
+        day,
+        &of("2999-01-01"),
+        "NOT_BEFORE=2999-01-01 is no UTC time",
+    );
+    refused(&root, &[], day, &of("2026-01-01T00:00Z"), "is past");
+    let twice = "(waits: T01 lands) x";
+    let both = env_of(&[("TASK_NOT_BEFORE", "2999-01-01T05:00Z")]);
+    assert!(dated(twice, &both, true)
+        .unwrap_err()
+        .stderr
+        .contains("one alone is read"));
+    // a past day, one that is none, and a time the title gives itself are asked nothing
+    for own in [
+        "since 2026-01-01, 2999-42-01",
+        "(waits: 2999-01-01T05:00Z) x",
+    ] {
+        assert_eq!(dated(own, &env_of(&[]), true).unwrap(), own);
+    }
+    let (said, wrote) = file(&root, &[], day, &of("2999-01-01T05:00Z"));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let text = wrote.moved[0].after.clone().unwrap();
+    let title = format!("{day} (waits: 2999-01-01T05:00Z)");
+    assert!(text.contains(&format!("\ntitle: {title}\n")), "{text}");
+    assert!(karo_queue::builder_queue::readings::until_waits(&title).is_some());
 }

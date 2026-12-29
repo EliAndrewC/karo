@@ -42,7 +42,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
+const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [NOT_BEFORE=<UTC time>|no] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
 
 // Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
@@ -329,6 +329,9 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
     let ranked = rank::asked(&m, performance, env, need_kind);
     let m = asks.or(ranked, &["BLOCKING"], || rank::stand_in(&m));
+    let m = asks.or(waits::dated(&m, env, need_kind), &["NOT_BEFORE"], || {
+        m.clone()
+    });
     // after the rank, whose [perf] tag makes a wait until a time no form
     let m = asks.or(waits::read(m.clone(), performance), &[], || m.clone());
     let m = if performance { rank::tagged(&m) } else { m };

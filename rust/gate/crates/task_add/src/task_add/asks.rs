@@ -65,6 +65,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("BEFORE", "TASK_BEFORE", "<what it must run before>"),
     ("FILES", "TASK_FILES", ""),
     ("WAITS", "TASK_WAITS", ""),
+    ("NOT_BEFORE", "TASK_NOT_BEFORE", "<a UTC time, or no>"),
     ("REGRESSES", "TASK_REGRESSES", ""),
     ("PROCEDURE", "TASK_PROCEDURE", ""),
     ("FOLD_INTO", "TASK_FOLD_INTO", ""),

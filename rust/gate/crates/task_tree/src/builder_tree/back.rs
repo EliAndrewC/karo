@@ -93,6 +93,38 @@ pub fn given(
     stepped(&p, &held, &env)
 }
 
+// The tree `tree` freed where `tasks` of `feature` hold it still under `common` and it stands as it was handed out: nothing uncommitted, no
+// change since its start on `staging`. Whether it was freed: one with work in it, or whose start cannot be read, stays held.
+//
+// # Errors
+//
+// Why it could not be freed: it is then still held.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+pub fn unchanged(
+    common: &Path,
+    tree: &Path,
+    (feature, tasks): (&str, &[String]),
+    now: &str,
+) -> Result<bool, String> {
+    let held = |t: &Tree| t.tree == tree && t.feature == feature && t.tasks == tasks;
+    let base = git(tree, &["merge-base", STAGING, "HEAD"]);
+    let as_handed = base.0 == Some(0) && clean(tree, &super::text(&base.1));
+    if !as_handed || !builder_pool::read_all(common).iter().any(held) {
+        return Ok(false);
+    }
+    let clone = Layout::from_common(common).coordinator();
+    let p = pool(&clone).map_err(|e| e.to_string())?;
+    let mut env = Env::at(&clone);
+    now.clone_into(&mut env.now);
+    let freed = release(&p, tasks, feature, &env);
+    if freed.code == 0 {
+        return Ok(true);
+    }
+    Err(format!("{}{}", freed.stdout, freed.stderr)
+        .trim()
+        .to_owned())
+}
+
 // [`given`] of the tree `held` as it is held in `p`.
 pub(super) fn stepped(p: &Pool, held: &Tree, env: &Env) -> Result<(), String> {
     let (tree, holder) = (&held.tree, held.holder());

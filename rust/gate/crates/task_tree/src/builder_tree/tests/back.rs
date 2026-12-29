@@ -8,7 +8,9 @@ use karo_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::{common_of, layout_world, pool_of, words};
-use crate::builder_tree::back::{given, kept as kept_work, stepped, turned_back, waiting};
+use crate::builder_tree::back::{
+    given, kept as kept_work, stepped, turned_back, unchanged, waiting,
+};
 use crate::builder_tree::{log_in, pool, release, run, Env};
 use crate::told::{staged, Told};
 
@@ -411,4 +413,27 @@ fn a_task_moved_since_it_was_turned_back_is_handed_a_rust_tree_with_its_work() {
     let tree = PathBuf::from(r.stdout.trim());
     assert!(tree.ends_with("b1"), "{}", tree.display());
     assert!(tree.join("rust/new.rs").is_file(), "{}", r.stderr);
+}
+
+// Would catch S2931's light1 left held to 2027-01-01 with nothing in it; or a tree freed with a builder's work, or under another task.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_held_off_task_s_tree_is_freed_only_as_it_was_handed_out() {
+    let (_dir, root, _, tree, start) = lit("pool-unchanged");
+    let common = common_of(&root);
+    let t01 = words(&["T01"]);
+    let asked = |tasks: &[String]| unchanged(&common, &tree, ("9001", tasks), NOW).unwrap();
+    assert!(!asked(&words(&["T02"])));
+    put(&tree, "docs/new.md", "a note\n");
+    assert!(!asked(&t01));
+    std::fs::remove_file(tree.join("docs/new.md")).unwrap();
+    commit(&tree, "docs/guide.md", "a guide\n");
+    assert!(!asked(&t01));
+    assert!(!held_in(&root, &tree).free());
+    git(&tree, &["checkout", "-q", "--detach", &start]);
+    assert!(asked(&t01));
+    assert!(held_in(&root, &tree).free());
+    // no Rust builder's for it: the hold is the task's alone
+    assert!(backs(&root).is_empty());
+    assert!(!asked(&t01));
 }
