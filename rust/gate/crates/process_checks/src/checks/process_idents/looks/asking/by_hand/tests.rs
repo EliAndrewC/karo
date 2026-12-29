@@ -1,10 +1,10 @@
 use karo_lane_facts::watch_filing::waiting as left;
 
 use super::super::super::take::{counted as count_line, take};
-use super::super::super::tests::{records, trigger, world};
+use super::super::super::tests::{landed_later, records, trigger, world, world_in};
 use super::super::tests::Clone;
 use super::*;
-use crate::checks::tests::git;
+use crate::checks::tests::{git, held, put};
 
 // A trigger of `task` whose three figures are left to a person, `works` marked as ongoing damage where `ongoing`.
 fn by_hand(task: &str, ongoing: bool) -> Value {
@@ -256,4 +256,41 @@ fn a_time_left_to_a_person_is_read_with_its_load() {
     assert!(!excusable(&f));
     // no look comes after the third to tell
     assert_eq!(read(3.0 * 168.0).1[0], "unread");
+}
+
+// Would catch an agent not told what landed on the same rule since the look's change (S2233's look 2 counted 17 cases that S2543 had mended),
+// one told of a change to another rule or of the change itself, a later change whose looks are over left out, and a title a page long.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_figure_left_to_a_person_is_read_with_the_later_changes_to_its_rule() {
+    let mut c = Clone::held("by-hand-later");
+    c.dir = world_in(held("by-hand-later"), &[by_hand("T1", false)]);
+    let mut other = by_hand("T3", false);
+    other["rule"] = json!("two");
+    let wordy = format!("id: T2\ntitle: {}\n", "a".repeat(TITLE + 9));
+    let row = json!({"task": "T4", "rule": "one", "look": 3, "start": "2026-12-01T05:00:00Z", "utc": "2026-12-03T05:00:00Z", "figures": {}});
+    let mut own = by_hand("T1", false);
+    own["look"] = json!(2);
+    own["start"] = json!("2026-12-01T00:00:00Z");
+    own["utc"] = json!("2026-12-04T00:00:00Z");
+    own["figures"]["works"]["stands"] = json!("unjudged");
+    put(&c.dir, "specs/open/T2.md", &wordy);
+    put(
+        &c.dir,
+        "docs/process/SOME_RULE/measurements/looks.jsonl",
+        &format!("{own}\n{row}\n"),
+    );
+    git(&c.dir, &["add", "-A"]);
+    git(&c.dir, &["commit", "-qm", "its records"]);
+    git(&c.dir, &["update-ref", "refs/heads/staging", "HEAD"]);
+    landed_later(
+        &c.dir,
+        &[by_hand("T2", false), other],
+        "2026-12-02T00:00:00Z",
+    );
+    c.pass(72.1, &pass).unwrap();
+    let page = read_page(&c);
+    let want = format!("Later changes to its rule:\n\n- T4, on `develop` since 2026-12-01T05:00:00Z: \n- T2, on `develop` since 2026-12-02T00:00:00Z: {}... (specs/open/T2.md)\n\nIts figures:\n\n- `works`", "a".repeat(TITLE));
+    assert!(page.contains(&want), "{page}");
+    assert!(page.contains("count from the time the last such change reached `develop`"));
 }

@@ -359,3 +359,70 @@ fn the_command_stamps_its_end_and_the_listing_names_the_trigger() {
         ["looks: SOME_RULE: T1 (one), taken by make process-looks as they come due"]
     );
 }
+
+// `dir` with the triggers `more` beside those it has, on `staging` and promoted to `develop` at `utc`.
+pub(super) fn landed_later(dir: &Path, more: &[Value], utc: &str) {
+    let more: Vec<String> = more.iter().map(Value::to_string).collect();
+    let text = git(dir, &["show", &format!("{STAGING}:{AT}")]);
+    let text = text.replacen(EVENT, &format!("{EVENT},\n    {}", more.join(",\n    ")), 1);
+    git(dir, &["reset", "-q", "--hard", STAGING]);
+    put(dir, AT, &text);
+    git(dir, &["commit", "-qam", "a later change"]);
+    let tip = git(dir, &["rev-parse", "HEAD"]);
+    git(dir, &["update-ref", STAGING, "HEAD"]);
+    git(dir, &["update-ref", DEVELOP, "HEAD"]);
+    let lane = karo_text::names::lane_dir(&dir.join(".git")).join(karo_text::names::LANE_LOG);
+    let mut log = std::fs::read_to_string(&lane).unwrap();
+    log.push_str(&format!(
+        "{{\"utc\":\"{utc}\",\"event\":\"promoted\",\"develop\":\"{}\"}}\n",
+        tip.trim()
+    ));
+    std::fs::write(lane, log).unwrap();
+}
+
+// Would catch a miss filed again for cases from before a later change to the same rule mended them, one let off though it goes on after
+// that change, and one let off for a later change that was to move another figure.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_miss_that_a_later_change_to_the_rule_mended_is_not_filed() {
+    let mut other = trigger("T3");
+    other["figures"]["works"] = json!({"by_hand": "the session reads another log"});
+    let look = |tag: &str, more: &[Value], since: &str| {
+        let dir = world(tag, &[trigger("T1")]);
+        landed_later(&dir, more, "2026-12-02T00:00:00Z");
+        let run = |target: &str| {
+            let mended = target.contains("SINCE=2026-12-02T00:00:00Z");
+            Some(if mended { since } else { "N 9" }.to_owned())
+        };
+        take(&World {
+            tree: &dir,
+            common: &dir.join(".git"),
+            now: T0 + 72.0 * HOUR,
+            before: None,
+            run: &run,
+            file: &|sha| {
+                git(&dir, &["update-ref", STAGING, sha]);
+                Ok(())
+            },
+        })
+        .unwrap();
+        let all = records(&dir);
+        let own = all.iter().find(|r| r["task"] == "T1").unwrap();
+        let marks: Vec<String> = filed(&dir).into_iter().map(|f| f.mark).collect();
+        let its_own = marks.iter().any(|m| m == "look T1 SOME_RULE.one works");
+        (own["figures"]["works"].clone(), its_own)
+    };
+    let both = [trigger("T2"), other.clone()];
+    let (f, its_own) = look("looks-mended", &both, "N 0");
+    assert_eq!((&f["stands"], &f["value"]), (&json!("good"), &json!(0.0)));
+    assert_eq!(
+        f["mended"],
+        json!({"by": "T2", "start": "2026-12-02T00:00:00Z", "value": 9.0})
+    );
+    assert!(!its_own);
+    let (f, its_own) = look("looks-goes-on", &both, "N 8");
+    assert_eq!((&f["stands"], &f["value"]), (&json!("damage"), &json!(9.0)));
+    assert!(its_own && f["mended"].is_null());
+    let (f, its_own) = look("looks-other", &[other], "N 0");
+    assert!(its_own && f["stands"] == "damage");
+}

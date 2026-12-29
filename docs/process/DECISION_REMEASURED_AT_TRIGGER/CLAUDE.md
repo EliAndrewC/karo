@@ -42,6 +42,9 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
     that time gone to judge it, is `early`, or `nothing` where no occasion came.
   - A case that a tool's build from before the change made, in the minutes until the shared tools moved to the new one, is none of the change's: a
     figure left to a person leaves it out, and the record names it.
+  - A case that a later change to the same rule has mended is none of the change's: a miss is counted again from that change's landing. An agent
+    is told of each later change and judges which set out to mend the trouble. A command is run again only where it takes `{start}` and the
+    later change's own `works` is the same figure; the record keeps both numbers under `mended`. A miss that goes on after the mend stands.
 - `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
   of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is said and judges nothing. A figure
   of a `looks` trigger that is a clock time says `"clock": true`;

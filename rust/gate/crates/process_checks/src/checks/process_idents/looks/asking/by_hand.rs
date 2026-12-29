@@ -26,6 +26,9 @@ const BATCH: usize = 8;
 // How many agents in a UTC day may end with no answer before a task is filed and no more are asked that day.
 // PROCESS: GUESS
 const TRIES: u64 = 3;
+// How many letters of a later change's title the page shows.
+// PROCESS: GUESS
+const TITLE: usize = 300;
 // How long a look's figures may stand unread before the change is counted as missed.
 // PROCESS: GUESS
 const LATE_S: f64 = 172_800.0;
@@ -251,6 +254,16 @@ fn write(w: &World, looks: &[Value]) -> Result<(), String> {
     w.commit(&files, &subject)
 }
 
+// The title `is` with its file behind it, cut to what tells one change from another: one filed by a tool may be a page long.
+fn short(is: &str) -> String {
+    let (said, file) = is.rsplit_once(" (").unwrap_or((is, ""));
+    if said.chars().count() <= TITLE {
+        return is.to_owned();
+    }
+    let said: String = said.chars().take(TITLE).collect();
+    format!("{said}... ({file}")
+}
+
 // The page of the looks `all`: what is asked, the form of the answer, and each change's figures.
 fn page(w: &World, all: &[Value]) -> String {
     let mut out = format!("# Read these figures
@@ -270,6 +283,10 @@ and change nothing.
   moved shortly before the time in the `building` line after it. Where neither log says, count the case.
 - Where so little of the time in its words has passed since the landing that the count could still cross its line, answer `early`, or `nothing`
   where no occasion came; at look 3, the last, judge what has come. A count past its line already, of cases since the landing, is a miss.
+- A change with `Later changes to its rule` below was followed by them. Where a count is past its line, look whether one of them set out to mend the
+  trouble that the figure counts: read its task, for a title may not say. If one did, count from the time the last such change reached `develop`:
+  that count is `value` and is judged, and `how` names the change and the count from before it. One made for something else moves nothing, and
+  a case since the mend is a miss as ever.
 - Give no estimate. Look at two or three of the cases a count finds before you call it a miss: a case that the words do not mean is not one.
 - Each change names its decision's card. Read it before you count: it says what the figure's words mean, such as which files are guard files. A
   commit's subject or a file's name does not say it.
@@ -305,6 +322,22 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
             r["look"],
             words(r, "start")
         );
+        let start = karo_os::iso::parse(words(r, "start")).unwrap_or(w.now);
+        let later = w.later(&w.standing(ident), r, start);
+        if !later.is_empty() {
+            out.push_str("Later changes to its rule:\n\n");
+            for (t, o) in later {
+                let is = title(w, words(&o, "task")).unwrap_or_default();
+                let _ = writeln!(
+                    out,
+                    "- {}, on `develop` since {}: {}",
+                    words(&o, "task"),
+                    utc(t),
+                    short(&is)
+                );
+            }
+            out.push_str("\nIts figures:\n\n");
+        }
         for name in FIGURES.into_iter().filter(|n| unread(r, n)) {
             let f = &r["figures"][name];
             let mark = if f["ongoing"] == true {

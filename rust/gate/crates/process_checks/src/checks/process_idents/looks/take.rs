@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 use super::super::landed::{args, landed};
 use super::{
     asking, clock, earliest, line, next, scatter, stands, without, words, Stands, FIGURES, KIND,
-    PAST,
+    PAST, WORKS,
 };
 use crate::checks::{git_text, Outcome};
 
@@ -137,11 +137,11 @@ impl World<'_> {
         promoted.get(first).cloned()
     }
 
-    // Every trigger that stands.
-    fn standing(&self) -> Vec<Standing> {
+    // Every trigger that stands in the decisions `idents` names, `*` being all of them.
+    pub(super) fn standing(&self, idents: &str) -> Vec<Standing> {
         let develop = karo_os::work_base::of(self.tree);
         let staging = karo_os::work_base::handed_in(self.tree);
-        let files = format!("{}/*/ident.json", super::super::DIR);
+        let files = format!("{}/{idents}/ident.json", super::super::DIR);
         let found = self.git(&["grep", "-l", "-F", "\"looks\"", develop, "--", &files]);
         let promoted = promoted(self.common);
         let mut out = Vec::new();
@@ -191,6 +191,44 @@ impl World<'_> {
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
         let tasks = landed(&self.git(&words), None);
         next(one.last, tasks, gone).map(|n| (n, tasks))
+    }
+
+    // The changes to the rule of `of`, a trigger or a record, that reached `develop` after `start`, the first first: each its time and its
+    // trigger or record. `all` holds its decision's triggers that stand; one whose looks are over is on record alone.
+    pub(super) fn later(&self, all: &[Standing], of: &Value, start: f64) -> Vec<(f64, Value)> {
+        let rule = words(of, "rule");
+        let ident = rule.split('.').next().unwrap_or_default();
+        let path = format!("{}/{ident}/{RECORDS}", super::super::DIR);
+        let records = self.at(karo_os::work_base::handed_in(self.tree), &path);
+        let standing = all
+            .iter()
+            .filter_map(|o| Some((o.start.as_ref()?.0, o.trigger.clone())));
+        let looked = recorded(ident, &records)
+            .filter_map(|r| Some((karo_os::iso::parse(words(&r, "start"))?, r)));
+        let mut out: Vec<(f64, Value)> = standing
+            .chain(looked)
+            .filter(|(t, o)| *t > start && words(o, "rule") == rule && !same(o, of))
+            .collect();
+        out.sort_by(|a, b| {
+            let key = |v: &(f64, Value)| words(&v.1, "task").to_owned();
+            a.0.total_cmp(&b.0).then_with(|| key(a).cmp(&key(b)))
+        });
+        out.dedup_by(|a, b| same(&a.1, &b.1));
+        out
+    }
+
+    // The last change to the rule of `one` since its start that was itself to move the figure `f`: its time and its task.
+    fn mended(&self, all: &[Standing], one: &Standing, f: &Value) -> Option<(f64, String)> {
+        let start = one.start.as_ref()?.0;
+        let its_own = |o: &Value| {
+            let g = &o["figures"][WORKS];
+            ["target", "figure"]
+                .iter()
+                .all(|k| words(g, k) == words(f, k))
+        };
+        let later = self.later(all, &one.trigger, start);
+        let (t, o) = later.into_iter().rfind(|(_, o)| its_own(o))?;
+        Some((t, words(&o, "task").to_owned()))
     }
 
     // The other changes to the figure `f` of `one` in its span: those whose own looks still stand, and those recorded since its start.
@@ -243,11 +281,11 @@ impl World<'_> {
             (None, None)
         };
         let times = machine_load::times(before.as_ref(), since.as_ref());
-        let mut figures = json!({});
-        for name in FIGURES {
+        // the figure `name` as its command prints it, counted from the time `from`
+        let read = |name: &str, from: &str| {
             let f = &one.trigger["figures"][name];
             let command = words(f, "target")
-                .replace("{start}", &from)
+                .replace("{start}", from)
                 .replace("{now}", &now);
             let printed = (!command.is_empty())
                 .then(|| (self.run)(&command))
@@ -268,9 +306,28 @@ impl World<'_> {
             }
             row["ran"] = json!(command);
             row["value"] = json!(x);
+            (how, row)
+        };
+        let mut figures = json!({});
+        for name in FIGURES {
+            let f = &one.trigger["figures"][name];
+            let (mut how, mut row) = read(name, &from);
+            // a miss that a later change to the rule mended is not filed again: that change's own looks go on asking for the same number
+            if matches!(how, Stands::Missed | Stands::Damage)
+                && words(f, "target").contains("{start}")
+            {
+                if let Some((t, task)) = self.mended(all, one, f) {
+                    let (since_then, mut again) = read(name, &utc(t));
+                    if since_then == Stands::Good {
+                        again["mended"] =
+                            json!({"by": task, "start": utc(t), "value": row["value"]});
+                        (how, row) = (since_then, again);
+                    }
+                }
+            }
             row["stands"] = json!(format!("{how:?}").to_lowercase());
             let beside = self.beside(all, one, f);
-            if !beside.is_empty() && !command.is_empty() {
+            if !beside.is_empty() && !words(f, "target").is_empty() {
                 row["beside"] = json!(beside);
             }
             if matches!(how, Stands::Unread | Stands::Missed | Stands::Damage) {
@@ -517,7 +574,7 @@ fn triggers<'a>(file: &'a Value, ident: &'a str) -> impl Iterator<Item = Value> 
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 pub fn take(w: &World) -> Result<String, String> {
     let began = karo_os::iso::now();
-    let all = w.standing();
+    let all = w.standing("*");
     let mut taken = Vec::new();
     for one in &all {
         if let Some(due) = w.due(one) {

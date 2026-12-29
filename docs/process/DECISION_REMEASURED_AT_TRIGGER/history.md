@@ -135,3 +135,16 @@
   sound once they begin at the landing, and a refusal stops a hand-in and leaves those that stand.
 - **Rejected**: the records of those looks written again: each says in `how` what was counted, and the tasks filed from them are open.
 - **Reopens**: a miss filed whose cases all came before the landing, or a figure put off as `early` that was past its line already.
+
+## A miss that a later change mended is not filed again (2026-12-29, S2976, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2650, not enough because the rule was too loose: it left out the cases of an old build alone. Look 2 at S2233
+  counted 17 from 2026-12-28T03:00:42Z and filed S2773, though S2543 had mended the same rule at 22:18:28Z: 17 of 372 builders before it, 0 of 229
+  after. S2426 and S2427 were filed so too, and each withdrawn as already built.
+  **The cause**: a look counts from its own change's landing and asks nothing of what landed on the rule since.
+- **Taken**: the agent's page lists the later changes to the rule, each with its landing and title, and says to count a miss from the last one that
+  set out to mend that trouble. A command's miss is run again from the landing of the last one whose own `works` is the same figure.
+- **Rejected**: every figure counted from the last change to its rule: 83 of the 193 misses on record had a later one, up to twelve, and most
+  mended something else. The look ended by the later change: its two other figures are still its own.
+- **Rejected**: a command's miss let off where the figures differ or it takes no `{start}`: nothing there tells a mend from another change.
+- **Reopens**: a miss filed whose cases all came before a later change that mended them, under another rule too, which this does not reach.
