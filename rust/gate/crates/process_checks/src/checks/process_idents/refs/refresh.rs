@@ -459,22 +459,46 @@ fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, Str
     Ok(Some((rel, body)))
 }
 
+// Those of `names` that are new-layout idents.
+fn standing_of<'n>(root: &Path, names: &[&'n str]) -> Vec<&'n str> {
+    let names = names.iter().copied();
+    names.filter(|n| standing(root, n)).collect()
+}
+
 // The `refs.json` of each of `names` that is a new-layout ident, written where it differs, from one scan of the tree for them all;
 // another name passed over, and no list those move written ([`settle`] writes them). Each file written, from the tree's top.
 pub(in super::super) fn regenerate(root: &Path, names: &[&str]) -> Result<Vec<String>, String> {
-    let names: Vec<&str> = names
-        .iter()
-        .copied()
-        .filter(|n| standing(root, n))
-        .collect();
+    let names = standing_of(root, names);
     if names.is_empty() {
         return Ok(Vec::new());
     }
     let cited = cite::read(root);
-    let scan = Scan::read(root, &cited, &names, None);
+    write_all(root, &names, &Scan::read(root, &cited, &names, None))
+}
+
+// [`regenerate`] for a tree whose lists at `base` are in step: each told from the base's and the files changed since (`kept.rs`), the
+// tree read whole only where a list is missing there.
+pub(in super::super) fn regenerate_since(
+    root: &Path,
+    base: &str,
+    names: &[&str],
+) -> Result<Vec<String>, String> {
+    let names = standing_of(root, names);
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let (changed, _) = super::super::changed_since(root, base)?;
+    match super::kept::scan(root, base, &names, &changed, false) {
+        Some(scan) => write_all(root, &names, &scan),
+        None => regenerate(root, &names),
+    }
+}
+
+// The list of each of `names` written from `scan` where it differs: each file written.
+fn write_all(root: &Path, names: &[&str], scan: &Scan<'_>) -> Result<Vec<String>, String> {
     let mut written = Vec::new();
     for name in names {
-        written.extend(write(root, name, &scan)?.map(|(rel, _)| rel));
+        written.extend(write(root, name, scan)?.map(|(rel, _)| rel));
     }
     Ok(written)
 }

@@ -175,14 +175,16 @@ fn written(
         done.push(format!("{PAGE} (regenerated)"));
     }
     // ...and each ident's refs.json from the tree as the rules above left it, whatever both sides held. That includes one git merged with
-    // no conflict beside an `ident.json` merged here, since it lists the paths that file names
+    // no conflict beside an `ident.json` merged here, since it lists the paths that file names. HEAD, the side applied onto, holds its
+    // lists in step
     let mut names: Vec<&str> = refs.iter().map(|(_, name)| *name).collect();
     names.extend(merged.iter().filter_map(|p| ident_json(p)));
     names.sort_unstable();
     names.dedup();
     if !names.is_empty() {
-        let mut written =
-            karo_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
+        let mut written = karo_gate_process_checks::checks::process_idents::regenerate_refs_since(
+            root, "HEAD", &names,
+        )?;
         written.extend(refs.iter().map(|(path, _)| (*path).clone()));
         written.sort();
         written.dedup();

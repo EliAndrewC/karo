@@ -2,7 +2,9 @@
 // `refs.json` to write again - a file under its directory, a file its stored lists name, a file that names it now, a path its own
 // files name - and only those are written, from one scan of the tree for them.
 
-use super::super::{refresh_work, refs_reached, refs_stand, regenerate_refs, ASKED, DIR};
+use super::super::{
+    refresh_work, refs_reached, refs_stand, regenerate_refs, regenerate_refs_since, ASKED, DIR,
+};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
@@ -741,4 +743,44 @@ fn a_list_tells_the_files_it_holds_by_its_lines() {
     let own = "{\n  \"names\": [\n    {\n      \"name\": \"docs/named.md\"\n    }\n  ]\n}\n";
     put(&root, &list, own);
     assert!(!reached("docs/named.md"));
+}
+
+// Catches a whole reading of the tree for lists the base tells, and a list told so that says otherwise than one read whole. The change holds a
+// file that begins to name the ident, one that stops, one gone, and the list itself as a resolver left it.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+#[test]
+fn a_list_told_from_its_base_is_the_one_a_whole_reading_writes() {
+    let root = repo("pi-regenerate-since");
+    new_ident(&root, "NEW_RULE");
+    for file in ["still", "stops", "gone"] {
+        put(&root, &format!("docs/{file}.md"), "held by NEW_RULE.\n");
+    }
+    std::fs::remove_file(root.join(path("NEW_RULE"))).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "an ident with no list"]);
+    // no list at the base: the tree is read whole
+    let whole = greps(|| {
+        let written = regenerate_refs_since(&root, "HEAD", &["NEW_RULE", "GONE_RULE"]);
+        assert_eq!(written, Ok(vec![path("NEW_RULE")]));
+    });
+    assert_eq!(whole, 1);
+    commit(&root);
+    put(&root, "docs/begins.md", "held by NEW_RULE.\n");
+    put(&root, "docs/stops.md", "held by none.\n");
+    std::fs::remove_file(root.join("docs/gone.md")).unwrap();
+    put(&root, &path("NEW_RULE"), "as resolved by hand\n");
+    let asked = greps(|| {
+        let written = regenerate_refs_since(&root, "HEAD", &["NEW_RULE"]);
+        assert_eq!(written, Ok(vec![path("NEW_RULE")]));
+    });
+    assert_eq!(asked, 0);
+    let told = refs(&root, "NEW_RULE");
+    assert!(told.contains("docs/begins.md") && !told.contains("docs/gone.md"));
+    assert_eq!(regenerate_refs(&root, &["NEW_RULE"]), Ok(Vec::new()));
+    // no such ident asks nothing of git, and a base git cannot read is an error
+    assert_eq!(
+        regenerate_refs_since(&root, "none", &["GONE_RULE"]),
+        Ok(Vec::new())
+    );
+    assert!(regenerate_refs_since(&root, "none", &["NEW_RULE"]).is_err());
 }

@@ -244,16 +244,16 @@ fn red(tree: &Path) -> Option<String> {
 }
 
 // Why a resume may not go on: the crates whose code was edited since the stop, with no green over them as they stand, or a check known to be
-// red over what the tree holds.
-pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
+// red over what the tree holds. `kept` is as [`refused`] takes it.
+pub(super) fn edited(hand: &Hand, kept: Option<&str>) -> Result<Option<String>, String> {
     let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
     if left.is_empty() || script(&hand.tree, WRITER).is_none() {
         return Ok(None);
     }
     if left == BROUGHT {
-        return refused(&hand.tree, None);
+        return refused(&hand.tree, kept);
     }
-    let now = kept_work::snapshot(&hand.tree)?;
+    let now = kept_work::tree_of(&hand.tree, kept)?;
     let changed = code(&hand.tree, &left, &now)?;
     let crates = owed(&hand.tree, &changed, &now, &greens(&hand.tree)?);
     if crates.is_empty() {

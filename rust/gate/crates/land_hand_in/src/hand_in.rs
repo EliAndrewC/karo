@@ -67,7 +67,7 @@ use karo_text::builder_pool;
 
 use super::carry::apply::{apply_onto, ended, verified, Applied};
 use super::carry::{relaid, resolve_all, Form};
-use super::unfinished::{git, git_dir, lines};
+use super::unfinished::{git, git_dir, index_paths, lines};
 use super::Land;
 use crate::{must, REFS};
 
@@ -794,8 +794,8 @@ enum Resumed {
 }
 
 // Step 5's reading of the stop: the base file and HEAD, the paths still unmerged resolved by their rules, the work's end asked
-// again.
-fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
+// again. `work` is the commit this run kept the work in, none where a path stood unmerged.
+fn resumed(hand: &mut Hand, scratch: &str, work: Option<&str>) -> Result<Resumed, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
     // a stop may hold no held file: the scratch commit that stands is then taken for the first
     let held_text = std::fs::read_to_string(hand.file("held")).ok();
@@ -809,7 +809,7 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
     hand.base = base;
     // the work as it was applied, in the features' new layout where the base has it; `hand.sha` stays the builder's
     let laid = relaid::onto(&hand.tree, &hand.sha, "HEAD")?;
-    let unmerged = lines(&git(&hand.tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
+    let unmerged = index_paths(&hand.tree)?.0;
     let mut kept = lines(&std::fs::read_to_string(hand.file("resolved")).unwrap_or_default());
     if !unmerged.is_empty() {
         match resolve_all(&hand.tree, &unmerged, &laid, Form::NoCommit)? {
@@ -818,7 +818,10 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         }
     }
     // each decision's list the work changed, written from the tree as resolved and not compared with the work's own
-    kept.extend(super::carry::anew(&hand.tree, &laid)?);
+    // where no rule above wrote, the tree is still as it was read when this run kept the work
+    let read = work.map(|sha| kept_work::tree_of(&hand.tree, Some(sha)));
+    let anew = || super::carry::anew(&hand.tree, &laid);
+    kept.extend(by_reading(&hand.tree, read.transpose()?.as_deref(), anew)?);
     // each file whose change its resolver moved into another and named, held as a rule-resolved one
     kept.extend(relocated::named(&hand.tree, &laid, hand.named.moved)?);
     // each file of the work the round arbiter's ruling names as dropped, its change being the base's already
@@ -843,9 +846,9 @@ fn resume(
     let untested = if hand.named.bring {
         None
     } else {
-        confirmed::edited(hand)?
+        confirmed::edited(hand, work)?
     };
-    let read = resumed(hand, scratch);
+    let read = resumed(hand, scratch, work);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
         Ok(Resumed::Ended(Applied::Verified { .. })) => 0,

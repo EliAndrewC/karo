@@ -271,6 +271,20 @@ pub fn regenerate_refs(root: &Path, names: &[&str]) -> Result<Vec<String>, Strin
     refs::regenerate(root, names)
 }
 
+// [`regenerate_refs`] over a change against the commit `base`, whose lists are in step: only those and the changed files are read, as for
+// [`refresh_since`]. A list gone stale at the base is not mended by it.
+//
+// # Errors
+// A base git cannot read, or a `refs.json` that could not be written.
+pub fn regenerate_refs_since(
+    root: &Path,
+    base: &str,
+    names: &[&str],
+) -> Result<Vec<String>, String> {
+    // the untracked files read once for every reader below: each has read before the first list is written
+    karo_base::untracked::held(|| refs::regenerate_since(root, base, names))
+}
+
 // Whether `name` is a new-layout ident whose `refs.json` stands as [`regenerate_refs`] would write it, nothing written - for the
 // end of a carry, which holds such a list though its text is the base's own.
 #[must_use]

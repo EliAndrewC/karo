@@ -57,7 +57,10 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
 fn a_refs_json_resolved_by_hand_beside_a_conflict_is_written_anew_on_the_resume() {
     let (_dir, root, tree) = pool("hand-in-resolved-refs");
     let why = "docs/process/FLOW_RULE/why.md";
-    let list = |named: &str| format!("{{\n  \"named_by\": [\n    \"{named}\"\n  ]\n}}\n");
+    // every list a base's `refs.json` holds, so that the resume tells it from there
+    let list = |named: &str| {
+        format!("{{\n  \"citations\": [],\n  \"named_by\": [\n    \"{named}\"\n  ],\n  \"names\": [],\n  \"rules\": []\n}}\n")
+    };
     let base = [
         ("docs/process/FLOW_RULE/CLAUDE.md", "the summary\n"),
         (why, "Why.\n"),

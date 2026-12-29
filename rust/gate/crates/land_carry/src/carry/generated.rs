@@ -38,7 +38,8 @@ pub fn kept(root: &Path, before: &str, sha: &str, path: &str, held: &str) -> Res
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // Each `refs.json` the commit `sha` changes, of an ident that stands in the tree, written anew from the tree as its resolver left it and
 // staged: each as its line of the resolved list. It is asked when a stopped hand-in goes on: a list resolved by hand beside its decision's
-// other files is as good as any its generator then replaces, and comparing it only sent the builder back.
+// other files is as good as any its generator then replaces, and comparing it only sent the builder back. They are told from HEAD's
+// lists, the base's, and the files changed since: reading the whole tree for them was the most of a resume (S2913).
 pub fn anew(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     let changed = ["diff-tree", "--no-commit-id", "--name-only", "-r", sha];
     let named = lines(&git(root, &changed)?.1);
@@ -48,11 +49,11 @@ pub fn anew(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         return Ok(lists);
     }
     let names: Vec<&str> = lists.iter().filter_map(|p| refs_ident(p)).collect();
-    karo_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
-    let mut done = Vec::new();
-    for path in lists {
-        git(root, &["add", "--", &path])?;
-        done.push(format!("{path} (regenerated)"));
-    }
-    Ok(done)
+    karo_gate_process_checks::checks::process_idents::regenerate_refs_since(root, "HEAD", &names)?;
+    // staged by one call: each reads and writes the index whole
+    let add = ["add", "--"].into_iter();
+    let add: Vec<&str> = add.chain(lists.iter().map(String::as_str)).collect();
+    git(root, &add)?;
+    let done = lists.iter().map(|path| format!("{path} (regenerated)"));
+    Ok(done.collect())
 }
