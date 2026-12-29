@@ -210,13 +210,15 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     assert_eq!(holds["plan_holds"]["r"]["aid"], "ag");
 }
 
-// The hold through both guards: record-edit's `PreToolUse` keeps the held text once, a Bash call's later start and end save nothing,
-// and checks-hooks' `PostToolUse` still finds the kept text through its prefilter and writes a change back.
+// Would catch a project with no guard of its own whose reviewed section a write changes: nothing refused it and no copy was kept, so
+// checks-hooks had nothing to write back. A call refused before this guard is not judged again, and the text kept once is not saved again.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
-fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
+fn a_held_section_is_refused_before_a_write_and_written_back_after_one() {
     use std::os::unix::fs::MetadataExt;
-    let root = memory_clone_at("two-guards");
+    karo_os::log::quiet();
+    let root = memory_clone_at("pre-edit");
     let state_file = root.join(".git/plan-holds.json");
     let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
@@ -230,11 +232,16 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     )
     .unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});
-    // what record-edit-hooks, a guard of the project's own program, does at a call's start
-    let pre = |tid: &str| karo_check_rounds::checks::handle::handle("edit", &call(tid), None);
-    assert!(pre("a").is_empty() && run("PostToolUse", &call("a")).is_empty());
+    let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "w", "tool_input": {"file_path": plan, "old_string": "before", "new_string": "after"}});
+    let got = run("PreToolUse", &edit);
+    let held = matches!(&got[..], [Answer::Refuse(t)] if t.contains("is running (agent ag)"));
+    assert!(held, "{got:?}");
+    let mut refused = edit.clone();
+    refused[karo_hooks::protocol::REFUSED] = json!(true);
+    assert!(run("PreToolUse", &refused).is_empty());
+    assert!(run("PreToolUse", &call("a")).is_empty() && run("PostToolUse", &call("a")).is_empty());
     let kept = std::fs::metadata(&state_file).unwrap().ino();
-    assert!(pre("b").is_empty());
+    assert!(run("PreToolUse", &call("b")).is_empty());
     std::fs::write(&plan, "# p\n\n## T01 x\n\nCHANGED\n").unwrap();
     let got = run("PostToolUse", &call("b"));
     assert!(matches!(&got[..], [Answer::Refuse(t)] if t.contains("written back")));

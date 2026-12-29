@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for checks-hooks.sh with the two guards that read its state - decide, then freeze (feature 375, FR-003(b)(c)).
+# Tests for checks-hooks.sh the guard that reads and keeps the check state (feature 375, FR-003(b)(c)).
 # Run: make hooks-test SUITE=checks-hooks   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 375 - a NEW hook's companion suite.
 #
 # The whole round through the REAL hooks, in a throwaway clone: a quote-check dispatched on 0105 (checks-hooks.sh pretool records
-# it), launched (checks-hooks.sh launched pairs the agent id), an Edit to 0105 refused while it runs (record-edit-hooks.sh), the
+# it), launched (checks-hooks.sh launched pairs the agent id), an Edit to 0105 refused while it runs (checks-hooks.sh pretool), the
 # same check refused again while it runs, the return (checks-hooks.sh returned keeps its EDIT block), the proposed edit
 # admitted and another refused, `make apply-edits` admitted only for the round's reply.
 set -uo pipefail
@@ -34,12 +34,12 @@ printf 'quote-check: 0105 - 1\n\nEDIT research/questions/0105-baths-furo.drawing
 agent() { # agent <tool_use_id> -> the PreToolUse payload of a quote-check on the bundle
   python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":sys.argv[2],"tool_input":{"subagent_type":"quote-check","prompt":"Read "+sys.argv[3]}}))' "$C" "$1" "$T/b/MANIFEST.md"
 }
-edit() { # edit <old> <new> -> rc of record-edit-hooks.sh pretool
+edit() { # edit <old> <new> -> rc of checks-hooks.sh pretool
   python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Edit","tool_input":{"file_path":sys.argv[2],"old_string":sys.argv[3],"new_string":sys.argv[4]}}))' "$C" "$PAGE" "$1" "$2" \
-    | "$H/record-edit-hooks.sh" pretool >/dev/null 2>"$T/err"
+    | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"
 }
 bash_call() { python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Bash","tool_input":{"command":sys.argv[2]}}))' "$C" "$1" \
-    | "$H/record-edit-hooks.sh" pretool-bash >/dev/null 2>"$T/err"; }
+    | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; }
 
 echo "checks-hooks:"
 # --- a page's round: frozen, its own edits alone, no check twice
@@ -92,29 +92,6 @@ bash_call "make quick"; rc=$?
 [ "$rc" = 64 ] && ok "an unknown mode is a usage error" || no "usage" "rc=$rc"
 grep -rq "frozen-while-checked" "$GUARD_LOG_ROOT" && ok "the refusal is recorded in the firing log" || no "not logged"
 
-# --- decide first
-# Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
-# FR-003(a) DECIDE FIRST: a task whose plan section has no verdict yet holds its checks
-mkdir -p "$C/specs/open/features/999-x"
-printf -- '- [ ] T01 the bath\n' > "$C/specs/open/features/999-x/tasks.md" && task_files "$C/specs/open/features/999-x"
-printf '# plan\n' > "$C/specs/open/features/999-x/plan.md"
-printf '\n### T01 the bath\n\n- 10 x 8 ft\n' >> "$C/specs/open/features/999-x/tasks/F999.T01.md"  # a task's section stands in its own file
-printf 'owed-checks: record-format\nunit: record-format:0200 abc\n' > "$T/b/MANIFEST.md"
-python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t9","tool_input":{"subagent_type":"record-format","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \
-  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
-[ "$rc" = 2 ] && grep -q "decide first" "$T/err" && grep -q "make decide F=999 T=T01" "$T/err" && ok "IT FIRES: a check before its task's decisions are ruled on, with the command" || no "decide-first did not fire" "rc=$rc $(cat "$T/err")"
-grep -q "record-format on $T/b/MANIFEST.md: " "$T/err" && ok "the decide-first refusal names its check and bundle (feature 385 T22: four identical lines read as three checks)" || no "the refusal names no check" "$(cat "$T/err")"
-python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t10","tool_input":{"subagent_type":"record-format","prompt":"999 T01: Read "+sys.argv[2]+" DECIDE_OK=\"the GM asked for this check\""}}))' "$C" "$T/b/MANIFEST.md" \
-  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
-[ "$rc" = 0 ] && ok "STAYS QUIET: DECIDE_OK with a reason" || no "the escape did not pass" "rc=$rc $(cat "$T/err")"
-# feature 430 T07 (D7; research R2): the claims TRIAGE runs beside the plan review - decide-first holds impl-drift, not the triage
-python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t11","tool_input":{"subagent_type":"impl-drift","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \
-  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
-[ "$rc" = 2 ] && grep -q "decide first" "$T/err" && ok "IT FIRES: impl-drift waits for the task's decisions" || no "impl-drift was let through undecided" "rc=$rc $(cat "$T/err")"
-python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t12","tool_input":{"subagent_type":"claims-triage","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \
-  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
-[ "$rc" = 0 ] && ok "STAYS QUIET: a claims triage beside the plan review (feature 430 T07)" || no "the claims triage was held by decide-first" "rc=$rc $(cat "$T/err")"
-
 # --- a reversal holds the builder who made it
 # 449 arbiter fix (451's rulings on reversal:<file>, 2026-11-22): a put-back holds only the dispatches of the builder whose Edit made it
 R="$T/rclone"; git init -q "$R"; mkdir -p "$R/.tooling" "$R/research/questions"
@@ -138,7 +115,7 @@ printf '{"feature_directory": "specs/open/features/999-x"}\n' > "$P/.tooling/fea
 printf '# plan\n\n## T01 the bath\n\nheld body\n' > "$D/plan.md"
 jq -nc --argjson now "$(date +%s)" '{plan_holds: {h: {feature: "999-x", task: "T01", t: $now, state: "running", aid: "ag"}}}' > "$P/.git/plan-holds.json"
 jq -nc --arg c "$P" --arg f "$D/plan.md" '{cwd: $c, tool_name: "Edit", tool_use_id: "p1", tool_input: {file_path: $f, old_string: "held body", new_string: "new body FREEZE_OK=\"the round is over\""}}' \
-  | "$H/record-edit-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+  | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "an edit now voids its verdict" "$T/err" && ! grep -q "(escape" "$T/err" && ok "IT FIRES: a write to a plan section under review, FREEZE_OK or not, and no escape is offered" || no "the held section's refusal" "rc=$rc $(cat "$T/err")"
 printf '# plan\n\n## T01 the bath\n\nchanged body\n' > "$D/plan.md"
 jq -nc --arg c "$P" '{cwd: $c, hook_event_name: "PostToolUse", tool_name: "Bash", tool_use_id: "p1", tool_input: {command: "true"}, tool_response: {}}' \

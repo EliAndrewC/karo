@@ -156,3 +156,14 @@
 - **Rejected**: the guard's own asking dropped: it refuses the whole command, the steps beside the call too, before any has run.
 - **Reopens**: edits of a frozen page put in by `make apply-edits` with no `FREEZE_OK`, or a round's own reply refused by it.
 - **Measurements**: none of its own; 4 of 12 commands sampled from the transcripts of 2026-12-22 to 26 wrote such a script (S1448).
+
+## 2026-12-29: checks-hooks asks the hold before a write (S2968)
+
+- **Weighed**: a first attempt at this trouble: when the map project left (d96f2db62b), its `record-edit-hooks` took the one call of
+  `handle("edit")` with it, so no guard of karo's refused a write to a held section or kept the copy a write-back needs. Seen by a unit
+  test failing on the old code. S1310, beside it, worked the message such a refusal carries.
+- **Taken**: `plan_text_held` and `held_text_restored`: `checks-hooks` asks before each Bash, Write, Edit and MultiEdit call no earlier
+  guard refused. The same call holds a checked page and an owed ruling's `make done`, which left with it. No rule's text changed.
+- **Rejected**: asking the plan hold alone: the rest of that call is this decision's and the arbiter's, and would stay unasked.
+- **Reopens**: a `make plan-verdict` refused for a section changed under review.
+- **Measurements**: none of its own.

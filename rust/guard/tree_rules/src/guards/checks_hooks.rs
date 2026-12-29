@@ -1,9 +1,10 @@
-// `checks-hooks`: each check's dispatch, launch and return put to the check state, which the freeze and the round rule read, and a held
-// plan section written back. It refuses a dispatch that the check state holds (a reversal, a cascade, a page's round, a trigger already
-// ruled), and a call that changed held text, once that text is written back. It is asked right after the project's own guards
+// `checks-hooks`: each check's dispatch, launch and return put to the check state, which the freeze and the round rule read, each write
+// judged against what that state holds, and a held plan section written back. It refuses a dispatch that the check state holds (a
+// reversal, a cascade, a page's round, a trigger already ruled), a write to a held plan section or a checked page, and a call that changed
+// held text, once that text is written back. It is asked right after the project's own guards
 // (`listed-hooks`), and puts no dispatch to the check state that a guard before it refused, since the state counts what it lets through.
 //
-// It calls `handle` in five modes: `dispatch` on a `PreToolUse` of an Agent, `passed` once every guard has let that call through, `after` on a
+// It calls `handle` in six modes: `dispatch` on a `PreToolUse` of an Agent, `edit` on one of a Bash, Write or Edit call, `passed` once every guard has let that call through, `after` on a
 // `PostToolUse` or `PostToolUseFailure` of a Bash, Write or Edit call (a command that exits non-zero fires the second alone), `launched` on
 // a `PostToolUse` of an Agent or a `TaskStop`, `returned` on a `SubagentStop`. A foreground call moved to the background, at its timeout or
 // a subagent's 180 s cap, has its one `PostToolUse` at the move and none at its end, so the write-back sees only what the call had changed
@@ -31,7 +32,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const AFTER_TOOLS: [&str; 4] = ["Bash", "Write", "Edit", "MultiEdit"];
+// The tools that write: judged before the call, and its held text written back after it.
+const WRITE_TOOLS: [&str; 4] = ["Bash", "Write", "Edit", "MultiEdit"];
 
 // Whether the clone's plan holds keep a text (`checks::store::holds_path`), read at the call's `cwd`, or, where it names none, at
 // the process's own directory. In a test build that is the tree the test names in `PWD`, or none, so no test's call reads a live clone's
@@ -69,15 +71,35 @@ fn passed(input: &Value) {
     handle::handle("passed", input, None);
 }
 
+// A write put to the check state before it runs, which refuses one of held text or of a checked page and keeps the copy a held section is
+// written back from. One that a guard before this one refused runs no more, so it is not judged.
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
+fn written(event: &Event, session: &Session) -> Vec<Answer> {
+    if event.input[REFUSED] == true {
+        return Vec::new();
+    }
+    let held = timing::part("state", || handle::handle("edit", &event.input, None));
+    if held.is_empty() {
+        return Vec::new();
+    }
+    let text = handle::blocked_text(&held);
+    let rule = "frozen-while-checked";
+    log::fire("checks", "blocked", &text, rule, &event.input, session);
+    vec![Answer::Refuse(text)]
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.name == "PreToolUse" {
+        if WRITE_TOOLS.contains(&event.tool()) {
+            return written(event, session);
+        }
         return dispatched(event, session);
     }
     if event.name == "SubagentStop" {
         let _ = handle::handle("returned", &event.input, None);
         return Vec::new();
     }
-    if AFTER_TOOLS.contains(&event.tool()) {
+    if WRITE_TOOLS.contains(&event.tool()) {
         if !state_holds_snaps(&event.input) {
             return Vec::new();
         }

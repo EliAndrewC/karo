@@ -126,6 +126,10 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     }
@@ -211,6 +215,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S2103"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S2968"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -387,6 +395,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S2103"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S2968"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",
@@ -719,16 +731,20 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
-      "file": "scripts/make/tasks.mk",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
-      "file": "tests/hooks/test-checks-hooks.sh",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+      "file": "scripts/make/tasks.mk",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
       "file": "tests/hooks/test-checks-hooks.sh",
