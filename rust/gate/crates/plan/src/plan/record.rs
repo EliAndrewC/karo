@@ -12,7 +12,7 @@ use karo_os::iso::now;
 use karo_records::features::review_record::{self, PLAN_REVIEW};
 use serde_json::{json, Map, Value};
 
-use super::approach::{checklist, owe};
+use super::approach::{held, owe};
 use super::elsewhere::hint;
 use super::history::{keep, History};
 use super::rule_first;
@@ -591,7 +591,7 @@ fn judged_blocks(
     rule_first::rounds::keep(&mut out, spec_dir, review, (declared, &day));
     store(spec_dir, &was, &out)?;
     let root = &karo_records::features::lookup::place_of(spec_dir).0;
-    let owed: Vec<String> = if checklist(root, None).is_some() {
+    let owed: Vec<String> = if held(root) {
         redecided
             .iter()
             .map(|(t, key)| {

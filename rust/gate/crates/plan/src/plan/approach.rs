@@ -94,11 +94,19 @@ pub(super) fn checklist(root: &Path, domain: Option<&str>) -> Option<PathBuf> {
     own.or_else(|| there(MAP))
 }
 
-// Why `task`, whose line names no domain, is held where both checklists stand, or None.
+// Whether the tree asks an Approach at all: either checklist stands.
+pub(super) fn held(root: &Path) -> bool {
+    [MAP, TOOLING].iter().any(|page| root.join(page).is_file())
+}
+
+// Why `task`, whose line names no domain, is held where the tooling checklist stands, or None. A tree from before there were two has
+// the map page alone, and asks no domain.
 // PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused
 fn no_domain(root: &Path, task: &str) -> Option<String> {
-    let both = [MAP, TOOLING].iter().all(|page| root.join(page).is_file());
-    both.then(|| format!("{task} names no domain, so no checklist is its own and none is taken by default - write `kind: <kind>/map` in its file's header for work on the maps ({MAP}), or `kind: <kind>/tooling` for work on how we build them ({TOOLING}), then answer that one's part A"))
+    let map = root.join(MAP).is_file().then(|| {
+        format!("`kind: <kind>/map` in its file's header for work on the maps ({MAP}), or ")
+    });
+    root.join(TOOLING).is_file().then(|| format!("{task} names no domain, so no checklist is its own and none is taken by default - write {}`kind: <kind>/tooling` for work on how we build them ({TOOLING}), then answer that one's part A", map.unwrap_or_default()))
 }
 
 fn numbers(text: &str) -> Vec<u32> {
@@ -458,7 +466,12 @@ pub(super) fn refusal_of(
 ) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
     let domain = domain_of(root, spec_dir, task);
-    let path = checklist(root, domain)?;
+    if let Some(why) = no_domain(root, task).filter(|_| part_a && domain.is_none()) {
+        return Some(why);
+    }
+    // what a trigger owes a task of no domain is asked too, of the tooling page where it stands alone
+    let path = checklist(root, domain)
+        .or_else(|| checklist(root, Some("tooling")).filter(|_| domain.is_none()))?;
     if let Some(ahead) = future_refusal(&text, None, &|t| t == task || Some(t) == host) {
         return Some(ahead);
     }
@@ -471,9 +484,6 @@ pub(super) fn refusal_of(
     let whose = Whose { task, host };
     let tooling = domain == Some("tooling");
     if part_a {
-        if let Some(why) = no_domain(root, task).filter(|_| domain.is_none()) {
-            return Some(why);
-        }
         let part_a_text = if host.is_some() { &both } else { &text };
         if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), spec_dir) {
             return Some(why);

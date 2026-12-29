@@ -486,6 +486,7 @@ fn a_changed_decisions_block_owes_the_approach_answered_again() {
 
 // A bundle's one Decisions block is each listed task's, so a change to it after its CLEAR owes every one its Approach, and a bundle's one
 // re-answered block, reviewed beside it, answers for every one. Red where a heading is read for a single task alone.
+// The bundle's tree holds the tooling page alone, as this one does: red where the charge waits for the map page.
 // Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_bundle_s_changed_decisions_block_owes_each_listed_task_its_approach() {
@@ -497,7 +498,7 @@ fn a_bundle_s_changed_decisions_block_owes_each_listed_task_its_approach() {
         super::super::tests::feature_at(&root, Some(&format!("# p\n\n{first}")), None, "243-x");
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
-    let list = root.join("docs/process/approach-checklist.md");
+    let list = root.join("docs/process/tooling-checklist.md");
     std::fs::write(list, "## A. x\n\n1. one\n").unwrap();
     let review = |blocks: Value| {
         let got = json!({"blocks": blocks, "decisions": []});

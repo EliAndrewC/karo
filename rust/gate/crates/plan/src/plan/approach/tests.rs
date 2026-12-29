@@ -871,6 +871,24 @@ fn a_tooling_task_owes_every_item_of_its_page_and_its_stub_writes_them() {
     assert_eq!(super::numbers(&stub), part_items(&real_tooling(), "A"));
 }
 
+// The tree as this one stands, the tooling page alone. Catches a task of no domain passed because the map page is gone, and what a
+// trigger owes such a task lost with it.
+// Asserts TASK_APPROACH_ANSWERED.no_domain_refused.
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
+#[test]
+fn a_tree_with_the_tooling_page_alone_still_asks_a_domain() {
+    let (root, dir) = feature();
+    std::fs::remove_file(root.join(super::MAP)).unwrap();
+    std::fs::write(root.join(super::TOOLING), real_tooling()).unwrap();
+    task_files(&dir, "- [ ] T03 c\n");
+    let none = why(&dir, &root, "T03");
+    let held = none.starts_with("T03 names no domain") && !none.contains(super::MAP);
+    assert!(held, "{none}");
+    super::owe(&root, "999-x", "T03", "re-decided:x", "A", None);
+    let owed = refusal_of(&dir, &root, "T03", None, false).unwrap_or_default();
+    assert!(owed.contains("re-decided:x"), "{owed}");
+}
+
 // A checklist of the form that page has: eleven items of part A, a twelfth asked where written, and a part B.
 fn twelve_items() -> String {
     let items: String = (1..12)

@@ -22,7 +22,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
 **Refused**, by `make tick` and `make decide`:
 
 - `no_domain_refused`: a task whose line names no domain. Instead: `kind: <kind>/tooling` in its file's header. `make task-add` refuses
-  such a filing, no escape; `make tick` and `make decide` ask it only in a tree holding both checklists, so not here.
+  such a filing, no escape; `make tick` and `make decide` ask it in a tree holding the tooling checklist, as this one does.
 - `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves an item of part A it is asked unanswered. A bundle's
   block answers for each task its heading lists.
 - `asked_where_written`: an item the checklist marks `(asked where written)`, only where the block writes its number and leaves it empty.
@@ -34,7 +34,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 - `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
   on main, owes part B, of map work alone: no task here owes one, and nothing here rolls a cohort. A Decisions block reviewed again after a
-  CLEAR, changed by more than a typo, owes the Approach answered again; no tool charges it in a tree without the map checklist, so not here.
+  CLEAR, changed by more than a typo, owes the Approach answered again, charged in a tree holding either checklist.
 - `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one, tooling work aside, started since the feature's last tick.
 - `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
   those in flight.

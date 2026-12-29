@@ -130,3 +130,11 @@
   refused, and that one says it is a guess. An honest guess is a start; what the rule stops is its passing for proof that the work is done.
 - **Reopens**: a remedy from a task's line that the GM or a reviewer finds poor after it was built, its section having passed; or a task called
   done because it met a figure that turns out to have been a guess.
+
+## The domain and the charge are asked where the tooling checklist stands alone (2026-12-29, S2969)
+
+- **Weighed**: `no_domain_refused` and `trigger_owes` asked nothing once `d96f2db62b` took the map checklist away. Asking them where the
+  tooling page stands, against striking them from the card.
+- **Taken**: asked. A tree with the map page alone still asks no domain; part B is still charged only where the map page stands.
+- **Rejected**: striking them: the rules were decided, and only the move stopped the tool.
+- **Reopens**: a task refused for a domain it named, or one ticked with none.
