@@ -290,6 +290,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2092"
     },
     {
@@ -330,7 +334,15 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2286"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2289"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -351,6 +363,14 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2330"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2363"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -391,6 +411,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2650"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -658,11 +682,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2292"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2306"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2351"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -687,6 +719,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2650"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

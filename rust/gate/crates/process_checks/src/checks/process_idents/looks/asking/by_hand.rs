@@ -263,6 +263,11 @@ and change nothing.
 - Count only what happened after the change reached `develop`, at the time given. A time in the figure's words, such as \"over the last 7 days\",
   never reaches back past it: count from the landing or from that time's start, whichever is later. What came before is only what the count is
   compared with: it may stand in `how`, never in `value`. What the words count as it stands, lines of a file say, is counted as it stands now.
+- A case that a build from before the change made is none of the change's: the shared tools move to a new build minutes after `develop` does, and
+  took 28 once. Where a count past its line rests on cases of the first hour, look up when they moved, and leave out of `value` those a tool made
+  before that, named in `how`. `~/.cache/l7r-tools/running.log` has a line a move, with its time, the commit left and the commit taken; for a time
+  before its first line, find in `build.log` beside it the first `develop's <commit> is the tools' build` whose commit holds the change: they
+  moved shortly before the time in the `building` line after it. Where neither log says, count the case.
 - Where so little of the time in its words has passed since the landing that the count could still cross its line, answer `early`, or `nothing`
   where no occasion came; at look 3, the last, judge what has come. A count past its line already, of cases since the landing, is a miss.
 - Give no estimate. Look at two or three of the cases a count finds before you call it a miss: a case that the words do not mean is not one.

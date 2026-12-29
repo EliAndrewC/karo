@@ -9,6 +9,20 @@
   force runs them, and each is the record of its own results. No date in a script changes, as S2440 decided.
 - **Reopens**: a look whose script counted a log that had stopped.
 
+## A case the old build made is none of the change's (2026-12-29, S2650, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2559, not enough because the rule was too loose: it began the count at the landing on `develop`, and the
+  shared tools run the old build for some minutes more. S2351 reached `develop` on 2026-12-28 at 12:06:29Z and the tools by 12:34:30Z, after a
+  build of 28 minutes; the three hand-ins between (S2261, S2363, S2056) wrote the old line, none did since, and looks 1 and 2 both filed them.
+  Look 2 at S2289 filed one case more, written at 07:40:37Z while the first build that held the change still ran: 3 of the 143 misses agents had read.
+  **The cause**: a look takes the commit's landing for the moment the change began to work.
+- **Taken**: the agent's page and the card leave such a case out, and the page names the two logs that say when the tools moved. S2351's figure
+  names its own time, since its third look counts from the same landing.
+- **Rejected**: the start of every look moved to the tools' move. A hook text, a page or an agent's prompt works from its landing, a build that stands
+  still would hold every look back, and `running.log` begins on 2026-12-29.
+- **Rejected**: S2351's trigger taken out. Its other two figures are still to be read a third time.
+- **Reopens**: a miss filed whose cases the old build made; the same in a figure that a command prints, which this does not reach.
+
 ## What an agent said in a look's record is quoted, not cited (2026-12-28, S2713, `process_change_looked_at`)
 
 - **Weighed**: a first attempt. An agent's reason for F530.T21's figure named a rule of `EXPEDITE_BYPASSES_FULL_GATE` since taken out, and

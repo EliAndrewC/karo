@@ -44,6 +44,7 @@ fn stands(r: &Value) -> Vec<String> {
 // Would catch a figure left to a person that nobody is given, a miss that files nothing, one filed twice by a pass cut short, a use count
 // judged before its look, a figure the agent passed over left as if it were good, and an agent not told where the figure's words are defined
 // or that a time in them, the last 7 days say, never reaches back past the landing.
+// Would catch too an agent not told that a case the old build made after the landing is none of the change's, or where to see when the build moved.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
@@ -61,6 +62,8 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
         "since 2026-12-01T00:00:00Z. Its card: `docs/process/SOME_RULE/CLAUDE.md`.",
         "never reaches back past it: count from the landing or from that time's start, whichever is later.",
         "since the landing that the count could still cross its line, answer `early`",
+        "A case that a build from before the change made is none of the change's",
+        "`~/.cache/l7r-tools/running.log` has a line a move",
     ] {
         assert!(page.contains(part), "{part}\n{page}");
     }
