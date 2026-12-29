@@ -72,6 +72,7 @@ use new_files::{new_kept, report_path};
 
 mod gathered;
 mod moving;
+mod reclosed;
 use gathered::{committed, filed_aside};
 pub use moving::onto;
 use moving::{brought, moved, on_first_parent_line, under, UNDER};
@@ -368,8 +369,10 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         // the one writer's archive and roll-over, on the merged commit
         steps::step("archiving finished tasks and moving closed features");
         let (to, settled) = settled::after(tree, &tip, &to)?;
+        // before the second-task-line check, which would stop the filing on such a copy
+        let (to, reclosed) = reclosed::dropped(tree, &tip, &to)?;
         let told = match stopping(tree, &tip, &to)? {
-            Ok(told) => told,
+            Ok(told) => reclosed + &told,
             Err(stop) => {
                 onto(tree, &to, head)?;
                 return Ok(Err(stop));

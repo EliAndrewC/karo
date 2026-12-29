@@ -137,8 +137,12 @@ fn read_dir(d: &Path) -> Vec<Listed> {
 }
 
 // The standalone tasks' `files` in the order of their numbers, as a feature's lines stand: by name `S10` would come before `S2`, and the
-// run list offers the first.
+// run list offers the first. An open file whose id has a closed one too is a copy a merge put back, and is left out: that task is
+// finished, and nothing hands it out again. `shelf::astray` reads the files themselves and still names both.
 fn in_order(mut files: Vec<Listed>) -> Vec<Listed> {
+    let closed = files.iter().filter(|f| !f.open);
+    let closed: BTreeSet<String> = closed.map(|f| f.id().to_owned()).collect();
+    files.retain(|f| !f.open || !closed.contains(f.id()));
     files.sort_by_key(|f| {
         let name = f.path.rsplit('/').next().unwrap_or_default();
         let id = name.trim_start_matches('S').trim_end_matches(".md");

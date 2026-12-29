@@ -77,3 +77,11 @@
 - **Taken**: `filed_by_own_door` and `not_under_a_session`, here. 528 T90 turned this decision down for the queue's whole set, whose larger
   part, when a queue files and what its log says, stays where it was.
 - **Reopens**: a filing that no longer moves its tree.
+
+## A closed task's open copy taken out of the filing (2026-12-29, S2977)
+
+- **Weighed**: the clone's merges made to drop the copy, or the filing taking it out of the commit `staging` takes.
+- **Rejected**: the merges: a hand merge is git's own, and every copy reaches `staging` by a filing.
+- **Rejected**: every open file with a closed one taken out: another task under a used id would be lost, so the titles must match.
+- **Taken**: `file_staged/reclosed.rs`, and the standalone task list leaving such a copy out.
+- **Reopens**: a task standing in both folders on `staging`.

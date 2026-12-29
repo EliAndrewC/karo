@@ -272,6 +272,40 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
+// Catches a closed task's open file put back on `staging` by a filing, and a different task under a closed id taken out unsaid.
+#[test]
+fn a_closed_task_s_open_copy_is_taken_out_of_the_filing_and_another_task_under_its_id_is_kept() {
+    let w = World::new("file-staged-reclosed", UNSET);
+    let open = task_file(HOME, "T10");
+    let closed = "specs/closed/standalone-tasks/S20.md";
+    let copy = "specs/open/standalone-tasks/S20.md";
+    let text = "---\nid: S20\ntitle: done work\n---\n";
+    w.hand_in(&[(closed, text)]);
+    with_task(&w.root, "T10");
+    put(&w.root, copy, text);
+    let said = file(&w.root, "filed", &[open, copy.to_owned()], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("taken out: specs/open/standalone-tasks/S20.md"),
+        "{}",
+        said.stdout
+    );
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
+    assert!(held.contains(closed) && !held.contains(copy), "{held}");
+
+    let other = "---\nid: S20\ntitle: new work\n---\n";
+    let (kept, told) = super::reclosed::dropped(&w.root, STAGING, STAGING).unwrap();
+    assert_eq!((kept, told), (STAGING.to_owned(), String::new()));
+    put(&w.root, copy, other);
+    git(&w.root, &["add", copy]);
+    git(&w.root, &["commit", "-qm", "another task"]);
+    let head = w.rev("HEAD");
+    let (kept, told) = super::reclosed::dropped(&w.root, STAGING, &head).unwrap();
+    assert_eq!((kept, told), (head, String::new()));
+}
+
 // A file's text at `staging`'s tip, trimmed: what a filing put there, whatever the clone's own checkout holds.
 fn at_tip(w: &World, rel: &str) -> String {
     git(&w.root, &["show", &format!("{STAGING}:{rel}")])

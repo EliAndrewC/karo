@@ -165,6 +165,8 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         ("open", "S2"),
         ("open", "S2a"),
         ("open", "S10"),
+        // a closed task's open copy, which is offered to nobody
+        ("open", "S1"),
         ("closed", "S1"),
     ] {
         let p = t
