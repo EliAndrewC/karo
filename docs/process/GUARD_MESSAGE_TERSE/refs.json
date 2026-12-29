@@ -545,6 +545,10 @@
       "name": "S2277"
     },
     {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
+      "name": "494 T15"
+    },
+    {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
       "name": ".claude/agents/message-check.md"
     },
