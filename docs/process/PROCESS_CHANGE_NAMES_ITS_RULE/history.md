@@ -120,3 +120,17 @@
   most of what builders open under `docs/process/` belongs to no rule their task names.
 - **Measurements**: `measurements/2026-12-28/s2550-process-pages/results.md`.
 - **Reopens**: builders who open their rule's own pages as often as before, or an entry shown by its heading that its builder needed whole.
+
+## The places to write in a decision's pages are given as commands (2026-12-29, S2955, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after S2550, not enough because other: it gave the form of the entry and of the trigger, and no place for either. **The
+  cause**: the hand-in has each change written in pages that its builder has to open to find where. In a day after S2550, 168 of 189 builders
+  read their rule's history or `ident.json`; 143 of the 157 who read the history wrote in it, and 131 of 152 in the `ident.json`.
+- **Weighed**: S2474 and S2938 (who is shown the attempts) stand, and S2938's command gives the places too. 529 T12, 529 T03, S2066, S2544: other troubles.
+- **Taken**: three lines after the trigger's form: the history's end, by `cat >>`; the trigger, by a `sed` after the line that opens the list; the
+  lines of the rule on its card. By words and not line numbers in the first two, so that another's landing moves nothing.
+- **Taken**: S2550's figure and its line stay as they are: this change is what should move that count.
+- **Rejected**: a `make` command that writes both: it would hold a form that `make builder-checks` holds already.
+- **Rejected**: the count without the pages a builder writes in: it reads 46 of 189, and what those readings cost would be seen by nobody.
+- **Measurements**: `2026-12-29/s2955-places/results.md`.
+- **Reopens**: half or more of the builders shown the places still reading the history or the `ident.json`: then they read it for its words.

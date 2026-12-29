@@ -146,6 +146,7 @@ fn asked_of_the_tree_it_gives_the_rule_its_entries_and_the_trigger_s_form_whole(
     assert!(entries.contains(named), "{entries}");
     assert!(entries.contains("- STATUS: The status line (2026-12-24, 524 T13) [shares 524 T13]"));
     assert!(entries.contains("- WOKEN: The watchdog (2026-12-26, S9) [the same decision]"));
+    assert!(top.contains("cat >> docs/process/WOKEN/history.md"));
     let long = "word ".repeat(1_300);
     put(
         &dir,

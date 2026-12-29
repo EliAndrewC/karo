@@ -8,6 +8,7 @@
 //
 // WHAT A CHANGE NEEDS OF ITS DECISION'S PAGES IS HERE WHOLE (S2550): the rule's own words, the entries that name it and the form of the trigger
 // it owes. Told only where each stood, builders opened the card, the history and the `ident.json`, 7.2 M of price a day (2026-12-28).
+// And WHERE each is written, as commands (`rule_history/places.rs`, S2955).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -77,6 +78,11 @@ pub(super) fn shown(root: &Path, dir: &Path, (task, section): (&str, &str), said
     out += &named
         .first()
         .map_or_else(String::new, |rule| form(&own, rule));
+    let rules: Vec<(&str, &str)> = named
+        .iter()
+        .map(|rule| (rule.ident.as_str(), rule.rule.as_str()))
+        .collect();
+    out += &rule_history::places(root, &rules);
     out
 }
 

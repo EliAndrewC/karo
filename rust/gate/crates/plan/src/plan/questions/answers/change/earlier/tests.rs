@@ -80,3 +80,53 @@ fn the_rule_its_entries_and_the_trigger_s_form_are_shown_whole_within_the_room()
     assert!(said.contains(form) && said.contains("docs/process/A/ident.json"));
     assert!(!printed(&tree, (" ", "serves A.one"), open).contains("past_cases"));
 }
+
+// Would catch a builder left to open its rule's pages to learn where the entry, the trigger and the rule's words go; a command given for a page
+// that is not there or a list it would break; and the trigger asked of a second rule, or one history named twice.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
+#[test]
+fn the_places_to_write_are_given_as_commands_that_open_no_page() {
+    let tree = TempDir::new("change-earlier-place");
+    let mut open = WHOLE;
+    open[1] = "";
+    let rules = (" ", "changes A.one; serves A.two; serves B.three");
+    assert!(!printed(&tree, rules, open).contains("WHERE TO WRITE"));
+    put(
+        &tree,
+        "docs/process/A/CLAUDE.md",
+        "x\n\n- `one`: its words,\n  wrapped.\n- `two`: more.\n",
+    );
+    put(&tree, "docs/process/A/history.md", "## Tried (S5)\n");
+    put(&tree, "docs/process/B/history.md", "## Other (S6)\n");
+    let inline = "{\"triggers\": [{\"kind\": \"x\"}]}\n";
+    put(&tree, "docs/process/A/ident.json", inline);
+    assert!(!printed(&tree, rules, open).contains("sed -i"));
+    let ident = "{\n  \"triggers\": [\n    {\"kind\": \"x\"}\n  ]\n}\n";
+    put(&tree, "docs/process/A/ident.json", ident);
+    put(&tree, "docs/process/B/ident.json", ident);
+    let said = printed(&tree, rules, open);
+    let places = said.split("WHERE TO WRITE").nth(1).unwrap();
+    assert_eq!(
+        places.matches("cat >> docs/process/A/history.md").count(),
+        1
+    );
+    assert_eq!(
+        places.matches("cat >> docs/process/B/history.md").count(),
+        1
+    );
+    assert!(places.contains("lines 3-4 of docs/process/A/CLAUDE.md"));
+    assert!(places.contains("lines 5-5 of docs/process/A/CLAUDE.md"));
+    assert_eq!(places.matches("sed -i").count(), 1);
+    // the command as it is printed, run on the page
+    put(&tree, "mine", "    {\"kind\": \"looks\"},\n");
+    let command = places.split('`').find(|c| c.starts_with("sed")).unwrap();
+    let command = command.replace("<the file>", "mine");
+    let ran = std::process::Command::new("bash")
+        .args(["-c", &command])
+        .current_dir(&*tree)
+        .status();
+    assert!(ran.unwrap().success());
+    let text = std::fs::read_to_string(tree.join("docs/process/A/ident.json")).unwrap();
+    let read: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(read["triggers"][0]["kind"], "looks");
+}

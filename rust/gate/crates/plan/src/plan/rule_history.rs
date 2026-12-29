@@ -36,10 +36,12 @@ use super::histories::{self, Texts};
 use super::rule::{card, card_path, cited, split, HOME};
 
 mod left_out;
+mod places;
 mod same_files;
 mod trigger;
 mod words;
 pub(super) use left_out::{left_out, Left};
+pub(super) use places::places;
 pub(super) use same_files::same_files;
 pub(super) use trigger::trigger;
 
@@ -355,6 +357,7 @@ pub(super) fn report(
             let _ = writeln!(md, "Its card says: {words}");
         }
         md += &trigger("<task>", (ident, rule), true);
+        md += &places(root, &[(ident, rule)]);
     }
     let mut room = ROOM;
     let mut one = |e: &Entry, why: &str| match form {
