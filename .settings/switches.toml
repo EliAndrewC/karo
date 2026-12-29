@@ -57,12 +57,6 @@ why = "the GM, 2026-12-29: why not six, the designated work costs the same now o
 who = "Eli Courtwright"
 utc = "2026-12-29T15:04:33Z"
 
-[builds-outside]
-state = "b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 check check-develop land"
-why = "the GM, 2026-12-29, by Host: 'I wanted validation to move as well'"
-who = "Eli Courtwright"
-utc = "2026-12-29T19:22:02Z"
-
 [sonnet-builder-effort]
 state = "low"
 why = "the GM, 2026-12-29: nothing measured says medium is better than low; low for every builder and agent"

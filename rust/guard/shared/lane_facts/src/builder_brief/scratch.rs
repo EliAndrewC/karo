@@ -100,7 +100,7 @@ mod tests {
         }
         let row = |takes: &str, value: &str| serde_json::json!({"takes": takes, "default": value});
         let list = serde_json::json!({
-            AT: row("folder", &drive.to_string_lossy()), "builds-outside": row("trees", "")
+            AT: row("folder", &drive.to_string_lossy()), "builds-inside": row("trees", "none")
         });
         std::fs::write(d.path().join("c/.settings/knobs.json"), list.to_string()).unwrap();
         let kept = common.join("karo-tmp-kept/builders");

@@ -4,13 +4,15 @@ The build caches are kept in folders of the main checkout on the host, so a rebu
   line of the root `CLAUDE.md`: `.cargo-cache` at `~/.cache/l7r-cargo-target`, every tree's cargo builds but those of
   `outside_by_setting`, and `.tools-cache` at `~/.cache/l7r-tools`, the built `karo-gate`, `karo-rust` and `karo-guard`. Nothing else
   under `~/.cache` is kept.
-- `outside_by_setting`: the trees that the setting `builds-outside` names - builders', and `check`, `check-develop` and `land` - have a link where their folder in
-  `~/.cache/l7r-cargo-target` would stand, to one of the same name on the external drive (`builds-outside-at`). As a tree is handed to a
-  builder, and before each run of a runner in its own, the drive is looked for by its marker and a small file written, synced and read back. With no drive the tree gets a plain folder
-  on the laptop at once; any other move waits until no process uses the folder. A moved folder starts empty. The coordinator's tree never moves. To change the share: `make tiers SET=builds-outside="b1 b2" REASON="<why>"`, `none` for all inside. What the
-  value is judged by: `.settings/sheets/builds-outside.md`.
+- `outside_by_setting`: every tree's build folder stands on the external drive (`builds-outside-at`), a link to it where the folder in
+  `~/.cache/l7r-cargo-target` would stand, but for the trees that the setting `builds-inside` names, or `all`. That holds for a builder's, a
+  runner's, the coordinator's and a copy's. As a tree is handed to a builder, before each run of a runner in its own and as a run
+  begins in any other, the drive is looked for; the launchers make a folder that is not there yet in the same place. With no drive the tree
+  gets a plain folder on the laptop at once; any other move waits until no process uses the folder, and a builder's until its next handout. A
+  moved folder starts empty. To keep one inside: `make tiers SET=builds-inside="b1 b2" REASON="<why>"`, `all` for every one. What the value is
+  judged by, and what is no build folder and stays: `.settings/sheets/builds-inside.md`.
 - `tool_targets_outside`: the two folders the shared tools are compiled in, `target` and `side/target` of `~/.cache/l7r-tools`, are links to the
-  external drive's `l7r-tools/` while it is there and `builds-outside` is not `none`. Each build looks first, as a tree's hand-out does. With no
+  external drive's `l7r-tools/` while it is there and `builds-inside` is not `all`. Each build looks first, as a tree's hand-out does. With no
   drive, or one lost under the build, it takes an empty folder on the laptop and goes on. The kept programs that calls run stay on the laptop.
 - `lost_drive_is_no_red`: a run that ends red as its drive went away is made again on the laptop's drive, in an empty folder that stays there
   an hour, and is no change's red: a builder's checks and promotion's at once, validation's gate as its batch's next attempt.

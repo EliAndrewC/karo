@@ -532,7 +532,11 @@ elif stale || failed_builder; then
       case $EVENT in messages|deps|trace) tools_own karo-guard "$EVENT"; ! tools_unedited "$TREE" "$(cat "$kept/commit")" "${TOOLS_OWN_IN[@]}" || said=1 ;; esac
       own_way="; KARO_GUARD_OWN_BUILD=1 builds and runs the tree's own"; [ -z "$spare" ] || own_way=
       [ -n "$said" ] || echo "karo-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change)$own_way" >&2
-    elif stale; then mkdir -p "$TARGET" && build; fi
+    elif stale; then
+      # GUARD_EDIT_OK: S2911 - where a new build folder stands; no refusal changed
+      [ -d "$TARGET" ] || { [ -r "$HERE/lib/build-folder.sh" ] && . "$HERE/lib/build-folder.sh" && build_folder "$TREE" "$TARGET"; }
+      mkdir -p "$TARGET" && build
+    fi
   fi
 fi
 # KARO_GUARD_PRINT_FRESH=1 (T205): the good binary, built above when stale, printed where no source is newer than it (exit 1 where

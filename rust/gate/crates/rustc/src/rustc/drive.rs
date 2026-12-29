@@ -1,11 +1,27 @@
 // A run whose build folder is on the external drive (`karo_lane_facts::builds_outside`), when the drive goes away. A builder's folder is
 // placed as its tree is handed out and a runner's before each `make`; this is the look at each run after that, so that a builder at work
-// goes on with no new handout.
+// goes on with no new handout. A tree nobody hands out, the coordinator's or a copy, has its folder placed here too ([`placed`]).
 
 use std::path::Path;
 
 use karo_gate_core::Reply;
-use karo_lane_facts::builds_outside;
+use karo_lane_facts::builds_outside::{self, Share};
+use karo_text::{builder_pool, layout};
+
+// The build folder `target` of `tree` put on the drive that the settings name, as a run begins: the line that says what was done. Only one
+// in `caches`, the account's own: a test's home or a target given by name is never led to the real drive.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
+pub(super) fn placed(tree: &Path, target: &Path, caches: &Path) -> String {
+    let share = || {
+        let common = layout::common_dir(tree).filter(|_| target.parent() == Some(caches))?;
+        let mut pool = builder_pool::read_all(&common).into_iter();
+        let held = pool.any(|t| t.tree == tree && !t.coordinator());
+        Some((Share::of(&common)?, held))
+    };
+    share().map_or_else(String::new, |(share, held)| {
+        builds_outside::begun(&share, caches, tree, held, Path::new("/proc"))
+    })
+}
 
 // The checks `run` over the build folder `cache`. With the drive away the folder is an empty one on the laptop's drive first; a red run
 // that the drive went away under is made again there, once, and its own output dropped. `say` is given the line that says so.

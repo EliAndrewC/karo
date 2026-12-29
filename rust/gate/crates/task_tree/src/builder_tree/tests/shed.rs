@@ -266,7 +266,7 @@ fn a_handout_puts_its_tree_on_the_external_drive_and_a_drop_takes_it_off() {
     };
     put(&drive.join(karo_lane_facts::builds_outside::MARKER), "");
     let rows = serde_json::json!({
-        "builds-outside": {"takes": "trees", "default": "b1"},
+        "builds-inside": {"takes": "trees", "default": "none"},
         "builds-outside-at": {"takes": "folder", "default": drive},
     });
     let list = karo_lane_facts::knobs::list::LIST;

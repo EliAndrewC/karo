@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".settings/sheets/builds-outside.md",
+      "file": ".settings/sheets/builds-inside.md",
       "citation": "<!-- PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting -->"
     },
     {
@@ -38,6 +38,10 @@
       "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/drive.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
     },
@@ -70,8 +74,16 @@
       "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
       "file": "scripts/container/setup-dev-env.sh",
       "citation": "# PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount"
+    },
+    {
+      "file": "scripts/hooks/lib/build-folder.sh",
+      "citation": "# PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
@@ -80,7 +92,7 @@
   ],
   "named_by": [
     ".gitignore",
-    ".settings/sheets/builds-outside.md",
+    ".settings/sheets/builds-inside.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -117,21 +129,27 @@
     "rust/guard/shared/lane_facts/src/builds_outside/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "scripts/container/setup-dev-env.sh",
+    "scripts/hooks/lib/build-folder.sh",
     "scripts/hooks/lib/tool-refresh.sh",
-    "tests/hooks/test-karo-gate.23.sh"
+    "tests/hooks/test-karo-gate.23.sh",
+    "tests/hooks/test-karo-gate.24.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/CLAUDE.md",
-      "name": ".settings/sheets/builds-outside.md"
+      "name": ".settings/sheets/builds-inside.md"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
-      "name": ".settings/sheets/builds-outside.md"
+      "name": ".settings/sheets/builds-inside.md"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "S2737"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "S2817"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
@@ -144,6 +162,10 @@
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "S2855"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "S2911"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
@@ -182,6 +204,10 @@
       "name": "S2855"
     },
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "S2911"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh",
       "name": "rust/gate/crates/lane"
     },
@@ -216,7 +242,7 @@
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount"
     },
     {
-      "file": ".settings/sheets/builds-outside.md",
+      "file": ".settings/sheets/builds-inside.md",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
@@ -300,8 +326,16 @@
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/drive.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/drive/tests.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drive/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -360,12 +394,20 @@
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount"
     },
     {
+      "file": "scripts/hooks/lib/build-folder.sh",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside"
     },
     {
       "file": "tests/hooks/test-karo-gate.23.sh",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.24.sh",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     }
   ]
 }

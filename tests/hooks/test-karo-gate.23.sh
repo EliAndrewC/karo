@@ -18,9 +18,9 @@ for c in gate gate/crates/rustc guard shop/two_words; do echo 'fn a() {}' > "$M/
 mkdir "$M/.settings/project"; echo 'run = "project rust/shop/two_words"' > "$M/.settings/project/x.toml"  # a project's own program, kept under `side/`
 echo word > "$M/NOTE"
 git init -q -b develop "$M"
-setting() { printf '{\n  "builds-outside": {\n    "default": "%s"\n  },\n  "builds-outside-at": {\n    "default": "%s"\n  }\n}\n' "$1" "$OUT" > "$M/.settings/knobs.json"; }
+setting() { printf '{\n  "builds-inside": {\n    "default": "%s"\n  },\n  "builds-outside-at": {\n    "default": "%s"\n  }\n}\n' "$1" "$OUT" > "$M/.settings/knobs.json"; }
 commit() { git -C "$M" add -A; git -C "$M" commit -qm "${1:-c}"; }
-setting "b1 b2"; commit
+setting b1; commit
 cat > "$TMP/cargo" <<'EOS'
 #!/usr/bin/env bash
 tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bins=
@@ -101,10 +101,10 @@ is "lost under the build: built again on the laptop, develop not failed" "ran ka
 : > "$OUT/.karo-drive-present"; rm -rf "$TOOLS/side/target"; echo 'fn s() {}' >> "$M/rust/shop/two_words/src/main.rs"; commit s; : > "$PULL"; side
 is "...the project program's too" "ran karo-shop-two-words in ext/l7r-tools/side/target,ran karo-shop-two-words in tools/side/target $(tip)" "$(ran) $(cat "$TOOLS/side/karo-shop-two-words/commit")"
 
-# 6. the setting at `none`: back on the laptop, with the drive still there
+# 6. the setting at `all`: back on the laptop, with the drive still there
 # Asserts BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside.
 : > "$OUT/.karo-drive-present"; code g; refresh; is "(on the drive)" "ran karo-gate in ext/l7r-tools/target" "$(ran)"
-setting none; code h; refresh; is "none: on the laptop" "ran karo-gate in tools/target" "$(ran)"
+printf '[builds-inside]\nstate = "all"\nwhy = "w"\n' > "$M/.settings/switches.toml"; code h; refresh; is "all, set since: on the laptop" "ran karo-gate in tools/target" "$(ran)"
 ln -s "$TMP/far" "$TMP/link"; mkdir "$TMP/far"; rm -rf "$TOOLS/target"; mv -T "$TMP/link" "$TOOLS/target"; code i; refresh
 is "a link somebody else made stays" "ran karo-gate in far" "$(ran)"
 exit "$FAILED"

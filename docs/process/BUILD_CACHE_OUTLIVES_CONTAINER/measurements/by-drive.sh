@@ -10,7 +10,7 @@
 set -euo pipefail
 from=${1:?from, ISO UTC} to=${2:?to, ISO UTC}
 who=${3:-}
-events=${EVENTS:-$(git rev-parse --path-format=absolute --git-common-dir)/l7r-events}
+events=${EVENTS:-$(git rev-parse --path-format=absolute --git-common-dir)/karo-events}
 rows=$(mktemp); trap 'rm -f "$rows"' EXIT
 grep -h '"drive":' "$events"/*.jsonl | jq -Rc --arg a "$from" --arg b "$to" --arg w "$who" \
   'fromjson? | select(.ev == "Phase" and .drive != null and (.step | IN("build", "check", "cover-build", "lint", "tool-build")) and .t0[:19] >= $a[:19] and .t0[:19] < $b[:19] and ($w != "builders" or (.code == 0 and ((.clone // "") | test("/b[0-9]+$")))))' > "$rows" || true

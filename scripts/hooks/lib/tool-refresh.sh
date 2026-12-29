@@ -128,17 +128,15 @@ tools_cargo() {
 # unplugged drive stops no call; the next build takes an empty folder on the image, one full rebuild, and so does one it is lost under.
 # PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside
 
-# tools_drive: DRIVE_AT, the tools' folder on the external drive; empty where `builds-outside` is `none`, or the drive is not there: no
+# tools_drive: DRIVE_AT, the tools' folder on the external drive; empty where `builds-inside` is `all`, or the drive is not there: no
 # marker, or a small file written there does not read back once synced (as `builds_outside::there`)
 tools_drive() {
-  local knobs at tried
+  local at tried
   DRIVE_AT=
   tools_first "$TOOLS/on"
-  knobs=$(cat "$TOOLS_LINE/.settings/knobs.json" 2>/dev/null) || return 0
-  [[ $knobs =~ \"builds-outside\":[^}]*\"default\":\ *\"([^\"]+)\" ]] && [ "${BASH_REMATCH[1]}" != none ] || return 0
-  [[ $knobs =~ \"builds-outside-at\":[^}]*\"default\":\ *\"([^\"]+)\" ]] || return 0
-  at=${BASH_REMATCH[1]} tried=$at/.karo-drive-tried-$BASHPID
-  [ -f "$at/.karo-drive-present" ] || return 0
+  declare -F build_folder_drive > /dev/null || . "${BASH_SOURCE[0]%/*}/build-folder.sh" || return 0
+  build_folder_drive "$TOOLS_LINE" && [ "$BUILDS_INSIDE" != all ] || return 0
+  at=$BUILDS_AT tried=$BUILDS_AT/.karo-drive-tried-$BASHPID
   if { echo tried > "$tried" && sync "$tried" && [ "$(< "$tried")" = tried ]; } 2>/dev/null; then DRIVE_AT=$at/l7r-tools; fi
   rm -f "$tried" 2>/dev/null
   return 0

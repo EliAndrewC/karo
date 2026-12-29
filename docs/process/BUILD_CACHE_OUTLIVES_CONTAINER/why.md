@@ -13,6 +13,10 @@ line in `.gitignore`, and every tree then compiled from nothing.
   - Why a marker and a write: with the drive away its folder may stand empty, and an unplugged drive still answers some reads from memory.
   - Why a folder starts empty: cargo judges a file by its time, so a half-written one from an unplugged drive would pass as built. It costs
     a tree one full rebuild at each move.
+  - Why a list of what stays and not of what goes: until 2026-12-29 the setting named the trees outside, and each folder nobody had thought of, the
+    coordinator's and every copy's, was made on the laptop without a word.
+  - Why a builder's plain folder is not moved as its run begins: it would lose its builds in the middle of its work.
+  - Why no checkout: work that is not committed would go with the drive.
   - Why not whole `l7r-tools`: ruled out on 2026-12-25, over comparisons of paths that a link breaks.
   - The limit: a drive unplugged and put back between two runs is not noticed, its folder kept.
 - `tool_targets_outside`: of 3.8 GB in the tool builds' files in five minutes, 2.0 were in `target` (2026-12-29). They are made again from the

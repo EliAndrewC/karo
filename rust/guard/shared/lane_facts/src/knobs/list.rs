@@ -13,8 +13,6 @@ use std::sync::{Arc, LazyLock};
 use karo_text::kept_text;
 use serde_json::{Map, Value};
 
-use crate::builds_outside;
-
 // The list, under the tree that holds the record.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = ".settings/knobs.json";
@@ -52,7 +50,7 @@ pub enum Takes {
     Whole,
     // `number`: a number, 0 or more, a decimal point allowed.
     Number,
-    // `trees`: pool trees by name, a space between, none of them a tool's; or `none`.
+    // `trees`: trees by name, a space between; or `all`, or `none`.
     Trees,
     // `folder`: an absolute path.
     Folder,
@@ -137,8 +135,7 @@ impl Knob {
             Takes::Whole => "a whole number, 0 or more".to_owned(),
             Takes::Number => "a number, 0 or more (2.5)".to_owned(),
             Takes::Trees => {
-                "builders' and runners' trees, a space between (b1 b2 land check check-develop), or none; never the coordinator's"
-                    .to_owned()
+                "trees by name, a space between (b1 land coordinator), or all, or none".to_owned()
             }
             Takes::Folder => "a folder's absolute path".to_owned(),
         }
@@ -182,9 +179,7 @@ impl Knob {
             Takes::Number => value
                 .parse::<f64>()
                 .is_ok_and(|n| n.is_finite() && n >= 0.0),
-            Takes::Trees => value
-                .split(' ')
-                .all(|t| target(t) && builds_outside::may_move(t)),
+            Takes::Trees => value.split(' ').all(target),
             Takes::Folder => value.len() > 1 && Path::new(value).is_absolute(),
         };
         if fits {

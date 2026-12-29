@@ -217,7 +217,7 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
     let home = karo_lane_facts::knobs::clone_of(&w.clone.join(".git")).join(".settings");
     std::fs::create_dir_all(&home).unwrap();
     let list = serde_json::json!({
-        "builds-outside": {"takes": "trees", "default": ""},
+        "builds-inside": {"takes": "trees", "default": "none"},
         "builds-outside-at": {"takes": "folder", "default": drive}
     });
     std::fs::write(home.join("knobs.json"), list.to_string()).unwrap();

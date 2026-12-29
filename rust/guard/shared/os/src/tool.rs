@@ -285,7 +285,8 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
 
 // The account's home as `/etc/passwd` holds it for this process's user, which the launcher reads in place of `HOME` (a fixture may
 // set that).
-pub(crate) fn account_home() -> Option<std::path::PathBuf> {
+#[must_use]
+pub fn account_home() -> Option<std::path::PathBuf> {
     use std::os::unix::fs::MetadataExt;
     let uid = std::fs::metadata("/proc/self").ok()?.uid().to_string();
     let passwd = std::fs::read_to_string("/etc/passwd").ok()?;

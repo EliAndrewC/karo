@@ -361,7 +361,7 @@ fn a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_
     let set = karo_lane_facts::knobs::clone_of(&c.mirror.join(".git")).join(".settings");
     std::fs::create_dir_all(&set).unwrap();
     let list = serde_json::json!({
-        "builds-outside": {"takes": "trees", "default": "b1"},
+        "builds-inside": {"takes": "trees", "default": "none"},
         "builds-outside-at": {"takes": "folder", "default": drive}
     });
     std::fs::write(set.join("knobs.json"), list.to_string()).unwrap();

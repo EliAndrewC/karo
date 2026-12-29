@@ -6,7 +6,7 @@ use std::path::Path;
 use karo_lane_facts::builds_outside::MARKER;
 use karo_os::tempdir::TempDir;
 
-use super::{run, Reply};
+use super::{placed, run, Reply};
 
 // What `codes`' runs, one each, came to over a folder that is on the drive (`out`), whose marker goes before the first (`before`) or under
 // it: the exit, how often it ran, the lines said, and whether the folder is on the drive still.
@@ -58,4 +58,19 @@ fn a_run_goes_on_at_home_where_the_drive_went_away_and_any_other_red_stands() {
         ran("drive-before", &[0], true, Some("before")),
         (0, 1, 1, false)
     );
+}
+
+// Would catch: the coordinator's folder left on the laptop, one of a tree of the pool emptied under its builder, or a target given by name or
+// in a test's home led to the drive.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_run_places_the_folder_of_a_tree_that_nobody_hands_out() {
+    let w = karo_os::testkit::knobs::outside("drive-placed", "b1");
+    assert_eq!(placed(&w.tree, &w.cache, &w.caches), "");
+    let main = w.repo.checkout.canonicalize().unwrap();
+    let own = w.caches.join(main.file_name().unwrap());
+    assert_eq!(placed(&main, &own, Path::new("/home/x")), "");
+    assert_eq!(placed(Path::new("/"), &own, &w.caches), "");
+    assert!(placed(&main, &own, &w.caches).contains("now, empty"));
+    assert!(own.is_symlink() && !w.cache.is_symlink());
 }

@@ -11,7 +11,7 @@ set -euo pipefail
 span=${1:-0}
 cache=$HOME/.cache common=$(git rev-parse --path-format=absolute --git-common-dir) out=/ext/builds
 declare -A drive=([image]=$cache/l7r-cargo-target [laptop]=$HOME/.claude [external]=$out)
-[ -e "$out/.l7r-drive-present" ] || unset 'drive[external]'
+[ -e "$out/.karo-drive-present" ] || unset 'drive[external]'
 # read_drive <name>: writes, sectors written, milliseconds waited, milliseconds busy
 read_drive() { awk -v d="$(basename "$(findmnt -no SOURCE -T "${drive[$1]}" | sed 's/\[.*//')")" '$3 == d {print $8, $10, $11, $13}' /proc/diskstats; }
 stamp=$(mktemp); trap 'rm -f "$stamp"' EXIT
@@ -38,7 +38,7 @@ in_files() {
   { find -H "$@" -xdev -type f -newer "$stamp" -printf '%s %H/%P %i\n' 2>/dev/null || true; } | awk -v w="$said" -v at="$cache/l7r-cargo-target/" '
     seen[$NF]++ { next }
     { s += $1; n++; p = $2
-      if (index(p, at) == 1) p = substr(p, length(at) + 1); else sub(/^.*\/(\.git|l7r-tools|l7r-sccache|tmp)\//, "", p)
+      if (index(p, at) == 1) p = substr(p, length(at) + 1); else sub(/^.*\/(\.git|l7r-tools|karo-sccache|tmp)\//, "", p)
       sub(/\/.*/, "", p); by[p] += $1 }
     END { printf "  %s\t%.0f MB in %d files", w, s / 1e6, n
       for (k = 0; k < 5; k++) { top = ""; for (p in by) if (by[p] >= 1e6 && (top == "" || by[p] > by[top])) top = p
@@ -46,14 +46,12 @@ in_files() {
       print "" }'
 }
 inside=() outside=()
-for d in "$cache"/l7r-cargo-target/b[0-9]*; do if [ -L "$d" ]; then outside+=("$d"); else inside+=("$d"); fi; done
+for d in "$cache"/l7r-cargo-target/*; do if [ -L "$d" ]; then outside+=("$d"); elif [ -d "$d" ]; then inside+=("$d"); fi; done
 echo "in files, over the stretch:"
-[ ${#inside[@]} -eq 0 ] || in_files "image: builders' build folders" "${inside[@]}"
-mapfile -t rest < <(find "$cache/l7r-cargo-target" -mindepth 1 -maxdepth 1 -type d ! -name 'b[0-9]*')
-in_files "image: every other build folder" "${rest[@]}"
+[ ${#inside[@]} -eq 0 ] || in_files "image: build folders" "${inside[@]}"
 in_files "image: tool builds" "$cache/l7r-tools"
 [ ! -d "$out/l7r-tools" ] || in_files "external: the tools' targets" "$out/l7r-tools"
 in_files "image: git and its logs" "$common"
-in_files "laptop: sccache" "$cache/l7r-sccache"
+in_files "laptop: sccache" "$cache/karo-sccache"
 in_files "laptop: /tmp" /tmp
-[ ${#outside[@]} -eq 0 ] || in_files "external: builders' build folders" "${outside[@]}"
+[ ${#outside[@]} -eq 0 ] || in_files "external: build folders" "${outside[@]}"

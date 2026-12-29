@@ -8,7 +8,7 @@ use karo_os::testkit::knobs::recorded;
 use serde_json::json;
 
 use super::{
-    away, drive, lost, outside, placed, removed, there, Share, LAPTOP, LOST, MARKER, WENT,
+    away, begun, drive, lost, outside, placed, removed, there, Share, LAPTOP, LOST, MARKER, WENT,
 };
 
 struct World {
@@ -16,7 +16,7 @@ struct World {
     share: Share,
 }
 
-// A drive with its marker, a build cache with a warm `b1`, and a process table with nobody in it; b1 and the coordinator's tree are named.
+// A drive with its marker, a build cache with a warm `b1`, and a process table with nobody in it; the coordinator's tree is kept inside.
 fn world(name: &str) -> World {
     let dir = TempDir::new(name);
     let at = dir.path().join("ext/builds");
@@ -25,9 +25,11 @@ fn world(name: &str) -> World {
     }
     std::fs::write(at.join(MARKER), "").unwrap();
     symlink("/", dir.path().join("proc/7/cwd")).unwrap();
-    let trees = ["b1", "coordinator"].map(str::to_owned).to_vec();
     World {
-        share: Share { at, trees },
+        share: Share {
+            at,
+            inside: vec!["coordinator".to_owned()],
+        },
         dir,
     }
 }
@@ -51,11 +53,11 @@ fn empty(dir: &Path) -> bool {
     std::fs::read_dir(dir).unwrap().next().is_none()
 }
 
-// Would catch: a named tree left on the laptop, one moved again at each handout and so always cold, old builds taken over from a drive
+// Would catch: a tree left on the laptop, one moved again at each handout and so always cold, old builds taken over from a drive
 // that was away, or the laptop's copy left to fill its disk.
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
-fn a_named_tree_is_moved_out_empty_once_and_back_when_the_setting_drops_it() {
+fn a_tree_is_moved_out_empty_once_and_back_when_the_setting_names_it() {
     let mut w = world("outside-move");
     let out = w.at("ext/builds/b1");
     std::fs::create_dir_all(out.join("half-written")).unwrap();
@@ -84,9 +86,9 @@ fn a_named_tree_is_moved_out_empty_once_and_back_when_the_setting_drops_it() {
     let first = std::mem::replace(&mut w.share.at, other.clone());
     assert!(w.placed("b1").contains("ext/other now"));
     assert!(!first.join("b1").exists() && other.join("b1").is_dir());
-    // dropped by the setting: a plain folder, the drive's copy gone
-    w.share.trees = vec!["none".to_owned()];
-    assert!(w.placed("b1").contains("no longer names it"));
+    // kept by the setting: a plain folder, the drive's copy gone
+    w.share.inside = vec!["all".to_owned()];
+    assert!(w.placed("b1").contains("keeps it there"));
     assert!(!w.cache().is_symlink() && empty(&w.cache()) && !other.join("b1").exists());
     assert_eq!(w.placed("b1"), "");
 }
@@ -108,11 +110,11 @@ fn a_drive_away_gives_a_plain_folder_at_once_and_a_folder_in_use_is_not_moved() 
         std::fs::remove_file(w.at("proc/7/fd/3")).unwrap();
     }
     assert!(w.placed("b1").contains("now, empty"));
-    // held on the drive by its real path, as /proc names it, when the setting drops it
+    // held on the drive by its real path, as /proc names it, when the setting keeps it inside
     symlink(w.at("ext/builds/b1/debug"), w.at("proc/7/exe")).unwrap();
-    let named = std::mem::take(&mut w.share.trees);
+    let inside = std::mem::replace(&mut w.share.inside, vec!["b1".to_owned()]);
     assert!(w.placed("b1").contains("a process uses it"));
-    w.share.trees = named;
+    w.share.inside = inside;
     // the drive away: the holder does not matter
     std::fs::remove_file(&marker).unwrap();
     let said = w.placed("b1");
@@ -122,12 +124,12 @@ fn a_drive_away_gives_a_plain_folder_at_once_and_a_folder_in_use_is_not_moved() 
     assert!(!w.cache().is_symlink() && empty(&w.cache()));
 }
 
-// Would catch: the coordinator's folder moved because the setting was edited by hand to name it, or a tree moved that nothing names.
+// Would catch: a tree the setting keeps inside moved, or a copy named as another folder of the drive's, which it would empty.
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
-fn the_coordinators_tree_and_an_unnamed_one_never_move() {
+fn a_tree_kept_inside_or_named_as_another_folder_of_the_drive_never_moves() {
     let w = world("outside-roles");
-    for tree in ["coordinator", "b7", "land"] {
+    for tree in ["coordinator", "scratch", "l7r-tools", "lost+found"] {
         std::fs::create_dir_all(w.at("l7r-cargo-target").join(tree)).unwrap();
         assert_eq!(w.placed(tree), "");
         assert!(!w.at("l7r-cargo-target").join(tree).is_symlink());
@@ -201,17 +203,17 @@ fn a_build_names_the_drive_its_folder_is_on() {
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
 fn the_share_is_the_records() {
-    let set = json!({"builds-outside": {"state": "b3 b4"}, "builds-outside-at": {"state": "/x"}});
+    let set = json!({"builds-inside": {"state": "b3 b4"}, "builds-outside-at": {"state": "/x"}});
     let (t, common) = recorded("outside-share", &set);
     assert_eq!(Share::of(&common), None);
     let rows = json!({
-        "builds-outside": {"takes": "trees", "default": "none"},
+        "builds-inside": {"takes": "trees", "default": "none"},
         "builds-outside-at": {"takes": "folder", "default": "/ext"},
     });
     std::fs::write(t.path().join(crate::knobs::list::LIST), rows.to_string()).unwrap();
-    let trees = ["b3", "b4"].map(str::to_owned).to_vec();
+    let inside = ["b3", "b4"].map(str::to_owned).to_vec();
     let at = PathBuf::from("/x");
-    assert_eq!(Share::of(&common), Some(Share { at, trees }));
+    assert_eq!(Share::of(&common), Some(Share { at, inside }));
 }
 
 // A tool build's line that called the drive the laptop would hide what the tools' targets write there.
@@ -274,14 +276,86 @@ fn a_drive_back_already_is_known_by_what_the_run_said() {
     assert_eq!(lost(&w.cache(), &was, said), None);
 }
 
-// Would catch: a runner's folder that the setting names and that is not moved, though the drive is there.
+// Would catch: a runner's folder that is not moved, though the drive is there.
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
-fn a_runners_tree_is_moved_where_the_setting_names_it() {
-    let mut w = world("outside-runners");
-    w.share.trees = super::RUNNERS.map(str::to_owned).to_vec();
+fn a_runners_tree_is_moved_as_a_builders_is() {
+    let w = world("outside-runners");
     for tree in super::RUNNERS {
         assert!(w.placed(tree).contains("now, empty"), "{tree}");
         assert!(w.at("ext/builds").join(tree).is_dir());
     }
+}
+
+// Would catch: a copy that builds in the drive's large scratch taken for one whose drive is away, for want of a marker beside its folder, and
+// brought to the laptop by its first run; or one in the repository's own scratch asked for a drive.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive.
+#[test]
+fn a_copy_that_builds_in_the_large_scratch_is_on_the_drive_its_scratch_is_on() {
+    let w = world("outside-copy");
+    let build = |of: &str| w.at(of).join("s1-copy-target/s1-copy-build");
+    let (out, kept) = (build("ext/builds/scratch"), build("karo-tmp-kept/builders"));
+    std::fs::remove_dir_all(w.cache()).unwrap();
+    symlink(&out, w.cache()).unwrap();
+    assert!(!away(&w.cache()));
+    assert_eq!(drive(&w.cache()), w.share.at.display().to_string());
+    let was = outside(&w.cache()).unwrap();
+    assert_eq!(lost(&w.cache(), &was, "error[E0308]"), None);
+    std::fs::remove_file(w.share.at.join(MARKER)).unwrap();
+    assert!(away(&w.cache()));
+    std::fs::remove_file(w.cache()).unwrap();
+    symlink(&kept, w.cache()).unwrap();
+    assert!(!away(&w.cache()));
+    assert_eq!(
+        (outside(&w.cache()), drive(&w.cache())),
+        (None, LAPTOP.to_owned())
+    );
+}
+
+// Would catch: a clone's or a copy's folder made on the laptop because no list names it, a builder's emptied in the middle of its work or one
+// something runs from, a copy's link in the scratch led elsewhere, or the coordinator's left outside once the setting keeps it in.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_run_in_a_tree_nobody_hands_out_places_its_folder() {
+    let mut w = world("outside-begun");
+    let caches = w.at("l7r-cargo-target");
+    let run =
+        |w: &World, tree: &str, held| begun(&w.share, &caches, &w.at(tree), held, &w.at("proc"));
+    // new, whoever holds its tree: outside at once
+    assert!(run(&w, "copy", false).contains("now, empty"));
+    assert!(run(&w, "b2", true).contains("now, empty"));
+    // there already: a builder's stays, another's moves unless something runs from it
+    assert_eq!(run(&w, "b1", true), "");
+    symlink(w.cache().join("debug/x"), w.at("proc/7/exe")).unwrap();
+    assert_eq!(run(&w, "b1", false), "");
+    std::fs::remove_file(w.at("proc/7/exe")).unwrap();
+    assert!(run(&w, "b1", false).contains("now, empty"));
+    // outside: left with its builds, and made again where a sweep took it from under its link
+    std::fs::create_dir(w.cache().join("debug")).unwrap();
+    assert_eq!(run(&w, "b1", false), "");
+    assert!(w.cache().join("debug").is_dir());
+    std::fs::remove_dir_all(w.at("ext/builds/b1")).unwrap();
+    assert_eq!(run(&w, "b1", false), "");
+    assert!(empty(&w.cache()));
+    // a move cut short, the old folder set aside and the link not made: the next run makes it, and nothing is left behind
+    std::fs::remove_file(w.cache()).unwrap();
+    std::fs::create_dir_all(caches.join("b1-going/debug")).unwrap();
+    assert!(run(&w, "b1", false).contains("now, empty"));
+    assert!(w.cache().is_symlink() && !caches.join("b1-going").exists());
+    // the drive away: nothing is done or said, the run's own look bringing it home
+    let marker = w.share.at.join(MARKER);
+    std::fs::remove_file(&marker).unwrap();
+    assert_eq!(run(&w, "b1", false) + &run(&w, "new", false), "");
+    std::fs::write(&marker, "").unwrap();
+    // kept inside from now on: brought home, but a link into the scratch is its copy's own
+    w.share.inside = vec!["all".to_owned()];
+    assert!(run(&w, "b1", false).contains("keeps it there"));
+    symlink(
+        w.at("ext/builds/scratch/c-target/c-build"),
+        caches.join("c"),
+    )
+    .unwrap();
+    assert_eq!(run(&w, "c", false), "");
+    assert!(caches.join("c").is_symlink());
 }

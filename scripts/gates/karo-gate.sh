@@ -434,6 +434,9 @@ if [ -n "${TOOLS_ASKED:-}" ]; then
   [ ! -r "$HERE/../hooks/lib/guardlog.sh" ] || ( unset KARO_GATE_OWN_BUILD KARO_GATE_PRINT_FRESH KARO_GATE_FRESH; INPUT=; . "$HERE/../hooks/lib/guardlog.sh"
     guard_log karo-gate own-build "KARO_GATE_OWN_BUILD=1 in $TREE: ${BIN##*/} $*" own-build )
 fi
+# this tree's own build from here on: a folder it does not have yet is made on the external drive (S2911)
+# GUARD_EDIT_OK: S2911 - where a new build folder stands; no refusal changed
+[ -d "$TARGET" ] || { [ -r "$HERE/../hooks/lib/build-folder.sh" ] && . "$HERE/../hooks/lib/build-folder.sh" && build_folder "$TREE" "$TARGET"; }
 cargo=${KARO_GATE_CARGO:-}
 [ -n "$cargo" ] || { [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo" || cargo=cargo; }
 # THE BUILD'S ID (feature 451 T197): HEAD and each uncommitted file the binary is built from at its blob ("deleted" where gone),

@@ -129,7 +129,7 @@ pub fn outside(name: &str, tree: &str) -> Outside {
     let pool = serde_json::json!({ "trees": trees });
     std::fs::write(repo.common.join("builder-pool.json"), pool.to_string()).unwrap();
     let rows = serde_json::json!({
-        "builds-outside": {"takes": "trees", "default": tree},
+        "builds-inside": {"takes": "trees", "default": "coordinator"},
         "builds-outside-at": {"takes": "folder", "default": ext},
     });
     std::fs::create_dir_all(repo.path().join(".settings")).unwrap();

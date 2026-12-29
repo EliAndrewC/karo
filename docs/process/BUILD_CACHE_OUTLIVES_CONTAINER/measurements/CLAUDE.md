@@ -13,4 +13,4 @@
 - `drive-writes.sh [<seconds>]` says what each drive was asked to write, how long a write waited and which folders it was; with no
   argument, since the machine started, as TB a day. Its bounds: the head of the script.
 - `by-tree.sh <from> <to> [<tree> ...]` prints the builds of a stretch by their tree, and how many the trees named had: what a share of
-  `builds-outside` would send to the external drive.
+  the trees would send to the external drive.

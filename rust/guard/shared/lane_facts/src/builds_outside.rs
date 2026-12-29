@@ -1,8 +1,9 @@
-// The build folders kept on the external drive. A tree - a builder's, promotion's (`check`, `check-develop`) or validation's (`land`) -
-// that the setting `builds-outside` names has a link where its folder in the build cache (`~/.cache/l7r-cargo-target/<tree>`) would
-// stand, to a folder of the same name under the drive's (`builds-outside-at`). [`placed`] is asked as a tree is handed to a builder and
-// before each run of the runners' trees, so the share is changed by the setting alone and the container stays as it is. The shared tools'
-// compile folders are linked by their own refresh (`tools_target`, `scripts/hooks/lib/tool-refresh.sh`).
+// The build folders, on the external drive but for those the setting `builds-inside` keeps on the laptop's. A tree's folder in the build
+// cache (`~/.cache/l7r-cargo-target/<tree>`) is then a link to one of the same name under the drive's (`builds-outside-at`). [`placed`] is
+// asked as a tree is handed to a builder and before each run of the runners' trees; [`begun`] as a run begins in any other tree, the
+// coordinator's, a clone or a copy; and the launchers' `build_folder` (`scripts/hooks/lib/build-folder.sh`) before a tool is built into a
+// folder that is not there. So the share is changed by the setting alone and the container stays as it is. The shared tools' compile
+// folders are linked by their own refresh (`tools_target`, `scripts/hooks/lib/tool-refresh.sh`).
 //
 // - The drive is there where its [`MARKER`] is and a small file written beside it reads back once synced ([`there`]). The folder says
 //   nothing, since it stands empty with the drive away, and a dead drive still answers some reads out of memory.
@@ -22,8 +23,9 @@ use karo_text::builder_pool;
 
 use crate::knobs;
 
-// The settings: the trees outside, and the drive's folder.
-pub const TREES: &str = "builds-outside";
+// The settings: the trees whose folder stays on the laptop's drive, or [`ALL`]; and the external drive's folder.
+pub const INSIDE: &str = "builds-inside";
+pub const ALL: &str = "all";
 pub const AT: &str = "builds-outside-at";
 // The file that says the drive is mounted.
 pub const MARKER: &str = ".karo-drive-present";
@@ -38,7 +40,7 @@ const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
 pub const LAPTOP: &str = "laptop";
 
-// The runners' trees, which may have theirs outside: validation's and promotion's two.
+// The runners' trees, placed before each run: validation's and promotion's two.
 pub const RUNNERS: [&str; 3] = ["land", builder_pool::CHECK, builder_pool::CHECK_DEVELOP];
 // The file in a folder that says the drive went away under it, and for how many seconds it then stays on the laptop's drive.
 const LOST: &str = ".karo-drive-lost";
@@ -57,18 +59,16 @@ const GONE: [&str; 6] = [
 // The words of [`lost`]'s line by which a runner knows it in a gate's output.
 pub const WENT: &str = "the external drive went away under this run";
 
-// Whether a tree of this name may have its folder outside: a builder's or a runner's, never the coordinator's or another tool's.
-// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
-#[must_use]
-pub fn may_move(name: &str) -> bool {
-    !builder_pool::ROLES.contains(&name) || RUNNERS.contains(&name)
-}
+// The names on the drive that are no build folder's: a copy named so would empty them.
+const NO_TREES: [&str; 3] = [SCRATCH, TOOLS, "lost+found"];
+// The folder of large scratch on the repository's own disk, whose copies build beside themselves (`scripts/gates/karo-gate.sh`).
+const KEPT: &str = "karo-tmp-kept";
 
 // What the settings say.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Share {
     pub at: PathBuf,
-    pub trees: Vec<String>,
+    pub inside: Vec<String>,
 }
 
 impl Share {
@@ -77,15 +77,18 @@ impl Share {
     pub fn of(common: &Path) -> Option<Self> {
         let clone = knobs::clone_of(common);
         let at = knobs::value(&clone, AT).ok()?;
-        let trees = knobs::value(&clone, TREES).ok()?;
+        let inside = knobs::value(&clone, INSIDE).ok()?;
         Some(Self {
             at: PathBuf::from(at),
-            trees: trees.split(' ').map(str::to_owned).collect(),
+            inside: inside.split(' ').map(str::to_owned).collect(),
         })
     }
 
-    fn names(&self, tree: &str) -> bool {
-        may_move(tree) && self.trees.iter().any(|t| t == tree)
+    // Whether the folder of this name belongs on the external drive.
+    // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
+    fn sends(&self, name: &str) -> bool {
+        let kept = |t: &String| t == ALL || t == name;
+        !NO_TREES.contains(&name) && !self.inside.iter().any(kept)
     }
 }
 
@@ -142,9 +145,16 @@ pub fn real(cache: &Path) -> PathBuf {
     link(cache).unwrap_or_else(|| cache.to_path_buf())
 }
 
-// The drive's folder that `to`, a folder a link leads to, stands in.
+// The drive's folder that `to`, a folder a link leads to, stands in: the one the marker is in. A copy in the large scratch builds beside
+// itself, some folders further down.
 fn root(to: &Path) -> &Path {
-    to.parent().unwrap_or(to)
+    let scratch = to.ancestors().skip(1).filter(|a| a.ends_with(SCRATCH));
+    scratch.last().unwrap_or(to).parent().unwrap_or(to)
+}
+
+// Where the build folder `cache` leads on an external drive: none for a plain one, or a link to the repository's own disk.
+fn abroad(cache: &Path) -> Option<PathBuf> {
+    link(cache).filter(|to| !to.iter().any(|part| part == KEPT))
 }
 
 // The drive a build into `target` writes to, read from the folder and not the setting: [`LAPTOP`], or the drive's own folder.
@@ -152,11 +162,11 @@ fn root(to: &Path) -> &Path {
 #[must_use]
 pub fn drive(target: &Path) -> String {
     let in_caches = |p: &&Path| p.parent().is_some_and(|d| d.ends_with(CACHES));
-    let to = target.ancestors().find(in_caches).and_then(link);
+    let to = target.ancestors().find(in_caches).and_then(abroad);
     let tools = target.ancestors().find_map(link);
     let tools = tools.as_deref().and_then(tools_on);
     to.as_deref()
-        .and_then(Path::parent)
+        .map(root)
         .or(tools)
         .map_or_else(|| LAPTOP.to_owned(), |at| at.display().to_string())
 }
@@ -202,13 +212,38 @@ fn used(proc: &Path, dir: &Path) -> bool {
 #[must_use]
 pub fn placed(share: &Share, caches: &Path, tree: &Path, proc: &Path) -> String {
     let cache = builder_pool::cache(caches, tree);
+    let busy = || used(proc, &real(&cache)) || used(proc, tree);
+    moved(share, &cache, &busy)
+}
+
+// The same as a run in `tree` begins, for the trees nobody hands out; nothing with no marker there, a lost drive being [`away`]'s to see. A
+// folder something uses is left, and, in a tree of the pool (`held`), any that is there: its builder would lose its builds in the middle
+// of its work. A link stays, to a folder that stands, unless the setting keeps this tree inside.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
+#[must_use]
+pub fn begun(share: &Share, caches: &Path, tree: &Path, held: bool, proc: &Path) -> String {
+    let cache = builder_pool::cache(caches, tree);
+    if !share.at.join(MARKER).is_file() || (held && cache.exists()) || used(proc, &real(&cache)) {
+        return String::new();
+    }
     let name = cache.file_name().unwrap_or_default().to_string_lossy();
-    let (named, stands) = (share.names(&name), link(&cache));
+    if let Some(to) = link(&cache).filter(|to| share.sends(&name) || *to != share.at.join(&*name)) {
+        // one that a sweep took from under its link
+        let _ = std::fs::create_dir_all(to);
+        return String::new();
+    }
+    moved(share, &cache, &|| false)
+}
+
+// The folder `cache` put where `share` says, but left while `busy`.
+fn moved(share: &Share, cache: &Path, busy: &dyn Fn() -> bool) -> String {
+    let name = cache.file_name().unwrap_or_default().to_string_lossy();
+    let (named, stands) = (share.sends(&name), link(cache));
     if !named && stands.is_none() {
         return String::new();
     }
     let say = |what: &str| format!("build folder: {} {what}\n", cache.display());
-    if named && stands.is_none() && kept_home(&cache) {
+    if named && stands.is_none() && kept_home(cache) {
         return say("stays on the laptop's drive: the external drive went away under it less than an hour ago");
     }
     let to = share.at.join(&*name);
@@ -224,20 +259,20 @@ pub fn placed(share: &Share, caches: &Path, tree: &Path, proc: &Path) -> String 
                 )),
             };
         }
-        Ok(()) if used(proc, &real(&cache)) || used(proc, tree) => {
+        Ok(()) if busy() => {
             return say(
                 "stays where it is: a process uses it or its tree; the next handout moves it",
             );
         }
         Ok(()) if named => {
-            outward(&cache, &to).map(|()| format!("is on {} now, empty", share.at.display()))
+            outward(cache, &to).map(|()| format!("is on {} now, empty", share.at.display()))
         }
-        Ok(()) => removed(&cache)
-            .and_then(|()| std::fs::create_dir_all(&cache))
+        Ok(()) => removed(cache)
+            .and_then(|()| std::fs::create_dir_all(cache))
             .map(|()| {
-                "is on the laptop's drive again, empty: the setting no longer names it".to_owned()
+                "is on the laptop's drive again, empty: the setting keeps it there".to_owned()
             }),
-        Err(why) if stands.is_some() => home(&cache).map(|()| {
+        Err(why) if stands.is_some() => home(cache).map(|()| {
             format!(
                 "is on the laptop's drive again, empty: the external drive is not there ({why})"
             )
@@ -269,13 +304,13 @@ fn kept_home(cache: &Path) -> bool {
 // The drive's folder that the build folder `cache` leads to, asked as a run begins: what [`lost`] is told at its end. None on the laptop.
 #[must_use]
 pub fn outside(cache: &Path) -> Option<PathBuf> {
-    link(cache)
+    abroad(cache)
 }
 
 // Whether `cache` leads to a drive that is not there.
 #[must_use]
 pub fn away(cache: &Path) -> bool {
-    link(cache).is_some_and(|to| there(root(&to)).is_err())
+    abroad(cache).is_some_and(|to| there(root(&to)).is_err())
 }
 
 // Whether the drive went away under a run that ended red, `was` the folder of it that `cache` led to as the run began ([`outside`]) and

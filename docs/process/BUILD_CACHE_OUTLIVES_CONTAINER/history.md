@@ -55,7 +55,7 @@
 - **Weighed**: a further attempt after S2737, not enough because nothing said how the setting's value is judged, and its `by-drive.sh`
   compares trees that did different work at different loads (1.52, 1.31 and 0.83 in three stretches of one day). The GM asked for a page of
   its own and the best split now; his candidate is every builder tree outside, the shared compiler cache and promotion on the laptop.
-- **Taken**: `.settings/sheets/builds-outside.md`, its rule judged by `measurements/by-turns.sh`, the same compile on both drives by turns.
+- **Taken**: the sheet of the setting (`.settings/sheets/builds-inside.md` since S2911), its rule judged by `measurements/by-turns.sh`, the same compile on both drives by turns.
   By it the candidate stands; the session sets it.
 - **Measurements**: the first run by turns, with the write limit on.
   - `measurements/results/2026-12-29T15-28-37Z/` - the middle compile took 16.1 s outside and 23.3 s on
@@ -85,3 +85,15 @@
     ratio of the rounds 1.16, outside slower in 5 of 10: not slower by the sheet's rule, and no faster. The share is left as it was.
 - **Rejected**: the look inside cargo's run alone: a gate has other steps, and its reds would be placed on changes before the second run.
 - **Reopens**: a red charged to a change whose attempt names a disk's error; or a hang on a dead drive that a watchdog did not end.
+
+## Every build folder outside unless a list keeps it in (2026-12-29, S2911)
+
+- **Weighed**: a further attempt after S2737, S2840 and S2855, not enough because the setting listed the trees outside: the coordinator's tree
+  made 526 of its 562 builds of a day on the laptop. A copy in the drive's own large scratch was led there by its launcher and brought back by its
+  first run, since the drive's marker was looked for beside its folder, two folders too deep (S2817 made the link, S2855 the look).
+- **Taken**: `builds-inside`, a list of what stays, `none` by default, in place of `builds-outside`; a run places its own tree's folder; and the
+  marker is looked for beside the scratch. The tools' refresh now reads what was set since, and not the default alone.
+- **Measurements**: none of its own; the figures are the event logs' build lines and the files' times, 2026-12-28T19:24Z to 2026-12-29T19:24Z.
+- **Rejected**: the shared compiler cache outside, 13.8 GB of files a day: every build would hang on the drive. The checkouts of light and
+  paperwork trees outside: what they hold uncommitted would be lost with it.
+- **Reopens**: a build line on the laptop, with the drive there, of a tree the setting does not name; or a copy's work lost with the drive.

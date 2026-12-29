@@ -928,7 +928,13 @@ pub fn cli(args: &[String]) -> Reply {
             &taker,
         )
     };
-    drive::run(&world_here(String::new()).target, &run, &|line| {
+    let target = world_here(String::new()).target;
+    let own = karo_os::tool::account_home().unwrap_or_default();
+    eprint!(
+        "{}",
+        drive::placed(&tree(), &target, &own.join(".cache/l7r-cargo-target"))
+    );
+    drive::run(&target, &run, &|line| {
         eprint!("{line}");
     })
 }
