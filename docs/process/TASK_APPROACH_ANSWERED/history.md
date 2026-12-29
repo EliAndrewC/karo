@@ -138,3 +138,12 @@
 - **Taken**: asked. A tree with the map page alone still asks no domain; part B is still charged only where the map page stands.
 - **Rejected**: striking them: the rules were decided, and only the move stopped the tool.
 - **Reopens**: a task refused for a domain it named, or one ticked with none.
+
+## A lettered task is filed with its host's kind (2026-12-29, S2974)
+
+- **Weighed**: a further attempt after 529 T02, not enough because nothing enforced the rule at the tick's split of a late note
+  (`task_tick`'s `late.rs`), which wrote a lettered task's file with no `kind`, so eight open files
+  named no domain. The host's kind carried over, against a default domain.
+- **Taken**: the host's, from its header, else from its title's tag; the eight given theirs.
+- **Rejected**: a default domain: the card says none is taken by default.
+- **Reopens**: an open task's file written by a tool with no kind.

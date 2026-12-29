@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_plan::plan::folded;
 use karo_lane::lane_log::kept::pool_lines;
+use karo_os::change_kind;
 use karo_records::features::tasks::{done_text, id_key};
 use karo_records::features::{task_file, task_view};
 
@@ -152,8 +153,18 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
         .collect();
     let whole = crate::read_strict(&path)?;
     let (fields, _) = task_file::split(&whole).map_err(|why| why.join("; "))?;
-    let types = fields.iter().find(|(key, _)| *key == task_file::TYPE);
-    let work = types.map_or("", |(_, types)| *types);
+    let field = |key: &str| {
+        let found = fields.iter().find(|(k, _)| *k == key);
+        found.map_or("", |(_, value)| *value)
+    };
+    let work = field(task_file::TYPE);
+    // PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused
+    // the host's kind names its domain, which the new task's tick asks: in its header, or in its title still where it was moved from a list
+    let tag = change_kind::of(field("title")).and_then(Result::ok);
+    let kind = match field("kind") {
+        "" => tag.map_or_else(String::new, |t| t.written()),
+        named => named.to_owned(),
+    };
     let kept = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
     let mut files = vec![(path.clone(), kept)];
     for (id, note) in &boxes {
@@ -163,7 +174,7 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
         );
         // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
         out += &format!("- [ ] {id} {title}\n");
-        files.push(own_file(&path, id, (&title, work)));
+        files.push(own_file(&path, id, (&title, work, &kind)));
     }
     Ok(Split {
         text: out,
@@ -172,8 +183,9 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     })
 }
 
-// The file of the new task `id`, `title` its title and `work` its host's type, beside its host's at `host`: where it goes and what it holds.
-fn own_file(host: &Path, id: &str, (title, work): (&str, &str)) -> (PathBuf, String) {
+// The file of the new task `id`, `title` its title, `work` and `kind` its host's type and kind, beside its host's at `host`: where it goes
+// and what it holds.
+fn own_file(host: &Path, id: &str, (title, work, kind): (&str, &str, &str)) -> (PathBuf, String) {
     let name = host.file_name().unwrap_or_default().to_string_lossy();
     // `F498.T06.md` gives `F498.T06a`, and a standalone task's file is named by its id alone
     let id = name
@@ -184,6 +196,7 @@ fn own_file(host: &Path, id: &str, (title, work): (&str, &str)) -> (PathBuf, Str
         ("id", id.as_str()),
         ("title", title),
         (task_file::TYPE, work),
+        ("kind", kind),
         ("research", "rendering"),
     ];
     let text = task_file::written(&fields, "");

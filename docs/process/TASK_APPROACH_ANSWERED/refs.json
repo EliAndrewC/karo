@@ -202,6 +202,10 @@
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/late.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
     },
@@ -282,6 +286,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/late.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
@@ -323,6 +328,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "S2969"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "S2974"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -511,6 +520,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "S2969"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "S2974"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -893,6 +906,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/late.rs",
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
