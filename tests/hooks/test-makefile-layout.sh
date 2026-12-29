@@ -77,21 +77,6 @@ answer 0; run "$C" builder-done T=T9 F=999 MSG=subject
 ok "the coordinator's launcher hands in, on develop's shared tools, STALE_OK (511 T76)" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/karo-gate.sh TOOLS=1 STALE_OK=1 land --hand-in T9 999" ]'
 
-echo "case 4b: REPORT= puts the report in place once the hand-in went through, and says so (S2767)"
-# Would catch a report placed over a refused or a trial hand-in, one with no text said to stand, and a hand-in called failed for want of it.
-# Asserts BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in.
-answer 0; echo "STATE: done" > "$T/text"; R="$T/reports/a.md"
-run "$C" builder-done T=T9 F=999 MSG=subject REPORT="$T/text=$R"
-ok "placed whole, and told" '[ "$RC" = 0 ] && cmp -s "$T/text" "$R" && case $OUT in *"the report stands whole at $R, 12 bytes"*) true ;; *) false ;; esac'
-rm "$R"; run "$C" builder-done T=T9 F=999 ONTO_STAGING=1 REPORT="$T/text=$R"
-ok "a trial onto staging places none" '[ "$RC" = 0 ] && [ ! -e "$R" ]'
-run "$C" builder-done T=T9 F=999 MSG=subject REPORT="$T/none=$R"
-ok "no text: the hand-in stands, and the one step left is told" '[ "$RC" = 0 ] && [ ! -e "$R" ] && case $OUT in *"was not placed, the work is handed in"*) true ;; *) false ;; esac'
-cp "$M/scripts/gates/karo-gate.sh" "$T/stub"; sed -i 's/^echo "/[ "$1" != land ] || exit 3\n&/' "$C/scripts/gates/karo-gate.sh"
-run "$C" builder-done T=T9 F=999 MSG=subject REPORT="$T/text=$R"
-ok "a refused hand-in places none" '[ "$RC" != 0 ] && [ ! -e "$R" ]'
-cp "$T/stub" "$C/scripts/gates/karo-gate.sh"
-
 echo "case 5: make builder-done with no resolver answer - refused naming the fix, nothing handed in"
 answer 1
 run "$C" builder-done T=T9 F=999 MSG=subject

@@ -53,9 +53,7 @@
     "docs/process/process-decisions/part-1.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
-    "scripts/gates/builder-green.sh",
-    "scripts/make/builders.mk",
-    "tests/hooks/test-makefile-layout.sh"
+    "scripts/gates/builder-green.sh"
   ],
   "names": [
     {
@@ -117,10 +115,6 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2577"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
-      "name": "S2767"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -193,10 +187,6 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2577"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2767"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
@@ -349,14 +339,6 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2543-after-the-hand-in/results.md",
       "name": "S2543"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-29/s2767-hand-in-tail/results.md",
-      "name": "S2543"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-29/s2767-hand-in-tail/results.md",
-      "name": "S2767"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
@@ -514,14 +496,6 @@
     },
     {
       "file": "scripts/gates/builder-green.sh",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
-    },
-    {
-      "file": "scripts/make/builders.mk",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
-    },
-    {
-      "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     }
   ]

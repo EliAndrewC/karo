@@ -57,46 +57,13 @@ fn a_builders_turns_are_told_by_phase_and_its_refusals_by_guard() {
         got,
         (
             "S1a".to_owned(),
-            [3.0, 2.0, 12.0, 3.0, 20.0, 1.0, 1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 0.0],
-            None
+            [3.0, 2.0, 12.0, 3.0, 20.0, 1.0, 1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 0.0]
         )
     );
     // one that never edited nor handed in spent every turn reading
     let mut idle = vec![builder(20, BRIEF)[0].clone()];
     idle.extend((0..15).map(|i| turn(i, "ls")));
     assert_eq!(one(&idle, "").unwrap().1[..5], [15.0, 0.0, 0.0, 0.0, 15.0]);
-}
-
-// Catches the work after a refused hand-in counted as what came after one that went through, an earlier hand-in taken for the last, and a
-// report placed by the hand-in not told from one copied.
-#[test]
-fn only_a_hand_in_that_went_through_counts_what_came_after_it() {
-    let call = |id: usize, cmd: &str| {
-        json!({"type": "assistant", "message": {"id": format!("m{id}"), "content": [
-            {"type": "tool_use", "id": format!("c{id}"), "name": "Bash", "input": {"command": cmd}}]}})
-    };
-    let said = |id: usize, words: &str| json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": format!("c{id}"), "content": words}]}});
-    let of = |first: &str, last: &str, cmd: &str| {
-        let mut records = vec![builder(20, BRIEF)[0].clone()];
-        for id in 0..20 {
-            let (asked, words) = match id {
-                10 => (cmd, first),
-                15 => (cmd, last),
-                _ => ("cat x", "x committed as 1a2b"),
-            };
-            records.push(call(id, asked));
-            records.push(said(id, words));
-        }
-        one(&records, "").unwrap().2
-    };
-    let went = "builder-done: t committed as 1a2b";
-    let copies = "make builder-done T=S1a && cp a b";
-    assert_eq!(of("refused", "refused", copies), None);
-    assert_eq!(of(went, "refused", copies), None);
-    assert_eq!(of("refused", went, copies), Some([5.0, 0.0]));
-    let places = "make builder-done T=S1a REPORT=a=b | tail -1";
-    let put = "builder-done: the report stands at b";
-    assert_eq!(of("refused", put, places), Some([5.0, 100.0]));
 }
 
 // Catches an early read, a refused one or a check's output counted as read late, two refusals of one turn counted as two turns, and a
@@ -189,8 +156,5 @@ fn the_table_holds_the_small_tasks_beside_all() {
         "{}",
         got.stdout
     );
-    // none of them handed in with a word that it went through
-    let none = "| a hand-in that went through and after it | 0.00 | 0.00";
-    assert!(got.stdout.contains(none), "{}", got.stdout);
     assert_eq!(cli(&[], &d).code, 2);
 }
