@@ -77,7 +77,9 @@ minutes of a compiled task, the price of a finished task and the reds of a hundr
 **The processor is read by its stall, never by the load.** Load counts what waits on the disk too, so a high one does not say that the processor is
 short. `make sampler-report` gives the share of the time that work waited for a processor (its "cpu stall s" over the hours, "cpu some
 avg60"), and since 2026-12-28T07:42Z the speed and the sustained power limit: read them together, for a processor held to a low speed stalls at a
-count it would carry at full speed. The share of the cores in use is not sampled yet (S2941). An old trial that rests on load alone says so.
+count it would carry at full speed. Beside them its line "cores in use" (samples since S2941 landed) gives the share that this container and the
+whole host use: a stall with the cores nearly all in use is a processor that is short, one with cores idle is not, and a host well above the container is
+other work's. An old trial that rests on load alone says so.
 
 The price is the mean, for a few dear tasks are most of what the week pays; a compiled task costs about half as much again as a documentation
 one, so read beside it how many were compiled. Reds are told by when the task was handed in, so the last half hour's may still come.

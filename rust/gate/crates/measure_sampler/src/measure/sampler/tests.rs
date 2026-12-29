@@ -44,6 +44,8 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         &cgroup.join("memory.events"),
         "low 0\noom 0\noom_kill 3\noom_group_kill 0\n",
     );
+    put(&proc.join("stat"), "cpu  1 2 3 4 5 6 7 8 0 0\n");
+    put(&cgroup.join("cpu.stat"), "usage_usec 9000000\n");
     put(&proc.join("loadavg"), "15.74 14.47 12.12 8/1625 65265\n");
     put(&proc.join("pressure/cpu"), "some avg10=8.95 avg60=9.13 avg300=8.84 total=7000000\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n");
     for (pid, comm) in [
@@ -112,6 +114,7 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
         json!({
             "utc": "2026-11-26T12:00:00Z", "anon": 2_147_483_648_u64, "cur": 8_589_934_592_u64, "peak": 9_663_676_416_u64,
             "max": 10_737_418_240_u64, "mem_some_us": 4_000_000, "mem_full_us": 1_000_000, "cpu_some_us": 7_000_000,
+            "cpu_us": 9_000_000, "host_busy_us": 270_000, "host_idle_us": 90_000,
             "load1": 15.74, "cores": 22, "oom_kill": 3, "rustc": 2, "held": ["451 T274", "451 T1,T2"], "kinds": {},
             "pid_top": [{"comm": "rustc", "procs": 2, "threads": 2}, {"comm": "cargo", "procs": 1, "threads": 1}],
             "host": {"cpu_some": [8.95, 9.13, 8.84]}, "own": {"mem_full": [0.0, 0.0, 0.0]}
@@ -126,6 +129,8 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
     put(&env.cgroup.join("memory.max"), "max\n");
     put(&env.cgroup.join("memory.pressure"), "some avg10=0.00\n");
     std::fs::remove_file(env.proc.join("pressure/cpu")).unwrap();
+    std::fs::remove_file(env.proc.join("stat")).unwrap();
+    std::fs::remove_file(env.cgroup.join("cpu.stat")).unwrap();
     std::fs::remove_file(env.common.join(builder_pool::FILE)).unwrap();
     let bare = sample(&env, 0);
     let keys: Vec<&String> = bare.as_object().unwrap().keys().collect();
@@ -515,11 +520,12 @@ fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     assert!(got[0].starts_with("sampler-report: mem-samples-two.log - 2 samples, 2026-11-26T12:39:22Z to 2026-11-26T12:39:32Z (0.2 minutes); memory.max 10.00 GiB, 22 cores"), "{}", got[0]);
     assert_eq!(got[3], "     2 |    ? |       2 | 0.00 | 2.00 / 3.00 / 3.00 / 3.00 | 30% | 0 | 0 | 2.5 / - | - | 1.9 / 2.5 / 2.5 | 0.1x | - | - | 0, 0.00 | 0.00 | -");
     assert!(got[4].starts_with("  memory.current: sampled peak 8.49 GiB; the cgroup's memory.peak 9.99 GiB at the last sample"), "{}", got[4]);
-    assert!(got[8].contains("no speed in these samples"));
-    assert!(got[9].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
-    assert_eq!(got[12], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
+    assert!(got[8].contains("cores in use: not in these samples"));
+    assert!(got[9].contains("no speed in these samples"));
+    assert!(got[10].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
+    assert_eq!(got[13], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
     assert_eq!(
-        got[13],
+        got[14],
         "  memory.current: sampled peak 8.68 GiB; no memory.peak in these samples"
     );
     // no limit anywhere, and a sample with no load

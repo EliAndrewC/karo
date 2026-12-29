@@ -258,7 +258,7 @@
   "compiler-places": {
     "takes": "count",
     "default": "8",
-    "sets": "the compiler places, the rustc at once over every build on this machine, 99 at most: a build that starts afterwards reads it, in any tree, and one already running keeps the count it began with. Two stay the critical path's and two the short builds', so a place added is an ordinary one. Raise it one or two at a time and watch the processor stall, speed and power limit (make sampler-report), not the load, which counts what waits on the disk too: from 8 to 10 with 12 builders (2026-12-26) the stall went from 19% to 28% of the time; 12 with 8 builders (2026-12-21) was taken back on load alone, which does not show that 12 are too many; a memory limit under 10 GiB lowers it further, and 10 GiB itself holds 13",
+    "sets": "the compiler places, the rustc at once over every build on this machine, 99 at most: a build that starts afterwards reads it, in any tree, and one already running keeps the count it began with. Two stay the critical path's and two the short builds', so a place added is an ordinary one. Raise it one or two at a time and watch the processor stall, the cores in use, the speed and the power limit (make sampler-report), not the load, which counts what waits on the disk too: from 8 to 10 with 12 builders (2026-12-26) the stall went from 19% to 28% of the time; 12 with 8 builders (2026-12-21) was taken back on load alone, which does not show that 12 are too many; a memory limit under 10 GiB lowers it further, and 10 GiB itself holds 13",
     "why": "Eight is a GUESS; `docs/process/audits/build-slot/part-8.md` holds the trials of other counts.",
     "place": "sheet"
   },

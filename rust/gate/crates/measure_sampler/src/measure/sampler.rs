@@ -46,6 +46,7 @@ use super::usage_log::{after, handed};
 use crate::Reply;
 
 pub mod adjust;
+pub mod cores;
 pub mod kinds;
 pub mod off_pool;
 pub mod others;
@@ -345,6 +346,7 @@ fn now() -> u64 {
 // held pool tree but the light ones. `top` and the fields beside it are the largest process outside the builds ([`largest`]),
 // `pids` and `pid_top` the process slots in use and the command names holding the most threads, and `tree_pss` each held tree's
 // memory ([`pss`]), and `kinds` the memory and processor time of each tree by the kind of its work ([`kinds`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
+// `cpu_us`, `host_busy_us` and `host_idle_us` are the processor time used here and on the host ([`cores`]).
 // `cpu_ghz`, `cpu_temp_c`, `cpu_limit_w` and `pkg_throttle_ms` say how fast the processor is let run ([`processor::sampled`]).
 //
 // A figure its file does not give is left out (`max` where the limit is the word `max`, `cpu_some_us` where `/proc/pressure/cpu` is
@@ -390,8 +392,9 @@ pub fn sample(env: &Env, secs: u64) -> Value {
             fields.insert("top_args".to_owned(), Value::from(top.args));
         }
     }
-    // how fast the processor is let run
+    // how much of the processor is in use, and how fast it is let run
     if let Some(fields) = row.as_object_mut() {
+        fields.extend(cores::sampled(&env.proc, &env.cgroup));
         fields.extend(processor::sampled(&env.sys));
     }
     // the process slots and the names holding them: a container that reaches its `pids.max` can start nothing, and says nothing of

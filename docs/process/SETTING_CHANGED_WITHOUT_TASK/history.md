@@ -108,3 +108,16 @@
 - **Rejected**: the share of the cores in use named now: the sampler does not keep it (S2941).
 - **Rejected**: the old trials' figures filled in from the samples: those of 2026-12-21 are gone, and a figure not taken is never filled in afterwards.
 - **Reopens**: a value of a setting kept or taken back on load alone.
+
+## The share of the cores in use is sampled, and named beside the stall (2026-12-29, S2941)
+
+- **Weighed**: a first attempt at this figure; S2891 left it aside because the sampler did not keep it. `make sampler-report` gave the cores of the trees' own
+  processes alone, without the compilers that sccache's server starts.
+- **Taken**: `judged_by_kind`, as it stands. Each sample holds the container's processor time (its `cpu.stat`) and the host's busy and idle time
+  (`/proc/stat`), and the report has one line for both, "cores in use" (`sampler/cores.rs`); the four sheets name it beside the stall.
+- **Taken**: the time between two samples is the host's own, busy and idle together. A sample's `utc` is taken before its slower reads: two reads by the
+  shell on the loaded machine, 10.07 s apart by their clock, gave 30 of 22 cores in use; read at one moment, four spans of 10 s gave 21.5 to 21.8 for
+  the host and 19.5 to 20.3 for the container.
+- **Rejected**: the disk's wait counted as use: it is what makes the load mislead.
+- **Rejected**: the share as a figure that judges: it explains, as the stall does.
+- **Reopens**: a share over the whole, or a container's above its host's.

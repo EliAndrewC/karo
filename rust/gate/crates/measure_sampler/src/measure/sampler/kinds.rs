@@ -163,5 +163,5 @@ pub fn lines(rows: &[(f64, &Map<String, Value>)], gap: f64) -> String {
             if hours > 0.0 { u.secs / hours } else { 0.0 }
         );
     }
-    out + "    cores = processor seconds of the trees' own processes over the seconds sampled; compiled is short of the truth, the compilers sccache starts being waited for outside the trees\n"
+    out + "    cores = processor seconds of the trees' own processes over the seconds sampled; compiled is short of the truth, the compilers sccache starts being waited for outside the trees: the line of cores in use counts them\n"
 }

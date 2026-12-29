@@ -252,6 +252,7 @@
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/cores/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
     "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
@@ -659,6 +660,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2941"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "470 T118"
     },
     {
@@ -1022,6 +1027,10 @@
     {
       "file": "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/cores/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
