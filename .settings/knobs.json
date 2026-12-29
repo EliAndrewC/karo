@@ -116,15 +116,6 @@
     "sets": "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
     "place": "never moved: it is only the window restart-max counts in"
   },
-  "map-work": {
-    "takes": [
-      "on",
-      "off"
-    ],
-    "default": "on",
-    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/building_maps and rust/phases - the Rust checks' crates, builder-checks' built-on compile, the lane's tiers - and skip make quick's building-maps building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
-    "place": "never moved: it is off while no map work is done and on again when that work resumes, on the GM's word"
-  },
   "validation": {
     "takes": [
       "on",
@@ -276,12 +267,6 @@
     "default": "3",
     "sets": "the record's heavy commands (make record, check-bundle, record-owed, apply-edits, modal-bundle, arbiter-bundle and the others measured past about 150 MB) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing 15 minutes at most)",
     "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
-  },
-  "research-trees": {
-    "takes": "count",
-    "default": "3",
-    "sets": "the research sessions (make page-session, and one started by hand in a pages tree) that run at once, each in a pages tree of its own (pages, pages2 and so on), made as it is first taken; one past the count is refused. With run-dispatch at runner the lane's runner keeps them full while work waits, and the watchdog says where they stand empty 10 minutes",
-    "place": "sheet"
   },
   "coordinator-foreground-s": {
     "takes": "seconds",
@@ -442,35 +427,5 @@
     "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and KARO_MEM_MARGIN_GIB on the command stands over it",
     "why": "0, since the margin follows the limit as the limit moves.",
     "place": "never moved: at 0 it follows the memory limit by itself, and it only counts samples for a report"
-  },
-  "claims": {
-    "takes": [
-      "report",
-      "clean"
-    ],
-    "default": "report",
-    "sets": "whether an open claims finding is only reported (report), or refuses a landing until it is fixed (clean)",
-    "set-by": "make claims-report-only REASON=\"<why>\" or make claims-clean REASON=\"<why>\"",
-    "place": "never moved: it says whether a finding stops a landing, a way of working that the GM's words choose"
-  },
-  "port": {
-    "takes": [
-      "rust-only",
-      "integrated"
-    ],
-    "default": "rust-only",
-    "sets": "whether the Rust map stages are worked on alone (rust-only), or a landing also rolls the maps and the landing cohort (integrated)",
-    "set-by": "make port-rust-only REASON=\"<why>\" or make port-integrated REASON=\"<why>\"",
-    "place": "never moved: it follows how far the map stages' port has come, on the GM's word"
-  },
-  "research": {
-    "takes": [
-      "open",
-      "deferred"
-    ],
-    "default": "open",
-    "sets": "whether a search pass runs where a decision needs it (open), or none starts unasked and the decision is drawn UNRESEARCHED (deferred)",
-    "set-by": "make research-open REASON=\"<why>\" or make research-deferred REASON=\"<why>\"",
-    "place": "never moved: it says whether research runs unasked, a way of working that the GM's words choose"
   }
 }

@@ -11,18 +11,3 @@
 # A promotion (F532.T96): `agent-copies` is given `<develop's commit> <staging's>` and prints, as JSON, `files`, the text of each agent file
 # that is stale at the second, by its path, and `changed`, the paths that moved them; the runner commits them.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-agent-copies = "scripts/gates/karo-gate.sh project rust/maps/landing landing agent-copies"
-cohort = "scripts/gates/karo-gate.sh project rust/maps/landing landing cohort"
-engine-files = "scripts/gates/karo-gate.sh project rust/maps/landing landing engine-files"
-work-budget-view = "scripts/gates/karo-gate.sh project rust/maps/landing landing work-budget-view"
-claims = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims"
-claims-carry = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-carry"
-claims-in-flight = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-in-flight"
-claims-judged = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-judged"
-claims-owed = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-owed"
-claims-rekey = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-rekey"
-open-claims = "scripts/gates/karo-gate.sh project rust/maps/landing landing open-claims"
-follow-ups = "scripts/gates/karo-gate.sh project rust/maps/landing landing follow-ups"
-roll-over = "scripts/gates/karo-gate.sh project rust/maps/landing landing roll-over"
-roll-over-alone = "scripts/gates/karo-gate.sh project rust/maps/landing landing roll-over-alone"
-own-tree = "scripts/gates/karo-gate.sh project rust/maps/landing landing own-tree"

@@ -7,7 +7,10 @@ factory = "karo"
 # The one other project worked beside it, by the name of its row; empty for none. Changed by hand.
 other = ""
 
-# The tools and the maps share this repository, and so are one project, until the tools move to one of their own.
 [projects.karo]
+path = "/karo"
+folder = "karo"
+
+[projects.diagram]
 path = "/diagram"
 folder = "diagram"
