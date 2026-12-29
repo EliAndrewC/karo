@@ -41,6 +41,7 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         "WAKE_OK=\"the GM is told its number\" make -s task-add TITLE=x; make -s designate ADD=S9"
             .to_owned(),
         "timeout 600 make land F=1 T=T2".to_owned(),
+        "make -s prioritize T=S9; make -s owe WHEN=x NOTE=y; make -s gm-answered ID=Q18".to_owned(),
         wrote("for i in 1 2 3; do make -s file-staged COMMITTED=1 && break; done; echo NOT FILED"),
         format!("bash {at}/adds.sh KIND=docs/tooling TITLE=\"a\""),
         format!("J=\"{at}\"; bash -x ${{J}}/two.sh"),
@@ -59,6 +60,7 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         "echo make file-staged".to_owned(),
         "make owed-done ID=3".to_owned(),
         "make -s designate".to_owned(),
+        "make owe WHEN=x NOTE=y; git log --oneline".to_owned(),
         // a result beside the filing
         "make file-staged && make rust-test CRATE=x".to_owned(),
         wrote("make file-staged\nmake process-format-bundle"),
@@ -96,7 +98,7 @@ fn the_job_runs_the_command_as_it_was_written() {
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let cmd = "printf '%s\\n' \"$PWD\" 'a  b' > out # make file-staged";
     let input = json!({"command": cmd, "description": "File S9's `$(x)`\nnote", "run_in_background": true, "timeout": 9});
-    let got = apart(&input, "toolu_0123456789", &clone, &clone).unwrap();
+    let got = apart(&input, ("filing-", "toolu_0123456789"), &clone, &clone).unwrap();
     let made = clone.with_file_name("Makefile");
     std::fs::write(
         &made,
@@ -122,15 +124,24 @@ fn the_job_runs_the_command_as_it_was_written() {
     assert_eq!(out, format!("{}\na  b\n", clone.display()));
     assert!(!job.exists());
     // a call with no description, and a clone whose jobs cannot be kept
-    let bare = apart(&json!({"command": "make tick"}), "", &clone, &clone).unwrap();
+    let bare = apart(
+        &json!({"command": "make tick"}),
+        ("filing-", ""),
+        &clone,
+        &clone,
+    )
+    .unwrap();
     assert!(bare["command"]
         .as_str()
         .unwrap()
         .ends_with("WHAT='a filing'"));
     std::fs::remove_dir_all(clone.join(".git/karo-lane")).unwrap();
     std::fs::write(clone.join(".git/karo-lane"), "").unwrap();
-    assert_eq!(apart(&input, "x", &clone, &clone), None);
-    assert_eq!(apart(&input, "x", &clone, Path::new("/")), None);
+    assert_eq!(apart(&input, ("filing-", "x"), &clone, &clone), None);
+    assert_eq!(
+        apart(&input, ("filing-", "x"), &clone, Path::new("/")),
+        None
+    );
 }
 
 // A filing runs as a quiet job, sent in the background or not, and the session is told once. Would catch a wake that `WAKE_OK` keeps for

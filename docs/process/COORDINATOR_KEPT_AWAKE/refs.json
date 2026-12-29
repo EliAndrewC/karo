@@ -650,6 +650,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks/filing/waited.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
+    },
+    {
       "file": "rust/guard/session/src/guards/foreground_hooks/kept.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`"
     },
@@ -1133,6 +1137,8 @@
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks/filing.rs",
     "rust/guard/session/src/guards/foreground_hooks/filing/tests.rs",
+    "rust/guard/session/src/guards/foreground_hooks/filing/waited.rs",
+    "rust/guard/session/src/guards/foreground_hooks/filing/waited/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks/kept.rs",
     "rust/guard/session/src/guards/foreground_hooks/kept/tests.rs",
     "rust/guard/shared/lane/src/deliberate.rs",
@@ -1321,6 +1327,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2751"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2914"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2285,6 +2295,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2751"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2914"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -3818,6 +3832,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks/filing/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/filing/waited.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/filing/waited/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
     {

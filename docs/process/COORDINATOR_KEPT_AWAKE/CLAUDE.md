@@ -15,6 +15,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   turned back at its hand-in wakes no one. No escape.
 - `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line; a failure, a death or
   a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
+  and a wait on the log of a job that files, sent in the background or in the command that starts the job,
   but one beside another make, a `sleep` with no filing after it, or what it cannot read; one that turns out to do more than file wakes too.
   `WAKE_OK="<why>"` keeps the wake of those left out alone: a filing's number stands in the job's output, for the next message, and a step
   that needs its result goes into the same command.

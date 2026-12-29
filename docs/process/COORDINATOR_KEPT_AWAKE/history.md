@@ -141,3 +141,16 @@
 - **Rejected**: git's moves: 319 and 347 on 2026-12-27 and 12-29, where 135 and 148 were handed in; the rest were withdrawn or left with the map project.
 - **Measurements**: `make session-turns`, 2026-12-29: 0.16 to 2.64 million tokens a closed task over 13 days, the most on 2026-12-23.
 - **Reopens**: a change that saves the session turns and leaves the tokens a closed task where they were.
+
+## A wait on a filing woke in its place (2026-12-29, S2914)
+
+- **Measurements**: from 2026-12-28T05:00Z to 12-29T18:40Z the ends of 89 background commands opened a turn; 34 were followed by nothing or by a
+  look at the output alone (the transcript). 7 were waits on the log of a quiet job that files, 3 of them in the foreground command that had started it, and 7 a builder's brief printed, each answered by that builder's start.
+- **Weighed**: a further attempt after S1532, S2442a and S2570, not enough because the rule was too loose: each named the filing, none the wait on it.
+- **Taken**: `quiet_job` as it now reads. What the job does is read in its script, found in the transcript, since both are sent in one message.
+- **Rejected**: every wait on a quiet job's log: 3 of the other 4 were a measurement the GM was then answered with. Records alone, sent in the
+  background: over 2,957 commands the hook took 7, and 3 of them went on to look something up.
+- **Rejected**: a foreground wait on a job that an earlier command started: of 44, none opened a turn, and each answered in its own.
+- **Rejected**: the brief as a quiet job: its reader is the session, which starts the builder with it.
+- **Measurements**: 2 of the 7 had gone on to brief builders. Such a step goes in the wait's own command, which then keeps its wake.
+- **Reopens**: a step the session put off to such a wait's end and never took, or a wait on a filing that still opened a turn.

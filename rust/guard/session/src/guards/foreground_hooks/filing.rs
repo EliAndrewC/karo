@@ -15,6 +15,9 @@
 // script that a program in the command makes out of others is read as those ([`Known::sources`]): three of the session's filings of
 // 2026-12-28 were made so by Python, and each woke it for nothing. What the program changed is not seen here, but the job's stand-in sees
 // what the script then runs, and wakes the session where that was more than filings.
+//
+// A wait on the log of a job that files is run so too, sent in the background or in the command that starts the job (`waited.rs`).
+// Records alone keep their wake: of 7 such commands from 2026-12-25T20:48Z to 12-29T18:40Z, 3 went on to look something up.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::collections::HashMap;
@@ -29,6 +32,8 @@ use karo_hooks::protocol::{notice_once, Answer, Event};
 use karo_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
 use karo_text::layout::Layout;
 use karo_text::shape::strip_heredocs;
+
+mod waited;
 
 // How many texts deep a make is looked for, the command's own the first: the session's filings of 2026-12-25 went four deep, a script that runs
 // another that takes in a third. It bounds a script that runs itself.
@@ -199,12 +204,16 @@ fn makes(text: &str, cwd: &Path, known: &Known, deep: usize) -> Option<Vec<Strin
     Some(all)
 }
 
-// Whether the command `cmd`, run in `cwd`, is a filing.
-fn is(cmd: &str, cwd: &Path) -> bool {
-    let makes = makes(cmd, cwd, &Known::default(), DEEP).unwrap_or_default();
+// Whether `makes` are a filing's.
+fn filing(makes: &[String]) -> bool {
     let of = |list: &[&str], m: &String| list.contains(&m.as_str());
     makes.iter().any(|m| of(&FILINGS, m))
         && makes.iter().all(|m| of(&FILINGS, m) || of(&RECORDS, m))
+}
+
+// Whether the command `cmd`, run in `cwd`, is a filing.
+fn is(cmd: &str, cwd: &Path) -> bool {
+    makes(cmd, cwd, &Known::default(), DEEP).is_some_and(|m| filing(&m))
 }
 
 // What the call `input` is answered where it is a filing: run as a quiet job. None for any other call, and where the job's script could not
@@ -217,20 +226,21 @@ pub(super) fn answer(
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<Vec<Answer>> {
     let (cmd, cwd) = (field(input, "command"), field(&event.input, "cwd"));
-    if !is(cmd, Path::new(cwd)) {
+    let cwd = Path::new(cwd);
+    let back = karo_base::wait::background(input);
+    let (opens, rule, told) = if is(cmd, cwd) {
+        (FILING, "quiet-job", QUIET)
+    } else if waited::is(cmd, cwd, field(&event.input, "transcript_path"), back) {
+        ("wait-", "quiet-wait", QUIET_WAIT)
+    } else {
         return None;
-    }
+    };
     let id = field(&event.input, "tool_use_id");
-    let ti = apart(input, id, Path::new(cwd), clone)?;
-    fire("rewrote", &super::shown(cmd), "quiet-job");
+    let ti = apart(input, (opens, id), cwd, clone)?;
+    fire("rewrote", &super::shown(cmd), rule);
     let mut answers = vec![Answer::Rewrite(ti)];
     let said = karo_base::once::file(&common_of(clone), &event.input);
-    answers.extend(notice_once(
-        said.as_deref(),
-        "quiet-job",
-        QUIET,
-        QUIET.to_owned(),
-    ));
+    answers.extend(notice_once(said.as_deref(), rule, told, told.to_owned()));
     Some(answers)
 }
 
@@ -238,6 +248,10 @@ pub(super) fn answer(
 const QUIET: &str = "foreground: this filing runs as a quiet job: its failure wakes you, its good end does not, WAKE_OK= or no, so do not \
 wait for it. Its number will stand in the output named below: tell the GM it in your next message. Put a step that needs its result in \
 the same command.";
+
+// What the session is told of its wait run apart, as often.
+const QUIET_WAIT: &str = "foreground: this wait is on a filing, so it runs as a quiet job too: the filing's failure wakes you, the good \
+end of neither does. Read its log in your next turn and tell the GM its number then. A step that needs its result goes in the wait's own command, which then keeps its wake.";
 
 // `text` in single quotes, for the shell.
 fn quoted(text: &str) -> String {
@@ -256,14 +270,14 @@ fn what(input: &Value) -> String {
     }
 }
 
-// The call `input` of the id `id`, run in `cwd`, as `make quiet-job` over its command, which is kept whole in a script beside the job's
+// The call `input` of the id `id`, its script's name opening with `opens`, run in `cwd`, as `make quiet-job` over its command, which is kept whole in a script beside the job's
 // output; none where that cannot be written, and the call then stands as it was sent. The script takes itself away as it starts.
-fn apart(input: &Value, id: &str, cwd: &Path, clone: &Path) -> Option<Value> {
+fn apart(input: &Value, (opens, id): (&str, &str), cwd: &Path, clone: &Path) -> Option<Value> {
     let layout = Layout::of(clone)?;
     let jobs = dir(layout.common());
     let tail = id.chars().rev().take(8).collect::<Vec<_>>();
     let name: String = tail.into_iter().rev().collect();
-    let script: PathBuf = jobs.join(format!("{FILING}{name}.sh"));
+    let script: PathBuf = jobs.join(format!("{opens}{name}.sh"));
     let text = format!(
         "rm -f -- \"$0\"\ncd {} || exit 1\n{}\n",
         quoted(&cwd.display().to_string()),
