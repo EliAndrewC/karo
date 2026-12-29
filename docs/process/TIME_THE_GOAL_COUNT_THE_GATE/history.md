@@ -162,3 +162,13 @@
 - **Rejected**: a refusal in the tooling: whether a step must wait is read from what it does.
 - **Rejected**: a search for others' practice: the question is the GM's own, and settles no method.
 - **Reopens**: a report of a run's time that the GM has to ask this of again, or ten answers in which no step or turn was ever found.
+
+## A tool timed in the unoptimized build looked ten times too slow (2026-12-29, S2995)
+
+- **Weighed**: whether a first run of `make bash-calls` over a day, 57 and 108 processor s in S2471's tree, is to be mended against the 6 it
+  should take. Measured by turns on the same transcripts, load 24 to 30: unoptimized 105 and 102 processor s, optimized 26 to 36 in four runs.
+- **Taken**: no mend. The build builders run stands 4 to 6 times above, under the ten; the rest is the reading of 1.9 GB and a whole
+  `serde_json::Value` built for 1.34 GB of lines, where S2471 had reckoned with 0.5.
+- **Rejected**: the leaner parse (`lean::usage_row` of `measure_where`): at most some 15 processor s of a first run (GUESS, not built), and with one index
+  for all trees about as much a day.
+- **Reopens**: a first run over a day in the shared build at 60 processor s or more, or the index no longer shared.
