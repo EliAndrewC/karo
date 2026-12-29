@@ -655,11 +655,19 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S1997"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2002"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2281"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2539"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
@@ -671,7 +679,15 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2607"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2610"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2859"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
