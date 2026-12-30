@@ -379,6 +379,10 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "scripts/make"
     },
     {
