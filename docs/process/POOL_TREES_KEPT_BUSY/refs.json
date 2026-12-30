@@ -2800,6 +2800,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S2859"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S2861"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2868"
     },
     {
@@ -2917,6 +2925,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "532 T76"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "532 T77"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
