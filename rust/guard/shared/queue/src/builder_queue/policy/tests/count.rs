@@ -2,7 +2,7 @@
 
 use super::left_rest::handed_in;
 use super::*;
-use crate::builder_queue::policy::count::{queued, read, write, COUNT_KEPT_S, FILE};
+use crate::builder_queue::policy::count::{queued, read, write, COUNT_KEPT_S, FILE, LISTED_KEPT_S};
 use karo_lane::lane_wake::Reading;
 
 fn now(clone: &Path) -> usize {
@@ -62,8 +62,39 @@ fn a_ranking_keeps_the_count_but_not_over_a_run_list() {
 #[test]
 fn a_count_is_read_from_the_moment_it_is_made_to_its_last_second() {
     let dir = karo_os::tempdir::TempDir::new("count-moment");
-    write(dir.path(), 7, 1_000.9);
-    assert_eq!(read(dir.path(), 1_000.9), Some(7));
-    assert_eq!(read(dir.path(), 1_000.0 + COUNT_KEPT_S), Some(7));
-    assert_eq!(read(dir.path(), 1_001.0 + COUNT_KEPT_S), None);
+    write(dir.path(), "-", 7, 1_000.9);
+    assert_eq!(read(dir.path(), "-", 1_000.9), Some(7));
+    assert_eq!(read(dir.path(), "-", 1_000.0 + COUNT_KEPT_S), Some(7));
+    assert_eq!(read(dir.path(), "-", 1_001.0 + COUNT_KEPT_S), None);
+}
+
+// Would catch: the line's count of 2026-12-30T16:17Z, one kept from the 22 s in which a task was let go and briefed again, shown for five
+// minutes; and a count of a list whose tasks a clock alone holds, kept as long as a ranking's.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
+#[test]
+fn a_list_s_count_is_made_again_once_a_tree_or_a_hold_moved_or_a_minute_passed() {
+    let (_dir, clone) = handed_in("count-listed", "- [ ] T01 first\n- [ ] T03 third\n", &[]);
+    let git = clone.join(".git");
+    let holds = |held: &str| {
+        let list = r#""run": {"tasks": ["462 T01", "462 T03"], "reason": "r", "utc": "u"}"#;
+        put(
+            &git.join("pool-hold.json"),
+            &format!("{{\"tasks\": [{held}], {list}}}"),
+        );
+    };
+    holds("");
+    assert_eq!(now(&clone), 2);
+    holds(r#"{"name": "462 T01", "reason": "the GM's go", "utc": "x"}"#);
+    assert_eq!(now(&clone), 1, "a hold made");
+    holds("");
+    assert_eq!(now(&clone), 2, "and lifted");
+    super::queued::in_tree(&clone, "T01");
+    assert_eq!(now(&clone), 1, "a tree taken");
+    // what moves none of the files shows within the minute
+    let file = git.join(FILE);
+    let text = std::fs::read_to_string(&file).unwrap();
+    put(&file, &text.replacen(" 1 ", " 9 ", 1));
+    assert_eq!(now(&clone), 9, "kept");
+    date_back(&clone, LISTED_KEPT_S + 5.0);
+    assert_eq!(now(&clone), 1, "old");
 }

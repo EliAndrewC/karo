@@ -139,6 +139,7 @@
     "rust/gate/crates/lane_watch/src/turns.rs",
     "rust/gate/crates/lane_watch/src/turns/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
     "scripts/make/measure.mk"
   ],
@@ -177,7 +178,19 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S2719"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S2922"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S3083"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -278,6 +291,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "S2719"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
@@ -475,6 +492,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
     },
     {

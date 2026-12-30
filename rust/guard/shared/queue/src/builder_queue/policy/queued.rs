@@ -6,6 +6,9 @@
 // it needs, and each task it waits on clears:
 // - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM
 //   question;
+// - HELD OFF ([`super::early`]): its builder stopped before building till a time, or for a bound of hours. One held off till tasks land
+//   waits on them, as one whose line names them does. A stopped builder's tree still held clears a wait by the same rule;
+// - A TIME of its line still to come, a day after a landing too;
 // - NO BUILDER'S WORK: the session's own step (a hold on `session`, a tick of other tasks), or a measurement of more things than one
 //   brief takes;
 // - A WAIT CLEARS where the task waited on is ticked, held by a tree or handed in, or is itself queued by this same rule, so a
@@ -17,7 +20,7 @@
 //   task that builds the fix: the one it is made and pending on, else each open one citing its trigger.
 //
 // NOT READ AS HOLDS, each ending by itself with no task or GM behind it: a held tree's overlapping paths, a line not yet promoted
-// to `develop`, a wait on a lane batch, the day a line gives after a landing, a `SCHED_OK`'s pass. So the count can stand above
+// to `develop`, a `SCHED_OK`'s pass, and the pool's own pause, since a raised cap starts the work with no word more. So the count can stand above
 // what `make builder-next` offers this minute, and it is no pick: the ranking ([`super::ranked`]) stays the one reader a handout
 // asks.
 //
@@ -38,11 +41,13 @@ use std::path::{Path, PathBuf};
 
 use super::super::repairs::Aside;
 use super::super::{facts, lined, Entry, Facts, Reads};
+use super::awaits::{awaits, Awaits};
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, run};
 use crate::builder_queue::readings;
 use karo_lane::pool_hold;
 use karo_lane_facts::builder_brief;
+use karo_records::features::waits::landing;
 use karo_text::builder_pool::Tree;
 
 // One feature as the count reads it.
@@ -67,6 +72,8 @@ struct Walk<'a> {
     left: BTreeMap<String, Left>,
     // The features' open tooling fixes.
     fixes: Aside<'a>,
+    // The tasks held off once their builder stopped, each with why.
+    early: BTreeMap<String, String>,
     features: BTreeMap<String, Option<Feature>>,
     // Each task judged, false while it is being judged: a task met again there waits on itself.
     judged: BTreeMap<String, bool>,
@@ -116,6 +123,10 @@ pub fn queued(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Vec<String>
         judged: BTreeMap::new(),
         steps: BTreeSet::new(),
         fixes: Aside::new(common),
+        early: super::early::standing(common, clone, karo_os::iso::now())
+            .into_iter()
+            .map(|e| (e.name, e.why))
+            .collect(),
         reads: &reads,
     };
     let mut out = tasks;
@@ -162,6 +173,8 @@ pub(super) fn going(f: &super::designated::From, names: &BTreeSet<String>) -> Ve
         judged: BTreeMap::new(),
         steps: BTreeSet::new(),
         fixes: Aside::new(&common),
+        // one held off goes on by itself once its time comes, so the last ones wait for it
+        early: BTreeMap::new(),
         reads: f.reads,
     };
     names.iter().filter(|n| walk.clears(n)).cloned().collect()
@@ -194,10 +207,10 @@ impl Walk<'_> {
 
     // Whether the listed task `name` (`489 T72`) is queued for a builder.
     fn queued(&mut self, name: &str) -> bool {
-        self.unheld(name) && !self.steps.contains(name)
+        self.unheld(name) && !self.steps.contains(name) && !self.in_tree(name)
     }
 
-    // Whether nothing holds the listed task `name`, the session's own step too, and each task it waits on clears.
+    // Whether nothing holds the task `name`, listed or in a tree, the session's own step too, and each task it waits on clears.
     fn unheld(&mut self, name: &str) -> bool {
         if let Some(known) = self.judged.get(name) {
             return *known;
@@ -210,11 +223,24 @@ impl Walk<'_> {
         is
     }
 
-    // What the listed task `name` waits on, each as `<key> <task>`; none where it is off the list, its box not open, held, in flight,
-    // handed in, or one whose brief is refused. The session's own step is kept in `steps`.
+    // What the task `name` waits on, each as `<key> <task>`: in a tree, what its stopped builder waits for alone. None where it is handed
+    // in, or in no tree and off the list, its box not open, held, held off till a time, or one whose brief is refused. The session's own step is kept in `steps`.
     fn waits(&mut self, name: &str) -> Option<Vec<String>> {
         let (key, id) = name.split_once(' ')?;
-        if !self.listed.contains(name) || self.under_way(key, id) {
+        if self.handed_in(key, id) {
+            return None;
+        }
+        let held_off = self.early.get(name).map(|why| awaits(key, why));
+        let mut on = match held_off {
+            Some(Awaits::Landing(tasks)) => tasks,
+            Some(Awaits::Itself) => return None,
+            // held off till a lane repair lands, which is at work
+            Some(_) | None => Vec::new(),
+        };
+        if self.in_tree(name) {
+            return Some(on);
+        }
+        if !self.listed.contains(name) {
             return None;
         }
         let clone = self.clone;
@@ -224,12 +250,14 @@ impl Walk<'_> {
         if readings::until_waits(title).is_some() {
             return None;
         }
+        let mut lands = readings::Lands::new();
+        let day = readings::day_after_waits(clone, &f.name, title, &mut lands).unwrap_or(false);
+        let day_after = landing(title).is_some_and(|(day, _)| day);
         let line = format!("- [ ] {id} {title}");
         let mut step = builder_brief::tick_only(&line);
         let outside = readings::outside(clone, title);
         let outside: Vec<String> = outside.into_iter().map(|w| named(key, w)).collect();
         // its title left out: the GM's question alone is asked here, its line's waits read below
-        let mut lands = readings::Lands::new();
         let asked = readings::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
         if f.held
             || blocked::ruled_or_parked(clone, &f.ruled, (id, title)).is_some()
@@ -242,6 +270,10 @@ impl Walk<'_> {
             ..Entry::default()
         };
         let entry = lined::joined(&[bare], &f.facts).remove(0);
+        // the day begins once the last of them lands
+        if day || (day_after && entry.waits.iter().any(|w| f.facts.open.contains_key(w))) {
+            return None;
+        }
         let over = pool_hold::holding(&holds, name);
         // the session's own work is a step of its own, not a hold: what waits on it clears
         let own = |h: &pool_hold::Held| h.on == [pool_hold::on::SESSION];
@@ -252,7 +284,7 @@ impl Walk<'_> {
         if over.is_some_and(|h| !own(h)) || (!step && too_many(&line)) {
             return None;
         }
-        let mut on: Vec<String> = entry.waits.iter().map(|w| format!("{key} {w}")).collect();
+        on.extend(entry.waits.iter().map(|w| format!("{key} {w}")));
         on.extend(outside);
         for (trigger, made) in self.fixes.gates(key, &entry.tasks, None, true) {
             match made {
@@ -279,19 +311,20 @@ impl Walk<'_> {
             .collect()
     }
 
-    // Whether a builder has the task `id` of the feature keyed `key`, or handed it in: a tree holds it, or its hand-in waits on its
-    // promotion, its tick or its rests.
-    fn under_way(&mut self, key: &str, id: &str) -> bool {
-        let name = format!("{key} {id}");
-        let held = self
-            .trees
+    // Whether a tree holds the task `name`.
+    fn in_tree(&self, name: &str) -> bool {
+        let (key, id) = name.split_once(' ').unwrap_or((name, ""));
+        self.trees
             .iter()
-            .any(|t| t.feature == key && t.tasks.iter().any(|x| x == id));
-        if held || self.owed.contains(&name) || self.left.contains_key(&name) {
-            return true;
-        }
-        // done with its hand-in
-        self.reads.refs.contains(&format!("{key}-{id}"))
+            .any(|t| t.feature == key && t.tasks.iter().any(|x| x == id))
+    }
+
+    // Whether the task `id` of the feature keyed `key` is handed in, and waits on its promotion, its tick or its rests.
+    fn handed_in(&self, key: &str, id: &str) -> bool {
+        let name = format!("{key} {id}");
+        self.owed.contains(&name)
+            || self.left.contains_key(&name)
+            || self.reads.refs.contains(&format!("{key}-{id}"))
     }
 
     // Whether a wait on the task `name` clears with no hold behind it.
@@ -311,7 +344,7 @@ impl Walk<'_> {
         let ticked = self
             .feature(key)
             .is_some_and(|f| f.facts.ticked.contains(id));
-        ticked || self.under_way(key, id) || self.unheld(name)
+        ticked || self.handed_in(key, id) || self.unheld(name)
     }
 }
 

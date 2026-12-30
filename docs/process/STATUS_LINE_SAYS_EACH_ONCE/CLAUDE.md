@@ -10,7 +10,8 @@ The status line says each fact once, counts only work under way or sure to start
   compile nothing, as `doc`, and lane repairs, fix-ups and correctness-tier repairs as one sum,
   `6 + 2doc + 1fix / 6 builders`.
 - `queued_leaves_out_held`: `queued` counts the run list's open tasks that a builder will get as trees free. A chain behind a queued task
-  counts whole. A task that is held, or waits on one that is held or off the list, is left out. While `make designate` stands it counts that work
+  counts whole. A task that is held, or waits on one that is held or off the list, is left out. So is one that waits for a time, data, or a
+  count, or is held off since its builder stopped before building; one held off till another task lands is counted by that task. While `make designate` stands it counts that work
   alone, by the same rule, and says `21 designated queued`, 0 too. With neither, it counts the tasks the ranking would hand out now.
 - `words_in_template`: every word, its order and its conditions stand in `.settings/status-line.jinja`, and the code fills named
   fields with plain values. A template that does not read gives way to the last one that did, and the line says so.

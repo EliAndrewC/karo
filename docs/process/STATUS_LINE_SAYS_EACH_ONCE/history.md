@@ -212,3 +212,15 @@
 - **Rejected**: the word changed for all: a batch that does test would no longer say so, which the GM asked for on 2026-12-22.
 - **Rejected**: a line of the runner's: the pick is made in the check's own process, and the runner would have to read the same log.
 - **Reopens**: a batch that tests and reads `checking`.
+
+## A task that cannot start is not queued (2026-12-30, S2719)
+
+- **Weighed**: the cases: 7 designated queued on 2026-12-28 at 22:49Z, each of the 7 held off by its own builder; and `1 designated queued` on
+  2026-12-30 with nothing left to start, for S2630 (06:52Z) and from a count kept 300 s (16:17Z, S3083 let go for 22 s).
+- **Weighed**: the ranking's picks, a second count of the tasks held off, or the list's rule reading the holds it missed.
+- **Rejected**: the picks: a chain behind work under way starts by itself, and the GM wants it counted.
+- **Rejected**: a second count: the GM asked that those tasks not show.
+- **Taken**: `queued_leaves_out_held` leaves out a task held off till a time, for the bound of hours, or a day after a landing, and what
+  waits behind it. A listed count is made again when a tree or a hold moves, and after 60 s (GUESS). The pool's pause takes nothing off,
+  since a raised cap starts the work.
+- **Reopens**: a queued task that no landing would start, or a task that would start by itself missing from the count.

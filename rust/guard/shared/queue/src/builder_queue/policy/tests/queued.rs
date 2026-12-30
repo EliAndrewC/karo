@@ -329,3 +329,94 @@ fn the_queued_count_under_designated_work_is_its_members_that_wait_for_a_builder
     .unwrap();
     assert_eq!(count::queued(&clone, &read()), 2);
 }
+
+// `task` of 462 held by a tree, no other held.
+pub(super) fn in_tree(clone: &Path, task: &str) {
+    let tree = serde_json::json!({"tree": clone.join(".worktrees/x"), "feature": "462", "tasks": [task], "since": "2026-12-21T00:00:00Z"});
+    put(
+        &clone.join(".git/builder-pool.json"),
+        &serde_json::json!({ "trees": [tree] }).to_string(),
+    );
+}
+
+// Would catch: a task counted that starts only at a time, once enough data is in, or at a word (S2630 on 2026-12-30T06:52Z, its builder
+// stopped till 2027-01-05), or one behind it; or one left out that starts by itself once the task it waits on lands, or the pause of the weekly
+// soft cap ends.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
+#[test]
+fn under_designated_work_what_a_time_or_a_word_starts_is_not_queued_and_what_a_landing_starts_is() {
+    use super::designated::designate;
+    use crate::builder_queue::policy::early::EARLY;
+    use karo_lane::pool_hold;
+    let (_dir, clone) = handed_in(
+        "queued-cannot-start",
+        "- [ ] T01 plain\n- [ ] T02 off till a time\n- [ ] T03 after T02\n- [ ] T04 off till T01 lands\n- [ ] T05 after T04\n- [ ] T06 off till T02 lands\n- [ ] T07 off till a repair lands\n- [ ] T08 off, no time named\n- [ ] T09 at work\n- [ ] T10 after T09\n- [ ] T11 off till T09 lands\n- [ ] T12 (waits: 2999-01-01T00:00Z) dated\n- [ ] T13 after T12\n- [ ] T14 (waits: a full day after T01 lands) a day of data\n- [ ] T15 after T14\n- [ ] T16 held till runs are in\n- [ ] T17 after T16\n",
+        &[],
+    );
+    let git = clone.join(".git");
+    in_tree(&clone, "T09");
+    let off = |task: &str, field: &str, until: &str| {
+        let mut mv =
+            serde_json::json!({"move": EARLY, "task": format!("462 {task}"), "why": "early"});
+        mv[field] = until.into();
+        let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+        karo_lane::lane_log::write::append(&git, &utc, "move", &mv).unwrap();
+    };
+    off("T02", "until", "2999-01-01T00:00:00Z");
+    off("T04", "after", "462 T01");
+    off("T06", "after", "462 T02");
+    off("T07", "after", "r3");
+    off("T08", "none", "");
+    off("T11", "after", "462 T09");
+    put(
+        &git.join("karo-lane/repairs.jsonl"),
+        "{\"repair\": \"r3\", \"feature\": \"461\", \"tasks\": [\"T81\"], \"kind\": \"fix\", \"batch\": \"461-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"a.log\"}\n",
+    );
+    let why = ("twenty runs are needed first", "2026-12-27T15:00:00Z");
+    pool_hold::set_until(&git, &["462 T16".to_owned()], why, None).unwrap();
+    designate(&clone, &["462"], &[]);
+    let queued = [
+        "462 T01", "462 T04", "462 T05", "462 T07", "462 T10", "462 T11",
+    ];
+    assert_eq!(now(&clone), queued);
+    // the weekly soft cap's pause takes none off: raising the cap starts them
+    let file = git.join(pool_hold::FILE);
+    let mut held: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    held["paused"] = serde_json::json!({"reason": "the weekly soft cap", "utc": "2026-12-27T15:00:00Z", "soft_cap": {"account": "a", "usage": 91.0, "cap": 90.0}});
+    put(&file, &held.to_string());
+    assert!(pool_hold::paused(&git).is_some());
+    assert_eq!(now(&clone), queued);
+    // the builder at T09 stops till a time, its work in its tree: nothing behind it goes on before that
+    off("T09", "until", "2999-01-01T00:00:00Z");
+    assert_eq!(now(&clone), ["462 T01", "462 T04", "462 T05", "462 T07"]);
+}
+
+// Would catch: a task counted that may start only a day after a landing, before the landing or within its day, or left out once the day is
+// over.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
+#[test]
+fn a_task_a_day_after_a_landing_is_queued_once_the_day_is_over() {
+    let (_dir, clone) = handed_in("queued-day", "- [ ] T01 none\n", &[]);
+    let feature = "462-efficiency-backlog";
+    let log = karo_text::layout::log_path(&clone, feature);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let now_s = karo_os::iso::now() as u64;
+    let mut rows = String::new();
+    for (first, ago, is) in [
+        (" ", 200_000, false),
+        ("x", 100_000, true),
+        ("x", 60, false),
+    ] {
+        let line = "T14 (waits: a full day after T01 lands) a day of data";
+        let dir = clone.join("specs/open/features").join(feature);
+        karo_os::testkit::tasks::put(&dir, &format!("- [{first}] T01 one\n- [ ] {line}\n"));
+        let t1 = karo_os::iso::utc(now_s - ago);
+        rows += &format!("{{\"ev\":\"Phase\",\"src\":\"land\",\"step\":\"end\",\"t1\":\"{t1}\",\"task\":\"T01\",\"landed\":true}}\n");
+        put(&log, &rows);
+        list(&clone, &["462 T01", "462 T14"], &[]);
+        let queued = now(&clone).contains(&"462 T14".to_owned());
+        assert_eq!(queued, is, "{first} {ago}");
+    }
+}

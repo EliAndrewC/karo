@@ -3,6 +3,10 @@
 // again whenever a file it reads moved ([`super::kept`]), and the lane's logs move every few seconds, so nearly every refresh ranked. The
 // count itself moves by a task or two in minutes. So whoever ranks (the pool-idle Stop, the lane's runner, the status line) writes it to
 // [`FILE`], and the line shows it while it is no older than [`COUNT_KEPT_S`]. Only the line reads it: a handout asks the ranking.
+//
+// UNDER A RUN LIST OR `make designate` nothing is ranked, so the count is made again as soon as a tree is taken or given up, work is handed in or
+// a hold is made or lifted ([`moved`]), and at the latest after [`LISTED_KEPT_S`], for what moves none of these files: a task held off, a time that
+// comes. Kept 300 s whatever moved, the line said `1 designated queued` for five minutes after S3083 was let go and briefed again 22 s later.
 
 use std::path::Path;
 
@@ -11,7 +15,7 @@ use karo_lane::lane_wake::Reading;
 use karo_lane::pool_hold;
 
 // The kept count under the git common directory: `<seconds since the epoch> <count> <the time of the run list or of the
-// designated work, or ->`.
+// designated work with what its files read, or ->`.
 pub const FILE: &str = "karo-cache/queued-count";
 
 // How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line, and
@@ -19,28 +23,60 @@ pub const FILE: &str = "karo-cache/queued-count";
 // PROCESS: GUESS
 pub const COUNT_KEPT_S: f64 = 300.0;
 
-// The run list's time under `common`, or when the designated work was last changed, which a kept count is of: another, or none, is
-// counted afresh.
+// How old a kept count of listed or designated work the line still shows, in seconds.
+// PROCESS: GUESS
+pub const LISTED_KEPT_S: f64 = 60.0;
+
+// What a kept count is of where no list and no designated work stands.
+const NO_LIST: &str = "-";
+
+// What a kept count under `common` is of: the run list's time, or when the designated work was last changed, with how its files read
+// ([`moved`]). Another, or none, is counted afresh.
 fn list(common: &Path) -> String {
     let time = |r: pool_hold::run::Run| r.designated.map_or(r.utc, |d| d.changed);
-    pool_hold::run::read(common).map_or_else(|| "-".to_owned(), time)
+    pool_hold::run::read(common).map_or_else(
+        || NO_LIST.to_owned(),
+        |r| format!("{} {}", time(r), moved(common)),
+    )
 }
 
-// The count kept under `common`, where it is of the run list standing and no older than [`COUNT_KEPT_S`] at `now`.
-pub(super) fn read(common: &Path, now: f64) -> Option<usize> {
+// The size and time of the trees' registry, the pool's log and the holds' file under `common`: every take, release, hand-in, hold and lift
+// moves one.
+fn moved(common: &Path) -> String {
+    let of = |file: &str| {
+        let m = std::fs::metadata(common.join(file)).ok()?;
+        let at = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH);
+        Some(format!("{}:{}", m.len(), at.ok()?.as_nanos()))
+    };
+    [
+        karo_text::builder_pool::FILE,
+        karo_text::names::POOL_LOG,
+        pool_hold::FILE,
+    ]
+    .map(|f| of(f).unwrap_or_default())
+    .join(" ")
+}
+
+// The count kept under `common`, where it is of the list `of` ([`list`]) and no older than its kind is kept at `now`.
+pub(super) fn read(common: &Path, of: &str, now: f64) -> Option<usize> {
     let text = std::fs::read_to_string(common.join(FILE)).ok()?;
-    let mut parts = text.trim_end().splitn(3, ' ');
+    let mut parts = text.trim_end_matches('\n').splitn(3, ' ');
     let at: f64 = parts.next()?.parse().ok()?;
     let count = parts.next()?.parse().ok()?;
-    let young = (0.0..=COUNT_KEPT_S).contains(&(now - at));
-    (young && parts.next()? == list(common)).then_some(count)
+    let kept = if of == NO_LIST {
+        COUNT_KEPT_S
+    } else {
+        LISTED_KEPT_S
+    };
+    let young = (0.0..=kept).contains(&(now - at));
+    (young && parts.next()? == of).then_some(count)
 }
 
-// `count` kept under `common` as made at `now`, in one step; a write that fails keeps nothing. The time is cut to
+// `count` kept under `common` as made at `now` of the list `of`, read before the count was made, in one step; a write that fails keeps nothing. The time is cut to
 // its whole second, never rounded up: a count of a second still to come reads as no count.
-pub(super) fn write(common: &Path, count: usize, now: f64) {
+pub(super) fn write(common: &Path, of: &str, count: usize, now: f64) {
     let file = common.join(FILE);
-    let row = format!("{} {count} {}\n", now.floor(), list(common));
+    let row = format!("{} {count} {of}\n", now.floor());
     let _ = std::fs::create_dir_all(common.join(karo_base::kept_file::CACHE))
         .and_then(|()| karo_os::file_swap::put(&file, row.as_bytes()));
 }
@@ -49,7 +85,12 @@ pub(super) fn write(common: &Path, count: usize, now: f64) {
 // counts by its own rule.
 pub fn ranked(common: &Path, r: &Ranking) {
     if pool_hold::run::read(common).is_none() {
-        write(common, super::queued::of(r).len(), karo_os::iso::now());
+        write(
+            common,
+            NO_LIST,
+            super::queued::of(r).len(),
+            karo_os::iso::now(),
+        );
     }
 }
 
@@ -58,10 +99,12 @@ pub fn ranked(common: &Path, r: &Ranking) {
 #[must_use]
 pub fn queued(clone: &Path, logs: &Reading) -> usize {
     let common = logs.common();
-    if let Some(n) = read(common, karo_os::iso::now()) {
+    // read first: what moves while the count is made is counted again at the next refresh
+    let of = list(common);
+    if let Some(n) = read(common, &of, karo_os::iso::now()) {
         return n;
     }
     let n = super::queued::queued(clone, logs).len();
-    write(common, n, karo_os::iso::now());
+    write(common, &of, n, karo_os::iso::now());
     n
 }
