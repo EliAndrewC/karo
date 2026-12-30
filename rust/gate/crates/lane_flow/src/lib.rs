@@ -15,7 +15,7 @@ use karo_gate_lane_base::{locks, log, repairs, supervised, tier};
 #[cfg(test)]
 use karo_gate_lane_batch::{lock_wait, run};
 #[cfg(test)]
-use karo_gate_lane_dispatch::{dispatch, moot, moves, review};
+use karo_gate_lane_dispatch::{dispatch, moves, review};
 #[cfg(test)]
 use karo_gate_lane_tier::{snapshot, tiers};
 #[cfg(test)]

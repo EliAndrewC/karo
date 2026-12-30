@@ -188,27 +188,10 @@ fn a_failure_whose_cause_is_gone_charges_nobody_and_the_batch_is_promoted() {
     assert!(third.unwrap().contains("\"third\":true"), "{text}");
 }
 
-// Would catch a promotion with no second tree that charges a change where one with it would not.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
-#[test]
-fn without_a_second_tree_the_questions_are_asked_after_the_run() {
-    let w = World::new("asked-one-tree");
-    let case = Case {
-        tests: &["t::a"],
-        develop: passes,
-        third: passes,
-    };
-    let targets = stepped(&w, &case, false);
-    assert_eq!(targets.len(), 3, "{targets:?}");
-    assert!(of(&w, "asked-develop").is_empty());
-    assert_eq!(of(&w, "probe")[0]["tests"], json!(["t::a"]));
-    assert!(holds(&w, DEVELOP, "rust/c/b.rs"));
-}
-
 // Would catch a batch promoted with a failure of its own, and its repair told of the test that passed at last.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
-fn beside_a_failure_of_the_batch_s_own_only_that_one_is_searched_for() {
+fn beside_a_failure_of_the_batch_s_own_only_that_one_is_the_builder_s() {
     let w = World::new("asked-own");
     let case = Case {
         tests: &["t::a", "t::b"],
@@ -224,25 +207,7 @@ fn beside_a_failure_of_the_batch_s_own_only_that_one_is_searched_for() {
     let left = w.common.join("karo-lane/attempts/check-1-left.log");
     let left = std::fs::read_to_string(left).unwrap();
     assert!(left.contains("t::b") && !left.contains("t::a"), "{left}");
-    assert!(!of(&w, "attribute").is_empty());
-}
-
-// Would catch a batch held for a failure `develop` shares because another, whose cause is gone, stood beside it.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop, RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
-#[test]
-fn beside_a_failure_develop_shares_the_batch_is_promoted_and_one_repair_owed() {
-    let w = World::new("asked-shared");
-    let case = Case {
-        tests: &["t::a", "t::b"],
-        develop: |n| if n == "t::a" { "passed" } else { "failed" },
-        third: passes,
-    };
-    let targets = stepped(&w, &case, true);
-    assert!(targets[1].contains("AGAIN=t::a "), "{targets:?}");
-    assert!(holds(&w, DEVELOP, "rust/c/b.rs"));
-    let owed = of(&w, "owed");
-    assert_eq!(owed.len(), 1, "{owed:?}");
-    assert_eq!(owed[0]["promotes"], true);
+    assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
 }
 
 // Would catch a test the batch itself brought cleared by a `develop` that never ran it, and a failure that came back a third time.
@@ -271,18 +236,15 @@ fn a_test_develop_lacks_is_not_run_a_third_time_and_one_that_fails_again_goes_on
     assert!(!holds(&w, DEVELOP, "rust/c/b.rs"));
 }
 
-// Would catch a second tree that cannot be brought ending the run, or its question lost: it is asked in the first.
+// Would catch a second tree that cannot be brought ending the run, or read as an answer: the red is the builder's.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
-fn a_second_tree_that_cannot_be_brought_is_said_and_the_first_is_asked() {
+fn a_second_tree_that_cannot_be_brought_is_said_and_the_red_is_the_builder_s() {
     let w = World::new("asked-no-tree");
     commit_on_develop(&w, "rust/c/lib.rs", "fn c() {}\n");
     w.hand_in("rust/c/b.rs");
     let checks = vec!["rust-test".to_owned()];
-    let make = |_: &Path, target: &str, attempt: &Path| {
-        if target.contains("AGAIN=") {
-            return by_name(target, attempt, passes);
-        }
+    let make = |_: &Path, _: &str, attempt: &Path| {
         let again = json!({"crate": "rust/c", "passed": [], "failed": ["t::a"]});
         append(
             attempt,
@@ -312,7 +274,8 @@ fn a_second_tree_that_cannot_be_brought_is_said_and_the_first_is_asked() {
         }),
     };
     step(&tier, &mut None).unwrap();
-    assert!(holds(&w, DEVELOP, "rust/c/b.rs"));
+    assert!(!holds(&w, DEVELOP, "rust/c/b.rs"));
+    assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
     let row = &of(&w, "asked-develop")[0];
     assert_eq!(row["why"], "no second tree");
     assert!(row["after"].is_null(), "no answer is none in time: {row}");
@@ -362,18 +325,6 @@ fn refused(w: &World, second: Option<Second>) -> Vec<String> {
     targets.take()
 }
 
-const WHOLE: &str = "rust-test CRATE=rust/c KARO_RUST_FRESH=1";
-
-// Would catch a batch charged, or `develop` held red, on the word of a run that refused the question.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
-#[test]
-fn a_question_by_name_that_is_refused_is_asked_of_the_whole_crate() {
-    let w = World::new("asked-refused");
-    let asked = refused(&w, None);
-    assert!(asked.iter().any(|t| t == WHOLE), "{asked:?}");
-    assert_eq!(of(&w, "probe")[0]["code"], 0);
-}
-
 // Would catch a question refused in the second tree counted as an answer in time: its row says why there is none and holds no `after`.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
@@ -402,8 +353,7 @@ fn a_question_the_second_tree_refuses_is_no_answer_in_time() {
     let row = &of(&w, "asked-develop")[0];
     assert_eq!(row["why"], "the run judged nothing");
     assert!(row["after"].is_null(), "{row}");
-    let put = put.lock().unwrap();
-    assert!(put.iter().any(|t| t == WHOLE), "{put:?}");
+    assert_eq!(put.lock().unwrap().len(), 1);
 }
 
 // With the red given whole to one builder: what passed at last is no red of its, and a batch with nothing else is promoted.

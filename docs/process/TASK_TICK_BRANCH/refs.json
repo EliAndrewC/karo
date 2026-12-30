@@ -591,27 +591,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/ahead.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/asked.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/base.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/bases.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -619,15 +599,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -635,19 +607,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/contested.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -671,22 +631,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/hand_ins.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/known.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/later.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/leftover.rs"
     },
     {
@@ -695,43 +639,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/part.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/parts.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/pin.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/question.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/red_rests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -751,27 +659,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/settled.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/shared.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -783,27 +671,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/unreverted.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/with_mend.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1031,10 +903,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "499 T04"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "499 T38"
     },
     {
@@ -1051,47 +919,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "501 T72"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "503 T72"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "516 T52"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "524 T66"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T27"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T34"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T46"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T91"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T93"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "526 T94"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "527 T05"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

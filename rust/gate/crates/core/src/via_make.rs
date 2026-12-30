@@ -220,7 +220,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane release", "lane-release"),
     ("lane eject", "lane-eject"),
     ("lane moot", "repair-moot"),
-    ("lane tier-carry", "tier-carry"),
     ("lane develop-fix", "develop-fix"),
     ("lane promotion-fix", "promotion-fix"),
     ("lane promotion-mend", "promotion-mend"),

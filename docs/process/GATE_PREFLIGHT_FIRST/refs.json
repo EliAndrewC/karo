@@ -42,10 +42,6 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
-      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
-    },
-    {
       "file": "rust/gate/crates/measure/src/preflight.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
@@ -233,7 +229,6 @@
     "rust/gate/crates/lane_tier/src/snapshot/early.rs",
     "rust/gate/crates/lane_tier/src/snapshot/order.rs",
     "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
@@ -1095,10 +1090,6 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
-      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {

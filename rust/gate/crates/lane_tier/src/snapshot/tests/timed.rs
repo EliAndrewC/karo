@@ -92,31 +92,3 @@ fn a_command_left_to_validation_is_counted_on_its_check_and_is_no_red() {
         ])
     );
 }
-
-#[test]
-fn a_bisection_s_prefix_run_lines_name_each_check_with_its_minutes() {
-    let w = World::new("check-timed-bisect");
-    let m = ByFile::new(&["bad.txt"]);
-    for f in ["f0.txt", "f1.txt", "bad.txt", "f3.txt"] {
-        w.hand_in(f);
-    }
-    step_timed(&w, &[("hooks-test", 30.0)], &|a, b, c| m.run(a, b, c));
-    let runs = prefix_runs(&w, "check-1");
-    assert!(!runs.is_empty());
-    // the shorter check first, by the snapshot's own run
-    for r in &runs {
-        let red = if r["code"] == 0 {
-            0
-        } else {
-            r["code"].as_i64().unwrap()
-        };
-        assert_eq!(
-            r["checks"],
-            json!([
-                {"target": "hooks-test", "code": 0, "minutes": 0.5},
-                {"target": "rust-test", "code": red, "minutes": 1.0},
-            ]),
-            "{r}"
-        );
-    }
-}

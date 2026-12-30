@@ -40,6 +40,13 @@ fn green() -> Make {
     }
 }
 
+// What the last run wrote for its builder.
+fn told(w: &World) -> String {
+    let own = lines(&w.common);
+    let run = own.iter().rfind(|l| l["event"] == "run").unwrap();
+    std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap()
+}
+
 // Asserts DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot.
 #[test]
 fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_once() {
@@ -78,27 +85,24 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
     assert_eq!(run["red"], serde_json::json!([REVERTS]));
     let owed: Vec<&Value> = own.iter().filter(|l| l["event"] == "owed").collect();
     assert_eq!(owed.len(), 1);
-    assert_eq!(owed[0]["why"], REVERTS);
-    let said = owed[0]["line"].as_str().unwrap();
+    assert_eq!(owed[0]["why"], RED);
+    let said = told(&w);
     let named = said.contains("477-lane-builder-followups T440");
     assert!(named, "{said}");
     assert!(said.contains("rust/fix.rs, rust/old.rs"), "{said}");
     assert!(!said.contains("specs/open/features/477-x"), "{said}");
-    assert!(said.contains("git checkout develop -- "), "{said}");
     assert!(!own.iter().any(|l| l["event"] == "eject"));
     // not run again until staging moves
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(lines(&w.common).len(), own.len());
+    w.answered("r1");
     // one file put back still leaves the other reverted
     w.on_staging(&[(code, Some("fn fixed() {}\n"))], "477 T481 half");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), handed);
-    let own = lines(&w.common);
-    let said = own.iter().rfind(|l| l["event"] == "owed").unwrap()["line"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let said = told(&w);
     assert!(said.contains("(rust/old.rs)"), "{said}");
+    w.answered("r2");
     // every file put back as develop has it: develop moves
     let mended = w.on_staging(&[("rust/old.rs", Some("a\n"))], "477 T481");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
@@ -132,15 +136,12 @@ fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held(
         handed,
         "develop moved over the edited revert"
     );
-    let own = lines(&w.common);
-    let said = own.iter().rfind(|l| l["event"] == "owed").unwrap()["line"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let said = told(&w);
     assert!(
         said.contains("477-x T10") && said.contains("(rust/b.rs)"),
         "{said}"
     );
+    w.answered("r1");
     let mended = w.on_staging(&[("rust/b.rs", Some("b\nd\n"))], "477 T12");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
@@ -169,6 +170,7 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
         handed,
         "develop moved over the removal put back"
     );
+    w.answered("r1");
     let mended = w.on_staging(&[("rust/c.rs", Some("x\nz\nw\n"))], "477 T23");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
@@ -224,80 +226,8 @@ fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
         "an eject whose repair was ejected moved develop"
     );
     let own = lines(&w.common);
-    assert_eq!(
-        own.iter().rfind(|l| l["event"] == "owed").unwrap()["why"],
-        REVERTS
-    );
-}
-
-// The same reverts-develop state - the same ejects still reverting the same files, `develop` where it stood, their repair's lines
-// unchanged - owes its line once, and a later snapshot of it is held red quietly, so the session is not woken at every snapshot
-// while the repair is waited for. It is said again an hour on, or at once when its repair is filed, briefed or handed in.
-// Asserts DEVELOP_KEEPS_TICKED_WORK.said_once_a_state.
-#[test]
-fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
-    let w = World::new("check-reverts-quiet");
-    let m = green();
-    let mut seen = None;
-    let code = "rust/fix.rs";
-    let handed = w.on_staging(&[(code, Some("fn fixed() {}\n"))], "477 T620");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    let short = &handed[..10];
-    let msg = format!(
-        "eject: revert 477-lane-builder-followups T620 ({short}) of snapshot b32fbd18b4 - refusal"
-    );
-    w.on_staging(&[(code, None)], &msg);
-    let owed = |w: &World| {
-        lines(&w.common)
-            .iter()
-            .filter(|l| l["event"] == "owed" && l["why"] == REVERTS)
-            .count()
-    };
-    let runs = |w: &World| {
-        lines(&w.common)
-            .iter()
-            .filter(|l| l["event"] == "run")
-            .count()
-    };
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert_eq!(owed(&w), 1);
-    // another hand-in moves staging: the snapshot runs, held red, and owes nothing new
-    w.on_staging(&[("rust/other.rs", Some("x\n"))], "477 T700");
-    let before = runs(&w);
-    assert!(one_step(&w, &m, 0.0, 200.0, &mut seen));
-    assert_eq!(runs(&w), before + 1, "the snapshot was not run");
-    assert_eq!(w.tip(DEVELOP), handed);
-    assert_eq!(owed(&w), 1, "the same state owed again");
-    // its repair filed: said again
-    let dir = w.common.join(karo_text::names::LANE_DIR);
-    std::fs::create_dir_all(&dir).unwrap();
-    let filed =
-        r#"{"repair":"r576","feature":"477-lane-builder-followups","tasks":["T620"],"kind":"fix"}"#;
-    let other =
-        r#"{"repair":"r9","feature":"477-lane-builder-followups","tasks":["T1"],"kind":"fix"}"#;
-    let repairs = dir.join(karo_queue::builder_queue::repairs::FILE);
-    std::fs::write(&repairs, format!("{other}\n{filed}\n")).unwrap();
-    w.on_staging(&[("rust/other.rs", Some("y\n"))], "477 T701");
-    assert!(one_step(&w, &m, 0.0, 300.0, &mut seen));
-    assert_eq!(owed(&w), 2, "the repair's filing was not said");
-    // briefed: said again; another repair's brief is not its
-    let pool = w.common.join(karo_text::names::POOL_LOG);
-    let brief = |r: &str| format!("{{\"event\":\"brief\",\"repair\":\"{r}\"}}\n");
-    std::fs::write(&pool, brief("r9")).unwrap();
-    w.on_staging(&[("rust/other.rs", Some("z\n"))], "477 T702");
-    assert!(one_step(&w, &m, 0.0, 400.0, &mut seen));
-    assert_eq!(owed(&w), 2, "another repair's brief was said");
-    std::fs::write(&pool, brief("r9") + &brief("r576")).unwrap();
-    w.on_staging(&[("rust/other.rs", Some("w\n"))], "477 T703");
-    assert!(one_step(&w, &m, 0.0, 500.0, &mut seen));
-    assert_eq!(owed(&w), 3, "the repair's brief was not said");
-    // an hour after it was last said, unchanged: said again
-    w.on_staging(&[("rust/other.rs", Some("v\n"))], "477 T704");
-    assert!(one_step(&w, &m, 0.0, 500.0 + 3599.0, &mut seen));
-    assert_eq!(owed(&w), 3);
-    w.on_staging(&[("rust/other.rs", Some("u\n"))], "477 T705");
-    assert!(one_step(&w, &m, 0.0, 500.0 + 3600.0, &mut seen));
-    assert_eq!(owed(&w), 4, "not said again after an hour");
+    let run = own.iter().rfind(|l| l["event"] == "run").unwrap();
+    assert_eq!(run["red"], serde_json::json!([REVERTS]));
 }
 
 // Would catch a line the hand-in added that opens with plus signs taken for the diff's header, and so its loss moved to `develop`.

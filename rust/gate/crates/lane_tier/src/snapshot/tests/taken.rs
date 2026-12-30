@@ -34,6 +34,7 @@ impl World {
     }
 }
 
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
 #[test]
 fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     let w = World::new("check-taken");
@@ -56,15 +57,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert_eq!(run["red"], serde_json::json!([TAKEN]));
     let owed: Vec<&Value> = own.iter().filter(|l| l["event"] == "owed").collect();
     assert_eq!(owed.len(), 1);
-    assert_eq!(owed[0]["why"], TAKEN);
-    let said = owed[0]["line"].as_str().unwrap();
-    let named = said.contains("feature 464: task id T126 is on two task lines");
-    assert!(named, "{said}");
-    assert!(said.contains("make file-staged"), "{said}");
-    assert!(
-        said.contains("remove the second line in the coordinator's tree, "),
-        "{said}"
-    );
+    assert_eq!(owed[0]["why"], RED);
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
     let kept = attempt.contains("== taken-ids ==\nfeature 464: task id T126");
     assert!(kept, "{attempt}");
@@ -72,7 +65,8 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     // not run again until staging moves
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(lines(&w.common).len(), own.len());
-    // the second line removed and filed: develop moves
+    // given to one builder, and then the second line removed: develop moves
+    w.answered("r1");
     let mended = w.hand_in_files(&[(DONE, "")]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
@@ -80,6 +74,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
 
 // A snapshot that puts an id on a second line is held for it before any check: none is run, so nothing compiles, and nothing is ejected
 // for a red the next snapshot will show. It catches a question asked after the checks again.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
 #[test]
 fn a_taken_id_ends_the_run_before_any_check() {
     let w = World::new("check-taken-red");
@@ -99,8 +94,6 @@ fn a_taken_id_ends_the_run_before_any_check() {
         serde_json::json!(["rust-test", "hooks-test"])
     );
     assert!(m.calls.borrow().is_empty());
-    assert!(own
-        .iter()
-        .any(|l| l["event"] == "owed" && l["why"] == TAKEN));
+    assert!(own.iter().any(|l| l["event"] == "owed" && l["why"] == RED));
     assert!(!own.iter().any(|l| l["event"] == "eject"));
 }

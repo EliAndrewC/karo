@@ -1,17 +1,13 @@
 // At `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (at `develop-to-main` alone the
 // snapshot batch asks it, `lane_snapshot/src/run/snapshot/review.rs`): its bundle and one `owed` line at the snapshot, its checks
-// run beside it, `develop` held until the reply is recorded green. A red reply ejects the change a finding names, and a finding on
-// a commit no ejection takes out files one repair.
+// run beside it, `develop` held until the reply is recorded green. A red reply is one builder's, as any red is.
 
 use super::*;
 
 // The clone's record at `review-tier` `staged-to-develop`.
 pub(super) fn staged_to_develop(w: &World) {
     let home = karo_lane_facts::knobs::clone_of(&w.common);
-    karo_os::testkit::knobs::write(
-        &home,
-        r#"{"review-tier": {"state": "staged-to-develop"}, "red-promotion": {"state": "search"}}"#,
-    );
+    karo_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
 }
 
 fn green() -> Make {
@@ -81,120 +77,6 @@ fn a_held_snapshot_waits_while_owed_and_moves_develop_once_its_review_is_clear()
 }
 
 #[test]
-fn a_red_review_ejects_the_change_its_finding_names_and_the_snapshot_runs_again() {
-    let w = World::new("check-review-red");
-    staged_to_develop(&w);
-    let m = green();
-    let mut seen = None;
-    let before = w.tip(DEVELOP);
-    let a = w.hand_in("a.txt");
-    let b = w.hand_in("b.txt");
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    let said = record(
-        &w,
-        "check-1",
-        &format!(
-            "FINDING {} | redo | dependent: no | occurred: yes | wrong\nVERDICT: FINDINGS\n",
-            &b[..10]
-        ),
-    );
-    assert!(said.contains("1 finding(s)"), "{said}");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    let eject = of(&w, "eject");
-    assert_eq!(eject.len(), 1);
-    assert_eq!(eject[0]["change"], b.as_str());
-    assert_eq!(eject[0]["batch"], "check-1");
-    assert!(crate::repairs::read(&w.common)[0]["units"][0]
-        .as_str()
-        .unwrap()
-        .starts_with("review "));
-    let released = of(&w, "review-released");
-    assert_eq!(released[0]["ejected"], serde_json::json!([b]));
-    assert_eq!(w.tip(DEVELOP), before);
-    // run again: a's review asked afresh (b and its revert are no change to review), held, then moved once clear
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    let owed: Vec<Value> = of(&w, "owed")
-        .into_iter()
-        .filter(|l| l["review"].is_string())
-        .collect();
-    assert_eq!(owed.last().unwrap()["changes"], serde_json::json!([a]));
-    let id = owed.last().unwrap()["batch"].as_str().unwrap().to_owned();
-    record(&w, &id, "VERDICT: CLEAR\n");
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    assert!(holds(&w, &w.tip(DEVELOP), "a.txt"));
-    assert!(!holds(&w, &w.tip(DEVELOP), "b.txt"));
-}
-
-#[test]
-fn a_finding_no_ejection_takes_out_files_one_repair_and_the_snapshot_is_not_run_again() {
-    let w = World::new("check-review-spent");
-    staged_to_develop(&w);
-    let m = green();
-    let mut seen = None;
-    let before = w.tip(DEVELOP);
-    let s = w.hand_in("b.txt");
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    // a finding on a commit the snapshot's chain does not review (the base): recorded with it named
-    let reply = w.common.join("spent.reply");
-    std::fs::write(
-        &reply,
-        format!(
-            "FINDING {} | scope | dependent: no | occurred: yes | wrong\nVERDICT: FINDINGS\n",
-            &before[..10]
-        ),
-    )
-    .unwrap();
-    let tree = karo_lane_facts::knobs::clone_of(&w.common);
-    let args = [
-        "record",
-        "check-1",
-        reply.to_str().unwrap(),
-        before.as_str(),
-    ];
-    let r = crate::review::cli(&args, &w.common, &tree, "2026-12-13T10:00:00Z");
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert!(of(&w, "eject").is_empty());
-    let released = of(&w, "review-released");
-    assert_eq!(released[0]["spent"], true);
-    let repairs = crate::repairs::read(&w.common);
-    assert_eq!(repairs.len(), 1);
-    assert_eq!(repairs[0]["why"], "review");
-    assert_eq!(repairs[0]["kind"], "integrate");
-    let owed = of(&w, "owed");
-    assert_eq!(owed.last().unwrap()["repair"], "r1");
-    assert_eq!(repairs[0]["units"], serde_json::json!(["review f1 scope"]));
-    // the spent snapshot is read as a red one: staging unmoved, nothing run again
-    let calls = m.calls.borrow().len();
-    assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert_eq!(m.calls.borrow().len(), calls);
-    assert_eq!(w.tip(DEVELOP), before);
-    assert_eq!(w.tip(STAGING), s);
-}
-
-#[test]
-fn at_staged_to_develop_a_green_prefix_of_a_bisection_moves_no_develop() {
-    let w = World::new("check-review-bisect");
-    staged_to_develop(&w);
-    let m = ByFile::new(&["bad.txt"]);
-    let before = w.tip(DEVELOP);
-    let a = w.hand_in("a.txt");
-    let bad = w.hand_in("bad.txt");
-    assert!(step_by(&w, &m, &mut None));
-    // the bisection found bad by its prefixes, a's green prefix moving nothing
-    assert_eq!(of(&w, "eject")[0]["change"], bad.as_str());
-    assert!(of(&w, "moved").is_empty());
-    assert_eq!(w.tip(DEVELOP), before);
-    // the snapshot run again over a alone, its review owed and held
-    let owed: Vec<Value> = of(&w, "owed")
-        .into_iter()
-        .filter(|l| l["review"].is_string())
-        .collect();
-    assert_eq!(owed.last().unwrap()["changes"], serde_json::json!([a]));
-    assert_eq!(of(&w, "review-held").len(), 1);
-}
-
-#[test]
 fn at_another_tier_the_correctness_tier_asks_no_review() {
     let w = World::new("check-review-none");
     let m = green();
@@ -258,48 +140,22 @@ fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
     assert_eq!(w.tip(DEVELOP), before);
 }
 
-// Two findings on one change eject it once, the repair holding both; a snapshot left with only that change and its revert asks no
-// review and moves `develop`.
+// Would catch a review asked of a chain with nothing to read: a change that was ejected and its revert.
 #[test]
-fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_owes_none() {
-    let w = World::new("check-review-twice");
+fn a_chain_with_nothing_to_review_owes_none() {
+    let w = World::new("check-review-empty");
     staged_to_develop(&w);
-    let m = green();
-    let mut seen = None;
     let b = w.hand_in("b.txt");
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    let finding = |what: &str| {
-        format!(
-            "FINDING {} | {what} | dependent: no | occurred: yes | wrong\n",
-            &b[..10]
-        )
-    };
-    let said = record(
-        &w,
-        "check-1",
-        &format!("{}{}VERDICT: FINDINGS\n", finding("redo"), finding("scope")),
-    );
-    assert!(said.contains("2 finding(s)"), "{said}");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    let eject = of(&w, "eject");
-    assert_eq!(eject.len(), 1);
-    assert_eq!(eject[0]["change"], b.as_str());
-    assert_eq!(
-        crate::repairs::read(&w.common)[0]["units"]
-            .as_array()
-            .unwrap()
-            .len(),
-        2
-    );
-    // run again over b and its revert alone: nothing to review, develop moved
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    let reviews = of(&w, "owed")
-        .into_iter()
-        .filter(|l| l["review"].is_string())
-        .count();
-    assert_eq!(reviews, 1);
-    assert_eq!(develop_at(&w), staging_at(&w));
-    assert!(!holds(&w, &w.tip(DEVELOP), "b.txt"));
+    let side = w.root.with_file_name("hand");
+    git(&side, &["revert", "--no-edit", &b]);
+    let revert = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &revert]);
+    crate::tier::line(&w.common, "eject", &serde_json::json!({"change": b})).unwrap();
+    let out = serde_json::json!({"branch": STAGING, "reverted": b, "to": revert});
+    crate::tier::line(&w.common, "revert", &out).unwrap();
+    assert!(one_step(&w, &green(), 0.0, 100.0, &mut None));
+    assert!(of(&w, "owed").is_empty());
+    assert_eq!(develop_at(&w), revert);
 }
 
 // A snapshot held for its review whose green then does not merge with a filing ends its hold as it is kept, so the tier is not

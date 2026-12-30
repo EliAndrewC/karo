@@ -24,11 +24,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "promotion's reading and search of a red (rust/gate/crates/lane_tier/src/snapshot/red.rs and red/), and the check a lock refused or a killed runner left (rust/gate/crates/lane_tier/src/snapshot/leftover.rs)"
+      "what": "promotion's reading of a red (rust/gate/crates/lane_tier/src/snapshot/red.rs and red/), and the check a lock refused or a killed runner left (rust/gate/crates/lane_tier/src/snapshot/leftover.rs)"
     },
     {
       "kind": "tool",
-      "what": "promotion's rerun of a failed test (rust/gate/crates/rustc/src/rustc/again.rs) and its report (rust/gate/crates/lane_tier/src/snapshot/again.rs); develop asked beside the run, and the third run (rust/gate/crates/lane_tier/src/snapshot/asked.rs); staging's tip asked beside the search (rust/gate/crates/lane_tier/src/snapshot/red/tip/question.rs)"
+      "what": "promotion's rerun of a failed test (rust/gate/crates/rustc/src/rustc/again.rs) and its report (rust/gate/crates/lane_tier/src/snapshot/again.rs); develop asked beside the run, and the third run (rust/gate/crates/lane_tier/src/snapshot/asked.rs)"
     },
     {
       "kind": "tool",
@@ -62,14 +62,6 @@
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
       "why": "the fix-up's own delta and the words the gates are told; which changes leave together is the flow test's"
-    },
-    {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
-      "why": "how a revert falls back and which event log lines are kept"
-    },
-    {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tip/tests.rs",
-      "why": "a repair's turn taken elsewhere, and a tree that cannot be read"
     }
   ]
 }

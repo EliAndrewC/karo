@@ -10,10 +10,6 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/lane_tier/src/snapshot/waits.rs cuts promotion's snapshot short of a waiting hand-in or an unreverted red change"
-    },
-    {
-      "kind": "tool",
       "what": "rust/gate/crates/lane_batch/src/batch/chain.rs cuts a batch for main short of a waiting hand-in"
     }
   ],
@@ -24,7 +20,6 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs", "why": "how a red snapshot's search runs a prefix that lacks a repair, which hand-in is taken first, and the forms the logs hold; no rule of this card"},
     {"tests": "rust/gate/crates/lane_batch/src/batch/chain/tests.rs", "why": "which changes a batch carries ahead of a hand-in, where nothing waits; no rule of this card"},
     {"tests": "rust/gate/crates/lane_dispatch/src/moot/", "why": "what evidence closes a lane repair, and how the command refuses; the wait is ended by its answer alone"}
   ]

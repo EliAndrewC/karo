@@ -17,13 +17,6 @@ fn makes(codes: &[(&'static str, i32)]) -> Make {
     }
 }
 
-// The tier's `owed` lines of a closing.
-fn owed(w: &World) -> Vec<Value> {
-    let mut own = lines(&w.common);
-    own.retain(|l| l["event"] == "owed" && l["why"] == CLOSES);
-    own
-}
-
 // A world whose `develop` holds feature 448 with the spec `spec`.
 fn holding(tag: &str, spec: &str) -> World {
     let w = World::new(tag);
@@ -52,21 +45,17 @@ fn a_snapshot_closing_a_feature_with_no_report_is_held_and_names_the_change_that
     let run = own.iter().rfind(|l| l["event"] == "run").unwrap();
     assert_eq!(run["code"], 1);
     assert_eq!(run["red"], serde_json::json!([CLOSES]));
-    let said = owed(&w);
-    assert_eq!(said.len(), 1);
-    let line = said[0]["line"].as_str().unwrap();
-    let by = format!("specs/open/features/448-y closed by {} (", &closed[..10]);
-    for part in [by.as_str(), "448-y has no report.md", "make file-staged"] {
-        assert!(line.contains(part), "{part}: {line}");
-    }
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
-    assert!(attempt.contains("== closing-owed ==\nspecs/open/features/448-y closed by"));
-    // another tip under the same hold: held, not said again
-    w.hand_in("three.txt");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert_eq!(w.tip(DEVELOP), before);
-    assert_eq!(owed(&w).len(), 1);
-    // its report filed: develop moves
+    let by = format!(
+        "== closing-owed ==\nspecs/open/features/448-y closed by {} (",
+        &closed[..10]
+    );
+    for part in [by.as_str(), "448-y has no report.md"] {
+        assert!(attempt.contains(part), "{part}: {attempt}");
+    }
+    // given to one builder, and then its report filed: develop moves
+    assert_eq!(of(&w, "owed").len(), 1);
+    w.answered("r1");
     let paid = w.hand_in_files(&[(REPORT, "# Report\n")]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), paid);
@@ -82,46 +71,7 @@ fn a_feature_develop_holds_closed_is_not_asked_again() {
     let touched = w.hand_in_files(&[("specs/open/features/448-y/notes.md", "a note\n")]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), touched);
-    assert!(owed(&w).is_empty());
-}
-
-// A closing that a later change takes back holds no snapshot, but a green prefix that ends between the two still closes the feature: the
-// search for another change's red does not move `develop` to it.
-// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
-#[test]
-fn a_bisection_s_green_prefix_that_closes_a_feature_with_no_report_moves_no_develop() {
-    let w = holding("check-closes-prefix", OPEN);
-    let closed = w.hand_in_files(&[(SPEC, SHUT)]);
-    w.hand_in("bad.txt");
-    w.hand_in_files(&[(SPEC, OPEN)]);
-    let checks = checks();
-    let t = |c: &str| brought(&w.common, c);
-    // red where the bad change stands
-    let make = |tree: &Path, _: &str, attempt: &Path| {
-        std::fs::write(attempt, "ran\n").unwrap();
-        i32::from(tree.join("bad.txt").is_file())
-    };
-    let tier = Tier {
-        common: &w.common,
-        now: &|| 100.0,
-        wait_s: 0.0,
-        checks: &checks,
-        tree: &t,
-        make: &make,
-        push: &no_push,
-        mirror: &no_mirror,
-        refresh: &refreshed,
-        env: &no_env,
-        second: None,
-    };
-    step(&tier, &mut None).unwrap();
-    let own = lines(&w.common);
-    let green =
-        |l: &&Value| l["event"] == "run" && l["prefix"] == closed.as_str() && l["code"] == 0;
-    assert!(own.iter().any(|l| green(&l)), "{own:#?}");
-    assert!(own.iter().any(|l| l["repair"] == "r1"), "{own:#?}");
-    let to_it = |l: &Value| l["event"] == "moved" && l["snapshot"] == closed.as_str();
-    assert!(!own.iter().any(to_it), "{own:#?}");
+    assert!(of(&w, "owed").is_empty());
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.

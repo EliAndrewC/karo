@@ -1,15 +1,8 @@
-// The snapshot's cases kept on real `git` beside their described runs (at most five a module): a bisection that ejects one change, runs a
-// prefix with a later repair applied and moves `develop`. The tier acts there on what `git` itself left in its tree one command
-// before - an index with a revert or a pick in it, then put back - and nothing else asks the two together. And the direct route picking one change onto a main that lacks another, pushed to an `origin` of its own objects.
+// The snapshot's cases kept on real `git` beside their described runs (at most five a module): what the description does not hold, or what two of
+// `git`'s own commands make of each other's leavings. Such is the direct route picking one change onto a main that lacks another, pushed to an
+// `origin` of its own objects.
 
 use super::*;
-
-// Would catch: a command of the tier's that real `git` refuses or answers otherwise than the described repository does.
-#[test]
-fn a_bisection_past_a_repair_runs_on_real_git_as_it_does_described() {
-    let w = waits::based(World::real("waits-bisect-real"));
-    waits::bisected_past_a_repair(&w);
-}
 
 // Would catch: a pick or a push of the direct route's that real `git` refuses, or a commit it does not carry to `origin`.
 #[test]

@@ -107,3 +107,12 @@
   the fault is in what follows a finding, not in where the review is asked.
 - **Taken**: `red_promotion_given_whole`, which now names such findings. The old ends stay under `red-promotion` `search` until 533 T06.
 - **Reopens**: an `eject` line of promotion written while `red-promotion` is `builder`.
+
+## Promotion's search deleted (2026-12-30, 533 T06)
+
+- **Weighed**: a further attempt after F533.T04, not enough because T04 kept the search as the way back until one red promotion was mended whole. r785, of
+  check-5068, was. The cause: two ways to deal with one red stood in the code, and each change to promotion had to read and test both.
+- **Weighed**: the search and its setting deleted, or left standing unused.
+- **Rejected**: left standing: a value nobody sets is still read, tested and mended, and would bring back the search the GM asked to be rid of.
+- **Taken**: `red_promotion_given_whole`, with no setting beside it. Validation's own search stands as it was.
+- **Reopens**: the first 20 reds under the rule take no less than the 40.4 minutes of T04's entry. The way back is then a `git revert` of this task.

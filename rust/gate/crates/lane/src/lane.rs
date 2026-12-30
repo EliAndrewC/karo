@@ -177,11 +177,6 @@ pub(crate) fn cli_in(
         }),
         [verb @ ("builders-start" | "run-stop" | "restart-override" | "restart-reviews"
         | "work-price")] => in_clone(&|c| run_list(verb, c, env)),
-        // the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
-        ["tier-carry"] => in_clone(&|c| {
-            let (change, reason) = (env("C"), env("REASON"));
-            crate::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
-        }),
         // a fix of what stops promotion put onto develop at once, `make develop-fix C= CRATE= REASON= [BATCH=] [SKIP_CHECK=]`
         ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
         // a red promotion mended whole in its builder's tree, checked there and put onto develop, `make promotion-fix MSG= [GUARD=]`

@@ -6,8 +6,8 @@
 // with the hand-in's change undone though a later commit edited it since (a line it added missing, or a run it removed standing
 // again with its neighbors).
 //
-// Where one stands, the snapshot is held red (its `run` line's red unit and `owed` `why` [`REVERTS`]), with one `owed` line
-// naming each task and file, `develop` unmoved and nothing ejected, until a repair puts the files back on `staging`.
+// Where one stands, the snapshot is held red (its `run` line's red unit [`REVERTS`]), its output naming each task and file, and is given to
+// the one builder of a red (`whole.rs`), who puts the files back.
 //
 // A later repair cancels an eject: where the chain holds, after the eject, a repair's hand-in of one of its tasks (`<key> <tasks>
 // ... repair r<n>`) that no later eject reverts, the eject does not hold the snapshot. Otherwise a repair that puts the work back
@@ -20,7 +20,7 @@ use std::path::Path;
 use karo_base::diff::{rows, Row};
 use karo_gate_land_base::branches::short;
 
-// A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
+// A snapshot's red where it reverts what `develop` holds: its `run` line's red unit.
 // PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot
 pub const REVERTS: &str = "reverts-develop";
 
@@ -153,8 +153,6 @@ fn cancelled_by<'a>(
 pub(super) struct Reading {
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), still reverting (<file>, ...)` each.
     pub held: Vec<String>,
-    // The feature and tasks of each `held` eject, in its order, by which [`state`] finds their repairs.
-    pub tasks: Vec<(String, String)>,
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), cancelled by <repair>; net against develop:` and the diff, each.
     pub repaired: Vec<String>,
 }
@@ -207,7 +205,6 @@ pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Readi
                 net.trim_end()
             ));
         } else {
-            out.tasks.push((feature.to_owned(), tasks.to_owned()));
             out.held.push(format!(
                 "{feature} {tasks}, ejected by {} (reverting {sha}), still reverting ({})",
                 short(c),
@@ -216,84 +213,4 @@ pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Readi
         }
     }
     out
-}
-
-// The `owed` line's text of snapshot `id` (`s`, over `develop` `d`) reverting what `develop` holds, `standing` each eject.
-pub(super) fn said(id: &str, s: &str, d: &str, standing: &[String]) -> String {
-    format!(
-        "lane: the correctness tier's snapshot {id} ({}) reverts on staging what develop holds - a lane eject of a hand-in develop already took, its box ticked there, would take it off develop: {} - develop stays at {}; put each file back as develop has it (`git checkout develop -- <its files>` in a repair's tree, any duplicate plan stub the eject left dropped; 477 T481) and hand it in",
-        short(s),
-        standing.join("; "),
-        short(d)
-    )
-}
-
-// When the line is said again. Every snapshot of a `staging` still reverting what `develop` holds is held red, and an owed line
-// on each would wake the session again and again for the same files and the same repair. So the line carries its state
-// ([`state`]) and is written again only where the tier's last reverts line said another state, or said this one [`AGAIN_S`] ago
-// or more ([`quiet`]), as the watchdog's stalls are said (`lane_watch/src/watchdog/stall.rs`). A quiet snapshot is still held
-// red, its `run` line and attempt saying so.
-
-// GUESS knob: how long before a standing reverts line is said again unchanged. An hour, the stall lines' own period
-// (`watchdog::stall::AGAIN_S`).
-// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state
-pub const AGAIN_S: f64 = 60.0 * 60.0;
-
-// The state `reading`'s held ejects stand in over `develop` `d`, under the git common directory `common`: each held line (its
-// eject, the hand-in it reverts and the files still reverted), `develop`, and each repair filed for a held task
-// (`karo-lane/repairs.jsonl`, its feature and a task shared) with the count of the pool log's lines naming it (`repair` or
-// `repair_of`: a brief, a hand-in, a moot answer) - so a repair filed, briefed or handed in is a new state.
-pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
-    let dir = common.join(karo_text::names::LANE_DIR);
-    let filed = karo_lane::lane_log::lines_of(&dir.join(karo_queue::builder_queue::repairs::FILE));
-    let mut repairs: Vec<&str> = filed
-        .iter()
-        .filter(|e| {
-            reading.tasks.iter().any(|(feature, tasks)| {
-                e["feature"] == feature.as_str()
-                    && e["tasks"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .any(|t| ids(tasks).contains(&t.as_str().unwrap_or_default()))
-            })
-        })
-        .filter_map(|e| e["repair"].as_str())
-        .collect();
-    repairs.sort_unstable();
-    repairs.dedup();
-    let tokens: Vec<String> = repairs.iter().map(|r| format!("\"{r}\"")).collect();
-    let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
-    let pool = if repairs.is_empty() {
-        Vec::new()
-    } else {
-        karo_lane::lane_log::lines_with(&common.join(karo_text::names::POOL_LOG), &tokens)
-    };
-    let moved: Vec<String> = repairs
-        .iter()
-        .map(|r| {
-            let n = pool
-                .iter()
-                .filter(|l| l["repair"] == *r || l["repair_of"] == *r)
-                .count();
-            format!("{r}:{n}")
-        })
-        .collect();
-    format!(
-        "{} | develop {d} | repairs {}",
-        reading.held.join("; "),
-        moved.join(" ")
-    )
-}
-
-// Whether the tier's lines `own` hold an owed line of `why` (a standing revert's, or `closes.rs`'s) and `state` said less than
-// [`AGAIN_S`] before `now`, read from its newest such line's `state` and `said_at`. A line with neither is said again.
-// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state
-pub(super) fn quiet(own: &[serde_json::Value], why: &str, state: &str, now: f64) -> bool {
-    own.iter()
-        .rev()
-        .find(|l| l["event"] == "owed" && l["why"] == why)
-        .is_some_and(|l| {
-            l["state"] == state && l["said_at"].as_f64().is_some_and(|at| now - at < AGAIN_S)
-        })
 }

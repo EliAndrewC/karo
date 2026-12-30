@@ -506,10 +506,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests"
     },
     {
@@ -2327,10 +2323,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/gate/crates/lane_tier"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",

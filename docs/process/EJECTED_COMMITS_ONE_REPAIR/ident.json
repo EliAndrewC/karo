@@ -23,10 +23,5 @@
       "what": "promotion's repairs with one change and with more, counted by the script in a run's commands.txt"
     }
   ],
-  "untested_by_design": [
-    {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
-      "why": "how a revert falls back and which event log lines are kept, which share a file with the repair's filing; no rule of this card"
-    }
-  ]
+  "untested_by_design": []
 }

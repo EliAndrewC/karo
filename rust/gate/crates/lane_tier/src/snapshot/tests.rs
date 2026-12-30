@@ -38,14 +38,6 @@ impl World {
         Self::made(None, Some(dir), root)
     }
 
-    // [`World::new`] with real locks, for a test that holds one: a described lock is always free.
-    fn locked(tag: &str) -> Self {
-        let (dir, root) = Self::place(tag);
-        let told = karo_gate_task_tree::told::empty(dir, &root);
-        told.real_locks();
-        Self::made(Some(told), None, root)
-    }
-
     // The described repository given to a thread the tier starts, for a stand-in on that thread to call first.
     fn sharing(&self) -> impl Fn() + Send + Sync {
         self.told.as_ref().unwrap().sharing()
@@ -71,9 +63,7 @@ impl World {
         for r in [STAGING, DEVELOP, MAIN] {
             git(&root, &["update-ref", r, "HEAD"]);
         }
-        let home = karo_gate_core::ci::layout_world::coordinator_tree(&root);
-        // these tests are of the search; the one builder's are in `whole.rs`
-        karo_os::testkit::knobs::write(&home, r#"{"red-promotion": {"state": "search"}}"#);
+        karo_gate_core::ci::layout_world::coordinator_tree(&root);
         let common = root.join(".git");
         Self {
             told,
@@ -81,6 +71,14 @@ impl World {
             root,
             common,
         }
+    }
+
+    // The repair `id` answered, as its builder's end answers it: the tier takes snapshots again.
+    fn answered(&self, id: &str) {
+        let log = self.common.join(karo_text::names::POOL_LOG);
+        let had = std::fs::read_to_string(&log).unwrap_or_default();
+        let done = serde_json::json!({"event": "done", "repair_of": id});
+        std::fs::write(&log, format!("{had}{done}\n")).unwrap();
     }
 
     // The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
@@ -603,23 +601,6 @@ fn of(w: &World, event: &str) -> Vec<Value> {
         .collect()
 }
 
-// The prefix runs of snapshot `id`.
-fn prefix_runs(w: &World, id: &str) -> Vec<Value> {
-    lines(&w.common)
-        .into_iter()
-        .filter(|l| l["event"] == "run" && l["id"] == id && !l["prefix"].is_null())
-        .collect()
-}
-
-// The `recheck` lines taken out of the lane's log, as where no run of the tip was made: a later snapshot is then not held for the red.
-fn unasked(w: &World) {
-    let log = crate::log::path(&w.common);
-    let text = std::fs::read_to_string(&log).unwrap();
-    let kept = text.lines().filter(|l| !l.contains("\"recheck\""));
-    let kept: String = kept.flat_map(|l| [l, "\n"]).collect();
-    std::fs::write(&log, kept).unwrap();
-}
-
 // Whether `rev` holds `file`.
 fn holds(w: &World, rev: &str, file: &str) -> bool {
     karo_gate_core::spawn::output(
@@ -633,334 +614,30 @@ fn holds(w: &World, rev: &str, file: &str) -> bool {
     .success()
 }
 
-// Every tip `develop` was moved to by the tier.
-fn develop_tips(w: &World) -> Vec<String> {
-    lines(&w.common)
-        .iter()
-        .filter(|l| l["event"] == "moved")
-        .map(|l| {
-            l["to"]
-                .as_str()
-                .or_else(|| l["snapshot"].as_str())
-                .unwrap()
-                .to_owned()
-        })
-        .collect()
-}
-
-fn ceil_log2(n: usize) -> usize {
-    (usize::BITS - (n - 1).leading_zeros()) as usize
-}
-
-// One bad change among `n` at index `bad`: found in at most ceil(log2 n) prefix runs, the changes ahead of it on develop before
-// it is ejected, its code at no tip of develop, and the snapshot run again without it green.
-fn one_bad_among(n: usize, bad: usize) {
-    let w = World::new(&format!("check-bisect-{n}-{bad}"));
-    let m = ByFile::new(&["bad.txt"]);
-    let shas: Vec<String> = (0..n)
-        .map(|i| {
-            w.hand_in(&if i == bad {
-                "bad.txt".to_owned()
-            } else {
-                format!("f{i}.txt")
-            })
-        })
-        .collect();
-    assert!(step_by(&w, &m, &mut None));
-    let runs = prefix_runs(&w, "check-1");
-    // the first change is charged only after `develop` itself is run
-    let (ran, most) = (runs.len(), ceil_log2(n) + usize::from(bad == 0));
-    assert!(ran <= most, "n {n} bad {bad}: {ran}");
-    // each prefix run its run line and attempt file
-    for r in &runs {
-        let at = r["attempt"].as_str().unwrap();
-        assert!(at.ends_with(&format!("check-1-p{}.log", r["k"])), "{at}");
-        assert!(Path::new(at).is_file());
-    }
-    // each move of develop, a green prefix's or the snapshot's run again, started the tools' refresh
-    assert_eq!(refreshes(&w), develop_tips(&w).len(), "n {n} bad {bad}");
-    let eject = of(&w, "eject");
-    assert_eq!(eject.len(), 1, "n {n} bad {bad}");
-    assert_eq!(eject[0]["change"], shas[bad].as_str());
-    assert_eq!(eject[0]["why"], "red");
-    assert_eq!(eject[0]["batch"], "check-1");
-    // the changes ahead of it on develop before its ejection: the last prefix move before the revert line
-    let all = crate::log::read(&w.common).to_vec();
-    let revert_at = all.iter().position(|l| l["event"] == "revert").unwrap();
-    if bad > 0 {
-        let ahead = all[..revert_at]
-            .iter()
-            .rev()
-            .find(|l| l["event"] == "moved")
-            .unwrap();
-        assert_eq!(ahead["to"], shas[bad - 1].as_str());
-    } else {
-        assert!(!all[..revert_at].iter().any(|l| l["event"] == "moved"));
-    }
-    // one owed line, the ejection's, naming its repair
-    let owed: Vec<Value> = lines(&w.common)
-        .into_iter()
-        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
-        .collect();
-    assert_eq!(owed.len(), 1);
-    assert_eq!(owed[0]["change"], shas[bad].as_str());
-    let said = owed[0]["line"].as_str().unwrap();
-    let repair = eject[0]["repair"].as_str().unwrap();
-    let (by, names) = (
-        said.contains("ejected from staging by the revert"),
-        said.contains(repair),
-    );
-    assert!(by && names, "{said}");
-    // the line carries the repair's id, which the runner's headless builder (lane-dispatch=runner) is briefed for
-    assert_eq!(owed[0]["repair"], repair);
-    // run again without it: green, develop at staging's tip, the revert
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    assert_eq!(w.tip(DEVELOP), of(&w, "revert")[0]["to"].as_str().unwrap());
-    for tip in develop_tips(&w) {
-        let held = holds(&w, &tip, "bad.txt");
-        assert!(!held, "{tip}");
-    }
-    // the repair filed, a fix of the change
-    let repairs = crate::repairs::read(&w.common);
-    assert_eq!(repairs.len(), 1);
-    assert_eq!(repairs[0]["kind"], "fix");
-    assert_eq!(repairs[0]["ejected"], serde_json::json!([shas[bad]]));
-}
-
-// Every place of the bad change among up to nine is tried on plain values, in `lane_base`'s `bisect/tests.rs`
-// (`one_bad_change_is_found_in_at_most_ceil_log2_n_runs`). The tier over it differs only at the chain's first change, before which `develop` is
-// run, and past it, where the changes ahead are promoted.
-#[test]
-fn one_bad_change_among_four_is_bisected_by_prefix_and_ejected() {
-    for bad in [0, 2] {
-        one_bad_among(4, bad);
-    }
-}
-
-#[test]
-fn a_lone_red_change_is_ejected_with_develop_alone_run() {
-    let w = World::new("check-red-one");
-    let m = ByFile::new(&["bad.txt"]);
-    let before = w.tip(DEVELOP);
-    let s = w.hand_in("bad.txt");
-    assert!(step_by(&w, &m, &mut None));
-    let runs = prefix_runs(&w, "check-1");
-    assert_eq!(runs.len(), 1, "{runs:?}");
-    assert_eq!((&runs[0]["k"], &runs[0]["code"]), (&0.into(), &0.into()));
-    assert_eq!(of(&w, "eject")[0]["change"], s.as_str());
-    // the second snapshot, without it, moved develop past the change and its revert
-    let own = lines(&w.common);
-    let snaps: Vec<&Value> = own.iter().filter(|l| l["event"] == "snapshot").collect();
-    assert_eq!(snaps.len(), 2);
-    assert_eq!(snaps[1]["develop"], before.as_str());
-    assert!(!holds(&w, &w.tip(DEVELOP), "bad.txt"));
-    // the tier at rest: nothing more to run
-    assert!(!step_by(&w, &m, &mut None));
-}
-
-#[test]
-fn a_red_placed_by_the_record_ejects_its_change_with_no_bisection() {
-    let w = World::new("check-placed");
-    let mut m = ByFile::new(&["crate_b/bad.rs"]);
-    m.phase = Some(("crate_b", w.common.clone()));
-    w.hand_in("crate_a/a.rs");
-    let b = w.hand_in("crate_b/bad.rs");
-    w.hand_in("crate_c/c.rs");
-    assert!(step_by(&w, &m, &mut None));
-    // one run at the change itself, red: a later change brought none of it
-    let runs = prefix_runs(&w, "check-1");
-    assert_eq!(runs.len(), 1, "{runs:?}");
-    assert_eq!((&runs[0]["k"], &runs[0]["code"]), (&2.into(), &2.into()));
-    let attribute: Vec<Value> = lines(&w.common)
-        .into_iter()
-        .filter(|l| l["event"] == "attribute")
-        .collect();
-    assert_eq!(attribute[0]["how"], "record");
-    assert_eq!(attribute[0]["candidates"], serde_json::json!([b]));
-    let eject = of(&w, "eject");
-    assert_eq!(eject.len(), 1);
-    assert_eq!(eject[0]["change"], b.as_str());
-    let repairs = crate::repairs::read(&w.common);
-    assert_eq!(repairs[0]["units"], serde_json::json!(["crate_b test"]));
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    assert!(!holds(&w, &w.tip(DEVELOP), "crate_b/bad.rs"));
-}
-
-#[test]
-fn a_prefix_inside_a_span_runs_with_its_revert_and_moves_no_ref() {
-    let w = World::new("check-span");
-    let m = ByFile::new(&["bad1.txt", "bad2.txt"]);
-    let a = w.hand_in("a.txt");
-    let bad1 = w.hand_in("bad1.txt");
-    let c = w.hand_in("c.txt");
-    let bad2 = w.hand_in("bad2.txt");
-    assert!(step_by(&w, &m, &mut None));
-    // snapshot 1: [a, bad1, c, bad2] - prefix 2 red, prefix 1 green (develop to a), bad1 ejected
-    let ejects = of(&w, "eject");
-    assert_eq!(ejects.len(), 2, "{ejects:?}");
-    assert_eq!(ejects[0]["change"], bad1.as_str());
-    assert_eq!(ejects[1]["change"], bad2.as_str());
-    let r1 = of(&w, "revert")[0]["to"].as_str().unwrap().to_owned();
-    // snapshot 2: [bad1, c, bad2, r1], red in bad2 - prefix 2 (bad1, c) lies inside bad1's span: run with r1 applied, green,
-    // and develop NOT moved to c
-    let runs = prefix_runs(&w, "check-2");
-    let at_c = runs.iter().find(|r| r["prefix"] == c.as_str()).unwrap();
-    assert_eq!(at_c["code"], 0);
-    assert_eq!(at_c["reverted"], serde_json::json!([r1]));
-    let moved_c = lines(&w.common)
-        .iter()
-        .any(|l| l["event"] == "moved" && l["to"] == c.as_str());
-    assert!(!moved_c);
-    // the run at c held no bad1.txt (the revert applied), and the tree was left clean
-    let runs_seen = m.runs.borrow();
-    assert!(runs_seen
-        .iter()
-        .any(|(head, held)| head == &c && held.is_empty()));
-    drop(runs_seen);
-    let check_tree = w.check_tree();
-    assert_eq!(
-        git(
-            &check_tree,
-            &["status", "--porcelain", "--untracked-files=no"]
-        ),
-        ""
-    );
-    // snapshot 3 green: develop at staging's tip, no tip of develop ever holding either bad change's code
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    let tips = develop_tips(&w);
-    assert_eq!(tips[0], a);
-    for tip in tips {
-        let held = holds(&w, &tip, "bad1.txt") || holds(&w, &tip, "bad2.txt");
-        assert!(!held, "{tip}");
-    }
-}
-
-#[test]
-fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
-    let w = World::new("check-main-red");
-    let m = ByFile::new(&["m.txt"]);
-    let a = w.hand_in("a.txt");
-    commit(&w.root, "m.txt", "main\n");
-    git(&w.root, &["update-ref", MAIN, "HEAD"]);
-    assert!(step_by(&w, &m, &mut None));
-    // [a, the merge]: prefix 1 green moves develop to a; the merge is red
-    assert_eq!(w.tip(DEVELOP), a);
-    assert!(of(&w, "eject").is_empty());
-    let repairs = crate::repairs::read(&w.common);
-    assert_eq!(repairs.len(), 1);
-    assert_eq!(repairs[0]["why"], "main");
-    assert_eq!(repairs[0]["kind"], "integrate");
-    let merge = w.tip(STAGING);
-    assert_eq!(repairs[0]["batch"], format!("main-{merge}").as_str());
-    // promotion waits for it, so its builder builds on the critical slot
-    let id = repairs[0]["repair"].as_str().unwrap();
-    let all = lines(&w.common);
-    assert!(karo_lane::lane_log::promotion::red_holds(
-        all.iter().rev(),
-        id
-    ));
-    let owed: Vec<Value> = lines(&w.common)
-        .into_iter()
-        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
-        .collect();
-    assert_eq!(owed.len(), 1);
-    assert!(owed[0]["line"]
-        .as_str()
-        .unwrap()
-        .contains("the merge that took main"));
-    // not run again while staging stands
-    let n = lines(&w.common).len();
-    assert!(!step_by(&w, &m, &mut None));
-    assert_eq!(lines(&w.common).len(), n);
-    let _ = RED;
-}
-
-#[test]
-fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted() {
-    let w = World::new("check-main-red-dup");
-    let m = ByFile::new(&["m.txt"]);
-    let _a = w.hand_in("a.txt");
-    commit(&w.root, "m.txt", "main\n");
-    git(&w.root, &["update-ref", MAIN, "HEAD"]);
-    // an earlier red merge's repair, still open
-    let first = format!(
-        r#"{{"utc": "2026-12-03T15:56:33Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{}", "why": "main", "units": ["rust-changed"], "attempt": "/a/r1.log"}}"#,
-        "c".repeat(40)
-    );
-    let file = crate::repairs::path(&w.common);
-    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    std::fs::write(&file, format!("{first}\n")).unwrap();
-    assert!(step_by(&w, &m, &mut None));
-    let owed: Vec<Value> = lines(&w.common)
-        .into_iter()
-        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
-        .collect();
-    assert_eq!(owed.len(), 1);
-    assert_eq!(owed[0]["duplicate_of"], "r1");
-    assert_eq!(owed[0]["info"], true);
-    let said = owed[0]["line"].as_str().unwrap();
-    let dup = said.contains("the same red as open repair r1");
-    assert!(dup && said.contains(crate::moot::duplicate::SAID), "{said}");
-}
-
 mod again;
-mod ahead;
-mod another;
 mod asked;
-mod base;
-mod base_lint;
-mod bases;
 mod beside;
-mod beyond;
 mod busy_day;
-mod carry;
 mod closes;
-mod contested;
 mod copies;
-mod cures;
-mod develop;
 mod direct;
 mod e2e;
 mod edges;
 mod first;
 mod git_tests;
-mod hand_ins;
-mod joined;
-mod known;
-mod later;
 mod leftover;
 mod look;
-mod mended;
-mod mends;
-mod on_top;
 mod order;
-mod part;
-mod parts;
-mod pin;
-mod placed;
 mod promoted;
-mod question;
 mod records;
-mod red_rests;
 mod reported;
 mod rest;
 mod reverts;
 mod review;
 mod ruled;
-mod settled;
-mod shared;
-mod shut_in;
 mod skipped;
-mod sooner;
-mod spared;
-mod stray;
-mod stuck;
 mod taken;
 mod timed;
-mod tip;
-mod unreverted;
 mod untested;
-mod waits;
 mod watched;
 mod whole;
-mod with_mend;

@@ -8,17 +8,17 @@ use karo_gate_lane_tier::mend::{cli, Ask};
 use karo_lane::owed_due::mend::standing;
 
 use super::promotion::onto_staging;
+use super::repair::answered;
 use super::{World, DEVELOP};
 
 // Asserts COORDINATOR_KEPT_AWAKE.mend_owed_till_passed.
 #[test]
 fn a_mend_stays_owed_through_a_red_batch_and_is_closed_by_the_batch_that_passes_with_it() {
     let w = World::new("flow-promotion-mend");
-    let bad = ["notes/one.txt", "notes/two.txt"];
-    let red = |tree: &Path, _: &str| i32::from(bad.iter().any(|f| tree.join(f).exists()));
-    onto_staging(&w, &[bad[0]], "a change that is red");
+    let red = |tree: &Path, _: &str| i32::from(!tree.join("notes/cure.txt").exists());
+    onto_staging(&w, &["notes/one.txt"], "a change that is red");
     w.promote_by(&red);
-    onto_staging(&w, &[bad[1]], "another that is red");
+    answered(&w, "r1");
     let mend = onto_staging(&w, &["notes/mend.txt"], "the mend");
     let answers =
         "1. rust-test, of the batch\n2. yes, in the batch\n3. rust-test green\n4. no, slower\n";
@@ -32,16 +32,12 @@ fn a_mend_stays_owed_through_a_red_batch_and_is_closed_by_the_batch_that_passes_
     assert_eq!(said.code, 0, "{}", said.stderr);
     let owed = || standing(&w.common).into_iter().map(|(_, c)| c);
 
-    // the batch with the mend is red by the other change, which is ejected, and the batch cut again without it passes
-    let runs = std::cell::RefCell::new(Vec::new());
-    let watched = |tree: &Path, target: &str| {
-        let code = red(tree, target);
-        runs.borrow_mut().push((code, owed().count()));
-        code
-    };
-    assert!(w.promote_by(&watched));
-    let runs = runs.into_inner();
-    assert!(runs.contains(&(1, 1)) && runs.last() == Some(&(0, 1)));
+    // the batch with the mend is red by another cause, and the one after it passes
+    assert!(w.promote_by(&red));
+    assert_eq!(owed().count(), 1);
+    answered(&w, "r2");
+    onto_staging(&w, &["notes/cure.txt"], "the other cause mended");
+    assert!(w.promote_by(&red));
     let on = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     assert!(on.contains("notes/mend.txt"), "{on}");
     assert_eq!(owed().count(), 0);

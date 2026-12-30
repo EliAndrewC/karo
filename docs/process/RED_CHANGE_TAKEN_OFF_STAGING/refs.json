@@ -133,7 +133,6 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
   ],
   "names": [
@@ -538,10 +537,6 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
-      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.come_apart_no_stop"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",

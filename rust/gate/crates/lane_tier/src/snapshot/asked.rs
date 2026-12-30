@@ -6,7 +6,7 @@
 //   answer is an `asked-develop` row: which tests passed there, which failed and which `develop` lacks. `after` is the minutes from the
 //   failure to the answer, which should be under ten. Neither row is an `owed` one, so neither wakes anybody.
 // - One crate is asked at a time, and the run's end waits for a question still going. A failure with no test named, a build's or a
-//   crashed program's, is asked of the whole crate after the run (`red.rs`'s `probed`), in the second tree too.
+//   crashed program's, is not asked.
 // - `develop` holds a test and passes it: it is run once more on the batch, its own load gone, in the program that stands built
 //   ([`left`]). It passes: its cause was in neither, so it is taken out of what `red.rs` reads, and reported as `again.rs` reports any
 //   other test that passed. Where nothing else failed the batch is promoted. A test `develop` lacks is not run a third time: there its
@@ -29,7 +29,6 @@ use super::red::Snap;
 use super::{again, leftover, line, untested, waited, Tier};
 use crate::attribute::afresh::FRESH;
 use crate::attribute::failed::failed;
-use crate::attribute::Red;
 use crate::log;
 
 // What opens the line that answers for each test asked by name (`rust/gate/crates/rustc/src/rustc/only.rs`).
@@ -296,24 +295,6 @@ fn asked(b: Beside, twice: &Twice) -> Result<Option<Answer>, String> {
     Ok(answer.ok().filter(Answer::judged))
 }
 
-// The tests of the crate at `dir` that failed twice in the output `whole`, each once; none where a build of the crate failed too, which
-// names no test.
-pub(super) fn twice(whole: &str, reds: &[Red], dir: &str) -> Vec<String> {
-    let built = |r: &&Red| r.of_step("build") && r.probed_crates().iter().any(|c| c == dir);
-    if reds.iter().any(|r| built(&r)) {
-        return Vec::new();
-    }
-    let mut all: Vec<String> = Vec::new();
-    for r in again::said(whole).iter().filter(|r| r["crate"] == dir) {
-        for n in again::names(r, "failed") {
-            if !all.iter().any(|a| a == n) {
-                all.push(n.to_owned());
-            }
-        }
-    }
-    all
-}
-
 // What is left of a red snapshot once the tests that passed at last are taken out of it.
 pub(super) struct Left {
     // the output without them
@@ -346,20 +327,15 @@ impl Left {
     }
 }
 
-// The tests of `answers` that `develop` holds and passes, run once more on the snapshot (the module's doc); what is left of its red, none
-// where no test passed. `quick` are its red checks that `develop` fails alike.
+// The tests that `develop` holds and passes, run once more on the snapshot (the module's doc); what is left of its red, none
+// where no test passed.
 //
 // # Errors
 //
 // A tree that could not be brought, or a row or a file that could not be written.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop
-pub(super) fn left(
-    t: &Tier,
-    snap: &Snap,
-    answers: &[Answer],
-    quick: &[String],
-) -> Result<Option<Left>, String> {
-    let asked: Vec<&Answer> = answers.iter().filter(|a| !a.passed.is_empty()).collect();
+pub(super) fn left(t: &Tier, snap: &Snap) -> Result<Option<Left>, String> {
+    let asked: Vec<&Answer> = snap.asked.iter().filter(|a| !a.passed.is_empty()).collect();
     if asked.is_empty() {
         return Ok(None);
     }
@@ -390,9 +366,8 @@ pub(super) fn left(
     let is = |dir: &str, name: &str| cleared.contains(&(dir.to_owned(), name.to_owned()));
     // the one check that runs the crates' tests is red no more where its output, read whole, holds no other failure
     let all = failed(&whole).is_some_and(|f| f.iter().all(|f| is(&f.dir, &f.name)));
-    let slow: Vec<&String> = snap.red.iter().filter(|c| !quick.contains(c)).collect();
-    let red = if all && slow.len() == 1 {
-        quick.to_vec()
+    let red = if all && snap.red.len() == 1 {
+        Vec::new()
     } else {
         snap.red.to_vec()
     };

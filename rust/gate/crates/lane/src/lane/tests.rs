@@ -166,14 +166,6 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     let restart = ask(&["watchdog", "restart"], dir.path());
     assert_eq!(restart.code, 1);
     assert!(restart.stderr.contains("none runs"), "{}", restart.stderr);
-    // `make tier-carry`, asked of the clone: with no C= or REASON= its usage
-    let carry = ask(&["tier-carry"], dir.path());
-    assert_eq!(carry.code, 2);
-    assert!(
-        carry.stderr.contains("make tier-carry C="),
-        "{}",
-        carry.stderr
-    );
     let nowhere = karo_gate_core::ci::fixtures::scratch("lane-verbs-norepo");
     let lost = ask(&["stop"], nowhere.path());
     assert_eq!(lost.code, 1);

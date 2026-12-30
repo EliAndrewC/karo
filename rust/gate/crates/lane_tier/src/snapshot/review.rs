@@ -10,34 +10,21 @@
 // - Held ([`hold`]): green checks whose review is not yet green write one [`HELD`] line and leave `develop` where it stands. Each
 //   later step reads the standing hold first ([`poll`]). While the review is owed, the step waits and freezes no new snapshot.
 //   Where it is green, `develop` is moved to the held snapshot as a green run moves it (`super::moved_to`). A red check run is
-//   read as any other (placed, bisected, ejected) and its review left: the run again is a new snapshot, whose own bundle shows
-//   each change's earlier verdict.
+//   read as any other and its review left: the repair's own checks ask one anew.
 // - A red mended by `make promotion-fix`: the command asks the review of what the tree adds, and moves nothing before it is green
 //   (`promotion_fix/review.rs`).
 // - Red: the open findings are one builder's, as a red run is (`whole.rs`): [`given_whole`] files the promotion's one repair, their texts
-//   written at the end of the run's output its brief names, and one [`RELEASED`] line says `spent`. Nothing is ejected. The two ends
-//   below hold only where the setting `red-promotion` is `search`.
-// - Red, searched: each open finding on a change of the held chain ejects that change as a placed red does (`red.rs`'s `one`, its units
-//   `review <id> <class>`). One [`RELEASED`] line is written, and the next step runs the snapshot again over `staging` as the
-//   ejection left it. The ejected change's repair stands in place of a fix-up check: a fresh builder hands it in onto `staging`,
-//   and the next snapshot's review reads it.
-// - Spent: a finding on a commit no ejection takes out (a merge, a revert, a commit the held chain does not review) ends the
-//   hold. One `integrate` repair `why` `review` is filed with its owed line (`dispatch::builder::tier::owe`), nothing is ejected,
-//   one [`RELEASED`] line says `spent`, and `develop` stays. The tier waits for `staging` to move (`super::ran_red` reads the
-//   spent snapshot as a red one).
-// - Bisection: a green prefix has had no review, so it moves no `develop` ([`asked_here`]; `red.rs`'s `bisect`) and only helps to
-//   find the red change.
+//   written at the end of the run's output its brief names, and one [`RELEASED`] line says `spent`.
+//   Nothing is ejected, and the released snapshot is read as a red one (`super::ran_red`).
 
 use std::path::Path;
 
 use karo_gate_land_base::branches::{self, short, DEVELOP};
 use karo_gate_reviews::reviews::tier_review::{self, State};
-use karo_lane::lane_log::write;
 use karo_lane_facts::knobs::ReviewTier;
 use serde_json::{json, Value};
 
-use super::red::Snap;
-use super::{whole, Tier, RED};
+use super::{whole, Tier};
 use crate::log;
 use crate::tier::{line, lines};
 
@@ -45,9 +32,9 @@ use crate::tier::{line, lines};
 const FIELD: &str = karo_lane::lane_log::REVIEW_FIELD;
 // The event of a snapshot run green and held for its review.
 pub const HELD: &str = "review-held";
-// The event ending a hold its review turned red: its findings' changes ejected, or (`spent`) its one repair filed.
+// The event ending a hold its review turned red, its one repair filed (`spent`).
 pub const RELEASED: &str = "review-released";
-// The `why` of a review's hold and of the spent review's repair.
+// The `why` of a review's hold.
 pub const WHY: &str = "review";
 
 // The field of a line that says the findings of its `id`'s review were told to a repair's builder: the changes the tree held then. A change
@@ -149,7 +136,7 @@ pub(super) enum Poll {
     None,
     // The review is owed: the step waits.
     Wait,
-    // The hold ended - `develop` moved, a change ejected, or its repair filed.
+    // The hold ended - `develop` moved, or its repair filed.
     Ended,
 }
 
@@ -175,39 +162,12 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
         State::Green => {
             let tree = (t.tree)(s)?;
             let minutes = run["minutes"].as_f64().unwrap_or_default();
-            // a red it is promoted with too (`red/shared.rs`)
+            // a red it is promoted with too (`red.rs`)
             let mut reported: Vec<String> = strings(&run["red"]);
             reported.extend(strings(&run["reported"]));
             super::moved_to(t, &tree, (id, s, d), (minutes, &reported), true).map(|_| Poll::Ended)
         }
-        State::Red(open) if whole::on(t.common) => {
-            given_whole(t, (id, s, d), &run, &open).map(|()| Poll::Ended)
-        }
-        State::Red(open) => {
-            // the review's own line: `develop`'s repair may have been owed after it
-            let reviewed = asked_of(&own, id).unwrap_or_default();
-            let chain = strings(&snapshot["changes"]);
-            let tree = (t.tree)("")?;
-            let attempt = run["attempt"].as_str().unwrap_or_default();
-            let since = super::untested::since(&super::lines(t.common));
-            let snap = Snap {
-                id,
-                s,
-                d,
-                tree: &tree,
-                attempt: Path::new(attempt),
-                span: ("", ""),
-                red: &[],
-                unrun: &[],
-                chain: &chain,
-                since: since.as_deref(),
-                part: None,
-                nth: 0,
-                from: 0,
-                asked: &[],
-            };
-            red(t, &snap, &reviewed, &open).map(|()| Poll::Ended)
-        }
+        State::Red(open) => given_whole(t, (id, s, d), &run, &open).map(|()| Poll::Ended),
     }
 }
 
@@ -254,84 +214,6 @@ pub(crate) fn findings(common: &Path, id: &str) -> String {
 // What a repair names the finding `fid` of `class` by.
 fn unit(fid: &str, class: tier_review::Class) -> String {
     format!("review {fid} {}", class.word())
-}
-
-// A red review searched, and a spent one (the module's doc): the `open` findings of the held snapshot `snap` whose review read `reviewed`.
-fn red(
-    t: &Tier,
-    snap: &Snap,
-    reviewed: &[String],
-    open: &[(String, tier_review::Class)],
-) -> Result<(), String> {
-    let log = tier_review::read(t.common);
-    let mut on: Vec<(String, Vec<String>)> = Vec::new();
-    let mut stuck = Vec::new();
-    for (fid, class) in open {
-        let unit = unit(fid, *class);
-        let commit = log
-            .iter()
-            .find(|x| x["event"] == "finding" && x["batch"] == snap.id && x["id"] == fid.as_str())
-            .and_then(|x| x["commit"].as_str())
-            .unwrap_or_default();
-        let here = reviewed
-            .iter()
-            .find(|c| !commit.is_empty() && log::names(c, commit));
-        match here {
-            Some(c) => match on.iter_mut().find(|(x, _)| x == c) {
-                Some((_, units)) => units.push(unit),
-                None => on.push((c.clone(), vec![unit])),
-            },
-            None => stuck.push(unit),
-        }
-    }
-    if !stuck.is_empty() {
-        return spent(t, snap, &stuck);
-    }
-    let pool = crate::log::pool(t.common);
-    let hand_ins = log::hand_ins(&pool);
-    for (c, units) in &on {
-        super::red::one(t, snap, &hand_ins, c, units, snap.d)?;
-    }
-    line(
-        t.common,
-        RELEASED,
-        &json!({"id": snap.id, "snapshot": snap.s, "ejected": on.iter().map(|(c, _)| c).collect::<Vec<_>>()}),
-    )
-}
-
-// A spent review (the module's doc): the `units` of findings no ejection takes out filed as the held snapshot's one repair.
-fn spent(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
-    let repair = write::file(
-        t.common,
-        &karo_gate_core::record::repo::utc_now(),
-        &write::Entry {
-            feature: String::new(),
-            tasks: Vec::new(),
-            kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
-            ejected: Vec::new(),
-            batch: snap.id.to_owned(),
-            why: WHY.to_owned(),
-            units: units.to_vec(),
-            attempt: snap.attempt.to_string_lossy().into_owned(),
-        },
-    )?;
-    let said = format!(
-        "lane: the correctness tier's snapshot {} ({}) has tier review findings no ejection takes out ({}) - filed as its ONE repair {repair}: its builder fixes them and hands the fix in on staging; develop stays at {}",
-        snap.id,
-        short(snap.s),
-        units.join(", "),
-        short(snap.d)
-    );
-    crate::dispatch::builder::tier::owe(
-        t.common,
-        t.env,
-        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
-    )?;
-    line(
-        t.common,
-        RELEASED,
-        &json!({"id": snap.id, "snapshot": snap.s, "spent": true, "repair": repair}),
-    )
 }
 
 // Whether `sha` is a snapshot whose hold ended spent: run again, it would ask the same review of the same changes.

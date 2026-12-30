@@ -1,14 +1,13 @@
 // The develop branch layout crossed whole, on a scratch world of its shape: the main checkout (`repo`, the stand-in for the real
 // one), its bare `origin`, and every tree a linked worktree under its `.worktrees/` - the coordinator's (the pool registry's reserved
 // holder, so the layout resolver answers [`Shape::Layout`]), a builder's `b1`, the correctness tier's `check` (made by the pool
-// from the coordinator's tree) and the lane's `land`. At the staged setting, switched from the
-// coordinator's tree: a handout of `b1` on its task branch at `develop`; two hand-ins onto `staging`, one green and one red; the
-// correctness tier moving `develop` over the green one and keeping the red one off it (ejected, a revert on `staging`); the lane
-// landing `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it
-// stood at. No description stands in for it: what five crates each leave in the refs and the linked worktrees is what the next reads.
+// from the coordinator's tree) and the lane's `land`. At the staged setting, switched from the coordinator's tree: a handout of `b1`
+// on its task branch at `develop`; its hand-in onto `staging`; the correctness tier moving `develop` over it; the lane landing
+// `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it stood at.
+// No description stands in for it: what five crates each leave in the refs and the linked worktrees is what the next reads.
 //
-// That ejection is the setting `red-promotion` at `search`. At its default a second test crosses the same world: the red one stays on
-// `staging`, `develop` does not move, and one repair is filed for the whole of it.
+// A second test crosses the same world with a red hand-in beside the green one: both stay on `staging`, `develop` does not move, and one
+// repair is filed for the whole of it.
 //
 // The handout and the hand-in ([`handed_in`]) are stand-ins: the pool's own `take` runs the live environment (the sampler),
 // which a test does not start. The correctness tier's tree, the switch, the tier's step and the lane's step are the real
@@ -52,16 +51,6 @@ fn new_shape(w: &World) -> PathBuf {
     };
     tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
     coordinator
-}
-
-// The setting that searches a red for its change and ejects it.
-fn searched(coordinator: &Path) {
-    let by = tiers::By {
-        why: "the test crosses a red that is ejected",
-        who: "t",
-        utc: "2026-12-02T00:00:00Z",
-    };
-    tiers::set(coordinator, "red-promotion", "search", by).unwrap();
 }
 
 // The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, where every handout with no `at=` starts: the tree added
@@ -185,10 +174,9 @@ fn handed_in_on_its_branch(w: &World, l: &Lane) -> (PathBuf, String) {
 }
 
 #[test]
-fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_off_main() {
+fn a_task_branch_is_handed_out_handed_in_checked_and_landed() {
     let w = world("end-to-end-layout");
     let coordinator = new_shape(&w);
-    searched(&coordinator);
     let layout = Layout::from_common(&w.common);
     assert_eq!(layout.shape(), Shape::Layout);
     assert_eq!(layout.main_checkout(), w.checkout);
@@ -196,35 +184,19 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_o
     assert!(coordinator.join(".settings/switches.toml").is_file());
     let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
     let l = lane_of(&w);
-    let (b1, one) = handed_in_on_its_branch(&w, &l);
-    // a second hand-in, red, from the same tree
-    let (b1_again, _) = taken(&w, "T02");
-    assert_eq!(b1_again, b1);
-    worked(&b1, "T02");
-    let two = handed_in(&w, &b1, "T02");
-    assert_eq!(git(&w.clone, &["rev-parse", &format!("{two}^")]), one);
+    handed_in_on_its_branch(&w, &l);
     // nothing on develop yet: the lane forms no batch of staging's hand-ins
     assert_eq!(step(&l), Ok(false));
-    // the correctness tier, in .worktrees/check: develop moves over T01 and the red T02 is kept off it, ejected on staging
+    // the correctness tier, in .worktrees/check: develop moves over T01
     assert!(checked(&w, "T02.txt"));
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
     assert!(holds(&w, &develop, "T01.txt"));
-    assert!(!holds(&w, &develop, "T02.txt"));
-    assert!(!holds(&w, "refs/heads/staging", "T02.txt"));
-    let lines = karo_gate_lane_base::tier::lines(&w.common);
-    assert!(lines.iter().any(|x| x["event"] == "moved"), "{lines:?}");
-    let ejected = of(&w, "eject");
-    assert!(
-        ejected.iter().any(|x| x.to_string().contains(&two)),
-        "{ejected:?}"
-    );
-    // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there, T02 not, neither box ticked by the landing, and
+    // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there, its box not ticked by the landing, and
     // T01's branch deleted at the carry
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
     assert_eq!(last.lines[0]["mode"], karo_gate_lane_base::lines::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
-    assert!(!holds(&w, "origin/main", "T02.txt"));
     let boxes = main_boxes(&w);
     assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");

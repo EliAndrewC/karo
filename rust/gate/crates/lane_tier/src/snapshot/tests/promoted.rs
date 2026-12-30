@@ -145,22 +145,3 @@ fn a_repair_s_hand_in_ticks_nothing() {
     assert_eq!(w.tip(DEVELOP), s);
     assert!(of(&w, promoted::EVENT).is_empty());
 }
-
-// A bisection's green prefix (`red.rs`) writes its `promoted` line as it moves `develop`, ticking nothing; the red change, ejected,
-// ticks nothing either.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
-#[test]
-fn a_bisections_green_prefix_writes_its_line_and_ticks_nothing() {
-    let (w, _origin) = world("promoted-prefix");
-    let good = handed_in(&w, "T02", "T02 the fix\nT08 nobody's yet", "");
-    handed_in(&w, "T07", "T07 an ordinary task", "bad.txt");
-    let make = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
-    assert!(stepped(&w, &make, &direct::push, &|_| Ok(())));
-    let lines = of(&w, promoted::EVENT);
-    assert_eq!(lines.len(), 1, "{lines:?}");
-    assert!(lines[0]["ticked"].is_null(), "{lines:?}");
-    let d = w.tip(DEVELOP);
-    assert!(git(&w.root, &["merge-base", "--is-ancestor", &good, &d]).is_empty());
-    assert!(!ticked_at(&w, &d, "T02"), "{}", boxes_at(&w, &d));
-    assert!(!ticked_at(&w, &d, "T07"));
-}

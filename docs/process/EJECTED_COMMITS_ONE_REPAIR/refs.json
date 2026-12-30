@@ -10,18 +10,6 @@
       "citation": "<!-- PROCESS: EJECTED_COMMITS_ONE_REPAIR.task_by_task -->"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.others_apart"
-    },
-    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
       "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair"
     }
@@ -54,8 +42,6 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/process-decisions/part-9.md",
-    "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
     "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
   ],
@@ -86,10 +72,6 @@
     },
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
-    },
-    {
-      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs"
     }
   ],
@@ -100,26 +82,6 @@
     },
     {
       "file": "docs/process/process-decisions/part-9.md",
-      "rule": "EJECTED_COMMITS_ONE_REPAIR.task_by_task"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "rule": "EJECTED_COMMITS_ONE_REPAIR.later_joins"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "rule": "EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-      "rule": "EJECTED_COMMITS_ONE_REPAIR.others_apart"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
-      "rule": "EJECTED_COMMITS_ONE_REPAIR.later_joins"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
       "rule": "EJECTED_COMMITS_ONE_REPAIR.task_by_task"
     },
     {

@@ -91,34 +91,13 @@ fn a_page_s_change_is_taken_with_its_copies_written_again() {
     let row = &of(&w, "snapshot")[0];
     assert_eq!(row["synced"], serde_json::json!(COPIES));
     assert_eq!(row["changes"], serde_json::json!([change, tip]));
+    assert!(own(&w.root, &tip) && !own(&w.root, &change));
     // work that touches no page adds nothing, and its row names none
     std::fs::write(script(&w), "echo '{\"changed\": [], \"files\": {}}'\n").unwrap();
     let other = w.hand_in("b.txt");
     assert!(step_by(&w, &ByFile::new(&[]), &mut None));
     assert_eq!(staging_at(&w), other);
     assert!(of(&w, "snapshot")[1]["synced"].is_null());
-}
-
-// Would catch: the page's change ejected and the runner's copy of it left behind, and the runner's own commit ejected in its place.
-// Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
-#[test]
-fn an_ejected_page_s_copies_are_written_back() {
-    let w = world("tier-copies-eject");
-    let change = hand(&w, "a red page", &|side| {
-        put(side, PAGE, "rule two\n");
-        put(side, "bad.txt", "x\n");
-    });
-    // the page as it reads at the commit asked of: the change's, or any after its ejection
-    let (two, one) = (saying("rule two\n"), saying("rule one\n"));
-    let by_commit = format!("read -r d s\nif [ \"$s\" = {change} ]; then\n{two}else\n{one}fi\n");
-    std::fs::write(script(&w), by_commit).unwrap();
-    assert!(step_by(&w, &ByFile::new(&["bad.txt"]), &mut None));
-    assert_eq!(of(&w, "eject").len(), 1);
-    assert!(own(&w.check_tree(), STAGING));
-    assert_eq!(develop_at(&w), staging_at(&w));
-    assert_eq!(stale_at(&w, DEVELOP), 0);
-    let agent = git(&w.root, &["show", &format!("staging:{}", COPIES[0])]);
-    assert_eq!(agent, "rule one");
 }
 
 // The sync asked of `staging`'s tip leaves the tip and the tier's tree as they stand.

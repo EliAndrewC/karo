@@ -100,59 +100,22 @@ fn a_batch_whose_tests_were_left_moves_owes_one_line_and_is_tested_by_the_next()
     assert_eq!(owed(&w).len(), 2);
 }
 
-// Catches a red batch that ends the debt, and a search whose prefixes test from a nearer commit than its snapshot. With the red change
-// first, no prefix moves `develop` and the batch without it is still tested from the first commit; with it third, a green prefix that
-// did test moves `develop`, and the batch after the search is taken from there.
+// Catches a red batch that ends the debt: the batch after its repair is still tested from the first commit.
 // Asserts HOOK_AND_GUARD_BRANCH.left_tests_run_next.
 #[test]
-fn a_red_batch_keeps_the_commit_and_every_run_of_its_search_tests_from_it() {
-    let after = |tag: &str, files: &[&str]| {
-        let w = World::new(tag);
-        let start = w.tip(DEVELOP);
-        w.hand_in("a.txt");
-        stepped(&w, &left);
-        for f in files {
-            w.hand_in(f);
-        }
-        let red = |tree: &Path, target: &str| {
-            let bad = named(target) == "rust-changed" && tree.join("bad.txt").exists();
-            (2 * i32::from(bad), "")
-        };
-        let mut asked = stepped(&w, &red);
-        assert_eq!(of(&w, "eject").len(), 1);
-        let last = asked.pop().unwrap();
-        assert!(asked.len() > 1, "{asked:?}");
-        assert!(asked.iter().all(|t| *t == from(&start)), "{asked:?}");
-        (last, from(&start))
-    };
-    let (last, start) = after("untested-red-first", &["bad.txt", "b.txt", "c.txt"]);
-    assert_eq!(last, start);
-    let (last, _) = after(
-        "untested-red-third",
-        &["b.txt", "c.txt", "bad.txt", "d.txt"],
-    );
-    assert_eq!(last, "rust-changed");
-}
-
-// Catches a bisection that moves `develop` to a prefix with its tests left and says nothing.
-// Asserts HOOK_AND_GUARD_BRANCH.left_tests_run_next.
-#[test]
-fn a_green_prefix_moved_with_its_tests_left_owes_its_line() {
-    let w = World::new("untested-prefix");
+fn a_red_batch_keeps_the_commit_the_next_is_tested_from() {
+    let w = World::new("untested-red");
     let start = w.tip(DEVELOP);
-    for f in ["a.txt", "b.txt", "bad.txt", "c.txt"] {
-        w.hand_in(f);
-    }
-    let red = |tree: &Path, target: &str| {
-        let bad = named(target) == "hooks-test" && tree.join("bad.txt").exists();
-        (2 * i32::from(bad), left(tree, target).1)
-    };
-    stepped(&w, &red);
-    let moved = of(&w, "moved");
-    assert!(moved.iter().any(|m| m["prefix"].is_u64()), "{moved:?}");
-    let lines = owed(&w);
-    assert_eq!(lines.len(), moved.len());
-    assert!(lines.iter().all(|l| l["since"] == start.as_str()));
+    w.hand_in("a.txt");
+    stepped(&w, &left);
+    w.hand_in("bad.txt");
+    let red = |_: &Path, target: &str| (2 * i32::from(named(target) == "rust-changed"), "");
+    assert_eq!(stepped(&w, &red), [from(&start)]);
+    w.answered("r1");
+    w.hand_in("b.txt");
+    assert_eq!(stepped(&w, &green), [from(&start)]);
+    w.hand_in("c.txt");
+    assert_eq!(stepped(&w, &green), ["rust-changed"]);
 }
 
 // Asserts HOOK_AND_GUARD_BRANCH.left_tests_run_next.

@@ -26,18 +26,6 @@
       "citation": "// PROCESS: RED_BATCH_SEARCH.cut_at_chain_ends"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
-      "citation": "// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/known.rs",
-      "citation": "// PROCESS: RED_BATCH_SEARCH.red_stands_where_crates_unmoved"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
-      "citation": "// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix"
-    },
-    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/review.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     },
@@ -66,7 +54,6 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
-    "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",
@@ -81,14 +68,10 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/whole.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/known.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/review.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/red_rests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
     "rust/gate/crates/lane_tier/src/snapshot/whole.rs"
   ],
@@ -227,15 +210,7 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -256,6 +231,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "533 T04"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "533 T06"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -508,36 +487,20 @@
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
-      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/known.rs",
-      "rule": "RED_BATCH_SEARCH.red_stands_where_crates_unmoved"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
-      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
-      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
-    },
-    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/review.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/red_rests.rs",
-      "rule": "RED_BATCH_SEARCH.red_stands_where_crates_unmoved"
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs",
-      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",

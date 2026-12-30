@@ -15,14 +15,6 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
-      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
-      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
       "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
     },
     {
@@ -153,10 +145,6 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
-      "rule": "DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
       "rule": "DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
     },
     {
@@ -166,10 +154,6 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
       "rule": "DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
-      "rule": "DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",

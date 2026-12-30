@@ -122,24 +122,6 @@ pub(super) fn ended_by(common: &Path, signals: &[i32], grace: Duration) -> Resul
     Ok(())
 }
 
-// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
-// Ends the check that runs in the tier's tree now, with a `prefix-stopped` line; its record is left to the run it belongs to. Nothing where
-// none is recorded, or its record is being written.
-//
-// # Errors
-//
-// As [`ended`]'s.
-pub(super) fn stopped(common: &Path) -> Result<(), String> {
-    let text = std::fs::read_to_string(record(common)).unwrap_or_default();
-    let said = serde_json::from_str(&text).unwrap_or_default();
-    end(
-        common,
-        "prefix-stopped",
-        &said,
-        (&[SIGTERM, SIGKILL], GRACE),
-    )
-}
-
 // What still runs of the check `said` records ended by `signals` in turn, each given `grace`, one line of `event` naming it.
 fn end(
     common: &Path,

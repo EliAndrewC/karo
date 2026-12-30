@@ -84,6 +84,6 @@ fn staged_review_owed(
     match tier_review::standing(common, id) {
         State::Green => Vec::new(),
         State::Owed => vec![(row, "tier-review-owed", format!("develop was moved to this batch's tip by the correctness tier's snapshot {id}, whose tier review is owed (review-tier staged-to-develop, 483 T55) - dispatch the one tier-cycle agent its owed line names, which records it with make tier-review DO=record BATCH={id} REPLY=<its reply>"))],
-        red @ State::Red(_) => vec![(row, "tier-review-red", format!("develop was moved to this batch's tip by the correctness tier's snapshot {id}, whose tier review has findings open ({}) - the correctness tier answers them at its next step, by one repair's builder or, where red-promotion is search, by ejecting the changes they name (483 T55, 533 T11)", red.units().join("; ")))],
+        red @ State::Red(_) => vec![(row, "tier-review-red", format!("develop was moved to this batch's tip by the correctness tier's snapshot {id}, whose tier review has findings open ({}) - the correctness tier answers them at its next step, by one repair's builder (483 T55, 533 T11)", red.units().join("; ")))],
     }
 }

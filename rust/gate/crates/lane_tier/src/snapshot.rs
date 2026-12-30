@@ -15,17 +15,7 @@
 //
 // 2a. A `[blocking]` hand-in that stands before the tip is taken first (`first.rs`): the prefix through it is run as a snapshot
 //     of its own, named by its line's `first`, and the whole tip after it in the same step. So `develop` and main take the fix
-//     before any prefix lacking it is bisected.
-//
-// 2b. A hand-in built on a change ejected since waits for that change's repair (`waits.rs`). The snapshot is cut short of it, and
-//     of the ejected change and its revert, with one `waits` line; nothing is run where nothing is left before the cut. A red
-//     change whose revert could not be made cuts the snapshot in the same way until its repair is in (`unreverted.rs`).
-//
-// 2b2. Before a cut is run, a red it holds that nothing answered, on the chain or in `develop`, is asked on `staging`'s tip, and mended there
-//     carries the cut to that tip (`red/held.rs`).
-//
-// 2b3. Nothing is run while a red whose repair is open, `develop`'s own or the hand-ins', was last seen standing on `staging`'s tip. Its tests are
-//     run there again each time `staging` moves in more than specs (`red/tip.rs`).
+//     before the changes that wait behind it.
 //
 // 2c. After a step that ran nothing, the runner's polls are skipped until a branch tip or a log moves (`rest.rs`).
 //
@@ -34,23 +24,18 @@
 //    nothing; it stands first because `karo_base::make::outermost_goal` reads a run's first goal, so the checks' Phase lines carry
 //    `make=check-tier` and their time is counted as the tier's. The quick checks run first, all of them, in an order read from the
 //    lane's log (`order.rs`), then the ones that can compile, all of them too, so that the `run` line names each red target. A
-//    quick check that fails is asked of `develop` at once, and ends the run where `develop` does not fail alike (`early.rs`).
+//    quick check that fails ends the run (`early.rs`).
 //
 // 3a. Before the checks, the snapshot is asked (`questions.rs`) whether it puts a task id on a second task line that `develop` did not have
 //     (`karo_gate_land_base::taken_ids`), which the landing gate would refuse. That ends the run, no check asked: a red of its own ([`TAKEN`] on the `run`
-//     line) with one `owed` line naming each id. Nothing is ejected for it: an ejection's revert keeps `specs/`, so it could not
-//     take the line out. The snapshot is not run again until `staging` moves. A feature the snapshot closes without what closing
+//     line). The snapshot is given to the one builder of a red. A feature the snapshot closes without what closing
 //     owes is held the same way (`closes.rs`).
 //
 // 4. Green: `develop` is moved to S (`fast_track::promote`), or to a merge of S with the spec-only filings `develop` took
 //    meanwhile, and a `moved` line is written. There is no `owed` line, since a green move needs nobody. Red: one repair is filed for the
-//    whole of `staging`, and no snapshot is taken while it is open (`whole.rs`). With the setting `red-promotion` at `search`, and there
-//    alone, what these steps say of a red's search and ejection holds: `red.rs` places the
-//    red on a change from the record or by bisection and ejects that change from `staging` by a revert, with one `owed` line for
-//    each ejection. The snapshot is then run again at once over `staging` without the change, so that `develop` is not left
-//    behind while the repair is made. A red that `develop` shows alone ejects nothing (`red.rs`, step 4). A snapshot that ended
-//    red with nothing ejected is not run again: the tier waits for `staging` to move. The red of a [`REPORTED`] check is only
-//    named, and `develop` moves over it; what a check finds that holds nobody is filed from its green run (`ruled.rs`).
+//    whole of `staging`, and no snapshot is taken while it is open (`whole.rs`): nothing is searched and nothing is ejected. The red
+//    of a [`REPORTED`] check is only named, and `develop` moves over it; what a check finds that holds nobody is filed from its green
+//    run (`ruled.rs`).
 //
 //    Each move of `develop` starts the refresh of its tools at once (`Tier::refresh`), so their build does not wait for the next
 //    command that needs them. After the direct route (step 5) it writes its `promoted` line ([`promoted`]) and ticks nothing,
@@ -71,14 +56,13 @@
 //    where main was not moved.
 //
 // 6. At `review-tier` `staged-to-develop` (`review.rs`) each snapshot's tier review is owed at its `snapshot` line, and the
-//    checks run beside it. Green checks are held until the review is green, a red review ejects the changes its findings name,
-//    and no green prefix of a bisection moves `develop`.
+//    checks run beside it. Green checks are held until the review is green, and a red review is a red like any other.
 //
 // 7. Before the tree is first brought, what a killed runner's check left running is ended, and a check that another live run's lock
 //    refused is asked again once that run has ended, never read as a red (`leftover.rs`).
 //
 // 8. Next, a check that a fix went onto `develop` without (`make develop-fix SKIP_CHECK=`) is run on that fix as soon as it works again, and
-//    a red one takes the fix back out (`skipped.rs`).
+//    a red one takes the fix back out (`skipped.rs`), the one ejection left here: of what `make develop-fix` put past its check, never of a promotion.
 //
 // Every line carries `"tier": "check"`, by which the lane's own readers tell it from the lane runner's lines. The tier's `owed`
 // lines still wake the session.
@@ -94,13 +78,12 @@ use karo_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use crate::log;
-use crate::tier::{at, line, lines, CLOSES, TAKEN};
+use crate::tier::{at, line, lines};
 
 mod again;
 mod asked;
 mod beside;
 mod busy_day;
-mod carry;
 mod checkout;
 mod closes;
 mod copies;
@@ -109,10 +92,8 @@ mod early;
 mod first;
 mod git_tests;
 mod kept;
-mod later;
 mod leftover;
 mod look;
-mod mended;
 pub(crate) mod order;
 pub mod promoted;
 pub(crate) mod questions;
@@ -123,9 +104,7 @@ mod reverts;
 pub(crate) mod review;
 mod ruled;
 pub mod skipped;
-mod unreverted;
 pub(crate) mod untested;
-mod waits;
 mod watched;
 mod whole;
 
@@ -141,12 +120,11 @@ pub const GOAL: &str = "check-tier";
 pub const RED: &str = karo_lane::lane_log::promotion::RED;
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation
-// The checks whose red is reported and never ejected, where `check-tier-checks` names one, as its setting does not: the red is named under
+// The checks whose red is reported and holds nothing, where `check-tier-checks` names one, as its setting does not: the red is named under
 // `reported` on the `run` and `moved` lines, and `develop` moves over it. The develop-to-main batch's gate lints again and its one fix-up mends the lint. A round more on the way to main
-// holds up no other task, while an ejection for lint takes a builder's time.
+// holds up no other task, while a red promotion takes a builder's time.
 pub const REPORTED: [&str; 1] = ["lint-changed"];
-// The Phase steps of the [`REPORTED`] checks. The placement of a red snapshot reads none of their lines: otherwise a lint red
-// beside a test red, perhaps one the base already carries, would be charged to a change.
+// The Phase steps of the [`REPORTED`] checks, whose lines name no red of a snapshot.
 pub const REPORTED_STEPS: [&str; 1] = ["lint"];
 
 // What one step reads and calls, handed in so a test drives it.
@@ -173,7 +151,7 @@ pub struct Tier<'a> {
     // The runner's environment, naming the programs a repair's headless builder is briefed and started with
     // (`crate::dispatch::builder::tier`): the process's own in production.
     pub env: &'a dyn Fn(&str) -> Option<String>,
-    // The second tree, where `develop` is asked a failed test while the checks run (`asked.rs`); none asks it in the first, after them.
+    // The second tree, where `develop` is asked a failed test while the checks run (`asked.rs`); with none, nothing is asked.
     pub second: Option<Second<'a>>,
 }
 
@@ -185,10 +163,10 @@ pub struct Seen {
 }
 
 // `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, but for a red it is promoted with
-// (`red/shared.rs`), or a hold its tier review ended spent (`review.rs`).
+// (`red.rs`), or a hold its tier review ended spent (`review.rs`).
 fn ran_red(own: &[Value], sha: &str) -> bool {
     let red = |l: &Value| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0;
-    (own.iter().any(red) && !red::shared::promotes(own, sha)) || review::spent_on(own, sha)
+    (own.iter().any(red) && !red::promotes(own, sha)) || review::spent_on(own, sha)
 }
 
 // The first-parent chain `from`..`to`, oldest first.
@@ -248,7 +226,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             format!("{name} names no commit - make tiers-init makes the tiers' branches")
         })
     };
-    // a snapshot held for its tier review is read before any other: it waits, or it ends (moved, ejected, or its repair filed)
+    // a snapshot held for its tier review is read before any other: it waits, or it ends (moved, or its repair filed)
     match review::poll(t)? {
         review::Poll::None => {}
         review::Poll::Wait => return Ok(false),
@@ -283,29 +261,12 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         *seen = None;
         return Ok(true);
     }
-    // a red whose repair is open may be mended by now, and what waits for it then goes on
-    red::tip::reasked(t, &tree, &chain(&tree, &d, &s))?;
     let (mut own, mut s, mut d) = (lines(t.common), s, d);
-    // each run again follows an ejection, which takes a change of the chain out, or a blocking hand-in's prefix taken first, at
-    // most once a change: twice the chain's length bounds them
+    // each blocking hand-in's prefix is taken first at most once, so the chain's length bounds the runs
     let mut ran = false;
-    for _ in 0..=2 * chain(&tree, &d, &s).len() {
-        // a prefix that would hold a red already mended further on, and not the mend, is no first snapshot (`mended.rs`)
-        let first = first::blocking(t.common, &tree, &own, &d, &s)
-            .filter(|(c, _)| mended::past(t.common, &tree, &own, (&d, &s), c).is_none());
-        let whole = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
-        // a hand-in built on a change ejected since holds the snapshot short of it until that change's repair is on staging;
-        // `carry::past` may carry the cut further, and a cut that already ran red is not run again
-        // PROCESS: LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun
-        let cut = waits::cut(t.common, &tree, &own, &d, whole)?
-            .map(|c| carry::past(t.common, &tree, &own, &d, whole, &c))
-            .map(|c| mended::past(t.common, &tree, &own, (&d, &s), &c).unwrap_or(c));
-        let (at, first) = match cut {
-            Some(cut) if (cut == d || ran_red(&own, &cut)) && !ran => return Ok(false),
-            Some(cut) if cut == d || ran_red(&own, &cut) => break,
-            Some(cut) => (cut, None),
-            None => (whole.to_owned(), first.map(|(_, x)| x)),
-        };
+    while s != d {
+        let first = first::blocking(t.common, &tree, &own, &d, &s);
+        let (at, first) = first.map_or((s.clone(), None), |(c, of)| (c, Some(of)));
         // a green kept over a conflict waits for develop to move, then is promoted on the run it has
         if let Some(held) = kept::standing(&own, &at) {
             if held["stands"] == d.as_str() {
@@ -313,26 +274,16 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             }
             return kept::again(t, held).map(|()| true);
         }
-        // a red the cut holds, unanswered, may be mended behind it: the cut is then asked again, and is carried to the mend
-        if at != s && red::held::mended(t, &tree, &own, (&d, &at))? {
-            own = lines(t.common);
-            (s, d) = tips(&tree)?;
-            continue;
-        }
-        // a red known to stand at the tip is in this snapshot too: it waits for the mend
-        if red::tip::stands(t, &tree, &own, &at)? {
-            return Ok(ran);
-        }
         ran = true;
         // the tier's lines are not held through the run's checks, which take minutes
         let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
         drop(own);
         let checked = || run(t, nth, &at, &d, first.as_deref());
         let (filed, ended) = beside::run(t, way, nth, checked);
-        let again = ended?;
+        ended?;
         filed?;
         // a prefix run first and red is its builder's, with the rest of `staging`
-        if whole::held(t)?.is_some() || (!again && first.is_none()) {
+        if first.is_none() || whole::held(t)?.is_some() {
             return Ok(true);
         }
         own = lines(t.common);
@@ -342,9 +293,6 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         }
         let tree = (t.tree)("")?;
         (s, d) = tips(&tree)?;
-        if s == d || ran_red(&own, &s) {
-            break;
-        }
     }
     *seen = None;
     Ok(true)
@@ -384,9 +332,9 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
     })
 }
 
-// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again. `nth` is its
+// Steps 2 to 4 over the snapshot `s` of `develop` `d`. `nth` is its
 // place among the log's snapshots; `first` is the blocking hand-in whose prefix `s` is, taken first, named on the `snapshot` line.
-fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bool, String> {
+fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<(), String> {
     let began = (t.now)();
     let id = format!("check-{nth}");
     let tree = (t.tree)(s)?;
@@ -443,12 +391,8 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         said["unrun"] = json!(ran.unrun);
     }
     line(t.common, "run", &said)?;
-    let whole = whole::on(t.common);
-    if !held.is_empty() && whole {
-        return whole::owe(t, (&id, s, d), &attempt, &held);
-    }
     if !held.is_empty() {
-        return questions.owe(t, (&id, s, d)).map(|()| false);
+        return whole::owe(t, (&id, s, d), &attempt, &held);
     }
     if ran.code != 0 {
         let snap = red::Snap {
@@ -459,19 +403,10 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             attempt: &attempt,
             span: (&t0, &t1),
             red: &ran.red,
-            unrun: &ran.unrun,
             chain: &changes,
-            since: since.as_deref(),
-            part: None,
-            nth: 0,
-            from: 0,
             asked: &ran.asked,
         };
-        return if whole {
-            whole::red(t, &snap)
-        } else {
-            red::red(t, &snap)
-        };
+        return whole::red(t, &snap);
     }
     green(
         t,
@@ -485,8 +420,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
 
 // A green snapshot's end (step 4), for snapshot `id` (`s`, over `develop` `d`, its chain `changes`) in `tree`: held for its
 // review where one is owed and not yet green, else `develop` moved ([`moved_to`]). `asked`: its review was owed already. It ends
-// a snapshot whose own checks were green, and one whose red did not come back when run again (`red/stray.rs`). Always false:
-// there is nothing to run again.
+// a snapshot whose own checks were green, and one whose every failed test passed at last (`red.rs`).
 //
 // # Errors
 //
@@ -498,19 +432,19 @@ fn green(
     changes: &[String],
     (minutes, reported): (f64, &[String]),
     asked: bool,
-) -> Result<bool, String> {
+) -> Result<(), String> {
     // the setting is read again before develop moves: a snapshot frozen before a switch to staged-to-develop owes its review now
     let asked = asked || review::owe(t, id, s, tree, changes)?;
     // green checks wait for a review not yet green, develop left where it stands
     if asked && !review::green(t.common, id) {
-        return review::hold(t.common, id, s).map(|()| false);
+        return review::hold(t.common, id, s);
     }
     moved_to(t, tree, (id, s, d), (minutes, reported), asked)
 }
 
 // A green snapshot's move (step 4), for snapshot `id` (`s`, over `develop` `d`) in `tree`, after its checks or after the tier
 // review it was held for (`reviewed`: the `moved` line's `review` names it). The `moved` line also names its run's `minutes` and
-// `reported` checks. Always false: there is nothing to run again.
+// `reported` checks.
 //
 // # Errors
 //
@@ -521,7 +455,7 @@ fn moved_to(
     (id, s, d): (&str, &str, &str),
     (minutes, reported): (f64, &[String]),
     reviewed: bool,
-) -> Result<bool, String> {
+) -> Result<(), String> {
     // develop where it stands now: a spec-only filing may have put its lines there while the snapshot ran
     let now = review::develop_now(tree, d)?;
     match promote(tree, s, d, &now)? {
@@ -533,10 +467,10 @@ fn moved_to(
             if reviewed {
                 said[review::WHY] = Value::from(id);
             }
-            after_move(t, tree, &said, (id, d, &to)).map(|()| false)
+            after_move(t, tree, &said, (id, d, &to))
         }
         Err(Unmoved::Conflict { stands, why }) => {
-            kept::keep(t, (id, s, d), (minutes, reported), reviewed, (&stands, &why)).map(|()| false)
+            kept::keep(t, (id, s, d), (minutes, reported), reviewed, (&stands, &why))
         }
         Err(Unmoved::Moved(stands)) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
@@ -735,7 +669,7 @@ fn unmade(attempt: &Path, from: usize) -> bool {
 #[must_use]
 pub fn command(tree: &Path, target: &str) -> std::process::Command {
     let mut c = std::process::Command::new("make");
-    // each word of a target is an argument of its own: the probe of `develop` alone is `rust-test CRATE=<dir> KARO_RUST_FRESH=1`
+    // each word of a target is an argument of its own: a test asked again is `rust-test CRATE=<dir> AGAIN=<names> KARO_RUST_FRESH=1`
     c.args(["--no-print-directory", GOAL])
         .args(target.split_whitespace())
         .current_dir(tree)

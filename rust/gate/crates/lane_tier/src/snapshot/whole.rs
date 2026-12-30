@@ -10,14 +10,11 @@
 // - A repair still open [`LATE_S`] after its filing is told to the session on one line. That line names it under `late` and never under
 //   `repair`: the last `owed` line of a repair is the one its builder is known by.
 //
-// The setting [`KNOB`] at `search` leaves a red to `red.rs`, as before.
-
 use std::path::Path;
 
 use karo_gate_land_base::branches::short;
 use karo_lane::lane_log::write;
 use karo_lane::repair_type::{Repair, INTEGRATE, WHY_PROMOTION};
-use karo_lane_facts::knobs::{clone_of, value};
 use karo_queue::builder_queue::repairs;
 use serde_json::json;
 
@@ -25,18 +22,9 @@ use super::red::{self, Snap};
 use super::{asked, leftover, Tier, RED};
 use crate::tier::{line, lines};
 
-// The setting's name, and its value that searches a red for its change.
-pub const KNOB: &str = "red-promotion";
-const SEARCH: &str = "search";
-
 // The seconds after which a repair still open is told to the session.
 // PROCESS: GUESS - 45 minutes; the middle red took 40.4 to reach `develop` before (533 R1)
 const LATE_S: f64 = 2700.0;
-
-// Whether a red is one builder's in the clone of `common`; so too where the setting does not read, its default.
-pub(super) fn on(common: &Path) -> bool {
-    !value(&clone_of(common), KNOB).is_ok_and(|v| v == SEARCH)
-}
 
 // Whether a red promotion's repair is open, and if so when, by the tier's clock, it is to be told as late: never again once it was.
 //
@@ -66,23 +54,23 @@ pub(super) fn held(t: &Tier) -> Result<Option<f64>, String> {
     Ok(Some(f64::INFINITY))
 }
 
-// The red snapshot `snap` given to its builder, or promoted where every failed test passed at last. Always false: nothing is run again.
+// The red snapshot `snap` given to its builder, or promoted where every failed test passed at last.
 //
 // # Errors
 //
 // A tree that could not be brought, a line or entry that could not be written, or the promotion's own.
 // PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
-pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
-    let left = asked::left(t, snap, snap.asked, &[])?;
+pub(super) fn red(t: &Tier, snap: &Snap) -> Result<(), String> {
+    let left = asked::left(t, snap)?;
     if left.as_ref().is_some_and(|l| l.red.is_empty()) {
-        return red::shared::moves(t, snap);
+        return red::moves(t, snap);
     }
     let units = red::units(t, snap, left.as_ref());
     let units = if units.is_empty() { snap.red } else { &units };
     owe(t, (snap.id, snap.s, snap.d), snap.attempt, units)
 }
 
-// The one repair of the snapshot `id` (`s`, over `develop` `d`), red in `units`, filed and its builder started. Always false, as [`red`].
+// The one repair of the snapshot `id` (`s`, over `develop` `d`), red in `units`, filed and its builder started.
 //
 // # Errors
 //
@@ -93,7 +81,7 @@ pub(super) fn owe(
     (id, s, d): (&str, &str, &str),
     attempt: &Path,
     units: &[String],
-) -> Result<bool, String> {
+) -> Result<(), String> {
     let entry = write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
@@ -114,5 +102,5 @@ pub(super) fn owe(
         attempt.display()
     );
     let owed = json!({"id": id, "snapshot": s, "why": RED, "repair": repair, "line": said});
-    crate::dispatch::builder::tier::owe(t.common, t.env, &owed).map(|_| false)
+    crate::dispatch::builder::tier::owe(t.common, t.env, &owed).map(|_| ())
 }

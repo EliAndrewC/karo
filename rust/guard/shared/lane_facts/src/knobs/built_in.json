@@ -7,7 +7,6 @@
   "tree-spare": {"takes": "whole", "default": "3"},
   "builders-light": {"takes": "whole", "default": "2"},
   "builder-reuse": {"takes": ["fresh", "warm"], "default": "fresh"},
-  "red-promotion": {"takes": ["builder", "search"], "default": "builder"},
   "lane-dispatch": {"takes": ["session", "runner"], "default": "session"},
   "step-up-builders": {"takes": "whole", "default": "0"},
   "run-follow-depth": {"takes": "whole", "default": "2"},

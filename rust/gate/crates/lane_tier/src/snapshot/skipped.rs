@@ -9,20 +9,20 @@
 //    meanwhile: a build that failed is mended by a later change.
 // 3. It runs on the fix's own commit, over what `develop` held before it, so that no later change is judged with it. A check that could
 //    not start, or that was left to validation, judged nothing and is still owed.
-// 4. Green ends it. Red takes the fix back out: off `staging` by the ejection every red change gets, which files its repair and starts a
+// 4. Green ends it. Red takes the fix back out: off `staging` by an ejection ([`off_staging`]), which files its repair and starts a
 //    builder, and off `develop` by a revert there. A revert that later changes stop is said, and that repair is then what mends `develop`.
 //
 // Each end writes one line of [`EVENT`] and one `owed` line; a red one the session passes on to the GM.
 
 use std::path::Path;
 
-use karo_event_log::guards::event_log_hooks::now_stamp;
-use karo_gate_land_base::branches::{self, short, Swap, DEVELOP, STAGING};
+use karo_gate_land_base::branches::{short, Swap, DEVELOP, STAGING};
 use karo_gate_land_carry::eject_revert::alone::alone;
+use karo_gate_land_carry::eject_revert::{eject, stop_list, Ejected, Ejection};
 use karo_gate_land_filing::fast_track;
 use serde_json::{json, Value};
 
-use super::{at, line, lines, red, untested, waited, Tier};
+use super::{at, line, lines, untested, waited, Tier, RED};
 use crate::git::git;
 use crate::log;
 
@@ -127,7 +127,6 @@ fn run(t: &Tier, fix: &Fix) -> Result<(), String> {
     let attempt = dir.join(format!("{id}.log"));
     let made = std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&attempt, ""));
     at(&attempt, made)?;
-    let t0 = now_stamp(std::time::SystemTime::now());
     let exit = waited(t, &tree, &words(fix.check, fix.from), &attempt);
     if exit == -1 || untested::output(&attempt, 0).contains(untested::LEFT) {
         return Ok(());
@@ -142,25 +141,7 @@ fn run(t: &Tier, fix: &Fix) -> Result<(), String> {
             &json!({"id": id, "why": EVENT, "line": said, "info": true}),
         );
     }
-    let reds = [fix.check.to_owned()];
-    let snap = red::Snap {
-        id: &id,
-        s: fix.to,
-        d: fix.from,
-        tree: &tree,
-        attempt: &attempt,
-        span: (&t0, &now_stamp(std::time::SystemTime::now())),
-        red: &reds,
-        unrun: &[],
-        chain: &[],
-        since: None,
-        part: None,
-        nth: 0,
-        from: 0,
-        asked: &[],
-    };
-    let hand_ins = log::hand_ins(&log::pool(t.common));
-    red::one(t, &snap, &hand_ins, fix.change, &reds, fix.from)?;
+    off_staging(t, fix, (&id, &attempt))?;
     let (state, came) = match off_develop(t, fix.to)? {
         None => ("out", "taken back out of develop".to_owned()),
         Some(why) => (
@@ -181,6 +162,58 @@ fn run(t: &Tier, fix: &Fix) -> Result<(), String> {
         state,
         &json!({"id": id, "why": EVENT, "line": said}),
     )
+}
+
+// The fix taken out of `staging`, its repair filed and that repair's builder started; nothing where it is out of it already. This is the one
+// ejection the correctness tier makes, of a fix that `make develop-fix` put past its check, and never of a promotion.
+//
+// # Errors
+//
+// The ejection's own error, or a line that could not be written.
+fn off_staging(t: &Tier, fix: &Fix, (id, attempt): (&str, &Path)) -> Result<(), String> {
+    let hand_ins = log::hand_ins(&log::pool(t.common));
+    let by = hand_ins.iter().rfind(|h| log::names(&h.commit, fix.change));
+    let tree = (t.tree)("")?;
+    let feature = by
+        .and_then(|h| karo_gate_task_base::place::spec_dir(&tree, &h.feature))
+        .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()));
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: fix.change.to_owned(),
+        feature: feature.unwrap_or_default(),
+        tasks: by.map_or_else(Vec::new, |h| h.tasks.clone()),
+        snapshot: fix.to.to_owned(),
+        batch: id.to_owned(),
+        why: "red".to_owned(),
+        units: vec![fix.check.to_owned()],
+        attempt: attempt.to_string_lossy().into_owned(),
+        record_red: Vec::new(),
+        hold: None,
+        repair: None,
+    };
+    let now = karo_gate_core::record::repo::utc_now();
+    let (repair, how) = match eject(&tree, &now, &e)? {
+        Ejected::Reverted { revert, repair, .. } => (
+            repair,
+            format!("out of staging by the revert {}", short(&revert)),
+        ),
+        Ejected::Cannot { repair, stops } => {
+            let stops = stop_list(t.common, &e, &stops)?;
+            (
+                repair,
+                format!("still on staging, its revert not to be made ({stops})"),
+            )
+        }
+        Ejected::Held { .. } | Ejected::Settled { .. } => return Ok(()),
+    };
+    let said = format!(
+        "lane: the fix {} is red in {} and {how} - filed as repair {repair}; its output {}",
+        short(fix.change),
+        fix.check,
+        attempt.display()
+    );
+    let owed = json!({"id": id, "snapshot": fix.to, "why": RED, "change": fix.change, "repair": repair, "line": said});
+    crate::dispatch::builder::tier::owe(t.common, t.env, &owed).map(|_| ())
 }
 
 // The debt's end: its line, and the `owed` line `said`.

@@ -3,6 +3,7 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F533.T06", "rule": "red_promotion_given_whole", "figures": {"works": {"by_hand": "the session: lines of lane.jsonl with tier check and event attribute or probe, written after F533.T06 reached develop; 0 wanted, above 0 is a miss", "clock": false, "no_command": "the count is asked at the looks only, and no target reads the lane's log for it"}, "unbroken": {"target": "pace-report SINCE={start}", "figure": "[\\s\\S]*promotion-stood-over-an-hour ([0-9]+)", "above": 3, "before": 21, "ongoing": true, "clock": false}, "used": {"by_hand": "the session: entries whose why is promotion in <git common dir>/karo-lane/repairs.jsonl, filed after F533.T06 reached develop; below 1 is a miss", "clock": false, "no_command": "as for the first figure"}}},
     {"kind": "looks", "task": "F533.T11", "rule": "red_promotion_given_whole", "figures": {"works": {"by_hand": "the session: eject lines of lane.jsonl whose units open with `review `, written while red-promotion is builder; 0 before the change (review-tier was never staged-to-develop beside it), above 0 is a miss", "clock": false, "no_command": "the count is asked at the looks only, and no target reads the lane's log for it"}, "unbroken": {"by_hand": "the session: review-released lines of lane.jsonl with spent true and no repairs.jsonl entry of why promotion for their id; 0 before, above 0 is a miss", "ongoing": true, "clock": false, "no_command": "as for the first figure"}, "used": {"by_hand": "the session: review-released lines of lane.jsonl with spent true, where review-tier was staged-to-develop in the span; 0 before, below 1 is a miss there, and no miss where the setting stayed builder", "clock": false, "no_command": "as for the first figure"}}},
     {"kind": "looks", "task": "F533.T04", "rule": "red_promotion_given_whole", "past_cases": "caught 75 of 75, stopped 0 of 1942", "figures": {"works": {"by_hand": "the session: the median minutes from a red promotion to its whole batch on develop, over the new path's reds, by `python3 -I whole.py --first 20` in specs/open/features/533-red-promotion-fixed-whole; 40.4 before (2026-12-16 to 12-30), above 30 is a miss (SC-002, GUESS)", "clock": true, "no_command": "the count is asked at three looks only, and no target reads the lane's log for it"}, "unbroken": {"target": "pace-report SINCE={start}", "figure": "[\\s\\S]*promotion-stood-over-an-hour ([0-9]+)", "above": 3, "before": 21, "ongoing": true, "clock": false}, "used": {"by_hand": "the session: entries whose why is promotion in <git common dir>/karo-lane/repairs.jsonl; 0 before the change, below 1 is a miss", "clock": false, "no_command": "the count is asked at three looks only, and no target reads the lane's log for it"}}},
     {"kind": "looks", "task": "S2081", "rule": "red_stands_where_crates_unmoved", "figures": {"works": {"by_hand": "the session: parts of promotion's searches of the week run and red though the rule holds of them, by back.py of measurements/2026-12-27/standalone-s2081-red-stands/ (its True, red rows); above 0 is a miss"}, "unbroken": {"by_hand": "the session: changes ejected in the week by a search that took a red so (a run line of lane.jsonl with same and code not 0) and handed in again unchanged; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: run lines of lane.jsonl in the week with tier check, a prefix, same set and code not 0; below 1 is a miss"}}},
@@ -20,10 +21,6 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs and its bisect/ modules end or search a red snapshot batch; rust/gate/crates/lane_batch/src/run/red.rs a carried one"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs and bisect.rs name the red suites to promotion's runs, and ask the one before a charged change"
     }
   ],
   "self_assessment": [
@@ -57,13 +54,6 @@
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/ejection.rs",
       "why": "how an ejection is carried out once a change is charged"
     },
-    {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
-      "why": "a mend applied to a part that lacks it; no rule of this card"
-    },
-    {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
-      "why": "how a suite's unit and a hook target are known, the readings under the rule"
-    }
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs::a_chain_with_nothing_to_review_owes_none", "why": "a chain with nothing for the tier review to read, which no rule of the card states"}
   ]
 }

@@ -2,16 +2,13 @@
 // that `develop` holds (`reverts.rs`), whether it closes a feature with work owed (`closes.rs`).
 //
 // Each is read from git in seconds. Each is asked against `develop`, which so cannot have the fault itself, and each is put right by a
-// person or a hand-in, never by an ejection. So one that finds something ends the run: its checks could not get the snapshot to
-// `develop`, and what else is wrong with it the next snapshot shows. All three are asked, so that one run names all it is held for.
+// builder, never by an ejection. So one that finds something ends the run, and the snapshot is given to the one builder of a red
+// (`whole.rs`). All three are asked, so that one run names all it is held for.
 
 use std::path::Path;
 
-use karo_gate_land_base::branches::short;
-use serde_json::json;
-
-use super::{append_to, closes, reverts, Tier, REVERTS};
-use crate::tier::{line, lines, CLOSES, TAKEN};
+use super::{append_to, closes, reverts, REVERTS};
+use crate::tier::{CLOSES, TAKEN};
 
 // What the three questions found.
 pub(crate) struct Found {
@@ -32,13 +29,12 @@ pub(crate) fn ask(
     (s, d): (&str, &str),
     changes: &[String],
 ) -> Result<Found, String> {
-    // a task id on a second task line that `develop` did not have is placed on no change and ejected by no revert (an ejection
-    // keeps `specs/`): the snapshot is held red, with one owed line naming each id
+    // a task id on a second task line that `develop` did not have holds the snapshot red
     let taken = karo_gate_land_base::taken_ids::introduced(tree, d, s)?;
     if !taken.is_empty() {
         append_to(attempt, &format!("== {TAKEN} ==\n{}\n", taken.join("\n")))?;
     }
-    // a lane eject still reverting a hand-in develop holds is held as a taken id is: one owed line, nothing ejected
+    // a lane eject still reverting a hand-in develop holds is held as a taken id is
     let reverts = reverts::standing(tree, d, s, changes);
     // an eject that a later repair of its task cancels: its net change against develop, as information alone
     if !reverts.repaired.is_empty() {
@@ -83,46 +79,5 @@ impl Found {
             .flatten()
             .cloned()
             .collect()
-    }
-
-    // One `owed` line for each that found something in the snapshot `id` (`s`, over `develop` `d`).
-    //
-    // # Errors
-    //
-    // A line that could not be written.
-    pub(super) fn owe(&self, t: &Tier, (id, s, d): (&str, &str, &str)) -> Result<(), String> {
-        if !self.taken.is_empty() {
-            let said = format!(
-                "lane: the correctness tier's snapshot {id} ({}) puts a task id on a second task line, which the landing gate refuses (spec-lint's 'task id ... is taken'): {} - develop stays at {}; remove the second line in the coordinator's tree, {}, and make file-staged MSG=\"<subject>\"",
-                short(s),
-                self.taken.join("; "),
-                short(d),
-                karo_text::layout::Layout::from_common(t.common)
-                    .coordinator()
-                    .display()
-            );
-            line(
-                t.common,
-                "owed",
-                &json!({"id": id, "snapshot": s, "why": TAKEN, "line": said}),
-            )?;
-        }
-        if !self.reverts.held.is_empty() {
-            // said once a state, then hourly
-            let state = reverts::state(t.common, d, &self.reverts);
-            let at = (t.now)();
-            if !reverts::quiet(&lines(t.common), REVERTS, &state, at) {
-                let said = reverts::said(id, s, d, &self.reverts.held);
-                line(
-                    t.common,
-                    "owed",
-                    &json!({"id": id, "snapshot": s, "why": REVERTS, "line": said, "state": state, "said_at": at}),
-                )?;
-            }
-        }
-        if !self.closing.is_empty() {
-            closes::owe(t, (id, s, d), &self.closing)?;
-        }
-        Ok(())
     }
 }

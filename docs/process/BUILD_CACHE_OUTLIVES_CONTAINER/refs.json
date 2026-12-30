@@ -193,6 +193,18 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
       "name": "rust/guard/shared/lane_facts/src/builds_outside.rs"
     },
     {

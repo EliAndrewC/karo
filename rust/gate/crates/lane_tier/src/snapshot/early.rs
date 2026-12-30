@@ -1,12 +1,7 @@
 // A snapshot's checks run (step 3): the quick ones first (`order.rs`), all of them, and the ones that can compile after them.
 //
-// A quick check that fails is said at once, in a `failed` line. Then `develop` is asked that check, in the tier's one tree, before
-// anything compiles, and an `asked-develop` line says whether the same findings stand there
-// (`lane_base/src/attribute/alike.rs`). Where they do, no change of the snapshot brought them and the run goes on: the rest of its
-// results are wanted. Where they do not, the snapshot cannot be promoted, and the run ends there: `red.rs` deals with the failure
-// as with any other, and the next snapshot shows what else is wrong.
-//
-// Where a red is given whole to one builder (`whole.rs`), `develop` is not asked and any failed quick check ends the run.
+// A quick check that fails is said at once, in a `failed` line, and the run ends once the quick ones are done, before anything compiles:
+// the snapshot cannot be promoted, and the one builder it is given to (`whole.rs`) runs the rest.
 //
 // The checks left so are named on the `run` line (`unrun`) beside what ended it (`ended`), so nothing takes them for passed.
 
@@ -17,8 +12,7 @@ use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::asked::{self, Answer};
-use super::{line, minutes_since, order, timed, untested, whole, Tier, REPORTED};
-use crate::attribute::alike::alike;
+use super::{line, minutes_since, order, timed, untested, Tier, REPORTED};
 
 // A snapshot about to be checked.
 pub(super) struct At<'a> {
@@ -45,7 +39,7 @@ pub(super) struct Ran {
     // what ended the run before its last check, and the checks so left, a reported one not among them
     pub ended: Option<Vec<String>>,
     pub unrun: Vec<String>,
-    // where the run ended early, when its own last check did, `develop`'s answer after it: the events log is read up to here
+    // when its own last check ended, where a wait for `develop`'s answers came after it: the events log is read up to here
     pub until: Option<String>,
     // the tier's clock as the last check ended, before the wait for `develop`'s answers
     pub over: Option<f64>,
@@ -65,9 +59,8 @@ impl Ran {
         }
     }
 
-    // Runs `target` on the snapshot and keeps what it came to: its exit and its own output where it is red, a reported check's left out.
-    fn run(&mut self, t: &Tier, at: &At, target: &str) -> Option<(i32, String)> {
-        let before = len(at.attempt);
+    // Runs `target` on the snapshot and keeps what it came to: its exit where it is red, a reported check's left out.
+    fn run(&mut self, t: &Tier, at: &At, target: &str) -> Option<i32> {
         let words = untested::words(target, at.since);
         let (exit, said) = timed(t, at.tree, &words, at.attempt);
         self.checks.push(said);
@@ -82,7 +75,7 @@ impl Ran {
         if self.code == 0 {
             self.code = exit;
         }
-        Some((exit, untested::output(at.attempt, before)))
+        Some(exit)
     }
 }
 
@@ -92,38 +85,28 @@ fn judged(checks: &[String]) -> Vec<String> {
     judged.cloned().collect()
 }
 
-// How long the attempt file `at` is now.
-fn len(at: &Path) -> usize {
-    std::fs::metadata(at).map_or(0, |m| usize::try_from(m.len()).unwrap_or(0))
-}
-
 // The snapshot's checks run.
 //
 // # Errors
 //
-// A line that could not be written, or a tree that could not be brought to `develop` and back.
+// A line that could not be written.
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
 pub(super) fn checks(t: &Tier, at: &At) -> Result<Ran, String> {
     let order = order::of(t, at.tree, t.checks);
     let mut ran = Ran::default();
-    let mut failed: Vec<(&String, String)> = Vec::new();
     for target in &order.quick {
-        if let Some((code, output)) = ran.run(t, at, target) {
+        if let Some(code) = ran.run(t, at, target) {
             line(
                 t.common,
                 "failed",
                 &json!({"id": at.id, "snapshot": at.s, "check": target, "code": code,
                         "minutes": minutes_since(t, at.began), "attempt": at.attempt.to_string_lossy()}),
             )?;
-            failed.push((target, output));
         }
     }
-    let until = now_stamp(SystemTime::now());
-    let mine = brought(t, at, &failed)?;
-    if !mine.is_empty() {
-        ran.ended = Some(mine);
+    if !ran.red.is_empty() {
+        ran.ended = Some(ran.red.clone());
         ran.unrun = judged(&order.slow);
-        ran.until = Some(until);
         return Ok(ran);
     }
     let run = || {
@@ -135,35 +118,4 @@ pub(super) fn checks(t: &Tier, at: &At) -> Result<Ran, String> {
     let ((until, over), asked) = asked::beside(t, at, run)?;
     (ran.until, ran.over, ran.asked) = (Some(until), Some(over), asked);
     Ok(ran)
-}
-
-// Those of the `failed` quick checks that `develop` does not fail alike. The tree is brought to `develop` for them and back to the snapshot.
-fn brought(t: &Tier, at: &At, failed: &[(&String, String)]) -> Result<Vec<String>, String> {
-    let mut mine = Vec::new();
-    if failed.is_empty() {
-        return Ok(mine);
-    }
-    // the one builder of a red mends `develop`'s own too
-    if whole::on(t.common) {
-        return Ok(failed.iter().map(|(target, _)| (*target).clone()).collect());
-    }
-    let tree = (t.tree)(at.d)?;
-    let attempt = at.attempt.with_file_name(format!("{}-asked.log", at.id));
-    crate::tier::at(&attempt, std::fs::File::create(&attempt).map(drop))?;
-    for (target, output) in failed {
-        let before = len(&attempt);
-        let (code, said) = timed(t, &tree, target, &attempt);
-        let theirs = untested::output(&attempt, before);
-        let same = code != 0 && alike(output, &theirs);
-        line(
-            t.common,
-            "asked-develop",
-            &json!({"id": at.id, "snapshot": at.s, "develop": at.d, "check": target, "code": code, "same": same,
-                    "minutes": said["minutes"], "attempt": attempt.to_string_lossy()}),
-        )?;
-        if !same {
-            mine.push((*target).clone());
-        }
-    }
-    (t.tree)(at.s).map(|_| mine)
 }

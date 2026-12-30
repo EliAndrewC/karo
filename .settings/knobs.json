@@ -59,16 +59,6 @@
     "why": "`fresh` is the rule of `docs/instructions/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`).",
     "place": "never moved: it says whether a builder ends at its report, a way of working that the GM's words choose"
   },
-  "red-promotion": {
-    "takes": [
-      "builder",
-      "search"
-    ],
-    "default": "builder",
-    "sets": "what a red promotion does: one builder takes the whole of staging, mends it and puts it onto develop (builder), or the runner searches for the change at fault and ejects it (search)",
-    "why": "The GM, 2026-12-30: 'just always, after the first failure, assign a fix-up task for just the whole batch'. The search stands until 533 T06 takes it out, so that going back needs no build.",
-    "place": "general"
-  },
   "lane-dispatch": {
     "takes": [
       "session",

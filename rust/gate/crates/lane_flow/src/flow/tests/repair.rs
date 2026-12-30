@@ -5,15 +5,13 @@
 // repair is refused, the refusal naming the brief and the hand-in that land the repair, and `T=<the repair> F=main` names the tree that
 // holds it.
 
-use std::path::Path;
-
 use karo_gate_core::ci::fixtures::git;
 use karo_gate_core::Reply;
 use karo_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
 use karo_text::builder_pool;
 use serde_json::json;
 
-use super::{handed, World, DEVELOP, FEATURE, STAGING};
+use super::{handed, World, FEATURE, STAGING};
 
 // T01 handed in and ejected from `staging` by a revert: the repair the ejection filed.
 pub(super) fn ejected(w: &World) -> String {
@@ -44,6 +42,14 @@ fn ejected_for(w: &World, (why, unit): (&str, &str)) -> String {
     assert!(!w.ticked_at(STAGING, "T01"));
     let entries = karo_lane::lane_log::write::repairs(&w.common);
     entries[0]["repair"].as_str().unwrap().to_owned()
+}
+
+// `repair` answered, as its builder's end answers it.
+pub(super) fn answered(w: &World, repair: &str) {
+    let log = w.common.join(karo_text::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    let done = json!({"event": "done", "repair_of": repair});
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
 }
 
 // The pool tree held again as 900 T01 at `staging`'s tip, its last brief naming `repair` (none: a brief with no `REPAIR=`).
@@ -89,71 +95,6 @@ pub(super) fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
 
 // The file whose lack turns the crate `notes` red.
 pub(super) const MENDED: &str = "notes/mended.txt";
-
-// `file` committed on `staging`'s tip: a later hand-in.
-fn onto_staging(w: &World, file: &str) {
-    let lane = w.lane();
-    git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    karo_gate_core::ci::fixtures::put(&lane, file, "later\n");
-    git(&lane, &["add", "-A"]);
-    git(&lane, &["commit", "-qm", &format!("900: {file}")]);
-    let tip = git(&lane, &["rev-parse", "HEAD"]);
-    git(&w.root, &["update-ref", STAGING, &tip]);
-}
-
-// The exit of a check of `notes` in `tree`: red while it lacks [`MENDED`], the snapshot's run writing its red Phase line.
-pub(super) fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
-    if tree.join(MENDED).exists() {
-        return 0;
-    }
-    if target == "rust-test" {
-        let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-        let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
-            "clone": tree.to_string_lossy(), "crates": ["notes"]});
-        karo_gate_core::ci::fixtures::put(
-            &w.common,
-            "karo-events/_unassigned.jsonl",
-            &format!("{line}\n"),
-        );
-    }
-    2
-}
-
-// The pool tree held as `main <repair>` at `staging`'s tip, its work [`MENDED`], handed in.
-fn repair_handed_in(w: &World, repair: &str) {
-    held_as(w, ("main", repair), Some(repair));
-    karo_gate_core::ci::fixtures::put(&w.tree, MENDED, "mended\n");
-    handed(&hand_in_as(w, repair, "main"));
-}
-
-// DEVELOP'S REPAIR HANDED IN WHILE A LATER SNAPSHOT'S SAME RED IS READ: the tier's red, `develop`'s own, files r1; during the next
-// snapshot's red r1's hand-in reaches `staging`, so the red joins it - no second repair - and the snapshot after that, which holds the
-// hand-in, is green and moves `develop`.
-#[test]
-fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next_snapshot_is_green()
-{
-    let w = World::new("flow-repair-since");
-    handed(&w.hand_in());
-    assert!(w.promote());
-    onto_staging(&w, "notes/one.txt");
-    assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
-    let repairs = || karo_lane::lane_log::write::repairs(&w.common);
-    assert_eq!(repairs().len(), 1, "{:?}", repairs());
-    assert_eq!(repairs()[0]["why"], "develop");
-    onto_staging(&w, "notes/two.txt");
-    // once, though the red is run on the tip and then on develop
-    let once = std::cell::Cell::new(false);
-    assert!(w.promote_by(&|tree, target| {
-        if target != "rust-test" && !once.replace(true) {
-            repair_handed_in(&w, "r1");
-        }
-        notes_red(&w, tree, target)
-    }));
-    assert_eq!(repairs().len(), 1, "{:?}", repairs());
-    assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    git(&w.root, &["cat-file", "-e", &format!("{DEVELOP}:{MENDED}")]);
-}
 
 // The one walk of an ejected task's repair, each way it can be handed in asked in turn: no tree holds the task, a tree holds it briefed
 // with no repair, and a tree holds it briefed with the repair, whose hand-in ticks the task.
@@ -359,185 +300,6 @@ fn refused_unbriefed(w: &World, repair: &str) {
         w.tree.display()
     );
     refused_by_id(w, repair, &there);
-}
-
-// DEVELOP'S OWN RED THAT A KEPT GREEN HIDES: the stand-in answers a run of one crate from its kept green unless it is asked fresh, as the
-// real tool would for a test that turned red from the host's own state. The probe asks fresh, so the red is owed as `develop`'s one repair
-// and the hand-in on `staging` is not ejected.
-#[test]
-fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
-    let w = World::new("flow-repair-kept");
-    handed(&w.hand_in());
-    assert!(w.promote());
-    onto_staging(&w, "notes/one.txt");
-    let staged = w.tip(STAGING);
-    assert!(w.promote_by(&|tree, target| {
-        let kept = target.contains("CRATE=") && !target.contains("KARO_RUST_FRESH=1");
-        i32::from(!kept) * notes_red(&w, tree, target)
-    }));
-    let repairs = karo_lane::lane_log::write::repairs(&w.common);
-    assert_eq!(repairs.len(), 1, "{repairs:?}");
-    assert_eq!(repairs[0]["why"], "develop");
-    assert_eq!(w.tip(STAGING), staged, "nothing ejected");
-}
-
-// DEVELOP'S OWN RED MENDED BEFORE ITS REPAIR IS FILED: the mend reaches `staging` while `develop` is probed, so the repair's red test
-// passes on `staging`'s tip, and the repair is answered with no builder.
-#[test]
-fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
-    let w = World::new("flow-repair-mended");
-    handed(&w.hand_in());
-    assert!(w.promote());
-    onto_staging(&w, "notes/one.txt");
-    let mended = std::cell::Cell::new(false);
-    assert!(w.promote_by(&|tree, target| {
-        let code = notes_red(&w, tree, target);
-        if target.contains("CRATE=") && !mended.replace(true) {
-            onto_staging(&w, MENDED);
-        }
-        code
-    }));
-    let repairs = karo_lane::lane_log::write::repairs(&w.common);
-    assert_eq!(repairs.len(), 1, "{repairs:?}");
-    assert_eq!(repairs[0]["why"], "develop");
-    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
-}
-
-// `line` appended to the pool's log.
-fn pool_line(w: &World, line: &serde_json::Value) {
-    let log = w.common.join(karo_text::names::POOL_LOG);
-    let text = std::fs::read_to_string(&log).unwrap();
-    std::fs::write(&log, format!("{text}{line}\n")).unwrap();
-}
-
-// The correctness tier's ejection of `change`, red in snapshot `batch`.
-fn red(change: &str, batch: &str) -> Ejection {
-    Ejection {
-        branch: STAGING.to_owned(),
-        change: change.to_owned(),
-        feature: "900-flow".to_owned(),
-        tasks: vec!["T01".to_owned()],
-        snapshot: change.to_owned(),
-        batch: batch.to_owned(),
-        why: "red".to_owned(),
-        units: vec!["notes/flow.txt".to_owned()],
-        ..Ejection::default()
-    }
-}
-
-// A DEPENDENT WHOSE DEPENDENCY'S REPAIR WAS EJECTED ONCE `develop` HELD IT is promoted: that ejection reverts nothing (it files a repair
-// on top), so the work the dependent was built on is there. Read as gone, it held promotion until a moot by hand (2026-12-24).
-#[test]
-fn a_dependent_is_promoted_past_a_repair_ejected_once_develop_holds_it() {
-    let w = World::new("flow-repair-stands");
-    let r = ejected(&w);
-    let change = karo_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
-    held_as_task(&w, Some(&r));
-    handed(&hand_in_as(&w, "T01", FEATURE));
-    let repair = w.tip(STAGING);
-    assert!(w.promote());
-    assert_eq!(w.tip(DEVELOP), repair);
-    let out = eject(&w.lane(), "2026-12-24T16:43:49Z", &red(&repair, "check-2")).unwrap();
-    assert!(!matches!(out, Ejected::Reverted { .. }), "{out:?}");
-    onto_staging(&w, "notes/dependent.txt");
-    let dependent = w.tip(STAGING);
-    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "handed_in": true, "base": "staged",
-        "detail": "900 T02", "commit": dependent, "built_on": [change]});
-    pool_line(&w, &done);
-    assert!(w.promote());
-    assert_eq!(w.tip(DEVELOP), dependent);
-}
-
-// A DEPENDENT WHOSE DEPENDENCY'S REPAIR WAS EJECTED AND REVERTED waits for the repair of that repair and is promoted with it. Both are
-// handed in under their repair's id (`main r<n>`), so neither names a task of the dependency.
-#[test]
-fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() {
-    let w = World::new("flow-repair-of-repair");
-    let r = ejected(&w);
-    let change = karo_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
-    let answers = |file: &str, repair: &str| {
-        onto_staging(&w, file);
-        let done = json!({"utc": "2026-12-24T16:40:00Z", "event": "done", "base": "staged",
-            "detail": format!("main {repair}"), "repair_of": repair, "commit": w.tip(STAGING)});
-        pool_line(&w, &done);
-        w.tip(STAGING)
-    };
-    let first = answers("notes/first.txt", &r);
-    git(&w.lane(), &["checkout", "-q", "--detach", &first]);
-    let out = eject(&w.lane(), "2026-12-24T16:43:49Z", &red(&first, "check-2")).unwrap();
-    assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
-    let entries = karo_lane::lane_log::write::repairs(&w.common);
-    let next = entries.last().unwrap()["repair"].as_str().unwrap();
-    assert_ne!(next, r);
-    onto_staging(&w, "notes/dependent.txt");
-    let dependent = w.tip(STAGING);
-    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "handed_in": true, "base": "staged",
-        "detail": "900 T02", "commit": dependent, "built_on": [change]});
-    pool_line(&w, &done);
-    w.promote();
-    assert_ne!(w.tip(DEVELOP), dependent);
-    assert!(!w.promote(), "nothing more to promote while it waits");
-    let mend = answers("notes/mend.txt", next);
-    assert!(w.promote());
-    assert_eq!(w.tip(DEVELOP), mend);
-}
-
-// A CHANGE HELD FOR THE ROUND ARBITER WHOSE REVERT CANNOT BE MADE stays on `staging`: nothing behind it is promoted until the repair that
-// its ruling files is in, and then all of it is.
-#[test]
-fn a_held_change_whose_revert_cannot_be_made_is_promoted_with_its_ruling_s_repair() {
-    use karo_gate_core::ci::fixtures::put;
-
-    let w = World::new("flow-repair-held-stands");
-    let lane = w.lane();
-    git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    put(&lane, "notes/flow.txt", "red\n");
-    git(&lane, &["add", "-A"]);
-    git(&lane, &["commit", "-qm", "900 T01: red"]);
-    let change = git(&lane, &["rev-parse", "HEAD"]);
-    put(&lane, "notes/flow.txt", "main's own\n");
-    git(&lane, &["commit", "-qam", "main's own"]);
-    let own = git(&lane, &["rev-parse", "HEAD"]);
-    git(&lane, &["checkout", "-q", "--detach", &change]);
-    git(&lane, &["merge", "-q", "--no-ff", "-m", "take main", &own]);
-    git(&lane, &["update-ref", STAGING, "HEAD"]);
-    let before = w.tip(DEVELOP);
-    let e = Ejection {
-        hold: Some("ask:lane-900-T01".to_owned()),
-        ..red(&change, "check-2")
-    };
-    let out = eject(&lane, "2026-12-24T16:43:49Z", &e).unwrap();
-    assert!(matches!(out, Ejected::Held { .. }), "{out:?}");
-    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
-    onto_staging(&w, "notes/behind.txt");
-    w.promote();
-    assert_eq!(w.tip(DEVELOP), before);
-    // the ruling recorded, its repair filed by the lane's step as one on top, and handed in
-    let stop = json!({"batch": "check-2", "why": "arbiter", "trigger": "ask:lane-900-T01", "spec": "900-flow", "tasks": ["T01"], "held": [change]});
-    karo_lane::lane_log::write::append(&w.common, "2026-12-24T16:44:00Z", "stop", &stop).unwrap();
-    let ruling = json!({"trigger": "ask:lane-900-T01", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
-    let rulings = format!("{}/arbiter.jsonl", super::SPEC);
-    put(&w.coordinator, &rulings, &format!("{ruling}\n"));
-    let l = karo_gate_lane_batch::run::Lane {
-        common: &w.common,
-        now: &|| 0.0,
-        env: &|_| None,
-        moved: &std::cell::RefCell::default(),
-    };
-    assert_eq!(karo_gate_lane_batch::run::file_ruled(&l), Ok(true));
-    let entry = karo_lane::lane_log::write::repairs(&w.common).remove(0);
-    assert_eq!(
-        (&entry["kind"], &entry["why"]),
-        (&json!("integrate"), &json!("arbiter"))
-    );
-    let repair = &entry["repair"];
-    onto_staging(&w, "notes/mend.txt");
-    let mend = w.tip(STAGING);
-    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "base": "staged", "detail": "main r9", "repair_of": repair,
-        "commit": mend});
-    pool_line(&w, &done);
-    assert!(w.promote());
-    assert_eq!(w.tip(DEVELOP), mend);
 }
 
 // A REPAIR THE SESSION BUILT ON `staging` ON THE ARBITER'S WORD (S1181): its commit names the repair and cites the ruling, and the repair's

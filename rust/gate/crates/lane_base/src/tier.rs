@@ -42,9 +42,6 @@ pub fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
 // The `why` of the repair entry of a red that is `develop`'s own and no change's. Older `eject` lines of the log hold it too.
 pub const DEVELOP_RED: &str = "develop";
 
-// The tier's line of a commit `make tier-carry` carried the tier past.
-pub const EVENT: &str = "carried-past";
-
 // The lane's own lines of `all`, the correctness tier's left out, so that the start and stop of the tier's runner are never read
 // as the lane runner's.
 #[must_use]

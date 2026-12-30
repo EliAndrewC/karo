@@ -1186,10 +1186,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/carry.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/direct.rs"
     },
     {
@@ -1206,18 +1202,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/hand_ins.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs"
     },
     {
@@ -1227,18 +1211,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
@@ -1262,18 +1234,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/hand_ins.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/pin.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs"
     },
     {
@@ -1290,27 +1250,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/settled.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/waits.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/tier_carry.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",

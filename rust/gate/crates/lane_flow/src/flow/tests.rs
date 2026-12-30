@@ -49,7 +49,6 @@ mod hand_in;
 mod hand_in_build;
 mod hand_in_green;
 mod hand_in_red;
-mod hand_moved;
 mod held_idle;
 mod held_place;
 mod host_red;
@@ -60,7 +59,6 @@ mod process_change;
 mod in_promotion;
 mod kept;
 mod last_check;
-mod later_red;
 mod ledger_rows;
 mod light;
 mod lock_wait;
@@ -80,7 +78,6 @@ mod order;
 mod others_files;
 mod owed_pass;
 mod own_home;
-mod own_red;
 mod pace;
 mod priority;
 mod promotion;
@@ -95,7 +92,6 @@ mod rows_again;
 mod rule_alone;
 mod run_dry;
 mod run_stop;
-mod shared_red;
 mod shelved;
 mod soft_cap;
 mod spec_cycle;
@@ -109,11 +105,8 @@ mod step_reader;
 mod stood_before;
 // a stopped builder's task briefed again first
 mod stopped;
-mod stray;
-mod third_run;
 mod tick;
 mod tick_lookup;
-mod tip_beside;
 mod too_early;
 mod trial;
 mod unnamed_stop;
@@ -205,8 +198,6 @@ impl World {
         let common = root.join(".git");
         let coordinator = karo_gate_core::ci::layout_world::coordinator_of(&root);
         let tree = dir.join("t01");
-        // the cases of promotion's search; `red_whole.rs` has the one builder's
-        karo_os::testkit::knobs::write(&coordinator, r#"{"red-promotion": {"state": "search"}}"#);
         Self {
             _dir: dir,
             root,

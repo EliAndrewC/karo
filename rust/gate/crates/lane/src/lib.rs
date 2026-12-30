@@ -22,7 +22,7 @@ use karo_gate_lane_base::{
 use karo_gate_lane_batch::{built, eject_ask, fixup_carry, lock_wait, run};
 use karo_gate_lane_dispatch::{dispatch, moot, moves, review};
 use karo_gate_lane_runner::runner;
-use karo_gate_lane_tier::{develop_fix, mend, promotion_fix, snapshot, tier_carry, tiers};
+use karo_gate_lane_tier::{develop_fix, mend, promotion_fix, snapshot, tiers};
 use karo_gate_lane_watch::{turns, wake, watchdog};
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)
