@@ -48,7 +48,8 @@ ok "$(run)" 0 "a current CLEAR review passes"
 
 # 5b. an escape carried where the gate owes nothing is not honored (feature 451 T262: a standing reason rode pushes that owed
 # nothing in 7 of 12 replays, so 155 of 160 records named a cause the gate never had): one line, the push proceeds, no record
-said="$(cd "$FIX/repo" && PLAN_REVIEW_OK='unfilled template sections of tasks not started' "$GATE" "$BASE..HEAD" 2>&1)"; ok $? 0 "a clean gate with an escape passes"
+# the gate's own lines alone (S3130): karo-gate.sh adds a notice where develop's kept build is older than the tree; pipefail keeps the gate's status
+said="$(cd "$FIX/repo" && PLAN_REVIEW_OK='unfilled template sections of tasks not started' "$GATE" "$BASE..HEAD" 2>&1 | grep '^plan-gate:')"; ok $? 0 "a clean gate with an escape passes"
 ok "$said" "plan-gate: the plan gate owes nothing - drop PLAN_REVIEW_OK" "the escape is told to go"
 ok "$(run_with x)" 0 "a bare token on a clean gate is told the same, not asked for a reason"
 ok "$(find "$FIX/repo/.git/karo-records/bypass-log/" -name '*.json' 2>/dev/null | wc -l)" 0 "no bypass record on a clean gate"
