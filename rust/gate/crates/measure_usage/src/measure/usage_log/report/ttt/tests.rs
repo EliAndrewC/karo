@@ -327,11 +327,11 @@ The machine: load 15 on 22 cores, memory 10.0 GB, something waiting for the proc
 * **18.0 s: reading the task and the code** (3 turns; load 15; {machine})
   * 9.0 s: deciding what to read
   * 9.0 s: reading and searching
-* **27.0 s: writing the change** (1 turn; load 15; {machine})
+* **27.0 s: writing the change** (2 turns; load 15; {machine})
   * 22.0 s: writing a.rs
   * 4.0 s: writing the edits
   * 1.0 s: saving the edits
-* **1 min 0 s: check run** (1 turn; load 20; {machine})
+* **1 min 0 s: check run** (0 turns; load 20; {machine})
   * 30.0 s: compiling
   * 8.0 s: running the tests
   * 7.0 s: getting the shared cache ready
@@ -362,7 +362,7 @@ The machine: load 15 on 22 cores, memory 10.0 GB, something waiting for the proc
   * 3.0 s: copying the work onto staging's newest code, uncommitted
   * 2.0 s: writing the hand-in's command and its commit message
   * `make builder-done` was cut off at its time limit after 6.0 s; its check went on
-* **10.0 s: the report and the final message** (0 turns)
+* **10.0 s: the report and the final message** (1 turn)
   * 10.0 s: writing the report and the final message
   * at the same time, 2.0 s: starting the lane's runner
 * **Turns that could have gone with the one before, in one command** (by rule: they use nothing its answer first showed): 2 of 7: turn 3 \
@@ -494,8 +494,8 @@ fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
         "The machine: no sample of it was kept.\n",
         "\nBuilder 1, 32.0 s:\n\n* **20.0 s: the plan review** (1 turn)\n  * 10.0 s: running `python3 /tmp/x.py` beside starting the reviewer\n  * 10.0 s: writing to the reviewer, and reading its answer\n",
         "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: `make task-add`, which logs no step\n",
-        "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing up the change** (0 turns)\n  * 10.0 s: writing a.md\n",
-        "* **15.0 s: only waiting** (3 turns)\n  * 10.0 s: deciding to wait\n  * 5.0 s: sleeping till something else ended\n",
+        "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing up the change** (2 turns)\n  * 10.0 s: writing a.md\n",
+        "* **15.0 s: only waiting** (1 turn)\n  * 10.0 s: deciding to wait\n  * 5.0 s: sleeping till something else ended\n",
         "  * 10.0 s: waiting for the plan review\n",
         "  * `make static`: tests ran; the output does not say how many\n",
         "  * `make hooks-test`: no test ran, and the output does not say why\n",
@@ -668,18 +668,18 @@ fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     let want = "\
 ## 10th percentile, median: F494.T1 (a tool), 2m 30s, 30 lines of code, 40 of tests, 5 not code
-- **18s: reading the task and the code**
-- **27s: first version of the change**
-- **1m: compiling and running 12 tests**
+- **18s, 3 turns: reading the task and the code**
+- **27s, 2 turns: first version of the change**
+- **1m, same turn: compiling and running 12 tests**
   - 30s: compiling
   - 7s: getting the shared cache ready
   - 5s: waiting for a compile slot
-- **23s: compiling the code; it found faults**
+- **23s, 1 turn: compiling the code; it found faults**
   - 10s: compiling
   - at the same time, 10s: the plan review
-- **4s: asking for the project's checks; already tested, so no tests**
-- **8s: handing in**
-- **10s: the report and the final message**
+- **4s, 1 turn: asking for the project's checks; already tested, so no tests**
+- **8s, 1 turn: handing in**
+- **10s, 1 turn: the report and the final message**
 
 ## 90th percentile, and the slowest: F494.T2, 9m, its commits not found
 - no transcript of its builder is found, so it cannot be told
@@ -697,14 +697,14 @@ Every step, as a page: ";
     let told = section(&two, "F494.T4, ");
     let want = "\
 F494.T4, 1m 52s, its commits not found
-- **20s: sending the plan to its review**
-- **12s: filing tasks for what it found and left**
+- **20s, 1 turn: sending the plan to its review**
+- **12s, 1 turn: filing tasks for what it found and left**
 
 Second builder takes over, 1m 8s later: the first had filled its context.
 
-- **10s: writing the documents**
-- **15s: waiting for a run of its own to end**
-- **15s: waiting for the plan review**
+- **10s, 2 turns: writing the documents**
+- **15s, 1 turn: waiting for a run of its own to end**
+- **15s, 1 turn: waiting for the plan review**
 ";
     assert!(told.starts_with(want), "{told}");
     let seventh = short::handover(6, 0.0, false);
@@ -782,8 +782,8 @@ fn each_step_is_a_bullet_however_short() {
         "2.0 writing a script of its own",
         "2.0 updating the process records",
         "2.0 waiting for its profiler to end",
-        "1.0 running a command whose purpose is not written down",
-        "5.0 running a command whose purpose is not written down",
+        "1.0 running a program; its builder did not say why",
+        "5.0 running a program; its builder did not say why",
         "2.0 waiting for a run of its own to end",
         "2.0 the report and the final message",
     ];
@@ -916,7 +916,7 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
             .collect();
         let sum: u64 = bullets
             .iter()
-            .map(|b| b.split_once(": ").unwrap().0.trim_start_matches("under "))
+            .map(|b| b.split_once(", ").unwrap().0.trim_start_matches("under "))
             .map(whole_seconds)
             .sum();
         let head = task
@@ -928,6 +928,9 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
             .unwrap();
         let head = head.split(" (").next().unwrap();
         assert_eq!(sum, whole_seconds(head), "{task}");
+        // each command of it was a turn of its own, and each bullet says the one it took
+        let one = |b: &&&str| b.contains(", 1 turn: ");
+        assert_eq!(bullets.iter().filter(one).count(), 25 * 5, "{task}");
         // each of the 25 rounds has its script, its edit, its check, its wait and its odd tool
         assert_eq!(bullets.len(), 25 * 5, "{task}");
         assert!(!task.lines().any(|l| l.contains(" other ")), "{task}");
@@ -1016,7 +1019,7 @@ fn a_command_is_told_by_what_it_was_for() {
         ("make unknown", "'make unknown'"),
         (
             "A=1 timeout 9 bash /x/go.sh",
-            "running a command whose purpose is not written down",
+            "running a program; its builder did not say why",
         ),
         ("timeout 9 patch -p1", "changing files by a command"),
         ("timeout 9 ./trial.sh cold", "trying its own change"),
@@ -1259,7 +1262,7 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         of("Timing the old tool.", "I'm lost in it", "x"),
         "timing the old tool"
     );
-    let unsaid = "running a command whose purpose is not written down";
+    let unsaid = "running a program; its builder did not say why";
     for (said, want) in [
         (
             "It is faster. I\u{2019}m profiling again to see what remains.",
@@ -1471,7 +1474,7 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "fixing what did not compile",
         "compiling and running the tests; some failed",
         "fixing what the tests found",
-        "asking for the project's checks; stopped by a fault before compiling",
+        "asking for the project's checks; stopped before compiling, by what is not shown",
         "fixing what the checks found",
         "compiling the code; no tests needed",
         "more of the change",
@@ -1482,9 +1485,9 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "changes after the plan review",
         "looking which of the guards' messages need a review",
         "looking which of the guards' messages need a review",
-        "running a command whose purpose is not written down",
+        "running a program; its builder did not say why",
         "compiling and running the tests",
-        "running a command whose purpose is not written down",
+        "running a program; its builder did not say why",
     ];
     assert_eq!(got, want);
 }
@@ -1527,4 +1530,113 @@ fn a_wait_is_told_as_the_run_that_it_was_for() {
     // a task of documents alone, and one read, checked and read again
     let got = steps_of(&[("Edit|docs/a.md", "", false), ("ls", "", false)], &[]);
     assert_eq!(got[0], "writing the documents");
+}
+
+// THE FAULT OF 2026-12-30 (S3101): "checking the documents' form; stopped by a fault before compiling", five bullets of S2431 and S2457 of
+// 07:20Z to 07:50Z, each with the check that stopped it named in its answer.
+// Catches a stopped check told without what stopped it, a green line of a check read as its red, a guard's refusal told as a check's finding,
+// and the edits after that refusal told as mending what the checks found.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_stopped_check_says_what_stopped_it() {
+    let test = "make builder-checks CRATE=rust/a";
+    let end = "builder-checks: stopped before compiling - no test has run";
+    let ended = |answer: &str| {
+        let got = steps_of(&[(test, answer, true)], &[]);
+        let said = got[0].strip_prefix("asking for the project's checks; ");
+        said.unwrap_or_else(|| panic!("{got:?}")).to_owned()
+    };
+    let idents = "check-process-idents: 1 problem(s) in the delta's 30 file(s)";
+    let size = "md-size: docs/a.md is 9,001 bytes, over the 9,000-byte bar";
+    let form = "check-comment-form: 2 line(s) this change wrote open with `///`";
+    let green = "check-process-idents: no problem in the delta's 3 file(s)\ncheck-make-lists: 1 make file(s) changed, each target added stands in its list";
+    for (lines, want) in [
+        (vec![idents], "stopped: a process rule is cited wrongly"),
+        (
+            vec![size, idents],
+            "stopped: a process rule is cited wrongly and a page is too long",
+        ),
+        (
+            vec![size, idents, form],
+            "stopped: a process rule is cited wrongly and 2 more faults",
+        ),
+        (
+            vec![green],
+            "stopped before compiling, by what is not shown",
+        ),
+    ] {
+        assert_eq!(ended(&format!("{}\n{end}", lines.join("\n"))), want);
+    }
+    for (answer, want) in [
+        (
+            "Exit code 143\nTerminated",
+            "stopped: it ran past its time limit",
+        ),
+        (
+            "PreToolUse:Bash hook error: [x]: BLOCKED (discard): no",
+            "stopped: a guard refused the command",
+        ),
+        ("Traceback", "its command ended in an error"),
+        (
+            "meets-staging: refused before compiling - this work conflicts with staging's tip 1a",
+            "stopped: it conflicts with others' changes",
+        ),
+    ] {
+        assert_eq!(ended(answer), want);
+    }
+    let after = |answer: &str| {
+        let edit = ("Edit|src/a.rs", "", false);
+        steps_of(&[edit, (test, answer, true), edit], &[])[2].clone()
+    };
+    assert_eq!(after(idents), "fixing what the checks found");
+    assert_eq!(after("Exit code 143"), "more of the change");
+}
+
+// THE USER, 2026-12-30: "the whole point is to be able to see where the time goes", of a run of 5-second steps whose turns no bullet told (S3101).
+// Catches a turn told on no step or on two, and a step of a turn already told given one of its own.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn every_turn_is_told_on_one_step() {
+    let turn = |from: f64, at: f64| Turn {
+        from,
+        at,
+        to: at,
+        ..Turn::default()
+    };
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        // a read and an edit, a script and a check in one command, and the last words
+        turns: vec![
+            turn(0.0, 4.0),
+            turn(5.0, 9.0),
+            turn(10.0, 14.0),
+            turn(40.0, 45.0),
+        ],
+        calls: vec![
+            at(4.0, 5.0, "Read", "src/a.rs"),
+            at(9.0, 10.0, "Edit", "src/a.rs"),
+            at(14.0, 40.0, "Bash", "./go.sh; make rust-test"),
+        ],
+    };
+    let step = Step {
+        span: (24.0, 39.9),
+        step: "test".to_owned(),
+        make: "rust-test".to_owned(),
+        ..Step::default()
+    };
+    let told = story::stretches(&agent, &[&step], &[], (&Scripts::new(), &Helps::new()));
+    let answers = Answers::new();
+    let mut teller = parts::Teller::new(true, &answers);
+    let all = told.iter().flat_map(|s| teller.steps(s));
+    let got: Vec<(usize, String)> = all.map(|p| (p.turns, p.words())).collect();
+    let want = [
+        (1, "reading the task and the code"),
+        (1, "first version of the change"),
+        (1, "running a program; its builder did not say why"),
+        (0, "asking for the project's checks"),
+        (1, "the report and the final message"),
+    ];
+    assert_eq!(got, want.map(|w| (w.0, w.1.to_owned())));
 }

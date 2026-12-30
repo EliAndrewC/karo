@@ -33,6 +33,7 @@ pub struct Why {
     pub span: (f64, f64),
     pub rows: Rows,
     pub beside: Rows,
+    pub turns: usize,
 }
 
 impl Why {
@@ -43,6 +44,7 @@ impl Why {
             span: s.span,
             rows: s.rows.clone(),
             beside: s.beside.clone(),
+            turns: 0,
         }
     }
 
@@ -85,6 +87,8 @@ pub struct Stretch {
     // What a check's command ran before its `make` or after it, the seconds of that, and whether it was before.
     pub apart: Vec<(String, f64, bool)>,
     pub did: Did,
+    // The model's turns that began in it ([`count_turns`]).
+    pub turns: usize,
     ran: bool,
 }
 
@@ -103,6 +107,7 @@ impl Stretch {
             edits: Vec::new(),
             apart: Vec::new(),
             did: Did::default(),
+            turns: 0,
             ran: false,
         }
     }
@@ -119,6 +124,7 @@ impl Stretch {
     }
 
     fn take(&mut self, other: Self) {
+        self.turns += other.turns;
         self.whys.extend(other.whys);
         self.edits.extend(other.edits);
         self.apart.extend(other.apart);
@@ -341,6 +347,20 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     }
 }
 
+// Lays each turn of `agent` to the one piece that it began in: its first row stands after the answer before it and no later than its own
+// calls, so that is the thinking before them. The pieces lie end to end, so none is counted twice or lost.
+fn count_turns(agent: &Agent, pieces: &mut [(Option<Kind>, Stretch)]) {
+    for turn in &agent.turns {
+        let mut each = pieces.iter_mut().map(|p| &mut p.1);
+        if let Some(s) = each.find(|s| s.secs() > 0.0 && s.span.1 >= turn.at) {
+            s.turns += 1;
+            if let Some(why) = s.whys.first_mut() {
+                why.turns += 1;
+            }
+        }
+    }
+}
+
 // The builder `agent` told by its `steps`; `others`, the agents under it, ran beside.
 pub fn stretches(
     agent: &Agent,
@@ -398,6 +418,7 @@ pub fn stretches(
     last.rows.insert(wrote(Kind::Report, &[]), last.secs());
     last.went_on(steps);
     pieces.push((Some(Kind::Report), last));
+    count_turns(agent, &mut pieces);
     let mut next = Kind::Report;
     for (kind, piece) in pieces.iter_mut().rev() {
         // nothing is read for a wait: what stands before one is reading of its own

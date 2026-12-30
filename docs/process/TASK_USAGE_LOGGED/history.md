@@ -105,3 +105,16 @@
   one. This overturns S3061's order, and its telling a script by any comment and a program by its name.
 - **Rejected**: the reading on the way to an edit or a command as a bullet of its own: it is a part of that step, told under it from 5 s up.
 - **Reopens**: a look's miss on any of the three figures of the S3083 trigger.
+
+## 2026-12-30: each step says the turns it took, and a stopped check what stopped it (S3101)
+
+- **Weighed**: a further attempt after S3083 and S3061, not enough because a bullet told its seconds alone, so a run of 5-second steps showed no
+  cost in turns, and a refused check was told by one fixed phrase. The GM: "the whole point is to be able to see where the time goes".
+- **Taken**: `ttt_told_one_way`: a bullet says its turns after its time, each turn once, in the step it began in; `same turn` where the step before
+  led to it too. Over 2026-12-30T07:20Z to 07:50Z the bullets come to 59 and 73 turns; the table's 69 and 92 hold the plan reviewers' too. The
+  page counts them the same way: it lost a builder's last turn where that was one row of the transcript.
+- **Taken**: a stopped check names what stopped it, from the lines that the checks, the guards and the shell print; a guard's refusal or a time
+  limit is no finding of a check, so the edits after it are not told as mending one.
+- **Rejected**: `0 turns` for a command's second step: it reads as if nothing led to it.
+- **Rejected**: a purpose guessed for a program that nothing explains: the report says that its builder did not say why.
+- **Reopens**: a look's miss on any of the three figures of the S3101 trigger.

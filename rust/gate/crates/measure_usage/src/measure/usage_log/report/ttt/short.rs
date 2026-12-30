@@ -1,6 +1,6 @@
 // THE REPORT AS THE SCREEN GETS IT (S3043, S3083), in the form that the GM asked for on 2026-12-30: "that bulleted list format where things are
-// broken down chronologically". A told task is its heading, then a bullet a step in the order that they happened: a time and one plain
-// purpose of some dozen words ([`super::parts`]). What a step was made of stands under it, one thing a line, where it is worth knowing.
+// broken down chronologically". A told task is its heading, then a bullet a step in the order that they happened: a time, the model's
+// turns it took (S3101: what a run of short steps cost) and one plain purpose of some dozen words ([`super::parts`]). What a step was made of stands under it, one thing a line, where it is worth knowing.
 //
 // NO STEP IS LEFT OUT OR LAID INTO ITS NEIGHBOR, however short, and there is no bound on their number: the GM, 2026-12-30: "I actually do want to
 // see steps under 10 seconds!" and of the joined ones "It puts too much on each individual bullet point". Two in a row are one bullet only
@@ -315,7 +315,12 @@ fn lines(w: &Whole, answers: &Answers) -> String {
             } else {
                 brief(took)
             };
-            let _ = writeln!(out, "- **{took}: {}**", p.words());
+            // a second command of one message, or a run on past its edit, took no turn of its own
+            let turns = match p.turns {
+                0 => "same turn".to_owned(),
+                n => several(n, "turn"),
+            };
+            let _ = writeln!(out, "- **{took}, {turns}: {}**", p.words());
             for line in parts(p) {
                 let _ = writeln!(out, "  - {line}");
             }

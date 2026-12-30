@@ -508,18 +508,12 @@ fn tell(
         out.push('\n');
         end = Some(b.span.1);
         for s in &b.told {
-            let turns = b
-                .agent
-                .turns
-                .iter()
-                .filter(|t| t.at >= s.span.0 && t.at < s.span.1)
-                .count();
             let title = s.kind.title();
             let _ = writeln!(
                 out,
                 "* **{}: {title}** ({}{})",
                 clock(s.secs()),
-                several(turns, "turn"),
+                several(s.turns, "turn"),
                 machine.beside(s.span)
             );
             rows(out, s);

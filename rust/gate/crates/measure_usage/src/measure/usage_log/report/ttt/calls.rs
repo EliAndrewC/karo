@@ -267,7 +267,11 @@ pub fn beside_make(command: &str) -> Option<String> {
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const FOR: [(&[&str], &str); 8] = [
     (&["cargo "], "compiling a trial copy of the code"),
-    (&["tests/", "test.sh"], "running tests by hand"),
+    (
+        // a built test program run by its path is known by its own options
+        &["tests/", "test.sh", "--exact", "--test-threads"],
+        "running tests by hand",
+    ),
     (&["trial", "-try.", "/try"], "trying its own change"),
     (
         &["karo-gate", "l7r-gate", "/release/", "/debug/"],
@@ -312,7 +316,7 @@ const PROGRAMS: [(&[&str], &str); 7] = [
     (&["tail", "sleep"], "waiting for a run to end"),
 ];
 
-pub const UNSAID: &str = "running a command whose purpose is not written down";
+pub const UNSAID: &str = "running a program; its builder did not say why";
 
 // The words that stand before the program a command runs, and are not it.
 const BEFORE: [&str; 7] = ["timeout", "nohup", "time", "exec", "bash", "sh", "cd"];

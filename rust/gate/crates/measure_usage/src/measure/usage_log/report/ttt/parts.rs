@@ -24,9 +24,12 @@ const APART_S: f64 = 1.0;
 pub struct Checks {
     did: Did,
     ran: usize,
-    // Whether tests ran whose number no answer says, whether one was refused before it compiled, and why no test ran.
+    // Whether tests ran whose number no answer says, whether one came back red with no test failed, and why no test ran.
     unsaid: bool,
     refused: bool,
+    // What stopped it, each once, and whether it was stopped before it compiled.
+    stops: Vec<&'static str>,
+    early: bool,
     why: Option<&'static str>,
     // Whether they only asked about the guards' messages.
     messages: bool,
@@ -56,14 +59,40 @@ impl Checks {
             out.did.failed |= says(&["test FAILED on", "test result: FAILED"]);
             out.did.broke |= says(&["could not compile"]);
             let stopped = says(&["stopped before compiling", "refused before compiling"]);
+            out.early |= stopped;
             out.refused |= one.red && !out.did.failed && !out.did.broke || stopped;
+            out.stopped_by(stops(text));
             out.why = out.why.or(one.why);
         }
         out.unsaid = out.ran == 0 && !out.did.crates.is_empty();
         out
     }
 
+    fn stopped_by(&mut self, stops: Vec<&'static str>) {
+        for stop in stops {
+            if !self.stops.contains(&stop) {
+                self.stops.push(stop);
+            }
+        }
+    }
+
+    // How it ended where it was refused: by what, as far as its answer shows it.
+    fn stopped(&self, compiled: bool) -> String {
+        match self.stops[..] {
+            [] if self.early => "; stopped before compiling, by what is not shown".to_owned(),
+            [] if compiled => "; it found faults".to_owned(),
+            [] => "; its command ended in an error".to_owned(),
+            [one] => format!("; stopped: {one}"),
+            [one, two] => format!("; stopped: {one} and {two}"),
+            [one, ref more @ ..] => {
+                format!("; stopped: {one} and {} more faults", more.len())
+            }
+        }
+    }
+
     fn take(&mut self, next: Self) {
+        self.stopped_by(next.stops);
+        self.early |= next.early;
         self.did.compiled += next.did.compiled;
         self.did.fetched += next.did.fetched;
         self.did.crates.extend(next.did.crates);
@@ -96,17 +125,78 @@ impl Checks {
             (false, None) => "asking for the project's checks".to_owned(),
         };
         let none = self.ran == 0 && !self.unsaid;
+        if self.refused && !self.did.broke && !self.did.failed {
+            return out + &self.stopped(compiled);
+        }
         out.push_str(match () {
             () if self.did.broke => "; it did not compile",
             () if self.did.failed => "; some failed",
-            () if self.refused && compiled => "; it found faults",
-            () if self.refused => "; stopped by a fault before compiling",
             () if none && self.why == Some(super::KEPT) => "; already tested, so no tests",
             () if none && self.why == Some(super::NONE_REACH) => "; no tests needed",
             () => "",
         });
         out
     }
+}
+
+// What the answer to a check says stopped it: how a line of it opens, what that line holds, and the plain words for it. The lines are those that
+// `make builder-checks`, the guards and the shell print; read in 1,380 red answers of the four days to 2026-12-30.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+const STOPS: [(&str, &str, &str); 11] = [
+    ("PreToolUse:", "BLOCKED", GUARDED),
+    ("Exit code 143", "", TIMED_OUT),
+    (
+        "meets-staging: refused",
+        "conflicts with",
+        "it conflicts with others' changes",
+    ),
+    (
+        "meets-staging: refused",
+        "was not answered",
+        "the look for conflicts took too long",
+    ),
+    (
+        "check-process-idents: ",
+        " problem(s) in",
+        "a process rule is cited wrongly",
+    ),
+    ("md-size: ", ", over the ", "a page is too long"),
+    (
+        "rust-checks: an assert's message",
+        "",
+        "an assertion is laid out wrongly",
+    ),
+    (
+        "check-split-ties: a side or a word",
+        "",
+        "the shared tools name the project",
+    ),
+    (
+        "check-make-lists: ",
+        " belongs in ",
+        "a new command is missing from its list",
+    ),
+    (
+        "check-feature-sets: ",
+        " add `",
+        "a library would be built twice",
+    ),
+    (
+        "check-comment-form: ",
+        "wrote open with",
+        "a comment is in the wrong form",
+    ),
+];
+// The two that no check found: what is changed after them does not mend a check's fault.
+const GUARDED: &str = "a guard refused the command";
+const TIMED_OUT: &str = "it ran past its time limit";
+
+fn stops(text: &str) -> Vec<&'static str> {
+    let on = |s: &&(&str, &str, &str)| {
+        let mut lines = text.lines();
+        lines.any(|l| l.starts_with(s.0) && l.contains(s.1))
+    };
+    STOPS.iter().filter(on).map(|s| s.2).collect()
 }
 
 // One step: what it was for, its seconds, what it was made of and what ran beside it.
@@ -117,6 +207,8 @@ pub struct Part {
     pub secs: f64,
     pub rows: Rows,
     pub beside: Rows,
+    // The model's turns it took; none where the turn of the step before made it too.
+    pub turns: usize,
     // Whether it is a wait, told as the run that it waited for.
     waits: bool,
     checks: Checks,
@@ -130,6 +222,7 @@ impl Part {
             secs,
             rows: Rows::new(),
             beside: Rows::new(),
+            turns: 0,
             waits: false,
             checks: Checks::default(),
         }
@@ -160,6 +253,7 @@ impl Part {
             return;
         };
         one.secs += next.secs;
+        one.turns += next.turns;
         one.checks.take(next.checks);
         for (into, from) in [(&mut one.rows, next.rows), (&mut one.beside, next.beside)] {
             for (row, secs) in from {
@@ -330,6 +424,7 @@ impl<'a> Teller<'a> {
             return self.own(s);
         }
         let mut one = Part::new(s.kind, s.kind.title().to_owned(), s.secs());
+        one.turns = s.turns;
         one.rows.clone_from(&s.rows);
         one.beside = plainly(s, &s.beside);
         // what a command did in no logged step is told by what it was for, as its step
@@ -339,7 +434,11 @@ impl<'a> Teller<'a> {
             Kind::Check => {
                 one.said.clear();
                 one.checks = Checks::of(s, self.answers);
+                let outside = [GUARDED, TIMED_OUT];
                 self.found = match &one.checks {
+                    c if !c.stops.is_empty() && c.stops.iter().all(|s| outside.contains(s)) => {
+                        self.found
+                    }
                     c if c.did.broke => Found::Broke,
                     c if c.did.failed => Found::Failed,
                     c if c.refused => Found::Refused,
@@ -378,6 +477,10 @@ impl<'a> Teller<'a> {
             let into = if *before { &mut out } else { &mut after };
             Part::add(into, Part::new(Kind::Own, said.clone(), *secs));
         }
+        // the turns that led to its command stand at the first step of it
+        if let Some(first) = out.first_mut() {
+            first.turns = std::mem::take(&mut one.turns);
+        }
         out.push(one);
         out.extend(after);
         out
@@ -395,6 +498,7 @@ impl<'a> Teller<'a> {
         let mut out = Vec::new();
         let part = |said: String, of: &[Why]| {
             let mut one = Part::new(Kind::Own, said, of.iter().map(|w| w.secs()).sum());
+            one.turns = of.iter().map(|w| w.turns).sum();
             for (into, from) in [(&mut one.rows, true), (&mut one.beside, false)] {
                 for w in of {
                     let rows = if from {
