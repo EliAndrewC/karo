@@ -46,6 +46,7 @@ if [ -n "${STUB_SEE_LINT:-}" ]; then
       grep -q ':rust lint:' "$d/phases" 2>/dev/null || { echo "rust-checks: cover saw no lint line while it ran"; exit 3; } ;;
   esac
 fi
+[ -z "${STUB_HOLD:-}" ] || sleep "$STUB_HOLD"
 while IFS= read -r w; do
   [ -n "$w" ] || continue
   case "$*" in "$w"*) echo "rust-checks: $w FAILED on rust/stub"; exit 1 ;; esac
@@ -113,6 +114,25 @@ kept=$(sed -n 's/.*:rust lint:\(karo-static-failed\/[^ ]*\)$/\1/p' <<< "$line")
 green=$(grep ':rust dead:' "$P" 2>/dev/null)
 grep -Eq ':0:rust dead:$' <<< "$green" && ! grep -q -- '--finding' <<< "$green" && ok "a green line: code 0, no log, no findings" \
   || no "a green line: code 0, no log, no findings" "$green"
+
+echo "== 6. a wait -n that names no step ends the run red with one line, not a loop =="
+fixture "$T/f"
+# BASH_ENV stands a failing wait in front of the script's own
+printf 'wait() { [ "${1:-}" != -n ] || return 127; builtin wait "$@"; }\n' > "$T/f/env.sh"
+out=$(cd "$T/f" && BASH_ENV="$T/f/env.sh" STATIC_ROOT="$T/f" timeout 20 bash scripts/gates/static-run.sh 2>&1); rc=$?
+[ "$rc" = 1 ] && ok "the run ends red" || no "the run ends red" "(exit $rc)"
+[ "$out" = 'static FAILED: wait -n named no finished step, 21 of 21 still listed' ] && ok "one line says why" || no "one line says why" "$(head -5 <<< "$out")"
+
+echo "== 7. a TERM ends the run without a bare wait, which bash can loop in =="
+fixture "$T/g"
+# a bare wait here never returns, as bash's does on a step it has reaped and still lists
+printf 'wait() { [ $# != 0 ] || while :; do sleep 0.1; done; builtin wait "$@"; }\n' > "$T/g/env.sh"
+( cd "$T/g" && BASH_ENV="$T/g/env.sh" STATIC_ROOT="$T/g" STUB_HOLD=3 exec bash scripts/gates/static-run.sh > "$T/g/out" 2>&1 ) & pid=$!
+for _ in $(seq 1 100); do [ -e "$T/g/scripts/gates/calls" ] && break; sleep 0.05; done
+kill -TERM "$pid"
+for _ in $(seq 1 100); do kill -0 "$pid" 2>/dev/null || break; sleep 0.05; done
+kill -KILL "$pid" 2>/dev/null; wait "$pid"; rc=$?
+[ "$rc" = 143 ] && ok "the stopped run ends" || no "the stopped run ends" "(exit $rc) $(head -5 "$T/g/out")"
 
 echo
 echo "static-run: $PASS passed, $FAIL failed"
