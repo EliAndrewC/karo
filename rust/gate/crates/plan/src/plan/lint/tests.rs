@@ -711,7 +711,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
         &told,
         &[
             "1 finding ",
-            "the task's own title quotes the GM with words request.md does not hold",
+            "the task's own title or description quotes the GM with words request.md does not hold",
             "NOT-REVIEWABLE",
             "(<feature number> T<n>)",
             "a quoted span of 4 words or more",
@@ -750,6 +750,19 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
         .map(|words| (at.to_owned(), "T28".to_owned(), words.to_owned()))
     };
     assert_eq!(missing(), both("tasks/closed/F1.T28.md:3"));
+    // his words in the description are held as those of the title are, each at its own line
+    let own = dir.join("tasks/closed/F1.T28.md");
+    let text = std::fs::read_to_string(&own).unwrap();
+    let text = text.replacen(
+        "\n---\n",
+        "\ndescription: the GM: 'and one more that is in no request'\n---\n",
+        1,
+    );
+    std::fs::write(&own, text).unwrap();
+    let last = missing().pop().unwrap();
+    assert_eq!(last.2, "and one more that is in no request");
+    let held_2 = last.0.starts_with("tasks/closed/F1.T28.md:") && !last.0.ends_with(":3");
+    assert!(held_2, "{last:?}");
     // a task ticked while it was a line is held to the same, its place the line's
     std::fs::remove_dir_all(dir.join("tasks")).unwrap();
     std::fs::write(dir.join("tasks.md"), "- [x] T28 done (the GM: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\")\n").unwrap();

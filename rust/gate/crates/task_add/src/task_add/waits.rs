@@ -5,6 +5,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_records::features::task_words;
 use karo_records::features::waits::{landing, time, unread, until, FORMS};
 use karo_text::py_text::strip;
 
@@ -42,7 +43,9 @@ pub(super) fn dated(title: &str, env: Env, need: bool) -> Result<String, Reply> 
         if until(title).is_some() || landing(title).is_some() {
             return no("NOT_BEFORE= given beside the title's own (waits: ...) clause, of which one alone is read".to_owned());
         }
-        return Ok(format!("{title} (waits: {given})"));
+        let (title, description) = task_words::parted(title);
+        let title = format!("{title} (waits: {given})");
+        return Ok(task_words::joined(&title, description));
     }
     let now = karo_os::iso::now();
     let coming = |day: &str| karo_os::iso::parse(&format!("{day}T00:00Z")).is_some_and(|t| t > now);

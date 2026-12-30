@@ -43,7 +43,7 @@ pub(super) fn task_lines(spec_dir: &Path, under: &[(String, String)]) -> Option<
             )
         })
         .collect();
-    Some(format!("# Each reviewed task's title, as a line: the session's build of the GM's words, never his words verbatim (those are request.md's)\n\n{lines}"))
+    Some(format!("# Each reviewed task's title and description, as a line: the session's build of the GM's words, never his words verbatim (those are request.md's)\n\n{lines}"))
 }
 
 #[cfg(test)]

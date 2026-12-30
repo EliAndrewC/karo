@@ -66,9 +66,10 @@ impl<'t> Names<'t> {
     }
 
     fn side_of(&self, task: &TaskFile) -> Option<Side> {
-        // the title is prose with paths in it, `touches` paths alone, a bare folder such as `rust` too
+        // the title and the description are prose with paths in it, `touches` paths alone, a bare folder such as `rust` too
         let named = task.touches.iter().map(|p| p.trim_end_matches('/'));
-        let titled = task.title.split(parts_words).filter_map(as_path);
+        let said = task.words();
+        let titled = said.split(parts_words).filter_map(as_path);
         let words: BTreeSet<&str> = named.chain(titled).collect();
         // a folder named beside a file in it says nothing more than the file
         let narrow = words.iter().filter(|w| {

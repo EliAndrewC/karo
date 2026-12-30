@@ -96,7 +96,7 @@ fn a_finding_is_carried_by_a_task_s_own_file_open_or_closed_unless_it_was_withdr
         tasks_done(root, HOME, &["T3 lane-125: finding f3", "T4 lane-125: f4"]);
         let path = root.join(withdrawn);
         karo_records::features::task_view::set_field(&path, "withdrawn", "2026-12-26: x").unwrap();
-        let own = "---\nid: S7\ntitle: lane-125's f7\ntype: Lane\n---\n\nlane-125 f8, in its words alone\n";
+        let own = "---\nid: S7\ntitle: lane-125's leftover\ndescription: of f7\ntype: Lane\n---\n\nlane-125 f8, in its words alone\n";
         put(root, "specs/open/standalone-tasks/S7.md", own);
     };
     let answers = || ["f1", "f2", "f3", "f4", "f7", "f8"].map(asked);

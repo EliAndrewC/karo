@@ -198,7 +198,7 @@ fn small(t: &TaskFile) -> bool {
             .as_deref()
             .unwrap_or_default()
             .starts_with(MEASUREMENT)
-        && !red.iter().any(|r| t.title.contains(r))
+        && !red.iter().any(|r| t.words().contains(r))
 }
 
 // How many builders the task `id` of `feature` has had in `lines`, alone or beside others: those started on the model `on`, or all.

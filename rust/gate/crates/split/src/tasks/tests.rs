@@ -69,12 +69,13 @@ fn a_task_is_on_the_side_of_most_of_the_files_its_header_names() {
         ("tests.rs is red, see gone/plum.rs", tooling),
         ("the words of set/words.json", tooling),
         ("tools as a whole", "touches: tools/\n"),
+        ("lumpy", "description: `white.rs` is\n"),
     ]);
     let (factory, maps) = (Some(Side::Factory), Some(Side::MapProject));
     let settings = Some(Side::Settings);
     assert_eq!(
         found,
-        [maps, maps, maps, maps, maps, factory, settings, factory]
+        [maps, maps, maps, maps, maps, factory, settings, factory, maps]
     );
 }
 

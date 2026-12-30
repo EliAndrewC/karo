@@ -30,7 +30,7 @@ use karo_lane_facts::figure::FIELD as FIGURE;
 use karo_records::features::lookup::{self, Kind};
 use karo_records::features::open_work::RESEARCH;
 use karo_records::features::task_turned::{known, tags};
-use karo_records::features::{task_file, tasks, waits, work_type};
+use karo_records::features::{task_file, task_words, tasks, waits, work_type};
 use karo_text::py_text::strip;
 
 use super::asks::Asks;
@@ -193,6 +193,9 @@ impl Put for OwnFile<'_> {
 // What a filing says of its task; `text` goes under the file's header and may open with a header of its own.
 struct Said<'a> {
     title: String,
+    description: String,
+    // as they open the file's text
+    details: String,
     tags: Vec<(String, String)>,
     // what it waits on by its title, and touches by its procedure, each before what the command gives
     waits_on: String,
@@ -229,6 +232,15 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     let mut fields = vec![
         ("id", id),
         ("title", &said.title),
+        // the text's own header may give it
+        (
+            task_file::DESCRIPTION,
+            if drafted.iter().any(|(k, _)| *k == task_file::DESCRIPTION) {
+                ""
+            } else {
+                &said.description
+            },
+        ),
         (task_file::TYPE, &said.work),
         ("waits-on", strip(&given[0])),
         ("touches", strip(&given[1])),
@@ -247,7 +259,12 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     }
     let whole = task_file::written(
         &fields,
-        &format!("{}{}", said.research.boxes, under.trim_start_matches('\n')),
+        &format!(
+            "{}{}{}",
+            said.research.boxes,
+            said.details,
+            under.trim_start_matches('\n')
+        ),
     );
     match task_file::read(id, &whole) {
         Ok(_) => Ok((whole, warned)),
@@ -465,7 +482,10 @@ pub(super) fn cli(
     let root = repo_root(cwd);
     asks.or(no_note(env), &[], || ());
     let (title, wrapped) = marked(&tagged, &root, performance, asks);
-    let place = super::placing(&title, asks);
+    let details = super::parts::details(env);
+    // the GM's words may stand in the details alone
+    let asked_of = super::parts::flat(&details);
+    let place = super::placing(&format!("{title} {asked_of}"), asks);
     asks.or(super::no_task(&root, &title, env), &[], || ());
     // the standalone tasks' home named as a feature is (`F=standalone`, a brief's own word for it) files a standalone task
     let feature = args.first().filter(|f| !lookup::is_home(f));
@@ -477,17 +497,15 @@ pub(super) fn cli(
     let line = title;
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waits_of(asks, &line, (&home, housed));
-    let (mut tags, title, warned) = tags(&title);
+    let (mut tags, words, warned) = tags(&title);
+    let (title, description) = task_words::parted(&words);
+    // all that names a file or quotes the GM
+    let whole = format!("{line} {asked_of}");
     // the SECTION= file, "" where none is given; one that does not read is refused below, where the text is written
     let given = std::fs::read_to_string(&section_path).unwrap_or_default();
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
-    let of = (
-        line.as_str(),
-        title.as_str(),
-        shows.as_str(),
-        given.as_str(),
-    );
+    let of = (line.as_str(), title, shows.as_str(), given.as_str());
     let Types {
         work,
         types,
@@ -520,7 +538,11 @@ pub(super) fn cli(
     let needed = needed.map_err(|why| refusal(&why));
     let needed = asks.or(needed, &["NEEDED"], String::new);
     let drafted = header.iter().find(|(k, _)| *k == PURPOSE).map(|(_, v)| *v);
-    let purpose = super::purpose::asked((&title, &text), drafted, asks.who());
+    let purpose = super::purpose::asked(
+        (&words, &format!("{text}\n{asked_of}")),
+        drafted,
+        asks.who(),
+    );
     let purpose = purpose.map_err(|why| refusal(&why));
     let purpose = asks.or(purpose, &["PURPOSE"], String::new);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
@@ -552,7 +574,9 @@ pub(super) fn cli(
     }
     let also = super::questions::also(&root, &shows, &settled, &text);
     let said = Said {
-        title,
+        title: title.to_owned(),
+        description: description.to_owned(),
+        details: super::parts::opening(&details),
         tags,
         waits_on,
         touches,
@@ -570,14 +594,14 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
-        done.stderr += &super::wide::told(&said.title);
+        done.stderr += &super::wide::told(&whole);
         for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
             answer.counted(ask, &said.title);
         }
     }
     done.stderr.insert_str(0, &wrapped);
     karo_os::steps::at("task-add:holds");
-    let done = super::fold::told(&root, &home.d, &own, &line, env, done);
+    let done = super::fold::told(&root, &home.d, &own, &whole, env, done);
     let done = super::paused(&root, &home.d, &own, done, env);
     Ok(super::priority::put(
         (&root, &home.d),

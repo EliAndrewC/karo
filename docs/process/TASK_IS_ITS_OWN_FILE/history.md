@@ -158,3 +158,21 @@
 - **Rejected**: asked of every filing: four in five name nobody, and question 4 of the Aim list is asked of them all.
 - **Rejected**: refusing `GUESS: none` where the title holds a number: most are days, ids and counts.
 - **Reopens**: a task built to a number of ours whose `purpose` said `GUESS: none`; or of twenty titles asked, over half answered `no:` (a GUESS).
+
+## A task has a title, a description and details (2026-12-30, S3110, `three_parts`)
+
+- **Weighed**: a first attempt: no entry here is on a title's length (`make rule-history RULE=one_file_a_task`). The GM, that day: "picking an
+  arbitrary limit is probably better than >2000-character titles". Of 776 open standalone tasks the middle title had 547 characters, a tenth
+  over 956, the longest 2,030, and 770 over 120 (a script over their files).
+- **Weighed**: placed by `docs/process/placement-checklist.md`: here, since what a header holds and what a filing is asked are weighed with it. `SMALL_FILING_TOLD_TO_FOLD`:
+  neither the same rule nor weighed together.
+- **Weighed**: where the lengths come from. Common practice, read through search summaries and not the pages: a bug title to about 80 characters since
+  lists cut the rest (bugnet.io); most Launchpad bugs under 66 (its developers' list); a git subject 50 to 72 with the why apart (cwiki.apache.org).
+  80 follows these. 120 is ours, where our own tools cut a title at 80, 100 or 120; 800 is ours too. Both are GUESSES.
+- **Taken**: `three_parts`. The description is a header field, since the tools that read a task's words read its header; the details stand before the section's
+  heading, which the plan review already takes as what was asked.
+- **Rejected**: the line with the title alone, each reader by words fetching the description: over forty places read that line, and one missed would be a duplicate
+  or a wait passed over in silence.
+- **Rejected**: old tasks rewritten: their titles are read whole and cut in lists.
+- **Rejected**: a long title refused in this change: the programs that file still write one, and their filings would be lost (S3114).
+- **Reopens**: a duplicate filed because a reader saw a title alone; or, of ten tasks filed, over 2 whose title and description do not tell what the task is (a GUESS).

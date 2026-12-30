@@ -15,7 +15,7 @@ incidents behind them.*
   1. The claim: `make claim SLUG=<slug>` takes the number and makes `specs/open/features/NNN-<slug>/` ([`worktrees/part-3.md`](../worktrees/part-3.md), "Concurrent sessions"); export both lines it prints.
   2. The GM's words, as he wrote them, in that directory's `request.md`.
   3. The spec and its review: the coordinating session dispatches `spec-cycle`, whose `spec-amend` writes `spec.md` and whose `spec-fidelity` judges it against `request.md`. The plan's decisions (`plan.md`) are written and reviewed the same way.
-  4. The tasks: `make task-add F=<NNN> KIND=<kind>/<domain> TITLE="..."` files each as a file of its own in the feature's `tasks/`, its plan section in the same file ("A standalone task or a feature", below).
+  4. The tasks: `make task-add F=<NNN> KIND=<kind>/<domain> TITLE= DESCRIPTION= DETAILS=` files each as a file of its own in the feature's `tasks/`, its plan section in the same file ("A standalone task or a feature", below).
   <!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.spend_beside_share, WORK_PRICED_BEFORE_START.stop_past_price -->
   <!-- PROCESS: WORK_PRICED_BEFORE_START.new_price_is_told, WORK_PRICED_BEFORE_START.no_daily_cap -->
   5. The price: before the first task is handed out the session tells the GM what the feature will take, in points of the week, and writes it in `plan.md` (`**Price**:`). It sets the spend beside the price and the share done as it goes, and stops at one and a half times it ([`WORK_PRICED_BEFORE_START`](../WORK_PRICED_BEFORE_START/CLAUDE.md)).

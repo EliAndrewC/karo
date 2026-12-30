@@ -28,6 +28,7 @@ const SMALL: [&str; 12] = [
 pub struct Serving {
     // `530 T09`.
     pub name: String,
+    // its description with it
     pub title: String,
     // Why no builder could start it now; none where one could.
     pub waits: Option<String>,
@@ -51,7 +52,8 @@ impl Serving {
     }
 
     fn head(&self) -> String {
-        self.title.chars().take(100).collect()
+        let title = karo_records::features::task_words::parted(&self.title).0;
+        title.chars().take(100).collect()
     }
 }
 
@@ -145,10 +147,10 @@ pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
         })
         .0
         {
-            // a task's own file says which of its words are the title; a line in a list is read whole
+            // a task's own file says which of its words are the title and the description; a line in a list is read whole
             let (title, more) = own
                 .remove(&id)
-                .map_or_else(|| (line, String::new()), |t| (t.title.clone(), lines(&t)));
+                .map_or_else(|| (line, String::new()), |t| (t.words(), lines(&t)));
             if !hit(&words, &title) && !hit(&words, &more) {
                 continue;
             }

@@ -27,7 +27,7 @@ use karo_gate_plan::plan::template::{section_for, RED_EXIT};
 use karo_base::escape::enough;
 use karo_check_rounds::checks::arbiter::LANE_FEATURE;
 use karo_os::log::Entry;
-use karo_records::features::lookup;
+use karo_records::features::{lookup, task_words};
 use karo_text::layout::common_dir;
 use karo_text::py_text::strip;
 use serde_json::Value;
@@ -42,7 +42,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [NOT_BEFORE=<UTC time>|no] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
+const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<what it is>\" DESCRIPTION=\"<enough to know a duplicate>\" DETAILS=\"<what its builder needs>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [NOT_BEFORE=<UTC time>|no] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
 
 // Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
@@ -339,10 +339,10 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     (m, raised + &note + &also)
 }
 
-// The place in make prioritize's list that the filing of `title` asks for.
-fn placing(title: &str, asks: &mut Asks) -> priority::Place {
+// The place in make prioritize's list that a filing asks for, `said` its title, description and details.
+fn placing(said: &str, asks: &mut Asks) -> priority::Place {
     let (env, need) = asks.who();
-    let place = priority::asked(title, env, need);
+    let place = priority::asked(said, env, need);
     asks.or(place, &["PRIORITY"], || priority::Place::Unasked)
 }
 
@@ -395,7 +395,7 @@ pub fn takes(root: &Path, feature: &str) -> bool {
 fn no_task(root: &Path, title: &str, env: Env) -> Result<(), Reply> {
     carried::refusal(root, title, env)
         // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
-        .or_else(|| trivial::refusal(title, env))
+        .or_else(|| trivial::refusal(task_words::parted(title).0, env))
         .or_else(|| setting_trial::refusal(root, title))
         .map_or(Ok(()), Err)
 }
@@ -436,9 +436,14 @@ fn cli_into(
     let mut asks = Asks::of((&given, &joined), env, need_kind);
     asks.or(asks::marks_read(env), &[], || ());
     asks.or(designated::of(env).map(|_| ()), &[], || ());
+    let described = parts::described(&given, cwd, &joined, env);
+    let joined = asks.or(described, &[], || joined.to_string());
     let rest = match own_file::form(&given, env) {
         Ok(own_file::Form::Note(rest)) => {
-            return note(&rest, cwd, &joined, &mut asks, wrote).unwrap_or_else(|refused| refused)
+            // a note is one line, so its details follow its words
+            let words = format!("{joined} {}", parts::flat(&parts::details(env)));
+            return note(&rest, cwd, words.trim_end(), &mut asks, wrote)
+                .unwrap_or_else(|refused| refused);
         }
         Ok(own_file::Form::File(rest)) => rest,
         Ok(own_file::Form::Homeless) if need_kind => {
@@ -619,6 +624,7 @@ pub mod lookups;
 mod needed;
 mod own_file;
 mod parents;
+mod parts;
 mod priority;
 mod procedure;
 mod purpose;

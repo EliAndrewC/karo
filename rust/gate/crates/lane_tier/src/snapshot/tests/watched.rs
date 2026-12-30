@@ -80,7 +80,7 @@ fn a_task_filed_by_hand_that_names_the_hook_takes_its_figures() {
     task(
         "S33",
         "speed",
-        "the promise check (b-hooks/promise) ends",
+        "a promise check ends\ndescription: b-hooks/promise takes 5 s",
         "",
     );
     slow(&w, "b-hooks/promise", "10 of 49");

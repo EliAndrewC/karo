@@ -32,7 +32,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   builds take the next compiler place, behind critical and short ones (`COMPILER_PLACES_SHARED`). A ninth keeps its place in the ranking
   alone.
 - `priority_asked`: `make task-add` refuses a filing that does not say whether the GM's words call it a priority: `PRIORITY=first` heads
-  the list, `last: <reason>` ends it, `no` gives no place and is refused where the title quotes him saying so, or holds any words or
+  the list, `last: <reason>` ends it, `no` gives no place and is refused where title, description or details quote him saying so, or hold any words or
   named message of his of the last 7 days (a GUESS). `make queue` names such a task behind other work. No escape: answer `first`, or
   `last: <reason>` where he put it off or its kind is on hold.
 - `ruled_priority_given_unasked`: work that meets what was already ruled high priority (a class of the record, `[blocking]`) is

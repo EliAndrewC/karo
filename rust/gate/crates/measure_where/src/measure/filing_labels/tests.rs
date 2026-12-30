@@ -32,7 +32,12 @@ fn world(root: &Path) {
     task(root, "S3", "an old one (moved from 477 T1)", "type: Lane\n");
     put(root, "specs/open/standalone-tasks/S4.md", "no header\n");
     commit(root, "S2 filed from the coordinator's tree");
-    task(root, "S5", "a landing", "type: Lane\n");
+    task(
+        root,
+        "S5",
+        "a landing",
+        "description: it waits\ntype: Lane\n",
+    );
     commit(root, "S5 filed from a paperwork tree");
     task(root, "S6", "a guide", "");
     task(root, "S7", "a check", "type: Check, Speed-up\n");
@@ -57,6 +62,8 @@ fn a_look_shows_no_label_until_the_reader_has_typed_and_keeps_what_was_ruled() {
     let said = ask(root, &[]).stdout;
     assert!(said.starts_with("4 tasks as they were filed."), "{said}");
     assert!(said.contains("\nS2: a slow hook\n"), "{said}");
+    let held = said.contains("S5: a landing [description] it waits\n");
+    assert!(held, "{said}");
     for absent in ["S1:", "S3:", "S4:", "type: ", "Speed-up"] {
         assert!(!said.contains(absent), "{absent}: {said}");
     }

@@ -68,6 +68,8 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("FIGURES", "TASK_FIGURES", "<each figure and its method>"),
     ("POPULATION", "TASK_POPULATION", "<what is counted>"),
     ("BEFORE", "TASK_BEFORE", "<what it must run before>"),
+    ("DESCRIPTION", "TASK_DESCRIPTION", ""),
+    ("DETAILS", "TASK_DETAILS", ""),
     ("FILES", "TASK_FILES", ""),
     ("WAITS", "TASK_WAITS", ""),
     ("NOT_BEFORE", "TASK_NOT_BEFORE", "<a UTC time, or no>"),
@@ -154,7 +156,7 @@ pub(super) fn filled(words: &[String], env: Env) -> Vec<String> {
 
 // `value` as one word of a shell's make line.
 fn quoted(value: &str) -> String {
-    let value = one_line(strip(value)).replace('$', "$$");
+    let value = strip(value).replace('$', "$$");
     format!("'{}'", value.replace('\'', r"'\''"))
 }
 
@@ -271,7 +273,15 @@ impl<'a> Asks<'a> {
     fn line_in(&self, home: &[(&str, &str)], title: &str, waits_on: &str) -> String {
         let has = |flag: &str| self.words.iter().any(|w| w == flag);
         let mut line = "make task-add".to_owned();
-        let mut put = |name: &str, value: &str| line += &format!(" {name}={}", quoted(value));
+        // the details alone may stand on more lines than one
+        let mut put = |name: &str, value: &str| {
+            let own = if name == "DETAILS" {
+                value.into()
+            } else {
+                one_line(strip(value))
+            };
+            line += &format!(" {name}={}", quoted(&own));
+        };
         for (name, value) in home {
             put(name, value);
         }

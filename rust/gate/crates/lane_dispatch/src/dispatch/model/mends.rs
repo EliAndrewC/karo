@@ -100,7 +100,7 @@ fn in_tests(said: &str, touched: &str) -> bool {
 // Whether the filing of `t` says that its whole work is to mend tests: promotion's own for a test that fails now and then (its header
 // `again`), or a title that opens on the tests and says that they fail.
 pub(super) fn mends_tests(t: &TaskFile) -> bool {
-    let title = t.title.to_lowercase();
+    let title = t.words().to_lowercase();
     let mut words = title.split_whitespace().peekable();
     let count = |w: &&str| {
         ["the", "a", "one", "two", "three", "some"].contains(w) || w.parse::<u32>().is_ok()

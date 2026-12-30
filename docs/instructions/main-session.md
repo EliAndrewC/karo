@@ -18,7 +18,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
   (`docs/process/feature-work/part-1.md`, "The route"); a tweak needs no feature.
 - A task is one file, never a line you write. An improvement that serves no feature's goal is a STANDALONE TASK, with no spec and no
-  cap: `make task-add FORM=file KIND= TITLE=` and no `F=`. A feature is for work with a goal and an end of its own
+  cap: `make task-add FORM=file KIND= TITLE= DESCRIPTION= DETAILS=` and no `F=`. A feature is for work with a goal and an end of its own
   (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
   a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).

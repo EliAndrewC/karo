@@ -354,7 +354,11 @@ pub(crate) fn verdict(
             } else {
                 format!(" of {}", p.feature)
             };
-            let short: String = p.title.chars().take(80).collect();
+            let short: String = karo_records::features::task_words::parted(&p.title)
+                .0
+                .chars()
+                .take(80)
+                .collect();
             let (tasks, key) = (p.tasks.join(","), p.key);
             Some(format!(
                 "{tasks} {short}{of}: make task-start F={key} T={tasks}"

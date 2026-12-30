@@ -166,3 +166,11 @@
 - **Weighed**: 503 T44, 489 T22, S2281, S2576: other troubles.
 - **Rejected**: the label on figures taken out for every size (S2281 kept it): it stood alone in 2 of the 255.
 - **Reopens**: a defect put off whose filed task landed after work that needed it.
+
+## 2026-12-30: the description is held as the title is (S3110, `task_line_held`)
+
+- **Weighed**: a first attempt: no trouble was seen. A task's words now part into title and description (`TASK_IS_ITS_OWN_FILE.three_parts`), and
+  the GM's words would have left this check by standing in the second.
+- **Taken**: both lines of the task's own file are read, each quote told at its own line. The details of a feature's task are not: nothing files the
+  GM's words there but beside the request, and a standalone task's file is its own request.
+- **Reopens**: a review sent back as NOT-REVIEWABLE for words of his that only a task's details held.

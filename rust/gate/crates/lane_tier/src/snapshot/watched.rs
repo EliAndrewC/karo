@@ -105,7 +105,7 @@ fn own(common: &Path, found: &Found) -> Result<Filing, String> {
     })
 }
 
-// The open standalone task on `staging` of a `speed` kind whose title names the hook's step `hook`; none for no hook.
+// The open standalone task on `staging` of a `speed` kind whose title or description names the hook's step `hook`; none for no hook.
 fn named(tree: &Path, hook: &str) -> Option<String> {
     if hook.is_empty() {
         return None;
@@ -121,7 +121,9 @@ fn named(tree: &Path, hook: &str) -> Option<String> {
     // `<branch>:<path>:<line>`
     let titles = found.lines().filter_map(|l| {
         let (path, line) = l.strip_prefix(&open)?.split_once(':')?;
-        line.strip_prefix("title: ").map(|title| (path, title))
+        let said = ["title: ", "description: "].iter();
+        let said = said.filter_map(|key| line.strip_prefix(key)).next();
+        said.map(|words| (path, words))
     });
     let mut paths = titles.filter(|(_, title)| names(title, hook));
     paths

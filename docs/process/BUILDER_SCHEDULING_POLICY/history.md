@@ -107,3 +107,12 @@
 - **Rejected**: every file the status line reads: the lane's log and the pool's record serve many others. The bugs already open when a
   designation is set are named by `make designate` and not taken in, as showstoppers are.
 - **Reopens**: a bug of the status line found ranked behind other work, or work on another thing found ranked as one.
+
+## `PRIORITY=no` is held against the description and the details too (2026-12-30, S3110, `priority_asked`)
+
+- **Weighed**: a first attempt: no task was lost by it. A filing's words now part into title, description and details
+  (`TASK_IS_ITS_OWN_FILE.three_parts`), and the GM's words mostly go to the details, where the question did not look; the plan review of S3110 found it.
+- **Taken**: the three are read together at filing.
+- **Rejected**: the same in `make queue`, which names what he called out behind other work: it reads a task's line, title and description, and
+  the filing has asked already.
+- **Reopens**: a task he called urgent filed with no place on the list.

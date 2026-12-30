@@ -4,6 +4,7 @@
 //     ---
 //     id: F498.T06
 //     title: the task's file
+//     description: one file a task, read by every tool through here
 //     type: Task handling, Check
 //     waits-on: F498.T04, S118
 //     touches: rust/guard/shared/records
@@ -39,13 +40,15 @@ pub const HEADER_LINES: usize = 40;
 
 const ID: &str = "id";
 const TITLE: &str = "title";
+// What the task is about, past its title: [`super::task_words`].
+pub const DESCRIPTION: &str = "description";
 pub const TYPE: &str = "type";
 const WAITS_ON: &str = "waits-on";
 pub const TOUCHES: &str = "touches";
 // How the `verify` a tick writes opens.
 const TICKED: &str = "DONE.";
 // The fields every tool may read.
-pub const KNOWN: [&str; 5] = [ID, TITLE, TYPE, WAITS_ON, TOUCHES];
+pub const KNOWN: [&str; 6] = [ID, TITLE, DESCRIPTION, TYPE, WAITS_ON, TOUCHES];
 
 // A task as its file has it. `work_type` is its `type`, none where it was made before the
 // move of 2026-12-25; `waits_on` names tasks (`S118`, `F123.T118`) and
@@ -54,6 +57,8 @@ pub const KNOWN: [&str; 5] = [ID, TITLE, TYPE, WAITS_ON, TOUCHES];
 pub struct TaskFile {
     pub id: String,
     pub title: String,
+    // "" where it has none
+    pub description: String,
     pub work_type: Option<String>,
     pub waits_on: Vec<String>,
     pub touches: Vec<String>,
@@ -67,6 +72,12 @@ impl TaskFile {
     pub fn other(&self, key: &str) -> Option<&str> {
         let found = self.others.iter().find(|(k, _)| k == key);
         found.map(|(_, value)| value.as_str())
+    }
+
+    // Its title and description as a line has them, for a reader that goes by words.
+    #[must_use]
+    pub fn words(&self) -> String {
+        super::task_words::joined(&self.title, &self.description)
     }
 
     // Whether its header says it is finished, wherever it stands: ticked, or withdrawn.
@@ -135,7 +146,7 @@ fn value(fields: &[(&str, &str)], key: &str, faults: &mut Vec<String>) -> Option
 pub fn read(name: &str, text: &str) -> Result<TaskFile, Vec<String>> {
     let (fields, rest) = split(text)?;
     let mut faults = Vec::new();
-    let [id, title, work_type, waits_on, touches] =
+    let [id, title, description, work_type, waits_on, touches] =
         KNOWN.map(|key| value(&fields, key, &mut faults));
     let id = id.unwrap_or_default();
     let own = name.strip_suffix(".md").unwrap_or(name);
@@ -166,6 +177,7 @@ pub fn read(name: &str, text: &str) -> Result<TaskFile, Vec<String>> {
     Ok(TaskFile {
         id,
         title: title.unwrap_or_default(),
+        description: description.unwrap_or_default(),
         work_type,
         waits_on,
         touches: words(&touches.unwrap_or_default()),

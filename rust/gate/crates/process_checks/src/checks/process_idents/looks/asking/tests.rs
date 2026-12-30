@@ -286,7 +286,7 @@ fn the_page_names_the_task_and_the_newest_look() {
     put(
         &c.dir,
         "specs/open/T1.md",
-        "---\nid: T1\ntitle: a thing mended\n---\n",
+        "---\nid: T1\ntitle: a thing mended\ndescription: it broke\n---\n",
     );
     git(&c.dir, &["read-tree", "staging"]);
     git(&c.dir, &["add", "specs"]);
@@ -322,7 +322,7 @@ fn the_page_names_the_task_and_the_newest_look() {
             ],
         )
     });
-    assert!(text.contains("The task: a thing mended (specs/open/T1.md)"),);
+    assert!(text.contains("The task: a thing mended [description] it broke (specs/open/T1.md)"),);
     assert!(text.contains("NOT READ") && text.contains("no task's file is of it"));
 }
 

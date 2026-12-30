@@ -175,7 +175,8 @@ pub(crate) fn crossing(
 ) -> BTreeMap<String, Vec<String>> {
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for b in open.iter().filter(|b| origin_of(b, closing) == closing) {
-        let title = header::split(&b.text).map_or("", |(fields, _)| title_of(&fields));
+        let said = header::split(&b.text).map_or(String::new(), |(fields, _)| words_of(&fields));
+        let title = said.as_str();
         for (at, id) in bare(title) {
             let (own, other) = (id_key(&b.id), id_key(id));
             let (waiter, on) = match lead(&title[..at.start]) {
@@ -238,12 +239,15 @@ pub(crate) fn own_file(
 
 // The feature the bare references of `old`'s own file are read in, its header's `fields`: as [`origin`] of the line it would have.
 fn file_origin(fields: &[(&str, &str)], old: &str, closing: &str) -> String {
-    origin(&format!("- [ ] {old} {}", title_of(fields)), closing)
+    origin(&format!("- [ ] {old} {}", words_of(fields)), closing)
 }
 
-fn title_of<'t>(fields: &[(&str, &'t str)]) -> &'t str {
-    let title = fields.iter().find(|(key, _)| *key == "title");
-    title.map_or("", |(_, value)| value)
+// The title and the description, as the task's line has the two.
+fn words_of(fields: &[(&str, &str)]) -> String {
+    let field = |own: &str| fields.iter().find(|(key, _)| *key == own);
+    let [title, description] =
+        ["title", header::DESCRIPTION].map(|own| field(own).map_or("", |(_, value)| *value));
+    karo_records::features::task_words::joined(title, description)
 }
 
 // The feature the bare references of the open task `b` are read in. The gather takes no file whose header does not read.

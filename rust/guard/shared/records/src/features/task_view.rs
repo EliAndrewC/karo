@@ -329,7 +329,7 @@ pub fn own_text(d: &Path, task: &str) -> String {
 }
 
 // Makes task `own` (`T06`, or `S12` where `d` is the standalone tasks' home) of the feature directory `d` a file of its own, with no text:
-// `title`, whose leading tags become its fields, as a filing's do. Where a type is owed ([`work_type::owed_at`]) it is by the signs of
+// `title`, whose leading tags become its fields, as a filing's do, and its description with them. Where a type is owed ([`work_type::owed_at`]) it is by the signs of
 // `title`, else `or_type`. Its path. It writes over no file.
 //
 // # Errors
@@ -349,10 +349,12 @@ pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathB
     } else {
         Some(String::new())
     };
-    let (tags, title, _) = super::task_turned::tags(title);
+    let (tags, words, _) = super::task_turned::tags(title);
+    let (title, description) = super::task_words::parted(&words);
     let mut fields = vec![
         ("id", id.as_str()),
-        ("title", title.as_str()),
+        ("title", title),
+        (super::task_file::DESCRIPTION, description),
         (TYPE, work.as_deref().unwrap_or(or_type)),
     ];
     fields.extend(tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
@@ -442,7 +444,7 @@ pub fn line(file: &Listed) -> String {
         let lands = if own.len() == 1 { "lands" } else { "land" };
         out.extend(["(waits: ", &own.join(", "), " ", lands, ") "]);
     }
-    out.push_str(&task.title);
+    out.push_str(&task.words());
     let field = |name: &str| task.others.iter().find(|(key, _)| key == name);
     if let Some((_, host)) = field(BUILT_INSIDE) {
         out.extend([" built inside ", host]);

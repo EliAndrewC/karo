@@ -63,6 +63,7 @@ pub mod task_diff;
 pub mod task_file;
 pub mod task_turned;
 pub mod task_view;
+pub mod task_words;
 pub mod tasks;
 pub mod testkit;
 pub mod touch;

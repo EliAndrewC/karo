@@ -462,7 +462,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
         .into_iter()
         .filter(|l| l.starts_with("- [ ]"))
         .take(30)
-        .map(str::to_owned)
+        .map(karo_records::features::task_words::shown)
         .collect())
 }
 

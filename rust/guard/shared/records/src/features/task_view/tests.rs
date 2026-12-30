@@ -330,8 +330,11 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
     assert!(!d.join("tasks/F498.21.md").exists());
     // a standalone task stands in its home itself, made with it
     let home = t.path().join("specs/open/standalone-tasks");
-    let path = open_new(&home, "S4", "alone", "Map").unwrap();
+    let path = open_new(&home, "S4", "alone [description] and why", "Map").unwrap();
     assert_eq!(path, home.join("S4.md"));
+    let text = std::fs::read_to_string(&path).unwrap();
+    let held = text.contains("\ntitle: alone\ndescription: and why\n");
+    assert!(held, "{text}");
     // in the new layout with the type its title shows, else the one its writer gives
     let moved = t.path().join("specs/open/features/499-y");
     std::fs::create_dir_all(&moved).unwrap();

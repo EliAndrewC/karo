@@ -61,13 +61,8 @@ fn number(feature: &str) -> &str {
 
 // A line as the report lists it, its title cut at 120 characters.
 fn label(f: &Filed) -> String {
-    let title: String = f.title.chars().take(120).collect();
-    let cut = if title.len() < f.title.len() {
-        "..."
-    } else {
-        ""
-    };
-    format!("{} {}: {title}{cut}", number(&f.feature), f.id)
+    let title = karo_records::features::task_words::shown(&f.title);
+    format!("{} {}: {title}", number(&f.feature), f.id)
 }
 
 // Sorts the lines into the classes of this file's opening comment. `commit` says where a commit landed, given its sha or a prefix of it,

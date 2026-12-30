@@ -484,7 +484,7 @@ fn earlier_md(earlier: &[(String, String, String)]) -> String {
 }
 
 // What opens a standalone task's `request.md` in its bundle, since the MANIFEST calls that file the GM's words.
-const ALONE: &str = "# A standalone task has no feature and no request of its own\n\nWhat was asked is the task's own file, here: its title and the words before its section. They are the session's filing, and the GM's words only where they quote him.\n\n";
+const ALONE: &str = "# A standalone task has no feature and no request of its own\n\nWhat was asked is the task's own file, here: its title, its description and the words before its section. They are the session's filing, and the GM's words only where they quote him.\n\n";
 
 // Write the bundle for the blocks `under` and return its MANIFEST; `earlier` is `{key: (its text when last judged, the verdict it got)}`.
 pub(super) fn build(
@@ -573,7 +573,7 @@ fn build_for(
     };
     let lines_named = lines.map_or("", |text| {
         write("task-lines.md", first(&text).0);
-        "`task-lines.md` each reviewed task's title, as a line - the session's build of the GM's words, not his words verbatim\n(474 T16); "
+        "`task-lines.md` each reviewed task's title and description, as a line - the session's build of the GM's words, not his words verbatim\n(474 T16); "
     });
     let others_named: String = others
         .into_iter()

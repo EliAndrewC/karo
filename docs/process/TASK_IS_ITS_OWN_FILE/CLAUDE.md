@@ -7,6 +7,11 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `header_fields_read`: the file opens with `key: value` lines between two `---` lines, 40 lines at most (a GUESS). `id` and `title` are
   required; `type`, `waits-on` and `touches` are the other fields every tool knows. A field a tool does not know is ignored, and the
   filing warns of one that looks misspelled. A field that names a task or a feature says which: `S118`, `F123.T118` or `F123`.
+- `three_parts`: a task says of itself a title, what it is (aim at 80 characters, 120 at most); a description, enough to understand it and to
+  know a duplicate (800 at most); and details, what only its builder needs. The three lengths are GUESSES. `make task-add` takes `TITLE=`,
+  `DESCRIPTION=` (the header's `description`) and `DETAILS=` (the first of the file's text), and refuses none for its length. A list shows titles alone,
+  cut at 120. What looks for a duplicate, a wait, a type or the GM's words reads the description too, and a builder and a plan review the details.
+  Which reader reads what: `why.md`. A task with a long title alone is read by all of it.
 - `type_owed`: an open task's `type` is required too, one or more of the twelve in
   `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, and refused for none but
   Speed-up (`speed_up_asked`) and Token-efficiency (`tokens_asked`). An open file with none, or

@@ -69,8 +69,9 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         let (staged, l) = l.strip_prefix("staging:").map_or((false, l), |l| (true, l));
         let mut parts = l.splitn(3, ':');
         let (path, _, text) = (parts.next()?, parts.next()?, parts.next()?);
-        if text.starts_with("title: ") {
-            let task = task_of_file(path).filter(|_| has_word(text, batch))?;
+        if says(text) {
+            let whole = || header(root, staged, path, batch).any(|l| has_word(&l, batch));
+            let task = task_of_file(path).filter(|_| has_word(text, batch) || whole())?;
             return (!withdrawn(root, staged, path)).then_some(task);
         }
         let id = TASK
@@ -87,6 +88,37 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
     })
 }
 
+// Is `line` one of the two of a task's header that say what it is, its title or its description?
+fn says(line: &str) -> bool {
+    line.starts_with("title: ") || line.starts_with("description: ")
+}
+
+// Those of the two that hold `word` in the task's file `path`, on `staging` or in the tree: the title may name the batch, and the description the
+// finding.
+fn header(root: &Path, staged: bool, path: &str, word: &str) -> impl Iterator<Item = String> {
+    let found = crate::git(root, &[&grep(word)[..], on(staged), &["--", path]].concat()).1;
+    let found = String::from_utf8_lossy(&found).into_owned();
+    let lines: Vec<String> = found
+        .lines()
+        .filter(|l| says(l))
+        .map(str::to_owned)
+        .collect();
+    lines.into_iter()
+}
+
+// A search for the lines that hold `word`, each without its file's name, and where [`header`] and [`withdrawn`] make it.
+fn grep(word: &str) -> [&str; 5] {
+    ["grep", "-h", "-F", "-e", word]
+}
+
+fn on(staged: bool) -> &'static [&'static str] {
+    if staged {
+        &["staging"]
+    } else {
+        &["--untracked"]
+    }
+}
+
 // The task whose own file is `path`, as `<feature> T<n>` or `standalone S<n>`; none for any other file.
 fn task_of_file(path: &str) -> Option<String> {
     let file = path.rsplit('/').next()?.strip_suffix(".md")?;
@@ -97,13 +129,8 @@ fn task_of_file(path: &str) -> Option<String> {
 
 // Whether the header of the task's file `path`, on `staging` or in the tree, says it was withdrawn.
 fn withdrawn(root: &Path, staged: bool, path: &str) -> bool {
-    let on: &[&str] = if staged {
-        &["staging"]
-    } else {
-        &["--untracked"]
-    };
-    let grep = ["grep", "-h", "-F", "-e", "withdrawn: "];
-    let held = crate::git(root, &[&grep[..], on, &["--", path]].concat()).1;
+    let grep = grep("withdrawn: ");
+    let held = crate::git(root, &[&grep[..], on(staged), &["--", path]].concat()).1;
     String::from_utf8_lossy(&held)
         .lines()
         .any(|l| l.starts_with("withdrawn: "))

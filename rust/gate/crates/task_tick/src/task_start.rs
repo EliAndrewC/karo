@@ -114,7 +114,11 @@ fn perf_first(
     if passes(Some(&ahead)) {
         return None;
     }
-    let short: String = pick.title.chars().take(80).collect();
+    let short: String = karo_records::features::task_words::parted(&pick.title)
+        .0
+        .chars()
+        .take(80)
+        .collect();
     record(
         "blocked",
         &format!("{name} {list} before {} {picked}", pick.feature),

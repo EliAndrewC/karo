@@ -598,6 +598,7 @@ mod md_size;
 mod needed;
 mod one_writer;
 mod own_file;
+mod parts;
 mod priority;
 mod procedure;
 mod programs;

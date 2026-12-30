@@ -106,7 +106,10 @@ fn sample(root: &Path, count: usize) -> Result<Vec<Filed>, String> {
         }
         out.push(Filed {
             types: types_of(field("type")),
-            title: untagged(title).to_owned(),
+            title: karo_records::features::task_words::joined(
+                untagged(title),
+                field("description"),
+            ),
             by: filer(&a.subject),
             id: a.id,
         });

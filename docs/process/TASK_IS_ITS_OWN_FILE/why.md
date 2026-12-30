@@ -59,3 +59,14 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   work. The fastest step is the one not run, so it is asked where the wish to make it faster is written down.
 - `no_list_in_open`: a list beside the files looks like the place where the tasks stand, as the GM read it, and it held a line on archiving
   that was no longer so. What it still held has a place of its own: the GM's review in the rows that wait on him, the occasions in the plan.
+- `three_parts`: the GM, 2026-12-30: "title is for 'what is this', title + description is for 'enough to understand the task and know whether another
+  task would duplicate it'", and the details for what "anyone searching/listing tasks for high-level reviews will not" need. Every list and every
+  message that named a task carried its whole title, so all who listed tasks read what only a builder needs. A task's one line has title and
+  description with ` [description] ` between, so a new reader by words loses nothing by default, and one that lists must cut it (`task_words::shown`).
+
+  | reader | reads |
+  |---|---|
+  | `make task-files`, the regression list, the step-back bundle, `make task-start`'s refusal, `make ttt`, a filing that is a small mend (`trivial.rs`) | title |
+  | the duplicate search at filing (`carried.rs`, `watched.rs`), the words of `make designate`, waits and days read from words, what the GM called out, the questions `speed_up_asked`, `tokens_asked` and `compiler_asked`, a builder's model, a task's side in the split, the look at types, the daily asking | title, description |
+  | `purpose_asked`, the question of priority (`PRIORITY=`), the note on a wide task, the plan review's request, the builder (its task's file and `make plan-section`) | title, description, details |
+  | the hint of files in common | of the new filing all three and `FILES=`; of the open tasks title, description and header (`touches`) |

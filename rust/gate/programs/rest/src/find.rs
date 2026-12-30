@@ -146,7 +146,7 @@ fn tasks(root: &Path, of: Option<&String>) -> Result<String, Missed<Feature>> {
     for home in &homes {
         for t in task_file::listed(at, home.as_ref()).map_err(Missed::Unread)? {
             let title = match &t.task {
-                Ok(task) => task.title.clone(),
+                Ok(task) => karo_records::features::task_words::shown(&task.title),
                 Err(faults) => format!("MALFORMED {}: {}", t.path, faults.join("; ")),
             };
             let folder = if t.open { "open" } else { "closed" };

@@ -37,7 +37,7 @@ pub fn since(w: &World, through: &str) -> Vec<Value> {
     newest.into_values().collect()
 }
 
-// The title of the task `id`; none where no file is of it, as of a change of a setting.
+// The title of the task `id`, and its description; none where no file is of it, as of a change of a setting.
 pub fn title(w: &World, id: &str) -> Option<String> {
     if !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.') {
         return None;
@@ -47,8 +47,12 @@ pub fn title(w: &World, id: &str) -> Option<String> {
     let found = w.git(&["grep", "-l", "-E", &own, staging, "--", "specs"]);
     let (_, path) = found.lines().next()?.split_once(':')?;
     let text = w.at(staging, path);
-    let title = text.lines().find_map(|l| l.strip_prefix("title: "))?;
-    Some(format!("{title} ({path})"))
+    let field = |key: &str| text.lines().find_map(|l| l.strip_prefix(key));
+    let words = karo_records::features::task_words::joined(
+        field("title: ")?,
+        field("description: ").unwrap_or_default(),
+    );
+    Some(format!("{words} ({path})"))
 }
 
 const ASKS: &str = "# What did nobody think to measure?

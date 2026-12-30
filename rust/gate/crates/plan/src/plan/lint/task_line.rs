@@ -66,22 +66,24 @@ fn single_quoted(line: &str) -> Vec<String> {
     out
 }
 
-// Where the title of `task`'s own file in the feature directory `d` stands (`tasks/F451.T3.md:3`), and that line; none where the task is
-// a line of `tasks.md`. A standalone task's own file is its request, so its title is held to none.
-fn title_of(d: &Path, task: &str) -> Option<(String, String)> {
+// Where the title and the description of `task`'s own file in the feature directory `d` stand (`tasks/F451.T3.md:3`), and those lines; none
+// where the task is a line of `tasks.md`. A standalone task's own file is its request, so its words are held to none.
+fn own_of(d: &Path, task: &str) -> Vec<(String, String)> {
     use karo_records::features::{lookup::is_home_dir, task_view};
     if is_home_dir(d) {
-        return None;
+        return Vec::new();
     }
     let files = super::super::once::files(d);
-    let path = task_view::on_disk(d, task_view::holding(&files, task)?);
-    let text = karo_base::held::read(&path)?;
-    let at = text.lines().position(|l| l.starts_with("title: "))?;
-    let rel = path.strip_prefix(d).unwrap_or(&path).display();
-    Some((
-        format!("{rel}:{}", at + 1),
-        text.lines().nth(at)?.to_owned(),
-    ))
+    let path = task_view::holding(&files, task).map(|f| task_view::on_disk(d, f));
+    let Some((text, path)) = path.and_then(|p| Some((karo_base::held::read(&p)?, p))) else {
+        return Vec::new();
+    };
+    let rel = path.strip_prefix(d).unwrap_or(&path).display().to_string();
+    ["title: ", "description: "]
+        .iter()
+        .filter_map(|key| text.lines().enumerate().find(|(_, l)| l.starts_with(key)))
+        .map(|(at, line)| (format!("{rel}:{}", at + 1), line.to_owned()))
+        .collect()
 }
 
 // (its file and line, the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not
@@ -98,25 +100,34 @@ pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String,
     let text = karo_base::held::read(&spec_dir.join(name)).unwrap_or_default();
     let mut out = Vec::new();
     for task in tasks {
-        let own = title_of(spec_dir, task);
-        let (at, line) = if let Some((at, title)) = &own {
-            (at.clone(), title.as_str())
-        } else if let Some(line) = line_of(&text, task) {
+        let mut said = own_of(spec_dir, task);
+        if let Some(line) = line_of(&text, task).filter(|_| said.is_empty()) {
             let (start, _) = trimmed_span(&text, line);
-            (format!("{name}:{}", line_at(&text, start)), line)
-        } else {
-            continue;
-        };
-        let double = gm_quotes(line).into_iter().map(|(_, q)| q);
-        for quote in single_quoted(line).into_iter().chain(double) {
-            let found = (at.clone(), task.clone(), quote);
-            if folded(&found.2).split_whitespace().count() >= MIN_WORDS
-                && absent(&found.2, &req)
-                && !out.contains(&found)
-            {
-                out.push(found);
-            }
+            said.push((format!("{name}:{}", line_at(&text, start)), line.to_owned()));
+        }
+        // one after the other: what each quotes has the place of its own line
+        for (at, line) in &said {
+            quoted(task, (at, line), &req, &mut out);
         }
     }
     out
+}
+
+// The quotes of `line`, which stands at `at`, that the request `req` does not hold, put to `out`.
+fn quoted(
+    task: &str,
+    (at, line): (&str, &str),
+    req: &str,
+    out: &mut Vec<(String, String, String)>,
+) {
+    let double = gm_quotes(line).into_iter().map(|(_, q)| q);
+    for quote in single_quoted(line).into_iter().chain(double) {
+        let found = (at.to_owned(), task.to_owned(), quote);
+        if folded(&found.2).split_whitespace().count() >= MIN_WORDS
+            && absent(&found.2, req)
+            && !out.contains(&found)
+        {
+            out.push(found);
+        }
+    }
 }

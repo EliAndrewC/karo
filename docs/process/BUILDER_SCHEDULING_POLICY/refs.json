@@ -345,6 +345,7 @@
     "rust/gate/crates/task_add/src/task_add/rank.rs",
     "rust/gate/crates/task_add/src/task_add/severity.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
     "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
     "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
@@ -487,6 +488,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2852"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S3110"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -4921,6 +4926,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/priority.rs",

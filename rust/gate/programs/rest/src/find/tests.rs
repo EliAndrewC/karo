@@ -17,7 +17,7 @@ fn tree() -> TempDir {
         ("specs/open/features/498-tasks/tasks.md", "# Tasks\n"),
         (
             "specs/open/features/498-tasks/tasks/F498.T06.md",
-            "---\nid: F498.T06\ntitle: six\ntype: Lane\n---\n",
+            "---\nid: F498.T06\ntitle: six\ndescription: and more\ntype: Lane\n---\n",
         ),
         ("specs/open/standalone-tasks/S7.md", "---\n"),
     ] {
@@ -67,6 +67,7 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
 }
 
 // Every task's own file is listed, a malformed one in its place with its fault.
+// Asserts TASK_IS_ITS_OWN_FILE.three_parts.
 #[test]
 fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     let d = tree();
@@ -86,9 +87,18 @@ fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     assert_eq!(none.1, "karo-gate find: no feature 777 in this tree\n");
     assert_eq!(none.2, 1);
     assert_eq!(find(&d, &["--tasks", "498", "499"], "").2, 2);
+    // an old title that holds everything is cut where it is listed
+    let long = "x".repeat(130);
+    let six = format!("---\nid: F498.T06\ntitle: {long}\ntype: Lane\n---\n");
+    let at = "specs/open/features/498-tasks/tasks/F498.T06.md";
+    std::fs::write(d.join(at), six).unwrap();
+    let cut = find(&d, &["--tasks", "498"], "").0;
+    let line = format!("F498.T06\topen\t{}...\n", &long[..120]);
+    assert!(cut.starts_with(&line), "{cut}");
 }
 
 // The open tasks a conversion found or is told of are printed, and a feature that is not there refused, never answered with none.
+// Asserts TASK_IS_ITS_OWN_FILE.three_parts.
 #[test]
 fn the_tasks_a_conversion_found_are_printed() {
     let d = tree();
@@ -96,7 +106,7 @@ fn the_tasks_a_conversion_found_are_printed() {
     // the tree's S7 is malformed, so it is listed with its path
     let (out, why, code) = asked("498", "T6");
     assert_eq!((why.as_str(), code), ("", 0));
-    let bad = "498 T06 [touches: none] six\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
+    let bad = "498 T06 [touches: none] six [description] and more\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
     assert!(out.starts_with(bad), "{out}");
     let none = "karo-gate find: no feature 777 in this tree\n".to_owned();
     assert_eq!(asked("777", ""), (String::new(), none, 2));

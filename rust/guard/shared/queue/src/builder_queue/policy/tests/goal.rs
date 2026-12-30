@@ -37,6 +37,11 @@ fn tasks_that_serve_a_goal_are_found_with_whether_they_can_start() {
         "title: reads\ntype: Hook\ntokens-saved: 5M/week",
     );
     own(&clone, "S3.md", "title: a hook\ntype: Hook\nfigure: tokens");
+    own(
+        &clone,
+        "S4.md",
+        "title: a look\ndescription: fewer tokens\ntype: Hook",
+    );
     let all = |goal: &str| serving(&clone, &ranked(&clone, ""), goal);
     let found = all("the token savings");
     let mut names: Vec<&str> = found.iter().map(|s| s.name.as_str()).collect();
@@ -50,11 +55,13 @@ fn tasks_that_serve_a_goal_are_found_with_whether_they_can_start() {
             "470 T3",
             "470 T6",
             "standalone S1",
-            "standalone S2"
+            "standalone S2",
+            "standalone S4"
         ]
     );
     let of = |name: &str| found.iter().find(|s| s.name == name).unwrap();
     assert_eq!(of("470 T2").waits, None);
+    assert!(of("standalone S4").named().ends_with(" - a look"));
     assert_eq!(
         of("470 T2").said(),
         "470 T2 (can start) - fewer Tokens a turn"
@@ -96,6 +103,7 @@ fn tasks_that_serve_a_goal_are_found_with_whether_they_can_start() {
         [
             ("470 T2", false),
             ("standalone S2", false),
+            ("standalone S4", false),
             ("470 T6", true)
         ]
     );
