@@ -42,3 +42,12 @@
   - `measurements/results/2026-12-25T06-15-00Z/` - 46 of promotion's 4,125 runs were held so, all from 2026-12-13 to 2026-12-16, for 8
     ejects; none since the lane stopped reverting what `develop` holds (477 T644, committed 2026-12-16T22:00Z).
 - **Reopens**: a hold in a later run, which means an eject still reaches promoted work.
+
+## The hold on the road of a red promotion's builder (2026-12-30, F533.T02)
+
+- **Weighed**: `make promotion-fix` moves `develop` onto a mended tree with no second promotion. Whether that road asks the two questions its plan
+  names, a doubled task id and a closing feature, or this hold as well.
+- **Rejected**: the two alone: a tree with a standing eject would then take ticked work off `develop`, past what a promotion is held for.
+- **Taken**: `standing_revert_holds_snapshot` as it stands, asked of the tree by the function a snapshot is asked by. A commit the builder takes
+  out itself is no lane eject and is not held: F533 leaves that to its judgment. Nothing runs the command before F533.T04.
+- **Reopens**: `develop` moved by `make promotion-fix` over a lane eject of work it held.

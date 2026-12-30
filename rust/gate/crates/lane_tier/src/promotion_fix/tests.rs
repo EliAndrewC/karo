@@ -14,7 +14,7 @@ use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::{promotion_fix, CONFLICT, TRIES};
-use crate::snapshot::Tier;
+use crate::snapshot::{Tier, REVERTS};
 use crate::tier::{lines, CLOSES, TAKEN};
 
 const FILED: &str = "specs/open/features/9-x/notes.md";
@@ -424,4 +424,62 @@ fn a_repair_s_check_asks_nothing_of_a_newer_staging() {
     let said = std::fs::read_to_string(&kept).unwrap();
     let held = said.ends_with("\n1 a red promotion's repair takes staging once\n");
     assert!(held, "{said}");
+}
+
+// Would catch a move whose lines are lost for good where the command was killed between the swap and the last of what follows it.
+#[test]
+fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
+    let w = World::new("promotion-fix-killed");
+    let (d, to) = (w.tip(DEVELOP), w.tip(STAGING));
+    let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
+    let kept = |repair: &str| {
+        let run = json!({"id": "check-7", "repair": repair, "snapshot": to, "from": d, "code": 0, "minutes": 2.0,
+                         "reported": [], "checks": []});
+        std::fs::write(dir.join(super::MOVE), run.to_string()).unwrap();
+    };
+    // killed before the swap: nothing is said moved, and the checks run
+    kept("r9");
+    let (r, did) = w.run(&w.tree, ("m", ""), &|_| 2);
+    w.stopped(&r, (1, "red in "), &d);
+    assert_eq!(did, ALL);
+    // killed after it; a filing has moved `develop` on since
+    git(&w.root, &["update-ref", DEVELOP, &to]);
+    w.develop_takes(FILED, "filed\n");
+    let (r, did) = w.green();
+    assert_eq!((r.code, did), (0, rounds(0)), "{}", r.stderr);
+    let own = lines(&w.common);
+    let events: Vec<&Value> = own.iter().map(|l| &l["event"]).collect();
+    assert_eq!(events, ["run", "moved"]);
+    assert_eq!(own[1]["from"], d.as_str());
+    assert_eq!(own[1]["snapshot"], to.as_str());
+    assert!(!dir.join(super::MOVE).exists());
+    // another repair's is not this one's move
+    let w = World::new("promotion-fix-killed-other");
+    let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
+    let run = json!({"repair": "r8", "snapshot": w.tip(DEVELOP)});
+    std::fs::write(dir.join(super::MOVE), run.to_string()).unwrap();
+    let (r, did) = w.green();
+    assert_eq!((r.code, did), (0, rounds(1)), "{}", r.stderr);
+}
+
+// Asserts DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot.
+// Would catch work that `develop` holds taken off it by this road, which no snapshot is asked about.
+#[test]
+fn an_eject_still_reverting_what_develop_holds_is_refused_with_every_check_green() {
+    let w = World::new("promotion-fix-reverts");
+    let handed = w.on(STAGING, STAGING, &[("f.rs", "fixed\n")]);
+    git(&w.root, &["update-ref", DEVELOP, &handed]);
+    git(&w.tree, &["checkout", "-q", "--detach", &handed]);
+    git(&w.tree, &["rm", "-q", "f.rs"]);
+    let short = &handed[..10];
+    let msg = format!("eject: revert 448-y T440 ({short}) of snapshot {short} - red");
+    git(&w.tree, &["commit", "-qm", &msg]);
+    let (r, did) = w.green();
+    w.stopped(&r, (1, &format!("held for {REVERTS} - ")), &handed);
+    assert!(r.stderr.contains("f.rs"), "{}", r.stderr);
+    assert_eq!(did, ALL);
+    // put back as `develop` has it, the way on the decision names
+    put(&w.tree, "f.rs", "fixed\n");
+    let (r, _) = w.green();
+    assert_eq!((r.code, w.holds(DEVELOP, "f.rs")), (0, "fixed".into()));
 }

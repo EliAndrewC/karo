@@ -11,7 +11,8 @@
 // 5. The tree, as it goes onto `develop`, is asked what a snapshot is asked before its checks (`snapshot/questions.rs`): a task id used
 //    twice, a hand-in of `develop`'s reverted, a feature closed with work owed. One that stands ends the command with nothing moved.
 // 6. `develop` is moved by the swap. One lost to a filing goes back to 4. The lines of a green promotion are written, under the red
-//    snapshot's id with the repair named, and what follows any move is done ([`after_move`]).
+//    snapshot's id with the repair named, and what follows any move is done ([`after_move`]). What they say is kept in the tree's git
+//    directory from before the swap ([`MOVE`]), so a command killed after it is finished by the next run ([`cut_short`]).
 //
 // 7. `develop` is taken back into `staging`, the repair answered and the tree freed (`promotion_fix/staging.rs`). Run again once `develop`
 //    was moved, the command does this step alone ([`landed`]).
@@ -56,6 +57,9 @@ const MERGING: &str = "MERGE_HEAD";
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "karo-promotion-fix-message";
 
+// The file of the tree's git directory that holds the `run` line of a move under way, from before the swap until all that follows it is done.
+const MOVE: &str = "karo-promotion-fix-move";
+
 // A stop: its exit and its words.
 struct No(i32, String);
 
@@ -94,6 +98,7 @@ pub fn promotion_fix(t: &Tier, cwd: &Path, words: Words) -> Reply {
 
 fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
     let fix = held(t, cwd, words)?;
+    cut_short(&fix)?;
     if let Some(to) = landed(t.common, &fix.repair) {
         return Ok(staging::merged(&fix.found, fix.found.tree(), &to)?);
     }
@@ -110,9 +115,12 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
         }
         let to = tip(tree, "HEAD")?;
         unheld(&fix, (&to, &d))?;
+        let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+        let run = ran(&fix, &green, (&d, &to), minutes);
+        let under_way = git_dir(tree)?.join(MOVE);
+        at(&under_way, std::fs::write(&under_way, run.to_string()))?;
         if branches::advance(tree, DEVELOP, &to, &d)? == Swap::Moved {
-            let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
-            written(&fix, &green, (&d, &to), minutes)?;
+            written(&fix, &run)?;
             let mut reply = staging::merged(&fix.found, tree, &to)?;
             let moved = format!(
                 "promotion-fix: develop is moved to {} (from {}), checked and moved in {minutes} min for {}\n",
@@ -280,6 +288,7 @@ fn brought_code(fix: &Fix, d: &str) -> Result<bool, No> {
 }
 
 // Step 5: what a snapshot is asked, of the tree's commit `to` over `develop` `d`.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot
 fn unheld(fix: &Fix, (to, d): (&str, &str)) -> Result<(), No> {
     let tree = fix.found.tree();
     let found = questions::ask(tree, &fix.attempt, (to, d), &chain(tree, d, to))?;
@@ -290,17 +299,43 @@ fn unheld(fix: &Fix, (to, d): (&str, &str)) -> Result<(), No> {
     Err(No(1, format!("held for {} - nothing moved, though every check is green: {} - put it right in the tree and run this again", red.join(", "), found.said().join("; "))))
 }
 
-// Step 6, `develop` moved from `d` to `to`: a green promotion's lines, and what follows a move.
-fn written(fix: &Fix, green: &Green, (d, to): (&str, &str), minutes: f64) -> Result<(), String> {
-    let t = fix.t;
-    line(
-        t.common,
-        "run",
-        &json!({"id": fix.batch, "repair": fix.repair, "snapshot": to, "code": 0, "red": [], "reported": green.reported,
-                "minutes": minutes, "checks": green.checks, "attempt": fix.attempt.to_string_lossy()}),
-    )?;
-    let said = json!({"id": fix.batch, "repair": fix.repair, "snapshot": to, "from": d, "minutes": minutes, "reported": green.reported});
-    after_move(t, fix.found.tree(), &said, (&fix.batch, d, to))
+// Step 6, the `run` line of the move of `develop` from `d` to `to`, with the commit it moved from.
+fn ran(fix: &Fix, green: &Green, (d, to): (&str, &str), minutes: f64) -> Value {
+    json!({"id": fix.batch, "repair": fix.repair, "snapshot": to, "from": d, "code": 0, "red": [], "reported": green.reported,
+           "minutes": minutes, "checks": green.checks, "attempt": fix.attempt.to_string_lossy()})
+}
+
+// `develop` moved as `run` says: a green promotion's lines, and what follows a move. An error of those steps is not met again by the next
+// run, which goes on to `staging`: only a killed command leaves [`MOVE`] standing.
+fn written(fix: &Fix, run: &Value) -> Result<(), String> {
+    let (t, tree) = (fix.t, fix.found.tree());
+    line(t.common, "run", run)?;
+    let mut said = json!({});
+    for key in ["id", "repair", "snapshot", "from", "minutes", "reported"] {
+        said[key] = run[key].clone();
+    }
+    let word = |key: &str| run[key].as_str().unwrap_or_default();
+    let done = after_move(t, tree, &said, (&fix.batch, word("from"), word("snapshot")));
+    let under_way = git_dir(tree)?.join(MOVE);
+    at(&under_way, std::fs::remove_file(&under_way))?;
+    done
+}
+
+// A move of this repair's that an earlier run made and was killed before the end of: its lines, and what follows it. A [`MOVE`] whose
+// commit `develop` does not hold was never made, and one of another repair is an earlier holder's.
+fn cut_short(fix: &Fix) -> Result<(), String> {
+    let tree = fix.found.tree();
+    let Ok(text) = std::fs::read_to_string(git_dir(tree)?.join(MOVE)) else {
+        return Ok(());
+    };
+    let run: Value = serde_json::from_str(&text).unwrap_or_default();
+    let to = run["snapshot"].as_str().unwrap_or_default();
+    if run["repair"] != fix.repair.as_str()
+        || git(tree, &["merge-base", "--is-ancestor", to, DEVELOP])?.0 != 0
+    {
+        return Ok(());
+    }
+    written(fix, &run)
 }
 
 pub mod staging;
