@@ -70,6 +70,10 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
       "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_count_logged"
     },
@@ -165,6 +169,8 @@
     "docs/process/iteration-loop.md",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/handed.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/handed/tests.rs",
     "rust/guard/questions/src/guards/wake_calls_hooks.rs",
     "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
@@ -209,6 +215,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "S2220"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S3141"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
@@ -285,6 +295,34 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "S1307"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/found.py",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/pairs.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/pairs.py",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/reruns.py",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/results.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/results.md",
+      "name": "S3141"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
@@ -443,6 +481,14 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
       "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed.rs",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",

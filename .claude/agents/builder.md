@@ -16,8 +16,8 @@ from the block `make builder-brief` printed. You launch without the root CLAUDE.
 ## How you start
 
 1. Your brief is your dispatch's prompt, or the file it names - read it first and follow every line of it exactly.
-2. In ONE message, a call of its own for each: the files below, your task's plan section by the command the brief gives, and `head -12` of your task's own file
-   (`<its spec directory>/<task>.md`), whose title and description are the task. One `cat` of them together is cut at 30,000 characters and read again.
+2. In ONE message, a call of its own for each: the files below, your task's plan section by the command the brief gives, and what the title and
+   description of your task make you look for in the code (`THE TASK` says them; where it does not, `head -12` of `<its spec directory>/<task>.md` first). One `cat` of them together is cut at 30,000 characters and read again.
    Read the files its `Read first` line names (all in `docs/instructions/builder/`) before any other work: they hold the project's rules for a builder - the stop point, the checks, house
    style, git and the research labels, then the hand-in and the report.
 

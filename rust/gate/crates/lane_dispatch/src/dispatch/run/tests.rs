@@ -186,9 +186,13 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     // the brief refuses where the runner's marker reaches it: the run list's brief is an ordinary one
     let brief = format!(
-        "[ -z \"$KARO_LANE_AGENT\" ] || exit 2; printf 'BUILDER-BRIEF 477 T416 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/karo-reports/477-T416.md as x says\\n'",
+        "[ -z \"$KARO_LANE_AGENT\" ] || exit 2; printf 'BUILDER-BRIEF 477 T416 KIND=fix JOBS=1 TREE={}\\n`export SPECIFY_FEATURE_DIRECTORY=specs/x`\\nREPORT to <git common dir>/karo-reports/477-T416.md as x says\\n'",
         tree.display()
     );
+    let tasks = tree.join("specs/x/tasks");
+    std::fs::create_dir_all(&tasks).unwrap();
+    let file = "---\nid: F477.T416\ntitle: a thing\ndescription: what it is.\n---\n";
+    std::fs::write(tasks.join("F477.T416.md"), file).unwrap();
     let pick = || Some(("477 T416".to_owned(), brief.clone()));
     let now = "2026-12-12T20:00:00Z";
     // no run list, no pick, or no program: nothing
@@ -221,6 +225,8 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     );
     let said = std::fs::read_to_string(&out).unwrap();
     assert!(said.contains(&want) && said.contains("THE TASK: 477 T416"));
+    // with what the task is, so that its first turn can look for the code
+    assert!(said.contains("\nT416: a thing. what it is.\n"), "{said}");
     // alive, it holds the runner's clock; ended, it no longer does
     let proc = &t.proc();
     assert!(in_flight(&common, proc));

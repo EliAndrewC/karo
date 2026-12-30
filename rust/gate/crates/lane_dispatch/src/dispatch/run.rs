@@ -437,7 +437,8 @@ fn started(
     } else {
         ""
     };
-    let fed = format!("{}{told}{then}", prompt(&block, name));
+    let about = handed::about(&block, &tree);
+    let fed = format!("{}{about}{told}{then}", prompt(&block, name));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     let go = || super::alone::start(common, &tree, &mark, &argv, (&fed, &account));
     // tried once more where the first started nothing
@@ -1010,6 +1011,9 @@ pub fn unread(common: &Path) -> Vec<String> {
 
 // several starts of one sweep under way at once
 pub mod several;
+
+// what the task is, in the prompt itself
+pub mod handed;
 
 // `make builders-start`: the tasks the session names, started together.
 pub mod named;
