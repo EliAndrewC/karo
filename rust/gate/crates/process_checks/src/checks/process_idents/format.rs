@@ -57,7 +57,7 @@ const STANDARD_FILES: [&str; 7] = [
 ];
 
 // The only labels a history entry's bullets may carry.
-const LABELS: [&str; 5] = ["Weighed", "Taken", "Rejected", "Reopens", "Measurements"];
+pub(super) const LABELS: [&str; 5] = ["Weighed", "Taken", "Rejected", "Reopens", "Measurements"];
 
 // The word for the trees of an older system, which the prose must not use.
 static CLONE: LazyLock<Regex> = LazyLock::new(|| {

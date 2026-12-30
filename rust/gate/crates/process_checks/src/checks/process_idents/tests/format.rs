@@ -4,7 +4,9 @@
 
 use std::path::Path;
 
-use super::super::format::{CHECKED_HERE, HELD_ELSEWHERE, STANDARDS};
+use karo_gate_plan::plan::rule_history::ENTRY_FORM;
+
+use super::super::format::{CHECKED_HERE, HELD_ELSEWHERE, LABELS, STANDARDS};
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, Outcome, GOOD};
@@ -182,6 +184,25 @@ fn history_entries_are_bold_labeled_bullets_each_run_under_one_entry() {
         "NEW_RULE/measurements/results/2026-12-09T08-13-54Z/ is named under no entry",
         "runs_under_entries",
     );
+}
+
+// Would catch the form of an entry that builders are shown drifting from what this check takes: a label it refuses, or one left out.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
+#[test]
+fn the_entry_form_that_builders_are_shown_is_one_the_check_takes() {
+    let root = with_file("pf-entry-form", "history.md", ENTRY_FORM);
+    let out = run(&root, &[]);
+    assert!(
+        !out.stderr.contains("NEW_RULE/history.md:"),
+        "{}",
+        out.stderr
+    );
+    for label in LABELS {
+        assert!(
+            ENTRY_FORM.contains(&format!("\n- **{label}**: ")),
+            "{label}"
+        );
+    }
 }
 
 #[test]

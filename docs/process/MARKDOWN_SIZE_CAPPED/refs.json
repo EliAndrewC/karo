@@ -138,7 +138,7 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/08.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/claims-blocks.json",
     "rust/gate/crates/checks/src/checks/md_size.rs",

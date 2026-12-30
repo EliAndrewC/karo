@@ -42,6 +42,7 @@ mod trigger;
 mod words;
 pub(super) use left_out::{left_out, Left};
 pub(super) use places::places;
+pub use places::ENTRY_FORM;
 pub(super) use same_files::same_files;
 pub use trigger::trigger_form;
 pub(super) use trigger::{owes, trigger};

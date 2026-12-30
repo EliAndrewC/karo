@@ -21,9 +21,9 @@ A process change is any change to how our process behaves or what it asks: a rul
   cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and
-  all that its hand-in asks, the form of the trigger with it, and where to write: a command for the history's end, one for the trigger, and the rule's lines on the card. A field
+  all that its hand-in asks, the form of the trigger with it, and where to write: a command for the history's end, one for the trigger, the rule's lines on the card, and the form of an entry. A field
   with no rule yet is told so, and nobody is sent to find one there.
-  `make rule-history` gives whoever asks of the tree the same, card's words, trigger's form and places above the entries: a task whose field names no
+  `make rule-history` gives whoever asks of the tree the same, card's words, both forms and places above the entries: a task whose field names no
   rule as its builder starts is shown its history nowhere else. With `HISTORIES=` it gives headings.
 - `block_asked`: a tooling task's file carries six questions, written there by `make task-add` from `docs/process/tooling-checklist.md`: the
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first

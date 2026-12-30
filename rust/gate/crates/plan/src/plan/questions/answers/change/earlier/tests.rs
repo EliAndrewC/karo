@@ -3,6 +3,7 @@
 use karo_gate_core::ci::fixtures::{plan_files, put, task_files};
 use karo_os::tempdir::TempDir;
 
+use super::super::super::super::super::rule_history::ENTRY_FORM;
 use super::super::super::super::super::show::show;
 use super::super::tests::{block, WHOLE};
 
@@ -84,7 +85,7 @@ fn the_rule_its_entries_and_the_trigger_s_form_are_shown_whole_within_the_room()
 }
 
 // Would catch a builder left to open its rule's pages to learn where the entry, the trigger and the rule's words go; a command given for a page
-// that is not there or a list it would break; and the trigger asked of a second rule, or one history named twice.
+// that is not there or a list it would break; the form of an entry left out, or given again for each history; and the trigger asked of a second rule, or one history named twice.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
 #[test]
 fn the_places_to_write_are_given_as_commands_that_open_no_page() {
@@ -116,6 +117,7 @@ fn the_places_to_write_are_given_as_commands_that_open_no_page() {
         places.matches("cat >> docs/process/B/history.md").count(),
         1
     );
+    assert_eq!(places.matches(ENTRY_FORM).count(), 1);
     assert!(places.contains("lines 3-4 of docs/process/A/CLAUDE.md"));
     assert!(places.contains("lines 5-5 of docs/process/A/CLAUDE.md"));
     assert_eq!(places.matches("sed -i").count(), 1);
