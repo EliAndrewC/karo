@@ -378,6 +378,10 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
