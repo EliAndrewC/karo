@@ -34,3 +34,7 @@ I would indeed like this filed as a feature, and I believe that I would like for
 ## The GM on this afternoon's red promotion (verbatim, 2026-12-30, 3:47 PM ET)
 
 > Yeah, for what it's worth promotion has been going for 45 minutes, which is a pretty good example of what I'm talking about in terms of it being slow. Like, do we really think that the design that I laid out would take longer than that just to get the checks passing? It seems to me like the act of mechanically searching for the bad commit and then having to retest so many times is itself just much slower than what we are doing here. Does that not seem to be the case to you? 'Cause you mentioned that you thought that my design was better, but that it would probably take longer. But looking at this 45 minutes where we're still trying to find the bad commit, that just seems much worse than if we had failed fast, spun up a fix-it task, and then just had a builder get it working, right?
+
+## The GM: the work starts now (verbatim, 2026-12-30, 3:53 PM ET)
+
+I think it is worth working now, so please start it. But maybe once we reach 94%, then we can talk about how close it is to being done. Because if it's not done by then, then I would at least want to know whether it is actually completable in the time that we have.
