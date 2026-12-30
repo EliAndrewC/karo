@@ -402,6 +402,10 @@
       "name": "S2825"
     },
     {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
       "name": ".settings/project/names.toml"
     },
