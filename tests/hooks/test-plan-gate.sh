@@ -75,5 +75,15 @@ ok "$(run_with 'a superseded plan nobody will implement')" 0 "a reason discharge
 [ -n "$(find "$FIX/repo/.git/karo-records/bypass-log/" -name '*.json' 2>/dev/null)" ]; ok $? 0 "the reason lands in the clone's run records (.git/karo-records/bypass-log/)"   # GUARD_EDIT_OK: 2026-10-02 - in its month folder now
 grep -lq '"rule": "plan-review-ok"' "$GUARD_LOG_DIR"/*.json 2>/dev/null; ok $? 0 "the escape is recorded"
 
+# 9. a gate that could not run is no clean gate: its kept build removed under it, `plan push` printed nothing and the push landed (r785)
+# Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+mkdir -p "$FIX/lost/scripts/gates" "$FIX/lost/scripts/hooks/lib" && cp "$GATE" "$FIX/lost/scripts/gates/"
+printf '. "%s/guardlog.sh"\n' "$(cd "$HERE/../../scripts/hooks/lib" && pwd)" > "$FIX/lost/scripts/hooks/lib/guardlog.sh"
+printf '#!/usr/bin/env bash\n[ "$1" != plan ] || exit 127\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/karo-gate.sh" > "$FIX/lost/scripts/gates/karo-gate.sh"; chmod +x "$FIX/lost/scripts/gates/karo-gate.sh"
+GATE="$FIX/lost/scripts/gates/plan-gate.sh"
+said="$(cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$GATE" "$BASE..HEAD" 2>&1)"; ok $? 1 "a gate that could not run refuses"
+ok "$said" "plan-gate: karo-gate plan push failed (exit 127, above), so what this push owes is unknown - run it again" "the refusal says the gate failed"
+grep -lq '"rule": "gate-unanswered"' "$GUARD_LOG_DIR"/*.json 2>/dev/null; ok $? 0 "that refusal is recorded"
+
 printf 'test-plan-gate: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

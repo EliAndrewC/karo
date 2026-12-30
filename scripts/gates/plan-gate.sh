@@ -34,7 +34,15 @@ PG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$PG_HERE/../hooks/lib/guardlog.sh"
 
-OWED="$("$PG_HERE/karo-gate.sh" plan push "$RANGE")"
+OWED="$("$PG_HERE/karo-gate.sh" plan push "$RANGE")"; rc=$?
+# A GATE THAT COULD NOT ANSWER OWES, IT IS NOT CLEAN (repair r785): `plan push` prints a row for each feature it holds, so a failure with none is a
+# tool that did not run. Its kept build removed under it (check-5068), it printed nothing and a push owing its plan review went through
+if [ "$rc" -ne 0 ] && [ -z "$OWED" ]; then
+  guard_log plan-gate blocked "karo-gate plan push exit $rc" gate-unanswered
+  printf 'plan-gate: karo-gate plan push failed (exit %s, above), so what this push owes is unknown - run it again\n' "$rc" >&2
+  # PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held
+  exit 1
+fi
 if [ -z "$OWED" ]; then
   [ -n "${PLAN_REVIEW_OK:-}" ] && printf 'plan-gate: the plan gate owes nothing - drop PLAN_REVIEW_OK\n'
   exit 0

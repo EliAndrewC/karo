@@ -123,3 +123,11 @@
 - **Taken**: `make promotion-fix` asks the review once its checks are green, waits for it, and moves `develop` on a green one of all that a
   snapshot's would read and all the builder made. What an earlier review passed is one line of the bundle. Findings are the same builder's to mend.
 - **Reopens**: a `moved` line of a repair with no review, written at `staged-to-develop`; or repairs held longer by the review than by the mend.
+
+## 2026-12-30: a push whose plan gate could not run: held, or passed as owing nothing (repair r785, `push_held`)
+
+- **Weighed**: a plain bug: `plan-gate.sh` read no output as nothing owed, whatever the exit. In check-5068 the kept build it ran was removed
+  under it, and the suite's push with no plan review landed.
+- **Taken**: a failure that names no feature refuses the push, logged as `gate-unanswered`; the removal is mended too, in `tools_prune`.
+- **Rejected**: `PLAN_REVIEW_OK` passing it: its record names what was held, and here nobody knows. Running the push again asks anew.
+- **Reopens**: a `gate-unanswered` row that a second push did not clear.

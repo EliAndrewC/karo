@@ -176,6 +176,15 @@ is "a build a process runs: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/goo
 echo go >&7; wait "$ran"; exec 7>&-
 KARO_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9d; KARO_TOOLS_KEEP=2 refresh
 is "...and gone once it ends" no "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
+# ...and one a run was handed (make hooks-test's KARO_GATE_FRESH), which no process runs between two of its calls: removed there, a call
+# that had looked found none at its exec (r785)
+devh=$(git -C "$C" rev-parse develop); mkfifo "$TMP/heldh"; exec 7<> "$TMP/heldh"
+KARO_GATE_FRESH="$TOOLS/good.$devh/karo-gate" bash -c 'read -r _ <&7' & ran=$!
+for v in vha vhb vhc; do KARO_TOOLS_KEEP=2 develop $v rust/gate/lib.rs $v; KARO_TOOLS_KEEP=2 refresh; done
+is "a build a run was handed: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$devh" ] && echo yes || echo no)"
+echo go >&7; wait "$ran"; exec 7>&-
+KARO_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9h; KARO_TOOLS_KEEP=2 refresh
+is "...and gone once the run ends" no "$([ -d "$TOOLS/good.$devh" ] && echo yes || echo no)"
 
 # 3d. AN UNCHANGED PROGRAM IS A LINK OF THE LAST BUILD'S, NOT A COPY: v9's three again under a move of a tool source; a changed one its own
 prog() { stat -c %i "$TOOLS/good.$1/$2"; }
