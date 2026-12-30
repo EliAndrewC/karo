@@ -257,6 +257,12 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
     for more in [&[][..], &["--lists"][..]] {
         assert_eq!(shown(more).matches(form).count(), 1);
     }
+    // the empty places are left out of the lists alone, their form said once; beside the sections they stand
+    let empty = "   - **Answer**: <one or two sentences naming what you saw>";
+    let alone = shown(&["--lists"]);
+    assert_eq!(alone.matches(empty).count(), 1, "{alone}");
+    assert!(alone.lines().all(|l| !l.starts_with(empty)), "{alone}");
+    assert!(shown(&["--cited", "--lists"]).matches(empty).count() > 1);
     // one answer written: its builder is at work on the list
     let begun = list.replacen(
         "<one or two sentences naming what you saw>",
@@ -268,6 +274,10 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
     let brief = shown(&[]);
     assert!(brief.contains(count) && !brief.contains(named), "{brief}");
     assert!(brief.contains("S7: question lists not begun: Process change."));
+    // the answer written is printed among the lists alone, the places beside it still left out
+    let alone = shown(&["--lists"]);
+    assert!(alone.contains("\n   - **Answer**: RN-213 waits.\n"));
+    assert_eq!(alone.matches(empty).count(), 1, "{alone}");
     // a task with no list is printed as it stands, asked for its lists or not
     std::fs::write(
         dir.join("S7.md"),

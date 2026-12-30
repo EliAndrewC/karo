@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/wide.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wide_task_told"
     },
@@ -211,6 +215,7 @@
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
+    "rust/gate/crates/plan/src/plan/questions.rs",
     "rust/gate/crates/task_add/src/task_add/wide.rs",
     "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
@@ -251,6 +256,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "docs/process/tooling-checklist.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -3493,6 +3502,10 @@
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/wide.rs",

@@ -583,11 +583,30 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
     (kept, line)
 }
 
-// The question lists of `text` alone, a task's section or stub, the process change's among them; "" where it holds none.
+// The question lists of `text` alone, a task's section or stub, the process change's among them, "" where it holds none; and the words that
+// say what was left out of them, "" where nothing was. That is each place nobody has filled: one line said again under every question, 6.1% of
+// the print (S3143), so its form is given once.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing
-pub(super) fn alone(text: &str) -> String {
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
+pub(super) fn alone(text: &str) -> (String, String) {
     let lists = blocks(text).into_iter().map(|(_, block, _)| block);
-    lists.filter(|block| holds_any(block)).collect()
+    let mut held: String = lists.filter(|block| holds_any(block)).collect();
+    let mut left = Vec::new();
+    for (place, prompt) in [(ANSWER, PROMPT), (AFTER, AFTER_PROMPT)] {
+        let empty = format!("{place}{prompt}\n");
+        if held.contains(&empty) {
+            held = held.replace(&empty, "");
+            left.push(format!("`{place}{prompt}`"));
+        }
+    }
+    if left.is_empty() {
+        return (held, String::new());
+    }
+    let said = format!(
+        ". Left out here: each place still to be filled, which stands in the task's text under its question as {}",
+        left.join(", and where the question is asked again after the work ")
+    );
+    (held, said)
 }
 
 // `text`, a plan's section or a block of it, with what settles each question of its lists printed under the question, as its page has it now.

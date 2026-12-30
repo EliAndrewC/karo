@@ -112,12 +112,11 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
 
 - **SETTLED BY**: one figure that shows it works, one that shows it broke nothing else, and a count that shows it was used at all. Each with the
   command that prints it, its value today, and the line it must stay on the right side of.
-- **DEEPER WHEN**: no command prints it. Then build the command where that is small. Only where none could print it is it left to a person:
-  `by_hand` says what is counted, where, and its line, for the agent that reads it at the looks, and `no_command` why no command could; without
-  that the hand-in is refused. It counts what is so on the day of the look, never what one saved reading says; a script with dates written in it
-  is named with "its dates moved". A change that owes an audit entry writes its figures once, and the other place points to them.
-- The change writes them itself, in its own commit, or its hand-in is refused: as a `looks` trigger in the `ident.json` of the rule it serves; three looks are then taken
-  by themselves (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`).
+- **DEEPER WHEN**: no command prints it. Then build the command where that is small. Only where none could print it is it left to a person
+  (`by_hand`). It counts what is so on the day of the look, never what one saved reading says; a script with dates written in it is named with
+  "its dates moved".
+- The change writes the three once, in its own commit, as the `looks` trigger whose form `make plan-section` prints without `LISTS=1`; an audit
+  entry it owes points to them.
 - The first figure counts what this change can move, and little else: of a total with several causes, the part that is its own (`make screen-turns`
   prints one by cause). Else the change is called a failure for what others do, or a success for it.
 - A stage that is fed by another is judged for each change it carries, never by its length alone: more changes in one promotion make it

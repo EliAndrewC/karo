@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    every, held, lists, shown, List, AFTER, AFTER_PROMPT, AIM, ANSWER, CHANGE, COST, COST_PROMPT,
-    LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
+    alone, every, held, lists, shown, List, AFTER, AFTER_PROMPT, AIM, ANSWER, CHANGE, COST,
+    COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -406,6 +406,27 @@ fn a_shown_list_has_what_settles_each_question_under_it() {
     assert!(!seen.contains("](") && !seen.contains("What happened"));
     let nowhere = karo_os::tempdir::TempDir::new("questions-shown");
     assert_eq!(shown(nowhere.path(), &text), text);
+}
+
+// Would catch: a place due after the work left out with nothing said of it, or a list with every place filled said to lack one.
+#[test]
+fn the_places_left_out_of_the_lists_alone_are_said() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let bare = format!("{ANSWER}{PROMPT}\n");
+    let after = format!("{AFTER}{AFTER_PROMPT}\n");
+    let head =
+        "### T07 Questions: Speed-up, any work (docs/process/question-lists/speed-ups.md)\n\n";
+    let text = format!("{head}1. **One.** (when: both)\n{bare}{after}2. **Two.**\n{bare}");
+    let (held, said) = alone(&text);
+    assert_eq!(
+        held,
+        format!("{head}1. **One.** (when: both)\n2. **Two.**\n")
+    );
+    assert!(said.contains(bare.trim_end()) && said.contains(after.trim_end()));
+    let filled = text
+        .replace(PROMPT, "S1 did.")
+        .replace(AFTER_PROMPT, "S2 did.");
+    assert_eq!(alone(&filled), (filled, String::new()));
 }
 
 // Would catch: a builder shown the empty places of the lists' trial, which nothing asks for since it was read, or a filled one hidden.

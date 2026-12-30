@@ -355,9 +355,9 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
         if lists && !cite {
             // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
             let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
-            if let Some(held) = held.filter(|h| !h.is_empty()) {
+            if let Some((held, left_out)) = held.filter(|(h, _)| !h.is_empty()) {
                 let label = format!(
-                    "{task}, its question lists alone, the rest being printed without LISTS=1"
+                    "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}"
                 );
                 out += &section(&label, &held, &mut printed);
                 continue;

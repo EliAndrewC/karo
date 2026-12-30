@@ -182,3 +182,14 @@
 - **Rejected**: a bar at 3, 4, 5 or 6 files: a refusal costs about 12 k price units, the unused part of one call is worth about 7 k.
 - **Reopens**: that script's `outline first` net above 0, as it would be with turns much cheaper or calls much larger.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md`.
+
+## The `LISTS=1` print says the form of an empty place once, and question 4 no longer repeats the trigger's form (2026-12-30, S3153, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S2957 and S3143, not enough because of other reasons: S2957 left the lists' own print uncut, and S3143
+  measured it and changed nothing. **The cause**: the print repeats the task's file and the page as they stand.
+- **Taken**: places not yet filled are left out of the lists printed alone, 6.1% of the print, and its first line gives their form. Question 4
+  of `docs/process/tooling-checklist.md` loses what the trigger's form says, about 325 of its 1,223 characters.
+- **Rejected**: all 1,223 dropped: the rest (count what is so on the day, count what the change can move) stands in no form. Places left out
+  of the reviewer's bundle too: a reviewer must see an empty one.
+- **Reopens**: empty places above 2% of the print, or answers written in another form than the first line gives.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/results.md`.

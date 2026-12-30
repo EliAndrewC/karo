@@ -309,6 +309,10 @@
       "name": "docs/process/question-lists"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "name": "S3153"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/criteria.md",
       "name": ".claude/agents/spec-fidelity.md"
     },
