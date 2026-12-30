@@ -115,11 +115,7 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
@@ -135,10 +131,6 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -146,20 +138,12 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
@@ -183,10 +167,6 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -196,14 +176,6 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/whole.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
@@ -236,10 +208,6 @@
     {
       "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm"
     },
     {
       "file": "scripts/make/measure.mk",
@@ -310,7 +278,6 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
@@ -318,9 +285,6 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/steps.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/whole.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
@@ -334,19 +298,12 @@
     "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
     "rust/guard/shared/lane_facts/src/short_reads.rs",
     "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
-    "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-    "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
-    "scripts/make/measure.mk",
-    "tests/hooks/test-ttt-page-hooks.sh"
+    "scripts/make/measure.mk"
   ],
   "names": [
     {
       "file": "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log.rs"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -462,10 +419,6 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S3116"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "532 T48"
     },
     {
@@ -570,10 +523,6 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2351"
     },
     {
@@ -643,10 +592,6 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3108"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "S3116"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1248,35 +1193,15 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
@@ -1296,47 +1221,11 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/whole.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
@@ -1419,14 +1308,6 @@
       "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
       "file": "scripts/make/measure.mk",
       "rule": "TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -1437,10 +1318,6 @@
     {
       "file": "scripts/make/measure.mk",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "tests/hooks/test-ttt-page-hooks.sh",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
     }
   ]
 }

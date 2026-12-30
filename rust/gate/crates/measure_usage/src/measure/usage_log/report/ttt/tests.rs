@@ -15,8 +15,6 @@ use super::*;
 use crate::measure::shared::samples;
 use steps::{made, Step};
 
-mod form;
-
 // The builder's first second.
 const T0: u64 = NOW - 3000;
 const HOUR_S: u64 = 3600;
@@ -230,11 +228,6 @@ impl World {
 
     // The full report, as the page is made from it.
     fn full(&self, sizes: Sizes<'_>) -> String {
-        whole::shown(&self.marked(sizes))
-    }
-
-    // The same with what its lines cut.
-    fn marked(&self, sizes: Sizes<'_>) -> String {
         let home = self.dir.join("home");
         let homes = (home.join(".claude/projects"), home.as_path());
         let root = self.dir.join("root");
@@ -745,7 +738,7 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
 #[test]
 fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     let brief = known().ask(&[], &some_sizes).stdout;
-    let lines = "\n- F494.T1 (a tool): 2 min 30 s\n- F494.T2: 9 min 0 s\n\nFor a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z\n\nThe report, every step told: file:///";
+    let lines = "\n- F494.T1 (a tool): 2 min 30 s\n- F494.T2: 9 min 0 s\n\nThe report, every step told: file:///";
     let held = brief.contains(&lines.replace("- ", "* ")) && !brief.contains("What it took");
     assert!(held, "{brief}");
     let got = known().ask(&["--lists"], &some_sizes);
@@ -801,8 +794,6 @@ No transcript of its builder is found, so its steps cannot be told.
 What stood out: the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
 Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.
-
-For a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z
 
 The report, every step told: ";
     let told = section(&got.stdout, "2m 30s: F494.T1");
@@ -1222,9 +1213,9 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
 #[test]
 fn the_full_report_is_a_page_the_short_one_names() {
     let text = "# A `b`\n\nwords & <c>\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n## T\n* **1 s: d** e\n  * f\n    * h\n* g\n";
-    let page = page::html(text, &look::Look::default());
-    let want = "</p>\n<h1>A <code>b</code></h1>\n<p>words &amp; &lt;c&gt;</p>\n<table>\n<tr><th>x</th><th>y</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>\n\
-        <h2>T</h2>\n<ul>\n<li><b><span class=\"t t2\">1 s</span>: d</b> e</li>\n<ul>\n<li>f</li>\n<ul>\n<li>h</li>\n</ul>\n</ul>\n<li>g</li>\n</ul>\n</body>\n</html>\n";
+    let page = page::html(text);
+    let want = "<body>\n<h1>A <code>b</code></h1>\n<p>words &amp; &lt;c&gt;</p>\n<table>\n<tr><th>x</th><th>y</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>\n\
+        <h2>T</h2>\n<ul>\n<li><b>1 s: d</b> e</li>\n<ul>\n<li>f</li>\n<ul>\n<li>h</li>\n</ul>\n</ul>\n<li>g</li>\n</ul>\n</body>\n</html>\n";
     assert!(page.ends_with(want), "{page}");
     let w = known();
     let old = w.common().join("karo-ttt-pages/old.html");
@@ -1235,7 +1226,7 @@ fn the_full_report_is_a_page_the_short_one_names() {
     let said = w.ask(&[], &some_sizes).stdout;
     let at = said.trim_end().rsplit("file://").next().unwrap();
     let page = std::fs::read_to_string(at).unwrap();
-    assert!(page.contains("<h2><span class=\"t t4\">2 min 30 s</span>: F494.T1") && !old.exists());
+    assert!(page.contains("<h2>2 min 30 s: F494.T1") && !old.exists());
     std::fs::remove_dir_all(w.common().join("karo-ttt-pages")).unwrap();
     put(&w.common().join("karo-ttt-pages"), "a file");
     let said = w.ask(&[], &some_sizes).stdout;
@@ -1921,7 +1912,7 @@ fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
 // ran alone laid to the group, two runs of one name at once told as one, a run told as a part of
 // another because it lies wholly inside its time, a part of a step told as if beside it, two steps in
 // a row told as side by side, two groups of the same steps told as two, and a short step with no bullet.
-// Asserts TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_together_stands_together.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
     let step = |a: f64, b: f64, step: &str| Step {
@@ -1977,12 +1968,7 @@ fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
     let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
     assert_eq!(told.len(), 1);
     let mut out = String::new();
-    rows(
-        &mut out,
-        1,
-        (&told[0].rows, &told[0].sides),
-        (told[0].secs(), &told[0]),
-    );
+    rows(&mut out, 1, (&told[0].rows, &told[0].sides), told[0].secs());
     let want = "  * 18.0 s: compiling
   * 10.0 s, side by side:
     * 10.0 s: running the tests of lane
@@ -2042,9 +2028,9 @@ fn a_run_beside_a_step_stands_at_its_level() {
         let told = story::stretches(&builder, &[], others, (&Scripts::new(), &Helps::new()));
         let mut out = String::new();
         for s in &told {
-            rows(&mut out, 0, (&s.rows, &s.sides), (s.secs(), s));
+            rows(&mut out, 0, (&s.rows, &s.sides), s.secs());
         }
-        whole::shown(&out)
+        out
     };
     let head = "* 50.0 s, side by side:\n";
     let own = "  * 50.0 s: working out figures with a script (`x.py`)\n";
@@ -2093,7 +2079,7 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
 // THE GM, 2026-12-30 (S3108), of `2.1 s: check run (0 turns)`: "how would it be 0 turns?" and of the page: "lines like `keeping its output for that` are
 // confusing even when reading the bulleted items above and below".
 // Catches a step of no turn on either report, turns that do not come to the total, a make's step whose name nobody wrote, and a title cut.
-// Asserts TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn each_step_has_a_turn_a_name_and_the_turns_add_up() {
     let known = known();
@@ -2200,7 +2186,7 @@ fn a_compile_and_a_test_run_are_each_counted_once_where_they_began() {
 
 // THE GM, 2026-12-30 (S3108): "would the meaning of this item be clear to someone" who does not know our processes.
 // Catches a row of the page that shows a command's own line and no purpose, and a make's own words lost to it.
-// Asserts TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_line_clear_alone.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn a_command_on_the_page_says_its_purpose_and_then_what_ran() {
     let page = |command: &str| calls::on_page(&call("Bash", command), "timing it");

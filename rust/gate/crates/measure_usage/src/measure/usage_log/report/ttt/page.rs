@@ -1,63 +1,46 @@
 // THE WHOLE REPORT AS A PAGE the GM can open (S3043): what [`super::tell`] writes, turned to HTML, in a folder of the repository's common
-// directory beside the task queue's page, with the text form ([`super::text`]) beside it. A file a stretch, so one reader's never replaces another's; those over [`KEPT_S`] old go.
+// directory beside the task queue's page. A file a stretch, so one reader's never replaces another's; those over [`KEPT_S`] old go.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::look::{self, Look};
-use super::text;
-use super::whole::{self, Piece};
-
 const DIR: &str = "karo-ttt-pages";
 // PROCESS: GUESS (a report is read the day it is asked for; it can be made again from the logs)
 const KEPT_S: u64 = 7 * 86_400;
 
-const HEAD: &str = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>The tasks' time, turns and tokens</title>\n<style>\n";
+const HEAD: &str = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>The tasks' time, turns and tokens</title>\n<style>\n\
+    :root { color-scheme: light dark; }\n\
+    body { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; font: 15px/1.5 system-ui, sans-serif; }\n\
+    table { border-collapse: collapse; }\n\
+    td, th { border: 1px solid #8886; padding: 3px 10px; text-align: left; }\n\
+    code { overflow-wrap: anywhere; }\n\
+    </style>\n</head>\n<body>\n";
 
-// A line's text: its code, its bold, and what it cut; `timed` where its times are the report's own.
-fn inline(text: &str, look: &Look, timed: bool) -> String {
-    let mut bold = false;
-    let mut said = |text: &str| {
-        let mut out = String::new();
-        let marks = text.matches('`').count();
-        for (n, piece) in text.split('`').enumerate() {
-            // a mark with no fellow is a letter
-            if n % 2 == 1 && n < marks {
-                out += &look::coded(piece, look);
-                continue;
-            }
-            if n % 2 == 1 {
-                out.push('`');
-            }
-            for (n, piece) in piece.split("**").enumerate() {
-                if n > 0 {
-                    bold = !bold;
-                    out += if bold { "<b>" } else { "</b>" };
-                }
-                out += &look::prose(piece, look, timed);
-            }
-        }
-        out
-    };
+// A line's text: its code and its bold.
+fn inline(text: &str) -> String {
+    let safe = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
     let mut out = String::new();
-    for piece in whole::pieces(text) {
-        out += &match piece {
-            Piece::Said(text) => said(text),
-            Piece::Cut(shown, all) => look::cut(&said(shown), &all),
-        };
+    for (n, piece) in safe.split('`').enumerate() {
+        if n % 2 == 1 {
+            out.push_str(&format!("<code>{piece}</code>"));
+            continue;
+        }
+        for (n, piece) in piece.split("**").enumerate() {
+            let tag = ["", "<b>", "</b>"][if n == 0 { 0 } else { 2 - n % 2 }];
+            out.push_str(tag);
+            out.push_str(piece);
+        }
     }
-    out + if bold { "</b>" } else { "" }
+    out
 }
 
 // The report `text` as a page.
-pub fn html(text: &str, look: &Look) -> String {
-    let mut out = format!(
-        "{HEAD}{}</style>\n</head>\n<body>\n{}",
-        look::STYLE,
-        look::key()
-    );
-    let inline = |text: &str| inline(text, look, true);
+pub fn html(text: &str) -> String {
+    let mut out = HEAD.to_owned();
     // how deep the list stands open, and whether a table does
     let (mut depth, mut table) = (0_usize, false);
     for line in text.lines().filter(|l| !l.starts_with("|---")) {
@@ -79,7 +62,7 @@ pub fn html(text: &str, look: &Look) -> String {
         let said = if let Some(row) = row {
             let cell = if table { "td" } else { "th" };
             let open = if table { "" } else { "<table>\n" };
-            let cells = row.split(" | ").map(&inline);
+            let cells = row.split(" | ").map(inline);
             let cells = cells.map(|c| format!("<{cell}>{c}</{cell}>"));
             format!("{open}<tr>{}</tr>\n", cells.collect::<String>())
         } else if now > 0 {
@@ -89,10 +72,7 @@ pub fn html(text: &str, look: &Look) -> String {
         } else if let Some(title) = line.strip_prefix("# ") {
             format!("<h1>{}</h1>\n", inline(title))
         } else if let Some(title) = line.strip_prefix("> ") {
-            format!(
-                "<blockquote>{}</blockquote>\n",
-                self::inline(title, look, false)
-            )
+            format!("<blockquote>{}</blockquote>\n", inline(title))
         } else if line.is_empty() {
             String::new()
         } else {
@@ -108,11 +88,6 @@ pub fn html(text: &str, look: &Look) -> String {
 // Where the project's folder stands on the GM's own machine, whose browser opens the page, and where it stands here.
 const HOST: (&str, &str) = ("/karo/", "/home/eli/l7r/karo/");
 
-// The name of the page of the stretch `from` to `to`.
-pub fn name((from, to): (&str, &str)) -> String {
-    format!("{from}-to-{to}").replace(':', "")
-}
-
 // The page `at` as the GM opens it.
 pub fn link(at: &Path) -> String {
     let at = at.display().to_string();
@@ -122,23 +97,13 @@ pub fn link(at: &Path) -> String {
     format!("file://{}", host.unwrap_or(at))
 }
 
-// The pages' folder under `common`.
-pub fn dir(common: &Path) -> PathBuf {
-    common.join(DIR)
-}
-
-// Writes the report `text` as the page `name` under `common`, looking as `look` has it, and beside it the two levels of its text form; says
-// where the page is.
-// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm
-pub fn write(common: &Path, name: &str, text: &str, look: &Look) -> Result<PathBuf, String> {
-    let dir = dir(common);
-    let at = dir.join(format!("{name}.html"));
+// Writes the report `text` of the stretch `from` to `to` as a page under `common`, and says where it is.
+pub fn write(common: &Path, (from, to): (&str, &str), text: &str) -> Result<PathBuf, String> {
+    let dir = common.join(DIR);
+    let at = dir.join(format!("{from}-to-{to}.html").replace(':', ""));
     let failed = |e: std::io::Error| format!("{}: {e}", at.display());
     std::fs::create_dir_all(&dir).map_err(failed)?;
-    std::fs::write(&at, html(text, look)).map_err(failed)?;
-    let [first, steps] = text::both(text, name);
-    std::fs::write(dir.join(format!("{name}.txt")), first).map_err(failed)?;
-    std::fs::write(dir.join(format!("{name}{}", text::STEPS)), steps).map_err(failed)?;
+    std::fs::write(&at, html(text)).map_err(failed)?;
     for old in std::fs::read_dir(&dir).map_err(failed)?.flatten() {
         let changed = old.metadata().and_then(|m| m.modified()).ok();
         let age = changed.and_then(|t| t.elapsed().ok());

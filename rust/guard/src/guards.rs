@@ -22,8 +22,7 @@ pub use karo_guard_session::guards::{
 };
 pub use karo_guard_tree_rules::guards::{
     batching_hooks, checks_hooks, discard_hooks, gm_tree_hooks, ledger_hooks, main_tree_hooks,
-    no_branch_hooks, repo_safety_hooks, source_block_hooks, spec_commit_hooks, ttt_page_hooks,
-    wakeup_hooks,
+    no_branch_hooks, repo_safety_hooks, source_block_hooks, spec_commit_hooks, wakeup_hooks,
 };
 pub use karo_guard_upkeep::guards::{clone_sync_hooks, idle_tests_hooks, scratch_sweep_hooks};
 pub use karo_hooks::guards::{

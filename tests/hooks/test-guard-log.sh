@@ -94,7 +94,6 @@ fires guard-file-hooks blocked no-marker pretool "$(edit_in /r/scripts/hooks/gat
 fires guard-file-hooks escaped guard-edit-ok pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: fixing a guard that fires on correct work')"
 fires guard-file-hooks blocked GUARD_EDIT_OK-no-reason pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: why')"
 fires gm-tree-hooks blocked write-in-gm-tree pretool "$(edit_in /host-l7r-repo/gm-assistant/setting/economics.md x)"
-fires ttt-page-hooks blocked page-read pretool "$(bash_in "cat /karo/.git/karo-ttt-pages/a-to-b.html")"
 
 echo "3. an agent's dispatch"
 fires escalation-hooks armed review-dispatched pretool "$(agent_in settlement-review 'DELTA review of Inashiro')"

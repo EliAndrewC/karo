@@ -452,10 +452,14 @@ fn program(runs: &[String]) -> Option<&str> {
 
 // What `call`, whose seconds no step tells, is called on the page: as [`told`] has it, but a command by what it was for, `why`, and then the
 // script or program that ran: its own line tells a reader of neither (the GM, 2026-12-30, S3108).
-// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 pub fn on_page(call: &Call, why: &str) -> String {
-    if !by_program(call) {
-        return told(call);
+    let row = told(call);
+    if !["running `", "running a program"]
+        .iter()
+        .any(|r| row.starts_with(r))
+    {
+        return row;
     }
     let runs = runs(&bare(&call.command));
     match script(&runs).or_else(|| program(&runs).map(str::to_owned)) {
@@ -466,14 +470,6 @@ pub fn on_page(call: &Call, why: &str) -> String {
         Some(name) if !name.starts_with('$') => format!("{why} (`{name}`)"),
         _ => why.to_owned(),
     }
-}
-
-// Whether [`on_page`] says `call` by its purpose and its program: its own line is then the whole that the page keeps behind it.
-pub fn by_program(call: &Call) -> bool {
-    let row = told(call);
-    ["running `", "running a program"]
-        .iter()
-        .any(|r| row.starts_with(r))
 }
 
 // The file name of the script that the command whose parts are `runs` ran.

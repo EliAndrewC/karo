@@ -178,17 +178,3 @@
   terminal". The looks that read a figure off it ask with `LISTS=1`.
 - **Rejected**: the counts told only where a step has more than one: a reader who adds them up would have to know that.
 - **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3108 trigger.
-
-## 2026-12-30: a cut command shows whole under the mouse, and a model reads a text form (S3116)
-
-- **Weighed**: a further attempt after S3108, S3083 and S3043, not enough because the rule was too loose: it gave the GM the page and named no form for a model,
-  which read the page's 66,923 characters, tags and all. The GM: "you always (in an enforced way) read the cheaper version".
-- **Taken**: `ttt_page_for_the_gm`: `make ttt` writes the text form beside the page, in two levels. Of S2457 and S2431 the first is 11,046 characters, the second
-  204,581 with every whole command, the page 247,177. `ttt-page-hooks` refuses a model's read of a page: of 60 past commands that name the
-  folder it stops the 41 that read one.
-- **Taken**: `ttt_shows_where_time_goes`: what a line cuts stands whole under the mouse. S3108 took a command's own line off the page; it is not back on the line.
-- **Taken**: `ttt_told_one_way`: inline code, six colors of times and links to tasks, in `look.rs` alone, the address from `.settings/project/names.toml`.
-- **Taken**: the aims are five rules of their own, `ttt_line_clear_alone`, `ttt_nothing_reads_wrong` and `ttt_together_stands_together` among them; they had stood in
-  history lines or nowhere.
-- **Rejected**: one level of text without the tags: they were 24% of the page, and its small steps most of the rest.
-- **Reopens**: a look's miss on any of the three figures of the S3116 trigger.
