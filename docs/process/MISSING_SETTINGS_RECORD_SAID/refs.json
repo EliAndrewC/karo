@@ -498,6 +498,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
       "name": "rust/gate/crates/measure"
     },
     {
@@ -531,6 +535,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
       "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
