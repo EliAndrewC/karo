@@ -1488,7 +1488,13 @@
         "rust-test",
         "task-add"
       ],
-      "bytes": 2641
+      "bytes": 2641,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2026-12-30T212022Z",
+        "on": "2026-12-30",
+        "key": "a7f16456da3d3450"
+      }
     },
     {
       "step": "read: docs/instructions/builder/repair.md",
