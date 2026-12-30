@@ -56,3 +56,28 @@ Okay yeah, running through all of the mechanical stuff seems good.  And then it 
 Please explain the guard message review you mentioned.
 
 I'mn curious whether you think validation is the correct place for those rule checks. Using 5% of our weekly usage for such a thing sounds questionable unless we think there are a **lot** of serious non-edge case issues. To meet our threshold, that would imply like over a thousand edge cases and literally hundreds of serious bugs.  Which... seems unlikely?  So should that even be done here?  Should that be part of our builders?  Our process reviews when they perform measurements?  Somewhere else?  An independent audit performed once every few months but not on an ongoing basis?  What do you think?
+
+## The GM, 2026-12-30, 5:51 PM ET (verbatim)
+
+Regardless, it sounds like "no model-based checks in validation" is indeed the correct approach.  Does that make it doable to make these changes to our validation process and do a single test validation between now and our 10pm reset?  It would be nice to have our stuff landed on main with the mechanical stuff and tests passing even if we leave validation turned off until 534 is worked in full.
+
+## The GM, 2026-12-30, 5:53 PM ET (verbatim)
+
+Please cancel the automatic 10:15pm switchover because I'm not 100% sure I'll be at my computer and don't want things to start up if I'm not here.  I'll let you know after 10pm when we should turn the scheduler back on to full and proceed with our queued tasks in the order we've discussed.
+
+## The GM, 2026-12-30, 5:57 PM ET (verbatim)
+
+Sounds good. I'm stepping away soon, but it sounds like we expect to:
+-> finish feature 533
+-> update our validation process to remove all model checks and attempt to run through all the remaining mechanical stuff in order to land something clean on main (including fix-up tasks if they don't look prohibitively expensive)
+-> wait until I give the go-ahead for everything else later tonight
+
+Does that sound right?
+
+## The GM, 2026-12-30, 6:01 PM ET (verbatim)
+
+Gotcha, so we will do everything that the new validation process **will** do once it has changed, but are not actually running through validation, which will remain switched off until 534 is worked, which won't happen automatically since I want to talk more about it.  Although: do you think what we've already discussed will be enough for a non-broken validation process?  I think it might be, or at least would be worth checking after the 10pm switchover, i.e. maybe we should do the spec review and start 534 after the 10pm go-ahead. What do you think?
+
+## The GM, 2026-12-30, 6:02 PM ET (verbatim)
+
+What you're saying sounds good.  Is that all captured in 534 as of now?
