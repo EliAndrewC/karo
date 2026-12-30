@@ -13,7 +13,8 @@
 //
 // A TICK ON DEVELOP IS THE LANDING: a box ticked in its hand-in reaches `develop` with its work, and the lane batch that later lands it on main ticks
 // nothing, though its `make land` end line still names it. So `develop`'s first parent is read beside HEAD's (the root's checkout, on
-// main), each task at its EARLIEST tick of either, from the read-back's start, so a task ticked before the window is known as such. A
+// main) in one `git log`, which reads a commit both hold once - nearly every one is on both, and a log of each took twice the time
+// (S3109) - each task at its EARLIEST tick of either, from the read-back's start, so a task ticked before the window is known as such. A
 // task is landed at its earliest tick where one was read - inside the window, never at a later `make land` end line, and not landed in
 // the window where that tick came before it; a task `make land` landed in the window with no tick read keeps that landing's time.
 // PROCESS: TASK_TICK_BRANCH.done_on_develop
@@ -78,17 +79,7 @@ const REVS: [&str; 2] = ["develop", "HEAD"];
 //
 // git's output that is not UTF-8.
 pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Key)>, Raised> {
-    let mut out: Vec<(f64, Key)> = Vec::new();
-    for rev in REVS {
-        for (t, k) in on_rev(root, rev, window, only)? {
-            match out.iter_mut().find(|(_, x)| *x == k) {
-                Some(seen) => seen.0 = seen.0.min(t),
-                None => out.push((t, k)),
-            }
-        }
-    }
-    out.sort_by(|a, b| a.0.total_cmp(&b.0));
-    Ok(out)
+    on_revs(root, &REVS, window, only)
 }
 
 // [`ticks`] on `develop` alone: the tasks done there, for the usage log's report.
@@ -97,13 +88,13 @@ pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Ke
 //
 // git's output that is not UTF-8.
 pub fn on_develop(root: &Path, window: (f64, f64)) -> Result<Vec<(f64, Key)>, Raised> {
-    on_rev(root, REVS[0], window, "")
+    on_revs(root, &REVS[..1], window, "")
 }
 
-// [`ticks`] on the one branch `rev`.
-fn on_rev(
+// [`ticks`] on the branches `revs`.
+fn on_revs(
     root: &Path,
-    rev: &str,
+    revs: &[&str],
     (lo, hi): (f64, f64),
     only: &str,
 ) -> Result<Vec<(f64, Key)>, Raised> {
@@ -111,10 +102,11 @@ fn on_rev(
         format!("--since={}", iso_of(lo)),
         format!("--until={}", iso_of(hi)),
     );
-    let log = box_log(
-        root,
+    // a branch there is none of is passed over, where git would refuse the whole log for it
+    let args = [
+        &["--ignore-missing"],
+        revs,
         &[
-            rev,
             "--first-parent",
             "--diff-merges=first-parent",
             "-p",
@@ -126,7 +118,9 @@ fn on_rev(
             "--",
             "specs/",
         ],
-    )?;
+    ]
+    .concat();
+    let log = box_log(root, &args)?;
     // each commit's (time, open boxes left), oldest first, and every ticked box the window added
     let (mut commits, mut ticked): (Vec<(f64, Vec<Key>)>, BTreeSet<Key>) =
         (Vec::new(), BTreeSet::new());
@@ -142,10 +136,14 @@ fn on_rev(
     {
         let number = k.0.split('-').next().unwrap_or_default();
         let kept = only.is_empty() || number == only || k.0 == only;
-        if kept && ticked.contains(&k) && !out.iter().any(|(_, x)| *x == k) {
-            out.push((t, k));
+        if kept && ticked.contains(&k) {
+            match out.iter_mut().find(|(_, x)| *x == k) {
+                Some(seen) => seen.0 = seen.0.min(t),
+                None => out.push((t, k)),
+            }
         }
     }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
     Ok(out)
 }
 

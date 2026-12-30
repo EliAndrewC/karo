@@ -90,6 +90,37 @@ fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
     assert_eq!(ticked::ticks(&d, window, "451-x").unwrap(), [one]);
 }
 
+// Red if a tick on one of the two branches alone were missed, if one both hold were told twice or at its later time, or if a missing
+// `develop` read HEAD's ticks as its own or kept HEAD's from being read.
+#[test]
+fn the_two_branches_are_read_as_one_history() {
+    let d = crate::checks::scratch("shared-ticks-two");
+    let commit = |at: &str, open: &str, done: &str| {
+        task_files(&d.join("specs/open/features/451-x"), open);
+        put(&d, "specs/open/features/451-x/tasks-done.md", done);
+        git_at(&d, at, &["add", "-A"]);
+        git_at(&d, at, &["commit", "-q", "-m", "x"]);
+    };
+    let (t0, t5) = ("2026-11-25T10:00:00Z", "2026-11-25T10:05:00Z");
+    let (t6, t7) = ("2026-11-25T10:06:00Z", "2026-11-25T10:07:00Z");
+    git_at(&d, t0, &["init", "-q", "-b", "main"]);
+    commit(t0, "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n", "");
+    commit(t5, "- [ ] T2 two\n- [ ] T3 three\n", "- [x] T1 one\n");
+    let at = |t: &str| ts(t).unwrap();
+    let window = (at("2026-11-25T10:01:00Z"), at("2026-11-25T11:00:00Z"));
+    let tick = |t: &str, id: &str| (at(t), key("451-x", id));
+    // no `develop` yet
+    assert!(ticked::on_develop(&d, window).unwrap().is_empty());
+    assert_eq!(ticked::ticks(&d, window, "").unwrap(), [tick(t5, "T1")]);
+    git_at(&d, t5, &["checkout", "-q", "-b", "develop"]);
+    commit(t6, "- [ ] T3 three\n", "- [x] T1 one\n- [x] T2 two\n");
+    git_at(&d, t6, &["checkout", "-q", "main"]);
+    commit(t7, "", "- [x] T1 one\n- [x] T2 two\n- [x] T3 three\n");
+    let all = [tick(t5, "T1"), tick(t6, "T2"), tick(t7, "T3")];
+    assert_eq!(ticked::ticks(&d, window, "").unwrap(), all);
+    assert_eq!(ticked::on_develop(&d, window).unwrap(), all[..2]);
+}
+
 // The landings of `make land` with the ticks beside them: a tick of a landed task moves it to the tick's time, one before the window
 // takes it out, and a tick with no landing is one.
 #[test]
