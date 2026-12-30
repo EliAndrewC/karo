@@ -25,7 +25,6 @@
   {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
 {% else %}
   {% if promotion_queued %}promotion: {{ promotion_queued }} queued{% else %}promotion queue empty{% endif %}
-  {% if promotion_stuck %}({{ stuck(promotion_stuck, promotion_stuck_repair, promotion_stuck_state) }}){% endif %}
   {% if promotion_rebuilding %}(rebuilding tools{{ since(promotion_rebuilding_since) }}){% endif %}
 {% endif %}
 {% if main_waits %}

@@ -11,8 +11,6 @@
 // - The run list wholly on `develop`, and then on `origin/main`: the runner's `run-landed` lines.
 // - A stall with nothing alive working on it. An `owed` line whose `why` is in [`STALLS`] is held while [`Quiet::alive`] says
 //   that something works the lane. It is read again every poll, so a line written while the lane worked wakes once nothing does.
-// - A promotion's red whose cause is being searched ([`UNNAMED`]) with no runner left to search on. The search's own end is said by
-//   a line of its own, whether it names a change or finds the red mended, so the first line asks nothing meanwhile ([`searched`]).
 // - The claims a hand-in owes ([`CLAIMS`]) while validation is on. Off, no batch takes the change and nothing waits for the round.
 //   This too is read every poll, so the line wakes at the first one after validation is on.
 //
@@ -37,8 +35,6 @@ use crate::lines::STOPPED;
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const STALLS: [&str; 1] = [karo_lane::lane_wake::heartbeat::WHY];
 
-// The field of the `owed` line written as the search for a promotion red's cause starts (`lane_tier`'s `snapshot/red/unnamed.rs`).
-pub const UNNAMED: &str = "unnamed";
 // The field of the `owed` line of a hand-in that owes a claims check: the claims (`land_hand_in`'s `hand_in/claims_owed.rs`).
 pub const CLAIMS: &str = "claims";
 
@@ -47,8 +43,6 @@ pub const CLAIMS: &str = "claims";
 pub struct Quiet<'a> {
     // Whether anything alive works the lane ([`alive`]).
     pub alive: &'a dyn Fn() -> bool,
-    // Whether promotion's runner lives, or is about to be started again ([`searches`]).
-    pub searches: &'a dyn Fn() -> bool,
     // Whether validation is stopped ([`unvalidated`]).
     pub unvalidated: &'a dyn Fn() -> bool,
 }
@@ -63,26 +57,10 @@ pub fn wakes(l: &Value, q: &Quiet) -> bool {
     if STALLS.contains(&l["why"].as_str().unwrap_or_default()) {
         return !(q.alive)();
     }
-    if l[UNNAMED] == true {
-        return !(q.searches)();
-    }
     if l[CLAIMS].is_array() {
         return !(q.unvalidated)();
     }
     !builders(l)
-}
-
-// Whether the search that the line `l` says has started is over by the lane's lines `after` it: promotion's runner wrote another
-// `owed` line of the same snapshot, moved `develop`, took a new snapshot or stopped. An `owed` line says itself what
-// it asks, and a runner that stopped takes a new snapshot when it starts again, whose own red is searched and said anew.
-#[must_use]
-pub fn searched(l: &Value, after: &[Value]) -> bool {
-    l[UNNAMED] == true
-        && after.iter().filter(|x| x["tier"] == l["tier"]).any(|x| {
-            let event = x["event"].as_str().unwrap_or_default();
-            ["snapshot", "moved", "kept", "stop"].contains(&event)
-                || event == "owed" && x["id"] == l["id"]
-        })
 }
 
 // Whether the `owed` line `l` names work a builder takes: the one `repair` it filed or appended to, or reds `appended` to a fix-up.
@@ -95,10 +73,9 @@ pub fn builders(l: &Value) -> bool {
 #[must_use]
 pub fn owes(unread: &[Value], q: &Quiet) -> bool {
     // each asked once a poll, and only where a line it bears on is held
-    let [alive, searches, unvalidated] = [const { OnceCell::new() }; 3];
+    let [alive, unvalidated] = [const { OnceCell::new() }; 2];
     let q = Quiet {
         alive: &|| *alive.get_or_init(|| (q.alive)()),
-        searches: &|| *searches.get_or_init(|| (q.searches)()),
         unvalidated: &|| *unvalidated.get_or_init(|| (q.unvalidated)()),
     };
     unread.iter().any(|l| wakes(l, &q))
@@ -119,13 +96,12 @@ pub fn alive(common: &Path, builds: &dyn Fn() -> bool) -> bool {
     crate::locks::held(common)
         // a supervisor holds its lock while it waits to start its runner again
         || crate::supervised::held(common, crate::supervised::Which::Lane)
-        || searches(common)
+        || promotes(common)
         || builds()
 }
 
 // Whether promotion's runner of `common` lives, by its lock, or its supervisor, which starts it again.
-#[must_use]
-pub fn searches(common: &Path) -> bool {
+fn promotes(common: &Path) -> bool {
     crate::supervised::held(common, crate::supervised::Which::Check)
         || (promotion::tier_alive_of(common))()
 }

@@ -113,6 +113,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/RED_BATCH_SEARCH/history.md",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
     "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/STATUS_SEGMENT_KEPT/refs.json",
@@ -341,6 +343,10 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
     {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
+    },
+    {
       "file": "docs/process/audits/status-builders-active.md",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -431,6 +437,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/active.rs",

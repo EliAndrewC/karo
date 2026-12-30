@@ -469,7 +469,7 @@ fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String
 }
 
 // The lane log's event of a red run again on `staging`'s tip. The landing tier writes it for a batch's red (`lane_snapshot`'s
-// `recheck.rs`), the correctness tier for a repair's (`lane_tier`'s `red/tip.rs`), which names its `repair`.
+// `recheck.rs`). Promotion wrote it for a repair's too, naming the `repair`, until 533 T06.
 pub const RECHECK: &str = "recheck";
 
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed

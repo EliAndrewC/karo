@@ -550,7 +550,7 @@ fn the_second_tree_s_build_is_started_beside_the_runner_and_an_error_is_said() {
     let dir = TempDir::new("check-second-built");
     super::second_built(&dir, &|_| None);
     std::fs::create_dir_all(dir.join("karo-lane")).unwrap();
-    crate::tier::line(&dir, "probe", &json!({"crate": "rust/a"})).unwrap();
+    crate::tier::line(&dir, "asked-develop", &json!({"crate": "rust/a"})).unwrap();
     let home = dir.join("home").display().to_string();
     super::second_built(&dir, &|n| (n == "HOME").then(|| home.clone()));
     let began = std::time::Instant::now();

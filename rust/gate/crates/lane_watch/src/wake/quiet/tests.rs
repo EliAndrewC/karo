@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S, STOPPED};
-use super::{alive, builds, on, owes, searched, searches, unvalidated, wakes, Quiet};
+use super::{alive, builds, on, owes, unvalidated, wakes, Quiet};
 use crate::log;
 
 const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/guard lint) - appended to its one fix-up (repair r483) while the runner's builder works on it";
@@ -39,7 +39,6 @@ fn no() -> bool {
 // The lane at work, its search going on and validation stopped: every line the quiet wait may hold is held.
 const QUIET: Quiet<'static> = Quiet {
     alive: &yes,
-    searches: &yes,
     unvalidated: &yes,
 };
 
@@ -338,62 +337,14 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     assert!(alive(&common, &|| builds(&common, &proc)));
 }
 
-// The line said as the search for a red's cause starts, `id` its snapshot's.
-fn unnamed(id: &str) -> Value {
-    json!({"event": "owed", "tier": "check", "id": id, "why": "check-red", "unnamed": true, "line": "searching"})
-}
-
-// Catches a red said while the runner still searches for its cause, and one left unsaid once no runner is left to search.
+// Catches a red line of promotion's that names no builder kept from the session, as one was while the search for its cause went on.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
-fn a_red_being_searched_wakes_only_with_no_runner_left_to_search() {
-    let l = unnamed("check-1");
+fn a_promotion_s_red_with_no_repair_wakes_whatever_works() {
+    let mut l = json!({"event": "owed", "tier": "check", "id": "check-1", "why": "check-red", "unnamed": true, "line": "red"});
+    assert!(wakes(&l, &QUIET));
+    l["repair"] = json!("r1");
     assert!(!wakes(&l, &QUIET));
-    let gone = Quiet {
-        searches: &no,
-        ..QUIET
-    };
-    assert!(wakes(&l, &gone));
-    // the runner's own error is said whatever the line
-    let mut stopped = l;
-    stopped[STOPPED] = json!(true);
-    assert!(wakes(&stopped, &QUIET));
-}
-
-// Catches a wake for a search already over, whose end has a line of its own.
-// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
-#[test]
-fn a_search_is_over_at_its_end_and_not_at_its_steps_or_another_s() {
-    let l = unnamed("check-1");
-    let line = |event: &str, id: &str| json!({"event": event, "tier": "check", "id": id});
-    for event in ["snapshot", "moved", "kept", "stop", "owed"] {
-        assert!(searched(&l, &[line(event, "check-1")]), "{event}");
-    }
-    let mains = json!({"event": "stop"});
-    let going = [
-        line("run", "check-1"),
-        line("owed", "check-0"),
-        mains.clone(),
-    ];
-    assert!(!searched(&l, &going));
-    assert!(!searched(&mains, &[line("stop", "check-1")]));
-}
-
-// The same through the wait: with no runner alive the line of a search going on ends it at once, and one whose search ended is
-// passed over, so that the next line is what wakes.
-// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
-#[test]
-fn a_dead_runner_s_search_ends_the_wait_and_an_ended_one_does_not() {
-    let t = told::dir("lane-wake-quiet-search");
-    let common = t.path().join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    owed(&common, &unnamed("check-1"));
-    let unread = super::super::unread_owed(&common);
-    assert_eq!(unread.len(), 1);
-    assert!(!searches(&common));
-    let mended = json!({"tier": "check", "id": "check-1", "info": true, "line": "mended"});
-    owed(&common, &mended);
-    assert!(super::super::unread_owed(&common).is_empty());
 }
 
 // Catches a claims check asked of the session while validation is stopped and nothing waits for it, and one left unsaid once it is on.

@@ -77,9 +77,8 @@ use serde_json::Value;
 
 use crate::place::{package_of, Place};
 
-pub use another::{another, another_of, shown, tests_alone};
+pub use another::{another, shown, tests_alone};
 pub use cases::{cases, suites, Case};
-pub use contested::{contested, Contested};
 
 // The Phase steps whose red is a unit of its crates.
 pub const STEPS: &[&str] = &[
@@ -187,17 +186,8 @@ impl Red {
                 .is_some_and(|u| u.ends_with(' '))
     }
 
-    // The crates' directories of a red `test` Phase line. None for any other unit.
-    #[must_use]
-    pub fn tested_crates(&self) -> &[String] {
-        match &self.kind {
-            Kind::Crates(dirs) if self.unit.ends_with(" test") => dirs,
-            _ => &[],
-        }
-    }
-
-    // The crates' directories of a red `test` or `build` Phase line: what the correctness tier runs on `develop` alone, since a crate that
-    // does not build there is `develop`'s own red as a failing test is. None for any other unit.
+    // The crates' directories of a red `test` or `build` Phase line: what validation runs without the changes a red is
+    // placed on, since a crate that does not build there either is no change's red. None for any other unit.
     #[must_use]
     pub fn probed_crates(&self) -> &[String] {
         match &self.kind {
@@ -961,10 +951,8 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
 }
 
 pub mod afresh;
-pub mod alike;
 mod another;
 mod cases;
-mod contested;
 pub mod failed;
 mod findings;
 mod named;

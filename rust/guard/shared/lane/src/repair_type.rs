@@ -48,8 +48,7 @@ pub const WHY_SPENT: &str = "spent";
 // `main` as a red merge's entry is, and handed out at `staging` with that delta picked onto it, the conflict kept for the
 // builder; open until answered. Without it the carry would be left to the coordinating session, which may not make one.
 pub const WHY_ENDED: &str = "ended";
-// The `why` of the correctness tier's repair of a red its bisection left behind a red merge of main
-// (`rust/gate/crates/lane_tier/src/snapshot/red/hand_ins.rs`): the units red in the snapshot and not in the merge's own prefix,
+// The `why` of the repair of a red that promotion's search left behind a red merge of main, filed by nothing since 533 T06: the units red in the snapshot and not in the merge's own prefix,
 // so the hand-ins', or the whole red where the merge's repair was already handed in. Filed with no `eject` line and no task, held
 // under `main` and handed out at `staging`'s tip as develop's own red is, open until answered. Without it such a red would be
 // taken as the answered repair's, and develop would stand still with nothing naming it.

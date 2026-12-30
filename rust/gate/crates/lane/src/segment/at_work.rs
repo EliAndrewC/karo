@@ -1,6 +1,6 @@
 // Whether the correctness tier's runner has a check running now. An `owed` line alone does not say that promotion is stuck: the
-// runner may owe one red's repair and go on to place the snapshot's other reds, or ask an open red again on `staging`'s tip, and
-// the log says nothing of such a run until it ends. The machine's processes do.
+// runner may owe one red's repair and still have a check running, and the log says nothing of such a run until it ends. The machine's
+// processes do.
 
 use std::path::Path;
 

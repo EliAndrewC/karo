@@ -33,7 +33,6 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
     let wakes = |stopped: bool| {
         let q = Quiet {
             alive: &|| true,
-            searches: &|| true,
             unvalidated: &|| stopped,
         };
         quiet::wakes(l, &q)

@@ -106,15 +106,12 @@ fn the_tracked_format_reads_as_it_did_with_nothing_open() {
     let alone = "0 / 0 builders (waiting: b9) · ";
     assert_eq!(said(&text, &waits), both.replacen(head, alone, 1));
     f.count("promotion_queued", 2);
-    f.set("promotion_stuck", "ejected change");
-    f.set("promotion_stuck_repair", "r634");
-    f.set("promotion_stuck_state", "running");
     f.set("main_waits", true);
     f.count("validation_queued", 4);
     f.set("validation_stuck", "main conflict");
     f.set("validation_rebuilding", true);
     f.set("validation_rebuilding_since", "8:22");
-    let held = "promotion: 2 queued (stuck - ejected change: r634 running) · main change waiting on its conflict's repair · ";
+    let held = "promotion: 2 queued · main change waiting on its conflict's repair · ";
     assert_eq!(
         said(&text, &f),
         format!("{head}{held}validation: 4 queued (stuck - main conflict) (rebuilding tools since 8:22)")

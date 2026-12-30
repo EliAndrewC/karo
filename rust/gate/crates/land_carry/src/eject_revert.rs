@@ -648,8 +648,8 @@ fn carried_back(
 }
 
 // Holds a change that is not reverted for the round arbiter's `trigger`: no repair is filed, since the ruling files its one. The `eject`
-// line keeps the red's `why`, by which the tripwire counts it, and has the mark [`ON_TOP`] and the red's units, by which the correctness
-// tier knows a change that still stands on `staging` (`rust/gate/crates/lane_tier/src/snapshot/unreverted.rs`).
+// line keeps the red's `why`, by which the tripwire counts it, and has the mark [`ON_TOP`], since the change still stands on `staging`, and
+// the red's units.
 fn held_unreverted(
     common: &Path,
     now: &str,

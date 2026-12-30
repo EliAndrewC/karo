@@ -44,9 +44,9 @@
 // A repair of a task whose own run-list builder is still at work starts no second one: that builder is told of it ([`told`]), and takes it
 // up in its tree.
 //
-// DECISION: three lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
+// DECISION: two lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
 // since that repair's builder may be running on a brief that did not name this change. A change the tripwire holds has no repair;
-// it is the round arbiter's. A red the tier cannot eject has none either (`red/stuck.rs`).
+// it is the round arbiter's.
 
 mod told;
 

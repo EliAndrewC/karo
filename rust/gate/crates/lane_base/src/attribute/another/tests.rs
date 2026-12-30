@@ -1,6 +1,6 @@
 // Which part's red is the whole's, over a real snapshot's own words.
 
-use super::{another, another_of, shown, tests_alone};
+use super::{another, shown, tests_alone};
 
 // A failing test's line, as cargo writes it.
 fn panicked(test: &str, file: &str) -> String {
@@ -76,20 +76,6 @@ fn a_suite_s_or_a_check_s_case_is_matched_by_its_unit() {
         |line: u32| format!("pipe-race: scripts/a.sh:{line}: x\nhooks-test FAILED: pipe-race\n");
     let of = units(&["scripts/a.sh named by pipe-race"]);
     assert!(!another((&finding(6), &of), &finding(9), &|| of.clone()));
-}
-
-// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
-#[test]
-fn a_unit_red_on_both_sides_is_another_red_only_where_each_names_its_tests() {
-    let sibling = stall().replace("each_mode", "one_mode");
-    assert!(another_of(&stall(), &sibling, STALL));
-    assert!(!another_of(
-        &stall(),
-        &format!("{sibling}{}", stall()),
-        STALL
-    ));
-    assert!(!another_of(&stall(), &notes(), STALL));
-    assert!(!another_of("", &sibling, STALL));
 }
 
 #[test]

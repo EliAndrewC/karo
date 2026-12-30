@@ -69,14 +69,12 @@ impl Kind {
 //   those whose question is younger, `empty` the rest and `empty_why` their tasks, each with why nobody works on it, `queued` the tasks that wait for a builder,
 //   `designated` whether `make designate` stands, when `queued` counts its work alone,
 //   `on_hold` each category of tasks on hold with how many wait for it (`97 research`);
-// - `promoting_state` an open snapshot's state (`checking`, `testing`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
+// - `promoting_state` an open snapshot's state (`checking`, `testing`, `checking a red`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
 //   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `landed_at` and `landed_minutes` the same of
 //   promotion's last move of `develop`, beside an open snapshot; `promoting_causes` a stuck one's causes, each a
 //   `cause`, `repair` and `state` ([`super::stuck::Held::value`]); `promotion_queued` the other hand-ins on `staging` alone,
 //   which with no snapshot open is all of them;
-// - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open: the cause
-//   (`ejected change`), its repair and the repair's state, or `arbiter asked` with no repair;
 // - `promotion_rebuilding` the flag of its runner rebuilding its tools, `_since` and `_minutes` the start of that;
 // - `main_waits` the flag of main's change waiting on a repair, `main_waits_repair` and `main_waits_state` that repair and its
 //   state, where one is named;
@@ -118,9 +116,6 @@ pub(super) const NAMES: &[(&str, Kind)] = &[
     ("promoting_run", Kind::Number),
     ("promoting_causes", Kind::List),
     ("promotion_queued", Kind::Number),
-    ("promotion_stuck", Kind::Text),
-    ("promotion_stuck_repair", Kind::Text),
-    ("promotion_stuck_state", Kind::Text),
     ("promotion_rebuilding", Kind::Flag),
     ("promotion_rebuilding_since", Kind::Text),
     ("promotion_rebuilding_minutes", Kind::Number),
@@ -310,13 +305,13 @@ fn keep(kept: &Path, text: &str) {
 }
 
 // The names a state's field takes, for [`samples`]: each value the code gives it.
-pub(super) const STATES: [(&str, &[&str]); 5] = [
+pub(super) const STATES: [(&str, &[&str]); 4] = [
     (
         "promoting_state",
         &[
             "checking",
             "testing",
-            "finding bad commit",
+            "checking a red",
             "rechecking",
             "stuck",
             "stopped",
@@ -325,16 +320,6 @@ pub(super) const STATES: [(&str, &[&str]); 5] = [
     (
         "validating_state",
         &["gate", "rechecking", "pushing", "splitting", "ejecting"],
-    ),
-    (
-        "promotion_stuck_state",
-        &[
-            "queued",
-            "running",
-            "handed in",
-            "ended, coordinator alerted",
-            "arbiter asked",
-        ],
     ),
     ("main_waits_state", REPAIR),
     ("validation_stuck_state", REPAIR),

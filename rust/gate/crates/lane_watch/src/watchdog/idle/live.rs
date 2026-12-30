@@ -4,13 +4,11 @@
 use std::path::Path;
 
 use karo_lane::deliberate;
-use karo_lane::lane_log::promotion::held_short;
 use karo_queue::builder_queue::repairs;
 use karo_queue::handout::idle::left::waits_behind;
 
 use super::{idle, Bounds, Repair, Seen, Staged, TASK};
 use crate::supervised::{self, Which};
-use crate::tier::TIER;
 use crate::wake::promotion::{tier_alive_of, unheld_of};
 use crate::watchdog::progress::live::arrived;
 use crate::watchdog::Finding;
@@ -91,10 +89,6 @@ fn holding(common: &Path, now: f64) {
 pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
     let staged = staged(common)?;
     let lines = crate::log::read(common);
-    let short = || {
-        let own = lines.iter().rev().filter(|l| l["tier"] == TIER);
-        held_short(own, common).map(|w| w["repair"].as_str().unwrap_or_default().to_owned())
-    };
     let seen = Seen {
         lines: &lines,
         staged: &staged,
@@ -103,7 +97,6 @@ pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
         hold: karo_lane::lane_hold::read(common)
             .filter(|_| deliberate::held(common, deliberate::Tier::Promotion))
             .map(|h| h.said(now)),
-        short: &short,
         repair: &|id| repair(common, id),
         held: held(common),
         holding: &|| holding(common, now),

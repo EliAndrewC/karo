@@ -62,7 +62,8 @@ fn the_minutes_since_a_start_reach_the_template_as_a_number() {
     assert_eq!(whole(root), "checking #1 for 1h35, slow rebuild: 12 min\n");
 }
 
-// When promotion last moved `develop`, a prefix of a red snapshot's among its moves: the newest one's time, and nothing before any.
+// When promotion last moved `develop`: the newest move's time, and nothing before any.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
 #[test]
 fn the_last_landing_reaches_the_template_as_a_time_and_its_minutes() {
     let dir = repo("lane-segment-format-landed");
@@ -73,7 +74,7 @@ fn the_last_landing_reaches_the_template_as_a_time_and_its_minutes() {
         "{% if landed_at %}landed {{ landed_at }}, {{ landed_minutes > 1000 }}{% else %}none landed{% endif %}\n",
     );
     let snapshot = |id: &str| json!({"utc": "2026-12-21T14:00:30Z", "event": "snapshot", "tier": "check", "id": id, "changes": ["p", "q"]});
-    let moved = |utc: &str| json!({"utc": utc, "event": "moved", "tier": "check", "id": "check-1", "prefix": 1});
+    let moved = |utc: &str| json!({"utc": utc, "event": "moved", "tier": "check", "id": "check-1"});
     let mut log = vec![snapshot("check-1")];
     super::lines(root, &log);
     assert_eq!(whole(root), "none landed\n");

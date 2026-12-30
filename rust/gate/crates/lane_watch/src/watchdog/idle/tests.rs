@@ -35,6 +35,18 @@ fn change(since: f64) -> Staged {
     }
 }
 
+// A red batch of `staging`'s very tip, which filed `repair`.
+fn red_tip(repair: &str) -> Vec<Value> {
+    let id = json!({"id": "check-3880"});
+    let run = json!({"id": "check-3880", "snapshot": "tip", "code": 2, "red": ["x"]});
+    let owed = json!({"id": "check-3880", "why": "check-red", "repair": repair});
+    vec![
+        line("17:59:52", "snapshot", &id),
+        line("18:18:28", "run", &run),
+        line("18:18:30", "owed", &owed),
+    ]
+}
+
 // What a live runner with nothing held shows over `lines`.
 fn seen<'a>(lines: &'a [Value], staged: &'a Staged) -> Seen<'a> {
     Seen {
@@ -43,7 +55,6 @@ fn seen<'a>(lines: &'a [Value], staged: &'a Staged) -> Seen<'a> {
         runner: true,
         supervisor: true,
         hold: None,
-        short: &|| None,
         repair: &|_| Repair::Closed,
         held: None,
         holding: &|| (),
@@ -110,12 +121,12 @@ fn the_clock_is_the_later_of_the_last_end_and_the_oldest_arrival() {
     assert_eq!(idle(&seen(&lines[..1], &c), &[], t("23:00:00"), &B), None);
 }
 
-// A red batch is in work while its cause is searched for, and over at the line that files its repair or finds it mended, or at the
+// A red batch is in work until its repair is filed, and over at the line that files its repair or finds it mended, or at the
 // runner's next round. Another batch's late line ends nothing. With no runner a batch is over at its last line, and a tier that never
 // wrote a line has been idle from the start.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
 #[test]
-fn a_red_batch_is_over_only_once_its_search_is() {
+fn a_red_batch_is_over_only_once_its_repair_is_filed() {
     let red = |utc: &str, more: Value| {
         let mut m = json!({"id": "c2", "code": 2, "red": ["rust-changed"]});
         for (k, v) in more.as_object().unwrap() {
@@ -130,7 +141,7 @@ fn a_red_batch_is_over_only_once_its_search_is() {
         }
         line(utc, "owed", &m)
     };
-    let search = vec![
+    let going = vec![
         line("10:00:00", "snapshot", &json!({"id": "c2"})),
         line(
             "10:00:30",
@@ -138,20 +149,12 @@ fn a_red_batch_is_over_only_once_its_search_is() {
             &json!({"id": "c1", "why": "check-red", "repair": "r1"}),
         ),
         red("10:10:00", json!({})),
-        line("10:10:10", "attribute", &json!({"id": "c2"})),
-        owed("10:10:20", json!({})),
-        line(
-            "10:16:00",
-            "run",
-            &json!({"id": "c2", "prefix": "a", "code": 0, "red": []}),
-        ),
-        line("10:16:01", "moved", &json!({"id": "c2", "prefix": 1})),
-        line("10:16:02", "promoted", &json!({"id": "c2"})),
+        line("10:16:02", "asked-develop", &json!({"id": "c2"})),
     ];
-    assert_eq!(ended(&search, true), None);
-    assert_eq!(ended(&search, false), Some(t("10:16:02")));
+    assert_eq!(ended(&going, true), None);
+    assert_eq!(ended(&going, false), Some(t("10:16:02")));
     let over = |l: Value| {
-        let mut all = search.clone();
+        let mut all = going.clone();
         all.push(l);
         ended(&all, true)
     };
@@ -161,7 +164,7 @@ fn a_red_batch_is_over_only_once_its_search_is() {
     assert_eq!(over(owed("10:20:00", json!({"why": "taken-ids"}))), end);
     assert_eq!(over(line("10:20:00", "rebuild", &json!({}))), end);
     let moved = [
-        search[0].clone(),
+        going[0].clone(),
         line("10:20:00", "moved", &json!({"id": "c2"})),
     ];
     assert_eq!(ended(&moved, true), end);
@@ -212,11 +215,11 @@ fn the_line_names_what_the_runner_does() {
 }
 
 // A lane hold with no runner, and a change waiting on a repair in work, are named as held on purpose, once. A repair nobody works,
-// one closed and a ruling awaited are a freeze that names them. A red batch of staging's very tip waits on the repair it filed.
+// one closed are a freeze that names them. A red batch of staging's very tip waits on the repair it filed.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
 #[test]
 fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
-    let (mut lines, c) = (locked(), change(0.0));
+    let (lines, c) = (red_tip("r7"), change(0.0));
     let (now, later) = (t("18:40:00"), t("20:40:00"));
     let purpose = |s: &Seen| {
         let f = idle(s, &[], now, &B).unwrap();
@@ -230,10 +233,11 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     let l = purpose(&s);
     let want = "watchdog: promotion is held on purpose, no freeze: a lane hold stands (9 min, by the GM: a talk); make lane-release";
     assert!(l.starts_with(want), "{l}");
-    let short = || Some("r7".to_owned());
     let mut s = seen(&lines, &c);
-    s.short = &short;
-    s.repair = &|_| Repair::Worked;
+    s.repair = &|id| {
+        assert_eq!(id, "r7");
+        Repair::Worked
+    };
     let l = purpose(&s);
     assert!(l.contains("it waits on repair r7, which is in work"), "{l}");
     s.repair = &|_| Repair::Unworked("ready".to_owned());
@@ -245,28 +249,6 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     s.repair = &|_| Repair::Closed;
     let l = idle(&s, &[], now, &B).unwrap().line;
     assert!(l.contains("it waited on repair r7, which is closed"), "{l}");
-    let ruling = || Some(String::new());
-    s.short = &ruling;
-    let l = idle(&s, &[], now, &B).unwrap().line;
-    assert!(l.contains("it waits for the round arbiter's ruling"), "{l}");
-    lines.truncate(1);
-    lines.push(line(
-        "18:18:28",
-        "run",
-        &json!({"id": "check-3880", "snapshot": "tip", "code": 2, "red": ["x"]}),
-    ));
-    lines.push(line(
-        "18:18:30",
-        "owed",
-        &json!({"id": "check-3880", "why": "check-red", "repair": "r8"}),
-    ));
-    let mut s = seen(&lines, &c);
-    s.repair = &|id| {
-        assert_eq!(id, "r8");
-        Repair::Worked
-    };
-    let l = purpose(&s);
-    assert!(l.contains("repair r8, which is in work"), "{l}");
 }
 
 // A red that an open task is filed for holds the snapshots with no repair: the batch is over at the line that says so, whichever batch showed
@@ -322,34 +304,15 @@ fn a_hold_under_a_task_ends_the_batch_and_names_the_task() {
     assert!(l.contains("STANDS IDLE") && !l.contains("waits on"), "{l}");
 }
 
-// A red whose change is put out is searched for its other crates: the clock starts at that search's last run, not at the first ejection.
-// Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
-#[test]
-fn a_search_that_goes_on_after_an_ejection_is_no_idle_time() {
-    let run = json!({"id": "c1", "prefix": "a", "code": 2, "red": ["x"]});
-    let lines = [
-        line("10:00:00", "snapshot", &json!({"id": "c1"})),
-        line(
-            "10:05:00",
-            "owed",
-            &json!({"id": "c1", "why": "check-red", "repair": "r1"}),
-        ),
-        line("10:09:00", "run", &run),
-        line("10:09:30", "eject", &json!({"id": "c1"})),
-    ];
-    assert_eq!(ended(&lines, true), Some(t("10:09:00")));
-}
-
 // The time promotion was held on purpose is no idle time: on 2026-12-25 the repair r715 closed a minute before 12:39, and the idle time was
 // counted from the batch's end at 12:24. Would catch the clock started before the hold's end, and a hold that is not recorded.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
 #[test]
 fn the_clock_starts_again_where_what_held_promotion_ends() {
-    let (lines, c) = (locked(), change(0.0));
+    let (lines, c) = (red_tip("r715"), change(0.0));
     let kept = std::cell::Cell::new(0);
-    let (short, holding) = (|| Some("r715".to_owned()), || kept.set(kept.get() + 1));
+    let holding = || kept.set(kept.get() + 1);
     let mut s = seen(&lines, &c);
-    s.short = &short;
     s.holding = &holding;
     s.repair = &|_| Repair::Worked;
     // held within the bound too, though nothing is said yet
@@ -416,9 +379,6 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     };
     karo_lane::pool_hold::designated::change(&common, |was| *was = Some(d)).unwrap();
     assert_eq!(found(&common, 2000.0 + IDLE_S, &B), Some(f));
-    // held short of `one` for a repair
-    let waits = json!({"tier": "check", "change": one, "on": base, "repair": "r9", "cut": base});
-    crate::log::append(&common, "1970-01-01T00:20:00Z", "waits", &waits).unwrap();
     let hold = karo_lane::lane_hold::Hold {
         utc: "1970-01-01T00:00:00Z".to_owned(),
         reason: "a talk".to_owned(),

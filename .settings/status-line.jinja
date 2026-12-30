@@ -34,8 +34,6 @@
 #   landed_at, landed_minutes   when promotion last put anything on develop, as H:MM and the whole minutes since; beside an open snapshot alone
 #   promoting_causes            a stuck one's causes, a list, each a `cause`, `repair` and `state`
 #   promotion_queued            the hand-ins on staging alone after the snapshot, or all of them with none open
-#   promotion_stuck, promotion_stuck_repair, promotion_stuck_state   what holds promotion with none open, its repair (`r634`), if any, and
-#                               the state of that
 #   promotion_rebuilding, promotion_rebuilding_since, promotion_rebuilding_minutes   its runner rebuilding its tools (a flag), and since when
 #   main_waits, main_waits_repair, main_waits_state   main's change waiting (a flag) on a repair
 #   validating                  an open batch's changes
@@ -54,14 +52,14 @@
 
 # THE WORDS OF EACH STATE, the code's name for it on the left; one with no line here prints as its name.
 # Promotion reads testing where a test runs (the GM, 2026-12-22), checking before one does or where none is owed; a run after the first `retest #2` (the GM, 2026-12-21).
-# `last landed H:MM` where the oldest change waits past the first try: a retest, a hunt for the bad commit, or something landed since
+# `last landed H:MM` where the oldest change waits past the first try: a retest, a red being checked, or something landed since
 # that change came in (the GM, 2026-12-23: "how do we also communicate how long it has been since anything landed on develop?").
 # The categories on hold are left out (the GM, 2026-12-25: "I don't want to see `on hold: 13 research, 72 map` right now"); true shows them.
 {% set show_on_hold = false %}
 {% set promotion_words = {
   "checking": "checking",
   "testing": "testing",
-  "finding bad commit": "finding bad commit",
+  "checking a red": "checking a red",
   "rechecking": "retesting",
   "stuck": "stuck",
   "stopped": "stopped",
@@ -81,19 +79,12 @@
   "main merge red": "main merge red",
   "main conflict": "main conflict",
   "develop red": "develop red",
-  "hand-ins red": "hand-ins red",
   "revert failed": "revert failed",
   "revert too wide, fix on top": "revert too wide, fix on top",
-  "task ID clash": "task ID clash",
-  "closing owed": "closing owed",
-  "can't eject": "can't eject",
-  "ejected change": "ejected change",
   "queued": "queued",
   "running": "running",
   "handed in": "handed in",
   "ended, coordinator alerted": "ended, coordinator alerted",
-  "coordinator alerted": "coordinator alerted",
-  "arbiter asked": "arbiter asked",
 } %}
 
 {% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
@@ -124,7 +115,6 @@
   {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
 {% else %}
   {% if promotion_queued %}promotion: {{ promotion_queued }} queued{% else %}promotion queue empty{% endif %}
-  {% if promotion_stuck %}(stuck - {{ cause(promotion_stuck, promotion_stuck_repair, promotion_stuck_state) }}){% endif %}
   {% if promotion_rebuilding %}(rebuilding tools{{ since(promotion_rebuilding_since) }}){% endif %}
 {% endif %}
 {% if main_waits %}

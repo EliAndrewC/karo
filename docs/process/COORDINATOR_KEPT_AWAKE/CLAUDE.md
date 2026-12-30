@@ -63,7 +63,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   `main` taking none of the work queued for it for an hour (GUESS); and live builds that would use different counts of compiler places, one that
   sets none using the default. No escape.
 - `standstill_owned`: `develop` that takes none of the work waiting for it for 30 minutes (GUESS), a filing put straight onto it not
-  counted, is given to one helper. From then on a red found standing, or one whose search begins, starts no other; a line that asks an act
+  counted, is given to one helper. From then on a red found standing starts no other; a line that asks an act
   of its own still does. Still so 30 minutes (GUESS) later, it wakes the session, at work or not, then hourly, and the GM is told once. A
   cause found or a mend waiting ends neither, only `develop` taking the work. No escape.
 - `mend_owed_till_passed`: a mend of a red promotion, whoever makes it, answers four questions in writing (`make promotion-mend`,
@@ -78,7 +78,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   `NO_TASK=` answers it, from `docs/process/question-lists/slow-run.md`. `CAUSE=big-change` is refused while a crate was compiled twice.
   A run that its change alone explains is said once. `MARK=` says later whether a flag was right, a false alarm or a miss, and the counts
   are due to be read at the tenth flag (GUESS). No escape: a wrong flag is answered too.
-- `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with nothing ejected and no repair filed; a
+- `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with no repair filed; a
   hand-in an hour short of `develop`; and hand-ins queued with no batch open and the lane's work unmoved for 30 minutes (each a GUESS).
   A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said, nor one of a
   standstill that a helper has (`standstill_owned`).

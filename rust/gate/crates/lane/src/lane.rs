@@ -434,8 +434,6 @@ fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
     let check = asks.check(common, &|b| {
         r.tips.at(&format!("refs/heads/{b}")).map(str::to_owned)
     });
-    // promotion held for an ejected change's repair, the repair and its builder named
-    let check = check + &crate::segment::waits::status_line(common, asks);
     // the lane's tree's lock held by another: why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(common);
     // a runner's step waiting long on a lock, and who holds it

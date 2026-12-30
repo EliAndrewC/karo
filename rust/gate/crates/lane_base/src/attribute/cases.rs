@@ -1,8 +1,8 @@
 // The failing cases a red run's output names, finer than its red units: a guard suite's `FAIL  <case>` lines under its
 // `HOOK TESTS FAILED: <job>` line, a crate's failing test by its name and file, and a shell check's finding by its
-// `<file>:<line>` (`findings.rs`), held by the unit `<file> named by <check>`. The correctness tier reads by them whether a red
-// is one that an open repair already answers (`rust/gate/crates/lane_tier/src/snapshot/red/on_top.rs`). The unit alone would not
-// do: one suite can be red in a case under repair and, another time, in a different one.
+// `<file>:<line>` (`findings.rs`), held by the unit `<file> named by <check>`. [`super::another`] and
+// [`super::shown`] tell by them whether two reds are the same. The unit alone would not do: one suite can be red in one case and,
+// another time, in a different one.
 
 use super::{findings, plain, suite_of, PANICKED, SUITE, WORKSPACE};
 

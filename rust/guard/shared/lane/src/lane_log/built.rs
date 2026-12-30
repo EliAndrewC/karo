@@ -1,6 +1,5 @@
 // What each hand-in was built on. A hand-in's `done` line names the commit its tree's base stood at ([`bases`]), and what that base held is
-// asked of git. Its readers are the correctness tier's
-// waits and cures (`lane_tier/src/snapshot/later.rs`, `red/cures.rs`) and the batch step (`lane_snapshot/src/run.rs`, `run/form.rs`).
+// asked of git. Its reader is the batch step (`lane_snapshot/src/run.rs`, `run/form.rs`).
 //
 // Two older forms are read too, a list of the commits the base held that `origin/main` lacked: `built_on` in the `done` line, and in a file
 // of its own beside the log ([`POOL_BUILT`]), whose lines are the `done` line's `event`, `handed_in`, `commit` and `built_on`. No writer

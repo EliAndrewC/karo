@@ -186,8 +186,8 @@ pub fn carry_command(p: &Pool, sha: &str) -> String {
 }
 
 // The commit `tree`'s start base stood at, none where the registry records no start. The hand-in's `done` line names it (`base_at`), and
-// by it the correctness tier holds the hand-in back while a change its base held is ejected and unrepaired
-// (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`). Read at the hand-in, because the base's ref goes at the release.
+// by it the batch step cuts a batch short of a hand-in built on a change that cannot be carried
+// (`rust/gate/crates/lane_snapshot/src/run/form.rs`). Read at the hand-in, because the base's ref goes at the release.
 //
 // The commit alone and no list of what it holds, since its history says that (`lane_log/built/bases.rs`): the list of what main lacked
 // was 2,080 commits and 80 KB a hand-in by 2026-12-24, main having stood still for three days.

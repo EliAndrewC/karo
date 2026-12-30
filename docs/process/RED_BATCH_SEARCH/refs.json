@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole -->"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/red.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split"
     },
@@ -50,6 +54,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/CLAUDE.md",
@@ -67,9 +72,13 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/process-decisions/part-9.md",
     "docs/process/question-lists/promotion-red.md",
+    "rust/gate/crates/lane/src/segment.rs",
+    "rust/gate/crates/lane/src/segment/tests/stuck.rs",
+    "rust/gate/crates/lane/src/segment/tests/waits.rs",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",
     "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
@@ -200,12 +209,20 @@
       "name": "533 T11"
     },
     {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "533 T13"
+    },
+    {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "docs/instructions"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/stuck.rs"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -495,6 +512,18 @@
     },
     {
       "file": "docs/process/question-lists/promotion-red.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/stuck.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/waits.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {

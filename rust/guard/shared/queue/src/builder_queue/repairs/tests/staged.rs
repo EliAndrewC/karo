@@ -131,7 +131,7 @@ fn an_ended_batch_s_stopped_carry_is_offered_until_answered() {
     assert!(open(&common).is_empty());
 }
 
-// A merge that took main found red by the correctness tier's bisection (the lane's `snapshot/red.rs`, `main_red`): already on
+// A merge that took main found red by the landing's bisection (`lane_snapshot`'s `snapshot/red.rs`, `main_red`): already on
 // `staging`, so it is open until answered, read from the gate's output.
 #[test]
 fn a_red_merge_that_took_main_is_open_until_answered() {
@@ -226,7 +226,7 @@ fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
-// The hand-ins' red a red merge of main left behind (the lane's `snapshot/red/hand_ins.rs`): no `eject` line, no task -
+// The hand-ins' red a red merge of main left behind, as promotion filed it until 533 T06: no `eject` line, no task -
 // held under `main` as a red merge's entry is, open until answered, read from the snapshot's output, its units the gate's.
 #[test]
 fn a_hand_ins_red_behind_a_red_merge_is_held_under_main_until_answered() {

@@ -6,8 +6,7 @@
 // - The clock ([`idle`]) starts when both are true: at the later of the last batch's end ([`ended`]) and the oldest waiting
 //   change's arrival on `staging`, by the branch's reflog ([`live::staged`]). A batch's own minutes of testing are never counted, nor is
 //   the time that something held promotion on purpose (below): the clock starts again where that ends, since the runner has yet to
-//   take the work up. A red whose change is put out may be searched further for its other crates (`lane_tier`'s `red.rs`, step 4b): the
-//   clock then starts at the last run of that search.
+//   take the work up.
 // - The line says since when, and what the runner has done in that time ([`doing`]), so that its reader can act: the lock it waits
 //   for and whose it is, its tools asked for, no runner alive, how often it was started again, a repair nobody works.
 // - It is said once past [`IDLE_S`] and again each [`AGAIN_S`] that the freeze lasts.
@@ -90,8 +89,6 @@ pub struct Seen<'a> {
     pub supervisor: bool,
     // The lane hold that holds promotion, said in a few words; none where none does.
     pub hold: Option<String>,
-    // The repair for which `develop` is held short of a change (`lane_log::promotion::held_short`); empty for a ruling awaited.
-    pub short: &'a dyn Fn() -> Option<String>,
     pub repair: &'a dyn Fn(&str) -> Repair,
     // When promotion was last seen held on purpose, and what records that it is now.
     pub held: Option<f64>,
@@ -114,19 +111,18 @@ fn batch(lines: &[Value]) -> Vec<&Value> {
         .collect()
 }
 
-// Whether `l` shows the batch `id` over. A red batch is still in work while its cause is searched for: runs and moves of a `prefix`
-// follow its first `run`, minutes apart, and an `owed` line that names neither a repair nor a mend comes before the search. A line
-// of the runner's own round (its tools asked for, a start, a stop, a change waited for) is written between batches alone.
+// Whether `l` shows the batch `id` over. A red batch is still in work until the `owed` line that names its
+// repair. A line of the runner's own round (its tools asked for, a start, a stop) is written between batches alone.
 fn ends(l: &Value, id: &Value) -> bool {
     let event = l["event"].as_str().unwrap_or_default();
     // no snapshot is run while a known red stands, whichever batch showed it
     if l["holds"].is_string() {
         return true;
     }
-    if ["rebuild", "start", "stop", "restart", "waits", "kept"].contains(&event) {
+    if ["rebuild", "start", "stop", "restart", "kept"].contains(&event) {
         return true;
     }
-    if l["id"] != *id || !l["prefix"].is_null() {
+    if l["id"] != *id {
         return false;
     }
     match event {
@@ -180,8 +176,8 @@ fn called(id: &str) -> String {
     }
 }
 
-// The repair that promotion waits on: the one it is held short for, the task a known red is filed for ([`filed`]), or the one a red batch
-// of `staging`'s very tip filed, since the tier runs no commit twice that ran red. Empty where it waits for a ruling of the round arbiter.
+// The repair that promotion waits on: the task a known red is filed for ([`filed`]), or the repair a red batch of `staging`'s
+// very tip filed, since the tier runs no commit twice that ran red.
 fn waited(s: &Seen) -> Option<String> {
     let red = || {
         let run = s.lines.iter().rev().find(|l| {
@@ -197,7 +193,7 @@ fn waited(s: &Seen) -> Option<String> {
             .as_str()
             .map(str::to_owned)
     };
-    (s.short)().or_else(|| filed(s)).or_else(red)
+    filed(s).or_else(red)
 }
 
 // What holds promotion on purpose, in a few words: a lane hold, or the repair `waits` being worked.
@@ -269,7 +265,6 @@ fn doing(s: &Seen, waits: Option<&(String, Repair)>) -> String {
         out.push(format!("it waits for its tools to be built, {last}"));
     }
     out.extend(waits.map(|(id, r)| match r {
-        _ if id.is_empty() => "it waits for the round arbiter's ruling".to_owned(),
         Repair::Unworked(why) => {
             format!("it waits on {}, which nobody works ({why})", called(id))
         }

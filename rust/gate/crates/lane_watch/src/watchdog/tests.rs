@@ -10,7 +10,6 @@ use karo_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
-use karo_lane::lane_log::promotion::UNNAMED;
 
 mod command_tests;
 mod report_tests;
@@ -454,38 +453,4 @@ fn the_watch_counts_second_compiles_and_says_an_open_flag() {
     let env = |n: &str| (n == "SLOW_RUN").then(|| "check-4027".to_owned());
     let shown = super::slow_run_cli(&common, &env, at("2026-12-25T21:00:00Z"));
     assert!(shown.stdout.contains("2. Was anything compiled twice? 1"),);
-}
-
-// Asserts COORDINATOR_KEPT_AWAKE.standstill_owned.
-// Fails where a red starts a second helper beside the one that has the standstill, or is kept while nobody has it (check-4456, 2026-12-28).
-#[test]
-fn a_red_is_the_standstill_s_own_once_a_helper_has_it_and_until_develop_moves() {
-    let t = told::dir("lane-watchdog-owned");
-    let common = t.path();
-    lane(common);
-    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let red = format!("lane: check-2 is red in x {}", UNNAMED);
-    let got = || super::unowned(common, 9.0, vec![red.clone(), "lane: r4 filed".to_owned()]);
-    // nobody has it yet: the red is said
-    assert_eq!(got().unwrap().len(), 2);
-    let since = "2026-12-28T08:46:19Z";
-    let gave = json!({"event": "wake", "desk": true, "found": [{"kind": super::progress::DEVELOP, "line": "l", "evidence": {"since": since}}]});
-    super::record(common, &gave).unwrap();
-    // the move the standstill is counted from, and validation's, end nothing
-    let moved = |utc: &str, tier: &str| json!({"utc": utc, "event": "moved", "tier": tier});
-    let before = format!(
-        "{}\n{}\n",
-        moved(since, "check"),
-        moved("2026-12-28T09:00:00Z", "lane")
-    );
-    std::fs::write(&log, &before).unwrap();
-    assert_eq!(got().unwrap(), ["lane: r4 filed"]);
-    let kept = lines(common).pop().unwrap();
-    assert_eq!(
-        (&kept["event"], &kept["found"][0]["line"]),
-        (&json!("kept"), &json!(red))
-    );
-    let after = format!("{before}{}\n", moved("2026-12-28T12:05:30Z", "check"));
-    std::fs::write(&log, after).unwrap();
-    assert_eq!(got().unwrap().len(), 2);
 }

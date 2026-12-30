@@ -53,7 +53,7 @@ fn only_the_tests_that_passed_at_last_are_cut_out_of_the_output() {
     let left = failed(&text).unwrap();
     let names: Vec<&str> = left.iter().map(|f| f.name.as_str()).collect();
     assert_eq!(names, ["t::y", "u::z"]);
-    assert!(left[0].said.contains("wrong"), "{:?}", left[0]);
+    assert!(text.contains("wrong"), "{text}");
     // a crate with none left goes whole, and the count follows
     let both = [("rust/a", "t::x"), ("rust/a", "t::y")];
     let (text, gone) = without(RED, &cleared(&both));
@@ -180,7 +180,7 @@ fn the_second_tree_is_built_once_and_again_when_it_has_grown_to_twice_that() {
     built(&common, &second, &cache).unwrap();
     assert!(ran.lock().unwrap().is_empty());
     for c in ["rust/a", "rust/b", "rust/a"] {
-        line(&common, "probe", &json!({"crate": c})).unwrap();
+        line(&common, "asked-develop", &json!({"crate": c})).unwrap();
     }
     built(&common, &second, &cache).unwrap();
     let first = ran.lock().unwrap().clone();

@@ -48,10 +48,10 @@ fn a_directory_s_rust_text_is_its_rs_files_in_path_order() {
     assert_eq!(rust_text(&root.join("nowhere")), "");
 }
 
-// A path is declared where a crate's manifest names it under `reads`, never by the whole tree's `"."`.
+// A crate's declared reads are what its manifest names under `reads`, and the whole tree's `"."` holds every path.
 #[test]
 fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
-    let (root, a, b) = two_crates();
+    let (_root, _, b) = two_crates();
     assert!(declared_reads(&b).is_empty());
     std::fs::write(
         &b,
@@ -60,14 +60,6 @@ fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
     .unwrap();
     assert_eq!(declared_reads(&b), ["scripts/", "Makefile"]);
     assert_eq!(metadata_list(&b, "readers"), ["t::"]);
-    assert!(declared(&root, &["docs/a.md", "scripts/x.sh"]));
-    assert!(!declared(&root, &["docs/a.md"]));
-    std::fs::write(
-        &a,
-        "[package]\nname = \"a\"\n\n[package.metadata.karo]\nreads = [\".\"]\n",
-    )
-    .unwrap();
-    assert!(!declared(&root, &["docs/a.md"]));
     assert!(under("docs/a.md", "."));
 }
 

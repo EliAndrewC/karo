@@ -17,8 +17,8 @@ The status line says each fact once, counts only work under way or sure to start
   fields with plain values. A template that does not read gives way to the last one that did, and the line says so.
 - `since_first_entry`: `since` is the earliest entry of any change still in the stage. A snapshot or batch cut again does not reset it; a
   change's own ejection drops that change's entry.
-- `stuck_means_idle`: promotion reads `stuck` only once the search for the red's change is over with nothing taken out, and no check of the
-  promotion runner's is running. Until then it reads `finding bad commit`.
+- `stuck_means_idle`: promotion reads `stuck` only once a line of its runner's says what the red waits for, and no check of that
+  runner's is running. Until then it reads `checking a red`.
 - `testing_where_a_test_runs`: promotion reads `testing` only once a check of the open snapshot has picked a crate to test or run a test. Before
   that, and where none is picked, it reads `checking`.
 - `empty_while_scheduled`: the held trees with no builder in them are named only while the scheduler runs (`run-dispatch` at `runner`).

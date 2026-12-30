@@ -388,14 +388,8 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect();
-    let mut after = lines.as_slice();
     lines
         .iter()
-        // a search for a red's cause that is over asks nothing: its end has a line of its own
-        .filter(|l| {
-            after = &after[1..];
-            !quiet::searched(l, after)
-        })
         // a line that owes nothing, or one the runner gave to an agent of its own, asks nothing of the session, so it neither keeps
         // appended reds waiting ([`settling`]) nor ends a quiet wait
         .filter(|l| {
@@ -644,7 +638,6 @@ pub fn live<R>(
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let idle_lane = || drained::idle(common, reads.pick);
     let working = || quiet::alive(common, reads.builds);
-    let searches = || quiet::searches(common);
     let unvalidated = || quiet::unvalidated(common);
     let w = Wait {
         common,
@@ -672,7 +665,6 @@ pub fn live<R>(
         }),
         quiet: quiet::on(common).then_some(quiet::Quiet {
             alive: &working,
-            searches: &searches,
             unvalidated: &unvalidated,
         }),
     };

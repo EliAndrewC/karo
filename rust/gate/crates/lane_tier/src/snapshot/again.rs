@@ -28,7 +28,7 @@ use karo_text::layout::Layout;
 use karo_text::task_parts::{described, titled};
 use serde_json::{json, Value};
 
-use self::ran::{Case, Ran};
+use self::ran::Case;
 use super::beside::Files;
 use crate::git::git;
 use crate::log;
@@ -223,7 +223,7 @@ fn unmended(
         let Some((task, by)) = ran::mended(tree, batch, test, ran) else {
             return true;
         };
-        let (by, at) = (short(&by), short(&ran.sha));
+        let (by, at) = (short(&by), short(ran));
         why.push(format!(
             "{task} was closed by {by}, which the failed run, at {at}, did not hold"
         ));
@@ -234,24 +234,16 @@ fn unmended(
 
 // The commits `cases`, places in `found`, were run at; the snapshot for one whose run the lane's log does not name.
 fn held<'a>(batch: &Batch<'a>, found: &'a [Case], cases: &[usize]) -> Vec<&'a str> {
-    let ran = cases.iter().map(|n| found[*n].ran.as_ref());
-    ran.map(|r| r.map_or(batch.s, |r| r.sha.as_str())).collect()
+    let ran = cases.iter().map(|n| found[*n].ran.as_deref());
+    ran.map(|r| r.unwrap_or(batch.s)).collect()
 }
 
 // The commit a case ran at, in words.
-fn ran_at(ran: Option<&Ran>) -> String {
-    let Some(ran) = ran else {
-        return "at a commit the lane's log does not name".to_owned();
-    };
-    let mut said = format!("at {}", short(&ran.sha));
-    if !ran.with.is_empty() {
-        let with: Vec<String> = ran.with.iter().map(|c| short(c)).collect();
-        said.push_str(&format!(" with {} applied", with.join(" and ")));
-    }
-    if let Some(out) = &ran.without {
-        said.push_str(&format!(" with {} taken out", short(out)));
-    }
-    said
+fn ran_at(ran: Option<&str>) -> String {
+    ran.map_or_else(
+        || "at a commit the lane's log does not name".to_owned(),
+        |sha| format!("at {}", short(sha)),
+    )
 }
 
 // The case `c`, the `n`th of its batch, as its task tells it: the commit that ran, its two outputs copied into `dir` and named there, the load
@@ -276,7 +268,7 @@ fn case(dir: &Path, n: usize, c: &Case) -> String {
     };
     format!(
         "{}, the failed output {}, the second one {}, the load {}{left}{third}",
-        ran_at(c.ran.as_ref()),
+        ran_at(c.ran.as_deref()),
         kept("first"),
         kept("second"),
         r["load"].as_str().unwrap_or_default()

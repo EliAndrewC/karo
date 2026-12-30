@@ -7,8 +7,8 @@
 //   - by the taking of main (`rust/gate/crates/land_carry/src/take_main.rs`), for a merge the rules cannot finish. Its `batch` is
 //     `main-<origin/main's tip>`, and a `take-main` line names the entry. It is closed once `staging` holds that tip, which a later
 //     taking or the repair's own merge brings, or while a later open taking names every file it conflicts in ([`uncovered`]);
-//   - for a red that main brings, found by a bisection of the correctness tier (`main_red` in the lane's
-//     `lane_tier/src/snapshot/red.rs`) or of the landing's (`main_repair` in `lane_snapshot/src/run/snapshot/red.rs`). No `take-main`
+//   - for a red that main brings, found by the landing's bisection (`main_repair` in
+//     `lane_snapshot/src/run/snapshot/red.rs`). No `take-main`
 //     line names it and nothing left to merge would close it, so only an answer does;
 //   - by the lane's `unmerged`, for a snapshot of develop that does not merge clean with `origin/main`. It is closed once `staging`
 //     holds both ends, which its `snapshot` and `main` keys name, or its `batch` `main-<snapshot>-<main>` where it lacks them;

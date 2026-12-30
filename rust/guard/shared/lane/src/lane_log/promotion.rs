@@ -1,15 +1,12 @@
 // Which repair a builder's tree holds, and whether the lane waits for it: the move to `develop` (promotion) or the lane's next batch
 // (validation). A build in such a tree takes the critical build slot (`rust/gate/crates/rustc/src/rustc/slot/critical.rs`,
 // `build-slot.sh`), since every change behind the repair would otherwise wait while its builder waits for a slot like any other. It is read
-// from the files (the pool's registry and log, the repairs and the lane's log), with one git call where a hand-in is held short of the
-// snapshot ([`held_short`]).
+// from files alone: the pool's registry and log, the repairs and the lane's log.
 //
 // Which repairs count, none once answered moot:
 // - Develop's own red (`why` `develop`), over which nothing is promoted.
-// - An ejected change's, while a hand-in built on that change holds `develop` at the commit before it ([`held_short`], what `make lane`
-//   names).
-// - An `integrate` repair of a red snapshot that no ejection clears ([`red_holds`]): a red merge of main, the hand-ins' red behind one, a
-//   revert that cannot be made, a fix on top, a tier review's findings. `develop` stands until that red is fixed on `staging`.
+// - A red promotion's one repair (`why` `promotion`), over which no snapshot is taken.
+// - An `integrate` repair that a red snapshot's `owed` line names ([`red_holds`]). `develop` stands until that red is fixed on `staging`.
 // - An `integrate` repair of main's conflict while validation stands for it ([`declined_for`]): the lane's newest decline names the main
 //   commit the repair takes, and no batch has formed since.
 // - A batch's fix-up, from the batch's asking for it to its taking it or its end ([`asks`]), whether or not its gate still runs.
@@ -23,23 +20,14 @@
 use std::borrow::Borrow;
 use std::path::Path;
 
-use karo_os::tool;
 use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::{lines_with, mooted, write};
 use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP, WHY_PROMOTION};
 
-// The event of the correctness tier's line on a hand-in held short of the snapshot (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`
-// writes it). A line of this event with no `tier` is the batch former's, on a hand-in that a batch was cut short of
-// (`rust/gate/crates/lane_snapshot/src/run/form.rs`).
-pub const WAITS: &str = "waits";
 // The `why` of the tier's `owed` line on a red snapshot (`rust/gate/crates/lane_tier/src/snapshot.rs`, whose `RED` this is).
 pub const RED: &str = "check-red";
-// The words of such a line where no change is named and the search begins (`lane_tier/src/snapshot/red/unnamed.rs` writes them). The
-// coordinator's watchdog knows the line by them, and keeps it from a second helper while one has the standstill.
-pub const UNNAMED: &str = "and its output names no change";
-
 // The entry of the repair that `tree`'s builder holds, none once answered moot. The repair is the one the newest brief of the tree's
 // present hold names, so it is none once the tree is released or handed out again.
 fn held(common: &Path, tree: &Path) -> Option<Value> {
@@ -80,8 +68,6 @@ pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
     let repair = entry["repair"].as_str()?;
     let waits = entry["why"] == WHY_DEVELOP || entry["why"] == WHY_PROMOTION || {
         let tokens = [
-            "\"event\":\"waits\"",
-            "\"event\":\"snapshot\"",
             "\"event\":\"moved\"",
             "\"check-red\"",
             "\"event\":\"declines\"",
@@ -98,7 +84,6 @@ pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
                 || taken(entry, &lane)
                     .is_some_and(|main| declined_for(common, lane.iter().rev(), main))))
             || (entry["kind"] == FIXUP && asks(entry, &lane) && !crate::validation::off(common))
-            || held_short(lane.iter().rev(), common).is_some_and(|w| w["repair"] == repair)
     };
     waits.then(|| repair.to_owned())
 }
@@ -144,44 +129,12 @@ pub fn declined_for<L: Borrow<Value>>(
         && !crate::validation::off(common)
 }
 
-// Whether a red snapshot's `owed` line names `repair` (or a later red as its duplicate) with no whole move of `develop` since, from
-// the tier's lines `newest` first; a green prefix's move leaves the red ahead of it. Of an `integrate` repair alone: an ejected
+// Whether a red snapshot's `owed` line names `repair` with no move of `develop` since, from the tier's lines `newest` first. Of an `integrate` repair alone: an ejected
 // change's is named by such a line too, and the next snapshot runs without the change.
 pub fn red_holds<'a>(newest: impl Iterator<Item = &'a Value>, repair: &str) -> bool {
     newest
-        .take_while(|l| l["event"] != "moved" || !l["prefix"].is_null())
-        .any(|l| {
-            l["event"] == "owed"
-                && l["why"] == RED
-                && (l["repair"] == repair || l["duplicate_of"] == repair)
-        })
-}
-
-// The wait that stands, from the tier's lines `newest` first: the newest `waits` line, unless a snapshot since has taken its dependent.
-// `make lane` and the status line name it.
-pub fn standing<'a>(newest: impl Iterator<Item = &'a Value>) -> Option<&'a Value> {
-    let mut taken: Vec<&Value> = Vec::new();
-    for l in newest {
-        if l["event"] == "snapshot" {
-            taken.extend(l["changes"].as_array().into_iter().flatten());
-        } else if l["event"] == WAITS {
-            return (!taken.contains(&&l["change"])).then_some(l);
-        }
-    }
-    None
-}
-
-// The standing wait once `develop`, read from `cwd`, has reached the commit it is cut to: before that the tier still promotes what
-// stands short of the cut.
-pub fn held_short<'a>(newest: impl Iterator<Item = &'a Value>, cwd: &Path) -> Option<&'a Value> {
-    let wait = standing(newest)?;
-    let args = [
-        "merge-base",
-        "--is-ancestor",
-        wait["cut"].as_str()?,
-        "develop",
-    ];
-    tool::ask(cwd, "git", &args, "").ok().then_some(wait)
+        .take_while(|l| l["event"] != "moved")
+        .any(|l| l["event"] == "owed" && l["why"] == RED && l["repair"] == repair)
 }
 
 #[cfg(test)]

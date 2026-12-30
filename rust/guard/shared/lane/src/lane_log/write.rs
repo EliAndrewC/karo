@@ -70,10 +70,6 @@ pub const EVENTS: &[&str] = &[
     // a live runner's step took an open batch the session held, its tier review's or fix-up check's reply recorded or its fix-up's commit
     // arrived: `batch`, `why` (`review` or `fixup`); the batch reads `gating` from here, no longer awaiting the session
     "taken",
-    // the correctness tier ran a crate of a snapshot's red test units again on `develop` alone, before any change is ejected or bisected
-    // for: `tier`, `id`, `develop`, `crate`, `code`, `minutes`, `attempt`. A unit red there too is develop's own: it is owed as the one
-    // `develop` repair, and no change is ejected for it
-    "probe",
     // a move of `develop` over a `[blocking]` task's hand-in fast-forwarded main to it, or could not: `tier`, `id`, `develop`, `main`,
     // `tasks`, `pushed`; `mirror` (and `mirror_why`) where it pushed, `why` where it did not
     "direct",
@@ -81,9 +77,7 @@ pub const EVENTS: &[&str] = &[
     // `commit`
     "spec-taken",
     // a snapshot batch's red check run again alone over its crates on `staging`'s tip before a repair or eject is owed for it: `batch`,
-    // `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt`; at `code` 0 the repair is dropped. Or, with `tier`,
-    // a repair's red tests run on that tip by the correctness tier before its builder is started (`lane_tier/src/snapshot/red/tip.rs`):
-    // `id`, `snapshot`, `repair`, `staging`, `checks`, `code`, `minutes`, `attempt`; at `code` 0 the repair is answered moot
+    // `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt`; at `code` 0 the repair is dropped.
     "recheck",
     // a snapshot batch's first pass refused on rows naming no change but naming files: `batch`, `n`, `frozen`, `rows`, `files`, `owners`,
     // `checks` (those refusing), `attempt`. The batch ends, and no batch forms again on `frozen`, nor on a later tip of `develop` that
@@ -101,9 +95,8 @@ pub const EVENTS: &[&str] = &[
     // a routine move the runner made itself in place of waking the session (`lane_dispatch/src/moves.rs`): `move` (`moot`), then its own
     // fields; for `moot`, `repair`, `batch`, `carried` (each commit's evidence), `said`
     "move",
-    // a hand-in the correctness tier holds short of its snapshot (`lane_tier/src/snapshot/waits.rs`): `change`, `on` (the ejected change
-    // its base held), `revert`, `repair`, `cut` (the commit the snapshot stops at). Or, with no `tier`, one that a batch was cut short of
-    // because a change it is built on cannot be carried (`lane_snapshot/src/run/form.rs`): `change`, `on`, `state`, `repair`
+    // a hand-in that a batch was cut short of because a change it is built on cannot be carried (`lane_snapshot/src/run/form.rs`):
+    // `change`, `on`, `state`, `repair`
     "waits",
     // a killed correctness tier's runner seen by the lane's runner (`lane_runner/src/runner/check/revive.rs`): `tier`, `killed` (its pid),
     // `outcome` (`restarted`, `held` past the memory line, `failed`), `why`; `pid` the new one; `used`, `max`, `from`, `line`
@@ -166,9 +159,6 @@ pub const EVENTS: &[&str] = &[
     // a stalled taking's repair, which the lane had said no builder held, found held by one (`lane_snapshot/src/run/snapshot/stalled.rs`):
     // `repair`; found with no holder again, it is said again
     "stalled-held",
-    // the correctness tier carried past a commit on the round arbiter's ruling (`lane_tier/src/tier_carry.rs`, `make tier-carry`):
-    // `change`, `reason`, `ruling`; a snapshot that a waiting hand-in would cut at or before it runs whole
-    "carried-past",
     // a fix put from `staging` onto `develop` at once (`lane_tier/src/develop_fix.rs`, `make develop-fix`): `change`, `from`, `to`,
     // `staging`, `batches` (the snapshots its fault turned red), `crates`, `reason`, `skipped` (the broken check left out), `minutes`,
     // `attempt`
@@ -187,17 +177,10 @@ pub const EVENTS: &[&str] = &[
     // a snapshot batch red in no unit ended with one repair on the whole candidate, not bisected (`lane_snapshot/src/run/snapshot/red.rs`,
     // `whole`): `batch`, `snapshot`, `repair`; no snapshot batch forms until that repair is on develop
     "whole",
-    // a hook suite's red that the correctness tier's record placed on a change, but red on the prefix before it too, that suite run by name
-    // (`lane_tier/src/snapshot/red.rs`, `charge`): `id`, `snapshot`, `change`, `units`, `k` (the prefix's length), `attempt`. The change is
-    // not ejected for those units, which are bisected for, or owed as develop's red where `develop` shows them
+    // units that the record placed on a change of a snapshot batch, but red without it or not yet red at it
+    // (`lane_snapshot/src/run/snapshot/red/bisect/ahead.rs`, `rows.rs`): `batch`, `change`, `units`, `k` (the prefix's length), `later`, and
+    // of a first-pass row `by` (the commit at fault). The change is not ejected for those units
     "spared",
-    // a failing test that the correctness tier's record placed on several changes, its crate run again at one of them
-    // (`lane_tier/src/snapshot/red/contested.rs`): `id`, `snapshot`, `change`, `k`, `crate`, `units`, `code`, `red`, `minutes`, `attempt`
-    "contested",
-    // a correctness tier snapshot's red checks run once more after its bisection met a prefix red on another case of the snapshot's hook
-    // suite (`lane_tier/src/snapshot/red/stray.rs`): `id`, `snapshot`, `k`, `suite`, `first`, `prefix` (the two runs' cases), `red`,
-    // `reproduced`, `why`, `minutes`, `attempt`. The snapshot is held, with one `owed` line `stray`; else it ended as a green one
-    "rerun",
     // a test that failed in the correctness tier and was run again at once, alone (`lane_tier/src/snapshot/again.rs`): `id`, `crate`,
     // `test`, `passed`, `cases` (its reruns in the batch), `at` (the tier's clock), and where it passed `task`, the one it was filed as or
     // into, null where the filing failed, and `first`, whether that task went to the front of the queue
@@ -222,13 +205,8 @@ pub const EVENTS: &[&str] = &[
     // what a killed runner's check left running, ended by the correctness tier's next runner before it moves the tree
     // (`lane_tier/src/snapshot/leftover.rs`): `target`, `tree`, `pids`
     "leftover",
-    // a check of a red prefix that tier ended because `staging`'s tip had passed the red (`lane_tier/src/snapshot/red/tip/question.rs`):
-    // `target`, `tree`, `pids`
-    "prefix-stopped",
     // a check of that tier that another live run's lock refused, asked again once that run has ended: `target`, `pid` (the run's), `attempt`
     "check-refused",
-    // the units a red snapshot of promotion was red in, and the changes it held (`snapshot/red/shut_in.rs`)
-    "red-units",
     // a finding of the watchdog's that waited to be filed, settled by a closed task filed for it by hand since it was first kept
     // (`lane_tier/src/snapshot/watched.rs`): `key`, `task`, `at`
     "watch-settled",

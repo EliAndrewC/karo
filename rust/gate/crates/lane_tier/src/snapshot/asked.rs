@@ -485,7 +485,7 @@ fn size_kib(cache: &Path) -> Option<u64> {
 
 // The crates of the last questions to `develop`, each once.
 fn crates(lane: &[Value]) -> Vec<String> {
-    let of = |l: &&Value| l["event"] == "probe" || l["event"] == "asked-develop";
+    let of = |l: &&Value| l["event"] == "asked-develop";
     let mut all: Vec<String> = Vec::new();
     for l in lane.iter().rev().filter(of).take(LAST) {
         if let Some(c) = l["crate"].as_str().filter(|c| !all.iter().any(|a| a == c)) {

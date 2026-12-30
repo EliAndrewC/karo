@@ -5,8 +5,7 @@
 // The causes, with what clears each:
 //
 // - `main merge red`: the merge that took main into `staging` fails the checks (`main_red` in
-//   `rust/gate/crates/lane_tier/src/snapshot/red.rs`).
-// - `hand-ins red`: a red that remains beside a red merge of main and is not the merge's own (`red/hand_ins.rs` there).
+//   `rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs`).
 // - `develop red`: `develop` is red by itself, with no change to blame.
 // - `promotion red`: the whole of `staging` is one builder's to mend, and no snapshot is taken until it is done
 //   (`rust/gate/crates/lane_tier/src/snapshot/whole.rs`).
@@ -14,25 +13,15 @@
 //   `rust/gate/crates/land_carry/src/eject_revert.rs`).
 // - `revert too wide, fix on top`: its revert would have reached past the change's own files (`on_top` there), so nothing is
 //   reverted and the red is fixed on top of `staging`.
-// - `red left on staging`: the tripwire holds the change for the round arbiter, and nothing was reverted for either reason above.
 // - `main conflict`: main does not merge into `staging` (`rust/gate/crates/land_carry/src/take_main.rs`). It holds no snapshot,
 //   since the tier goes on over `staging` without main, so it is never said as promotion's cause ([`Conflict`]). It stands until
 //   `staging` holds that tip of main or a later tip merges clean.
-// - `task ID clash`: the snapshot puts a task id on a second task line. Nothing clears it automatically: the coordinator removes
-//   the second line and runs `make file-staged`.
-// - `closing owed`: the snapshot closes a feature that owes its report or another thing closing owes
-//   (`rust/gate/crates/lane_tier/src/snapshot/closes.rs`). Nothing clears it automatically: the coordinator pays it and runs
-//   `make file-staged`.
-// - `can't eject`: the bisection ends on an earlier ejection or on its revert (`red/stuck.rs` there). The round arbiter is asked
-//   once, and nothing clears it automatically but a fix on `staging` whose snapshot runs green.
-// - `ejected change`: a hand-in on `staging` was built on a change that has been ejected since, or is itself a red change that
-//   could not be reverted ([`super::waits`]). The repair's hand-in clears it.
 //
-// The first seven wait for a repair. With `lane-dispatch` at `runner`, the tier's runner starts its builder, whose hand-in moves
+// Each waits for a repair. With `lane-dispatch` at `runner`, the tier's runner starts its builder, whose hand-in moves
 // `staging`, and the next snapshot runs it; at `session` the coordinator briefs it. A builder that ends with nothing handed in
 // wakes the coordinator, and nothing more happens automatically.
 //
-// A repair's state ([`Repairs::state`]) is what the newest of its own lines says: `handed in`, `ended, coordinator alerted` (its
+// A repair's state ([`Repairs::repair`]) is what the newest of its own lines says: `handed in`, `ended, coordinator alerted` (its
 // builder ended with nothing handed in), `running` (it was briefed and its tree is still held), else `queued`.
 
 use std::collections::BTreeSet;
@@ -65,30 +54,19 @@ pub(super) struct Repair {
     pub(super) state: &'static str,
 }
 
-// What holds a stage's queue: its cause and the repair it waits on, or what stands in for one (`arbiter asked`), where there is
-// either.
+// What holds a stage's queue: its cause and the repair it waits on, where one is named.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Held {
     pub(super) cause: &'static str,
     pub(super) repair: Option<Repair>,
-    pub(super) state: Option<&'static str>,
 }
 
 impl Held {
-    // A cause that waits on `state`, no repair filed for it.
-    fn on(cause: &'static str, state: &'static str) -> Self {
-        Self {
-            cause,
-            repair: None,
-            state: Some(state),
-        }
-    }
-
-    // The three as the template's values, the repair or the state empty where there is none.
+    // The cause, the repair and its state as the template's values, the last two empty where there is no repair.
     pub(super) fn parts(self) -> [Field; 3] {
         let (id, state) = match self.repair {
             Some(r) => (r.id, r.state),
-            None => (String::new(), self.state.unwrap_or_default()),
+            None => (String::new(), ""),
         };
         [Field::from(self.cause), Field::from(id), Field::from(state)]
     }
@@ -139,11 +117,6 @@ impl<'a> Repairs<'a> {
             .rev()
             .find(|e| e["repair"] == repair)?;
         e["why"].as_str().map(str::to_owned)
-    }
-
-    // Repair `repair` with its state, as one phrase: `r634 running`.
-    pub(super) fn state(&mut self, repair: &str) -> String {
-        format!("{repair} {}", self.status(repair))
     }
 
     // Repair `repair` with its state.
@@ -198,27 +171,12 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // The cause of owed line `x` with its repair's state; none for a line that names nothing this reads. Where the red was filed
-    // twice (`duplicate_of`), the repair is the first one, which a builder works on.
+    // The cause of owed line `x` with its repair's state; none for a line that names nothing this reads.
     pub(super) fn cause(&mut self, x: &Value) -> Option<Held> {
-        if x["why"] == crate::tier::TAKEN {
-            return Some(Held::on("task ID clash", "coordinator alerted"));
-        }
-        if x["why"] == crate::tier::CLOSES {
-            return Some(Held::on("closing owed", "coordinator alerted"));
-        }
-        if x["stuck"].is_string() || x["sources"].is_array() {
-            return Some(Held::on("can't eject", "arbiter asked"));
-        }
-        // a change the tripwire holds that nothing reverted: no repair is filed until the ruling
-        if x["held"].is_string() {
-            return Some(Held::on("red left on staging", "arbiter asked"));
-        }
-        let repair = x["duplicate_of"].as_str().or(x["repair"].as_str())?;
+        let repair = x["repair"].as_str()?;
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
             w if w == crate::tier::DEVELOP_RED => "develop red",
-            w if w == karo_queue::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             karo_lane::repair_type::WHY_PROMOTION => "promotion red",
             NO_REVERT => "revert failed",
             w if w == karo_queue::builder_queue::repairs::staged::WHY_ON_TOP => {
@@ -229,31 +187,7 @@ impl<'a> Repairs<'a> {
         Some(Held {
             cause,
             repair: Some(self.repair(repair)),
-            state: None,
         })
-    }
-
-    // The tree repair `repair`'s builder works in, where [`Repairs::state`] read it as running.
-    pub(super) fn tree(&self, repair: &str) -> Option<String> {
-        let pool = self
-            .pool
-            .as_ref()
-            .filter(|_| self.running.contains(repair))?;
-        let brief = |l: &&Value| l["event"] == "brief" && l["repair"] == repair;
-        pool.iter().rev().find(brief)?["tree"]
-            .as_str()
-            .map(str::to_owned)
-    }
-
-    // The cause of the wait `v` that holds promotion: `ejected change` and its repair, or the round arbiter asked where the
-    // ejection named no repair.
-    pub(super) fn waited(&mut self, v: &Value) -> Held {
-        let repair = v["repair"].as_str().filter(|r| !r.is_empty());
-        Held {
-            cause: "ejected change",
-            state: repair.is_none().then_some("arbiter asked"),
-            repair: repair.map(|r| self.repair(r)),
-        }
     }
 
     // The conflict of main's merge that stands, from `lines` (the lane's log, newest first) and `staging` as `asks` gives it.
@@ -282,7 +216,6 @@ impl<'a> Repairs<'a> {
             Conflict::HoldsValidation(Held {
                 cause: "main conflict",
                 repair,
-                state: None,
             })
         } else {
             Conflict::MainWaits(repair)

@@ -1,5 +1,5 @@
-// WHICH COMMIT A RERUN'S FAILURE WAS MET AT, AND WHETHER ITS MEND CAME LATER. A batch's attempts are its run's, its search's prefixes,
-// `staging`'s tip and `develop`, each at a commit of its own, which the lane's row of that attempt names. A test that failed in a run that lacks
+// WHICH COMMIT A RERUN'S FAILURE WAS MET AT, AND WHETHER ITS MEND CAME LATER. A batch's attempts are its own run, `develop` asked
+// the tests that failed and the batch asked them once more, each at a commit that the lane's row of that attempt names. A test that failed in a run that lacks
 // the change that closed its task is mended already, so a task filed for it would send a builder to nothing (S2079).
 
 use std::path::{Path, PathBuf};
@@ -12,21 +12,13 @@ use super::{id_of, said, whole_header, Batch, Test};
 use crate::git::{git, lacks};
 use crate::log;
 
-// What an attempt ran at: the commit, the repairs and cures applied on it, and the change of it taken out.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(super) struct Ran {
-    pub(super) sha: String,
-    pub(super) with: Vec<String>,
-    pub(super) without: Option<String>,
-}
-
-// A rerun's record, and what its run ran at where the lane's log says it: a runner stopped in a run leaves no row of it.
+// A rerun's record, and the commit its run ran at where the lane's log says it: a runner stopped in a run leaves no row of it.
 pub(super) struct Case {
     pub(super) record: Value,
-    pub(super) ran: Option<Ran>,
+    pub(super) ran: Option<String>,
 }
 
-// Whether `name` is an attempt's file of the batch `id`: its run's, or one of its search's.
+// Whether `name` is an attempt's file of the batch `id`: its run's, or one asked for it since.
 fn is_of(name: &str, id: &str) -> bool {
     name.strip_prefix(id)
         .and_then(|rest| rest.strip_suffix(".log"))
@@ -49,8 +41,7 @@ pub(in super::super) fn texts(common: &Path, id: &str) -> Vec<(PathBuf, String)>
     files.into_iter().map(|f| (f.clone(), text(&f))).collect()
 }
 
-// The reruns the attempts of the batch `id` say, in the files' order, each once: an attempt answered without a run holds the output of the
-// run that answered it (`red/known.rs`), and its lines are that run's.
+// The reruns the attempts of the batch `id` say, in the files' order, each once.
 pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
     let mut told = Vec::new();
     for (f, text) in texts(common, id) {
@@ -76,8 +67,8 @@ pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
     all
 }
 
-// What the attempt `file` of the batch `id` ran at, by its last row in `log`; the batch's own run, by the batch's.
-fn at(log: &[Value], id: &str, file: &Path) -> Option<Ran> {
+// The commit the attempt `file` of the batch `id` ran at, by its last row in `log`; the batch's own run, by the batch's.
+fn at(log: &[Value], id: &str, file: &Path) -> Option<String> {
     let file = file.to_string_lossy();
     let own = file.ends_with(&format!("/{id}.log"));
     let of = |r: &&Value| {
@@ -91,42 +82,25 @@ fn at(log: &[Value], id: &str, file: &Path) -> Option<Ran> {
     log.iter().rev().filter(of).find_map(ran)
 }
 
-// What the row `r` of an attempt says it ran at; none for a row that tells of a run and is not one's.
-fn ran(r: &Value) -> Option<Ran> {
-    let keys: &[&str] = match r["event"].as_str()? {
-        // `same`: the commit that was run, where this one took its answer
-        "run" => &["same", "prefix", "snapshot"],
-        "recheck" => &["staging"],
-        "probe" | "asked-develop" => &["develop"],
-        "contested" => &["change"],
-        "snapshot" | "asked-again" | "rerun" => &["snapshot"],
+// The commit the row `r` of an attempt says it ran at; none for a row that tells of a run and is not one's.
+fn ran(r: &Value) -> Option<String> {
+    let key = match r["event"].as_str()? {
+        "asked-develop" => "develop",
+        "run" | "snapshot" | "asked-again" => "snapshot",
         _ => return None,
     };
-    let sha = keys.iter().find_map(|k| r[*k].as_str())?;
-    let with = ["repaired", "cured"].map(|k| super::names(r, k));
-    Some(Ran {
-        sha: sha.to_owned(),
-        with: with.concat().into_iter().map(str::to_owned).collect(),
-        without: r["without"].as_str().map(str::to_owned),
-    })
+    r[key].as_str().map(str::to_owned)
 }
 
-impl Ran {
-    // Whether the run did not hold the change `commit`, as far as git can say: where it gives no answer the failure is told, not passed over.
-    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
-    fn lacked(&self, tree: &Path, commit: &str) -> bool {
-        self.with.iter().all(|c| c != commit)
-            && (self.without.as_deref() == Some(commit) || lacks(tree, &self.sha, commit))
-    }
-}
-
-// The task of `test` that a change after the batch's `develop` closed on `staging`, and that change, where the run `ran` did not hold it. A
-// change put out since is no mend: its task is open again. Nor is a withdrawal: it changed nothing.
+// The task of `test` that a change after the batch's `develop` closed on `staging`, and that change, where the run at the commit `ran` did
+// not hold it, as far as git can say: where it gives no answer the failure is told, not passed over. A change put out since is no mend:
+// its task is open again. Nor is a withdrawal: it changed nothing.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
 pub(super) fn mended(
     tree: &Path,
     batch: &Batch,
     (krate, name): &Test,
-    ran: &Ran,
+    ran: &str,
 ) -> Option<(String, String)> {
     let [open, closed] = [Folder::Open, Folder::Closed].map(|f| format!("/{}/", f.name()));
     let dir = home(Kind::Standalone).replace(&open, &closed);
@@ -143,7 +117,7 @@ pub(super) fn mended(
         let log = ["log", "--first-parent", "--no-renames", "--diff-filter=A"];
         let log = [&log[..], &["--format=%H", &span, "--", path]].concat();
         let closing = git(tree, &log).unwrap_or_default();
-        let lacked = closing.lines().find(|c| ran.lacked(tree, c))?;
+        let lacked = closing.lines().find(|c| lacks(tree, ran, c))?;
         Some((id_of(path).to_owned(), lacked.to_owned()))
     })
 }

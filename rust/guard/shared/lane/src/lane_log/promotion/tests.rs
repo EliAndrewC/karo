@@ -90,7 +90,7 @@ fn filed(w: &World, repair: &str, kind: &str, why: &str) {
     write(&repairs_path(&w.common), &[e]);
 }
 
-// The tier's `waits` line on `repair`, `develop` to be cut to `cut`.
+// A `waits` line on `repair` as promotion wrote it before 533 T06, `develop` to be cut to `cut`.
 fn waits(repair: &str, cut: &str) -> Value {
     json!({"utc": "2026-12-19T02:07:06Z", "event": "waits", "tier": "check", "change": CHANGE, "repair": repair, "cut": cut})
 }
@@ -119,34 +119,17 @@ fn the_repair_of_a_red_develop_is_awaited_while_its_tree_is_held() {
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
+// Catches an old wait line of promotion's, which nothing writes since 533 T06, read as a repair that promotion waits for.
 // Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
-fn the_repair_of_an_ejected_change_is_awaited_while_a_hand_in_waits_for_it() {
+fn an_ejected_change_s_repair_is_awaited_by_no_line_of_an_old_wait() {
     let w = world("awaited-ejected", Some("r634"));
     filed(&w, "r634", "fix", "red");
-    let lane = |lines: &[Value]| write(&path(&w.common), lines);
-    // ejected, and nothing on `staging` built on it: promotion goes on
-    lane(&[json!({"utc": SINCE, "event": "eject", "change": "e01cbedf49", "repair": "r634"})]);
-    assert_eq!(awaited(&w.common, &w.tree), None);
-    lane(&[waits("r634", &w.develop)]);
-    assert_eq!(awaited(&w.common, &w.tree).as_deref(), Some("r634"));
-    // the wait is another repair's
-    lane(&[waits("r633", &w.develop)]);
-    assert_eq!(awaited(&w.common, &w.tree), None);
-    // the hand-in taken by a snapshot since: it waits no more
-    let took = json!({"utc": SINCE, "event": "snapshot", "tier": "check", "changes": [CHANGE]});
-    lane(&[waits("r634", &w.develop), took]);
-    assert_eq!(awaited(&w.common, &w.tree), None);
-    // `develop` not yet at the cut: the tier still promotes what stands short of it
-    let root = w.common.parent().unwrap();
-    git(root, &["commit", "-q", "--allow-empty", "-m", "ahead"]);
-    let ahead = git(root, &["rev-parse", "HEAD"]);
-    lane(&[waits("r634", &ahead)]);
+    write(&path(&w.common), &[waits("r634", &w.develop)]);
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
-// A red snapshot no ejection clears holds `develop` whatever its repair's `why` (a red merge of main, the hand-ins' red behind one, a
-// revert that cannot be made, a fix on top), until `develop` moves to a whole snapshot.
+// A red snapshot's `integrate` repair holds `develop` whatever its `why`, until `develop` moves.
 // Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
@@ -162,10 +145,6 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
         assert!(!is(), "{why}");
         lane(&[owed("check-red")]);
         assert!(is(), "{why}");
-        // a green prefix moves `develop` part of the way, the red still ahead of it
-        let part = json!({"utc": SINCE, "event": "moved", "id": "check-2898", "prefix": 1});
-        lane(&[owed("check-red"), part]);
-        assert!(is(), "{why}");
         lane(&[owed("check-red"), moved.clone()]);
         assert!(!is(), "{why}");
         lane(&[moved.clone(), owed("check-red")]);
@@ -175,12 +154,6 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
     filed(&w, "r570", "integrate", "main");
     lane(&[owed("main")]);
     assert!(!is());
-    // a later red merge of the same red, its line naming this repair as the first
-    let mut dup = owed("check-red");
-    dup["repair"] = json!("r571");
-    dup["duplicate_of"] = json!("r570");
-    lane(&[dup]);
-    assert!(is());
     // an ejected change's repair: the snapshot runs on without the change
     filed(&w, "r570", "fix", "red");
     lane(&[owed("check-red")]);
@@ -214,22 +187,6 @@ fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
     let later = brief(&w, "2026-12-19T03:00:00Z", None);
     pool(&w, &[brief(&w, SINCE, Some("r622")), later]);
     assert_eq!(awaited(&w.common, &w.tree), None);
-}
-
-// The newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
-// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
-#[test]
-fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
-    use super::{standing, WAITS};
-    let wait = |c: &str| json!({"event": WAITS, "change": c});
-    let snapshot = |c: &[&str]| json!({"event": "snapshot", "changes": c});
-    let of = |newest: &[Value]| standing(newest.iter()).map(|l| l["change"].clone());
-    let run = json!({"event": "run"});
-    assert_eq!(of(&[run.clone(), snapshot(&["a"])]), None);
-    let older = snapshot(&["b"]);
-    let still = [run, snapshot(&["a"]), wait("b"), older, wait("c")];
-    assert_eq!(of(&still), Some(json!("b")));
-    assert_eq!(of(&[snapshot(&["a", "b"]), wait("b"), wait("c")]), None);
 }
 
 // The commit of main whose conflict a repair takes, while the lane forms no batch until that repair is built.

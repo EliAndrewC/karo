@@ -1,4 +1,4 @@
-// The stalls the watchdog reads from the lane's records - the correctness tier red with nothing ejected and no repair filed, a
+// The stalls the watchdog reads from the lane's records - the correctness tier red with no repair filed, a
 // hand-in waiting past the hour, validation queued with no batch open and its work kept from `develop` - are each a finding past
 // its bound, once and then hourly, naming the next command.
 
@@ -19,7 +19,7 @@ fn run(utc: &str, id: &str, red: &[&str]) -> Value {
 }
 
 // Lines of the tier as the lane recorded them, cut short: `develop` moved, check-2896 red, check-2897's repair r570 filed, then
-// check-2898 to check-2900 red and bisected with nothing ejected and nothing filed.
+// check-2898 to check-2900 red and bisected with nothing filed.
 fn tier() -> Vec<Value> {
     vec![
         json!({"utc": "2026-12-16T10:20:52Z", "event": "moved", "tier": "check"}),
@@ -69,7 +69,7 @@ fn woke(t: f64, found: &[super::Finding]) -> Value {
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
-fn the_tier_red_stands_from_its_first_red_run_since_develop_moved_or_a_repair_or_eject() {
+fn the_tier_red_stands_from_its_first_red_run_since_develop_moved_or_a_repair() {
     let lines = tier();
     let red = tier_red(&lines).unwrap();
     assert_eq!(
@@ -80,10 +80,11 @@ fn the_tier_red_stands_from_its_first_red_run_since_develop_moved_or_a_repair_or
             attempt: "/a/check-2898.log".to_owned(),
         }
     );
-    // an eject (an owed line naming its change) settles it, as develop moving does
-    let mut ejected = lines.clone();
-    ejected.push(json!({"event": "owed", "tier": "check", "change": "abc", "info": true}));
-    assert_eq!(tier_red(&ejected), None);
+    // promotion ejects no change, so a line that names one alone, `make develop-fix`'s say, ends no red
+    let mut other = lines.clone();
+    other.push(json!({"event": "owed", "tier": "check", "change": "abc", "info": true}));
+    assert!(tier_red(&other).is_some());
+    // `develop` moving settles it
     let mut moved = lines.clone();
     moved.push(json!({"event": "moved", "tier": "check"}));
     assert_eq!(tier_red(&moved), None);
@@ -133,7 +134,7 @@ fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
     let text = &found[0].line;
     let parts = [
         "stood red 20 minutes (since 2026-12-16T11:31:27Z, check-2898)",
-        "no change ejected and no repair filed",
+        "with no repair filed",
         "/a/check-2898.log",
         "make task-add F=<feature> KIND=<kind>/<domain> TITLE=",
     ];

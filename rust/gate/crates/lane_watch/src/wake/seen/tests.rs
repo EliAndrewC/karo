@@ -34,7 +34,7 @@ fn lines(rounds: usize) -> Vec<Value> {
             json!({"event": "owed", "tier": "check", "why": "check-red", "repair": "r1"}),
             json!({"event": "landed", "batch": a, "landed": ["aa"]}),
             json!({"event": "owed", "batch": a, "line": "landed", "info": true}),
-            json!({"event": "waits", "tier": "check", "change": "aa", "repair": "r1"}),
+            json!({"event": "kept", "tier": "check", "id": format!("check-{r}")}),
             json!({"event": "batch", "batch": b, "changes": ["bb"]}),
             json!({"event": "stop", "batch": b, "why": "error: no space"}),
             json!({"event": "owed", "why": "runner", "batch": b}),

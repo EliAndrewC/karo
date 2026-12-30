@@ -253,6 +253,7 @@ fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() 
     );
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
 #[test]
 fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once_develop_moved() {
     let dir = repo("lane-segment-tier");
@@ -283,26 +284,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         root,
         &[tier("check-1", "snapshot", 0), tier("check-1", "run", 1)],
     );
-    assert!(segment(root).starts_with(&reads("finding bad commit")));
-    lines(
-        root,
-        &[
-            tier("check-1", "snapshot", 0),
-            tier("check-1", "run", 1),
-            tier("check-1", "attribute", 0),
-            json!({"event": "run", "tier": "check", "id": "check-1", "code": 0, "prefix": "abc"}),
-        ],
-    );
-    assert!(segment(root).starts_with(&reads("finding bad commit")));
-    // a prefix's red run (the bisection's) alone is the bisection's too, never a red of the snapshot's own run
-    lines(
-        root,
-        &[
-            tier("check-2", "snapshot", 0),
-            json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
-        ],
-    );
-    assert!(segment(root).starts_with(&reads("finding bad commit")));
+    assert!(segment(root).starts_with(&reads("checking a red")));
     // red, owed with nothing ejected: stuck until staging moves, a runner's later stop or start no matter
     let owed = json!({"event": "owed", "tier": "check", "id": "check-1", "why": "check-red"});
     let stuck = [
@@ -331,14 +313,11 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
     again.push(tier("check-2", "snapshot", 0));
     lines(root, &again);
     assert!(segment(root).starts_with(&reads("rechecking run #2")));
-    // the re-check red and ejecting again: run 3 to come, and run 3 once cut; its bisection is no further run
+    // the re-check red and ejecting again: run 3 to come, and run 3 once cut
     let mut third = again.clone();
     third.push(tier("check-2", "run", 1));
-    third.push(
-        json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
-    );
     lines(root, &third);
-    assert!(segment(root).starts_with(&reads("finding bad commit run #2")));
+    assert!(segment(root).starts_with(&reads("checking a red run #2")));
     third.push(json!({"event": "eject", "batch": "check-2", "change": "q", "why": "red"}));
     lines(root, &third);
     assert!(segment(root).starts_with(&reads("rechecking run #3")));
@@ -368,6 +347,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
     assert!(segment(root).starts_with("filings promoting (checking) · "));
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
 #[test]
 fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again() {
     let dir = repo("lane-segment-tier-stop");
@@ -404,7 +384,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
             tier("stop", json!({"batch": "check-3", "why": "arbiter"})),
         ],
     );
-    assert!(segment(root).starts_with(&reads("finding bad commit")));
+    assert!(segment(root).starts_with(&reads("checking a red")));
     // a bisection stopped by the runner's stop reads stopped
     lines(
         root,

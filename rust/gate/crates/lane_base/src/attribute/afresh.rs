@@ -1,8 +1,8 @@
 // A red asked again with no kept green answering for it. A kept green is keyed by what the crate or the suite is built from and
 // declares it reads, which holds nothing of the host: a test that reads the host's `/proc` may be red now, on this machine, while
 // its green stands. So a run that asks whether a red is there without the changes it is charged to stands on none, or the red of the
-// host is blamed on a change. Both tiers read their runs here (`lane_tier`'s `snapshot/red.rs` and `red/tip.rs`, `lane_snapshot`'s
-// `red/bisect/gate.rs`).
+// host is blamed on a change. Validation reads its runs here (`lane_snapshot`'s `red/base.rs` and `red/bisect/gate.rs`), and promotion
+// the word [`FRESH`] (`lane_tier`'s `snapshot/asked.rs`).
 
 use std::path::Path;
 
@@ -13,16 +13,14 @@ pub const FRESH: &str = "KARO_RUST_FRESH=1";
 
 // The target that runs the tests of the crate at `dir` afresh.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh
-#[must_use]
-pub fn probe(dir: &str) -> String {
+fn probe(dir: &str) -> String {
     format!("rust-test CRATE={dir} {FRESH}")
 }
 
 // The target that runs the hook suites of `guards` alone: nothing differs from `HEAD`, so no suite is picked but the named, which
 // stand on no stamp.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh
-#[must_use]
-pub fn suites_alone(guards: &[String]) -> String {
+fn suites_alone(guards: &[String]) -> String {
     format!("hooks-test HOOKS_OWN=HEAD HOOKS_NAMED={}", guards.join(","))
 }
 

@@ -456,8 +456,7 @@ fn the_own_review_row_is_read_by_its_batch_id() {
     assert!(!drop_own_review_row(&mut reds, "lane-36"));
 }
 
-// A crate's red `test` or `build` line names the crates the correctness tier probes on `develop`; its red line of any other step names
-// none, and `tested_crates` a `test` line's alone.
+// A crate's red `test` or `build` line names the crates validation runs without the changes; its red line of any other step names none.
 #[test]
 fn only_a_crate_s_red_test_or_build_line_names_crates_to_probe() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
@@ -469,12 +468,9 @@ fn only_a_crate_s_red_test_or_build_line_names_crates_to_probe() {
     let found = reds(&events, SPAN, &at("/lane"), "");
     let build = found.iter().find(|r| r.unit.ends_with(" build")).unwrap();
     assert_eq!(build.probed_crates(), ["rust/hooks"]);
-    assert!(build.tested_crates().is_empty(), "{found:?}");
     let test = found.iter().find(|r| r.unit.ends_with(" test")).unwrap();
-    assert_eq!(test.tested_crates(), ["rust/guard"]);
     assert_eq!(test.probed_crates(), ["rust/guard"]);
     let format = found.iter().find(|r| r.unit.ends_with(" format")).unwrap();
-    assert!(format.tested_crates().is_empty(), "{found:?}");
     assert!(format.probed_crates().is_empty(), "{found:?}");
 }
 

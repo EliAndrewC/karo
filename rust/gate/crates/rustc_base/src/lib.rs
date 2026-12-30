@@ -176,17 +176,6 @@ pub fn under(path: &str, read: &str) -> bool {
     !specs::holds(path) && (read == "." || named(path).starts_with(&*named(read)))
 }
 
-// Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.
-// The correctness tier asks it of a hand-in's documents (`lane_tier/src/snapshot/waits.rs`).
-#[must_use]
-pub fn declared(root: &Path, paths: &[&str]) -> bool {
-    crates(root, &[]).iter().any(|m| {
-        declared_reads(m)
-            .iter()
-            .any(|d| d != "." && paths.iter().any(|p| under(p, d)))
-    })
-}
-
 // Is the crate's `cargo test` its unit tests alone - no binary holding a test, no integration test, example or bench beside its
 // library, which `cargo test` builds and runs and a coverage run (`--lib`) does not? Where it is, a green coverage pass answers for the
 // crate's plain test run too, which is then not built and run a second time. No doctest is asked about: comments here are `//` alone,

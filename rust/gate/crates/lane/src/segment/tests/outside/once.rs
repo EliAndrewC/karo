@@ -8,7 +8,6 @@ use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::super::pool_log;
-use super::super::stuck::{red5, tier5};
 use super::{head, held, owed, validation_off, whole};
 
 // `more` written after the lane's log's lines.
@@ -66,37 +65,7 @@ fn the_fix_up_the_open_batch_s_state_names_has_no_mark_and_a_parked_batch_s_keep
     assert_eq!(head(root), "1 + 1fix");
 }
 
-// A red merge's entry answered as the same red as an open repair is no repair of its own. Read as one, the phrase would name the
-// answered entry, `r5 queued`, while the head's mark said that the builder of the red's one repair, r4, was at work.
-// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
-#[test]
-fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
-    let dir = repo("lane-segment-once-duplicate");
-    let root = dir.path();
-    held(root, &[("489", "T1"), ("main", "r4")]);
-    let rows = [
-        ("r4", "", "integrate", "main", "main-abc"),
-        ("r5", "", "integrate", "main", "main-def"),
-    ];
-    owed(root, &rows, &["r4"]);
-    then(
-        root,
-        &red5(&[tier5(
-            "owed",
-            &json!({"why": "check-red", "repair": "r5", "duplicate_of": "r4", "info": true}),
-        )]),
-    );
-    pool_log(root, &[brief(root, 1, "r4")]);
-    let line = whole(root);
-    assert!(
-        line.contains("(stuck - main merge red: r4 running)"),
-        "{line}"
-    );
-    assert_eq!(head(root), "1");
-}
-
-// Each stage names the repair that holds it, once: here a conflict of main's merge holds validation, and an ejected change's
-// repair can hold promotion at the same time.
+// The stage a repair holds names it, once: here a conflict of main's merge holds validation, and promotion says nothing of it.
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promotion() {

@@ -134,7 +134,6 @@ impl World {
         let (code, said) = self.wrong();
         let said = said.concat();
         assert_eq!(code, 1, "{said}");
-        // the last words are read by promotion too (`snapshot/red/shut_in.rs`)
         assert!(said.contains(" 1 problem(s)"), "{said}");
         assert!(said.contains("that stop promotion. First ask"), "{said}");
         for w in words {

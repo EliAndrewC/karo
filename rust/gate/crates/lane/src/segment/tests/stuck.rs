@@ -42,6 +42,7 @@ pub(super) fn reads5(state: &str) -> String {
     format!("filings promoting since {} ({state}) · ", local(AT))
 }
 
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
 #[test]
 fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries() {
     let dir = repo("lane-segment-stuck-cause");
@@ -53,41 +54,27 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
             ("r1", "main"),
             ("r2", "develop"),
             ("r3", "revert"),
-            ("r4", "hand-ins"),
             ("r5", "promotion"),
         ],
     );
-    // the merge that took main found red by the bisection: its integrate entry's `why` main
+    // the merge that took main found red: its integrate entry's `why` main
     lines(
         root,
-        &red5(&[
-            tier5("attribute", &json!({})),
-            owed(json!({"why": "check-red", "repair": "r1"})),
-        ]),
+        &red5(&[owed(json!({"why": "check-red", "repair": "r1"}))]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - main merge red: r1 queued")));
-    // the hand-ins' red that a red merge of main left behind: its integrate entry's `why` hand-ins
-    lines(
-        root,
-        &red5(&[
-            tier5("attribute", &json!({})),
-            owed(json!({"why": "check-red", "repair": "r4"})),
-        ]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - hand-ins red: r4 queued")));
     // the whole of `staging` given to one builder, with no search before it
     lines(
         root,
         &red5(&[owed(json!({"why": "check-red", "repair": "r5"}))]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - promotion red: r5 queued")));
-    // develop red alone: its probe, its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
+    // develop red alone: its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
     lines(
         root,
-        &red5(&[
-            tier5("probe", &json!({"code": 1})),
-            owed(json!({"why": "check-red", "repair": "r2", "info": true})),
-        ]),
+        &red5(&[owed(
+            json!({"why": "check-red", "repair": "r2", "info": true}),
+        )]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
     // stuck on its re-check: the run ends the state
@@ -95,10 +82,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-4", "changes": ["o", "p", "q"]}),
         json!({"event": "eject", "batch": "check-4", "change": "o", "why": "red"}),
     ];
-    rechecked.extend(red5(&[
-        tier5("probe", &json!({"code": 1})),
-        owed(json!({"why": "check-red", "repair": "r2"})),
-    ]));
+    rechecked.extend(red5(&[owed(json!({"why": "check-red", "repair": "r2"}))]));
     lines(root, &rechecked);
     assert!(segment(root).starts_with(&reads5("stuck run #2 - develop red: r2 queued")));
     // a revert that cannot be made: its `eject` line `why` revert ejects nothing - no recheck
@@ -117,37 +101,17 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         "filings promoting since {} (checking) · ",
         local(AT)
     )));
-    // a task id taken twice: the coordinator's to fix
-    lines(root, &red5(&[owed(json!({"why": "taken-ids"}))]));
-    assert!(segment(root).starts_with(&reads5("stuck - task ID clash: coordinator alerted")));
-    // a feature closed without its report: the coordinator's to pay
-    lines(root, &red5(&[owed(json!({"why": "closing-owed"}))]));
-    assert!(segment(root).starts_with(&reads5("stuck - closing owed: coordinator alerted")));
-    // a bisection ending on a change it cannot eject: `stuck`, or a later snapshot's `sources`
-    lines(
-        root,
-        &red5(&[owed(
-            json!({"why": "check-red", "stuck": "p", "sources": []}),
-        )]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
-    lines(
-        root,
-        &red5(&[owed(json!({"why": "check-red", "sources": ["x.rs:1"]}))]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
     // two causes of one snapshot: each once, in the order owed
     lines(
         root,
         &red5(&[
-            owed(json!({"why": "taken-ids"})),
-            tier5("probe", &json!({"code": 1})),
+            owed(json!({"why": "check-red", "repair": "r3"})),
             owed(json!({"why": "check-red", "repair": "r2"})),
             owed(json!({"why": "check-red", "repair": "r2", "info": true})),
         ]),
     );
     assert!(segment(root).starts_with(&reads5(
-        "stuck - task ID clash: coordinator alerted; develop red: r2 queued"
+        "stuck - revert failed: r3 queued; develop red: r2 queued"
     )));
     // a repair no entry holds, or an entry of no cause this names: stuck, no cause to name
     repairs(root, &[("r8", "red")]);
@@ -160,6 +124,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
     }
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
 #[test]
 fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_logs_and_the_registry()
 {
@@ -167,10 +132,7 @@ fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_log
     let root = dir.path();
     pool(root, "x");
     repairs(root, &[("r2", "develop")]);
-    let tier = red5(&[
-        tier5("probe", &json!({"code": 1})),
-        tier5("owed", &json!({"why": "check-red", "repair": "r2"})),
-    ]);
+    let tier = red5(&[tier5("owed", &json!({"why": "check-red", "repair": "r2"}))]);
     lines(root, &tier);
     assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
     let b1 = root.join("b1").display().to_string();
@@ -281,26 +243,6 @@ fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_m
 }
 
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
-// Catches the line written as a bisection begins read as its end: on 2026-12-24 check-3811 read `stuck` from 2:47 AM ET while its
-// first prefix ran. An `owed` line after it, with nothing ejected, is still stuck.
-#[test]
-fn a_bisection_said_to_begin_is_finding_the_bad_commit_until_the_line_that_ends_it() {
-    let dir = repo("lane-segment-stuck-unnamed");
-    let root = dir.path();
-    let begun = [
-        tier5("attribute", &json!({"how": "none"})),
-        tier5("probe", &json!({"code": 0})),
-        tier5("owed", &json!({"why": "check-red", "unnamed": true})),
-    ];
-    lines(root, &red5(&begun));
-    assert!(segment(root).starts_with(&reads5("finding bad commit")));
-    let mut ended = begun.to_vec();
-    ended.push(tier5("owed", &json!({"why": "check-red"})));
-    lines(root, &red5(&ended));
-    assert!(segment(root).starts_with(&reads5("stuck")));
-}
-
-// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
 // Catches `stuck` said while the runner's own check runs, and a check of anyone else's, or another program of the runner's,
 // taken for it.
 #[test]
@@ -327,7 +269,7 @@ fn a_promotion_is_not_stuck_while_a_check_of_its_runner_s_runs() {
     process(904, 900, &["make", "lane"]);
     assert!(segment(root).starts_with(&reads5("stuck")));
     process(905, 900, &check);
-    assert!(segment(root).starts_with(&reads5("finding bad commit")));
+    assert!(segment(root).starts_with(&reads5("checking a red")));
     // with no start of a runner in the log no process is its
     lines(root, &own[1..]);
     assert!(segment(root).starts_with(&reads5("stuck")));

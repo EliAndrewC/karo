@@ -3,8 +3,7 @@
 // records for:
 //
 // - The tier red ([`TIER_RED`]): a `run` of the correctness tier ended red, and for [`TIER_RED_S`] since then `develop` has taken
-//   no snapshot (a `moved` line), no change has been ejected and no repair filed (an `owed` line naming a `change` or a
-//   `repair`). A red that a later snapshot superseded no longer stands. One that an open task or a recorded ruling of the round
+//   no snapshot (a `moved` line) and no repair has been filed (an `owed` line naming a `repair`). A red that a later snapshot superseded no longer stands. One that an open task or a recorded ruling of the round
 //   arbiter names is being dealt with, and is not said ([`placed`]).
 // - A hand-in waited ([`HAND_IN`]): the oldest hand-in waiting on the lane and not yet on `develop` was handed in [`HAND_IN_S`]
 //   ago or more.
@@ -22,8 +21,8 @@ use serde_json::{json, Value};
 
 use super::Finding;
 
-// GUESS knob (`LANE_WATCHDOG_TIER_RED_S`): how long the correctness tier may stand red with nothing ejected and no repair filed.
-// Twenty minutes is meant to outlast the bisection and the eject of an ordinary red snapshot; in the one case looked at, its
+// GUESS knob (`LANE_WATCHDOG_TIER_RED_S`): how long the correctness tier may stand red with no repair filed.
+// Twenty minutes is meant to outlast the questions asked of a red snapshot before its repair is filed; in the one case looked at, its
 // repair was filed 6 minutes after the red.
 // PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const TIER_RED_S: f64 = 20.0 * 60.0;
@@ -97,14 +96,14 @@ pub struct Red {
 }
 
 // The tier's red that stands at the end of `tier`: the first red `run` since the last line that settles one, which is a `moved`,
-// an eject, a repair filed or a snapshot of another id, since that one has superseded it. None where none stands. A red run whose
+// a repair filed or a snapshot of another id, since that one has superseded it. None where none stands. A red run whose
 // `utc` does not parse is passed over.
 #[must_use]
 pub fn tier_red(tier: &[Value]) -> Option<Red> {
     let mut red: Option<Red> = None;
     for l in tier {
         let settles = l["event"] == "moved"
-            || (l["event"] == "owed" && (l["repair"].is_string() || l["change"].is_string()))
+            || (l["event"] == "owed" && l["repair"].is_string())
             || (l["event"] == "snapshot"
                 && red
                     .as_ref()
@@ -201,7 +200,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         .filter(|r| placed::by(&lane.placed, &r.id).is_none())
     {
         let text = format!(
-            "watchdog: the correctness tier has stood red {:.0} minutes (since {}, {}) with no change ejected and no repair filed - \
+            "watchdog: the correctness tier has stood red {:.0} minutes (since {}, {}) with no repair filed - \
              make lane shows its state and {} its red; place it and file its repair (make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<the red>\" DESCRIPTION=\"<to know a duplicate>\"), \
              or ask the round arbiter (make arbiter-ask)",
             minutes(r.since, now),

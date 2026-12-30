@@ -19,7 +19,6 @@
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
 //   (<state>), <m> queued`. A stuck one names each cause and where its repair stands, `stuck - <cause>: <repair state>`
 //   ([`stuck`]). Once `develop` has moved, or before any snapshot, it reads `promotion queue empty`, or `promotion: <m> queued`.
-//   Where promotion waits for the repair of an ejected change ([`waits`]), that follows the queue in the same form.
 // - Main's change, where its merge into `staging` conflicts and holds neither stage: `main change waiting on r635 (running)`, a
 //   part of its own. Where validation waits for it, it is said there, `validation: 10 queued (stuck - main conflict: r653
 //   running)`.
@@ -103,12 +102,7 @@ struct Said {
 // Main's change waiting with no stage held: the repair it waits on, where one is named.
 struct MainWaits(Option<stuck::Repair>);
 
-// The fields of what holds a stage's queue: its cause, the repair it waits on and that repair's state.
-const PROMOTION_HELD: [&str; 3] = [
-    "promotion_stuck",
-    "promotion_stuck_repair",
-    "promotion_stuck_state",
-];
+// The fields of what holds validation's queue: its cause, the repair it waits on and that repair's state.
 const VALIDATION_HELD: [&str; 3] = [
     "validation_stuck",
     "validation_stuck_repair",
@@ -127,9 +121,9 @@ const VALIDATION_REBUILD: [&str; 3] = [
     "validation_rebuilding_minutes",
 ];
 
-// What holds a stage's queue, `h`, into `f` under `names` ([`PROMOTION_HELD`], [`VALIDATION_HELD`]).
-fn held_fields(f: &mut Fields, names: [&'static str; 3], h: stuck::Held) {
-    for (name, value) in names.into_iter().zip(h.parts()) {
+// What holds validation's queue, `h`, into `f` under [`VALIDATION_HELD`].
+fn held_fields(f: &mut Fields, h: stuck::Held) {
+    for (name, value) in VALIDATION_HELD.into_iter().zip(h.parts()) {
         f.set(name, value);
     }
 }
@@ -194,9 +188,9 @@ pub fn shown(common: &Path) -> crate::watchdog::line::Shown {
 // [`shown`]'s reading of the fields `f`.
 fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
     // a stage stuck, stopped or with none open is not at work
-    let promoting = f.text("promoting_state").filter(|s| {
-        ["checking", "testing", "rechecking", "finding bad commit"].contains(&s.as_str())
-    });
+    let promoting = f
+        .text("promoting_state")
+        .filter(|s| ["checking", "testing", "rechecking", "checking a red"].contains(&s.as_str()));
     let steps: Vec<String> = f
         .text("validating_state")
         .into_iter()
@@ -409,7 +403,7 @@ fn promotion(
     told.running.append(&mut repairs.running);
 }
 
-// [`promotion`]'s own phrase: an open snapshot's fields, or what holds the queue. A rebuild is not said beside a stuck snapshot;
+// [`promotion`]'s own phrase: an open snapshot's fields, or the queue. A rebuild is not said beside a stuck snapshot;
 // where it is said, `rebuild` is set to that runner's pid.
 fn promotion_phrase(
     lines: &[&str],
@@ -428,10 +422,7 @@ fn promotion_phrase(
         .filter(|l| promotion_line(l))
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect();
-    // while promotion waits for an ejected change's repair no snapshot runs, so the last one's state is over
-    let wait = waits::held(ours.iter(), asks).map(|v| repairs.waited(v));
-    let snapshot = ours.iter().position(|v| v["event"] == "snapshot");
-    if let Some(at) = snapshot.filter(|_| wait.is_none()) {
+    if let Some(at) = ours.iter().position(|v| v["event"] == "snapshot") {
         let v = &ours[at];
         let mut runs = promotion_run(&ours[at..]);
         let after = runs > 1;
@@ -445,7 +436,7 @@ fn promotion_phrase(
             }
             // a stuck promotion says only what it is stuck on, each cause once
             let said = match p {
-                Promoting::Stuck(_) if at_work::checks(&ours, &asks.proc()) => "finding bad commit",
+                Promoting::Stuck(_) if at_work::checks(&ours, &asks.proc()) => "checking a red",
                 Promoting::Stuck(owed) => {
                     let mut causes: Vec<stuck::Held> = Vec::new();
                     for x in owed.iter().filter_map(|x| repairs.cause(x)) {
@@ -476,7 +467,6 @@ fn promotion_phrase(
             f.count("promoting", n);
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
             times(asks, f, ["promoting_since", "promoting_minutes"], since);
-            // a prefix that moved `develop` is a landing too, of the changes it held
             let landed = ours.iter().find(|x| x["event"] == "moved");
             let landed = landed.and_then(|x| x["utc"].as_str());
             times(asks, f, ["landed_at", "landed_minutes"], landed);
@@ -486,13 +476,8 @@ fn promotion_phrase(
         }
     }
     f.count("promotion_queued", queue.len());
-    match wait {
-        Some(h) => held_fields(f, PROMOTION_HELD, h),
-        None => {
-            if let Some(at) = rebuilding() {
-                rebuild_fields(f, PROMOTION_REBUILD, at.as_deref(), asks);
-            }
-        }
+    if let Some(at) = rebuilding() {
+        rebuild_fields(f, PROMOTION_REBUILD, at.as_deref(), asks);
     }
 }
 
@@ -508,14 +493,15 @@ enum Promoting<'a> {
 //
 // - `checking`, or `rechecking` after an ejection: its checks run. `checking` is shown as `testing` once one of them runs a test
 //   ([`tests_run`]).
-// - `finding bad commit`: its own run was red, or a line of its bisection stands (`attribute`, `probe`, a prefix's run or move).
-//   An `owed` line marked `unnamed` says that a bisection begins (`lane_tier/src/snapshot/red/unnamed.rs`), so it is this state too.
+// - `checking a red`: its run was red, and no `owed` line has said yet what mends it. `develop` may be asked the failed tests, or they are
+//   run again.
 // - `rechecking` also once it has ejected a change, the next snapshot being on its way.
 // - `stuck`: an `owed` line with nothing ejected since. No change can be ejected for the red, and the runner waits for `staging`
 //   to move. Every owed line since the last ejection is kept, because each names a cause. The line says it only while the
 //   runner has no check running ([`at_work::checks`]).
 // - `stopped`: the runner's own `stop` came after its newest `start`. An arbiter's `stop` names the snapshot and does not count,
 //   and a stuck snapshot stays `stuck`.
+// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
 fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting<'a>> {
     let id = &v["id"];
     let mut state = if after { "rechecking" } else { "checking" };
@@ -525,23 +511,12 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
         let mine = x["id"] == *id;
         let event = x["event"].as_str().unwrap_or_default();
         match event {
-            "moved" if mine && x["prefix"].is_null() => return None,
-            "run" if mine && x["prefix"].is_null() && x["code"] != 0 => {
-                state = "finding bad commit";
-            }
-            "run" | "moved" if mine && x["prefix"].is_string() && state != "rechecking" => {
-                state = "finding bad commit";
-            }
-            "attribute" | "probe" if mine && state != "rechecking" => {
-                state = "finding bad commit";
-            }
+            "moved" if mine => return None,
+            "run" if mine && x["code"] != 0 => state = "checking a red",
             "eject" if x["batch"] == *id && tier_eject(x) => {
                 (state, owed) = ("rechecking", Vec::new());
             }
-            "owed" if mine && x["unnamed"] == true && state != "rechecking" => {
-                state = "finding bad commit";
-            }
-            "owed" if mine && matches!(state, "finding bad commit" | "stuck") => {
+            "owed" if mine && matches!(state, "checking a red" | "stuck") => {
                 state = "stuck";
                 owed.push(x);
             }
@@ -584,7 +559,7 @@ fn validation(
             .map(|a| a.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
         if let Some(h) = told.holds_validation.take() {
-            held_fields(f, VALIDATION_HELD, h);
+            held_fields(f, h);
         }
         if let Some(at) = rebuilding {
             rebuild_fields(f, VALIDATION_REBUILD, at.as_deref(), asks);
@@ -612,7 +587,7 @@ fn validation(
     // `rebuild` line, or another holder building the tree's tool
     let rebuilding = rebuilding.or_else(|| tree.map(|t| Some(t.to_owned())));
     match (told.holds_validation.take(), rebuilding) {
-        (Some(h), _) => held_fields(f, VALIDATION_HELD, h),
+        (Some(h), _) => held_fields(f, h),
         (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at.as_deref(), asks),
         (None, None) => {}
     }
@@ -906,7 +881,6 @@ mod recent;
 mod stuck;
 mod tests_run;
 mod tree_hold;
-pub mod waits;
 mod why;
 
 #[cfg(test)]

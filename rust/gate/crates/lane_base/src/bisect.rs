@@ -1,5 +1,6 @@
-// A bisection by prefix: the binary search over a chain of changes, oldest first, for the first red one. A prefix of length `k`
-// ends at the `k`th place where the caller may cut the chain, for the correctness tier each commit. The search takes the whole
+// A bisection by prefix: the binary search over a chain of changes, oldest first, for the first red one, as validation searches a
+// red batch (`rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/`). A prefix of length `k` ends at the `k`th place where the
+// caller may cut the chain. The search takes the whole
 // chain as red and the empty prefix (the base the chain stands on) as green, and asks neither: a caller not sure of its base
 // checks it itself. The search runs nothing and writes nothing: the caller's `probe` does.
 //

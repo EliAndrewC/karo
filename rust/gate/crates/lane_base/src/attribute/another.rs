@@ -8,8 +8,8 @@
 // prefix with one of those counts as red, and a build broken in a prefix and cured later still ends the search there.
 //
 // Two cases are the same where they are Rust tests of one name, since a test's panic may stand in a helper's file. Any other case
-// is known by its unit, the suite or the file of a check: a finding's line shifts as its file is edited, and a suite whose
-// failing case moves is dealt with by the correctness tier (`rust/gate/crates/lane_tier/src/snapshot/red/stray.rs`).
+// is known by its unit, the suite or the file of a check: a finding's line shifts as its file is edited, and a suite's
+// failing case may move from run to run.
 
 use super::{cases, Case};
 
@@ -40,15 +40,6 @@ pub fn another(
     cased(&first, red)
         && !here.iter().any(|h| first.iter().any(|f| same(f, h)))
         && cased(&here, &units())
-}
-
-// [`another`] of the one red unit `unit`, red in both: each output names a failing case of it, and none is the same.
-#[must_use]
-pub fn another_of(whole: &str, now: &str, unit: &str) -> bool {
-    let of =
-        |text: &str| -> Vec<Case> { cases(text).into_iter().filter(|c| c.is_of(unit)).collect() };
-    let (first, here) = (of(whole), of(now));
-    !first.is_empty() && !here.is_empty() && !here.iter().any(|h| first.iter().any(|f| same(f, h)))
 }
 
 // Whether the red one `unit` of the `whole` is there in a run without its changes, red with the output `now`: the two share a failing

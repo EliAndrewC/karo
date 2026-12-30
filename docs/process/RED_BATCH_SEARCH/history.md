@@ -130,3 +130,13 @@
   words. Taken out: `red_suite_run_on_prefix` and `red_stands_where_crates_unmoved`, which ruled parts of promotion's search alone, and the
   look at the second (S2081).
 - **Reopens**: promotion searching a red again, or a second mechanism that takes a change out of it.
+
+## The readers of promotion's search deleted in the other crates (2026-12-30, 533 T13, `red_promotion_given_whole`)
+
+- **Weighed**: a further attempt after 533 T06, not enough because other: it followed the compiler's warnings, which stop at a crate's edge. **The cause**:
+  the search's lines were read in twelve crates, and only the crate that wrote them was cut.
+- **Taken**: each reader and public function with no writer or caller left is deleted, found by `git grep` of its name over `rust/`. Two cards lose their
+  words on the search with it: `COORDINATOR_KEPT_AWAKE` (`standstill_owned`, `lane_stall_said`) and `STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle`,
+  whose `finding bad commit` is now `checking a red`.
+- **Rejected**: the readers kept for the old lines the log still holds: an old line read as standing would call a promotion stuck that nothing holds.
+- **Reopens**: a red promotion whose cause the status line cannot name.

@@ -212,7 +212,6 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // a runner's stop that only says again what a wake already said wakes no one
         let lines = unsaid(w.common, (w.lane)()?.unwrap_or_default());
-        let lines = unowned(w.common, now, lines)?;
         let owed = (!lines.is_empty()).then(|| Finding {
             kind: find::LANE,
             line: lines.join("\n"),
@@ -375,27 +374,6 @@ fn lane_stalls(
     );
     found.extend(progress::with_load(common, slow, at));
     found
-}
-
-// The lines `got` of the wait's step, without those of a red whose search has begun while a helper has the standstill it belongs to: they are
-// logged as kept, and the standstill's next wake names the batch. Every other line of a red asks an act of its own, and is said.
-//
-// # Errors
-// The watchdog's log could not be written.
-// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned
-fn unowned(common: &Path, now: f64, got: Vec<String>) -> Result<Vec<String>, String> {
-    let red = |l: &String| l.contains(karo_lane::lane_log::promotion::UNNAMED);
-    if !got.iter().any(red) || !progress::stuck::given(common) {
-        return Ok(got);
-    }
-    let (reds, rest): (Vec<String>, Vec<String>) = got.into_iter().partition(red);
-    let of = |line: String| Finding {
-        kind: find::LANE,
-        line,
-        evidence: json!({}),
-    };
-    kept::log(common, now, &reds.into_iter().map(of).collect::<Vec<_>>())?;
-    Ok(rest)
 }
 
 // The runs that compiled crates twice ([`twice`]) and the flags still open ([`flag`]) at `at`, by the lane's `lines` and the watchdog's

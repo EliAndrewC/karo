@@ -137,7 +137,7 @@ fn a_check_loses_the_whole_of_it_from_its_snapshot() {
     assert_eq!(said("in-flight-no-check", &[], promotion), none);
     assert_eq!(read(&[]), lost("checking"));
     // its bisection is lost with it, so it counts from the snapshot still
-    assert_eq!(read(&[of("run", 2)]), lost("finding bad commit"));
+    assert_eq!(read(&[of("run", 2)]), lost("checking a red"));
     assert_eq!(read(&[of("run", 0), of("moved", 0)]), none);
     // stuck: the runner waits for staging to move
     assert_eq!(read(&[of("run", 2), of("owed", 0)]), none);

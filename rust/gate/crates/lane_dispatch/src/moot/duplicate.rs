@@ -1,6 +1,5 @@
-// THE RUNNER MOOTS ITS OWN DUPLICATE. A merge that took main and was found red is filed as a `why` `main` integrate entry by two
-// runners, the correctness tier's bisection (`lane_tier/src/snapshot/red.rs`, `main_red`) and the lane's batch
-// (`lane_snapshot/src/run/snapshot/red.rs`, `main_red`), and each later snapshot in which the red still stands adds one entry more. So
+// THE RUNNER MOOTS ITS OWN DUPLICATE. A merge that took main and was found red is filed as a `why` `main` integrate entry by the
+// lane's batch (`lane_snapshot/src/run/snapshot/red.rs`, `main_red`), and each later snapshot in which the red still stands adds one entry more. So
 // one failing test would be briefed to several builders at once.
 //
 // THE RULE: a red merge's entry just filed is answered moot at once where an earlier red merge's entry ([`red_merge`]) is still open
