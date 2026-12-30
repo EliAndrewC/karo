@@ -20,7 +20,7 @@ pub const CHANGE: List = List {
 };
 
 // What stands for the types of a task whose rule is one it adds or changes, by which the block shows its sort: that sort is asked the seventh
-// question as well.
+// question and the eighth as well.
 const CHANGES: &str = "rule added or changed";
 
 // Is a rule that the field's value `given` names one the work adds or changes?

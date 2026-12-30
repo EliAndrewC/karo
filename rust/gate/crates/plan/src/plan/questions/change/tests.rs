@@ -52,8 +52,8 @@ fn past_cases_are_asked_where_a_rule_is_added_or_changed() {
         ("serves A.one", false, 6),
         ("none: a file split alone", false, 6),
         ("unsettled", false, 6),
-        ("changes A.one", true, 7),
-        ("serves A.one; adds A.two: it is so always", true, 7),
+        ("changes A.one", true, 8),
+        ("serves A.one; adds A.two: it is so always", true, 8),
     ] {
         assert_eq!(changes_a_rule(rule), asked, "{rule}");
         let block = change_block(&root(), rule).unwrap();

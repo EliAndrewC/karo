@@ -5,8 +5,8 @@ measurements when its first case comes, and so that tooling that later carries i
 one of the three.
 
 - `overgrown_split`: it reaches any standing decision and stops at one that is only long to read or often changed: what counts is how
-  many settings, options or aspects it involves. No source says how many are too many, nor why those three are the measure; the
-  first procedure is to settle both.
+  many settings, options or aspects it involves. No source says why those three are the measure; how
+  many ask the question is a guess (`session_judges`).
 - `successors_named`: a reader who follows an old citation finds from the retired ident where its rules went. It covers the old
   ident alone; whether a split could leave the old ident standing with part of its rules, no source says. The check
   asks that each ident named has a directory, and tells the old ident's citers every one. It cannot tell a split from a plain
@@ -16,9 +16,11 @@ one of the three.
   directory, need not be moved, and the listing does not show it. No source says why the rule stops there. The listing reads the
   `PROCESS:` citations of any retired ident, split or not, and refuses nothing; which new ident a citation goes to is read from the
   rule it carries. No source says why it lists and does not refuse.
-- `session_judges`: the GM accepted starting with no process because none would be needed at first. It holds until a procedure stands.
-  Someone who finds a decision overgrown before then writes in the case's task what it has come to involve, and either the idents
-  it is split into or why it stays whole; nothing checks that they did.
+- `session_judges`: the GM accepted starting with no process because none would be needed at first. On 2026-12-30 they asked of a new rule of a
+  standing decision and of a new decision: "we probably need something for that, don't we?" Nobody had asked it of the cards meanwhile. Both numbers are
+  guesses, set so that the sign is rare: 6 of 202 cards held over 20 rules that day, and 46 of 1,659 rules were over 6 lines (counted by
+  a script over the cards). A long card can be one decision with many cases, so the number only asks. The GM is told and no card split at once, since a
+  split moves every citation.
 - `first_case_writes_procedure`: it waits for a case because a procedure written ahead of one would be invented. Its trigger is an
   event, which no tool ever finds due, so it rests on the process reviewer meeting the case, and that reviewer is not yet built. The
   listing in `ident.json` stands in as the self-assessment until the procedure declares its own.

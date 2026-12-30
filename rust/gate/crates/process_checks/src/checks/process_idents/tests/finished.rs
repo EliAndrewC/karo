@@ -254,6 +254,15 @@ fn a_changed_rule_s_share_of_past_cases_stands_in_its_trigger() {
     assert!(of(&root, "", "fix").contains(owes));
     let kept = std::fs::read_to_string(&log).unwrap();
     assert!(kept.contains("\"task\":\"901 T01\"") && kept.lines().count() == 1);
+    // where the task quotes the GM, the eighth too
+    let quoted = "none on record: `git log`, though the GM said: \"too much on each\"";
+    let lacks = of(&root, quoted, "fix");
+    assert!(
+        lacks.contains("a process change: 8 not in the list"),
+        "{lacks}"
+    );
+    let whole = format!("{quoted}\n8. **Words?**\n   - **Answer**: detail: \"too much on each\"");
+    assert_eq!(of(&root, &whole, "fix"), "");
     let serves = world("finished-past-serves", "serves NEW_RULE.bites");
     entry(&serves);
     trigger(&serves);

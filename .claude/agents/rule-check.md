@@ -25,7 +25,7 @@ not write it. You decide one thing: **are those answers right?** The plan's othe
 1. Your prompt names a bundle. Read its `MANIFEST.md` first, and keep to the order it gives: on a first round you find the rule and the
    earlier attempts by yourself, and write them down, BEFORE you open `open-last.md`, which holds the answers. On a later round
    the MANIFEST says so, and you judge the answers to the verdict before, with no new search.
-2. `rule-check.md` in the bundle is what you judge by, all of it. Go through its four points one at a time, and through every entry that
+2. `rule-check.md` in the bundle is what you judge by, all of it. Go through its five points one at a time, and through every entry that
    `open-last.md` prints under TO READ FIRST one at a time: for each, what was complained of then, what is complained of now, are they the same, and do
    the answers name it as an attempt.
 3. A point is made by what shows it: the entry's heading, or the rule's line on its card. With nothing to name, make no point. An answer
@@ -36,7 +36,7 @@ not write it. You decide one thing: **are those answers right?** The plan's othe
 Send the reads and searches you already know you need in one message.
 
 Write the JSON the MANIFEST asks for under `/tmp`: each decision has `id`, `summary`, `class` (`within` or `narrowing`), `why`, and for a
-`narrowing` a `ruling` (`LEGITIMATE` or `NOT LEGITIMATE`), with the `harm` of one that should not ship (its MANIFEST says which). What blocks is a `narrowing` that is `NOT LEGITIMATE`, under one of the four ids of
+`narrowing` a `ruling` (`LEGITIMATE` or `NOT LEGITIMATE`), with the `harm` of one that should not ship (its MANIFEST says which). What blocks is a `narrowing` that is `NOT LEGITIMATE`, under one of the five ids of
 `rule-check.md`. Record it yourself by the command the MANIFEST gives, `AS=rule-check` with it. A refused record says what it lacks: add that and
 run it again.
 

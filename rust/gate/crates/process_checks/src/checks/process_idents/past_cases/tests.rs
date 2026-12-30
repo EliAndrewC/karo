@@ -74,15 +74,28 @@ fn the_changes_since_the_question_stood_are_counted_by_what_they_say() {
     put(
         &dir,
         PAGE,
-        "## 7. How many past cases would it have caught?\n",
+        "## 7. How many past cases would it have caught?\n## 8. Do the GM's words here settle a case this task does not touch?\n",
     );
     promoted(&dir, 2);
     assert_eq!(
         say("--past-cases"),
-        "UNANSWERED 0 REASKED 0 COUNTED 0, of 0 landed since 2026-12-01T02:00:00Z\n"
+        "UNANSWERED 0 REASKED 0 COUNTED 0, of 0 landed since 2026-12-01T02:00:00Z\nThe GM's words: RULE 0 DETAIL 0 UNSAID 0\n"
     );
-    closed("S2", "changes A.one", "", counts);
-    closed("S3", "adds A.two: it is so always", "", "<x>");
+    let quoting = |eighth: &str| {
+        format!("{counts}, as the GM said: \"too much\"\n8. **Words?**\n   - **Answer**: {eighth}")
+    };
+    closed(
+        "S2",
+        "changes A.one",
+        "",
+        &quoting("rule: `A_B.one`, the same rule"),
+    );
+    closed(
+        "S3",
+        "adds A.two: it is so always",
+        "",
+        "<x> the GM: \"too much\"",
+    );
     closed("S4", "serves A.one", "", "<x>");
     closed(
         "S5",
@@ -118,18 +131,25 @@ fn the_changes_since_the_question_stood_are_counted_by_what_they_say() {
     put(
         &dir,
         "specs/closed/features/901-x/tasks/closed/F901.T02.md",
-        &file("F901.T02", "changes A.one", "", "", counts),
+        &file(
+            "F901.T02",
+            "changes A.one",
+            "",
+            "",
+            &quoting("detail: \"too much\""),
+        ),
     );
     let rows = ["S3", "S3", "S2", "901 T02"].map(|t| format!("{{\"task\":\"{t}\"}}\n"));
     put(&dir, &format!(".git/{LOG}"), &rows.concat());
     promoted(&dir, 3);
     let head =
-        "UNANSWERED 1 REASKED 25 ± 19.25 COUNTED 2, of 4 landed since 2026-12-01T02:00:00Z\n";
+        "UNANSWERED 1 REASKED 25 ± 19.25 COUNTED 2, of 4 landed since 2026-12-01T02:00:00Z\nThe GM's words: RULE 1 DETAIL 1 UNSAID 1\n";
     assert_eq!(say("--past-cases-count"), head);
     let all = say("--past-cases");
     for row in [
         "  S2: caught 4 of 5, stopped 0 of 2; refused for it 1 time(s)\n",
         "  S3: UNANSWERED; refused for it 2 time(s)\n",
+        "  S2: the GM's words RULE\n",
         "  S7: none on record; refused for it 0 time(s)\n",
         "  901 T02: caught 4 of 5, stopped 0 of 2; refused for it 1 time(s)\n",
     ] {

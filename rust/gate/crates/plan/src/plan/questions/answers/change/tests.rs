@@ -72,12 +72,25 @@ fn a_changed_rule_says_how_many_past_cases_it_would_have_caught() {
     };
     assert_eq!(with("caught 14 of 20, stopped 1 of 30, by `make x`"), "");
     assert!(with("<x>").contains("7 not answered: "));
+    // the eighth, of a task that quotes the GM alone
+    let seven = format!("{six}\n7. **Past?**\n{ANSWER}none on record: `git log`\n");
+    let quoting = |rule: &str, eighth: &str| {
+        let line = LINE.replace(
+            "] a",
+            &format!("] [rule: {rule}] a; the GM: 'too much on each'"),
+        );
+        let plan = format!("{seven}8. **Words?**\n{ANSWER}{eighth}\n");
+        asked(dir.path(), &line, &plan, None).unwrap_or_default()
+    };
+    assert!(quoting("changes A.one", "<x>").contains("8 not answered: "));
+    assert_eq!(quoting("changes A.one", "detail: \"too much on each\""), "");
+    assert_eq!(quoting("serves A.one", "<x>"), "");
     let rows: Vec<String> = log().lines().map(str::to_owned).collect();
     assert_eq!(rows.len(), 2);
     assert!(rows[0].contains("\"task\":\"999 T07\""), "{}", rows[0]);
     // one with its rule unsettled learns of the question with the rule, not a refusal later
     assert!(ask("unsettled", &six)
-        .ends_with("answers question 7 of docs/process/tooling-checklist.md too"));
+        .ends_with("answers question 7 of docs/process/tooling-checklist.md too, and question 8 where it quotes the GM"));
 }
 
 // Would catch a tooling task that names no rule put to a review, or map work and a reason for none held up.
@@ -119,7 +132,7 @@ fn a_task_that_names_a_rule_answers_the_six_before_its_review() {
     // which of them altered the work, asked of the first tasks
     let said = |what: &str| ask(&block(WHOLE).replace("2, 4", what));
     assert_eq!(said("none"), "");
-    for bad in ["", "8", "the second"] {
+    for bad in ["", "9", "the second"] {
         assert!(
             said(bad).contains("answered - under the six, the line `**Changed what was done**: <")
         );

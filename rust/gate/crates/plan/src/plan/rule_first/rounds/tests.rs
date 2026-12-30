@@ -74,3 +74,14 @@ fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
     let last = kept[RULE_ROUNDS].as_array().unwrap();
     assert_eq!((last.len(), &last[4]["by"]), (5, &json!("round-arbiter")));
 }
+
+// Would catch a block on whether the GM's words became a rule kept as no block of the rule's.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule.
+#[test]
+fn a_block_on_a_preference_left_out_is_one_of_the_rule_s() {
+    let said = json!([
+        {"id": "Preference", "ruling": "NOT LEGITIMATE"},
+        {"id": "Reasons", "ruling": "LEGITIMATE"},
+    ]);
+    assert_eq!(super::blocked(&said), ["Preference"]);
+}

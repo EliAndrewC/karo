@@ -49,7 +49,7 @@ process-looks: ## [project] the looks at process changes that are due, taken (52
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents $(if $(COUNT),--looks-count,--looks) "$$(git rev-parse --show-toplevel)"
 
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
-past-cases: ## [project] whether the changes that add or change a process rule say how many past cases they would have caught (S2302): of those landed since that was asked, how many give neither counts nor `none on record`, the percent refused for it twice, and how many give counts, then a row a change; COUNT=1 prints the figures alone   [COUNT=1]
+past-cases: ## [project] whether the changes that add or change a process rule say how many past cases they would have caught (S2302): of those landed since that was asked, how many give neither counts nor `none on record`, the percent refused for it twice, how many give counts, and what question 8 found of the GM's words (S3120), then a row a change; COUNT=1 prints the figures alone   [COUNT=1]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents $(if $(COUNT),--past-cases-count,--past-cases) "$$(git rev-parse --show-toplevel)"
 
 process-cite: ## [project] every PROCESS: citation of one ident, or with no IDENT= of every ident with an ident.json summary, rewritten to the bare PROCESS: <IDENT>[.<rule>] - the summary copied after its names stripped, the list kept as written, other words (a reason) left; a second run changes nothing; an ident with no summary exits 2 (483 T02, plan D6; 485 T54; docs/process/process-idents.md)   [IDENT=<the ident>]

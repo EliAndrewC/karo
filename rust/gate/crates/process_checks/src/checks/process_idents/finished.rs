@@ -13,6 +13,7 @@ use std::path::Path;
 use karo_gate_plan::plan::hand_fix::shapes_process;
 use karo_gate_plan::plan::questions::damage_named;
 use karo_gate_plan::plan::questions::past_cases::{self, Past};
+use karo_gate_plan::plan::questions::preference;
 use karo_gate_plan::plan::rule::{self, Named, Said, Way};
 use karo_gate_plan::plan::rule_history::trigger_form;
 use karo_gate_plan::plan::task_section;
@@ -296,6 +297,14 @@ pub(super) fn owed_of(
             owes.push(format!(
                 "an answer to its questions on a process change: {why}"
             ));
+        }
+        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule
+        if adds && preference::quotes_gm(&dir, task, &line) {
+            if let Some(Err(why)) = answered(&dir, task, tasks, preference::said_of) {
+                owes.push(format!(
+                    "an answer to its questions on a process change: {why}"
+                ));
+            }
         }
         (!owes.is_empty()).then(|| format!("{task} is a change to our process by its field `rule`, and its work lacks: {}. A rule it does not bear on: take it out of the field. Then run make builder-checks and make builder-done again", owes.join("; ")))
     };

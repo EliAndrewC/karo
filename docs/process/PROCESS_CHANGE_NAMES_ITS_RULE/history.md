@@ -163,3 +163,23 @@
 - **Rejected**: the names written into the answer by the tool: it would say that they were read.
 - **Measurements**: `measurements/2026-12-30/s1839-decide-refusals/results.md`.
 - **Reopens**: a change let by unread that repeats an attempt printed beside its dispatch.
+
+## A general preference of the GM's becomes a named rule (2026-12-30, S3120, `preference_becomes_rule`)
+
+- **Weighed**: a further attempt after 522 T50, not enough because a question was missing: it wrote the checklist for a new rule or a new decision, and
+  that was worked only where no rule fitted. That the GM's aims were left as details is met here first. S2302 (past cases) and S1839 (when the entries are asked for) are other troubles; the question joins the seventh.
+- **Taken**: an eighth question, asked where a rule is added or changed and the task's file quotes the GM: 90 of 347 such closed tasks (2026-12-30, a
+  script with the tool's own pattern). It goes on to the placement checklist, whose two questions the answer names.
+- **Taken**: `rule-check` judges it, not the plan's reviewer: `rule_judged_apart` gives it the rule and its place, so one task in five is read.
+- **Rejected**: asked of work that only serves a rule (S2457, S2431: faster tests). It changes no decision, as the GM said.
+- **Rejected**: a question of the list for rule texts: a task of another type changes rules too.
+- **Weighed**: placed here, by `docs/process/placement-checklist.md`: weighed together with `block_asked` and `past_cases_counted`, whose block and check it
+  shares. `DECISION_RECORDED_WHERE_MADE` got two no: it says where a decision taken is written, not whether there is one. The card then has 27 rules; is it
+  still one? It looks like two, and is named to the GM (`IDENT_SPLIT_WHEN_OVERGROWN`).
+- **Weighed**: tried on seven tasks, read by the builder that wrote the question, so no blind trial. `rule`: S3083 ("It puts too much on each individual
+  bullet point"), S3102 ("it confuses me and I don't know what is being communicated"), S3105 ("I have no idea what any of this means"), S3108, each an aim for any
+  report shown to the GM; S3110, `TASK_IS_ITS_OWN_FILE.three_parts`, weighed together with `one_file_a_task`, so rightly placed. Not a rule: S3106 ("these numbers look REALLY bad", one
+  wrong count); S3101 quotes nobody and is not asked.
+- **Weighed**: the report's aims are no rules of `TASK_USAGE_LOGGED`, which is about what is logged: a report could change with no log weighed again. They
+  get a decision of their own, filed as S3122.
+- **Reopens**: a preference of the GM's found kept in a closed task alone, which this question was asked of.

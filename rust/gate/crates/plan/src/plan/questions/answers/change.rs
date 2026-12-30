@@ -21,6 +21,7 @@ mod damage;
 mod earlier;
 mod left_out;
 pub mod past_cases;
+pub mod preference;
 pub use damage::damage_named;
 
 // The six, and those of them whose answer names something that can be looked up: the rest are answered in words (`a minor miss`).
@@ -57,7 +58,7 @@ fn altered(said: &str) -> Option<Vec<usize>> {
     }
     let numbers = said.split(',').map(|n| n.trim().parse().ok());
     let numbers: Option<Vec<usize>> = numbers.collect();
-    numbers.filter(|all| all.iter().all(|n| (1..=past_cases::SEVENTH).contains(n)))
+    numbers.filter(|all| all.iter().all(|n| (1..=preference::EIGHTH).contains(n)))
 }
 
 // Of a task file's `text`: None where it does not hold the six with their first question answered, else which of them it says altered the
@@ -96,12 +97,12 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
     let given = rule::of_line(line).unwrap_or_default();
     let unnamed = match rule::of_line(line).map(rule::read) {
-        None | Some(Ok(Said::Unsettled)) => Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md. One that `adds` or `changes` a rule answers question 7 of docs/process/tooling-checklist.md too")),
+        None | Some(Ok(Said::Unsettled)) => Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md. One that `adds` or `changes` a rule answers question 7 of docs/process/tooling-checklist.md too, and question 8 where it quotes the GM")),
         Some(Err(why)) => Some(format!("{task}'s field `{FIELD}`: {why}")),
         Some(Ok(Said::None(why))) => return left_out::unweighed(root, task, line, &why),
         Some(Ok(Said::Rules(_))) => None,
     };
-    let asked = unanswered(root, dir, (task, given), host);
+    let asked = unanswered(root, dir, (task, given, line), host);
     let owed = match (unnamed, asked) {
         (Some(unnamed), Some(asked)) => Some(format!(
             "{unnamed}.\nOnce it names a rule it owes this too (`none: <why>` owes none of it): {asked}"
@@ -122,7 +123,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
 fn unanswered(
     root: &Path,
     dir: &Path,
-    (task, given): (&str, &str),
+    (task, given, line): (&str, &str, &str),
     host: Option<&str>,
 ) -> Option<String> {
     let at = host.unwrap_or(task);
@@ -148,9 +149,13 @@ fn unanswered(
     if seventh.is_some() {
         past_cases::refused(root, &left_out::as_written(dir, task));
     }
+    let eighth = (changes_a_rule(given) && preference::quotes_gm(dir, task, line))
+        .then(|| preference::wrong(&section, block))
+        .flatten();
     let whys: Vec<String> = (1..=QUESTIONS)
         .filter_map(|n| wrong(&section, &block.asked, n))
         .chain(seventh)
+        .chain(eighth)
         .chain(unsaid(root, &section, block))
         .collect();
     (!whys.is_empty()).then(|| {

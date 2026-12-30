@@ -35,7 +35,7 @@ questions in the map project's checklist.
 # The questions on a process change
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
 
-`make task-add` writes the first six into every tooling task's file, and the seventh where its rule is one it adds or changes. `make
+`make task-add` writes the first six into every tooling task's file, and the other two where its rule is one it adds or changes. `make
 plan-section T=<task> LISTS=1` prints what settles each. `make decide` refuses a task that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. `rule-check` looks for the rule and the earlier attempts by itself, before it
 reads the answers, and blocks a rule that does not fit, an attempt left out or a false "no rule"
 (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`).
@@ -55,6 +55,7 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 | 5 | Could the first figure look good while what was complained of goes on? | yes | yes |
 | 6 | Which of the figures, if missed, would mean damage that goes on? | yes | yes |
 | 7 | How many past cases would it have caught? | no | yes |
+| 8 | Do the GM's words here settle a case this task does not touch? | no | yes |
 
 ## 1. Which rule does this serve, change or add?
 
@@ -150,6 +151,17 @@ Asked where the `rule` field adds a rule or changes one, never of work that only
   case stands on record: say `none on record: <where you looked>`, and stop.
 - The caught share goes into the change's `looks` trigger as `"past_cases": "caught 14 of 20, stopped 1 of 30"`, or its hand-in is refused: each look
   is read against it.
+
+## 8. Do the GM's words here settle a case this task does not touch?
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule -->
+
+Asked where the task's file quotes the GM; its answer is passed over elsewhere. Read their words in the task's notes too.
+
+- **SETTLED BY**: a case outside this task, named, that their words would settle, or none found. Where there is one, they state a preference: it is a
+  short named rule, with their words in the decision's `why.md`, placed by steps 2 to 4 of [placement-checklist.md](placement-checklist.md) and written
+  in this change. Answer `rule: <IDENT>.<rule>, same rule` or `weighed together` or `own decision`, with why. Where there is none, answer
+  `detail: "<their words>"` and why they bear on this task alone.
+- **DEEPER WHEN**: some of their words are general and some a detail. Then the general ones make the rule, short, and the rest stays in the task's file.
 
 # The worked example: S1509
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->

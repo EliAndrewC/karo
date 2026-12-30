@@ -1,19 +1,24 @@
-// THE BLOCK OF QUESTIONS ON A PROCESS CHANGE, six and a seventh where a rule is added or changed, as a transcript's reader knows it: how much of what a tool call wrote is the block's
+// THE BLOCK OF QUESTIONS ON A PROCESS CHANGE, six and two more where a rule is added or changed, as a transcript's reader knows it: how much of what a tool call wrote is the block's
 // ([`share`]). The titles are those of the page ([`PAGE`]), and a test of the plan crate holds the two together.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
 
 // The page that asks them.
 pub const PAGE: &str = "docs/process/tooling-checklist.md";
 // Their titles, in order.
-pub const TITLES: [&str; 7] = [
+pub const TITLES: [&str; 8] = [
     "Which rule does this serve, change or add?",
     "Is this a further attempt at something tried before?",
     "Why was each earlier attempt not enough, and what in this work mends that?",
     "Which three figures will show how it went?",
     "Could the first figure look good while what was complained of goes on?",
     "Which of the figures, if missed, would mean damage that goes on?",
-    "How many past cases would it have caught?",
+    PAST_CASES,
+    PREFERENCE,
 ];
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
+pub const PAST_CASES: &str = "How many past cases would it have caught?";
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule
+pub const PREFERENCE: &str = "Do the GM's words here settle a case this task does not touch?";
 // How the heading of the block goes on after the task's id.
 const HEADING: &str = " Questions: Process change,";
 

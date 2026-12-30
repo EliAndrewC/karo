@@ -39,12 +39,15 @@ A process change is any change to how our process behaves or what it asks: a rul
   record: <where that was looked for>`. A program counts over any number; an agent that must read each starts with about 5 and 2. `make decide` and the
   hand-in refuse it unanswered. The counts stand in the change's `looks` trigger as `past_cases`, and in each look's record. `make past-cases` counts
   who gave neither, who was refused for it twice and who gave counts. A hand fix is not asked.
+- `preference_becomes_rule`: such a task whose file quotes the GM is asked an eighth: do their words settle a case it does not touch? Then they
+  are a short named rule, written in the same change, their words in that decision's `why.md`. It is answered `rule: <IDENT>.<rule>`, with which question
+  of `docs/process/placement-checklist.md` placed it, or `detail: "<their words>"`. `make decide` and the hand-in refuse it open; `rule-check` judges it.
 - `first_tasks_say_what_changed`: under them, the first twenty tasks say which answers changed what was done, by number, or `none`.
   `make decide` asks for the line until twenty have it.
 - `block_cost_logged`: a finished task's line in the usage log says how many of its builders' turns and tokens the six questions took: a call
   that reads their page or the earlier attempts whole, one that writes by the part of its text that is theirs. A reviewer's are not in it.
 - `rule_verdicts_kept`: each verdict on a task's process rule is a row of its own in the plan review's record, `rule_rounds`: the rule named, a digest
-  of the answers judged, and which of the criterion's four it blocked on. A block then cleared on other answers was borne out; one
+  of the answers judged, and which of the criterion's five it blocked on. A block then cleared on other answers was borne out; one
   cleared on the same answers was withdrawn, or overruled by the round arbiter. A clear row by `make decide` is a block whose findings were
   mended, none naming a harm.
 - `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the

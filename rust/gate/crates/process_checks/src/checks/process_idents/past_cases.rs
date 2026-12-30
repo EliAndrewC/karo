@@ -1,7 +1,8 @@
 // `make past-cases`: WHETHER THE CHANGES THAT ADD OR CHANGE A RULE SAY HOW MANY PAST CASES THEY WOULD HAVE CAUGHT, by the task files `develop`
 // holds. Counted are the closed tasks of such a rule, not withdrawn, that closed after the first promotion of `develop` that held the
 // question, since no tool asked it before. UNANSWERED are those with neither counts nor `none on record`; REASKED the percent refused for it
-// twice or more, by the lines that `make decide` and the hand-in keep (`past_cases.rs` of the plan crate); COUNTED those that give counts.
+// twice or more, by the lines that `make decide` and the hand-in keep (`past_cases.rs` of the plan crate); COUNTED those that give counts. Of those that quote
+// the GM, a second line counts what question 8 found: a RULE, a DETAIL, or UNSAID (S3120).
 //
 // A task closes once: a feature's move to `specs/closed/` adds its files again under another path, so the earliest addition of a file of
 // its name is taken. One built inside another task answers there.
@@ -12,11 +13,12 @@ use std::path::Path;
 
 use karo_gate_core::scatter;
 use karo_gate_plan::plan::questions::past_cases::{said_of, Past, LOG};
+use karo_gate_plan::plan::questions::preference::{self, Kept};
 use karo_gate_plan::plan::questions::{changes_a_rule, CHANGE};
 use karo_gate_plan::plan::rule;
-use karo_records::features::change_block::TITLES;
+use karo_records::features::change_block::{PAST_CASES, PREFERENCE};
 use karo_records::features::lookup::{features, At, Which};
-use karo_records::features::task_file::{listed, Listed};
+use karo_records::features::task_file::{listed, Listed, TaskFile};
 use karo_records::features::task_view::WITHDRAWN;
 use karo_text::names::STANDALONE;
 
@@ -24,10 +26,9 @@ use super::finished::said;
 use super::looks::take::{promoted, rows, utc};
 use crate::checks::{git_text, Outcome};
 
-// When `develop` first held the question, by its promotions; none where it does not yet.
-fn asked_since(root: &Path, common: &Path) -> Option<f64> {
+// When `develop` first held the question `title`, by its promotions; none where it does not yet.
+fn asked_since(root: &Path, common: &Path, title: &str) -> Option<f64> {
     let tips = promoted(common);
-    let title = TITLES[TITLES.len() - 1];
     let holds =
         |tip: &str| git_text(root, &["show", &format!("{tip}:{}", CHANGE.page())]).contains(title);
     let first = tips.partition_point(|(_, tip)| !holds(tip));
@@ -66,8 +67,12 @@ fn named(file: &Listed) -> String {
     said(feature.map_or(STANDALONE, |(f, _)| f), id)
 }
 
-// What `file`'s task says of past cases, in its own file or in that of another of `all` it was built inside.
-fn answer(file: &Listed, all: &[Listed]) -> Option<Past> {
+// What `file`'s task answers by `said_of`, in its own file or in that of another of `all` it was built inside.
+fn answer<T>(
+    file: &Listed,
+    all: &[Listed],
+    said_of: fn(&str, Option<&str>) -> Option<T>,
+) -> Option<T> {
     let own = file.id().rsplit('.').next().unwrap_or_default();
     let read = |f: &Listed, whose| said_of(&f.task.as_ref().ok()?.text, whose);
     let home = |f: &Listed| f.id().split_once('.').map(|(h, _)| h.to_owned());
@@ -83,7 +88,7 @@ fn answer(file: &Listed, all: &[Listed]) -> Option<Past> {
 pub fn report(root: &Path, count: bool) -> Outcome {
     let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let develop = karo_os::work_base::of(root);
-    let Some(since) = asked_since(root, &common) else {
+    let Some(since) = asked_since(root, &common, PAST_CASES) else {
         return Outcome::out(
             "UNANSWERED 0 REASKED 0 COUNTED 0: develop does not hold the question yet\n".to_owned(),
         );
@@ -94,7 +99,7 @@ pub fn report(root: &Path, count: bool) -> Outcome {
         .flat_map(|h| listed(At::Rev(root, develop), h).unwrap_or_default())
         .collect();
     let closed = closings(root, develop);
-    let after = |f: &&Listed| {
+    let after = |f: &&Listed, since: f64| {
         let at = closed.get(&format!("{}.md", f.id()));
         !f.open && at.is_some_and(|t| *t >= since)
     };
@@ -107,13 +112,13 @@ pub fn report(root: &Path, count: bool) -> Outcome {
     let refusals: Vec<_> = rows(&refusals).collect();
     let (mut counted, mut unanswered, mut twice, mut n) = (0, 0, 0, 0);
     let mut md = String::new();
-    for file in all.iter().filter(after).filter(ours) {
+    for file in all.iter().filter(|f| after(f, since)).filter(ours) {
         let task = named(file);
         let own = refusals.iter().filter(|r| r["task"] == task.as_str());
         let refused = own.count();
         n += 1;
         twice += usize::from(refused > 1);
-        let says = match answer(file, &all) {
+        let says = match answer(file, &all, said_of) {
             Some(Past::Counted(share)) => {
                 counted += 1;
                 share
@@ -126,10 +131,28 @@ pub fn report(root: &Path, count: bool) -> Outcome {
         };
         let _ = writeln!(md, "  {task}: {says}; refused for it {refused} time(s)");
     }
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule
+    let (mut rules, mut details, mut unsaid) = (0, 0, 0);
+    let words = asked_since(root, &common, PREFERENCE);
+    let quoting = |f: &&Listed| {
+        let quoted = |t: &TaskFile| preference::is_quoted(&format!("{}\n{}", t.words(), t.text));
+        words.is_some_and(|w| after(f, w)) && f.task.as_ref().is_ok_and(quoted)
+    };
+    for file in all.iter().filter(quoting).filter(ours) {
+        let says = answer(file, &all, preference::said_of);
+        let says = says.and_then(Result::ok).flatten();
+        let (count, row) = match says {
+            Some(Kept::Rule) => (&mut rules, "RULE"),
+            Some(Kept::Detail) => (&mut details, "DETAIL"),
+            None => (&mut unsaid, "UNSAID"),
+        };
+        *count += 1;
+        let _ = writeln!(md, "  {}: the GM's words {row}", named(file));
+    }
     let percent = (100 * twice + n / 2) / n.max(1);
     let rest = if count { "" } else { &md };
     Outcome::out(format!(
-        "UNANSWERED {unanswered} REASKED {percent}{} COUNTED {counted}, of {n} landed since {}\n{rest}",
+        "UNANSWERED {unanswered} REASKED {percent}{} COUNTED {counted}, of {n} landed since {}\nThe GM's words: RULE {rules} DETAIL {details} UNSAID {unsaid}\n{rest}",
         scatter::behind(scatter::share(twice, n)),
         utc(since)
     ))

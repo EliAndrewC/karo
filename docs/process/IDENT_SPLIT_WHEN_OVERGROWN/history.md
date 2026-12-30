@@ -38,3 +38,17 @@
   key or an empty list included, is refused: read as none, it told the citers that the decision was dropped.
 - **Rejected**: a second field: two places could then name different successors.
 - **Reopens**: a split whose `retired` names only some of its new idents, which the check cannot see.
+
+## A sign that asks whether a decision is still one (2026-12-30, S3120, `session_judges`)
+
+- **Weighed**: a further attempt after 479 T12, not enough because the rule was too loose: it left the judging to the session and said not when to judge, so
+  no card was ever asked while one grew to 37 rules.
+- **Taken**: over 20 rules on a card, or a rule over 6 lines or of more than one aim, asks it (GUESSES), as a rule is added or changed. The placement
+  checklist's two questions, put to the card's own rules, answer it.
+- **Rejected**: a refusal by a tool: a long card can be one decision, and only reading its rules tells.
+- **Weighed**: the six cards over 20, by their rules' first lines. They look like several: `COORDINATOR_KEPT_AWAKE` (37: when a Stop is held; what the
+  watchdog says of a slow or stuck lane; what may wake the session), `POOL_TREES_KEPT_BUSY` (28: which task a free tree gets; run lists and
+  designated work), `PROCESS_CHANGE_NAMES_ITS_RULE` (27: what a change is asked; how its reviewer reads it). They look like one:
+  `COORDINATOR_ONLY_ORCHESTRATES` (23), `DISK_SWEPT_BY_AGE` (22), `RED_CHARGED_TO_ITS_CAUSE` (21), each a list of one rule's cases.
+- **Rejected**: splitting any here: named for the GM.
+- **Reopens**: a card split, or found to be several, that the sign had not asked about; or ten answers in a row of "still one".

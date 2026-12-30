@@ -61,6 +61,12 @@ wrong is settled in the same way, on the GM's word: more than half of the blocke
 wrong because the work is, or its figure, so only the reviewer, who knows which, may say that no more is asked. One builder who thinks the
 verdict wrong would otherwise pass by writing so, hence `disputed:`.
 
+`preference_becomes_rule`: the GM, 2026-12-30, of the changes to one report: "some of that belongs just in the task", "But then other things that
+capture our general sensibilities are kind of definitionally part of our process decisions". Four tasks had left such an aim in no rule of its own, and no
+question asked for the aim behind them. Of where it goes they said "we probably need something for that": the placement checklist stood, but was
+worked only where no rule fitted. Work that only serves a rule is not asked: "that doesn't reflect any kind of change to our process decisions".
+Its limit: words in a task's notes alone, outside git, are seen by no tool; the question's page sends its reader there.
+
 `one_in_five_judged`: the GM asked for this check ("having the reviewer validate this", 2026-12-25) and later set the bars by which any review stays. Counted over 540 rounds, the
 rule's part alone found a serious fault in 2 to 3% and an edge case in 3 to 4%, under both (`measurements/2026-12-28/s2561-share/results.md`). A lot is kept and not nothing, so that a
 rise is seen; it is told by the task's number, which nobody chooses, and by the same number as the second reads on Opus, so that their trial loses none.

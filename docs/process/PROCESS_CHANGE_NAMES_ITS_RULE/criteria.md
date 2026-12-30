@@ -1,7 +1,7 @@
 ## The rule named is the rule that fits, and no earlier attempt is left out
 
-Each of these blocks: its decision is `narrowing` and NOT LEGITIMATE. Give the four these ids: `Process rule`, `Attempts`, `Reasons`, `No
-rule`.
+Each of these blocks: its decision is `narrowing` and NOT LEGITIMATE. Give the five these ids: `Process rule`, `Attempts`, `Reasons`, `No
+rule`, `Preference`.
 
 - **`Process rule`**: the task names a rule that does not fit what the work does, while another on a card does, or it adds a rule where one
   that stands says the same. A rule that you did not find first but that fits as well is no fault. Where the task names several, the first
@@ -16,6 +16,8 @@ rule`.
 - **`No rule`**: "no rule" given for a process change: any change to how our process behaves or what it asks (a rule, hook, check, tool, lane
   step, checklist or reviewer, a new setting, or what a setting does). A new value for a setting is none, nor is a file split, nor a bug
   that bears on no rule.
+- **`Preference`**: question 8 answered `detail` though the GM's words would settle a case the task does not touch, which you name; or `rule` with one that
+  does not say what they said, or a decision that `docs/process/placement-checklist.md`, 3, would not give it to. Not asked where the task quotes none of theirs.
 
 Each refused says its `harm` as the MANIFEST has it, or none. A left-out attempt has one only where, once it is known, something must change in
 what is built or decided; an answer put wrong has none. A rule that must be another has one where the wrong rule would be changed or measured.
@@ -24,7 +26,7 @@ what is built or decided; an answer put wrong has none. A rule that must be anot
 history and name its attempts too. What stands in no card or history, a commit or an audit's page alone, is noted and does not block.
 
 **A later round**, where the bundle holds a verdict before this one, judges the answers to it. It blocks on a point of that verdict whose
-harm can still happen, and on an answer changed since that is wrong by the four above. An attempt that verdict could have named, and did not, blocks only where it
+harm can still happen, and on an answer changed since that is wrong by the five above. An attempt that verdict could have named, and did not, blocks only where it
 shows that the work itself must change; else it is a note on a decision that is `within`. An entry that verdict passed is passed. Only a rule named since, which that
 verdict never met, has its history searched.
 

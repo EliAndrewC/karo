@@ -21,6 +21,12 @@ under a process decision, or propose a new ident for one.
      together. The others may point to it.
    - None fits: it gets an ident of its own (`docs/process/CONCERN_NEEDS_OWN_IDENT/`).
    - One fits but has grown too far to take it: `docs/process/IDENT_SPLIT_WHEN_OVERGROWN/`.
+
+   <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.session_judges -->
+   **Is it still one?** Asked where the card that takes the rule then has over 20 rules, or the rule changed or added is over 6 lines or has more
+   than one aim in it (GUESSES). The sign only asks. Step 3's two questions, put to the card's rules among themselves, or to the aims of the one
+   rule, answer it: a group that gets no yes from the rest is another decision, and an aim that gets none is a rule of its own. Write the answer in the
+   history entry. A rule is parted in the same change; a card that looks like several is named to the GM, and not split there.
    Then look for a standing rule or text that already says it, or a narrower part of it. The same change takes that one out, or makes it a
    pointer, or its history entry says why both stay.
 5. **Record it** in the `history.md` of the ident that takes it: each ident weighed (Weighed), the one taken and which question it

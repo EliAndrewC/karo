@@ -29,7 +29,7 @@ to answer it prints the name alone, and with `LISTS=1` the task's lists and noth
 wants the answers due before the work, and the hand-in wants all of them; neither asks any of a change under ten
 code lines (S1839), nor more than the aims, in one paragraph, of one under 100 whose section says `**Small change.**` (S1912). A speed-up of any size is
 asked for the sum of what its work should take, in one line where it answers no list (S2303). The
-questions on a process change are asked at any size where the task names a rule (529 T05): six, and a seventh where it adds or changes one (S2302). Where a list marks a question `both`,
+questions on a process change are asked at any size where the task names a rule (529 T05): six, a seventh where it adds or changes one (S2302), and an eighth where that task quotes the GM (S3120). Where a list marks a question `both`,
 its second place says what the work showed. A list for a type the work turned out not to be is taken out by a line of its own:
 `Questions taken out: Hook - <why>`, the reason naming what shows it, as an answer does.
 

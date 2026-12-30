@@ -257,6 +257,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
@@ -297,6 +298,7 @@
     "rust/gate/crates/plan/src/plan/filed.rs",
     "rust/gate/crates/plan/src/plan/once.rs",
     "rust/gate/crates/plan/src/plan/once/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/preference/tests.rs",
     "rust/gate/crates/plan/src/plan/request.rs",
     "rust/gate/crates/task_add/src/task_add/asks.rs",
     "rust/gate/crates/task_add/src/task_add/compiler.rs",
@@ -2808,6 +2810,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
+    },
+    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
@@ -2930,6 +2936,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/once/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/preference/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/request.rs",

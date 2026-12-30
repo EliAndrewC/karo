@@ -2,7 +2,7 @@
 // record holds the last verdict alone where the answers did not change, and so forgets a block that was withdrawn.
 //
 // A ROW: `task`, `reviewed` (the day), `by`, `rule` (the task's field), `answers_sha256` (the field and the answers judged), and `blocked`,
-// which of the criterion's four ids the verdict blocked on, none where the rule was clear. A block followed by a clear row on other answers
+// which of the criterion's five ids the verdict blocked on, none where the rule was clear. A block followed by a clear row on other answers
 // was borne out; one followed by a clear row on the same answers was withdrawn, or overruled where the round arbiter wrote that row.
 // A clear row by `make decide` ends a block whose findings named no harm, once each was mended, with no review (`alone/mended.rs`).
 //
@@ -25,7 +25,13 @@ use super::alone::answers_sha;
 use super::FOUND;
 
 // The ids of the criterion (`PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`), one a way in which the rule can be wrong.
-const IDS: [&str; 4] = ["Process rule", "Attempts", "Reasons", "No rule"];
+const IDS: [&str; 5] = [
+    "Process rule",
+    "Attempts",
+    "Reasons",
+    "No rule",
+    "Preference",
+];
 
 // Which of [`IDS`] the `decisions` of a verdict block on.
 fn blocked(decisions: &Value) -> Vec<&'static str> {
