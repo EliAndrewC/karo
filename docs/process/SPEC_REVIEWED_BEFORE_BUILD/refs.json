@@ -244,6 +244,10 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
+      "name": "S3125"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
       "name": "530 T25"
     }
   ],
