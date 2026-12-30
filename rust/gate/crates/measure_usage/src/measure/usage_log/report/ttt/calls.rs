@@ -86,16 +86,51 @@ pub fn bare(command: &str) -> String {
     out.join("\n")
 }
 
+// Whether the word after `before` is a command, not a word of a text: `"why": "which variables a make of the lane"` was told as `make of`.
+fn commands(before: &str) -> bool {
+    let before = before.trim_end_matches([' ', '\t']);
+    let opens = |c: char| "\n;&|(){`!".contains(c);
+    if before.is_empty() || before.ends_with(opens) {
+        return true;
+    }
+    let line = before.rsplit(opens).next().unwrap_or_default();
+    if let Some(asked) = before.strip_suffix(['"', '\'']) {
+        let quote = &before[asked.len()..];
+        // one that closes ends a setting before the command: `MSG="x y" make z`
+        let closes = before.matches(quote).count() % 2 == 0;
+        let sets = line
+            .split_whitespace()
+            .next()
+            .is_some_and(|w| w.contains('='));
+        return if closes {
+            sets
+        } else {
+            asked.trim_end().ends_with("-c")
+        };
+    }
+    let word = line.split_whitespace().next_back().unwrap_or_default();
+    let first = line.split_whitespace().find(|w| !w.contains('='));
+    // `A=1 timeout -k 5 170 make x`, `then make x`
+    word.contains('=') && first.is_none()
+        || [
+            "then", "do", "else", "if", "while", "until", "exec", "nohup", "time", "env",
+        ]
+        .contains(&word)
+        || line.split_whitespace().any(|w| w == "timeout")
+            && word.trim_end_matches(['s', 'm']).parse::<f64>().is_ok()
+}
+
 // Every make target `command` asks.
 pub fn targets(command: &str) -> Vec<String> {
     let bare = bare(command);
-    let breaks = |c: char| c.is_whitespace() || ";&|()`\"".contains(c);
-    let mut words = bare.split(breaks).filter(|w| !w.is_empty());
+    let breaks = |c: char| c.is_whitespace() || ";&|()`\"'".contains(c);
     let mut out: Vec<String> = Vec::new();
-    while let Some(word) = words.next() {
-        if word != "make" {
+    for (at, _) in bare.match_indices("make") {
+        let (before, rest) = (&bare[..at], &bare[at + 4..]);
+        if !rest.starts_with(char::is_whitespace) || !commands(before) {
             continue;
         }
+        let mut words = rest.split(breaks).filter(|w| !w.is_empty());
         let target = words.find(|w| !w.starts_with('-') && !w.contains('='));
         let target = target.filter(|t| {
             t.chars()
@@ -231,7 +266,12 @@ fn parts(bare: &str) -> Vec<String> {
 pub fn runs(bare: &str) -> Vec<String> {
     let whole = bare.replace("2>&1", "").replace("&>", ">");
     let parts = parts(&whole);
-    let parts = parts.iter().map(|p| {
+    let parts = parts.iter().map(String::as_str).map(|p| {
+        // `r(){ A=1 ./x` runs `./x`
+        let p = p
+            .split_once("(){")
+            .or(p.split_once("() {"))
+            .map_or(p, |(_, body)| body);
         let p = p.trim().trim_start_matches(['(', '{', ' ']);
         let p = p.trim_start_matches("do ").trim_start_matches("then ");
         // `B=$(ls -t x` runs `ls`
@@ -240,7 +280,9 @@ pub fn runs(bare: &str) -> Vec<String> {
     });
     let runs = parts.filter(|p| {
         let first = p.split_whitespace().find(|w| !w.contains('='));
-        first.is_some_and(|w| !SMALL.contains(&w) && !w.starts_with(['#', ')', '}', '-']))
+        first.is_some_and(|w| {
+            !SMALL.contains(&w.trim_end_matches(')')) && !w.starts_with(['#', ')', '}', '-'])
+        })
     });
     runs.map(str::to_owned).collect()
 }
@@ -259,8 +301,7 @@ fn main_part(bare: &str) -> String {
 pub fn beside_make(command: &str) -> Option<String> {
     let runs = runs(&bare(command));
     let own = |p: &&String| !p.contains("<<") && !p.split_whitespace().any(|w| w == "make");
-    let ran = runs.iter().find(own)?;
-    Some(format!("running `{}`", short(ran, 60)))
+    runs.iter().find(own).cloned()
 }
 
 // Whether `command` waits for something, beside its `make`, that the `make` is not: its seconds are that wait's.
@@ -310,7 +351,7 @@ const FOR: [(&[&str], &str); 8] = [
 // What a program is for, by its own name, where no word of the command says more.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const PROGRAMS: [(&[&str], &str); 7] = [
-    (&["sed", "perl", "patch"], "changing files by a command"),
+    (&["sed", "perl", "patch"], CHANGING),
     (&["find", "rg"], "searching the files"),
     (&["cmp", "diff", "comm"], "comparing two results"),
     (
@@ -372,22 +413,73 @@ pub fn purpose(call: &Call, scripts: &Scripts) -> String {
     if let Some(said) = said.or_else(|| of(&call.command)) {
         return said.to_owned();
     }
+    let known = program(&runs).and_then(|name| PROGRAMS.iter().find(|p| p.0.contains(&name)));
+    known.map_or(UNSAID, |p| p.1).to_owned()
+}
+
+pub const CHANGING: &str = "changing files by a command";
+
+// Whether the command `run`, which stood beside a `make`, changes the files that the `make` then reads: builders write perl for that alone. The words that
+// it puts in, `cargo test` say, tell nothing of what it is for.
+pub fn changes_files(run: &str) -> bool {
+    let name = program(&[run.to_owned()]).map(str::to_owned);
+    let named = |s: String| ["edit", "mend", "write"].iter().any(|w| s.contains(w));
+    name.is_some_and(|n| n == "perl" || n == "sed" && run.contains(" -i"))
+        || script(&[run.to_owned()]).is_some_and(named)
+}
+
+const QUOTES: [char; 3] = ['\'', '"', '('];
+
+// The name of the program that the command whose parts are `runs` ran; none where none can be read.
+fn program(runs: &[String]) -> Option<&str> {
     // the `make` beside it is told by its own steps
     let own = |p: &&String| !p.contains("<<") && !p.split_whitespace().any(|w| w == "make");
-    let runs = runs.iter().find(own).or(runs.first());
-    let mut words = runs.into_iter().flat_map(|p| p.split_whitespace());
+    // a look for a program takes no time worth telling: what ran after it does
+    let works = |p: &&String| own(p) && !p.trim_start().starts_with("which ");
+    let run = runs
+        .iter()
+        .find(works)
+        .or_else(|| runs.iter().find(own))
+        .or(runs.first())?;
+    let mut words = run.split_whitespace();
     let program = words.find(|w| {
-        let w = w.trim_matches(['\'', '"', '(']);
+        let w = w.trim_matches(QUOTES);
         let named = w.starts_with(|c: char| c.is_ascii_alphabetic() || "$./~".contains(c));
         named && !BEFORE.contains(&w) && !w.contains(['=', ')', '+'])
-    });
-    let Some(program) = program else {
-        return UNSAID.to_owned();
+    })?;
+    program.trim_matches(QUOTES).rsplit('/').next()
+}
+
+// What `call`, whose seconds no step tells, is called on the page: as [`told`] has it, but a command by what it was for, `why`, and then the
+// script or program that ran: its own line tells a reader of neither (the GM, 2026-12-30, S3108).
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+pub fn on_page(call: &Call, why: &str) -> String {
+    let row = told(call);
+    if !["running `", "running a program"]
+        .iter()
+        .any(|r| row.starts_with(r))
+    {
+        return row;
+    }
+    let runs = runs(&bare(&call.command));
+    match script(&runs).or_else(|| program(&runs).map(str::to_owned)) {
+        Some(name) if name == "which" => {
+            "looking which programs are installed (`which`)".to_owned()
+        }
+        // a name that only the shell knows tells a reader nothing
+        Some(name) if !name.starts_with('$') => format!("{why} (`{name}`)"),
+        _ => why.to_owned(),
+    }
+}
+
+// The file name of the script that the command whose parts are `runs` ran.
+fn script(runs: &[String]) -> Option<String> {
+    let of = |p: &String| {
+        let mut words = p.split_whitespace().map(|w| w.trim_matches(QUOTES));
+        let one = words.find(|w| [".py", ".sh", ".pl"].iter().any(|e| w.ends_with(e)))?;
+        one.rsplit('/').next().map(str::to_owned)
     };
-    let path = program.trim_matches(['\'', '"', '(']);
-    let name = path.rsplit('/').next().unwrap_or(path);
-    let known = PROGRAMS.iter().find(|p| p.0.contains(&name));
-    known.map_or(UNSAID, |p| p.1).to_owned()
+    runs.iter().filter(|p| !p.contains("<<")).find_map(of)
 }
 
 // The first `n` letters of a command's own line, on one line.
@@ -410,12 +502,12 @@ pub fn told(call: &Call) -> String {
             "waiting for the plan review".to_owned()
         }
         (_, _) if !made.is_empty() => {
-            let each: Vec<String> = made.iter().map(|t| format!("`make {t}`")).collect();
+            let each: Vec<String> = made.iter().map(|t| super::names::made(t)).collect();
             each.join(" and ")
         }
-        (_, Kind::Read) => "reading and searching".to_owned(),
+        (_, Kind::Read) => "reading and searching files".to_owned(),
         (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),
-        (_, Kind::Wait) => "waiting for it to end".to_owned(),
+        (_, Kind::Wait) => "waiting for a run started earlier to end".to_owned(),
         _ => {
             let main = main_part(&bare(&call.command));
             if main.contains("<<") {

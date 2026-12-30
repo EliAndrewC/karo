@@ -163,3 +163,18 @@
 - **Rejected**: `FRESH=1` held to the crates it is asked of: a red run sends a builder to it for the true line numbers of the crates below too.
 - **Rejected**: tests that another builder's tree had counted as missed: no cache keeps a test program.
 - **Reopens**: a needless row at 10 s or more a task in the middle, or a look's miss on any of the three figures of the S3106 trigger.
+
+## 2026-12-30: each line of the report is clear alone, and the page is the report (S3108)
+
+- **Weighed**: a further attempt after S3105, S3102, S3101, S3083, S3061, S3059, S3043, S3017 and S2888, not enough because the rule was too loose: it
+  asked for a purpose a step and for plain words, and never that a line be clear to a reader who does not know our processes. The GM, of "keeping its output
+  for that": "confusing even when reading the bulleted items above and below"; of "2.1 s: check run (0 turns)": "how would it be 0 turns?".
+- **Taken**: `ttt_told_one_way`: every line stands alone, each logged step of a `make` in words of its own, a test red where one has none. What one turn did is one
+  step, its parts under it: 30 of 104 steps had said 0 turns, now none. The whole title stands under a task's heading.
+- **Taken**: turns, compiles and test runs are counted where they began and come to the task's: 59 of S2457's 69 turns had a step, and the
+  other 10, its reviewer's, are now said. A hand-in that a
+  builder's own script asked for is told as one: S2457's had read 0 s. A compile whose every crate the shared cache had ready is none.
+- **Taken**: the terminal gets a line a task and the page's link, the lists by `LISTS=1`: the GM, "you won't need to dump the contents into the
+  terminal". The looks that read a figure off it ask with `LISTS=1`.
+- **Rejected**: the counts told only where a step has more than one: a reader who adds them up would have to know that.
+- **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3108 trigger.

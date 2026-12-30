@@ -71,6 +71,8 @@ pub fn html(text: &str) -> String {
             format!("<h2>{}</h2>\n", inline(title))
         } else if let Some(title) = line.strip_prefix("# ") {
             format!("<h1>{}</h1>\n", inline(title))
+        } else if let Some(title) = line.strip_prefix("> ") {
+            format!("<blockquote>{}</blockquote>\n", inline(title))
         } else if line.is_empty() {
             String::new()
         } else {
@@ -81,6 +83,18 @@ pub fn html(text: &str) -> String {
     }
     out.push_str(&"</ul>\n".repeat(depth));
     out + "</body>\n</html>\n"
+}
+
+// Where the project's folder stands on the GM's own machine, whose browser opens the page, and where it stands here.
+const HOST: (&str, &str) = ("/karo/", "/home/eli/l7r/karo/");
+
+// The page `at` as the GM opens it.
+pub fn link(at: &Path) -> String {
+    let at = at.display().to_string();
+    let host = at
+        .strip_prefix(HOST.0)
+        .map(|rest| format!("{}{rest}", HOST.1));
+    format!("file://{}", host.unwrap_or(at))
 }
 
 // Writes the report `text` of the stretch `from` to `to` as a page under `common`, and says where it is.

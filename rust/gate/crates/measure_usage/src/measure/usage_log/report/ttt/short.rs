@@ -19,7 +19,7 @@ use super::names::{Helps, BY_HAND};
 use super::parts::{Part, Teller};
 use super::story::{Answers, Rows};
 use super::why::{both, cut, glance, why};
-use super::{several, Whole};
+use super::{began, by_turn, headed, Whole};
 
 // The least that a line under a bullet takes, in seconds and as a share of the bullet, and the most lines under one.
 // PROCESS: GUESS (the form the GM read on 2026-12-30: 6 s of a check of 1m 55s has a line)
@@ -52,7 +52,17 @@ pub fn brief(secs: f64) -> String {
 }
 
 // What a make target is asked for.
-const ASKED: [(&[&str], &str); 22] = [
+const ASKED: [(&[&str], &str); 26] = [
+    (
+        &["how-sure"],
+        "asking how sure the comparison of two measurements is",
+    ),
+    (&["callgrind"], "profiling to find what is slow"),
+    (&["figures"], "running the recorded measurements again"),
+    (
+        &["question-misses"],
+        "looking up what the GM had to correct",
+    ),
     (
         &["test-starts"],
         "counting the programs that the tests start",
@@ -67,7 +77,6 @@ const ASKED: [(&[&str], &str); 22] = [
             "where-time",
             "ttt",
             "tasks-landed",
-            "how-sure",
             "pace",
             "pace-report",
             "tiers",
@@ -84,12 +93,9 @@ const ASKED: [(&[&str], &str); 22] = [
             "trials",
             "sampler-report",
             "process-looks",
-            "callgrind",
-            "figures",
             "screen-turns",
-            "question-misses",
         ],
-        "making the project's reports of the builders' time and cost",
+        "making a report of the builders' time and cost",
     ),
     (&["plan-section"], "reading the plan"),
     (&["task-add"], "filing a task"),
@@ -165,17 +171,21 @@ const ASKED: [(&[&str], &str); 22] = [
 pub const LOOKED_UP: &str = "looking up what a project command does";
 const THINKING: &str = "thinking, and writing the commands";
 const EDITS: &str = "writing and saving the edits";
-const READING: &str = "reading and searching";
+const READING: &str = "reading and searching files";
+
+// What the make target `target` is asked for, where a row here names it.
+pub fn known(target: &str) -> Option<&'static str> {
+    ASKED.iter().find(|a| a.0.contains(&target)).map(|a| a.1)
+}
 
 // What the make target `target` is asked for; one that no row here names, by its own help line.
 pub fn asked(target: &str, helps: &Helps) -> String {
-    let known = ASKED.iter().find(|a| a.0.contains(&target));
-    known.map_or_else(
+    known(target).map_or_else(
         || {
             let help = helps.get(target).map(|h| format!(" ({})", short(h, NAME)));
             format!("`make {target}`{}", help.unwrap_or_default()).replace('`', "'")
         },
-        |a| a.1.to_owned(),
+        str::to_owned,
     )
 }
 
@@ -205,10 +215,10 @@ pub fn plain(row: &str) -> String {
     }
     let said = match row {
         "deciding what to read"
-        | "writing the command that waits"
-        | "writing the check's command"
-        | "writing commands and scripts of its own"
-        | "writing the hand-in's command and its commit message" => THINKING,
+        | "writing a command that waits for a run to end"
+        | "writing the command that starts the tests or checks"
+        | "writing the builder's own commands and scripts"
+        | "writing the commit message and the command that hands in" => THINKING,
         "writing the edits" | "saving the edits" => EDITS,
         _ => row,
     };
@@ -226,10 +236,11 @@ fn under(row: &str) -> Option<String> {
             _ => format!("another agent, {agent}"),
         });
     }
-    if ["reading and searching", "deciding what to read"].contains(&row) {
+    if ["reading and searching files", "deciding what to read"].contains(&row) {
         return Some("reading".to_owned());
     }
-    let said = plain(row);
+    // what stands in brackets says more than a line here has room for
+    let said = plain(row.split(" (").next().unwrap_or(row));
     let none = [THINKING, EDITS].contains(&said.as_str());
     (!none).then(|| glance(&said).unwrap_or_else(|| cut(&said, NAME)))
 }
@@ -317,52 +328,59 @@ fn lines(w: &Whole, answers: &Answers) -> String {
             let gap = f64::max(w.builders[n].span.0 - last.span.1, 0.0);
             out.push_str(&handover(n, gap, filled));
         }
-        for p in all {
+        for step in by_turn(all.iter().collect(), |p| p.turns) {
             // each ends at a whole second of the task's clock, so that what is shown adds up
-            let from = f64::round(at);
-            at += p.secs;
-            let took = f64::round(at) - from;
-            let took = if took < 1.0 {
-                "under 1s".to_owned()
-            } else {
-                brief(took)
+            let mut clocked = |secs: f64| {
+                let from = f64::round(at);
+                at += secs;
+                let took = f64::round(at) - from;
+                (
+                    took,
+                    if took < 1.0 {
+                        "under 1s".to_owned()
+                    } else {
+                        brief(took)
+                    },
+                )
             };
-            // a second command of one message, or a run on past its edit, took no turn of its own
-            let turns = match p.turns {
-                0 => "same turn".to_owned(),
-                n => several(n, "turn"),
-            };
-            let _ = writeln!(out, "- **{took}, {turns}: {}**", p.words());
-            for line in parts(p, &took) {
-                let _ = writeln!(out, "  {line}");
+            let each: Vec<(f64, String)> = step.iter().map(|p| clocked(p.secs)).collect();
+            let turns = began(step.iter().map(|p| (p.turns, p.made)));
+            if let ([p], [(_, took)]) = (&step[..], &each[..]) {
+                let _ = writeln!(out, "- **{took}, {turns}: {}**", p.words());
+                for line in parts(p, took) {
+                    let _ = writeln!(out, "  {line}");
+                }
+                continue;
+            }
+            let took = brief(each.iter().map(|e| e.0).sum());
+            let mut words: Vec<String> = step.iter().map(|p| p.words()).collect();
+            words.dedup();
+            let _ = writeln!(out, "- **{took}, {turns}: {}**", words.join(", then "));
+            for (p, (_, took)) in step.iter().zip(&each) {
+                let _ = writeln!(out, "  - {took}: {}", p.words());
+                for line in parts(p, took) {
+                    let _ = writeln!(out, "    {line}");
+                }
             }
         }
     }
     out
 }
 
-// The task `w` by its number, with what it was in the first words of its title.
+// The task `w` by its number, with the first words of its title.
 pub fn numbered(w: &Whole) -> String {
+    let title = w.titles.first().map_or("", String::as_str);
     let words = [": ", ". ", "; ", ", ", " (", " - "];
-    let end = words.iter().filter_map(|e| w.title.find(e)).min();
-    let what = cut(&w.title[..end.unwrap_or(w.title.len())], TITLE);
+    let end = words.iter().filter_map(|e| title.find(e)).min();
+    let what = cut(&title[..end.unwrap_or(title.len())], TITLE);
     let what = Some(what).filter(|t| !t.is_empty());
     let what = what.map_or_else(String::new, |t| format!(" ({t})"));
     format!("{}{what}", short(&w.name, NAME))
 }
 
-// The task `w`, the `name` one, no name where every task is told: its heading, what it took, `totals`, and its bullets.
-pub fn task((name, w): (&str, &Whole), totals: &[String], answers: &Answers) -> String {
-    let code = w.size.map_or_else(
-        || "its commits not found".to_owned(),
-        |s| {
-            let code = several(s[1], "line");
-            format!("{code} of code, {} of tests, {} not code", s[2], s[3])
-        },
-    );
-    let rank = if name.is_empty() { "" } else { ": " };
-    let (task, took) = (numbered(w), brief(w.secs()));
-    let mut out = format!("\n## {name}{rank}{task}, {took}, {code}\n\n{TOOK}\n\n");
+// The task `w`, the `rank` one, no rank where every task is told: its heading, what it took, `totals`, and its bullets.
+pub fn task((rank, w): (&str, &Whole), totals: &[String], answers: &Answers) -> String {
+    let mut out = headed(rank, w, &brief(w.secs()));
     for total in totals {
         let _ = writeln!(out, "- {total}");
     }

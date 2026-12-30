@@ -280,10 +280,11 @@ pub fn both(mut each: Vec<String>) -> Option<String> {
 fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
     let bare = bare(&call.command);
     let runs = runs(&bare);
-    let mut text = runs.join("\n");
+    let mut held = String::new();
     for word in runs.iter().flat_map(|p| p.split_whitespace()) {
-        text += scripts.get(file(word)).copied().unwrap_or_default();
+        held += scripts.get(file(word)).copied().unwrap_or_default();
     }
+    let mut text = runs.join("\n") + &held;
     // `sed 's/6/3/' turns.py > turns2.py; python3 turns2.py`: a script made of another is told as that one
     if text.len() <= runs.join("\n").len() {
         let named = bare.split_whitespace().filter(|w| w.contains('.'));
@@ -360,6 +361,15 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
         out.append(&mut each);
     } else if two && (word("cmp") || word("diff")) {
         out.push("comparing the old version's output with the new one's".to_owned());
+    }
+    // a script that asks for makes is for them: a word of its text, `git` in a guard's reason, told a hand-in as a look at the history
+    if out.is_empty() {
+        for target in targets(&held) {
+            let said = asked(&target, helps);
+            if !out.contains(&said) {
+                out.push(said);
+            }
+        }
     }
     both(out)
 }

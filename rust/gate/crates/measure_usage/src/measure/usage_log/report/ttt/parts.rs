@@ -11,6 +11,7 @@
 
 use super::super::super::read::Call;
 use super::calls::{edits, kind, targets, writes, Kind, CHECKS, UNSAID};
+use super::steps::Made;
 use super::story::{Answers, Did, Rows, Stretch, Why};
 use super::why::{changed, of_tests, own_words};
 use super::{cut_off, several, tested, Whole};
@@ -80,7 +81,7 @@ impl Checks {
     fn stopped(&self, compiled: bool) -> String {
         match self.stops[..] {
             [] if self.early => "; stopped before compiling, by what is not shown".to_owned(),
-            [] if compiled => "; it found faults".to_owned(),
+            [] if compiled => " (it found faults)".to_owned(),
             [] => "; its command ended in an error".to_owned(),
             [one] => format!("; stopped: {one}"),
             [one, two] => format!("; stopped: {one} and {two}"),
@@ -121,18 +122,24 @@ impl Checks {
             (false, None) if self.messages => {
                 return "looking which of the guards' messages need a review".to_owned()
             }
-            (false, None) if self.did.form => "checking the documents' form".to_owned(),
-            (false, None) => "asking for the project's checks".to_owned(),
+            (false, None) if self.did.form => {
+                "checking the form of the documents and comments".to_owned()
+            }
+            (false, None) => "running the project's checks".to_owned(),
         };
         let none = self.ran == 0 && !self.unsaid;
         if self.refused && !self.did.broke && !self.did.failed {
             return out + &self.stopped(compiled);
         }
         out.push_str(match () {
-            () if self.did.broke => "; it did not compile",
-            () if self.did.failed => "; some failed",
-            () if none && self.why == Some(super::KEPT) => "; already tested, so no tests",
-            () if none && self.why == Some(super::NONE_REACH) => "; no tests needed",
+            () if self.did.broke => " (it did not compile)",
+            () if self.did.failed => " (some failed)",
+            () if none && self.why == Some(super::KEPT) => {
+                " (this code was tested before, so no test ran)"
+            }
+            () if none && self.why == Some(super::NONE_REACH) => {
+                " (no test covers the change, so none ran)"
+            }
             () => "",
         });
         out
@@ -158,7 +165,7 @@ const STOPS: [(&str, &str, &str); 11] = [
     (
         "check-process-idents: ",
         " problem(s) in",
-        "a process rule is cited wrongly",
+        "a comment or a test names a process rule wrongly, or not at all",
     ),
     ("md-size: ", ", over the ", "a page is too long"),
     (
@@ -209,6 +216,7 @@ pub struct Part {
     pub beside: Rows,
     // The model's turns it took; none where the turn of the step before made it too.
     pub turns: usize,
+    pub made: Made,
     // Whether it is a wait, told as the run that it waited for.
     waits: bool,
     checks: Checks,
@@ -223,6 +231,7 @@ impl Part {
             rows: Rows::new(),
             beside: Rows::new(),
             turns: 0,
+            made: Made::default(),
             waits: false,
             checks: Checks::default(),
         }
@@ -254,6 +263,7 @@ impl Part {
         };
         one.secs += next.secs;
         one.turns += next.turns;
+        one.made += next.made;
         one.checks.take(next.checks);
         for (into, from) in [(&mut one.rows, next.rows), (&mut one.beside, next.beside)] {
             for (row, secs) in from {
@@ -413,7 +423,7 @@ impl<'a> Teller<'a> {
         let named = last(&|a| !id.is_empty() && a.contains(id));
         let run = named.or_else(by_name).or_else(went_on);
         run.map_or_else(
-            || "waiting for a run of its own to end".to_owned(),
+            || "waiting for a run started earlier to end".to_owned(),
             |(_, what)| what.clone(),
         )
     }
@@ -425,6 +435,7 @@ impl<'a> Teller<'a> {
         }
         let mut one = Part::new(s.kind, s.kind.title().to_owned(), s.secs());
         one.turns = s.turns;
+        one.made = s.made;
         one.rows.clone_from(&s.rows);
         one.beside = plainly(s, &s.beside);
         // what a command did beside its steps is told by what it was for, as its step
@@ -499,6 +510,9 @@ impl<'a> Teller<'a> {
         let part = |said: String, of: &[Why]| {
             let mut one = Part::new(Kind::Own, said, of.iter().map(|w| w.secs()).sum());
             one.turns = of.iter().map(|w| w.turns).sum();
+            for w in of {
+                one.made += w.made;
+            }
             for (into, from) in [(&mut one.rows, true), (&mut one.beside, false)] {
                 for w in of {
                     let rows = if from {

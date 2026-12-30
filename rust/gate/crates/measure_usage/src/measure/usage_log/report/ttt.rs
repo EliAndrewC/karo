@@ -7,8 +7,8 @@
 //
 // FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]).
 //
-// THE SCREEN GETS THE SHORT REPORT ([`short`]), whole and to be shown as printed. THE FULL ONE goes to a page ([`page`]) whose path the short
-// one ends with, never to the screen: every stretch's rows, what ran beside it, the machine and what its commands answered. No row
+// THE REPORT IS A PAGE ([`page`]). THE SCREEN GETS ITS LINK and a line a task (the GM, 2026-12-30, S3108: "you won't need to dump the contents
+// into the terminal"), and the short lists ([`short`]) where they are asked for. The page holds every stretch's rows, what ran beside it, the machine and what its commands answered. No row
 // is an "other": what is left past the last row, under [`REST`] of its stretch, is named in one line. Under each, the answers to question 13
 // of `docs/process/question-lists/speed-ups.md`.
 //
@@ -37,7 +37,7 @@ use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
 pub use steps::Again;
-use steps::{Built, Steps};
+use steps::{Built, Made, Steps};
 use story::{Answers, Rows, Side, Stretch};
 
 mod calls;
@@ -84,7 +84,10 @@ struct Whole<'a> {
     task: &'a Task,
     // What the report calls it ([`called`]), and its title.
     name: String,
-    title: String,
+    // The title of each of its tasks, whole, as its file has it.
+    titles: Vec<String>,
+    // The turns of the agents under its builders: its reviewers', mostly.
+    others: usize,
     points: Option<f64>,
     size: Option<[usize; 4]>,
     builders: Vec<Builder>,
@@ -150,6 +153,19 @@ impl Whole<'_> {
         Some(lost).filter(|l| *l > REST * self.clocks())
     }
 
+    // Its turns and those of the agents under its builders, the ones that its steps come to first; the usage log's where no transcript is found.
+    fn turns(&self) -> usize {
+        if self.builders.is_empty() {
+            return usize::try_from(self.task.sum.turns).unwrap_or(0);
+        }
+        self.own_turns() + self.others
+    }
+
+    fn own_turns(&self) -> usize {
+        let told = self.builders.iter().flat_map(|b| &b.told);
+        told.map(|s| s.turns).sum()
+    }
+
     fn sized(&self) -> String {
         self.size.map_or_else(
             || "its commits not found".to_owned(),
@@ -171,15 +187,15 @@ fn plain(x: f64) -> String {
     fixed(x, 0)
 }
 
-// The table, of a few tasks a column for each in the order of `all`, its times written by `clock`, its rows named in `few` words or in full.
-fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool)) {
-    let of = |few_words: &'static str, whole: &'static str| if few { few_words } else { whole };
+// The table, of a few tasks a column for each in the order of `all`, its times written by `clock`. A row where nothing happened for any of
+// them is none.
+fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
     let told = |w: &Whole, x: f64| (!w.builders.is_empty()).then_some(x);
     let size = |w: &Whole, n: usize| w.size.map(|s| whole_number(s[n]));
     let hundredth = |x: f64| fixed(x, 2);
     let built = |f: fn(&Built) -> u64| move |w: &Whole| told(w, count(f(&w.built)));
-    let (compiles, crates) = (built(|b| b.compiles), built(|b| b.crates));
-    let (fetched, tests) = (built(|b| b.fetched), built(|b| b.tests));
+    let (compiles, crates) = (built(|b| b.made.compiles), built(|b| b.crates));
+    let (fetched, tests) = (built(|b| b.fetched), built(|b| b.made.tests));
     let (again, missed) = (built(|b| b.again.0), built(|b| b.missed.0));
     let under = built(|b| b.under.0);
     let took = |f: fn(&Built) -> f64| move |w: &Whole| told(w, f(&w.built));
@@ -187,14 +203,14 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
     let under_s = took(|b| b.under.1);
     let columns: [Column; 22] = [
         ("time", clock, &|w| Some(w.secs())),
-        ("turns", plain, &|w| Some(float(w.task.sum.turns))),
+        ("turns", plain, &|w| Some(whole_number(w.turns()))),
         ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
         ("points of the week", hundredth, &|w| w.points),
         ("compiles", plain, &compiles),
         ("compiling", clock, &|w| Some(w.minutes(super::COMPILE))),
-        ("waiting for a compile slot", clock, &|w| Some(w.minutes("waiting on a build slot"))),
-        (of("crates compiled", "crates compiled, a crate twice counted twice"), plain, &crates),
-        (of("crates fetched ready-made", "crates fetched ready-made from the shared cache"), plain, &fetched),
+        ("waiting for a turn to compile", clock, &|w| Some(w.minutes("waiting on a build slot"))),
+        ("crates compiled, a crate twice counted twice", plain, &crates),
+        ("crates taken ready-made from the shared cache", plain, &fetched),
         ("crates changed", plain, &|w| size(w, 0)),
         ("test runs", plain, &tests),
         ("handing in", clock, &|w| told(w, w.in_kind(&[Kind::HandIn]))),
@@ -202,12 +218,12 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         ("lines of code", plain, &|w| size(w, 1)),
         ("lines of tests", plain, &|w| size(w, 2)),
         ("lines not code", plain, &|w| size(w, 3)),
-        (of("CHANGED UNDER: crates compiled again", "CHANGED UNDER: crates compiled again, a library under them having changed"), plain, &under),
-        (of("CHANGED UNDER: time compiling them", "CHANGED UNDER: time compiling them, each crate's own added up"), clock, &under_s),
-        (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged"), plain, &again),
-        (of("NEEDLESS: time compiling them again", "NEEDLESS: time compiling them again, each crate's own added up"), clock, &again_s),
-        (of("NEEDLESS: crates another builder had", "NEEDLESS: libraries another builder's tree had, every library under them the same, the shared cache not serving them (at least)"), plain, &missed),
-        (of("NEEDLESS: time compiling what another had", "NEEDLESS: time compiling what another builder's tree had, each crate's own added up"), clock, &missed_s),
+        ("CHANGED UNDER: crates compiled again, a library under them having changed", plain, &under),
+        ("CHANGED UNDER: time compiling them, each crate's own added up", clock, &under_s),
+        ("NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged", plain, &again),
+        ("NEEDLESS: time compiling them again, each crate's own added up", clock, &again_s),
+        ("NEEDLESS: libraries that another builder had compiled already, unchanged, not found in the shared cache (at least)", plain, &missed),
+        ("NEEDLESS: time compiling what another builder had compiled, each crate's own added up", clock, &missed_s),
     ];
     let named: Vec<String> = all.iter().map(|w| calls::short(&w.name, 60)).collect();
     let mut heads = vec!["each task"];
@@ -221,10 +237,7 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         let mut each: Vec<f64> = all.iter().filter_map(of).collect();
         each.sort_by(f64::total_cmp);
         let none = each.last().is_none_or(|most| *most <= 0.0);
-        let only_where_any = ["NEEDLESS", "CHANGED UNDER"]
-            .iter()
-            .any(|w| name.starts_with(w));
-        if only_where_any && none {
+        if none {
             continue;
         }
         if all.len() < FEW {
@@ -375,12 +388,18 @@ fn cut_off(text: &str) -> bool {
 
 // `n` of a thing, one or several.
 fn several<N: PartialEq<N> + From<u8> + std::fmt::Display>(n: N, what: &str) -> String {
-    let end = if n == N::from(1) { "" } else { "s" };
-    format!("{n} {what}{end}")
+    if n == N::from(1) {
+        return format!("{n} {what}");
+    }
+    // `turn of the model`: turns of the model
+    match what.split_once(" of ") {
+        Some((one, of)) => format!("{n} {one}s of {of}"),
+        None => format!("{n} {what}s"),
+    }
 }
 
 // What the answers of a stretch's calls say: a refusal's first words, a run cut off at its time limit, the tests run or why none was.
-fn notes(out: &mut String, s: &Stretch, answers: &Answers) {
+fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answers) {
     for call in &s.calls {
         let Some((text, red)) = answers.get(&call.id) else {
             continue;
@@ -395,9 +414,12 @@ fn notes(out: &mut String, s: &Stretch, answers: &Answers) {
         };
         let took = clock(call.t1.unwrap_or(call.t0) - call.t0);
         if cut_off(text) {
-            let _ = writeln!(
+            bullet(
                 out,
-                "  * `make {first}` was cut off at its time limit after {took}; its check went on"
+                deep,
+                &format!(
+                    "`make {first}` was cut off at its time limit after {took}; its check went on"
+                ),
             );
             continue;
         }
@@ -407,90 +429,85 @@ fn notes(out: &mut String, s: &Stretch, answers: &Answers) {
             let why = why
                 .or_else(|| text.lines().find(|l| !l.starts_with("Exit code")))
                 .unwrap_or_default();
-            let _ = writeln!(
+            bullet(
                 out,
-                "  * `make {first}` came back red after {took}: {}",
-                calls::short(why, 160)
+                deep,
+                &format!(
+                    "`make {first}` came back red after {took}: {}",
+                    calls::short(why, 160)
+                ),
             );
             continue;
         }
         if let Some(tested) = tested(call, s, answers) {
             let said = match (tested.ran, tested.why) {
-                (0, Some(NOT_SAID)) => "tests ran; the output does not say how many".to_owned(),
-                (0, Some(NO_REASON)) => "no test ran, and the output does not say why".to_owned(),
+                (0, Some(NOT_SAID)) => {
+                    "tests ran; what the command showed its builder does not say how many"
+                        .to_owned()
+                }
+                (0, Some(NO_REASON)) => {
+                    "no test ran, and what the command showed its builder does not say why"
+                        .to_owned()
+                }
                 (0, _) => format!(
                     "no test ran: {}",
                     calls::short(says(&NONE_RAN).unwrap_or_default(), 160)
                 ),
                 (n, _) => format!("{} ran", several(n, "test")),
             };
-            let _ = writeln!(out, "  * `make {first}`: {said}");
+            bullet(out, deep, &format!("`make {first}`: {said}"));
         }
     }
 }
 
-// Question 13's two lines for `builder`.
+// Question 13's two lists for `builder`: the turns, and the steps, each a bullet that says what it was, and what it waited for where it did.
 fn together(out: &mut String, builder: &Builder, answers: &Answers) {
     let turns = story::turns(&builder.agent, answers);
-    let free = turns.iter().filter(|t| t.2.is_none());
-    let free: Vec<String> = free.map(|t| format!("turn {} (`{}`)", t.0, t.1)).collect();
-    let mut waited: BTreeMap<&str, Vec<String>> = BTreeMap::new();
-    for (n, _, why) in &turns {
-        if let Some(why) = why {
-            waited.entry(why).or_default().push(n.to_string());
-        }
-    }
-    let waited: Vec<String> = waited
-        .iter()
-        .map(|(why, n)| {
-            format!(
-                "{why} ({} {})",
-                if n.len() == 1 { "turn" } else { "turns" },
-                n.join(", ")
-            )
-        })
-        .collect();
-    let or_none = |each: &[String]| {
-        if each.is_empty() {
-            "none".to_owned()
-        } else {
-            each.join("; ")
-        }
-    };
+    let free = turns.iter().filter(|t| t.2.is_none()).count();
     let _ = writeln!(
         out,
-        "* **Turns that could have gone with the one before, in one command** (by rule: they use nothing its answer first showed): {} of {}: {}. \
-         The others waited for: {}.",
-        free.len(),
-        turns.len(),
-        or_none(&free),
-        or_none(&waited)
+        "\nTurns that could have been one with the turn before, in one command: {free} of {} (by rule: they use nothing that its answer first showed)\n",
+        turns.len()
     );
+    for (n, what, _) in turns.iter().filter(|t| t.2.is_none()) {
+        bullet(out, 0, &format!("turn {n}: {what}"));
+    }
+    if free < turns.len() {
+        bullet(out, 0, "the others had to wait for the turn before:");
+    }
+    for (n, what, why) in &turns {
+        if let Some(why) = why {
+            bullet(out, 1, &format!("turn {n}: {what}; it waited for {why}"));
+        }
+    }
     let mut alone: BTreeMap<&str, (f64, Waits)> = BTreeMap::new();
     for (step, (took, waits)) in builder.told.iter().flat_map(|s| &s.alone) {
         alone.entry(step).or_insert((0.0, *waits)).0 += took;
     }
-    let (mut free, mut unknown) = (Vec::new(), Vec::new());
-    let mut waiting: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-    for (step, (took, waits)) in alone.iter().filter(|a| a.1 .0 >= REST) {
-        let took = clock(*took);
-        match waits {
-            Waits::Nothing => free.push(format!("{step}, {took}, waits for nothing")),
-            Waits::For(what) => waiting.entry(what).or_default().push(step),
-            Waits::Unknown => unknown.push(format!("{step}, {took}")),
-        }
+    alone.retain(|_, a| a.0 >= REST);
+    let (free, bound): (Vec<_>, Vec<_>) = alone.into_iter().partition(|a| a.1 .1 == Waits::Nothing);
+    if free.is_empty() && bound.is_empty() {
+        return;
     }
-    let waiting: Vec<String> = waiting
-        .iter()
-        .map(|(what, each)| format!("for {what}: {}", each.join(", ")))
-        .collect();
-    let _ = writeln!(
-        out,
-        "* **Steps that ran alone and could run beside others**: {}. The others must wait, {}. Not known what they wait for: {}.",
-        or_none(&free),
-        or_none(&waiting),
-        or_none(&unknown)
+    out.push_str(
+        "\nSmall steps of a command that ran alone, and could have run beside others:\n\n",
     );
+    for (step, (took, _)) in &free {
+        bullet(out, 0, &format!("{}: {step}", clock(*took)));
+    }
+    if free.is_empty() {
+        bullet(out, 0, "none");
+    }
+    if !bound.is_empty() {
+        bullet(out, 0, "the others had to wait for something:");
+    }
+    for (step, (took, waits)) in &bound {
+        let what = match waits {
+            Waits::For(what) => format!("it waits for {what}"),
+            _ => "what it waits for is not known".to_owned(),
+        };
+        bullet(out, 1, &format!("{}: {step}; {what}", clock(*took)));
+    }
 }
 
 // The answers in the transcripts `files`, for the told tasks alone: they are most of a transcript.
@@ -514,7 +531,13 @@ fn answers<'a>(files: impl Iterator<Item = &'a PathBuf>) -> Answers {
 fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
     let (sum, b) = (&w.task.sum, &w.built);
     let mut out = vec![
-        several(sum.turns, "turn"),
+        match (w.own_turns(), w.others) {
+            (_, 0) => several(w.turns(), "turn of the model"),
+            (own, others) => format!(
+                "{} turns of the model: {own} of the task's builders, told below, and {others} of the reviewers they started",
+                w.turns()
+            ),
+        },
         format!("{} million tokens", millions(float(sum.tokens))),
     ];
     out.extend(
@@ -525,13 +548,11 @@ fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
     let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
         return out;
     };
-    out.push(several(b.compiles, "compile"));
+    out.push(several(b.made.compiles, "compile"));
     out.push(format!("{} compiled", several(b.crates, "crate")));
     let fetched = several(b.fetched, "crate");
-    out.push(format!(
-        "{fetched} fetched ready-made from the shared cache"
-    ));
-    out.push(several(b.tests, "test run"));
+    out.push(format!("{fetched} taken ready-made from the shared cache"));
+    out.push(several(b.made.tests, "test run"));
     let spans: Vec<(f64, f64)> = w.builders.iter().map(|b| b.span).collect();
     out.extend(machine.told((first.span.0, last.span.1), &spans));
     out
@@ -544,28 +565,61 @@ fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
     for part in parts {
         let mut words = part.words();
         if s.kind == Kind::Wait && !words.starts_with("waiting") {
-            words = format!("waiting for a run of its own to end: {words}");
+            words = format!("waiting for a run started earlier to end: {words}");
         }
         if !out.contains(&words) {
             out.push(words);
         }
     }
-    out.join("; ")
+    out.join(", then ")
+}
+
+// The things of `all` that one turn of the model did, together: one that began in no turn of its own goes with the one before it, whose turn made
+// it too, or what went on past it. A step of 0 turns read as a fault (the GM, 2026-12-30, S3108: "how would it be 0 turns?").
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+fn by_turn<T>(all: Vec<T>, turns: impl Fn(&T) -> usize) -> Vec<Vec<T>> {
+    let mut out: Vec<Vec<T>> = Vec::new();
+    for one in all {
+        match out.last_mut() {
+            Some(last) if turns(&one) == 0 || last.iter().all(|t| turns(t) == 0) => last.push(one),
+            _ => out.push(vec![one]),
+        }
+    }
+    out
+}
+
+// What began in a step: its turns, and its compiles and test runs where it has any, as `1 turn, 2 compiles, 1 test run`. They come to the task's.
+fn began(each: impl Iterator<Item = (usize, Made)>) -> String {
+    let (mut turns, mut made) = (0, Made::default());
+    for (n, more) in each {
+        turns += n;
+        made += more;
+    }
+    let mut out = several(turns, "turn");
+    for (n, what) in [(made.compiles, "compile"), (made.tests, "test run")] {
+        if n > 0 {
+            let _ = write!(out, ", {}", several(n, what));
+        }
+    }
+    out
+}
+
+// The heading of the task `w`, the `rank` one, no rank where every task is told: its time, its number and its size; under it its titles, whole.
+fn headed(rank: &str, w: &Whole, took: &str) -> String {
+    let rank = if rank.is_empty() {
+        String::new()
+    } else {
+        format!(", {rank}")
+    };
+    let mut out = format!("\n## {took}: {}{rank} ({})\n", w.name, w.sized());
+    for title in &w.titles {
+        let _ = write!(out, "\n> {title}\n");
+    }
+    out + &format!("\n{}\n\n", short::TOOK)
 }
 
 fn tell(out: &mut String, (name, w): (&str, &Whole), totals: &[String], answers: &Answers) {
-    let took = clock(w.secs());
-    let heading_of = if name.is_empty() {
-        format!("{}, {took}", short::numbered(w))
-    } else {
-        format!("{took}: {name}, {}", w.name)
-    };
-    let _ = writeln!(
-        out,
-        "\n## {heading_of} ({})\n\n{}\n",
-        w.sized(),
-        short::TOOK
-    );
+    out.push_str(&headed(name, w, &clock(w.secs())));
     for total in totals {
         bullet(out, 0, total);
     }
@@ -577,7 +631,7 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), totals: &[String], answers:
         let _ = writeln!(
             out,
             "\nNOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
-             work, so the turns, tokens and points above are too low.",
+             work, so the tokens and points above are too low.",
             clock(w.clocks()),
             clock(lost)
         );
@@ -603,18 +657,27 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), totals: &[String], answers:
         }
         out.push('\n');
         end = Some(b.span.1);
-        for s in &b.told {
-            let title = heading(s, &teller.steps(s));
+        let told = b.told.iter();
+        let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
+        for step in by_turn(told, |t| t.0.turns) {
+            let mut titles: Vec<&str> = step.iter().map(|t| t.1.as_str()).collect();
+            titles.dedup();
             let _ = writeln!(
                 out,
-                "* **{}: {title}** ({})",
-                clock(s.secs()),
-                several(s.turns, "turn"),
+                "* **{}: {}** ({})",
+                clock(step.iter().map(|t| t.0.secs()).sum()),
+                titles.join(", then "),
+                began(step.iter().map(|t| (t.0.turns, t.0.made))),
             );
-            rows(out, 1, (&s.rows, &s.sides), s.secs());
-            notes(out, s, answers);
+            let deep = if step.len() > 1 { 2 } else { 1 };
+            for (s, title) in &step {
+                if step.len() > 1 {
+                    bullet(out, 1, &format!("{}: {title}", short_clock(s.secs())));
+                }
+                rows(out, deep, (&s.rows, &s.sides), s.secs());
+                notes(out, deep, s, answers);
+            }
         }
-        out.push_str("\nWhat could have gone together:\n\n");
         together(out, b, answers);
     }
 }
@@ -662,13 +725,16 @@ fn called(name: &str) -> String {
     }
 }
 
-// The first task of those that [`called`] names together, as its file is named.
-fn id_of(name: &str) -> String {
-    let first = name.split([',', ' ']).next().unwrap_or(name);
-    match first.strip_prefix('F') {
-        Some(rest) => format!("F{}", rest.trim_start_matches('0')),
-        None => first.to_owned(),
-    }
+// The tasks that [`called`] names together, each as its file is named: `F532.T48,T49` is F532.T48 and F532.T49.
+fn ids_of(name: &str) -> Vec<String> {
+    let (feature, ids) = match name.split_once('.') {
+        Some((f, ids)) if f.starts_with('F') => {
+            (format!("F{}.", f[1..].trim_start_matches('0')), ids)
+        }
+        _ => (String::new(), name),
+    };
+    let ids = ids.split([',', ' ']).filter(|id| !id.is_empty());
+    ids.map(|id| format!("{feature}{id}")).collect()
 }
 
 // The title of each of the tasks `ids` that has a file on `develop`, all by one search.
@@ -728,20 +794,26 @@ fn whole<'a>(
         });
         own.extend(mine.into_iter().map(|s| (agent.sid.as_str(), s)));
     }
+    let mut built = steps::built(&own, again);
+    for s in builders.iter().flat_map(|b| &b.told) {
+        built.made += s.made;
+    }
     Whole {
         task,
         name: called(&task.name),
-        title: String::new(),
+        titles: Vec::new(),
+        others: others.iter().map(|a| a.turns.len()).sum(),
         points: None,
         size: None,
-        built: steps::built(&own, again),
+        built,
         builders,
         files: found.iter().map(|f| f.0.clone()).collect(),
     }
 }
 
-// The report twice: as the screen gets it, and as a page, none where there is no task to tell.
+// The report three times: a line a task, the lists for whoever asks for them on the screen, and the page, none where there is no task to tell.
 struct Report {
+    lines: String,
     short: String,
     full: Option<String>,
     common: PathBuf,
@@ -810,6 +882,7 @@ fn run(
         }
         top.push_str("\nNo task to tell.\n");
         return Ok(Report {
+            lines: top.clone(),
             short: top,
             full: None,
             common,
@@ -870,12 +943,12 @@ fn run(
         .collect();
     if !lost.is_empty() {
         notes.push(format!(
-            "The usage log lacks work of these, so their turns and tokens count too low: {}.",
+            "The usage log lacks work of these, so their tokens count too low: {}.",
             short::named(&lost)
         ));
         let _ = write!(
             out,
-            "\nThe usage log lacks work of these, so their turns, tokens and points are too low by it: {}.\n",
+            "\nThe usage log lacks work of these, so their tokens and points are too low by it: {}.\n",
             lost.join("; ")
         );
     }
@@ -883,19 +956,31 @@ fn run(
     if !notes.is_empty() {
         let _ = writeln!(top, "\n{}", notes.join(" "));
     }
+    let mut each = top.clone() + "\n";
     top.push('\n');
-    table(&mut out, &all, (clock, false));
-    table(&mut top, &all, (short::brief, true));
+    table(&mut out, &all, clock);
+    table(&mut top, &all, short::brief);
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
     out.push_str("\nHow busy the machine was from the first of it to the last:\n\n");
     for figure in machine.told((lo, hi), &[]) {
         bullet(&mut out, 0, &figure);
     }
-    let ids: Vec<String> = all.iter().map(|w| id_of(&w.name)).collect();
+    let ids: Vec<String> = all.iter().flat_map(|w| ids_of(&w.name)).collect();
     let titles = titles(root, &ids);
-    for (w, id) in all.iter_mut().zip(&ids) {
-        w.title = titles.get(id).cloned().unwrap_or_default();
+    for w in &mut all {
+        let own = ids_of(&w.name);
+        w.titles = own
+            .iter()
+            .filter_map(|id| titles.get(id).cloned())
+            .collect();
+    }
+    for w in &all {
+        bullet(
+            &mut each,
+            0,
+            &format!("{}: {}", short::numbered(w), clock(w.secs())),
+        );
     }
     let told: Vec<(String, &Whole)> = if few {
         all.iter().map(|w| (String::new(), w)).collect()
@@ -937,6 +1022,7 @@ fn run(
     let stood_out = short::stood_out(&whole, &answers, times);
     let short = format!("{top}{tasks}\n{stood_out}{unnamed}.\n");
     Ok(Report {
+        lines: each,
         short,
         full: Some(out),
         common,
@@ -947,11 +1033,12 @@ fn run(
 // `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `asked` finding what the tasks changed and compiled again.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
-    let specs = ["--since", "--until", "--root"].map(Spec::value);
+    let [since, until, root] = ["--since", "--until", "--root"].map(Spec::value);
+    let specs = [since, until, root, Spec::flag("--lists")];
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
@@ -965,14 +1052,18 @@ pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
         now,
     ) {
         Ok(got) => {
-            let mut said = got.short;
+            let mut said = if p.on("--lists") {
+                got.short
+            } else {
+                got.lines
+            };
             if let Some(full) = got.full {
                 let span = (got.span.0.as_str(), got.span.1.as_str());
                 let at = match page::write(&got.common, span, &full) {
-                    Ok(at) => at.display().to_string(),
+                    Ok(at) => page::link(&at),
                     Err(why) => format!("not written, {why}"),
                 };
-                let _ = writeln!(said, "\nEvery step, as a page: {at}");
+                let _ = writeln!(said, "\nThe report, every step told: {at}");
             }
             reply(said, String::new(), 0)
         }

@@ -42,13 +42,13 @@ pub enum Waits {
 
 use Waits::{For, Nothing, Unknown};
 
-const TREE: &str = "the edits, saved";
-const ANSWER: &str = "the answer that no kept output will do";
-const LAID: &str = "the work laid onto staging's code";
+const TREE: &str = "the edits to be saved";
+const ANSWER: &str = "the look for a saved result";
+const LAID: &str = "the change applied to staging's code";
 const WRITTEN: &str = "the files written";
 const IN: &str = "the commit on staging";
-const CACHE: &str = "getting the shared cache ready";
-const ONTO: &str = "copying the work onto staging's newest code, uncommitted";
+const CACHE: &str = "starting or stopping the shared compile cache";
+const ONTO: &str = "applying the change to the newest staging code";
 const TICK: &str = "ticking off the task";
 const COMMIT: &str = "committing";
 
@@ -56,126 +56,126 @@ const COMMIT: &str = "committing";
 const STEPS: &[(&str, &str, Waits)] = &[
     (
         "slot-wait",
-        "waiting for a compile slot",
-        For("the kind of build, told"),
+        "waiting for a turn to compile (only so many compiles run at once)",
+        For("the size of the compile to be worked out"),
     ),
     (
         "lock-wait",
-        "waiting for another build in the same folder",
-        For("that build"),
+        "waiting for another compile in the same folder to end",
+        For("that compile to end"),
     ),
-    ("build", "compiling", For("a compile slot")),
+    ("build", "compiling", For("a turn to compile")),
     (
         "check",
-        "compiling the crates that use the change",
-        For("a compile slot"),
+        "compiling the crates that use the changed code",
+        For("a turn to compile"),
     ),
-    ("test", "running the tests", For("the compile")),
+    ("test", "running the tests", For("the compile to end")),
     (
         "test-standing",
         "running tests already compiled",
-        For("the tests picked"),
+        For("the choice of the tests"),
     ),
     ("tool-build", "building our own tools", For(TREE)),
-    ("shared-build", CACHE, For("the compile it stands around")),
-    ("shared-began", CACHE, For("a compile slot")),
-    ("shared-back", CACHE, For("the compile")),
-    ("shared-fill", CACHE, Nothing),
-    ("cache-stop", CACHE, For("the compile")),
+    ("shared-build", CACHE, For("the compile that it serves")),
+    ("shared-began", "clearing libraries that an earlier build made outside the shared cache", For("a turn to compile")),
+    ("shared-back", "putting the shared cache's copies back in place of the builder's own, for libraries that the task no longer changes", For("the compile to end")),
+    ("shared-fill", "compiling libraries into the shared cache, ready for later builds", Nothing),
+    ("cache-stop", CACHE, For("the compile to end")),
     (
         "times-kept",
-        "putting the compiled files' times down for the next build",
-        For("the compile"),
+        "saving the compiled files' timestamps, so that unchanged code is not compiled again",
+        For("the compile to end"),
     ),
     (
         "times-back",
-        "putting the compiled files' times back",
-        For("a compile slot"),
+        "restoring the compiled files' timestamps, so that unchanged code is not compiled again",
+        For("a turn to compile"),
     ),
     (
         "run-start",
-        "asking whether this very command was already answered on this code",
+        "checking for a saved result of this same command on unchanged code",
         For(TREE),
     ),
     (
         "run-keep",
-        "keeping its output for that",
-        For("the run's end"),
+        "saving this command's result, to reuse if it is run again on unchanged code",
+        For("the run to end"),
     ),
     (
         "kept-read",
-        "asking which crates' last tests still stand",
+        "checking which crates' tests passed before and need no new run",
         Nothing,
     ),
-    ("make-start", "`make` starting", For(ANSWER)),
-    ("tool-start", "one of our tools starting", For(ANSWER)),
-    ("green-tree", "a snapshot of the files", For(TREE)),
+    ("make-start", "starting the `make` command", For(ANSWER)),
+    ("tool-start", "starting the project's checking tool", For(ANSWER)),
+    ("green-tree", "recording which version of the files is being checked", For(TREE)),
     (
         "base",
-        "finding the commit the change is read from",
+        "finding the commit to compare the change against",
         For(ANSWER),
     ),
     ("format", "formatting", Nothing),
-    ("comments", "asking whether comments alone changed", Nothing),
-    ("unwired", "looking for files no module names", Nothing),
+    ("comments", "checking whether only comments changed", Nothing),
+    ("unwired", "looking for Rust files that nothing uses", Nothing),
     (
         "reach-pick",
-        "picking which tests the change reaches",
-        For("the commit the change is read from"),
+        "working out which tests the change affects",
+        For("the commit to compare against"),
     ),
     (
         "slot-tell",
-        "telling which kind of compile slot it needs",
-        For("the tests picked"),
+        "working out whether this is a small or a large compile, which decides the queue it waits in",
+        For("the choice of the tests"),
     ),
     (
         "slot-small",
-        "telling whether the build is a small one",
-        For("the tests picked"),
+        "working out whether this is a small compile, which waits in a shorter queue",
+        For("the choice of the tests"),
     ),
     (
         "meets-staging",
-        "would the work conflict with staging?",
+        "checking that the change still merges with staging",
         Nothing,
     ),
-    ("check:md-size", "check: the documents' size", Nothing),
-    ("check:process-idents", "check: the rules cited", Nothing),
+    ("check:md-size", "checking that no document is too long", Nothing),
+    ("check:process-idents", "checking that the process rules named in comments exist", Nothing),
     (
         "check:split-ties",
-        "check: ties to the map project",
+        "checking that the shared tools do not depend on the map project",
         Nothing,
     ),
-    ("check:feature-sets", "check: the crates' features", Nothing),
+    ("check:feature-sets", "checking that no library is built twice with different options", Nothing),
     (
         "check:make-lists",
-        "check: the lists of make targets",
+        "checking that each `make` command stands in its list",
         Nothing,
     ),
-    ("check:spec-lint", "check: the form of the specs", Nothing),
+    ("check:spec-lint", "checking that the task files are laid out as they must be", Nothing),
     (
         "check:comment-form",
-        "check: the form of the comments",
+        "checking that code comments are in the right form",
         Nothing,
     ),
-    ("found:make", "`make` starting", For("the command")),
+    ("found:make", "starting the `make` command", For("the command to begin")),
     (
         "found",
         "finding which builder's folder holds the task",
-        For("the command"),
+        For("the command to begin"),
     ),
     (
         "ready",
-        "asking whether the hand-in is allowed",
-        For("the folder found"),
+        "checking that the task may be handed in",
+        For("the folder to be found"),
     ),
     (
         "ready:kept",
-        "asking whether the hand-in is allowed",
-        For("the folder found"),
+        "checking that the task may be handed in",
+        For("the folder to be found"),
     ),
-    ("carry", ONTO, For("the hand-in allowed")),
-    ("apply", ONTO, For("the hand-in allowed")),
-    ("base:hand-in", ONTO, For("the hand-in allowed")),
+    ("carry", ONTO, For("the check that the task may be handed in")),
+    ("apply", ONTO, For("the check that the task may be handed in")),
+    ("base:hand-in", ONTO, For("the check that the task may be handed in")),
     (
         "resume",
         "taking the hand-in up again after a conflict",
@@ -183,42 +183,69 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ),
     (
         "settle",
-        "leftover conflict markers in the files?",
+        "checking for leftover merge-conflict markers",
         For(LAID),
     ),
     ("tick", TICK, For(LAID)),
     (
         "write:own",
-        "files the hand-in writes for the feature",
-        For("the task ticked off"),
+        "writing the task's own record files, as part of handing in",
+        For("the task to be ticked off"),
     ),
     (
         "write:rows",
-        "adding the review's records",
-        For("the task ticked off"),
+        "saving the review's result",
+        For("the task to be ticked off"),
     ),
     (
         "write:lists",
-        "writing the generated lists",
-        For("the task ticked off"),
+        "bringing the generated lists of tasks and commands up to date, as part of handing in",
+        For("the task to be ticked off"),
     ),
     (
         "write",
-        "writing the hand-in's files",
-        For("the task ticked off"),
+        "writing the task records and lists that go with the change, as part of handing in",
+        For("the task to be ticked off"),
     ),
     (
         "first-pass",
-        "the last checks before the commit",
+        "running the last checks before the commit",
         For(WRITTEN),
     ),
-    ("commit", COMMIT, For("the last checks")),
-    ("swap", COMMIT, For("the last checks")),
+    ("commit", COMMIT, For("the last checks to end")),
+    ("swap", COMMIT, For("the last checks to end")),
     ("usage", "writing down the week's usage", For(IN)),
-    ("keep:release", "freeing the builder's folder", For(IN)),
+    ("keep:release", "freeing the builder's working folder for the next task", For(IN)),
     ("keep:list", "looking up the next task", For(IN)),
     ("keep", "marking the task done", For(IN)),
-    ("lane-start", "starting the lane's runner", For(IN)),
+    ("decide:start", "preparing the plan for review: starting", For("the command to begin")),
+    ("decide:read", "preparing the plan for review: reading the task's plan", For("the command to begin")),
+    ("decide:lint", "preparing the plan for review: checking its layout", For("the command to begin")),
+    ("decide:approach", "preparing the plan for review: checking that it says how the work is done", For("the command to begin")),
+    ("decide:questions", "preparing the plan for review: checking that its questions are answered", For("the command to begin")),
+    ("decide:checklist", "preparing the plan for review: checking its checklist", For("the command to begin")),
+    ("decide:rule", "preparing the plan for review: finding the process rule it changes and what was tried before", For("the command to begin")),
+    ("decide:size", "preparing the plan for review: counting the lines changed", For("the command to begin")),
+    ("decide:bundle", "preparing the plan for review: gathering what the reviewer reads", For("the command to begin")),
+    ("decide:told", "preparing the plan for review: writing out what is still owed", For("the command to begin")),
+    ("decide:change", "preparing the plan for review: reading what the task changed so far", For("the command to begin")),
+    ("task-add:start", "filing a follow-up task: starting", For("the command to begin")),
+    ("task-add:read", "filing a follow-up task: reading the tasks there are", For("the command to begin")),
+    ("task-add:holds", "filing a follow-up task: looking for a like task already filed", For("the command to begin")),
+    ("task-add:checks", "filing a follow-up task: checking what was written", For("the command to begin")),
+    ("task-add:asks", "filing a follow-up task: working out which questions it must answer", For("the command to begin")),
+    ("task-add:id", "filing a follow-up task: taking its number", For("the command to begin")),
+    ("task-add:lists", "filing a follow-up task: reading the question lists", For("the command to begin")),
+    ("task-add:lock", "filing a follow-up task: waiting for another filing to end", For("the command to begin")),
+    ("task-add:rule", "filing a follow-up task: finding the process rule it names", For("the command to begin")),
+    ("task-add:commit", "filing a follow-up task: committing it", For("the command to begin")),
+    ("plan-section:start", "reading the task's plan: starting", For("the command to begin")),
+    ("plan-section:read", "reading the task's plan", For("the command to begin")),
+    ("test-starts:start", "counting the programs that the tests start: starting", For("the command to begin")),
+    ("test-starts:read", "counting the programs that the tests start", For("the command to begin")),
+    ("split-count", "counting which files a split of the project would move", For("the command to begin")),
+    ("task-time", "making the report of where the tasks' time went", For("the command to begin")),
+    ("lane-start", "starting the program that promotes staging to develop", For(IN)),
 ];
 
 // The hand-in's step that spans all of it, and so names nothing.
@@ -239,6 +266,15 @@ const RUN: &str = "run";
 // How a step of a tool run with no `make` opens.
 pub const BY_HAND: &str = "our own tool run by hand";
 
+// A `make` command with no steps of its own, by what it is for where a list has it, its name after it.
+pub fn made(make: &str) -> String {
+    let what = super::short::known(make);
+    what.map_or_else(
+        || format!("running `make {make}`"),
+        |what| format!("{what} (`make {make}`)"),
+    )
+}
+
 // What `step` is called.
 pub fn name(step: &str, make: &str) -> String {
     let known = row(step, make == "builder-done").map(|r| r.1.to_owned());
@@ -246,12 +282,12 @@ pub fn name(step: &str, make: &str) -> String {
         let part = step.split_once(':').map_or(step, |(_, part)| part);
         // the whole of a command that logs no steps inside it
         if part == RUN {
-            return format!("`make {make}`");
+            return made(make);
         }
         if make.is_empty() {
-            return format!("{BY_HAND}, its step `{part}`");
+            return format!("{BY_HAND}, its part `{part}`");
         }
-        format!("`make {make}`, its step `{part}`")
+        format!("running `make {make}`, its part `{part}`")
     })
 }
 

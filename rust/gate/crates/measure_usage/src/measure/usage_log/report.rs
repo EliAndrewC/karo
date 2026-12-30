@@ -820,7 +820,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     let _ = writeln!(
         out,
         "# Time, turns and tokens, {} to {}\n\n{} task(s) done on develop, from the usage log; a task's figures are its whole, the work \
-         before the window too. The report to show whoever asks what tasks take is `make ttt`, as it prints it.\n",
+         before the window too. The report to show whoever asks what tasks take is `make ttt`: give the link that it prints.\n",
         iso_of(window.0),
         iso_of(window.1),
         read.done

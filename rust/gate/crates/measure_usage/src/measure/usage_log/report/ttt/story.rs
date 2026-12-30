@@ -15,10 +15,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    bare, beside_make, edits, kind, main_ones, targets, told, waits_beside, writes, Kind, Scripts,
+    beside_make, changes_files, edits, kind, main_ones, on_page, targets, waits_beside, writes,
+    Kind, Scripts, CHANGING,
 };
 use super::names::{name, waits, Helps, Waits};
-use super::steps::Step;
+use super::steps::{made, Made, Step};
 use super::{several, short, why, REST};
 
 // How the row of a gap opens, one that nothing but the steps on its two sides tells: the GM read "not logged" as a log that had failed
@@ -43,6 +44,7 @@ pub struct Why {
     pub rows: Rows,
     pub beside: Rows,
     pub turns: usize,
+    pub made: Made,
 }
 
 impl Why {
@@ -54,6 +56,7 @@ impl Why {
             rows: s.rows.clone(),
             beside: s.beside.clone(),
             turns: 0,
+            made: Made::default(),
         }
     }
 
@@ -223,6 +226,7 @@ pub struct Stretch {
     pub did: Did,
     // The model's turns that began in it ([`count_turns`]).
     pub turns: usize,
+    pub made: Made,
     ran: bool,
 }
 
@@ -244,6 +248,7 @@ impl Stretch {
             apart: Vec::new(),
             did: Did::default(),
             turns: 0,
+            made: Made::default(),
             ran: false,
         }
     }
@@ -297,6 +302,7 @@ impl Stretch {
 
     fn take(&mut self, other: Self) {
         self.turns += other.turns;
+        self.made += other.made;
         self.whys.extend(other.whys);
         self.edits.extend(other.edits);
         self.apart.extend(other.apart);
@@ -388,16 +394,16 @@ fn wrote(kind: Kind, calls: &[Call]) -> String {
     match kind {
         Kind::Read => "deciding what to read".to_owned(),
         Kind::Write | Kind::Plan => format!("writing {}", files(calls)),
-        Kind::Check => "writing the check's command".to_owned(),
+        Kind::Check => "writing the command that starts the tests or checks".to_owned(),
         Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
             "writing the final report and the hand-in's command".to_owned()
         }
-        Kind::HandIn => "writing the hand-in's command and its commit message".to_owned(),
+        Kind::HandIn => "writing the commit message and the command that hands in".to_owned(),
         Kind::File => "writing the titles of the tasks it files".to_owned(),
         Kind::Report => "writing the report and the final message".to_owned(),
         Kind::Review => "writing to the reviewer, and reading its answer".to_owned(),
-        Kind::Own => "writing commands and scripts of its own".to_owned(),
-        Kind::Wait => "writing the command that waits".to_owned(),
+        Kind::Own => "writing the builder's own commands and scripts".to_owned(),
+        Kind::Wait => "writing a command that waits for a run to end".to_owned(),
     }
 }
 
@@ -505,7 +511,20 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let main = main_ones(&w.calls);
     // what a command ran before its `make` or after it, and the words for it
     let beside = main.iter().filter(|c| !targets(&c.command).is_empty());
-    let beside = beside.filter_map(|c| Some((beside_make(&c.command)?, why::why(c, words))));
+    let beside = beside.filter_map(|c| {
+        // the row is of what stood beside alone, and not of the `make`
+        let own = Call {
+            command: beside_make(&c.command)?,
+            ..(*c).clone()
+        };
+        let edits = changes_files(&own.command);
+        let why = if edits {
+            CHANGING.to_owned()
+        } else {
+            why::why(&own, words)
+        };
+        Some((on_page(&own, &why), why::why(c, words)))
+    });
     let beside = beside.last();
     // a wait that stands beside a `make` ran as long as what it waited for
     let waited = main
@@ -527,9 +546,9 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             each.dedup();
             said = Some(each.join(", and "));
             let saved = if edited {
-                "the edits saved and `make` starting"
+                "the edits saved and starting the `make` command"
             } else {
-                "`make` starting"
+                "starting the `make` command"
             };
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) if beside.is_some() => {
@@ -538,7 +557,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     row
                 }
                 (None, None) => {
-                    let mut each: Vec<String> = main.iter().map(|c| told(c)).collect();
+                    let mut each: Vec<String> = main
+                        .iter()
+                        .map(|c| on_page(c, &why::why(c, words)))
+                        .collect();
                     each.sort();
                     each.dedup();
                     let row = each.join(" beside ");
@@ -549,7 +571,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                             ..Side::default()
                         };
                         for c in &main {
-                            *side.each.entry(told(c)).or_default() += c.t1.unwrap_or(c.t0) - c.t0;
+                            *side
+                                .each
+                                .entry(on_page(c, &why::why(c, words)))
+                                .or_default() += c.t1.unwrap_or(c.t0) - c.t0;
                         }
                         out.sides.push(side);
                     }
@@ -567,7 +592,9 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     row
                 }
                 (None, Some(next)) => format!("before \"{next}\": {saved}"),
-                (Some(last), None) => format!("after \"{last}\": its answer on the way back"),
+                (Some(last), None) => {
+                    format!("after \"{last}\": the command's answer returning to the builder")
+                }
                 (Some(last), Some(next)) => format!("between \"{last}\" and \"{next}\""),
             }
         });
@@ -595,6 +622,32 @@ fn count_turns(agent: &Agent, pieces: &mut [(Option<Kind>, Stretch)]) {
     }
 }
 
+// Lays each compile and test run of `steps` to the one piece that it began in, as [`count_turns`] does a turn.
+fn count_made(steps: &[&Step], pieces: &mut [(Option<Kind>, Stretch)]) {
+    for (at, made) in made(steps) {
+        let mut each = pieces.iter_mut().map(|p| &mut p.1);
+        if let Some(s) = each.find(|s| s.secs() > 0.0 && s.span.1 > at) {
+            s.made += made;
+            if let Some(why) = s.whys.first_mut() {
+                why.made += made;
+            }
+        }
+    }
+}
+
+// Whether a hand-in began within `span`, by the first of its run's `steps`: one that a script asks for is no `make` of the command's own, and
+// the task then said that its hand-in took no time.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+fn hands_in(steps: &[&Step], span: (f64, f64)) -> bool {
+    let of = steps.iter().filter(|s| s.make == "builder-done");
+    let mut first: BTreeMap<Option<u64>, f64> = BTreeMap::new();
+    for s in of {
+        let at = first.entry(s.run).or_insert(s.span.0);
+        *at = at.min(s.span.0);
+    }
+    first.into_values().any(|at| at >= span.0 && at < span.1)
+}
+
 // The builder `agent` told by its `steps`; `others`, the agents under it, ran beside.
 pub fn stretches(
     agent: &Agent,
@@ -607,11 +660,15 @@ pub fn stretches(
     let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
     let (mut at, mut began) = (lo, false);
     for w in windows(agent) {
-        let kind = w.kind();
+        let kind = if hands_in(steps, w.span) {
+            Kind::HandIn
+        } else {
+            w.kind()
+        };
         began |= kind != Kind::Read;
         let of = Some(kind).filter(|k| *k != Kind::Read || !began);
         let mut thought = Stretch::new(kind, (at, w.span.0.max(at)));
-        let ran_too = [Kind::Check, Kind::Own, Kind::Wait].contains(&kind);
+        let ran_too = [Kind::Check, Kind::Own, Kind::Wait].contains(&kind) || kind != w.kind();
         let edited = ran_too && w.calls.iter().any(|c| edits(c) || writes(&c.command));
         let on = if edited { Kind::Write } else { kind };
         thought.rows.insert(wrote(on, &w.calls), thought.secs());
@@ -657,6 +714,7 @@ pub fn stretches(
     last.went_on(steps);
     pieces.push((Some(Kind::Report), last));
     count_turns(agent, &mut pieces);
+    count_made(steps, &mut pieces);
     for (_, piece) in &mut pieces {
         piece.stood_by(others);
         piece.grouped();
@@ -682,7 +740,7 @@ pub fn stretches(
     out.retain(|s| s.secs() > 0.0);
     for s in &mut out {
         for row in s.rows.keys().chain(s.beside.keys()) {
-            let target = row.strip_prefix("`make ").and_then(|r| r.split('`').next());
+            let target = row.split_once("`make ").and_then(|r| r.1.split('`').next());
             if let Some(target) = target.filter(|_| !s.plain.contains_key(row)) {
                 s.plain.insert(row.clone(), short::asked(target, helps));
             }
@@ -701,7 +759,11 @@ fn names_in(text: &str) -> impl Iterator<Item = &str> {
     text.split(apart).filter(names)
 }
 
-// THE TURNS ONE COMMAND COULD HAVE DONE: each turn's number, its command, and what it waited for, or none where it could have gone with the
+fn agent_calls(calls: &[&Call]) -> Vec<Call> {
+    calls.iter().map(|c| (*c).clone()).collect()
+}
+
+// THE TURNS ONE COMMAND COULD HAVE DONE: each turn's number, what it did, and what it waited for, or none where it could have gone with the
 // turn before. It waited where that turn's answer first showed a name it uses, came back red, or was a run whose end decides what is next;
 // and an edit waits for what was read. A turn with no call of its own is none.
 pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<String>)> {
@@ -730,25 +792,29 @@ pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<Str
             );
             let red = last.iter().any(|c| answers.get(&c.id).is_some_and(|a| a.1));
             let shown = names_in(&asked).any(|w| text.contains(w) && !said.contains(w));
-            let edits = [Kind::Write, Kind::Plan, Kind::Report];
+            let written = [Kind::Write, Kind::Plan, Kind::Report];
             let waited = if red {
-                Some(format!("the refusal or red of {on}"))
+                Some(format!("the answer of {on}, which had failed"))
             } else if was == Kind::Read && now != Kind::Read {
                 Some("what it had read".to_owned())
             } else if was == Kind::Read && shown {
                 Some("a name that the turn before first showed".to_owned())
-            } else if was == Kind::Read || edits.contains(&was) {
+            } else if was == Kind::Read || written.contains(&was) {
                 None
             } else {
                 Some(format!("the end of {on}"))
             };
-            let line = bare(&one.command);
-            let line = if line.is_empty() {
-                one.tool.clone()
-            } else {
-                line
+            let line = match now {
+                Kind::Read => match why::changed(&calls).first() {
+                    Some(name) => format!("reading `{}`", why::file(name)),
+                    None => "reading and searching files".to_owned(),
+                },
+                Kind::Write | Kind::Plan | Kind::Report if edits(one) => {
+                    wrote(now, &agent_calls(&calls))
+                }
+                _ => short::called(one, (&Scripts::new(), &Helps::new())),
             };
-            out.push((n + 1, super::calls::short(&line, 50), waited));
+            out.push((n + 1, line, waited));
             said.push_str(text);
             said.push_str(first);
         }

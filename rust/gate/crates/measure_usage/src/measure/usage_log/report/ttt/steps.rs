@@ -1,7 +1,7 @@
 // THE STEPS that `make ttt` tells a task by: the event logs' `Phase` lines, every one with its own name, where `phases.rs` keeps those of
 // a category; and what a build compiled and what it fetched ready-made.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::ops::AddAssign;
 
 use serde_json::Value;
@@ -105,7 +105,7 @@ pub type Again = HashMap<(String, String), [(u64, f64); 3]>;
 // What a task's builds came to.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Built {
-    pub compiles: u64,
+    pub made: Made,
     pub crates: u64,
     // Crates the shared cache had ready.
     pub fetched: u64,
@@ -115,20 +115,67 @@ pub struct Built {
     pub missed: Took,
     // Crates compiled again since a library under them had changed.
     pub under: Took,
+}
+
+// What began: compiles that made at least one crate themselves, and test runs, a run of several crates' tests one.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Made {
+    pub compiles: u64,
     pub tests: u64,
 }
 
-// `steps`, each with the session that ran it.
+impl AddAssign for Made {
+    fn add_assign(&mut self, more: Self) {
+        self.compiles += more.compiles;
+        self.tests += more.tests;
+    }
+}
+
+// When each compile and each test run of the builder whose `steps` these are began, in no order.
+pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
+    let run = |s: &Step| s.run.ok_or(s.span.0.to_bits());
+    let mut runs: HashMap<_, [u64; 2]> = HashMap::new();
+    for s in steps {
+        let of = runs.entry(run(s)).or_default();
+        *of = [of[0] + s.compiled, of[1] + s.hits];
+    }
+    let (mut out, mut tests) = (Vec::new(), HashMap::new());
+    for s in steps {
+        let [compiled, hits] = runs[&run(s)];
+        if s.is_build() && s.compiled > 0 && compiled > hits {
+            out.push((
+                s.span.0,
+                Made {
+                    compiles: 1,
+                    tests: 0,
+                },
+            ));
+        }
+        if s.step.starts_with("test") {
+            let first = tests.entry(run(s)).or_insert(s.span.0);
+            *first = s.span.0.min(*first);
+        }
+    }
+    out.extend(tests.into_values().map(|at| {
+        (
+            at,
+            Made {
+                compiles: 0,
+                tests: 1,
+            },
+        )
+    }));
+    out
+}
+
+// `steps`, each with the session that ran it; what began of them is counted where it is told ([`made`]).
 pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
     let mut out = Built::default();
-    let mut tests = BTreeSet::new();
     let mut runs: HashMap<Option<u64>, [u64; 2]> = HashMap::new();
     for (sid, s) in steps {
         let of = runs.entry(s.run).or_default();
         *of = [of[0] + s.compiled, of[1] + s.hits];
-        if s.is_build() && s.compiled > 0 {
-            out.compiles += 1;
-        }
         // the shared cache's step may begin as its build does
         let build = s.is_build() || s.step == "tool-build";
         let key = build.then(|| ((*sid).to_owned(), s.began.clone()));
@@ -137,15 +184,10 @@ pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
             out.missed += *others;
             out.under += *under;
         }
-        if s.step.starts_with("test") {
-            // a run of several crates' tests is one
-            tests.insert(s.run.map_or(s.span.0.to_bits(), |r| r));
-        }
     }
     for [compiled, hits] in runs.into_values() {
         out.fetched += hits.min(compiled);
         out.crates += compiled.saturating_sub(hits);
     }
-    out.tests = u64::try_from(tests.len()).unwrap_or(0);
     out
 }

@@ -13,7 +13,7 @@ use super::calls::Scripts;
 use super::names::{helps, name, waits, Helps};
 use super::*;
 use crate::measure::shared::samples;
-use steps::Step;
+use steps::{made, Step};
 
 // The builder's first second.
 const T0: u64 = NOW - 3000;
@@ -326,16 +326,18 @@ fn section<'a>(text: &'a str, name: &str) -> &'a str {
 fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
     let got = known().full(&some_sizes);
     let want = "\
-F494.T1 (a tool), 2 min 30 s (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+2 min 30 s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+
+> a tool, made faster: and more words
 
 What it took:
 
-* 5 turns
+* 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
 * 3.00 million tokens
 * 1.00 points of the week
 * 2 compiles
 * 4 crates compiled
-* 1 crate fetched ready-made from the shared cache
+* 1 crate taken ready-made from the shared cache
 * 1 test run
 * 15 programs at a time ran or waited to run, on 22 cores
 * 10.0 GB of memory was in use
@@ -347,64 +349,75 @@ What happened, in order:
 
 * **18.0 s: reading the task and the code** (3 turns)
   * 9.0 s: deciding what to read
-  * 9.0 s: reading and searching
-* **27.0 s: first version of the change** (2 turns)
-  * 22.0 s: writing a.rs
-  * 4.0 s: writing the edits
-  * 1.0 s: saving the edits
-* **1 min 0 s: compiling and running 12 tests** (0 turns)
-  * 1 min 0 s, side by side:
-    * 1 min 0 s: the builder's own work, one thing after another:
-      * 30.0 s: compiling
-      * 8.0 s: running the tests
-      * 7.0 s: getting the shared cache ready
-      * 5.0 s: waiting for a compile slot
-      * 3.0 s: keeping its output for that
-      * 2.0 s: after \"keeping its output for that\": its answer on the way back
-      * 2.0 s: before \"asking whether this very command was already answered on this code\": the edits saved and `make` starting
-      * 1.0 s: asking whether this very command was already answered on this code
-      * 2.0 s: 1 short gap between them
-    * 2.0 s: formatting
-  * `make rust-test`: 12 tests ran
-* **23.0 s: compiling the code; it found faults** (1 turn)
+  * 9.0 s: reading and searching files
+* **1 min 27 s: first version of the change, then compiling and running 12 tests** (2 turns, 1 compile, 1 test run)
+  * 27.0 s: first version of the change
+    * 22.0 s: writing a.rs
+    * 4.0 s: writing the edits
+    * 1.0 s: saving the edits
+  * 1 min 0 s: compiling and running 12 tests
+    * 1 min 0 s, side by side:
+      * 1 min 0 s: the builder's own work, one thing after another:
+        * 30.0 s: compiling
+        * 8.0 s: running the tests
+        * 7.0 s: starting or stopping the shared compile cache
+        * 5.0 s: waiting for a turn to compile (only so many compiles run at once)
+        * 3.0 s: saving this command's result, to reuse if it is run again on unchanged code
+        * 2.0 s: after \"saving this command's result, to reuse if it is run again on unchanged code\": the command's answer returning to the builder
+        * 2.0 s: before \"checking for a saved result of this same command on unchanged code\": the edits saved and starting the `make` command
+        * 1.0 s: checking for a saved result of this same command on unchanged code
+        * 2.0 s: 1 short gap between them
+      * 2.0 s: formatting
+    * `make rust-test`: 12 tests ran
+* **23.0 s: compiling the code (it found faults)** (1 turn, 1 compile)
   * 20.0 s, side by side:
     * 20.0 s: the builder's own work, one thing after another:
       * 10.0 s: compiling
       * 4.0 s, side by side:
-        * 3.0 s: looking for files no module names
+        * 3.0 s: looking for Rust files that nothing uses
         * 2.0 s: formatting
-      * 3.0 s: after \"compiling\": its answer on the way back
-      * 2.0 s: before \"formatting\": `make` starting
+      * 3.0 s: after \"compiling\": the command's answer returning to the builder
+      * 2.0 s: before \"formatting\": starting the `make` command
       * 1.0 s: 1 short gap between them
     * 10.0 s: the agent `plan-review`, 1 turn in all
-  * 3.0 s: writing the check's command
+  * 3.0 s: writing the command that starts the tests or checks
   * `make builder-checks` came back red after 20.0 s: FAILED: one test
-* **4.0 s: asking for the project's checks; already tested, so no tests** (1 turn)
-  * 2.0 s: `make builder-checks`, its step `part`
-  * 2.0 s: writing the check's command
+* **4.0 s: running the project's checks (this code was tested before, so no test ran)** (1 turn)
+  * 2.0 s: running `make builder-checks`, its part `part`
+  * 2.0 s: writing the command that starts the tests or checks
   * `make builder-checks`: no test ran: builder-checks: kept output, already green
 * **8.0 s: handing in** (1 turn)
+  * 3.0 s: applying the change to the newest staging code
   * 3.0 s: committing
-  * 3.0 s: copying the work onto staging's newest code, uncommitted
-  * 2.0 s: writing the hand-in's command and its commit message
+  * 2.0 s: writing the commit message and the command that hands in
   * `make builder-done` was cut off at its time limit after 6.0 s; its check went on
 * **10.0 s: the report and the final message** (1 turn)
   * 10.0 s, side by side:
     * 10.0 s: writing the report and the final message
-    * 2.0 s: starting the lane's runner
+    * 2.0 s: starting the program that promotes staging to develop
 
-What could have gone together:
+Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
 
-* **Turns that could have gone with the one before, in one command** (by rule: they use nothing its answer first showed): 2 of 7: turn 3 \
-(`/b/other.md`); turn 5 (`cat > src/b.rs <<'E' make rust-test CRATE=x`). The others waited for: a name that the turn before first showed \
-(turn 2); the end of `make builder-checks` (turn 8); the end of `make rust-test` (turn 6); the refusal or red of `make builder-checks` \
-(turn 7); what it had read (turn 4).
-* **Steps that ran alone and could run beside others**: formatting, 1.0 s, waits for nothing; looking for files no module names, 2.0 s, \
-waits for nothing. The others must wait, for a compile slot: compiling; ";
-    let told = section(&got, "F494.T1 (a tool)");
+* turn 3: reading `other.md`
+* turn 5: running tests
+* the others had to wait for the turn before:
+  * turn 2: reading `one_file.md`; it waited for a name that the turn before first showed
+  * turn 4: writing a.rs; it waited for what it had read
+  * turn 6: running the checks; it waited for the end of `make rust-test`
+  * turn 7: running the checks; it waited for the answer of `make builder-checks`, which had failed
+  * turn 8: handing in; it waited for the end of `make builder-checks`
+
+Small steps of a command that ran alone, and could have run beside others:
+
+* 1.0 s: formatting
+* 2.0 s: looking for Rust files that nothing uses
+* the others had to wait for something:
+  * 3.0 s: applying the change to the newest staging code; it waits for the check that the task may be handed in
+";
+    let told = section(&got, "2 min 30 s: F494.T1");
     assert!(told.starts_with(want), "{told}");
-    assert!(told.ends_with(
-        "Not known what they wait for: `make builder-checks`, its step `part`, 2.0 s.\n"
+    assert!(told.contains(
+        "\n  * 2.0 s: running `make builder-checks`, its part `part`; what it waits for is not known\n"
     ));
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
@@ -426,14 +439,14 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
         "are of the tasks whose builder's transcript is found, 1 of 2.\n",
         "| each task | F494.T1 | F494.T2 |\n|---|---|---|\n| time | 2 min 30 s | 9 min 0 s |\n",
         "| tokens, millions | 3.00 | 6.00 |\n| points of the week | 1.00 | 2.00 |\n| compiles | 2 | - |\n",
-        "| crates compiled, a crate twice counted twice | 4 | - |\n| crates fetched ready-made from the shared cache | 1 | - |\n",
+        "| crates compiled, a crate twice counted twice | 4 | - |\n| crates taken ready-made from the shared cache | 1 | - |\n",
         "| handing in | 8.0 s | - |\n| reading and writing code | 45.0 s | - |\n",
         "| lines of code | 30 | - |\n| lines of tests | 40 | - |\n| lines not code | 5 | - |\n",
         "| CHANGED UNDER: crates compiled again, a library under them having changed | 3 | - |\n| CHANGED UNDER: time compiling them, each crate's own added up | 9.0 s |",
         "| NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged | 1 | - |\n| NEEDLESS: time compiling them again, each crate's own added up | 35.0 s |",
-        "the shared cache not serving them (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder's tree had, each crate's own added up | 0.5 s |",
-        "## F494.T1 (a tool), 2 min 30 s (",
-        "## F494.T2, 9 min 0 s (its commits not found)\n\nWhat it took:\n\n* 5 turns\n* 6.00 million tokens\n* 2.00 points of the week\n\n\
+        "not found in the shared cache (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder had compiled, each crate's own added up | 0.5 s |",
+        "## 2 min 30 s: F494.T1 (",
+        "## 9 min 0 s: F494.T2 (its commits not found)\n\nWhat it took:\n\n* 5 turns of the model\n* 6.00 million tokens\n* 2.00 points of the week\n\n\
          No transcript of its builder is found, so it cannot be told.\n",
     ] {
         assert!(got.contains(want), "{want}\n{got}");
@@ -441,7 +454,11 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
     // no build in the logs: no needless row
     put(&w.common().join("karo-events/494.jsonl"), "");
     let got = w.full(&some_sizes);
-    assert!(got.contains("| compiles | 0 | - |\n| compiling") && !got.contains("NEEDLESS"));
+    assert!(
+        got.contains("| crates changed | 2 | - |")
+            && !got.contains("| compiles |")
+            && !got.contains("NEEDLESS")
+    );
     assert!(!got.contains("CHANGED UNDER"));
 }
 
@@ -521,19 +538,19 @@ fn two_builders() -> World {
 #[test]
 fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
     let got = two_builders().full(&no_sizes);
-    let told = section(&got, "F494.T4, 1 min 52 s (its commits not found)");
+    let told = section(&got, "1 min 52 s: F494.T4 (its commits not found)");
     for want in [
         "\n* how busy the machine was: no sample of it was kept\n\nWhat happened",
-        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: running `python3 /tmp/x.py`\n    * 2.0 s: starting the reviewer\n",
-        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: `make task-add`\n",
+        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: working out figures with a script (`x.py`)\n    * 2.0 s: starting the reviewer\n",
+        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
         "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: writing a.md\n",
-        "* **15.0 s: waiting for a run of its own to end** (1 turn)\n  * 10.0 s: writing the command that waits\n  * 5.0 s: waiting for it to end\n",
+        "* **15.0 s: waiting for a run started earlier to end** (1 turn)\n  * 10.0 s: writing a command that waits for a run to end\n  * 5.0 s: waiting for a run started earlier to end\n",
         "  * 10.0 s: waiting for the plan review\n",
-        "  * `make static`: tests ran; the output does not say how many\n",
-        "  * `make hooks-test`: no test ran, and the output does not say why\n",
+        "  * `make static`: tests ran; what the command showed its builder does not say how many\n",
+        "  * `make hooks-test`: no test ran, and what the command showed its builder does not say why\n",
         "  * 2.0 s: writing the report and the final message\n  * 1.0 s: saving the edits\n",
         "  * 3.0 s: writing the final report and the hand-in's command\n",
-        "(by rule: they use nothing its answer first showed): 0 of 1: none. The others waited for: the end of the command before (turn 2).\n",
+        "in one command: 0 of 1 (by rule: they use nothing that its answer first showed)\n\n* the others had to wait for the turn before:\n  * turn 2: filing a task; it waited for the end of the command before\n",
     ] {
         assert!(told.contains(want), "{want}\n{told}");
     }
@@ -610,9 +627,30 @@ fn what_a_call_was_for_is_read_from_its_command() {
         calls::targets("make a; make b; make a && make $(x)"),
         ["a", "b"]
     );
+    // THE FAULT OF 2026-12-30 (S3108): a check told as `make of`, from the words of a file that its command wrote
+    for (command, want) in [
+        (
+            "printf 'the variables a make of the lane never inherits'; A=1 timeout 170 make x",
+            vec!["x"],
+        ),
+        (
+            "MSG=\"make of it\" make y; bash -c 'make z'",
+            vec!["y", "z"],
+        ),
+        (
+            "if make c; then time make d; fi; echo \"make no\"",
+            vec!["c", "d"],
+        ),
+    ] {
+        assert_eq!(calls::targets(command), want, "{command}");
+    }
+    assert_eq!(
+        calls::runs("(make x; true) > log; r(){ A=1 ./go; }"),
+        ["make x", "A=1 ./go"]
+    );
     assert_eq!(
         calls::told(&call("Bash", "make a && make b")),
-        "`make a` and `make b`"
+        "running `make a` and running `make b`"
     );
     let long = calls::told(&call("Bash", &format!("cd /b\npython3 {}", "x".repeat(80))));
     assert_eq!(long, format!("running `python3 {}...`", "x".repeat(52)));
@@ -624,16 +662,19 @@ fn what_a_call_was_for_is_read_from_its_command() {
 fn a_step_has_its_own_name_and_an_unknown_one_says_so() {
     assert_eq!(
         name("base", "builder-checks"),
-        "finding the commit the change is read from"
+        "finding the commit to compare the change against"
     );
     assert_eq!(
         name("base", "builder-done"),
-        "copying the work onto staging's newest code, uncommitted"
+        "applying the change to the newest staging code"
     );
     assert_eq!(name("tick:root", "builder-done"), "ticking off the task");
     assert_eq!(
         (name("new", "x"), waits("new", "x")),
-        ("`make x`, its step `new`".to_owned(), Waits::Unknown)
+        (
+            "running `make x`, its part `new`".to_owned(),
+            Waits::Unknown
+        )
     );
     assert_eq!(
         steps::step("{\"ev\": \"Stop\", \"step\": \"build\"}").map(|s| s.0),
@@ -696,19 +737,25 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn a_task_is_told_in_bullets_in_the_order_things_happened() {
-    let got = known().ask(&[], &some_sizes);
+    let brief = known().ask(&[], &some_sizes).stdout;
+    let lines = "\n- F494.T1 (a tool): 2 min 30 s\n- F494.T2: 9 min 0 s\n\nThe report, every step told: file:///";
+    let held = brief.contains(&lines.replace("- ", "* ")) && !brief.contains("What it took");
+    assert!(held, "{brief}");
+    let got = known().ask(&["--lists"], &some_sizes);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     let want = "\
-## F494.T1 (a tool), 2m 30s, 30 lines of code, 40 of tests, 5 not code
+## 2m 30s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+
+> a tool, made faster: and more words
 
 What it took:
 
-- 5 turns
+- 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
 - 3.00 million tokens
 - 1.00 points of the week
 - 2 compiles
 - 4 crates compiled
-- 1 crate fetched ready-made from the shared cache
+- 1 crate taken ready-made from the shared cache
 - 1 test run
 - 15 programs at a time ran or waited to run, on 22 cores
 - 10.0 GB of memory was in use
@@ -719,25 +766,26 @@ What it took:
 What happened, in order:
 
 - **18s, 3 turns: reading the task and the code**
-- **27s, 2 turns: first version of the change**
-- **1m, same turn: compiling and running 12 tests**
-  - 30s: compiling
-  - 7s: getting the shared cache ready
-  - 5s: waiting for a compile slot
-- **23s, 1 turn: compiling the code; it found faults**
+- **1m 27s, 2 turns, 1 compile, 1 test run: first version of the change, then compiling and running 12 tests**
+  - 27s: first version of the change
+  - 1m: compiling and running 12 tests
+    - 30s: compiling
+    - 7s: starting or stopping the shared compile cache
+    - 5s: waiting for a turn to compile
+- **23s, 1 turn, 1 compile: compiling the code (it found faults)**
   - 10s: compiling
   - 23s, side by side:
-    - 23s: compiling the code; it found faults
+    - 23s: compiling the code (it found faults)
     - 10s: the plan review
-- **4s, 1 turn: asking for the project's checks; already tested, so no tests**
+- **4s, 1 turn: running the project's checks (this code was tested before, so no test ran)**
 - **8s, 1 turn: handing in**
 - **10s, 1 turn: the report and the final message**
 
-## F494.T2, 9m, its commits not found
+## 9m: F494.T2 (its commits not found)
 
 What it took:
 
-- 5 turns
+- 5 turns of the model
 - 6.00 million tokens
 - 2.00 points of the week
 
@@ -747,13 +795,13 @@ What stood out: the longest step told is 1m of F494.T1: compiling and running 12
 
 Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.
 
-Every step, as a page: ";
-    let told = section(&got.stdout, "F494.T1 (a tool)");
-    let from = got.stdout.find("## F494").unwrap();
+The report, every step told: ";
+    let told = section(&got.stdout, "2m 30s: F494.T1");
+    let from = got.stdout.find("## 2m").unwrap();
     assert!(got.stdout[from..].starts_with(want), "{}", got.stdout);
-    assert!(!told.contains("other"));
-    let two = two_builders().ask(&[], &no_sizes).stdout;
-    let told = section(&two, "F494.T4, 1m 52s, its commits not found\n");
+    assert!(!told.contains(": other"));
+    let two = two_builders().ask(&["--lists"], &no_sizes).stdout;
+    let told = section(&two, "1m 52s: F494.T4 (its commits not found)\n");
     let told = told.split_once("What happened, in order:\n\n").unwrap().1;
     let want = "\
 - **20s, 1 turn: sending the plan to its review**
@@ -762,7 +810,7 @@ Every step, as a page: ";
 Second builder takes over, 1m 8s later: the first had filled its context.
 
 - **10s, 2 turns: writing the documents**
-- **15s, 1 turn: waiting for a run of its own to end**
+- **15s, 1 turn: waiting for a run started earlier to end**
 - **15s, 1 turn: waiting for the plan review**
 ";
     assert!(told.starts_with(want), "{told}");
@@ -843,7 +891,7 @@ fn each_step_is_a_bullet_however_short() {
         "2.0 waiting for its profiler to end",
         "1.0 running a program; its builder did not say why",
         "5.0 running a program; its builder did not say why",
-        "2.0 waiting for a run of its own to end",
+        "2.0 waiting for a run started earlier to end",
         "2.0 the report and the final message",
     ];
     assert_eq!(said, want);
@@ -972,7 +1020,7 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
         }
         w.transcript(&format!("s{n}.jsonl"), &rows.join("\n"));
     }
-    let said = w.ask(&[], &some_sizes).stdout;
+    let said = w.ask(&["--lists"], &some_sizes).stdout;
     assert!(!said.contains("a_long_name"), "{said}");
     let mut told = 0;
     for task in said.split("\n## ").skip(1) {
@@ -985,14 +1033,8 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
             .map(|b| b.split_once(", ").unwrap().0.trim_start_matches("under "))
             .map(whole_seconds)
             .sum();
-        let head = task
-            .lines()
-            .next()
-            .unwrap()
-            .split(", ")
-            .find(|p| p.contains("m "))
-            .unwrap();
-        let head = head.split(" (").next().unwrap();
+        let head = task.lines().next().unwrap().split(", ").next().unwrap();
+        let head = head.split(": ").next().unwrap();
         assert_eq!(sum, whole_seconds(head), "{task}");
         // each command of it was a turn of its own, and each bullet says the one it took
         let one = |b: &&&str| b.contains(", 1 turn: ");
@@ -1011,7 +1053,7 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
 fn a_row_is_said_in_plain_words() {
     for (row, want) in [
         (
-            "our own tool run by hand, its step `ties`",
+            "our own tool run by hand, its part `ties`",
             "running the project's tool by hand",
         ),
         ("compiling", "compiling"),
@@ -1020,7 +1062,7 @@ fn a_row_is_said_in_plain_words() {
     }
     assert_eq!(
         name("ties", ""),
-        "our own tool run by hand, its step `ties`"
+        "our own tool run by hand, its part `ties`"
     );
     assert_eq!(
         [0.4, 120.0, 115.0, 3700.0].map(short::brief),
@@ -1089,7 +1131,7 @@ fn a_command_is_told_by_what_it_was_for() {
         ),
         ("timeout 9 patch -p1", "changing files by a command"),
         ("timeout 9 ./trial.sh cold", "trying its own change"),
-        ("ls a", "reading and searching"),
+        ("ls a", "reading and searching files"),
         (
             "bash /tmp/b.sh; python3 -c \"open(p)\"",
             "profiling to find what is slow",
@@ -1101,7 +1143,7 @@ fn a_command_is_told_by_what_it_was_for() {
         );
     }
     let named = "B=$(ls -t x | head -1); for k in a b; do $B split; done";
-    assert_eq!(calls::beside_make(named).unwrap(), "running `$B split`");
+    assert_eq!(calls::beside_make(named).unwrap(), "$B split");
     assert_eq!(calls::beside_make("ls; timeout 9 make x | tail -1"), None);
 }
 
@@ -1136,7 +1178,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
     let of = |row: &str| (told[0].rows[row], told[0].plain[row].as_str());
     let between = "between \"running the tests\" and \"running the tests\"";
     assert_eq!(
-        of("running `perf stat x`"),
+        of("timing how long the program takes (`perf`)"),
         (80.0, "timing how long the program takes")
     );
     assert_eq!(of(between), (5.0, "running tests"));
@@ -1153,7 +1195,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         (&Scripts::new(), &Helps::new()),
     );
     assert_eq!(
-        told[0].plain["`make rust-test`, its step `odd`"],
+        told[0].plain["running `make rust-test`, its part `odd`"],
         "running tests"
     );
     let told = story::stretches(
@@ -1182,13 +1224,13 @@ fn the_full_report_is_a_page_the_short_one_names() {
     let file = std::fs::File::options().write(true).open(&old).unwrap();
     file.set_modified(long_ago).unwrap();
     let said = w.ask(&[], &some_sizes).stdout;
-    let at = said.trim_end().rsplit(": ").next().unwrap();
+    let at = said.trim_end().rsplit("file://").next().unwrap();
     let page = std::fs::read_to_string(at).unwrap();
-    assert!(page.contains("<h2>F494.T1 (a tool), 2 min 30 s") && !old.exists());
+    assert!(page.contains("<h2>2 min 30 s: F494.T1") && !old.exists());
     std::fs::remove_dir_all(w.common().join("karo-ttt-pages")).unwrap();
     put(&w.common().join("karo-ttt-pages"), "a file");
     let said = w.ask(&[], &some_sizes).stdout;
-    assert!(said.contains("as a page: not written, "), "{said}");
+    assert!(said.contains("every step told: not written, "), "{said}");
 }
 
 fn at(t0: f64, t1: f64, tool: &str, command: &str) -> Call {
@@ -1207,7 +1249,7 @@ fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
     let trial = "cat > $K/t.sh <<'E'\nx; y\nE\nps aux | grep \"a; b\"; (cd $K; ./t.sh cold 3 2>&1; echo x) &\ntimeout 110 tail --pid=$! -f /dev/null; cat out";
     let edit = "python3 - <<'E'\nopen(p,'w').write(s)\nE\n";
     let wait = format!("{edit}tail --pid=$(fuser log) -f /dev/null");
-    let slept = "waiting for it to end";
+    let slept = "waiting for a run started earlier to end";
     for (command, took, kind, told) in [
         (trial, 128.0, Kind::Own, "running `./t.sh cold 3`"),
         (&wait, 153.0, Kind::Wait, slept),
@@ -1244,7 +1286,7 @@ fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
         ),
         (edit, 0.2, Kind::Write, "saving the edits"),
         ("$K/trial.sh 3", 128.0, Kind::Own, "running `$K/trial.sh 3`"),
-        ("cat a | wc", 9.0, Kind::Read, "reading and searching"),
+        ("cat a | wc", 9.0, Kind::Read, "reading and searching files"),
     ] {
         let call = at(0.0, took, "Bash", command);
         let got = (calls::kind(&call), calls::told(&call));
@@ -1275,10 +1317,10 @@ fn a_run_beside_an_edit_is_told_as_the_run() {
     let got = of(vec![edit(100.0), at(10.0, 100.0, "Bash", "python3 a.py")]);
     assert_eq!((got[0].0, got[1].0), (Kind::Write, Kind::Own));
     assert_eq!(got[0].1["writing a.rs"], 10.0);
-    assert_eq!(got[1].1["running `python3 a.py`"], 90.0);
+    assert_eq!(got[1].1["working out figures with a script (`a.py`)"], 90.0);
     let got = of(vec![edit(100.0), at(10.0, 11.0, "Bash", "ls")]);
     assert_eq!(
-        got[0].1["reading and searching beside saving the edits"],
+        got[0].1["reading and searching files beside saving the edits"],
         90.0
     );
 }
@@ -1294,7 +1336,7 @@ fn work_that_the_usage_log_lacks_is_said() {
     for want in [
         "too low by it: F494.T1 (1 min 30 s).\n",
         "| time | 2 min 30 s |",
-        "## F494.T1 (a tool), 2 min 30 s (",
+        "## 2 min 30 s: F494.T1 (",
         "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to 2 min 30 s, 1 min 30 s more than",
     ] {
         assert!(got.contains(want), "{want}\n{got}");
@@ -1535,16 +1577,16 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "first version of the change",
         "running 18 tests",
         "adding tests",
-        "compiling the code; it did not compile",
+        "compiling the code (it did not compile)",
         "fixing what did not compile",
-        "compiling and running the tests; some failed",
+        "compiling and running the tests (some failed)",
         "fixing what the tests found",
-        "asking for the project's checks; stopped before compiling, by what is not shown",
+        "running the project's checks; stopped before compiling, by what is not shown",
         "fixing what the checks found",
-        "compiling the code; no tests needed",
+        "compiling the code (no test covers the change, so none ran)",
         "more of the change",
         "changing files by a script",
-        "asking for the project's checks; already tested, so no tests",
+        "running the project's checks (this code was tested before, so no test ran)",
         "writing up the change",
         "waiting for the plan review",
         "changes after the plan review",
@@ -1589,15 +1631,18 @@ fn a_wait_is_told_as_the_run_that_it_was_for() {
     let got = steps_of(&runs[..5], &[]);
     assert_eq!(got, want);
     let got = steps_of(&runs[5..], &[]);
-    assert_eq!(got.last().unwrap(), "waiting for a run of its own to end");
-    let alone = "waiting for a run of its own to end";
+    assert_eq!(
+        got.last().unwrap(),
+        "waiting for a run started earlier to end"
+    );
+    let alone = "waiting for a run started earlier to end";
     assert_eq!(steps_of(&[(slept, "", false)], &[]), [alone]);
     // a task of documents alone, and one read, checked and read again
     let got = steps_of(&[("Edit|docs/a.md", "", false), ("ls", "", false)], &[]);
     assert_eq!(got[0], "writing the documents");
 }
 
-// THE FAULT OF 2026-12-30 (S3101): "checking the documents' form; stopped by a fault before compiling", five bullets of S2431 and S2457 of
+// THE FAULT OF 2026-12-30 (S3101): "checking the form of the documents and comments; stopped by a fault before compiling", five bullets of S2431 and S2457 of
 // 07:20Z to 07:50Z, each with the check that stopped it named in its answer.
 // Catches a stopped check told without what stopped it, a green line of a check read as its red, a guard's refusal told as a check's finding,
 // and the edits after that refusal told as mending what the checks found.
@@ -1608,7 +1653,7 @@ fn a_stopped_check_says_what_stopped_it() {
     let end = "builder-checks: stopped before compiling - no test has run";
     let ended = |answer: &str| {
         let got = steps_of(&[(test, answer, true)], &[]);
-        let said = got[0].strip_prefix("asking for the project's checks; ");
+        let said = got[0].strip_prefix("running the project's checks; ");
         said.unwrap_or_else(|| panic!("{got:?}")).to_owned()
     };
     let idents = "check-process-idents: 1 problem(s) in the delta's 30 file(s)";
@@ -1616,14 +1661,14 @@ fn a_stopped_check_says_what_stopped_it() {
     let form = "check-comment-form: 2 line(s) this change wrote open with `///`";
     let green = "check-process-idents: no problem in the delta's 3 file(s)\ncheck-make-lists: 1 make file(s) changed, each target added stands in its list";
     for (lines, want) in [
-        (vec![idents], "stopped: a process rule is cited wrongly"),
+        (vec![idents], "stopped: a comment or a test names a process rule wrongly, or not at all"),
         (
             vec![size, idents],
-            "stopped: a process rule is cited wrongly and a page is too long",
+            "stopped: a comment or a test names a process rule wrongly, or not at all and a page is too long",
         ),
         (
             vec![size, idents, form],
-            "stopped: a process rule is cited wrongly and 2 more faults",
+            "stopped: a comment or a test names a process rule wrongly, or not at all and 2 more faults",
         ),
         (
             vec![green],
@@ -1700,7 +1745,7 @@ fn every_turn_is_told_on_one_step() {
         (1, "reading the task and the code"),
         (1, "first version of the change"),
         (1, "running a program; its builder did not say why"),
-        (0, "asking for the project's checks"),
+        (0, "running the project's checks"),
         (1, "the report and the final message"),
     ];
     assert_eq!(got, want.map(|w| (w.0, w.1.to_owned())));
@@ -1735,7 +1780,7 @@ fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
         (rows, one.unnamed)
     };
     let row = |name: &str, secs: f64| (name.to_owned(), secs);
-    let script = "running `python3 t.py`";
+    let script = "working out figures with a script (`t.py`)";
     let waited = "waiting for something else to end";
     // no line of any: the program or the wait beside the make, and else the make itself, none of it unknown
     let quiet = |command: &str| told(command, &[]);
@@ -1749,16 +1794,28 @@ fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
     );
     assert_eq!(
         quiet("make how-sure"),
-        (vec![row("`make how-sure`", 100.0)], 0.0)
+        (
+            vec![row(
+                "asking how sure the comparison of two measurements is (`make how-sure`)",
+                100.0
+            )],
+            0.0
+        )
     );
     // each by its own line, and between two commands what ran there
     let two = [step(0.0, 10.0, "settled"), step(90.0, 100.0, "how-sure")];
-    let made = [row("`make how-sure`", 10.0), row("`make settled`", 10.0)];
+    let made = [
+        row(
+            "asking how sure the comparison of two measurements is (`make how-sure`)",
+            10.0,
+        ),
+        row("looking up what was decided before (`make settled`)", 10.0),
+    ];
     let got = told("make settled; python3 t.py; make how-sure", &two);
     assert_eq!(got, ([&made[..], &[row(script, 80.0)]].concat(), 0.0));
     let got = told("make settled; make how-sure", &two);
-    let gap = row("between \"`make settled`\" and \"`make how-sure`\"", 80.0);
-    assert_eq!(got, ([&made[..], &[gap]].concat(), 80.0));
+    let gap = row("between \"looking up what was decided before (`make settled`)\" and \"asking how sure the comparison of two measurements is (`make how-sure`)\"", 80.0);
+    assert_eq!(got, (vec![made[0].clone(), gap, made[1].clone()], 80.0));
 }
 
 // THE GM, 2026-12-30: "in cases where we have fewer than 4 things, the TTT report shouldn't list both e.g. `10th percentile, median` in the header
@@ -1781,7 +1838,7 @@ fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
         };
         let log: Vec<Value> = ids[..n].iter().enumerate().map(line).collect();
         let w = World::new(&ids[..n], &log);
-        (w.ask(&[], &no_sizes).stdout, w.full(&no_sizes))
+        (w.ask(&["--lists"], &no_sizes).stdout, w.full(&no_sizes))
     };
     let heads = |text: &str| -> Vec<String> {
         let of = text.lines().filter_map(|l| l.strip_prefix("## "));
@@ -1792,19 +1849,19 @@ fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
             1,
             "the 1 task finished",
             "| each task | F494.T1 |",
-            "F494.T1 (a tool), 39m, ",
+            "39m: F494.T1 (",
         ),
         (
             2,
             "the 2 tasks finished",
             "| each task | F494.T2 | F494.T1 |",
-            "F494.T2, 29m, ",
+            "29m: F494.T2 (",
         ),
         (
             3,
             "the 3 tasks finished",
             "| each task | F494.T3 | F494.T2 | F494.T1 |",
-            "F494.T3, 19m, ",
+            "19m: F494.T3 (",
         ),
     ] {
         let (short, full) = of(n);
@@ -1836,14 +1893,14 @@ fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
     let held = short.contains("| time | 9m | 19m | 39m | 39m |\n");
     assert!(held, "{short}");
     let ranks = [
-        "10th percentile: F494.T4",
-        "median: F494.T3",
-        "90th percentile, and the slowest: F494.T1",
+        "9m: F494.T4, 10th percentile (",
+        "19m: F494.T3, median (",
+        "39m: F494.T1, 90th percentile, and the slowest (",
     ];
     for (head, rank) in heads(&short).iter().zip(ranks) {
         assert!(head.starts_with(rank), "{head}");
     }
-    let first = "\n## 9 min 0 s: 10th percentile, F494.T4 (";
+    let first = "\n## 9 min 0 s: F494.T4, 10th percentile (";
     assert!(full.contains(first), "{full}");
     let stood_out = "\nWhat stood out: the slowest task took 2.1 times the median.\n\nKnown only";
     assert!(short.contains(stood_out), "{short}");
@@ -1916,30 +1973,30 @@ fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
   * 10.0 s, side by side:
     * 10.0 s: running the tests of lane
     * 2.0 s: running the tests of plan
-    * 1.0 s: a snapshot of the files
-  * 7.0 s: compiling the crates that use the change
+    * 1.0 s: recording which version of the files is being checked
+  * 7.0 s: compiling the crates that use the changed code
   * 6.0 s, side by side:
-    * 4.5 s: picking which tests the change reaches
+    * 4.5 s: working out which tests the change affects
     * 3.0 s: formatting
   * 5.0 s, side by side:
-    * 3.0 s: picking which tests the change reaches
+    * 3.0 s: working out which tests the change affects
     * 2.0 s: formatting
-    * 2.0 s: looking for files no module names
+    * 2.0 s: looking for Rust files that nothing uses
   * 3.0 s, side by side:
     * 2.0 s: running the tests of lane
     * 2.0 s: running the tests of plan
   * 3.0 s, side by side:
     * 2.5 s: running the tests of lane (2 of 2)
     * 1.0 s: running the tests of lane (1 of 2)
-  * 1.0 s: looking for files no module names
+  * 1.0 s: looking for Rust files that nothing uses
   * 1.0 s: between \"formatting\" and \"formatting\"
-  * 1.0 s: between \"picking which tests the change reaches\" and \"formatting\"
-  * 1.0 s: between \"picking which tests the change reaches\" and \"running the tests\"
-  * 1.0 s: check: the documents' size
+  * 1.0 s: between \"working out which tests the change affects\" and \"formatting\"
+  * 1.0 s: between \"working out which tests the change affects\" and \"running the tests\"
+  * 1.0 s: checking that no document is too long
   * 1.0 s: formatting
-  * 1.0 s: waiting for a compile slot
-  * 0.5 s: asking whether this very command was already answered on this code
-  * under 0.1 s: finding the commit the change is read from
+  * 1.0 s: waiting for a turn to compile (only so many compiles run at once)
+  * 0.5 s: checking for a saved result of this same command on unchanged code
+  * under 0.1 s: finding the commit to compare the change against
   * 0.5 s: 1 short gap between them
 ";
     assert_eq!(out, want);
@@ -1975,12 +2032,13 @@ fn a_run_beside_a_step_stands_at_its_level() {
         }
         out
     };
-    let own = "* 50.0 s, side by side:\n  * 50.0 s: running `python3 /tmp/x.py`\n";
+    let head = "* 50.0 s, side by side:\n";
+    let own = "  * 50.0 s: working out figures with a script (`x.py`)\n";
     let sent = "  * 9.0 s: starting the reviewer\n";
-    assert_eq!(of(&[]), format!("{own}{sent}"));
+    assert_eq!(of(&[]), format!("{head}{own}{sent}"));
     let helper = agent("helper", Vec::new());
     let beside = "  * 50.0 s: the agent `helper`, 1 turn in all\n";
-    assert_eq!(of(&[&helper]), format!("{own}{beside}{sent}"));
+    assert_eq!(of(&[&helper]), format!("{head}{beside}{own}{sent}"));
 }
 
 // THE GM, 2026-12-30, of "40.1 s: only waiting" and "sleeping till something else ended": "I have no idea what any of this means, but it sounds bad".
@@ -2006,7 +2064,7 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let mut teller = parts::Teller::new(true, &answers);
     let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
     let said: Vec<String> = told.iter().map(|s| heading(s, &teller.steps(s))).collect();
-    let waited = "waiting for a run of its own to end: compiling a trial copy of the code";
+    let waited = "waiting for a run started earlier to end: compiling a trial copy of the code";
     assert_eq!(said, ["compiling a trial copy of the code", waited]);
     let w = known();
     let machine = machine::Machine::read(&w.common(), 0.0);
@@ -2016,4 +2074,201 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let want =
         "15 programs at a time ran or waited to run, on 22 cores (builder 1: 10, builder 2: 20)";
     assert_eq!(got[0], want);
+}
+
+// THE GM, 2026-12-30 (S3108), of `2.1 s: check run (0 turns)`: "how would it be 0 turns?" and of the page: "lines like `keeping its output for that` are
+// confusing even when reading the bulleted items above and below".
+// Catches a step of no turn on either report, turns that do not come to the total, a make's step whose name nobody wrote, and a title cut.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn each_step_has_a_turn_a_name_and_the_turns_add_up() {
+    let known = known();
+    let (page, lists) = (
+        known.full(&some_sizes),
+        known.ask(&["--lists"], &some_sizes).stdout,
+    );
+    let all = |text: &str, from: &str, what: &str| -> usize {
+        let one = section(text, from).lines().filter(|l| l.contains("**"));
+        let said = one.map(|l| {
+            assert!(!l.contains(" 0 turns") && !l.contains("same turn"), "{l}");
+            let words: Vec<&str> = l.split([' ', '(']).collect();
+            assert!(words.iter().any(|w| w.starts_with("turn")), "{l}");
+            let at = words
+                .iter()
+                .position(|w| w.trim_matches(|c| "s,):".contains(c)) == what);
+            at.map_or(0, |at| {
+                words[..at]
+                    .iter()
+                    .rev()
+                    .find_map(|w| w.parse::<usize>().ok())
+                    .unwrap()
+            })
+        });
+        said.sum()
+    };
+    let (on_page, listed) = ("2 min 30 s: F494", "2m 30s: F494");
+    // `compile` alone: `compiling` is a title's word
+    for (what, n) in [("turn", 9), ("compile", 2), ("run", 1)] {
+        let got = (all(&page, on_page, what), all(&lists, listed, what));
+        assert_eq!(got, (n, n), "{what}");
+    }
+    for whole in ["2 compiles", "1 test run"] {
+        let held = section(&lists, listed).contains(&format!("\n- {whole}\n"));
+        assert!(held, "{whole}");
+    }
+    let titles = "\n> a tool, made faster: and more words\n";
+    assert!(page.contains(titles) && lists.contains(titles));
+    assert_eq!(ids_of("F532.T48,T49"), ["F532.T48", "F532.T49"]);
+    assert_eq!(ids_of("S1,S2"), ["S1", "S2"]);
+    let whole = page::link(Path::new("/karo/.git/a.html"));
+    assert_eq!(whole, "file:///home/eli/l7r/karo/.git/a.html");
+    // the first step stands with the next where no turn began in it
+    assert_eq!(by_turn(vec![0, 2, 0, 1], |n| *n), [vec![0, 2, 0], vec![1]]);
+    // every step that a make's own code names
+    let gate = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let named = [
+        "crates/measure_time",
+        "crates/plan",
+        "crates/split",
+        "crates/task_add",
+        "programs/common",
+    ];
+    let mut dirs: Vec<PathBuf> = named.iter().map(|d| gate.join(d).join("src")).collect();
+    let mut found = 0;
+    while let Some(dir) = dirs.pop() {
+        for at in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            if at.is_dir() {
+                dirs.push(at);
+                continue;
+            }
+            let text = std::fs::read_to_string(at).unwrap_or_default();
+            for step in text.split("steps::at(\"").skip(1) {
+                let step = step.split('"').next().unwrap();
+                let said = name(step, step.split(':').next().unwrap());
+                assert!(!said.contains("its part"), "{step}: {said}");
+                found += 1;
+            }
+        }
+    }
+    assert!(found > 20, "{found}");
+}
+
+// Catches a run of two crates' tests counted as two, a compile whose every crate the shared cache had ready counted as one, and two runs that
+// carry no number taken for the same.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_compile_and_a_test_run_are_each_counted_once_where_they_began() {
+    let step = |at: f64, step: &str, run: Option<u64>, compiled: u64, hits: u64| Step {
+        span: (at, at + 1.0),
+        step: step.to_owned(),
+        run,
+        compiled,
+        hits,
+        ..Step::default()
+    };
+    let steps = [
+        step(1.0, "build", Some(1), 3, 0),
+        step(1.0, "shared-build", Some(1), 0, 2),
+        step(2.0, "test", Some(1), 0, 0),
+        step(3.0, "test", Some(1), 0, 0),
+        step(4.0, "build", Some(2), 2, 0),
+        step(4.0, "shared-build", Some(2), 0, 2),
+        step(5.0, "test", None, 0, 0),
+        step(6.0, "test", None, 0, 0),
+    ];
+    let mut told: Vec<(f64, u64, u64)> = made(&steps.iter().collect::<Vec<_>>())
+        .into_iter()
+        .map(|(at, m)| (at, m.compiles, m.tests))
+        .collect();
+    told.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(told, [(1.0, 1, 0), (2.0, 0, 1), (5.0, 0, 1), (6.0, 0, 1)]);
+}
+
+// THE GM, 2026-12-30 (S3108): "would the meaning of this item be clear to someone" who does not know our processes.
+// Catches a row of the page that shows a command's own line and no purpose, and a make's own words lost to it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_command_on_the_page_says_its_purpose_and_then_what_ran() {
+    let page = |command: &str| calls::on_page(&call("Bash", command), "timing it");
+    assert_eq!(
+        page("timeout 170 python3 -I /tmp/a-turns2.py x > /tmp/o.txt"),
+        "timing it (`a-turns2.py`)"
+    );
+    assert_eq!(
+        page("timeout 60 /usr/bin/valgrind --tool=callgrind x"),
+        "timing it (`valgrind`)"
+    );
+    assert_eq!(
+        page("python3 - <<'E'\nprint(1)\nE"),
+        "timing it (`python3`)"
+    );
+    assert_eq!(
+        page("timeout 9 which valgrind perf"),
+        "looking which programs are installed (`which`)"
+    );
+    assert_eq!(
+        page("which valgrind; python3 -c x"),
+        "timing it (`python3`)"
+    );
+    assert_eq!(page("bash -c $B"), "timing it");
+    // the words that an edit puts in are not what it is for
+    let edits = [
+        "perl -0pi -e 's/a/cargo test/' x.rs",
+        "timeout 9 perl /tmp/more.pl",
+        "sed -i 's/a/b/' x",
+        "python3 -I /tmp/s1-edit3.py",
+    ];
+    assert!(edits.iter().all(|e| calls::changes_files(e)));
+    assert!(!calls::changes_files("sed -n 1,9p x") && !calls::changes_files("'"));
+    assert_eq!(
+        page("make rust-test CRATE=a"),
+        "running tests (`make rust-test`)"
+    );
+}
+
+// S3108's plan review: S2457's hand-in, asked by the builder's own script, was told as "going through the history", and the task as handed in in 0 s.
+// Catches a script told by a word of its text and not by the makes that it asks for; its hand-in told as other work; and a later command
+// told as a hand-in that began before it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_hand_in_by_a_script_is_told_as_one() {
+    let wrote = "cat > /tmp/handin.sh <<'E'\nset -e\nmake builder-checks\nmake builder-done T=S1 GUARD='git grep says so'\nE\nbash /tmp/handin.sh";
+    let calls = vec![
+        at(10.0, 20.0, "Bash", wrote),
+        at(30.0, 40.0, "Bash", "python3 /tmp/x.py"),
+    ];
+    let scripts = calls::scripts(&calls);
+    assert_eq!(
+        why::why(&calls[0], (&scripts, &Helps::new())),
+        "running the checks and handing in"
+    );
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 50.0,
+            ..Turn::default()
+        }],
+        calls: calls.clone(),
+    };
+    let step = |a: f64, b: f64| Step {
+        span: (a, b),
+        step: "commit".to_owned(),
+        make: "builder-done".to_owned(),
+        run: Some(7),
+        ..Step::default()
+    };
+    // it goes on past its call
+    let steps = [step(12.0, 19.0), step(19.0, 33.0)];
+    let told = story::stretches(&agent, &steps.each_ref(), &[], (&scripts, &Helps::new()));
+    let kinds: Vec<(Kind, f64)> = told.iter().map(|s| (s.kind, s.secs())).collect();
+    assert_eq!(
+        kinds,
+        [
+            (Kind::HandIn, 20.0),
+            (Kind::Own, 20.0),
+            (Kind::Report, 10.0)
+        ]
+    );
 }
