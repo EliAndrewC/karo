@@ -8,6 +8,7 @@
 // by what the command ran beside its `make`: before the first step, after the last, and between two commands. Where it ran nothing else, a
 // `make` that writes no step is told as itself, and what is left by the steps on its two sides ([`GAPS`]), the one time counted as not known. A step of
 // another run, one that went on without its call, ran beside and is never added.
+// What ran side by side is a group of its own ([`Side`]).
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -18,7 +19,7 @@ use super::calls::{
 };
 use super::names::{name, waits, Helps, Waits};
 use super::steps::Step;
-use super::{several, short, why};
+use super::{several, short, why, REST};
 
 // How the row of a gap opens, one that nothing but the steps on its two sides tells: the GM read "not logged" as a log that had failed
 // (S3102).
@@ -61,6 +62,128 @@ impl Why {
     }
 }
 
+// WHAT RAN SIDE BY SIDE (S3105): a group whose seconds by the clock are `secs`, laid to the stretch's own `rows` as they are told there,
+// and what ran in them, each with the time that it took.
+#[derive(Debug, Clone, Default)]
+pub struct Side {
+    pub secs: f64,
+    pub each: Rows,
+    pub rows: Rows,
+    // Whether `each` ran beside the stretch's work, and is another run's or another agent's: its own is then `rows` alone, and the groups in it.
+    pub outside: bool,
+    pub sides: Vec<Side>,
+}
+
+fn add(into: &mut Rows, from: Rows) {
+    for (row, secs) in from {
+        *into.entry(row).or_default() += secs;
+    }
+}
+
+impl Side {
+    // Lays this one to that of `all` of its kind, the same things side by side, else after them.
+    fn join(self, all: &mut Vec<Self>) {
+        let same = |s: &&mut Self| {
+            s.outside == self.outside && (s.outside || s.each.keys().eq(self.each.keys()))
+        };
+        let Some(one) = all.iter_mut().find(same) else {
+            all.push(self);
+            return;
+        };
+        one.secs += self.secs;
+        add(&mut one.each, self.each);
+        add(&mut one.rows, self.rows);
+        for side in self.sides {
+            side.join(&mut one.sides);
+        }
+    }
+}
+
+// The groups of the steps that overlapped, of `moments`: each its seconds, and the steps on in it, the one that it is booked to first.
+fn side_by_side(moments: &[(f64, Vec<&Step>)]) -> Vec<Side> {
+    let of = |on: &[&Step]| -> BTreeSet<*const Step> { on.iter().map(|s| at(s)).collect() };
+    let mut sets: Vec<BTreeSet<*const Step>> = Vec::new();
+    for (_, on) in moments.iter().filter(|m| m.1.len() > 1) {
+        let mut one = of(on);
+        sets.retain(|set| {
+            let apart = set.is_disjoint(&one);
+            if !apart {
+                one.extend(set);
+            }
+            apart
+        });
+        sets.push(one);
+    }
+    let mut out = Vec::new();
+    for set in sets {
+        let own = moments.iter().filter(|m| !set.is_disjoint(&of(&m.1[..1])));
+        let own: Vec<&(f64, Vec<&Step>)> = own.collect();
+        let labels = labels(&own);
+        let mut side = Side::default();
+        for (secs, on) in own {
+            side.secs += secs;
+            *side.rows.entry(name(&on[0].step, &on[0].make)).or_default() += secs;
+            let each: BTreeSet<String> = on.iter().map(|s| labels[&at(s)].clone()).collect();
+            add(
+                &mut side.each,
+                each.into_iter().map(|n| (n, *secs)).collect(),
+            );
+        }
+        if side.secs >= REST {
+            side.join(&mut out);
+        }
+    }
+    out
+}
+
+fn at(step: &Step) -> *const Step {
+    std::ptr::from_ref(step)
+}
+
+// What each step of the group `moments` is called in it: by its name; two of one name that overlapped, by their crates too, and by their number
+// where that does not tell them apart.
+fn labels(moments: &[&(f64, Vec<&Step>)]) -> BTreeMap<*const Step, String> {
+    let named = |s: &Step| name(&s.step, &s.make);
+    let mut steps: Vec<&Step> = Vec::new();
+    let mut twice: BTreeSet<String> = BTreeSet::new();
+    for (_, on) in moments {
+        let mut now = BTreeSet::new();
+        for s in on {
+            if !now.insert(named(s)) {
+                twice.insert(named(s));
+            }
+            if !steps.iter().any(|k| std::ptr::eq(*k, *s)) {
+                steps.push(s);
+            }
+        }
+    }
+    let label = |s: &Step| {
+        let crates: Vec<&str> = s.crates.iter().map(|c| why::file(c)).collect();
+        if twice.contains(&named(s)) && !crates.is_empty() {
+            format!("{} of {}", named(s), crates.join(", "))
+        } else {
+            named(s)
+        }
+    };
+    let mut of: BTreeMap<String, Vec<&Step>> = BTreeMap::new();
+    for s in &steps {
+        of.entry(label(s)).or_default().push(s);
+    }
+    let mut out = BTreeMap::new();
+    for (label, each) in of {
+        let apart = each.len() > 1 && twice.contains(&named(each[0]));
+        for (n, s) in (1..).zip(&each) {
+            let said = if apart {
+                format!("{label} ({n} of {})", each.len())
+            } else {
+                label.clone()
+            };
+            out.insert(at(s), said);
+        }
+    }
+    out
+}
+
 // What the checks of a stretch did, by their logged steps.
 #[derive(Debug, Clone, Default)]
 pub struct Did {
@@ -83,6 +206,9 @@ pub struct Stretch {
     pub plain: BTreeMap<String, String>,
     // What ran at the same time, never added to the rows.
     pub beside: Rows,
+    // Of that, what no command of its own ran as its step.
+    outside: Rows,
+    pub sides: Vec<Side>,
     // The calls it holds, by their id.
     pub calls: Vec<Call>,
     // The seconds known only by the steps beside them.
@@ -108,6 +234,8 @@ impl Stretch {
             rows: Rows::new(),
             plain: BTreeMap::new(),
             beside: Rows::new(),
+            outside: Rows::new(),
+            sides: Vec::new(),
             calls: Vec::new(),
             unnamed: 0.0,
             alone: BTreeMap::new(),
@@ -126,8 +254,44 @@ impl Stretch {
 
     // The steps that went on past their call, beside this thinking.
     fn went_on(&mut self, steps: &[&Step]) {
-        for s in steps.iter().filter(|s| overlap(s, self.span) > 0.0) {
-            *self.beside.entry(name(&s.step, &s.make)).or_default() += overlap(s, self.span);
+        let span = self.span;
+        for s in steps.iter().filter(|s| overlap(s, span) > 0.0) {
+            self.ran_beside(name(&s.step, &s.make), overlap(s, span));
+        }
+    }
+
+    fn ran_beside(&mut self, row: String, secs: f64) {
+        *self.beside.entry(row.clone()).or_default() += secs;
+        *self.outside.entry(row).or_default() += secs;
+    }
+
+    // The agents `others` that stood while this piece ran.
+    fn stood_by(&mut self, others: &[&Agent]) {
+        for other in others {
+            let (a, b) = clock(other);
+            let secs = b.min(self.span.1) - a.max(self.span.0);
+            if secs > 0.0 {
+                let turns = several(other.turns.len(), "turn");
+                let row = format!("the agent `{}`, {turns} in all", other.kind);
+                for why in &mut self.whys {
+                    *why.beside.entry(row.clone()).or_default() += secs;
+                }
+                self.ran_beside(row, secs);
+            }
+        }
+    }
+
+    // Lays the whole of this piece in one group with what ran beside it.
+    fn grouped(&mut self) {
+        self.outside.retain(|_, secs| *secs >= REST);
+        if !self.outside.is_empty() {
+            self.sides = vec![Side {
+                secs: self.secs(),
+                each: std::mem::take(&mut self.outside),
+                rows: self.rows.clone(),
+                outside: true,
+                sides: std::mem::take(&mut self.sides),
+            }];
         }
     }
 
@@ -147,9 +311,10 @@ impl Stretch {
             (&mut self.rows, other.rows),
             (&mut self.beside, other.beside),
         ] {
-            for (row, secs) in from {
-                *into.entry(row).or_default() += secs;
-            }
+            add(into, from);
+        }
+        for side in other.sides {
+            side.join(&mut self.sides);
         }
         for (step, (secs, waits)) in other.alone {
             self.alone.entry(step).or_insert((0.0, waits)).0 += secs;
@@ -232,7 +397,7 @@ fn wrote(kind: Kind, calls: &[Call]) -> String {
         Kind::Report => "writing the report and the final message".to_owned(),
         Kind::Review => "writing to the reviewer, and reading its answer".to_owned(),
         Kind::Own => "writing commands and scripts of its own".to_owned(),
-        Kind::Wait => "deciding to wait".to_owned(),
+        Kind::Wait => "writing the command that waits".to_owned(),
     }
 }
 
@@ -240,8 +405,30 @@ fn overlap(s: &Step, (a, b): (f64, f64)) -> f64 {
     s.span.1.min(b) - s.span.0.max(a)
 }
 
-fn holds(outer: &Step, inner: &Step) -> bool {
-    outer.span.0 <= inner.span.0 && outer.span.1 >= inner.span.1
+// The makes whose steps come one after another, so that one inside another's time is its part.
+const IN_ORDER: [&str; 2] = ["builder-done", "task-add"];
+
+// Whether `inner` is a part of `outer`, not a step that ran beside it. The log names no parent, and a step that ran beside a longer one mostly
+// lies wholly inside its time, so the time alone does not say it: these are the pairs that never overlapped only partly in the logs of
+// 2026-12-28 to 30 (S3105), where 21,745 test runs stood inside another's time, each of another crate.
+fn part_of(outer: &Step, inner: &Step) -> bool {
+    let held = outer.span.0 <= inner.span.0 && outer.span.1 >= inner.span.1;
+    let named = inner.step.strip_prefix(outer.step.as_str());
+    let asks = inner.step.starts_with("slot-") || inner.step == "tool-start";
+    held && (IN_ORDER.contains(&outer.make.as_str())
+        || named.is_some_and(|rest| rest.starts_with(':'))
+        || (asks && inner.step != outer.step))
+}
+
+// The least seconds that two steps overlap to have run side by side: the log's times are of whole milliseconds, and a step's start is often
+// one before the end of the step it came after.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+const OVERLAP: f64 = 0.005;
+
+// Whether the two ran side by side.
+fn beside(a: &Step, b: &Step) -> bool {
+    let two = !std::ptr::eq(a, b) && !a.is_cache() && !b.is_cache();
+    two && overlap(a, b.span) >= OVERLAP && !part_of(a, b) && !part_of(b, a)
 }
 
 // The step that a moment is booked to of those `on`: a wait for a slot, for nothing is done in it, else the shortest.
@@ -265,7 +452,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let (own, others): (Vec<&Step>, Vec<&Step>) =
         on.partition(|s| !asked.is_empty() && (s.make.is_empty() || asked.contains(&s.make)));
     for s in others {
-        *out.beside.entry(name(&s.step, &s.make)).or_default() += overlap(s, w.span);
+        out.ran_beside(name(&s.step, &s.make), overlap(s, w.span));
     }
     // each step is counted where it ended
     for s in own.iter().filter(|s| s.span.1 <= w.span.1) {
@@ -286,6 +473,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     cuts.sort_by(f64::total_cmp);
     // each piece by its row, none for a gap, with the make it is of
     let mut told_as: Vec<(Option<String>, f64, &str)> = Vec::new();
+    let mut moments: Vec<(f64, Vec<&Step>)> = Vec::new();
     for at in cuts.windows(2).filter(|c| c[1] > c[0]) {
         let secs = at[1] - at[0];
         let now: Vec<&Step> = own
@@ -295,10 +483,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             .collect();
         let main = innermost(&now);
         if let Some(m) = main {
-            let apart = now
-                .iter()
-                .filter(|s| !s.is_cache() && !holds(s, m) && !holds(m, s));
-            let apart: Vec<&&Step> = apart.collect();
+            let apart: Vec<&&Step> = now.iter().filter(|s| beside(s, m)).collect();
             for s in &apart {
                 *out.beside.entry(name(&s.step, &s.make)).or_default() += secs;
             }
@@ -306,6 +491,8 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 let one = out.alone.entry(name(&m.step, &m.make));
                 one.or_insert((0.0, waits(&m.step, &m.make))).0 += secs;
             }
+            let on = std::iter::once(m).chain(apart.into_iter().copied());
+            moments.push((secs, on.collect()));
         }
         let row = main.map(|m| name(&m.step, &m.make));
         match told_as.last_mut().filter(|l| l.0 == row) {
@@ -313,6 +500,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             None => told_as.push((row, secs, main.map_or("", |m| m.make.as_str()))),
         }
     }
+    out.sides = side_by_side(&moments);
     let edited = w.calls.iter().any(|c| writes(&c.command));
     let main = main_ones(&w.calls);
     // what a command ran before its `make` or after it, and the words for it
@@ -353,7 +541,19 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     let mut each: Vec<String> = main.iter().map(|c| told(c)).collect();
                     each.sort();
                     each.dedup();
-                    each.join(" beside ")
+                    let row = each.join(" beside ");
+                    if each.len() > 1 {
+                        let mut side = Side {
+                            secs: *secs,
+                            rows: Rows::from([(row.clone(), *secs)]),
+                            ..Side::default()
+                        };
+                        for c in &main {
+                            *side.each.entry(told(c)).or_default() += c.t1.unwrap_or(c.t0) - c.t0;
+                        }
+                        out.sides.push(side);
+                    }
+                    row
                 }
                 (None, _) | (_, None) if beside.is_some() => {
                     let (row, ran) = beside.clone().unwrap_or_default();
@@ -436,7 +636,11 @@ pub fn stretches(
             if work && main.is_some_and(|m| m.id != c.id) && targets(&c.command).is_empty() {
                 let words = why::why(c, (scripts, helps));
                 if said.as_ref() != Some(&words) {
-                    *ran.beside.entry(words).or_default() += took(c);
+                    *ran.beside.entry(words.clone()).or_default() += took(c);
+                    // a group that holds the commands themselves tells it already
+                    if ran.sides.is_empty() {
+                        *ran.outside.entry(words).or_default() += took(c);
+                    }
                 }
             }
         }
@@ -453,6 +657,10 @@ pub fn stretches(
     last.went_on(steps);
     pieces.push((Some(Kind::Report), last));
     count_turns(agent, &mut pieces);
+    for (_, piece) in &mut pieces {
+        piece.stood_by(others);
+        piece.grouped();
+    }
     let mut next = Kind::Report;
     for (kind, piece) in pieces.iter_mut().rev() {
         // nothing is read for a wait: what stands before one is reading of its own
@@ -477,21 +685,6 @@ pub fn stretches(
             let target = row.strip_prefix("`make ").and_then(|r| r.split('`').next());
             if let Some(target) = target.filter(|_| !s.plain.contains_key(row)) {
                 s.plain.insert(row.clone(), short::asked(target, helps));
-            }
-        }
-        for other in others {
-            let (a, b) = clock(other);
-            let row = format!(
-                "the agent `{}`, {} in all",
-                other.kind,
-                several(other.turns.len(), "turn")
-            );
-            let each = s.whys.iter_mut().map(|w| (w.span, &mut w.beside));
-            for (span, beside) in each.chain([(s.span, &mut s.beside)]) {
-                let secs = b.min(span.1) - a.max(span.0);
-                if secs > 0.0 {
-                    *beside.entry(row.clone()).or_default() += secs;
-                }
             }
         }
     }

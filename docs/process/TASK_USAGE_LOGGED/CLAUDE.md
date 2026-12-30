@@ -25,11 +25,14 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   it. Its turns and tokens are that report's own; a task has one time, its builders' clocks, and its steps come from the event logs and the
   transcripts. Work of a hand-in over two days older than the stretch is in neither report. Every step over 30 s says what it was for: a check what
   it did, an edit why it was made, a command its purpose, by its `description` first. A task's heading has its number, a few words of its title and
-  its lines of code, of tests and not code. After the table each of the four tasks is told a bullet a step, in the order things happened: a time,
-  the model's turns it took (`same turn` where the step before it led to it too) and one plain purpose of some dozen words, with no file's or
-  script's name, a stopped check by what stopped it, and under it what it was made of where that is worth knowing. Every
-  step is told, however short, none joined to another; another builder taking over is a line of its own. Every step of the four is in the page
-  whose path it ends with, for finding a cause. No line says that time was not logged: a command is told as itself, a call of several by the part that ran,
-  and what is left by the steps before and after it, its share told at the end. It names each task whose work the log lacks.
+  its lines of code, of tests and not code. The table is of four ranks and four tasks are told; of fewer than
+  4 tasks each has a column and a list headed by its number, with no rank. A told task has two lists: what it took, a figure a bullet, the machine's
+  in plain words among them; then a bullet a step, in the order things happened: a time, the model's turns it took (`same turn` where the step before
+  it led to it too) and one plain purpose of some dozen words, with no file's or script's name, a stopped check by what stopped it, a wait by what it
+  waited for, and under it what it was made of where that is worth knowing. What ran side by side is one group, its time by the clock on its own line
+  and each of them, the step among them, a bullet one level deeper. Every step is told, however short, none joined to another; another builder
+  taking over is a line of its own. Every step of the told tasks is in the page whose path it ends with, for finding a cause, in the same form and words, each
+  small one a bullet with its own time. No line says that time was not logged: a command is told as itself, a call of several by the part that ran, and what is
+  left by the steps before and after it, its share told at the end. It names each task whose work the log lacks.
 
 Nothing here refuses a call, so there is no escape.

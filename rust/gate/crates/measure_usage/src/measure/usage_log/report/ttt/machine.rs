@@ -73,40 +73,40 @@ impl Machine {
         (count > 0.0).then(|| sum / count)
     }
 
-    // The machine over `span`, whole.
-    pub fn told(&self, span: (f64, f64)) -> String {
-        if self.mean(span, 0).is_none() {
-            return "no sample of it was kept".to_owned();
+    // The machine over `whole`, a figure a line, in plain words; beside each what it was in each of the `parts`, where they are several.
+    pub fn told(&self, whole: (f64, f64), parts: &[(f64, f64)]) -> Vec<String> {
+        if self.mean(whole, 0).is_none() {
+            return vec!["how busy the machine was: no sample of it was kept".to_owned()];
         }
-        let of = |n: usize, places: usize| {
+        let said = |span: (f64, f64), n: usize, places: usize| {
             let mean = self.mean(span, n);
             mean.map_or_else(|| "unknown".to_owned(), |v| fixed(v, places))
         };
-        format!(
-            "load {} on {} cores, memory {} GB, something waiting for the processor {}% of the time, everything waiting for the disk {}%, \
-             clock {} GHz",
-            of(0, 0),
-            of(1, 0),
-            of(2, 1),
-            of(3, 0),
-            of(4, 1),
-            of(5, 1)
-        )
-    }
-
-    // The same beside a stretch, in few words; empty where no sample tells.
-    pub fn beside(&self, span: (f64, f64)) -> String {
+        let cores = said(whole, 1, 0);
+        let on = format!(" programs at a time ran or waited to run, on {cores} cores");
         let each = [
-            (0, 0, "load ", ""),
-            (3, 0, "processor wait ", "%"),
-            (2, 1, "memory ", " GB"),
-            (4, 1, "disk wait ", "%"),
-            (5, 1, "", " GHz"),
+            (0, 0, "", on.as_str()),
+            (2, 1, "", " GB of memory was in use"),
+            (
+                3,
+                0,
+                "",
+                "% of the time some program waited for the processor",
+            ),
+            (4, 1, "", "% of the time every program waited for the disk"),
+            (5, 1, "the processor ran at ", " GHz"),
         ];
-        let one = |(n, places, before, after): (usize, usize, &str, &str)| {
-            let mean = self.mean(span, n)?;
-            Some(format!("; {before}{}{after}", fixed(mean, places)))
+        let line = |(n, places, before, after): (usize, usize, &str, &str)| {
+            let of = (1..).zip(parts);
+            let of = of.map(|(i, p)| format!("builder {i}: {}", said(*p, n, places)));
+            let of = of.collect::<Vec<_>>().join(", ");
+            let of = if parts.len() > 1 {
+                format!(" ({of})")
+            } else {
+                String::new()
+            };
+            format!("{before}{}{after}{of}", said(whole, n, places))
         };
-        each.into_iter().filter_map(one).collect()
+        each.map(line).to_vec()
     }
 }

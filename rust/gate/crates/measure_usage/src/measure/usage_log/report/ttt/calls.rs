@@ -53,8 +53,8 @@ impl Kind {
             Self::Write => "writing the change",
             Self::Report => "the report and the final message",
             Self::Review => "the plan review",
-            Self::Own => "commands of its own",
-            Self::Wait => "only waiting",
+            // a wait is told by what it waited for (`heading`)
+            Self::Own | Self::Wait => "commands of its own",
             Self::Read => "reading the task and the code",
         }
     }
@@ -415,7 +415,7 @@ pub fn told(call: &Call) -> String {
         }
         (_, Kind::Read) => "reading and searching".to_owned(),
         (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),
-        (_, Kind::Wait) => "sleeping till something else ended".to_owned(),
+        (_, Kind::Wait) => "waiting for it to end".to_owned(),
         _ => {
             let main = main_part(&bare(&call.command));
             if main.contains("<<") {

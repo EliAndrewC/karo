@@ -36,7 +36,7 @@ use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
 use steps::{Built, Steps};
-use story::{Answers, Stretch};
+use story::{Answers, Rows, Side, Stretch};
 
 mod calls;
 mod machine;
@@ -51,6 +51,11 @@ mod why;
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
 const REST: f64 = 0.05;
+
+// From how many tasks on they are told by rank. Of fewer each is told, by its number (the GM, 2026-12-30, S3105: "in cases where we have fewer than
+// 4 things, the TTT report ... shouldn't show the same data in multiple columns").
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+const FEW: usize = 4;
 
 // Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
 pub type Sizes<'a> =
@@ -103,7 +108,8 @@ impl Whole<'_> {
         let told = self.builders.iter().flat_map(|b| &b.told);
         told.filter(|s| kinds.contains(&s.kind))
             .map(Stretch::secs)
-            .sum()
+            // a sum of none is -0
+            .fold(0.0, |sum, s| sum + s)
     }
 
     fn minutes(&self, category: &str) -> f64 {
@@ -153,7 +159,7 @@ fn plain(x: f64) -> String {
     fixed(x, 0)
 }
 
-// The table, its times written by `clock`, its rows named in `few` words or in full.
+// The table, of a few tasks a column for each in the order of `all`, its times written by `clock`, its rows named in `few` words or in full.
 fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool)) {
     let of = |few_words: &'static str, whole: &'static str| if few { few_words } else { whole };
     let told = |w: &Whole, x: f64| (!w.builders.is_empty()).then_some(x);
@@ -183,21 +189,25 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again by the same task, unchanged"), plain, &again),
         (of("NEEDLESS: crates another builder had", "NEEDLESS: crates another builder had compiled already, the shared cache not serving them (at least)"), plain, &missed),
     ];
-    head(
-        out,
-        &[
-            "each task",
-            "10th percentile",
-            "middle",
-            "90th percentile",
-            "greatest",
-        ],
-    );
+    let named: Vec<String> = all.iter().map(|w| calls::short(&w.name, 60)).collect();
+    let mut heads = vec!["each task"];
+    if all.len() < FEW {
+        heads.extend(named.iter().map(String::as_str));
+    } else {
+        heads.extend(["10th percentile", "middle", "90th percentile", "greatest"]);
+    }
+    head(out, &heads);
     for (name, said, of) in columns {
         let mut each: Vec<f64> = all.iter().filter_map(of).collect();
         each.sort_by(f64::total_cmp);
         let none = each.last().is_none_or(|most| *most <= 0.0);
         if name.starts_with("NEEDLESS") && none {
+            continue;
+        }
+        if all.len() < FEW {
+            let own = |w: &Whole| of(w).map_or_else(|| "-".to_owned(), said);
+            let cells = std::iter::once(name.to_owned()).chain(all.iter().map(own));
+            line(out, &cells.collect::<Vec<_>>());
             continue;
         }
         let at = |tenths: usize| {
@@ -208,33 +218,75 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
     }
 }
 
-// The rows of a stretch, longest first, its last ones named in one line.
-fn rows(out: &mut String, s: &Stretch) {
-    let mut each: Vec<(&String, f64)> = s.rows.iter().map(|(k, v)| (k, *v)).collect();
-    each.retain(|r| r.1 > 0.0);
-    each.sort_by(|a, b| b.1.total_cmp(&a.1));
-    let (mut left, all) = (s.secs(), s.secs());
-    let mut rest = Vec::new();
-    for (row, took) in each {
-        if left <= REST * all {
-            rest.push(row.clone());
-            continue;
+// Seconds of a row, one too short for a figure said to be so.
+fn short_clock(s: f64) -> String {
+    if s < REST {
+        "under 0.1 s".to_owned()
+    } else {
+        clock(s)
+    }
+}
+
+// What a piece of work of `all` seconds was made of, `deep` in the list and longest first: a bullet for each of its `rows`, however short, and
+// for each group of what ran side by side, whose own part of the rows stands in it alone. Its shortest gaps are told by how many they are.
+fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side]), all: f64) {
+    let mut alone = own.clone();
+    for (row, secs) in sides.iter().flat_map(|s| &s.rows) {
+        *alone.entry(row.clone()).or_default() -= secs;
+    }
+    let of_row = alone.iter().map(|(row, secs)| (*secs, Ok(row)));
+    let of_side = sides.iter().map(|s| (s.secs, Err(s)));
+    let mut each: Vec<(f64, Result<&String, &Side>)> = of_row.chain(of_side).collect();
+    // what a subtraction of the same seconds leaves is none
+    each.retain(|e| e.0 > 1e-6);
+    each.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let mut left = all;
+    let (mut gaps, mut in_gaps) = (0_usize, 0.0);
+    for (secs, one) in each {
+        match one {
+            Ok(row) if left <= REST * all && story::is_gap(row) => {
+                gaps += 1;
+                in_gaps += secs;
+            }
+            Ok(row) => bullet(out, deep, &format!("{}: {row}", short_clock(secs))),
+            Err(side) => group(out, deep, side),
         }
-        left -= took;
-        let _ = writeln!(out, "  * {}: {row}", clock(took));
+        left -= secs;
     }
-    // a gap is told by its place where it has a row; the shortest ones, by how many they are
-    let (gaps, mut rest): (Vec<String>, Vec<String>) =
-        rest.into_iter().partition(|r| story::is_gap(r));
-    if !gaps.is_empty() {
-        rest.push(format!("{} between them", several(gaps.len(), "short gap")));
+    if gaps > 0 {
+        let gaps = several(gaps, "short gap");
+        let line = format!("{}: {gaps} between them", short_clock(in_gaps));
+        bullet(out, deep, &line);
     }
-    if !rest.is_empty() {
-        let together = if rest.len() > 1 { ", together" } else { "" };
-        let _ = writeln!(out, "  * {}{together}: {}", clock(left), rest.join("; "));
+}
+
+fn bullet(out: &mut String, deep: usize, text: &str) {
+    let _ = writeln!(out, "{}* {text}", "  ".repeat(deep));
+}
+
+// What ran side by side: how long by the clock, and each a level deeper, all at one level. A piece of several rows is one of them, whole.
+fn group(out: &mut String, deep: usize, side: &Side) {
+    let took = short_clock(side.secs);
+    bullet(out, deep, &format!("{took}, side by side:"));
+    let mut each = side.each.clone();
+    if side.outside && side.rows.len() > 1 {
+        bullet(
+            out,
+            deep + 1,
+            &format!("{took}: the builder's own work, one thing after another:"),
+        );
+        rows(out, deep + 2, (&side.rows, &side.sides), side.secs);
+    } else if side.outside {
+        // the one row, or what it was a group of
+        let own = side.sides.first().map_or(&side.rows, |s| &s.each);
+        for (row, secs) in own {
+            *each.entry(row.clone()).or_default() += secs;
+        }
     }
-    for (row, took) in s.beside.iter().filter(|r| *r.1 >= REST) {
-        let _ = writeln!(out, "  * at the same time, {}: {row}", clock(*took));
+    let mut each: Vec<(String, f64)> = each.into_iter().collect();
+    each.sort_by(|a, b| b.1.total_cmp(&a.1));
+    for (row, secs) in each {
+        bullet(out, deep + 1, &format!("{}: {row}", short_clock(secs)));
     }
 }
 
@@ -435,59 +487,83 @@ fn answers<'a>(files: impl Iterator<Item = &'a PathBuf>) -> Answers {
     out
 }
 
-fn tell(
-    out: &mut String,
-    (name, w): (&str, &Whole),
-    machine: &machine::Machine,
-    answers: &Answers,
-) {
-    let sum = &w.task.sum;
-    let points = w
-        .points
-        .map_or_else(String::new, |p| format!(", {} points", fixed(p, 2)));
-    let b = &w.built;
-    let of = [
-        several(b.compiles, "compile"),
-        several(b.crates, "crate"),
-        several(b.tests, "test run"),
+// What the task `w` took, a figure a line: the usage log's, its builds', and the machine's while its builders worked.
+fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
+    let (sum, b) = (&w.task.sum, &w.built);
+    let mut out = vec![
+        several(sum.turns, "turn"),
+        format!("{} million tokens", millions(float(sum.tokens))),
     ];
-    let [compiles, crates, tests] = of;
+    out.extend(
+        w.points
+            .map(|p| format!("{} points of the week", fixed(p, 2))),
+    );
     // none is known of a task whose builder is not found
-    let built = if w.builders.is_empty() {
-        String::new()
+    let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
+        return out;
+    };
+    out.push(several(b.compiles, "compile"));
+    out.push(format!("{} compiled", several(b.crates, "crate")));
+    let fetched = several(b.fetched, "crate");
+    out.push(format!(
+        "{fetched} fetched ready-made from the shared cache"
+    ));
+    out.push(several(b.tests, "test run"));
+    let spans: Vec<(f64, f64)> = w.builders.iter().map(|b| b.span).collect();
+    out.extend(machine.told((first.span.0, last.span.1), &spans));
+    out
+}
+
+// The heading of the stretch `s`, whose steps are `parts`: what each was for, in the words that the screen has for it; a wait that is told by
+// its run says that it waited.
+fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for part in parts {
+        let mut words = part.words();
+        if s.kind == Kind::Wait && !words.starts_with("waiting") {
+            words = format!("waiting for a run of its own to end: {words}");
+        }
+        if !out.contains(&words) {
+            out.push(words);
+        }
+    }
+    out.join("; ")
+}
+
+fn tell(out: &mut String, (name, w): (&str, &Whole), totals: &[String], answers: &Answers) {
+    let took = clock(w.secs());
+    let heading_of = if name.is_empty() {
+        format!("{}, {took}", short::numbered(w))
     } else {
-        format!("; {compiles}, {crates} compiled and {} fetched ready-made from the shared cache, {tests}", b.fetched)
+        format!("{took}: {name}, {}", w.name)
     };
     let _ = writeln!(
         out,
-        "\n## {}: {name}, {} ({})\n\n{}, {} million tokens{points}{built}.",
-        clock(w.secs()),
-        w.name,
+        "\n## {heading_of} ({})\n\n{}\n",
         w.sized(),
-        several(sum.turns, "turn"),
-        millions(float(sum.tokens))
+        short::TOOK
     );
-    let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
+    for total in totals {
+        bullet(out, 0, total);
+    }
+    if w.builders.is_empty() {
         out.push_str("\nNo transcript of its builder is found, so it cannot be told.\n");
         return;
-    };
-    let own = w.clocks();
+    }
     if let Some(lost) = w.lost() {
         let _ = writeln!(
             out,
-            "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
+            "\nNOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
              work, so the turns, tokens and points above are too low.",
-            clock(own),
+            clock(w.clocks()),
             clock(lost)
         );
     }
-    let _ = writeln!(
-        out,
-        "The machine: {}.",
-        machine.told((first.span.0, last.span.1))
-    );
+    let _ = writeln!(out, "\n{}", short::HAPPENED);
     let mut end = None;
+    let mut teller = parts::Teller::of(w, answers);
     for (n, b) in w.builders.iter().enumerate() {
+        teller.next(n + 1 < w.builders.len());
         if w.builders.len() > 1 {
             let gap = end.map_or(0.0, |e| b.span.0 - e);
             let after = if gap > 0.0 {
@@ -505,17 +581,17 @@ fn tell(
         out.push('\n');
         end = Some(b.span.1);
         for s in &b.told {
-            let title = s.kind.title();
+            let title = heading(s, &teller.steps(s));
             let _ = writeln!(
                 out,
-                "* **{}: {title}** ({}{})",
+                "* **{}: {title}** ({})",
                 clock(s.secs()),
                 several(s.turns, "turn"),
-                machine.beside(s.span)
             );
-            rows(out, s);
+            rows(out, 1, (&s.rows, &s.sides), s.secs());
             notes(out, s, answers);
         }
+        out.push_str("\nWhat could have gone together:\n\n");
         together(out, b, answers);
     }
 }
@@ -680,8 +756,8 @@ fn run(
         .filter(|t| t.known == Known::Whole)
         .collect();
     let mut top = format!(
-        "# TTT: the time, turns and tokens of the {} tasks finished {} to {}\n",
-        got.done,
+        "# TTT: the time, turns and tokens of the {} finished {} to {}\n",
+        several(got.done, "task"),
         iso_of(lo),
         iso_of(hi)
     );
@@ -741,21 +817,29 @@ fn run(
             .map(|((_, model), (_, n))| weigh(model, &[n[0], n[1], n[2], 0, n[3], n[4]]));
         w.points = point.map(|p| weights.sum::<f64>() / p);
     }
-    let ranked = "Each row is ranked by itself, so a column is not one task.";
-    notes.push(ranked.to_owned());
-    let _ = write!(out, "\n{ranked}");
+    // the shortest first, by the time told
+    all.sort_by(|a, b| a.secs().total_cmp(&b.secs()));
+    let few = all.len() < FEW;
+    let mut said = Vec::new();
+    if !few {
+        let ranked = "Each row is ranked by itself, so a column is not one task.";
+        notes.push(ranked.to_owned());
+        said.push(ranked.to_owned());
+    }
     let found = all.iter().filter(|w| !w.builders.is_empty()).count();
     if found < all.len() {
         notes.push(format!(
             "What a transcript tells is of {found} of {} tasks, the others' not found.",
             all.len()
         ));
-        let _ = write!(
-            out,
-            " The compiles, crates compiled and fetched, test runs, handing in, and reading and writing are of the tasks whose \
+        said.push(format!(
+            "The compiles, crates compiled and fetched, test runs, handing in, and reading and writing are of the tasks whose \
              builder's transcript is found, {found} of {}.",
             all.len()
-        );
+        ));
+    }
+    if !said.is_empty() {
+        let _ = writeln!(out, "\n{}", said.join(" "));
     }
     let lost: Vec<String> = all
         .iter()
@@ -768,47 +852,51 @@ fn run(
         ));
         let _ = write!(
             out,
-            "\n\nThe usage log lacks work of these, so their turns, tokens and points are too low by it: {}.",
+            "\nThe usage log lacks work of these, so their turns, tokens and points are too low by it: {}.\n",
             lost.join("; ")
         );
     }
-    out.push_str("\n\n");
-    let _ = write!(top, "\n{}\n\n", notes.join(" "));
+    out.push('\n');
+    if !notes.is_empty() {
+        let _ = writeln!(top, "\n{}", notes.join(" "));
+    }
+    top.push('\n');
     table(&mut out, &all, (clock, false));
     table(&mut top, &all, (short::brief, true));
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
-    let _ = writeln!(
-        out,
-        "\nThe machine over it all: {}.",
-        machine.told((lo, hi))
-    );
-    // longest first, by the time told
-    all.sort_by(|a, b| b.secs().total_cmp(&a.secs()));
-    // the slowest is told, and one of each of three ranks
+    out.push_str("\nHow busy the machine was from the first of it to the last:\n\n");
+    for figure in machine.told((lo, hi), &[]) {
+        bullet(&mut out, 0, &figure);
+    }
     let ids: Vec<String> = all.iter().map(|w| id_of(&w.name)).collect();
     let titles = titles(root, &ids);
     for (w, id) in all.iter_mut().zip(&ids) {
         w.title = titles.get(id).cloned().unwrap_or_default();
     }
-    let ranked: Vec<&Task> = all.iter().map(|w| w.task).collect();
-    let mut told = percentiles(&ranked);
-    match told.last_mut().filter(|t| t.1.key == ranked[0].key) {
-        Some(last) => last.0.push_str(", and the slowest"),
-        None => told.push(("the slowest".to_owned(), ranked[0])),
-    }
-    let told: Vec<(&str, &Whole)> = told
-        .iter()
-        .filter_map(|(name, task)| {
-            let w = all.iter().find(|w| w.task.key == task.key)?;
-            Some((name.as_str(), w))
-        })
-        .collect();
+    let told: Vec<(String, &Whole)> = if few {
+        all.iter().map(|w| (String::new(), w)).collect()
+    } else {
+        // the slowest is told, and one of each of three ranks
+        let ranked: Vec<&Task> = all.iter().rev().map(|w| w.task).collect();
+        let mut told = percentiles(&ranked);
+        match told.last_mut().filter(|t| t.1.key == ranked[0].key) {
+            Some(last) => last.0.push_str(", and the slowest"),
+            None => told.push(("the slowest".to_owned(), ranked[0])),
+        }
+        let whole = |key: &str| all.iter().find(|w| w.task.key == key);
+        let told = told.into_iter();
+        told.filter_map(|(name, task)| Some((name, whole(&task.key)?)))
+            .collect()
+    };
     let answers = answers(told.iter().flat_map(|t| &t.1.files));
     let (mut unnamed, mut told_s) = (0.0, 0.0);
-    for one in &told {
-        tell(&mut out, *one, &machine, &answers);
-        for s in one.1.builders.iter().flat_map(|b| &b.told) {
+    let mut tasks = String::new();
+    for (name, w) in &told {
+        let totals = totals(w, &machine);
+        tell(&mut out, (name, w), &totals, &answers);
+        tasks.push_str(&short::task((name, w), &totals, &answers));
+        for s in w.builders.iter().flat_map(|b| &b.told) {
             unnamed += s.unnamed;
             told_s += s.secs();
         }
@@ -820,11 +908,11 @@ fn run(
     );
     let _ = writeln!(out, "\n{unnamed}.");
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
-    let times = all[0].secs() / all[all.len() / 2].secs();
+    // the middle one of an even number is the shorter of the two
+    let middle = &all[(all.len() - 1) / 2];
+    let times = (!few).then(|| all[all.len() - 1].secs() / middle.secs());
     let stood_out = short::stood_out(&whole, &answers, times);
-    let tasks = told.iter().map(|t| short::task(*t, &answers));
-    let tasks: String = tasks.collect();
-    let short = format!("{top}{tasks}\n{stood_out}\n\n{unnamed}.\n");
+    let short = format!("{top}{tasks}\n{stood_out}{unnamed}.\n");
     Ok(Report {
         short,
         full: Some(out),

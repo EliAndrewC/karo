@@ -130,3 +130,22 @@
 - **Rejected**: a new line in `make builder-checks`: every builder pays for each (S2940).
 - **Rejected**: the closing line left out once the share is small: what is not known would then be hidden.
 - **Reopens**: a look's miss on any of the three figures of the S3102 trigger.
+
+## 2026-12-30: what ran side by side is a group, each small step a bullet, and a few tasks have no ranks (S3105)
+
+- **Weighed**: a further attempt after S3102, S3101, S3083, S3061, S3059, S3043, S3017 and S2888, not enough because their forms were asked
+  of the report on screen alone, and the page it links to kept the old one. The GM, of the page: "I want another level of indentation for
+  parallelized things", of a line of small steps "these should be subbullets", and of a wait "I have no idea what any of this means, but it
+  sounds bad".
+- **Taken**: `ttt_told_one_way`: steps that overlapped are one group, its clock time on its line, each of them one level deeper, two of one
+  name told apart by their crates or their number, and one that lies wholly inside another's time too, unless it is a part of it. Over
+  2026-12-30T07:20Z to 07:50Z the page's 59 lines "at the same time" and its 46 lines "together", of 206 things, became bullets of their
+  own.
+- **Taken**: each heading of the page is what its steps were for, in the screen's own words, a wait by what it waited for. The machine's
+  figures stand once a task, by builder, in the list of what the task took, and no longer on each step: 62 headings had held them.
+- **Taken**: fewer than 4 tasks are told by number, a column each: the GM, "shouldn't show the same data in multiple columns".
+- **Rejected**: every step of a check in one group with the plan review that ran beside it: twenty steps that came one after another would
+  read as side by side. The builder's own work is one member of that group, its steps under it.
+- **Rejected**: whatever lies inside a longer step's time told as its part: 21,745 test runs of 2026-12-28 to 30 stood so inside another's,
+  each of another crate.
+- **Reopens**: a look's miss on any of the three figures of the S3105 trigger.

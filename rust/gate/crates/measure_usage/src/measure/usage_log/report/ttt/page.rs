@@ -44,11 +44,9 @@ pub fn html(text: &str) -> String {
     // how deep the list stands open, and whether a table does
     let (mut depth, mut table) = (0_usize, false);
     for line in text.lines().filter(|l| !l.starts_with("|---")) {
-        let (now, item) = match (line.strip_prefix("* "), line.strip_prefix("  * ")) {
-            (Some(item), _) => (1, item),
-            (_, Some(item)) => (2, item),
-            _ => (0, ""),
-        };
+        let spaces = line.len() - line.trim_start().len();
+        let item = line.trim_start().strip_prefix("* ");
+        let (now, item) = item.map_or((0, ""), |item| (spaces / 2 + 1, item));
         while depth < now {
             out.push_str("<ul>\n");
             depth += 1;

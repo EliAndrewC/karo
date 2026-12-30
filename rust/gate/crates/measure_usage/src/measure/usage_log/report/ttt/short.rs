@@ -1,6 +1,8 @@
 // THE REPORT AS THE SCREEN GETS IT (S3043, S3083), in the form that the GM asked for on 2026-12-30: "that bulleted list format where things are
 // broken down chronologically". A told task is its heading, then a bullet a step in the order that they happened: a time, the model's
-// turns it took (S3101: what a run of short steps cost) and one plain purpose of some dozen words ([`super::parts`]). What a step was made of stands under it, one thing a line, where it is worth knowing.
+// turns it took (S3101: what a run of short steps cost) and one plain purpose of some dozen words ([`super::parts`]). What a step was made of
+// stands under it, one thing a line, where it is worth knowing; what ran beside it stands with it in a group, a level deeper (S3105). What the
+// task took stands in a list of its own before them, a figure a bullet.
 //
 // NO STEP IS LEFT OUT OR LAID INTO ITS NEIGHBOR, however short, and there is no bound on their number: the GM, 2026-12-30: "I actually do want to
 // see steps under 10 seconds!" and of the joined ones "It puts too much on each individual bullet point". Two in a row are one bullet only
@@ -33,6 +35,10 @@ const NAME: usize = 60;
 const TITLE: usize = 90;
 // PROCESS: GUESS (one line, as above)
 const NAMED: usize = 3;
+
+// What opens a task's two lists.
+pub const TOOK: &str = "What it took:";
+pub const HAPPENED: &str = "What happened, in order:";
 
 // Seconds as the short report says them.
 pub fn brief(secs: f64) -> String {
@@ -199,7 +205,7 @@ pub fn plain(row: &str) -> String {
     }
     let said = match row {
         "deciding what to read"
-        | "deciding to wait"
+        | "writing the command that waits"
         | "writing the check's command"
         | "writing commands and scripts of its own"
         | "writing the hand-in's command and its commit message" => THINKING,
@@ -228,8 +234,8 @@ fn under(row: &str) -> Option<String> {
     (!none).then(|| glance(&said).unwrap_or_else(|| cut(&said, NAME)))
 }
 
-// The lines under the step `p`: what it was made of, the longest first, then what ran beside it.
-pub fn parts(p: &Part) -> Vec<String> {
+// The lines under the step `p`, told as `took`: what it was made of, the longest first, then it and what ran beside it as a group.
+pub fn parts(p: &Part, took: &str) -> Vec<String> {
     let title = p.words();
     let least = f64::max(PART_S, PART * p.secs);
     // that its tests ran a check's own title says, and how long it compiled no title does
@@ -256,10 +262,16 @@ pub fn parts(p: &Part) -> Vec<String> {
     }
     let own = own
         .into_iter()
-        .map(|(said, secs)| format!("{}: {said}", brief(secs)));
-    let beside = of(&p.beside).into_iter();
-    let beside = beside.map(|(said, secs)| format!("at the same time, {}: {said}", brief(secs)));
-    own.chain(beside).collect()
+        .map(|(said, secs)| format!("- {}: {said}", brief(secs)));
+    let mut out: Vec<String> = own.collect();
+    let beside = of(&p.beside);
+    if !beside.is_empty() {
+        out.push(format!("- {took}, side by side:"));
+        out.push(format!("  - {took}: {title}"));
+        let beside = beside.into_iter();
+        out.extend(beside.map(|(said, secs)| format!("  - {}: {said}", brief(secs))));
+    }
+    out
 }
 
 // The steps of each builder of the task `w`, in the order that they happened.
@@ -321,16 +333,26 @@ fn lines(w: &Whole, answers: &Answers) -> String {
                 n => several(n, "turn"),
             };
             let _ = writeln!(out, "- **{took}, {turns}: {}**", p.words());
-            for line in parts(p) {
-                let _ = writeln!(out, "  - {line}");
+            for line in parts(p, &took) {
+                let _ = writeln!(out, "  {line}");
             }
         }
     }
     out
 }
 
-// The task `w`, the `name` one: its heading and its bullets.
-pub fn task((name, w): (&str, &Whole), answers: &Answers) -> String {
+// The task `w` by its number, with what it was in the first words of its title.
+pub fn numbered(w: &Whole) -> String {
+    let words = [": ", ". ", "; ", ", ", " (", " - "];
+    let end = words.iter().filter_map(|e| w.title.find(e)).min();
+    let what = cut(&w.title[..end.unwrap_or(w.title.len())], TITLE);
+    let what = Some(what).filter(|t| !t.is_empty());
+    let what = what.map_or_else(String::new, |t| format!(" ({t})"));
+    format!("{}{what}", short(&w.name, NAME))
+}
+
+// The task `w`, the `name` one, no name where every task is told: its heading, what it took, `totals`, and its bullets.
+pub fn task((name, w): (&str, &Whole), totals: &[String], answers: &Answers) -> String {
     let code = w.size.map_or_else(
         || "its commits not found".to_owned(),
         |s| {
@@ -338,19 +360,16 @@ pub fn task((name, w): (&str, &Whole), answers: &Answers) -> String {
             format!("{code} of code, {} of tests, {} not code", s[2], s[3])
         },
     );
-    let task = short(&w.name, NAME);
-    // what it was, in the first words of its title
-    let words = [": ", ". ", "; ", ", ", " (", " - "];
-    let end = words.iter().filter_map(|e| w.title.find(e)).min();
-    let what = cut(&w.title[..end.unwrap_or(w.title.len())], TITLE);
-    let what = Some(what).filter(|t| !t.is_empty());
-    let what = what.map_or_else(String::new, |t| format!(" ({t})"));
-    let took = brief(w.secs());
-    let heading = format!("\n## {name}: {task}{what}, {took}, {code}\n");
-    if w.builders.is_empty() {
-        return heading + "- no transcript of its builder is found, so it cannot be told\n";
+    let rank = if name.is_empty() { "" } else { ": " };
+    let (task, took) = (numbered(w), brief(w.secs()));
+    let mut out = format!("\n## {name}{rank}{task}, {took}, {code}\n\n{TOOK}\n\n");
+    for total in totals {
+        let _ = writeln!(out, "- {total}");
     }
-    heading + &lines(w, answers)
+    if w.builders.is_empty() {
+        return out + "\nNo transcript of its builder is found, so its steps cannot be told.\n";
+    }
+    out + &format!("\n{HAPPENED}\n\n") + &lines(w, answers)
 }
 
 // `each`, the first few by name and the others by their number.
@@ -363,21 +382,24 @@ pub fn named(each: &[String]) -> String {
     first.join("; ") + &more
 }
 
-// What stood out: the slowest of all took `times` the middle one's time; and the longest step of the tasks `told`.
-pub fn stood_out(told: &[&Whole], answers: &Answers, times: f64) -> String {
+// What stood out: the slowest of all took `times` the middle one's time, unsaid of a few; and the longest step of the tasks `told`.
+pub fn stood_out(told: &[&Whole], answers: &Answers, times: Option<f64>) -> String {
     let each = told.iter().flat_map(|w| {
         let steps = steps(w, answers).into_iter().flatten();
         steps.map(|p| (p.secs, p.words(), &w.name))
     });
     let longest = each.max_by(|a, b| a.0.total_cmp(&b.0));
-    let longest = longest.map_or_else(String::new, |(secs, title, task)| {
-        format!(
-            "; the longest step told is {} of {task}: {title}",
-            brief(secs)
-        )
+    let longest = longest.map(|(secs, title, task)| {
+        let secs = brief(secs);
+        format!("the longest step told is {secs} of {task}: {title}")
     });
-    format!(
-        "What stood out: the slowest task took {} times the median{longest}.",
-        fixed(times, 1)
-    )
+    let times = times.map(|t| {
+        let times = fixed(t, 1);
+        format!("the slowest task took {times} times the median")
+    });
+    let both: Vec<String> = times.into_iter().chain(longest).collect();
+    if both.is_empty() {
+        return String::new();
+    }
+    format!("What stood out: {}.\n\n", both.join("; "))
 }
