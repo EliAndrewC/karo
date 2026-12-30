@@ -8,8 +8,6 @@
 //   `rust/gate/crates/lane_tier/src/snapshot/red.rs`).
 // - `hand-ins red`: a red that remains beside a red merge of main and is not the merge's own (`red/hand_ins.rs` there).
 // - `develop red`: `develop` is red by itself, with no change to blame.
-// - `promotion red`: the whole of `staging` is one builder's to mend, and no snapshot is taken until it is done
-//   (`rust/gate/crates/lane_tier/src/snapshot/whole.rs`).
 // - `revert failed`: the change that the red was placed on could not be reverted (`cannot` in
 //   `rust/gate/crates/land_carry/src/eject_revert.rs`).
 // - `revert too wide, fix on top`: its revert would have reached past the change's own files (`on_top` there), so nothing is
@@ -28,7 +26,7 @@
 // - `ejected change`: a hand-in on `staging` was built on a change that has been ejected since, or is itself a red change that
 //   could not be reverted ([`super::waits`]). The repair's hand-in clears it.
 //
-// The first seven wait for a repair. With `lane-dispatch` at `runner`, the tier's runner starts its builder, whose hand-in moves
+// The first six wait for a repair. With `lane-dispatch` at `runner`, the tier's runner starts its builder, whose hand-in moves
 // `staging`, and the next snapshot runs it; at `session` the coordinator briefs it. A builder that ends with nothing handed in
 // wakes the coordinator, and nothing more happens automatically.
 //
@@ -219,7 +217,6 @@ impl<'a> Repairs<'a> {
             "main" => "main merge red",
             w if w == crate::tier::DEVELOP_RED => "develop red",
             w if w == karo_queue::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
-            karo_lane::repair_type::WHY_PROMOTION => "promotion red",
             NO_REVERT => "revert failed",
             w if w == karo_queue::builder_queue::repairs::staged::WHY_ON_TOP => {
                 "revert too wide, fix on top"

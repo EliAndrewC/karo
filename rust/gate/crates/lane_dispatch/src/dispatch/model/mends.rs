@@ -7,8 +7,7 @@
 //   the tests that fail.
 //
 // The output cannot say for certain that no behavior broke, so the builder is told to give such a red back ([`GIVE_BACK`]). Any builder
-// before it, on either model, leaves the work on the session's model. A batch's fix-up is no such work, nor is a red promotion's repair:
-// its builder mends all that `staging` holds, and has nobody to give a red back to.
+// before it, on either model, leaves the work on the session's model. A batch's fix-up is no such work.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 
 use std::path::Path;
@@ -62,7 +61,7 @@ pub fn repair(common: &Path, lines: &[Value], id: &str) -> bool {
         && !lines.iter().any(sent)
         && repairs::open(common)
             .iter()
-            .any(|r| r.id == id && r.kind != FIXUP && !r.promotion() && of_tests(common, r))
+            .any(|r| r.id == id && r.kind != FIXUP && of_tests(common, r))
 }
 
 // Whether the red of `r` is in tests alone, by its output and the files its ejected changes touched.

@@ -297,17 +297,6 @@ fn read(events: &[Value], span: (&str, &str), place: &Place, output: &str) -> Ve
     reds
 }
 
-// The units the snapshot `snap` is red in, without what `left` took out of it.
-pub(super) fn units(t: &Tier, snap: &Snap, left: Option<&asked::Left>) -> Vec<String> {
-    let events = events(t.common, snap.span);
-    let place = Place::read(snap.tree, &events);
-    let events = left.map_or_else(|| events.clone(), |l| l.events(events.clone()));
-    let attempt = left.map_or(snap.attempt, |l| &l.attempt);
-    let output = std::fs::read_to_string(attempt).unwrap_or_default();
-    let reds = read(&events, snap.span, &place, &output);
-    reds.into_iter().map(|r| r.unit).collect()
-}
-
 // The red snapshot `snap` read, placed or bisected, and its change ejected (the module's doc): true where `staging` moved by an
 // ejection, so the caller runs the snapshot again.
 //

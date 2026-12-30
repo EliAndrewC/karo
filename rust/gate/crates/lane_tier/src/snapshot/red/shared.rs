@@ -131,7 +131,7 @@ pub(super) fn promoted(
 // # Errors
 //
 // A tree that could not be brought, or the promotion's own.
-pub(in crate::snapshot) fn moves(t: &Tier, snap: &Snap) -> Result<bool, String> {
+pub(super) fn moves(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let lane = log::read(t.common);
     let run = lane
         .iter()

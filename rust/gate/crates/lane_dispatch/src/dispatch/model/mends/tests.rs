@@ -113,22 +113,6 @@ fn a_repair_of_tests_has_its_first_builder_alone_on_sonnet() {
         &id
     ));
     assert!(!repair(&common, &[], "r99"));
-    // a red promotion's repair, of tests alone too: its builder mends the whole
-    let e = Entry {
-        feature: String::new(),
-        tasks: Vec::new(),
-        kind: "integrate".to_owned(),
-        ejected: Vec::new(),
-        batch: "check-8".to_owned(),
-        why: karo_lane::repair_type::WHY_PROMOTION.to_owned(),
-        units: Vec::new(),
-        attempt: root.join("attempt.log").to_string_lossy().into_owned(),
-    };
-    let whole = file(&common, "2026-12-30T21:00:00Z", &e).unwrap();
-    assert!(karo_queue::builder_queue::repairs::open(&common)
-        .iter()
-        .any(|r| r.id == whole));
-    assert!(!repair(&common, &[], &whole));
     // the output gone
     std::fs::remove_file(root.join("attempt.log")).unwrap();
     assert!(!repair(&common, &[], &id));

@@ -40,8 +40,3 @@ cause, or read on the wrong one, it spends those runs and throws out sound work 
   - A crate that did not build names no test, and a red of another check has inputs no manifest states, so both are run.
   - `staging`'s tip and `develop` are still asked afresh (`RED_CHARGED_TO_ITS_CAUSE.asked_afresh`): there the question is whether the
     machine made the red.
-- `red_promotion_given_whole`: the GM's words, 2026-12-30: "just always, after the first failure, assign a fix-up task for just the whole batch and then
-  let it through after it passes" (533 request.md). A search spends its runs to learn which change is at fault, and its builder begins only then.
-  - No snapshot is taken meanwhile, since it would hold the same red.
-  - The builder starts from the whole of `staging`, so that what landed after the snapshot is mended in the same work.
-  - The late line starts nothing: a builder that ended without handing in is told apart from it, as for any repair.

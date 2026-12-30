@@ -71,9 +71,7 @@ impl World {
         for r in [STAGING, DEVELOP, MAIN] {
             git(&root, &["update-ref", r, "HEAD"]);
         }
-        let home = karo_gate_core::ci::layout_world::coordinator_tree(&root);
-        // these tests are of the search; the one builder's are in `whole.rs`
-        karo_os::testkit::knobs::write(&home, r#"{"red-promotion": {"state": "search"}}"#);
+        karo_gate_core::ci::layout_world::coordinator_tree(&root);
         let common = root.join(".git");
         Self {
             told,
@@ -962,5 +960,4 @@ mod unreverted;
 mod untested;
 mod waits;
 mod watched;
-mod whole;
 mod with_mend;

@@ -43,9 +43,7 @@
 //     owes is held the same way (`closes.rs`).
 //
 // 4. Green: `develop` is moved to S (`fast_track::promote`), or to a merge of S with the spec-only filings `develop` took
-//    meanwhile, and a `moved` line is written. There is no `owed` line, since a green move needs nobody. Red: one repair is filed for the
-//    whole of `staging`, and no snapshot is taken while it is open (`whole.rs`). With the setting `red-promotion` at `search`, and there
-//    alone, what these steps say of a red's search and ejection holds: `red.rs` places the
+//    meanwhile, and a `moved` line is written. There is no `owed` line, since a green move needs nobody. Red: `red.rs` places the
 //    red on a change from the record or by bisection and ejects that change from `staging` by a revert, with one `owed` line for
 //    each ejection. The snapshot is then run again at once over `staging` without the change, so that `develop` is not left
 //    behind while the repair is made. A red that `develop` shows alone ejects nothing (`red.rs`, step 4). A snapshot that ended
@@ -127,7 +125,6 @@ mod unreverted;
 pub(crate) mod untested;
 mod waits;
 mod watched;
-mod whole;
 
 pub use asked::{readied, Second, LOOK};
 pub(crate) use leftover::asked as unrefused;
@@ -216,9 +213,6 @@ pub(crate) fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
 // The tree that could not be brought, main that could not be taken (a tree not clean, a missing ref), `staging` or `develop`
 // missing, `develop` moved by another writer, or a line that could not be written - each naming it.
 pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
-    if whole::held(t)?.is_some() {
-        return Ok(false);
-    }
     fetch(t);
     pass(t, seen, beside::Way::InTurn)
 }
@@ -331,8 +325,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         let (filed, ended) = beside::run(t, way, nth, checked);
         let again = ended?;
         filed?;
-        // a prefix run first and red is its builder's, with the rest of `staging`
-        if whole::held(t)?.is_some() || (!again && first.is_none()) {
+        if !again && first.is_none() {
             return Ok(true);
         }
         own = lines(t.common);
@@ -443,10 +436,6 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         said["unrun"] = json!(ran.unrun);
     }
     line(t.common, "run", &said)?;
-    let whole = whole::on(t.common);
-    if !held.is_empty() && whole {
-        return whole::owe(t, (&id, s, d), &attempt, &held);
-    }
     if !held.is_empty() {
         return questions.owe(t, (&id, s, d)).map(|()| false);
     }
@@ -467,11 +456,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             from: 0,
             asked: &ran.asked,
         };
-        return if whole {
-            whole::red(t, &snap)
-        } else {
-            red::red(t, &snap)
-        };
+        return red::red(t, &snap);
     }
     green(
         t,

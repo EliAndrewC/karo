@@ -502,7 +502,7 @@ fn work_cli_with(
         steps_read(common, env);
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
         let busy = repair_builders(common) || karo_lane::lane_wake::promotion_dispatches(common);
-        ran.map(|r| r || busy || rest.holds())
+        ran.map(|r| r || busy)
     };
     let own = env(karo_gate_core::build::ENV);
     let (mut seen, found) = (None, std::cell::RefCell::new(None));

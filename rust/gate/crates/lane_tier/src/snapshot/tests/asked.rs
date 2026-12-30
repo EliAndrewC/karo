@@ -405,39 +405,3 @@ fn a_question_the_second_tree_refuses_is_no_answer_in_time() {
     let put = put.lock().unwrap();
     assert!(put.iter().any(|t| t == WHOLE), "{put:?}");
 }
-
-// With the red given whole to one builder: what passed at last is no red of its, and a batch with nothing else is promoted.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
-#[test]
-fn the_one_builder_is_given_only_what_failed_to_the_end() {
-    let w = World::new("asked-whole-gone");
-    super::whole::one_builder(&w);
-    let gone = Case {
-        tests: &["t::a"],
-        develop: passes,
-        third: passes,
-    };
-    stepped(&w, &gone, true);
-    assert!(holds(&w, DEVELOP, "rust/c/b.rs"));
-    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
-    let w = World::new("asked-whole-left");
-    super::whole::one_builder(&w);
-    let left = Case {
-        tests: &["t::a", "t::b"],
-        develop: passes,
-        third: |n| if n == "t::a" { "passed" } else { "failed" },
-    };
-    stepped(&w, &left, true);
-    let open = karo_queue::builder_queue::repairs::open(&w.common);
-    let units = open[0].units.join(", ");
-    assert!(
-        units.contains("t_b.rs test") && !units.contains("t_a"),
-        "{units}"
-    );
-    assert!(
-        open[0].attempt.ends_with("check-1.log"),
-        "{}",
-        open[0].attempt
-    );
-    super::whole::unsearched(&w);
-}
