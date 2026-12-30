@@ -11,7 +11,7 @@ use karo_gate_land_carry::take_main::TAKE_TRIES;
 use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_gate_task_tree::builder_tree::stopped_merge::OWED;
 use karo_lane::lane_log::write;
-use karo_lane::repair_type::INTEGRATE;
+use karo_lane::repair_type::{INTEGRATE, WHY_PROMOTION};
 use karo_os::tempdir::TempDir;
 use karo_queue::builder_queue::repairs;
 use karo_text::builder_pool;
@@ -67,7 +67,7 @@ impl World {
             kind: INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: "check-7".to_owned(),
-            why: "develop".to_owned(),
+            why: WHY_PROMOTION.to_owned(),
             units: vec!["rust-changed".to_owned()],
             attempt: "a log".to_owned(),
         };
@@ -180,6 +180,7 @@ impl World {
 }
 
 // Catches a merge commit made for nothing, which the next promotion would take for new work.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn where_nothing_landed_meanwhile_staging_is_moved_to_develop_itself() {
     let w = World::new("promotion-fix-even");
@@ -192,6 +193,7 @@ fn where_nothing_landed_meanwhile_staging_is_moved_to_develop_itself() {
 }
 
 // Catches a hand-in made during the fix-up lost from `staging`, or taken onto `develop` untested.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_hand_in_made_during_the_fix_up_is_left_on_staging_for_the_next_promotion() {
     let w = World::new("promotion-fix-clean");
@@ -204,6 +206,7 @@ fn a_hand_in_made_during_the_fix_up_is_left_on_staging_for_the_next_promotion() 
 }
 
 // Catches a repair answered while `staging` lacks `develop`, and a resolution committed with its markers or as no merge.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_conflict_is_the_builder_s_and_the_same_command_ends_it() {
     let (w, tip) = World::stopped("promotion-fix-conflict");
@@ -279,6 +282,50 @@ fn a_merge_undone_by_hand_is_made_again_and_a_commit_without_the_fix_is_refused(
         [w.tip(STAGING), git(&w.tree, &["rev-parse", "HEAD"])],
         [tip, own]
     );
+}
+
+// Catches edits made after an aborted merge committed as that merge, the fix's files dropped unseen; each way on that is said ends it.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
+#[test]
+fn edits_with_no_merge_in_progress_are_refused_and_never_committed_as_the_merge() {
+    let (w, tip) = World::stopped("promotion-fix-edits");
+    git(&w.tree, &["merge", "--abort"]);
+    put(&w.tree, LIB, "fn own() {}\n");
+    let said = w.run();
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "git has no merge of ");
+    let git_dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
+    let merging = git_dir.join("MERGE_HEAD");
+    has(
+        &said.stderr,
+        &format!("echo {} > {}", w.fix, merging.display()),
+    );
+    has(&said.stderr, "Then run it again: make promotion-fix MSG=");
+    assert!(w.open());
+    assert_eq!(w.tip(STAGING), tip);
+    git(&w.tree, &["reset", "-q", "--hard"]);
+    assert_eq!(w.run().code, OWED);
+    w.resolve("fn both() {}\n");
+    std::fs::remove_file(&merging).unwrap();
+    assert_eq!(w.run().code, 2);
+    std::fs::write(&merging, format!("{}\n", w.fix)).unwrap();
+    w.answered(&w.run());
+    assert_eq!(w.parents(), format!("{tip} {}", w.fix));
+    assert_eq!(w.staged(LIB), "fn both() {}");
+}
+
+// Catches a resolution whose own `done` line is lost where a run ends after `staging` took it and before the repair is answered.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
+#[test]
+fn a_run_cut_once_staging_holds_the_resolution_still_says_it() {
+    let (w, _) = World::stopped("promotion-fix-cut");
+    w.resolve("fn both() {}\n");
+    git(&w.tree, &["commit", "-qm", "resolved"]);
+    let made = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &made]);
+    std::fs::write(w.mark(), format!("r1 {} {made}\n", w.fix)).unwrap();
+    w.answered(&w.run());
+    assert_eq!(w.done(), [made, w.fix.clone()]);
 }
 
 // Catches a resolution of a guard's file taken with no reason, and one refused with a command that is not this one's.

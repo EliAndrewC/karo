@@ -17,3 +17,8 @@ A fix-up is written on a batch bound for main, so `staging` lacks it, and work h
 - `main_taken_as_backstop`: some conflicts have no fix-up in them, and some come from an ejection or a tick main gains after the fix.
   - A fix-up the lane's runner writes itself, a lint repair with no builder, goes through no hand-in and so is not merged early. The
     fault is filed as a task.
+- `promotion_fix_taken_back`: the GM's words, 2026-12-30: "merge develop into staging, and then resolve merge conflicts there, and then those resolved
+  merge conflicts will get tested in the follow-up promotion" (533 request.md). So the merge runs no check.
+  - The builder who made the fix knows one side of the conflict already, as with a batch's fix-up.
+  - The repair stays open until then because no promotion starts while it does. Were it answered sooner, the next promotion would meet the conflict.
+  - No merge is made where none is needed: a merge commit would put `staging` ahead of `develop` by nothing.

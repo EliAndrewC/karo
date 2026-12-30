@@ -125,7 +125,13 @@ fn resolved(fix: &Found, tree: &Path, taken: String) -> Result<Result<String, St
         let at = tree.display();
         return Ok(Err(format!("{at}'s HEAD {} is a commit made by hand that lacks {}, which staging is owed. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {}", short(&head), short(&taken), command(fix))));
     }
-    // the tree's own refusals ask for no merge in progress; what is committed is that merge, whatever became of git's marker
+    // edits with no such merge in progress, an aborted one's say: committed as the merge they would drop the fix unseen
+    let merging = std::fs::read_to_string(&standing).unwrap_or_default();
+    if merging.trim() != taken {
+        let (at, owed) = (tree.display(), short(&taken));
+        return Ok(Err(format!("{at} holds uncommitted work, and git has no merge of {owed} in progress there, which staging is owed. Where that work is the whole resolution, the fix in it: echo {taken} > {}. Else keep a copy of it outside the tree, git -C {at} reset -q --hard and delete each file git status still names, and the merge is made again. Then run it again: {}", standing.display(), command(fix))));
+    }
+    // the tree's own refusals ask for no merge in progress; what is committed is that merge
     let _ = std::fs::remove_file(&standing);
     let unfit = (!clean).then(|| fix.unfit()).flatten();
     io(std::fs::write(&standing, format!("{taken}\n")))?;
@@ -167,7 +173,7 @@ fn said(why: &str, code: i32) -> Reply {
 // # Errors
 //
 // Git, or a file of the tree's git directory, that failed: the same command goes on from there too.
-// PROCESS: NONE
+// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back
 pub fn merged(fix: &Found, tree: &Path, develop: &str) -> Result<Reply, String> {
     let taken = match marked(fix).filter(|[d, _]| d == develop) {
         None => develop.to_owned(),
@@ -185,9 +191,10 @@ pub fn merged(fix: &Found, tree: &Path, develop: &str) -> Result<Reply, String> 
         }
         End::Not(why) => Ok(said(&format!("develop holds the fixed promotion ({}), but staging does NOT hold it yet ({why}) - run the same command again, which runs no check: {again}", short(develop)), 1)),
         End::Held => {
-            io(std::fs::remove_file(file))?;
             let by_hand = Some(taken.as_str()).filter(|t| *t != develop);
             let mut reply = fix.promoted(develop, by_hand);
+            // last: a run cut before it finds the resolution again, and says it again
+            io(std::fs::remove_file(file))?;
             let in_staging = format!("promotion-fix: staging holds develop's {}\n", short(develop));
             reply.stdout.insert_str(0, &in_staging);
             Ok(reply)

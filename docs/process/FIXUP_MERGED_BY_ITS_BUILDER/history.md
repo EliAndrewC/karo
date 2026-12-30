@@ -63,3 +63,15 @@
 - **Measurements**: read from git on 2026-12-26, a batch cut from `origin/main` (9a7fb23c19) would lack two such fix-ups, r686 and r692, and
   its brief would name neither.
 - **Reopens**: main stopped again on one red mended twice, the earlier mend on `staging` under a subject this does not read.
+
+## A fixed promotion goes back the same way (2026-12-30, 533 T03)
+
+- **Weighed**: how `staging` gets the fix that `make promotion-fix` put on `develop`: by its builder, by the lane's runner, or by the next filing;
+  whether an even `staging` gets a merge commit; and where a half-made resolution is kept.
+- **Rejected**: the runner or a filing, since neither can resolve a conflict, and the first entry here measured what a conflict left to a later taker costs.
+- **Rejected**: a merge commit always: it would start a promotion with nothing in it.
+- **Rejected**: the batch fix-up's own mark (`stopped_merge.rs`): a tree's release undoes that merge and leaves it to the taking of main, and here
+  no such backstop follows.
+- **Taken**: `promotion_fix_taken_back`. A first attempt: before 533 no builder put a promotion's fix on `develop`. The rules for a batch's fix-up
+  stand as they were, but the card's title now covers both.
+- **Reopens**: a repair answered while `staging` lacks its commit, or a resolution lost.
