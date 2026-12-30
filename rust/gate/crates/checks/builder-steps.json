@@ -1069,7 +1069,13 @@
         "1 start of a kept build": 0.05,
         "rustfmt over the few changed files, some 1,500 lines (GUESS from measured parts, S2311, 2026-12-28)": 0.1
       },
-      "takes": 0.31
+      "takes": 0.31,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2026-12-30T185748Z",
+        "on": "2026-12-30",
+        "key": "472bf08ab49f1dad"
+      }
     },
     {
       "step": "builder-done: commit",
