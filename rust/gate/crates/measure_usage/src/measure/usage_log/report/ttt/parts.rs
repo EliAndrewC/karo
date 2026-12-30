@@ -134,10 +134,10 @@ impl Checks {
         out.push_str(match () {
             () if self.did.broke => " (it did not compile)",
             () if self.did.failed => " (some failed)",
-            () if none && self.why == Some(super::KEPT) => {
+            () if none && self.why == Some(super::told::KEPT) => {
                 " (this code was tested before, so no test ran)"
             }
-            () if none && self.why == Some(super::NONE_REACH) => {
+            () if none && self.why == Some(super::told::NONE_REACH) => {
                 " (no test covers the change, so none ran)"
             }
             () => "",

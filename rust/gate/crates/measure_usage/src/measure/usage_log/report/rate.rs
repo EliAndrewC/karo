@@ -2,7 +2,7 @@
 // alone, its last line `NUMBER <points an hour> WORK <tasks finished>`.
 //
 // A READING counts at the moment it was read, not when its line was written, and none after UNTIL is used, so a past stretch gives what
-// it gave then. Each week is followed apart, known by when it resets and given to the account that logged it most ([`super::owned`]), and
+// it gave then. Each week is followed apart, known by when it resets and given to the account that logged it most ([`super::week::owned`]), and
 // the rises are added: a change of account or a reset hides no rise and makes none.
 //
 // A LOWER READING than the one before is one of two things. Two sessions, one holding an old figure, log turn about, for hours: such a
