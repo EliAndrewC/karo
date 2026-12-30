@@ -90,13 +90,16 @@ fn step(step: &str, id: &str, records: &[Value]) -> Filing {
     let what: Vec<&str> = what.collect();
     // PROCESS: BUILDER_STEP_WEIGHED.until_said
     let ended = records.iter().find_map(|r| r["ended"].as_str());
+    let gone = ended.map_or_else(String::new, |until| {
+        format!("; {until}, until which it stood, is no open task")
+    });
     let (title, rule) = match ended {
-        Some(until) => (
-            format!("the builders' step {step:?} is taken out, its row with it, or its row says what needs it now: {until}, until which it stood, is no open task"),
+        Some(_) => (
+            format!("the builders' step {step:?} is taken out, or its row says what needs it now"),
             "serves BUILDER_STEP_WEIGHED.until_said",
         ),
         None => (
-            format!("the builders' step {step:?} is cut back to what its row states, or its row says what it asks and a reader has adopted it"),
+            format!("the builders' step {step:?} is cut back to what its row states, or its row says what it asks"),
             "serves BUILDER_STEP_WEIGHED.row_judged",
         ),
     };
@@ -104,7 +107,7 @@ fn step(step: &str, id: &str, records: &[Value]) -> Filing {
         key: format!("builders-step {step}"),
         mark: format!("builders-step {step}"),
         title,
-        note: format!("in {id}: {}", what.join("; ")),
+        note: format!("in {id}: {}{gone}", what.join("; ")),
         asks: "Every builder pays for the step until this is done. First ask whether it need be a builder's at all (docs/process/builder-step-checklist.md): cut it, or take it out. What stays stands in its row, adopted by builder-step-check (make builder-step-judged). It is done when `make builder-steps` names it no more and its row holds that verdict.".to_owned(),
         rule: rule.to_owned(),
         saves_tokens: true,

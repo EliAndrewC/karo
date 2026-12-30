@@ -47,7 +47,7 @@ fn filing(today: &str, all: &[String], what: &str) -> Filing {
     Filing {
         key: format!("strays {what} {today}"),
         mark: "hand fixes with no answers to judge".to_owned(),
-        title: format!("fixes made by hand that nobody can judge - {note}"),
+        title: format!("fixes made by hand that nobody can judge, {} on {today}", all.len()),
         note,
         asks: "Give each fix its answers by `make hand-fix COMMIT=<commit> ANSWERS=<file>`, and its rule is judged by itself. One that a tool or a finished task made is none: add the form of its subject to `BY_TOOL` of `rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs`. Say why the command was gone round, and mend that.".to_owned(),
         rule: "serves PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept".to_owned(),

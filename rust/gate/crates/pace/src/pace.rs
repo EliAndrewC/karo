@@ -286,9 +286,9 @@ fn lacking(common: &Path, row: &Value, before: &[Value]) -> Result<(), String> {
         let filing = Filing {
             key: format!("pace-lacks-{input}-{utc}"),
             mark: format!("the look at finished tasks lacks {input}"),
-            title: format!("{run} looks at finished tasks in a row, to {utc}, were without {input}, so what it would show goes unseen: find why and mend it (make pace-report)"),
+            title: format!("the look at finished tasks has gone without {input}, {run} times in a row"),
             note: format!("{run} looks in a row without {input}, to {utc}"),
-            asks: "It is done when the next row of karo-lane/pace.jsonl does not name it under `lacks`.".to_owned(),
+            asks: "What it would show goes unseen. Find why and mend it (make pace-report). It is done when the next row of karo-lane/pace.jsonl does not name it under `lacks`.".to_owned(),
             ..Filing::default()
         };
         let kept = filing.keep(common);

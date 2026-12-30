@@ -77,7 +77,7 @@ fn filing(code: i32, out: &'static str) -> Rc<RefCell<Vec<String>>> {
     let seen = titles.clone();
     testkit::program("make", move |_, args| {
         assert_eq!(args[..2], ["task-add", "FORM=file"]);
-        seen.borrow_mut().push((*args.last().unwrap()).to_owned());
+        seen.borrow_mut().push(args[args.len() - 2..].join(" "));
         testkit::says(code, out)
     });
     titles
@@ -186,7 +186,9 @@ fn the_second_miss_files_the_task_that_rewords_the_question() {
     assert!(told, "{out}");
     assert!(out.ends_with("reworded: S90\n"), "{out}");
     let title = titles.borrow()[0].clone();
-    assert!(title.starts_with("TITLE=question 2 of docs/process/question-lists/hooks.md "));
+    let held = title.contains("DESCRIPTION=Question 2 of docs/process/question-lists/hooks.md ");
+    assert!(held, "{title}");
+    assert!(title.contains("TITLE=question 2 of the list hooks is reworded"));
     miss("4", "2");
     assert_eq!(titles.borrow().len(), 1);
     // a task that already rewords the question takes its misses, so none is filed at the next
@@ -384,7 +386,7 @@ fn a_row_left_two_days_files_one_task() {
     let page = closed(&d, "2026-01-01T00:00:00Z", "it ran past its bound");
     assert_eq!(open(&d), [2]);
     assert_eq!(titles.borrow().len(), 1);
-    assert!(titles.borrow()[0].starts_with("TITLE=the GM's corrections #1, #3, by"));
+    assert!(titles.borrow()[0].contains("TITLE=the GM's corrections #1, #3 are given"));
     assert!(page.contains("\nThe helper did not finish: it ran past its bound. "));
     assert!(page.contains("\n#1, #3 stood unanswered for 2 days: S90 is filed"));
     assert!(page.contains("  - task=S90\n"), "{page}");

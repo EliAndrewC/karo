@@ -23,4 +23,5 @@ pub mod settings_dir;
 pub mod settings_file;
 pub mod shape;
 pub mod spelled;
+pub mod task_parts;
 pub mod work_record;

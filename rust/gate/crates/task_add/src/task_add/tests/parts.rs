@@ -6,6 +6,8 @@ use karo_records::features::task_view;
 use super::own_file::{changed, file, read, refused, world, KIND, STANDALONE};
 
 const LANE: [(&str, &str); 3] = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+// [`LANE`] for a draft that has its own.
+const DRAFTED: [(&str, &str); 4] = [KIND, LANE[1], LANE[2], ("TASK_DESCRIPTION", "")];
 
 // Would catch a description or details lost, put into the title, or read as a research box; and a time to wait for written where the title is not.
 // Asserts TASK_IS_ITS_OWN_FILE.three_parts.
@@ -24,15 +26,18 @@ fn a_task_s_title_description_and_details_go_each_to_its_own_place() {
     let (said, _) = file(&root, &[], "the lane goes round", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let task = read(&root, &format!("{STANDALONE}/S1.md"));
-    assert_eq!(task.title, "the lane goes round (waits: 2099-01-01T05:00Z)");
-    assert_eq!(task.description, "it goes round twice, so a batch is late");
+    assert_eq!(task.title, "the lane goes round");
+    assert_eq!(
+        task.description,
+        "it goes round twice, so a batch is late (waits: 2099-01-01T05:00Z)"
+    );
     let details = "**Details.**\n\n| a | 1 |\n- [ ] look at rust/a\n\n### S1 ";
     assert!(task.text.starts_with(details), "{}", task.text);
     let files = task_view::of_dir(&root.join(STANDALONE));
     assert_eq!(task_view::boxes(&files[0]), "");
     // the one line that every reader by words takes has both, and no details
     let line = task_view::line(&files[0]);
-    let both = "(waits: 2099-01-01T05:00Z) [description] it goes round twice";
+    let both = "[description] it goes round twice, so a batch is late (waits: 2099-01-01T05:00Z)";
     assert!(line.contains(both) && !line.contains("rust/a"), "{line}");
 }
 
@@ -108,10 +113,10 @@ fn a_draft_s_header_may_give_the_description_and_only_one_is_taken() {
         "---\ndescription: it takes 40 seconds\n---\n\n### {T} Approach\n",
     );
     let draft = ["--section", "d.md"];
-    refused(&root, &draft, "the lane", &LANE, "make something faster");
+    refused(&root, &draft, "the lane", &DRAFTED, "make something faster");
     let twice = [&LANE[..], &[("TASK_DESCRIPTION", "x")]].concat();
     refused(&root, &draft, "the lane", &twice, "give one");
-    let no = [&LANE[..], &[("TASK_SPEEDUP", "no: it is only its cost")]].concat();
+    let no = [&DRAFTED[..], &[("TASK_SPEEDUP", "no: it is only its cost")]].concat();
     let (said, _) = file(&root, &draft, "the lane", &no);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let task = read(&root, &format!("{STANDALONE}/S1.md"));
@@ -142,4 +147,38 @@ fn a_note_has_its_parts_on_its_one_line() {
         text.contains("the note [description] why one two\n"),
         "{text}"
     );
+}
+
+// Would catch a title or a description out of form filed, one fault told only after another is mended, tags or a wait counted in a title's
+// length, and a refusal that writes something.
+// Asserts TASK_IS_ITS_OWN_FILE.form_refused.
+#[test]
+fn a_filing_out_of_form_is_refused_with_every_fault_at_once() {
+    let (_dir, root) = world("parts-form");
+    let before = changed(&root);
+    let long = format!("the lane: {}", "goes round ".repeat(12));
+    let none = DRAFTED;
+    for why in [
+        "characters, 120 at most",
+        "the title holds a colon",
+        "it has no description",
+        "DESCRIPTION='<enough",
+    ] {
+        refused(&root, &[], &long, &none, why);
+    }
+    let words = "goes round ".repeat(80);
+    let over = [&LANE[..], &[("TASK_DESCRIPTION", &*words)]].concat();
+    refused(&root, &[], "the lane", &over, "characters, 800 at most");
+    assert_eq!(changed(&root), before);
+    // what a tool reads at a title's head is no part of it
+    let title = format!(
+        "[kind: mechanism/map] (waits: 2099-01-01T05:00Z) {}",
+        "x".repeat(120)
+    );
+    let env = [LANE[1], LANE[2]];
+    let (said, _) = file(&root, &[], &title, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let task = read(&root, &format!("{STANDALONE}/S1.md"));
+    assert_eq!(task.title, "x".repeat(120));
+    assert_eq!(task.description, "why (waits: 2099-01-01T05:00Z)");
 }

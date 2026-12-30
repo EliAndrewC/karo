@@ -59,11 +59,10 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
     let own = Filing {
         key: format!("{KIND} {}", super::stamp(last)),
         mark: KIND.to_owned(),
-        title: "the shared compiler cache serves builders' trees little of what their tasks did not change: what parts the trees' libraries \
-                is found and mended"
+        title: "the shared compiler cache serves builders' trees little of what their tasks did not change"
             .to_owned(),
         note: said.clone(),
-        asks: "The counts are the `hits` and `misses` of the event logs' `Phase` rows with step `shared-build`. Find the lowest crate whose \
+        asks: "What parts the trees' libraries is found and mended. The counts are the `hits` and `misses` of the event logs' `Phase` rows with step `shared-build`. Find the lowest crate whose \
                `.rmeta` under `~/.cache/l7r-cargo-target/<tree>/debug/deps/` differs between two trees of one base: its `.d` file names what \
                it read, its last lines the variables compiled in. The commit that began it is one of the hour in which the share fell. Mend \
                that and every other crate that shares the cause."

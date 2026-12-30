@@ -212,7 +212,7 @@ pub fn reserve(d: &Path, tid: &str) -> Result<(), String> {
 pub fn file(
     root: &Path,
     kind: Kind,
-    title: &str,
+    (title, about): (&str, &str),
     call: &str,
     items: &[Item],
 ) -> Result<String, String> {
@@ -228,7 +228,7 @@ pub fn file(
             format!("another filing still holds {at} after {LOCK_WAIT_S} s: run this again")
         })?;
     let id = next_standalone(root, &dir);
-    let text = written(&id, kind, title, call, items);
+    let text = written(&id, kind, (title, about), call, items);
     task_file::read(&id, &text).map_err(|faults| faults.join("; "))?;
     reserve(&dir, &id)?;
     let path = dir.join(format!("{id}.md"));
@@ -243,8 +243,18 @@ pub fn file(
 }
 
 // The task's file.
-fn written(id: &str, kind: Kind, title: &str, call: &str, items: &[Item]) -> String {
-    let mut fields = vec![("id", id), ("title", title)];
+fn written(
+    id: &str,
+    kind: Kind,
+    (title, about): (&str, &str),
+    call: &str,
+    items: &[Item],
+) -> String {
+    let mut fields = vec![
+        ("id", id),
+        ("title", title),
+        (task_file::DESCRIPTION, about),
+    ];
     fields.extend(kind.fields());
     let one_line = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
     let held: String = items
@@ -279,9 +289,10 @@ pub fn checks_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String
 fn builders_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, String> {
     let number = feature.split('-').next().unwrap_or_default();
     let n = items.len();
-    let title = format!("the implementation check that F{number} closed without: {n} question(s) it changed, each read beside the code that decides it");
+    let title = format!("the implementation check that F{number} closed without, {n} question(s)");
+    let about = "Each question the feature changed is read beside the code that decides it, and the page or the claim still missing is written.";
     let call = format!("Feature {feature} closed with its findings on these questions not yet compared with our code. It is documentation, not research: it reads our own pages beside our own code and looks up no source. For each, `make impl-check F={number}` says what is owed: the code that decides it cites the page, or, where none does, a line in the feature's `implementation-check.md` says so with what was searched. A claim this task writes owes its impl-drift check, which the session runs and no builder: this task is done without it. The call made meanwhile is that the code stands as it is. A page whose finding the code departs from shows it wrong: that is a task on the map, and never reopens the feature.");
-    let id = file(root, Kind::Documentation, &title, &call, items)?;
+    let id = file(root, Kind::Documentation, (&title, about), &call, items)?;
     Ok(format!("{id} filed: it holds the implementation check of {n} question(s) that {feature} closes without"))
 }
 
@@ -290,9 +301,10 @@ fn builders_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
 fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, String> {
     let number = feature.split('-').next().unwrap_or_default();
     let n = items.len();
-    let title = format!("the claims round that F{number} closed without: the claims citing {n} question(s) it changed are owed their impl-drift check, the session's own work and no builder's");
+    let title = format!("the claims round that F{number} closed without, on {n} question(s)");
+    let about = "The claims citing the questions the feature changed are owed their impl-drift check, the session's own work and no builder's.";
     let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, impl-drift, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.");
-    let id = file(root, Kind::Documentation, &title, &call, items)?;
+    let id = file(root, Kind::Documentation, (&title, about), &call, items)?;
     if let Some(common) = karo_text::layout::common_dir(root) {
         let name = format!("{} {id}", karo_text::names::STANDALONE);
         let why = "a claims round, which no builder may run";

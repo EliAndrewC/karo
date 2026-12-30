@@ -7,7 +7,7 @@ use karo_text::names::STANDALONE;
 use karo_text::py_text::is_standalone;
 
 use crate::features::lookup::{feature as found, At};
-use crate::features::{successors, tasks::open_text};
+use crate::features::{successors, task_words::ABOUT, tasks::open_text};
 
 use super::{of, tagged};
 
@@ -21,7 +21,7 @@ const WORDS: &str = "the close-out of ";
 #[must_use]
 pub fn title(feature: &str, task: &str, ident: &str) -> String {
     tagged(
-        &format!("[kind: docs/tooling] {WORDS}{feature} {task}, the conversion of `{ident}`: its checks, fix rounds and record, by docs/process/procedures/{NAME}.md"),
+        &format!("[kind: docs/tooling] {WORDS}{feature} {task}, the conversion of `{ident}`{ABOUT}its checks, fix rounds and record, by docs/process/procedures/{NAME}.md"),
         NAME,
     )
 }

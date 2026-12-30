@@ -124,8 +124,7 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
         key: format!("{KIND} {}", super::stamp(*to)),
         mark: KIND.to_owned(),
         hook: String::new(),
-        title: "a builder built a tool its task had not changed, which a kept build should have spared: what took it past the kept build \
-                is found and mended"
+        title: "a builder built a tool its task had not changed, which a kept build should have spared"
             .to_owned(),
         note: format!("a tool its task had not changed was built: {builds}"),
         asks: "Each build is a `tool-build` row of the event logs, its `kept_why` the reason the launcher gave (`tools_spare_build` in \

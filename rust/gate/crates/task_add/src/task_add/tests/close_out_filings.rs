@@ -102,9 +102,18 @@ pub(super) fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
     let (mut words, mut env) = (Vec::new(), Vec::new());
     // the values of two words
     let mut head = head.to_owned();
-    for name in ["TYPE", "SORT", "LANDS_CODE", "SPEEDUP"] {
+    for name in [
+        "TYPE",
+        "SORT",
+        "LANDS_CODE",
+        "SPEEDUP",
+        "DESCRIPTION",
+        "DETAILS",
+    ] {
         if let Some((before, after)) = head.clone().split_once(&format!(" {name}=\"")) {
             let (value, rest) = after.split_once('"').unwrap();
+            // a place left for the builder who runs it is filled in
+            let value = if value.starts_with('<') { "why" } else { value };
             env.push((format!("TASK_{name}"), value.to_owned()));
             head = format!("{before}{rest}");
         }
@@ -139,8 +148,8 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     }
     // both ranks a code fault is filed with
     for rank in [
-        " BLOCKING=0 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
-        " DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
+        " BLOCKING=0 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" DESCRIPTION=\"",
+        " DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" DESCRIPTION=\"",
     ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }

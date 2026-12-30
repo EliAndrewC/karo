@@ -90,7 +90,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
         return Filing {
             key: format!("pace-{figure}-{utc}"),
             mark: format!("the look at finished tasks, {figure} and what it was to lower"),
-            title: format!("{unmended}, and the look's reader gave no answer: find what still holds it up and mend it ({page})"),
+            title: format!("no look shows {figure} lower, though the task that was to lower it is closed"),
             note: format!("{unmended}, unanswered: {page}"),
             asks: "Read the page as `.claude/agents/pace-look.md` says and do what the closed task was to. It is done when the figure has fallen.".to_owned(),
             ..Filing::default()
@@ -101,7 +101,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
         return Filing {
             key: format!("pace-{figure}-{utc}"),
             mark: format!("the look at finished tasks, the step {figure}"),
-            title: format!("{figure} took {of} {stands}, and the look's reader gave no answer: find why, and make it take what it should ({page})"),
+            title: format!("the step {figure} is past what it should take, or nothing says what that is"),
             note: format!("{figure} took {of} {stands}, unanswered: {page}"),
             asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer asks of the step.".to_owned(),
             ..Filing::default()
@@ -110,7 +110,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     Filing {
         key: format!("pace-{figure}-{utc}"),
         mark: format!("the look at finished tasks, {figure}"),
-        title: format!("{figure} was past its limit in the look of {utc} and its reader gave no answer: find the cause and mend it ({page})"),
+        title: format!("{figure} is past its limit in the look at finished tasks"),
         note: format!("{figure} past its limit{of} at {utc}, unanswered: {page}"),
         asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer names the figure.".to_owned(),
         ..Filing::default()

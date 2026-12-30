@@ -68,9 +68,9 @@ fn late() -> Filing {
     Filing {
         key: "setting-trials-late".to_owned(),
         mark: "a setting's trial gets no look".to_owned(),
-        title: "a setting's trial is hours past its look and has no line: find why (karo-lane/trials/look.out) and mend it".to_owned(),
+        title: "a setting's trial is hours past its look and has no line".to_owned(),
         note: "make trials lists the trials that are due".to_owned(),
-        asks: "It is done when make trials shows no trial as due.".to_owned(),
+        asks: "Find why (karo-lane/trials/look.out) and mend it. It is done when make trials shows no trial as due.".to_owned(),
         ..Filing::default()
     }
 }
