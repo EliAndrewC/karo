@@ -1,5 +1,6 @@
 // WHAT A TOOL CALL WAS FOR, for `make ttt`: read from its command by rule.
 
+use super::super::super::super::shared::program;
 use super::super::super::read::Call;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -131,7 +132,7 @@ pub fn kind(call: &Call) -> Kind {
         Kind::Review
     } else if writes(said) || said.contains("<<") && said.contains("karo-reports") {
         written()
-    } else if ["sleep", "until", "while"].iter().any(|w| runs(w)) || bare.contains("tail --pid") {
+    } else if ["sleep", "until", "while"].iter().any(|w| runs(w)) || program::tail_waits(&bare) {
         Kind::Wait
     } else if ["python3", "bash", "cargo", "timeout"]
         .iter()

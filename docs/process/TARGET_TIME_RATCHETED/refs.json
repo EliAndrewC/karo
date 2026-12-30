@@ -50,6 +50,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/measure_where/src/measure/shared/program.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -366,6 +370,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S899"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1092"
     },
     {
@@ -519,6 +527,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2988"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3011"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -995,6 +1007,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2988"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3011"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",

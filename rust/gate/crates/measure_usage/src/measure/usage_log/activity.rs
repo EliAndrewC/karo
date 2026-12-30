@@ -73,7 +73,7 @@ fn of_command(command: &str) -> &'static str {
         FILING
     } else if runs(&checks)
         // a wait on a build that goes on past its call
-        || command.contains("tail --pid")
+        || program::tail_waits(command)
         || program::class(command).0 == "cargo, called directly"
     {
         CHECKS
@@ -115,6 +115,7 @@ mod tests {
             ("Bash", "make rust-test CRATE=x", CHECKS),
             ("Bash", "make map N=3", CHECKS),
             ("Bash", "timeout 170 tail --pid=12 -f /dev/null", CHECKS),
+            ("Bash", "timeout 100 tail -f /dev/null; cat out", CHECKS),
             ("Bash", "cargo build", CHECKS),
             ("Edit", "/t/a.rs", EDITING),
             ("Bash", "cat > a.rs <<'E'\nmake land\nE", EDITING),

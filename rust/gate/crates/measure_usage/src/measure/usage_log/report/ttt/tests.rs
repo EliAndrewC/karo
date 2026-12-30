@@ -547,6 +547,7 @@ fn what_a_call_was_for_is_read_from_its_command() {
             Kind::Report,
         ),
         ("Bash", "tail --pid=3 -f /dev/null", Kind::Wait),
+        ("Bash", "timeout 100 tail -f /dev/null; cat a", Kind::Wait),
         ("Bash", "make figures", Kind::Own),
         ("Bash", "grep -n x src/a.rs", Kind::Read),
         ("Bash", "make plan-section T=S1", Kind::Read),

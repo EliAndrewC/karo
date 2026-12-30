@@ -139,3 +139,11 @@
   a suite run by hand has none.
 - **Rejected**: all Python told as a script. A `python3 -` on standard input is mostly an edit of files.
 - **Reopens**: a look whose reader finds under `files-min` a call that ran a Python file or a hook suite.
+
+## 2026-12-30: a wait by a follow of `/dev/null` is a wait (S3011)
+
+- **Weighed**: a further attempt after S2787 and S2988, not enough because of a plain bug: a wait was known by `sleep` or `tail --pid` alone, so
+  `timeout 100 tail -f /dev/null` was told as reading files. S899 had some 18.0 min so.
+- **Taken**: `finished_tasks_looked_at` tells a `tail` that follows `/dev/null` as a wait, and the usage log and `make ttt` ask the same function.
+- **Rejected**: every `tail -f` told as a wait. One that follows a log under a `timeout` also prints what it reads.
+- **Reopens**: a look whose reader finds under `files-min` a call of 60 s or more that only waited.

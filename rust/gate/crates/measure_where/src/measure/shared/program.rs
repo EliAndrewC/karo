@@ -9,7 +9,7 @@ use fancy_regex::Regex;
 use karo_base::make::{invoked, DEFAULT_GOAL};
 use std::sync::LazyLock;
 
-// A wait loop, or a `tail --pid` on a process: it does no work; the time it holds is booked, as blocking, to what it waited on.
+// A wait loop, or a `tail` that waits (`--pid` on a process, or a follow of `/dev/null`, which ends by its timeout): it does no work; the time it holds is booked, as blocking, to what it waited on.
 pub const WAIT: &str = "wait loops (held open, no work)";
 // The main session's wait on a detached page-session queue.
 pub const PAGE_WAIT: &str = "wait loops on page sessions (held open, no work)";
@@ -24,8 +24,11 @@ const SHELL: &str = "shell reads and file edits";
 
 static WAIT_LOOP: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:\b(?:until|while)\b[\s\S]*\bsleep\b|(?:^|[;&|(]\s*|\s)sleep\s+\d)"));
-static TAIL_PID: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:^|[;&|(]\s*|\s)tail\s+(?:[^\s;&|]+\s+)*?--pid[=\s]"));
+static TAIL_WAIT: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?:^|[;&|(]\s*|\s)tail\s+(?:[^\s;&|<>]+\s+)*?(?:--pid[=\s]|(?:-[a-zA-Z0-9]*[fF]|--follow(?:=\w+)?)\s+(?:[^\s;&|<>]+\s+)*?/dev/null(?:$|[\s;&|)]))",
+    )
+});
 // A file of a scratch place: the only places a script of one's own is written to.
 const OWN_PLACES: [&str; 3] = ["/tmp/", "/ext/builds/scratch/", "karo-handoffs/"];
 static OWN_RUN: LazyLock<Regex> = LazyLock::new(|| {
@@ -63,7 +66,7 @@ pub fn class(command: &str) -> (&'static str, String) {
             (WAIT, "a wait loop (until/while/sleep)".to_owned())
         };
     }
-    if command.contains("--pid") && matches!(TAIL_PID.is_match(command), Ok(true)) {
+    if tail_waits(command) {
         return (WAIT, "a wait loop (until/while/sleep)".to_owned());
     }
     if command.contains("run.sh") && matches!(SCRATCH.is_match(command), Ok(true)) {
@@ -90,6 +93,15 @@ pub fn class(command: &str) -> (&'static str, String) {
         _ => "fetching and extracting sources",
     };
     (cat, w)
+}
+
+// Whether `command` holds a `tail` that only waits.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+#[must_use]
+pub fn tail_waits(command: &str) -> bool {
+    (command.contains("--pid") || command.contains("/dev/null"))
+        && command.contains("tail")
+        && matches!(TAIL_WAIT.is_match(command), Ok(true))
 }
 
 // The make targets whose command's words a report reads, for the task, the tree or the commit they name.
@@ -177,6 +189,13 @@ mod tests {
             ("sleep 400", WAIT, "a wait loop (until/while/sleep)"),
             ("cd /c && timeout 170 tail --pid=12 -f /dev/null; git log", WAIT, "a wait loop (until/while/sleep)"),
             ("tail -s 5 --pid 12 -f out.log", WAIT, "a wait loop (until/while/sleep)"),
+            ("timeout 100 tail -f /dev/null; cat /tmp/s/out", WAIT, "a wait loop (until/while/sleep)"),
+            ("cd /c && timeout 60 tail -s 1 -qF /dev/null", WAIT, "a wait loop (until/while/sleep)"),
+            ("timeout 60 tail --follow=name /dev/null && ls", WAIT, "a wait loop (until/while/sleep)"),
+            // a `/dev/null` written to, or read without following, holds nothing
+            ("tail -f x.log > /dev/null", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
+            ("tail -n 3 a.log 2>/dev/null; tail -f a.log 2>/dev/null", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
+            ("tail -n 3 /dev/null", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             ("timeout 590 bash /tmp/532-t38-test.sh > /tmp/o 2>&1", OWN_SCRIPT, "a script of its own"),
             ("cd /c && bash -e /ext/builds/scratch/s1/census.sh", OWN_SCRIPT, "a script of its own"),
             ("timeout -k 5 60 /w/.git/karo-handoffs/s1/try.sh", OWN_SCRIPT, "a script of its own"),
