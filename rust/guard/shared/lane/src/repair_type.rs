@@ -54,6 +54,10 @@ pub const WHY_ENDED: &str = "ended";
 // under `main` and handed out at `staging`'s tip as develop's own red is, open until answered. Without it such a red would be
 // taken as the answered repair's, and develop would stand still with nothing naming it.
 pub const WHY_HAND_INS: &str = "hand-ins";
+// The `why` of the one repair a red promotion files: the whole of `staging`, which its builder makes green and lands by
+// `make promotion-fix`, nothing of it ejected. Filed with no `eject` line and no task, its batch the red `check-<n>`, held under `main`
+// and handed out at `staging`'s tip as develop's own red is, open until answered.
+pub const WHY_PROMOTION: &str = "promotion";
 // The `why` of an ejection that reverts nothing, because the stacked revert, of the change with those that rest on it, would
 // reach past the change's own files, or because `develop` holds the change already (`on_top` in
 // `rust/gate/crates/land_carry/src/eject_revert.rs`). Its `eject` line ejects nothing, as that of a revert that cannot be made
@@ -170,11 +174,12 @@ impl Repair {
         // Only a gate's red units name crates. An arbiter's units are its ruling's words (`continue: fix the test`), and an
         // integrate entry's are its conflicting files, its carry's stop lines or its push line, whatever their last word. The
         // integrate entries below are the exceptions, their units the gate's: a red merge that took main, a red alone batch's
-        // gate, develop's own red and the hand-ins'. An `on-top` entry's units are a red's too, and name no crate here.
+        // gate, develop's own red, the hand-ins' and a red promotion's. An `on-top` entry's units are a red's too, and name no crate here.
         let red_main = (self.why == "main" && self.main.is_empty())
             || (self.alone() && self.why == "red")
             || self.why == WHY_DEVELOP
-            || self.why == WHY_HAND_INS;
+            || self.why == WHY_HAND_INS
+            || self.promotion();
         let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
         } else {
@@ -212,6 +217,12 @@ impl Repair {
     #[must_use]
     pub fn ruled_on_top(&self) -> bool {
         self.kind == INTEGRATE && self.why == "arbiter"
+    }
+
+    // Whether it is a red promotion's one repair ([`WHY_PROMOTION`]), which `make promotion-fix` lands and no hand-in does.
+    #[must_use]
+    pub fn promotion(&self) -> bool {
+        self.kind == INTEGRATE && self.why == WHY_PROMOTION
     }
 
     // What its fresh builder reads first, as the brief and the offer name it: the gate's output, or for an arbiter's repair the
@@ -297,7 +308,7 @@ impl Repair {
                 );
             }
             // each of these is a red, so its attempt is, or opens with, the output of the gate that found it
-            WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP | WHY_UNNAMED => {
+            WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP | WHY_PROMOTION | WHY_UNNAMED => {
                 return format!("the gate's output {}", self.attempt)
             }
             // a spent fix-up's stopping findings, read from the findings log by their units

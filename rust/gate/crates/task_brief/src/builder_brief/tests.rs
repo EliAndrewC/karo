@@ -825,6 +825,8 @@ mod offered;
 mod owed;
 // a tagged task's brief carries its procedure, after its opening check
 mod procedure;
+// a red promotion's one repair
+mod promotion;
 mod repairs;
 mod runner;
 // a fix round of a conversion reads the conversion's source notes

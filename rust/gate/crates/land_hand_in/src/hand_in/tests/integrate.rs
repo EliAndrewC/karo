@@ -280,6 +280,29 @@ fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     plain(&root, &tree, ("r1", "main"), &staging);
 }
 
+// A red promotion's repair is no hand-in: refused, its command named, `staging` where it was and the entry open. A merge that command
+// left in progress stays in progress. Would catch a fix put on `staging` alone, `develop` still red and the entry answered.
+#[test]
+fn a_red_promotion_s_repair_is_refused_and_its_command_named() {
+    let (_dir, root, tree, staging, main) = main_world("integrate-promotion", false);
+    let entry = "{\"utc\": \"2026-12-30T21:00:00Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-7\", \"why\": \"promotion\", \"units\": [], \"attempt\": \"a\"}\n";
+    put(&root, ".git/karo-lane/repairs.jsonl", entry);
+    let at = git(&tree, &["rev-parse", "--absolute-git-dir"]);
+    let merging = Path::new(&at).join("MERGE_HEAD");
+    std::fs::write(&merging, format!("{main}\n")).unwrap();
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "holds the repair of a red promotion (r1)");
+    has(
+        &said.stderr,
+        "make promotion-fix MSG=\"<what was mended>\"\n",
+    );
+    assert_eq!(tip(&root), staging);
+    assert!(merging.is_file() && tree.join("rust/fix.rs").is_file());
+    assert_eq!(repairs::open(&root.join(".git")).len(), 1);
+}
+
 // A fix repair with no task, its ejected change a session's hand carry, is held under `main` as a red merge's is (by the queue's
 // reader) and handed in the same way: the change and its fix one plain commit on `staging`'s tip, the entry answered.
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.

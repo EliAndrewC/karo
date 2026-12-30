@@ -276,6 +276,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/promotion.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs",
     "rust/guard/session/src/guards/builder_brief_hooks.rs",
@@ -3724,6 +3725,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/promotion.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",

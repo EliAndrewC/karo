@@ -19,6 +19,18 @@ fn small_beside(r: &Repair) -> &'static str {
     }
 }
 
+// A red promotion's line: what is red, and that the tree is the whole of `staging`, taken once.
+fn promotion_line(r: &Repair) -> String {
+    format!(
+        "REPAIR {} (batch {}, integrate: red promotion). RED: {}{}. Your tree is the whole of staging, taken once: take no newer one. Mend every red, whichever change brought it. Read first: {}",
+        r.id,
+        r.batch,
+        shown_reds(&r.units).join("; "),
+        more_reds(r),
+        r.read()
+    )
+}
+
 // A staged integrate repair's line: where the tree stands and what stands in it, or none where `r` is no such entry.
 fn staged_line(r: &Repair) -> Option<String> {
     let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
@@ -129,6 +141,9 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
     if r.kind == repairs::FIXUP {
         return fixup_line(r);
     }
+    if r.promotion() {
+        return promotion_line(r);
+    }
     if let Some(line) = staged_line(r).filter(|_| r.kind == repairs::INTEGRATE) {
         return line;
     }
@@ -209,11 +224,21 @@ pub(super) fn shown_reds(units: &[String]) -> Vec<String> {
     first.into_iter().chain(rest).take(REDS).cloned().collect()
 }
 
+// A red promotion's STOP POINT, CHECKS and HAND IN lines: one command, `make promotion-fix`, checks the tree and lands it, so no
+// plan section, review or `make builder-done` stands in them. The steps are its page's.
+pub(super) const PROMOTION_STOP: &str = "STOP POINT (promotion fix): every red mended or its wrong commit taken out, and `make promotion-fix` done. No plan section, `make decide`, plan review or claims step.";
+pub(super) const PROMOTION_CHECKS: &str =
+    "CHECKS: `make promotion-fix` runs promotion's own, only what is not green on this code yet.";
+pub(super) const PROMOTION_HAND_IN: &str = "HAND IN last: `make promotion-fix MSG=\"<what was mended>\"`, never `make builder-done`. A red or a hold: mend, rerun. A conflict: resolve, `git add`, rerun.";
+
 // The parts of [`repair_line`] that grow with the entry, in the order they are cut where the block is too long: a fix-up's refused
-// rows, then its reds; any other's reading.
+// rows, then its reds; a red promotion's reds, then its reading; any other's reading.
 pub(super) fn grown(r: &Repair) -> Vec<String> {
     if r.kind == repairs::FIXUP {
         return vec![refused_rows(r), shown_reds(&r.units).join("; ")];
+    }
+    if r.promotion() {
+        return vec![shown_reds(&r.units).join("; "), r.read()];
     }
     vec![r.read()]
 }
@@ -227,15 +252,18 @@ fn refused_rows(r: &Repair) -> String {
     })
 }
 
+// How many reds of `r` its line leaves to the gate's output; empty where it names all.
+fn more_reds(r: &Repair) -> String {
+    match r.units.len().saturating_sub(REDS) {
+        0 => String::new(),
+        more => format!(" (+{more} more, in the gate's output)"),
+    }
+}
+
 // The block's line for a batch's fix-up: where the tree stands, what is red, and what is read first.
 fn fixup_line(r: &Repair) -> String {
     let shown = shown_reds(&r.units);
-    let more = r.units.len().saturating_sub(REDS);
-    let rest = if more == 0 {
-        String::new()
-    } else {
-        format!(" (+{more} more, in the gate's output)")
-    };
+    let rest = more_reds(r);
     let refused = refused_rows(r);
     // The lane's lint head start - clippy's machine fixes and the format of the red crates - is taken before any folded commit. A
     // superseded fix-up the lane folded into this one is a head start too, its parked commit named so that nobody has to relay it

@@ -336,7 +336,13 @@ fn block(
     };
     let kind = (a.kind, builder_pool::is_light(tree));
     let (first_tier, wait) = checks_line::first_tier(kind, tier.at_builder(), fixing, crates);
+    // a red promotion's builder has a page, a check and a hand-in of its own
+    let promotion = fixing.is_some_and(Repair::promotion);
     let (stop, checks) = match a.kind {
+        _ if promotion => (
+            repair_lines::PROMOTION_STOP.to_owned(),
+            format!("{}{}", repair_lines::PROMOTION_CHECKS, checks_line::CHECK_WAIT),
+        ),
         // the tick at the landing asks every task's section, a measurement's too, so the measurement writes it and has it reviewed:
         // one rule for every kind's landing
         "measurement" => (
@@ -397,7 +403,11 @@ fn block(
         // the rules every builder holds and its own kind's part, never the session's whole rules file, which nearly every builder
         // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
         // a measurement has no page of its own: its lines here and its question list say what it needs
-        if a.kind == "measurement" { String::new() } else { format!(", {}.md", a.kind) },
+        match a.kind {
+            _ if promotion => ", promotion-fix.md".to_owned(),
+            "measurement" => String::new(),
+            kind => format!(", {kind}.md"),
+        },
         // what only some builders need stands in a page only their brief names
         if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
@@ -471,7 +481,9 @@ fn block(
         (_, true) => "review CLEAR",
         (_, false) => "the checks clean",
     };
-    if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
+    if promotion {
+        let _ = writeln!(out, "{}", repair_lines::PROMOTION_HAND_IN);
+    } else if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
         let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {} onto it. A refusal: answer, rerun.", named.hand_in, r.at);
     } else {

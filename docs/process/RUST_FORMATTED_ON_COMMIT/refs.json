@@ -201,6 +201,10 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs"
     },
     {

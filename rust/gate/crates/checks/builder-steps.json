@@ -1292,6 +1292,7 @@
         "measure-compare",
         "plan-delta",
         "plan-section",
+        "promotion-fix",
         "sampler-report",
         "task-add",
         "task-time",
@@ -1457,6 +1458,37 @@
         "tier-review"
       ],
       "bytes": 5340
+    },
+    {
+      "step": "read: docs/instructions/builder/promotion-fix.md",
+      "until": "for good",
+      "does": "read by the one builder of a red promotion, with the commands it names",
+      "catches": "a red promotion searched for its commit by further runs, or its fix starved by newer work taken in",
+      "seen": "75 of the 254 red promotions from 2026-12-16 to 2026-12-30 took two or more further runs, 1.1 minutes in the middle from a red to the end of its handling and 18.4 at the 90th percentile (specs/open/features/533-red-promotion-fixed-whole/agreed.md)",
+      "faults": {
+        "what": "a red promotion that took two or more further runs",
+        "count": 75,
+        "days": 14,
+        "when": "without",
+        "min_each": 1.1,
+        "from": "specs/open/features/533-red-promotion-fixed-whole/agreed.md"
+      },
+      "minutes_day": 0.3,
+      "gb_min_day": 0,
+      "runs_day": 18,
+      "waited": "blocking",
+      "measured": "GUESS: reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.8 s, times the 18 red promotions of a day (254 in 14 days); no wait in it",
+      "later": "It is promotion's own step: the builder it is for does what promotion's search did, and must know before it begins that staging is taken once and that one command checks and lands its tree. No other builder reads it.",
+      "approved": "the GM, 2026-12-30, of this builder's checklist: \"probably assembled from maybe a combination of other checklists\", \"some of it is probably specific to what it is doing\" (533's spec, FR-013)",
+      "logged": [],
+      "commands": [
+        "builder-checks",
+        "builder-done",
+        "promotion-fix",
+        "rust-test",
+        "task-add"
+      ],
+      "bytes": 2641
     },
     {
       "step": "read: docs/instructions/builder/repair.md",

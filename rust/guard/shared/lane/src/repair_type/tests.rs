@@ -70,7 +70,7 @@ fn only_a_gate_s_red_names_crates() {
         },
     ];
     assert!(none.iter().all(|r| r.crates().is_empty()));
-    for why in ["main", "red", WHY_DEVELOP, WHY_HAND_INS] {
+    for why in ["main", "red", WHY_DEVELOP, WHY_HAND_INS, WHY_PROMOTION] {
         assert_eq!(on_main(why, &unit).crates(), ["rust/a"], "{why}");
     }
 }
@@ -101,6 +101,14 @@ fn an_alone_batch_s_entry_is_the_one_under_main_red_in_its_review_gate_or_push()
     assert!(!on_main(WHY_SPENT, &[]).alone());
 }
 
+// A red promotion's repair is the integrate entry of that `why` alone: another kind's would lose its own hand-in.
+#[test]
+fn a_red_promotion_s_repair_is_an_integrate_entry_of_its_why() {
+    assert!(on_main(WHY_PROMOTION, &[]).promotion());
+    assert!(!on_main(WHY_DEVELOP, &[]).promotion());
+    assert!(!repair("fix", WHY_PROMOTION, &[]).promotion());
+}
+
 // An arbiter's repair: its ruling and the red attempts, the second in the first's directory by its name alone.
 #[test]
 fn an_arbiter_s_repair_reads_its_ruling_and_the_red_attempts() {
@@ -125,7 +133,14 @@ fn an_arbiter_s_repair_reads_its_ruling_and_the_red_attempts() {
 fn a_red_or_a_merge_s_red_is_read_from_the_gate_s_output() {
     let gate = "the gate's output /a/1.log";
     assert_eq!(repair("fix", "red", &["x"]).read(), gate);
-    for why in ["red", "main", WHY_DEVELOP, WHY_HAND_INS, WHY_ON_TOP] {
+    for why in [
+        "red",
+        "main",
+        WHY_DEVELOP,
+        WHY_HAND_INS,
+        WHY_ON_TOP,
+        WHY_PROMOTION,
+    ] {
         assert_eq!(on_main(why, &["x"]).read(), gate, "{why}");
     }
     // develop's shared tools that do not build: what failed is named beside the build's output

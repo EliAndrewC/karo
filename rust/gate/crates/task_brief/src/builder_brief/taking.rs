@@ -60,6 +60,7 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
         //   refused while main does not merge onto develop, and develop cannot move until this repair is made;
         // - the hand-ins' red behind a red merge of main: the code it mends is on `staging` alone;
         // - an eject whose stacked revert reached past its files: nothing is reverted;
+        // - a red promotion: the whole of `staging`, as it stands;
         // - the round arbiter's ruling on a change nothing reverted: `staging` holds the change.
         _ if r.alone()
             || r.ruled_on_top()
@@ -68,6 +69,7 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
                 staged::WHY_SPENT,
                 staged::WHY_HAND_INS,
                 staged::WHY_ON_TOP,
+                staged::WHY_PROMOTION,
             ]
             .contains(&r.why.as_str()) =>
         {

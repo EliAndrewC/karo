@@ -16,6 +16,8 @@
 //     holds that main ([`CLOSES_ON_DEVELOP`]).
 //   Such an entry is no task's work, and a feature it names says only where it was filed. So its id stands as its task and [`MAIN_KEY`]
 //   as its feature: the pool holds its tree under those two, and frees it at the hand-in, there being no `tasks.md` to tick.
+// - [`WHY_PROMOTION`], open by [`main_open`] until it is answered: a red promotion's one repair, the whole of `staging` in one tree.
+//   `make promotion-fix` lands it, and `make builder-done` refuses it.
 // - `revert` (`cannot` in `rust/gate/crates/land_carry/src/eject_revert.rs`): an `eject` line names it, so rules 1-4 read it. It is briefed
 //   as a fix, read from the revert's output and the paths it stopped at ([`Repair::read`]).
 // - [`WHY_ON_TOP`] (`on_top` in the same file): a change that is mended on top and not reverted, because its revert would have reached
@@ -38,7 +40,8 @@ use serde_json::Value;
 
 use super::Repair;
 pub use karo_lane::repair_type::{
-    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT, WHY_UNNAMED,
+    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_PROMOTION, WHY_SPENT,
+    WHY_UNNAMED,
 };
 use karo_text::names::STAGING;
 
@@ -193,13 +196,20 @@ pub(super) fn hold_open(
     })
 }
 
-// Whether `e` is a `main` entry, or one of the `why`s read by the same rule: [`WHY_DEVELOP`], [`WHY_SPENT`], [`WHY_ENDED`] and
-// [`WHY_HAND_INS`].
+// Whether `e` is a `main` entry, or one of the `why`s read by the same rule: [`WHY_DEVELOP`], [`WHY_SPENT`], [`WHY_ENDED`],
+// [`WHY_HAND_INS`] and [`WHY_PROMOTION`].
 pub(super) fn is_main(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE
-        && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED, WHY_HAND_INS]
-            .iter()
-            .any(|w| e["why"] == *w)
+        && [
+            MAIN_KEY,
+            WHY_DEVELOP,
+            WHY_SPENT,
+            WHY_ENDED,
+            WHY_HAND_INS,
+            WHY_PROMOTION,
+        ]
+        .iter()
+        .any(|w| e["why"] == *w)
 }
 
 // The `main` entry `e` as a repair, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and, for a conflict

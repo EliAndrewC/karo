@@ -65,6 +65,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/told.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/told/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/promotion.rs",
     "rust/gate/crates/task_brief/src/tree_tests/rehand.rs",
     "rust/gate/crates/task_tree/src/builder_tree/grow.rs",
     "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
@@ -258,6 +259,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/promotion.rs",
       "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
     },
     {

@@ -28,7 +28,7 @@ use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::{lines_with, mooted, write};
-use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP};
+use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP, WHY_PROMOTION};
 
 // The event of the correctness tier's line on a hand-in held short of the snapshot (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`
 // writes it). A line of this event with no `tier` is the batch former's, on a hand-in that a batch was cut short of
@@ -78,7 +78,7 @@ pub fn red_lints(common: &Path, tree: &Path) -> Vec<String> {
 pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
     let entry = &held(common, tree)?;
     let repair = entry["repair"].as_str()?;
-    let waits = entry["why"] == WHY_DEVELOP || {
+    let waits = entry["why"] == WHY_DEVELOP || entry["why"] == WHY_PROMOTION || {
         let tokens = [
             "\"event\":\"waits\"",
             "\"event\":\"snapshot\"",

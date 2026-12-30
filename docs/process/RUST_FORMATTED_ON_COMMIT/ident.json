@@ -64,6 +64,10 @@
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs::an_edit_made_while_a_file_is_formatted_is_kept",
       "why": "make format FILE= writing over no edit made meanwhile, which is no commit's"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs::a_red_promotion_s_repair_is_refused_and_its_command_named",
+      "why": "a hand-in refused before any commit is made, so nothing is formatted"
     }
   ]
 }

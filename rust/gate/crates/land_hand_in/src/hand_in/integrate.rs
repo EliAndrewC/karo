@@ -15,6 +15,7 @@
 // own base as the lane made it; that work is first committed there and carried onto `staging`'s tip ([`based`]). The steps:
 //
 // 1. The entry must still be open as the queue reads it (`repairs::open`), else the hand-in is refused with nothing done.
+//    A red promotion's entry is refused too: `make promotion-fix` checks and lands it.
 // 2. The operation left in progress in the tree ([`OPS`]) is quit, which keeps the index, the files and any unmerged path. The
 //    commit's parents come from the entry and never from git's marker, so a builder who aborted or finished the merge by hand hands
 //    in the same merge.
@@ -101,6 +102,10 @@ pub(super) fn ready(f: &Found) -> Result<Result<Ready, Reply>, String> {
         let id = f.repair().unwrap_or_default();
         return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed for an integrate repair ({id}), and that entry is no longer open: answered already, or (a taking's conflict) staging holds that tip of main now. The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
     };
+    // asked before a merge in progress is quit, which that command goes on with
+    if r.promotion() {
+        return Ok(Err(said(format!("hand-in: refused - nothing done: {at} holds the repair of a red promotion ({}), which one command checks and lands: make promotion-fix MSG=\"<what was mended>\"\n", r.id), 2)));
+    }
     let dir = git_dir(tree)?;
     for (marker, op) in OPS {
         if dir.join(marker).exists() {

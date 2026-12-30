@@ -101,6 +101,10 @@ fn the_repair_of_a_red_develop_is_awaited_while_its_tree_is_held() {
     let w = world("awaited-develop", Some("r622"));
     filed(&w, "r622", "integrate", "develop");
     assert_eq!(awaited(&w.common, &w.tree).as_deref(), Some("r622"));
+    // a red promotion's one repair, which every promotion waits for
+    let red = world("awaited-promotion", Some("r623"));
+    filed(&red, "r623", "integrate", "promotion");
+    assert_eq!(awaited(&red.common, &red.tree).as_deref(), Some("r623"));
     // another tree holds nothing promotion waits for
     assert_eq!(awaited(&w.common, &w.common.join("b1")), None);
     // answered moot, develop's red waits for no builder
