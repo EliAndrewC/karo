@@ -414,8 +414,10 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     // at work, no hand-in under it: never stopped, its hand-in names the reds
     assert_eq!(appended(&common, &proc, key), Appended::AtWork);
     // its hand-in under way: never cut
-    fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
-    assert_eq!(appended(&common, &proc, key), Appended::Rides);
+    for hand_in in ["make builder-done T=r7 F=468", "make promotion-fix MSG=x"] {
+        fake(&proc, 5001, 5000, marker, hand_in);
+        assert_eq!(appended(&common, &proc, key), Appended::Rides, "{hand_in}");
+    }
     // its hand-in arrived at the batch's ref (the ref moved past the `fixup` line's base)
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "fix"]);
     fake(&proc, 5001, 5000, marker, "make builder-checks");

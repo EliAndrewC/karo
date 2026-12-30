@@ -13,12 +13,24 @@ use std::path::Path;
 use karo_gate_reviews::reviews::tier_review;
 
 use super::beside::Way;
-use super::{fetch, pass, Seen, Tier};
+use super::{fetch, pass, whole, Seen, Tier};
 use crate::log;
 
 // What the last pass that ran nothing had read; none where the next poll must look.
 #[derive(Debug, Default)]
-pub struct Rest(Option<Vec<String>>);
+pub struct Rest {
+    marks: Option<Vec<String>>,
+    // while a red promotion's repair is open, when it is to be told as late (`whole.rs`), which no mark moves
+    whole: Option<f64>,
+}
+
+impl Rest {
+    // Whether promotion waits for a red promotion's repair. The runner lives on for it, or the next promotion would wait for a hand-in.
+    #[must_use]
+    pub fn holds(&self) -> bool {
+        self.whole.is_some()
+    }
+}
 
 // One poll of the tier's runner: [`super::step`], its filings made on a thread beside each run, or nothing where nothing has moved since a pass that ran nothing.
 //
@@ -28,16 +40,22 @@ pub struct Rest(Option<Vec<String>>);
 pub fn polled(t: &Tier, seen: &mut Option<Seen>, rest: &mut Rest) -> Result<bool, String> {
     fetch(t);
     let now = marks(t.common);
-    if now.is_some() && rest.0 == now {
+    let late = rest.whole.is_some_and(|due| (t.now)() >= due);
+    if now.is_some() && rest.marks == now && !late {
         return Ok(false);
     }
-    rest.0 = None;
+    rest.marks = None;
+    rest.whole = whole::held(t)?;
+    if rest.holds() {
+        rest.marks = now;
+        return Ok(false);
+    }
     let ran = pass(t, seen, Way::AtOnce)?;
     let waiting = seen
         .as_ref()
         .is_some_and(|x| (t.now)() - x.since < t.wait_s);
     if !ran && !waiting {
-        rest.0 = now;
+        rest.marks = now;
     }
     Ok(ran)
 }

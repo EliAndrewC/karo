@@ -6,6 +6,8 @@
 // results are wanted. Where they do not, the snapshot cannot be promoted, and the run ends there: `red.rs` deals with the failure
 // as with any other, and the next snapshot shows what else is wrong.
 //
+// Where a red is given whole to one builder (`whole.rs`), `develop` is not asked and any failed quick check ends the run.
+//
 // The checks left so are named on the `run` line (`unrun`) beside what ended it (`ended`), so nothing takes them for passed.
 
 use std::path::Path;
@@ -15,7 +17,7 @@ use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::asked::{self, Answer};
-use super::{line, minutes_since, order, timed, untested, Tier, REPORTED};
+use super::{line, minutes_since, order, timed, untested, whole, Tier, REPORTED};
 use crate::attribute::alike::alike;
 
 // A snapshot about to be checked.
@@ -140,6 +142,10 @@ fn brought(t: &Tier, at: &At, failed: &[(&String, String)]) -> Result<Vec<String
     let mut mine = Vec::new();
     if failed.is_empty() {
         return Ok(mine);
+    }
+    // the one builder of a red mends `develop`'s own too
+    if whole::on(t.common) {
+        return Ok(failed.iter().map(|(target, _)| (*target).clone()).collect());
     }
     let tree = (t.tree)(at.d)?;
     let attempt = at.attempt.with_file_name(format!("{}-asked.log", at.id));

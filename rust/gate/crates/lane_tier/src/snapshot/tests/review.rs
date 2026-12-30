@@ -8,7 +8,10 @@ use super::*;
 // The clone's record at `review-tier` `staged-to-develop`.
 pub(super) fn staged_to_develop(w: &World) {
     let home = karo_lane_facts::knobs::clone_of(&w.common);
-    karo_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
+    karo_os::testkit::knobs::write(
+        &home,
+        r#"{"review-tier": {"state": "staged-to-develop"}, "red-promotion": {"state": "search"}}"#,
+    );
 }
 
 fn green() -> Make {

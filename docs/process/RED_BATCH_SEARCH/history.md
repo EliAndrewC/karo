@@ -81,3 +81,19 @@
 - **Measurements**: `measurements/2026-12-27/standalone-s2081-red-stands/results.md` - of 18 parts run in 7 searches it answers 6, all red when run, 19 of
   72 minutes.
 - **Reopens**: a change ejected by a search that took a red so and found not to be the cause.
+
+## A red promotion is not searched at all (2026-12-30, 533 T04)
+
+- **Weighed**: a further attempt after S2032, S2081, 525 T07, S2092 and S2460, not enough because other: each made the search ask less and kept it. The cause:
+  the runner had to learn which change is at fault before anybody began to mend.
+- **Weighed**: what a red promotion does next: the search as it stood, the search made quicker, or the whole of `staging` given to one builder; what
+  tells of a repair that does not come; and whether the old way can be put back.
+- **Rejected**: the search, quicker or not. Of 254 red promotions since 2026-12-16, 75 took two or more further runs and 140 ended with nothing
+  ejected (533 `agreed.md`). `red_stands_where_crates_unmoved` spared single runs of it (S2081), and the trouble went on.
+- **Rejected**: an ejection for lateness, or a newer `staging` taken in: the GM's words are that work arriving faster than it is mended would starve
+  promotion. So lateness is told, once, and nothing else is done for it.
+- **Rejected**: the search deleted in the same change. The setting `red-promotion` puts it back with no build, until 533 T06 takes both out.
+- **Taken**: `red_promotion_given_whole`.
+- **Measurements**: `specs/open/features/533-red-promotion-fixed-whole/measurements/2026-12-30/t05-before/results.md` - 258 reds, a median of 40.4
+  minutes to the whole batch on `develop`, 196.8 at the 90th percentile.
+- **Reopens**: the first 20 reds under it take no less than those 40.4 minutes in the middle.
