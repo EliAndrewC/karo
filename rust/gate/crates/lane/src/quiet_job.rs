@@ -1,7 +1,7 @@
 // `make quiet-job SCRIPT=<file> WHAT="<what it does>"`: a script run apart from the session, for work whose good end asks nothing of it
 // (a landing, a filing, a sweep). A command run in the session's background always wakes it at its end, whatever that end is. This one
-// runs detached: a good end is a line that owes nothing, kept in the lane's log alone, and a failure or a death wakes the session
-// (`karo_lane::quiet_job`). Work whose result the session needs is still run in its background.
+// runs detached: a good end is a line that owes nothing, kept in the lane's log alone, and a failure or a death is the session's to mend or
+// a helper's (`karo_lane::quiet_job::untold`). Work whose result the session needs is still run in its background.
 //
 // The session's scripts often go on past a filing that failed, say so in words and exit 0, which would hide it. So the script's `make` is
 // a stand-in ([`stand_in`]) that notes each make of a filing that failed, and strikes the note where the same is made again and goes well: a
@@ -71,7 +71,7 @@ pub(crate) fn start(
     match started {
         Ok(()) => reply(
             format!(
-                "quiet job started: {what} - a good end wakes nobody, a failure does; its output {}\n",
+                "quiet job started: {what} - a good end wakes nobody, a failure is told you at your next call; its output {}\n",
                 output(common, &id).display()
             ),
             String::new(),
@@ -151,6 +151,8 @@ pub(crate) fn work(
         dir(common).join(format!("{id}.unfiled")),
     );
     let path = std::env::var("PATH").unwrap_or_default();
+    // the hook's scripts take themselves away as they start
+    let _ = std::fs::copy(script, karo_lane::quiet_job::script(common, id));
     let ran = stand_in(&bin)
         .and_then(|()| std::fs::write(&notes, ""))
         .and_then(|()| std::fs::File::create(output(common, id)))

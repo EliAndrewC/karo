@@ -4,8 +4,8 @@
 use std::path::Path;
 
 use karo_gate_core::ci::fixtures::put;
-use karo_lane::lane_wake::{owes, take_unread_split};
-use karo_lane::quiet_job::{dir, output, FLAG};
+use karo_lane::lane_wake::take_unread_split;
+use karo_lane::quiet_job::{dir, output, script, untold, FLAG};
 
 use super::{start, work};
 use crate::asks::tests::repo;
@@ -92,7 +92,7 @@ fn a_job_is_started_apart_with_its_record_written_first() {
 
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
-fn the_job_runs_its_script_keeps_its_output_and_wakes_the_session_only_where_it_fails() {
+fn the_job_runs_its_script_keeps_its_output_and_leaves_a_failure_to_be_mended() {
     let d = repo("quiet-job-work");
     let common = d.path().join(".git");
     std::fs::create_dir_all(dir(&common)).unwrap();
@@ -109,9 +109,12 @@ fn the_job_runs_its_script_keeps_its_output_and_wakes_the_session_only_where_it_
     assert_eq!(run("a", "echo out; echo err >&2\n").code, 0);
     let kept = std::fs::read_to_string(output(&common, "a")).unwrap();
     assert_eq!(kept, "out\nerr\n");
-    assert!(!owes(&common));
-    assert_eq!(run("b", "exit 3\n").code, 0);
-    assert!(owes(&common));
+    assert!(untold::taken(&common).is_empty() && !script(&common, "a").exists());
+    assert_eq!(run("b", "rm -f -- \"$0\"\nexit 3\n").code, 0);
+    assert_eq!(untold::taken(&common).len(), 1);
+    let left = std::fs::read_to_string(script(&common, "b")).unwrap();
+    assert!(left.ends_with("exit 3\n"));
+    put(d.path(), "job.sh", "exit 3\n");
     let said = take_unread_split(&common);
     assert!(said[1].0.contains("FAILED (exit 3): file S9"), "{said:?}");
     // through the verb, its input at an end

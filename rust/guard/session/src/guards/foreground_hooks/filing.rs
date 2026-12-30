@@ -8,7 +8,7 @@
 // something the session wants to be told of. One before a filing waits to file.
 //
 // The token `WAKE_OK` keeps no filing's wake: from 2026-12-25T20:48Z to 12-28T21:58Z the ends of 19 filings so sent opened a turn, most to
-// tell the GM a number, which stands in the job's output for the next message. A failure wakes the session all the same. A step that needs
+// tell the GM a number, which stands in the job's output for the next message. A failure is told it all the same (`karo_lane::quiet_job::untold`). A step that needs
 // the result goes into the same command, whose other make leaves it as it was sent.
 //
 // The makes are read in the command's own lines, in a script that it writes and runs, and in the script files it runs, [`DEEP`] deep. A
@@ -245,13 +245,13 @@ pub(super) fn answer(
 }
 
 // What the session is told of its filing run apart, once until a compaction forgets it.
-const QUIET: &str = "foreground: this filing runs as a quiet job: its failure wakes you, its good end does not, WAKE_OK= or no, so do not \
-wait for it. Its number will stand in the output named below: tell the GM it in your next message. Put a step that needs its result in \
+const QUIET: &str = "foreground: this filing runs as a quiet job: its end wakes you neither way, WAKE_OK= or no, so do not wait for it. A refusal \
+is told you at your next call or turn, with who mends it: till its number stands, call it sent, not filed. Its number will stand in the output named below: tell the GM it in your next message. Put a step that needs its result in \
 the same command.";
 
 // What the session is told of its wait run apart, as often.
-const QUIET_WAIT: &str = "foreground: this wait is on a filing, so it runs as a quiet job too: the filing's failure wakes you, the good \
-end of neither does. Read its log in your next turn and tell the GM its number then. A step that needs its result goes in the wait's own command, which then keeps its wake.";
+const QUIET_WAIT: &str = "foreground: this wait is on a filing, so it runs as a quiet job too: a refusal is told you at your \
+next call or turn, and no end wakes you. Read its log in your next turn and tell the GM its number then. A step that needs its result goes in the wait's own command, which then keeps its wake.";
 
 // `text` in single quotes, for the shell.
 fn quoted(text: &str) -> String {

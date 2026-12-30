@@ -111,3 +111,18 @@
 - **Rejected**: taking the forms out: a push itself is sometimes what is awaited.
 - **Rejected**: turning a `batch:` item: it names no task. None stood open.
 - **Reopens**: an item found waiting on main with no reason kept, or a reason under `MAIN_OK` that `develop` would have answered.
+
+## A failed filing is told the session, and one of the two mends it (2026-12-30, S3099; the GM)
+
+- **Weighed**: the GM's words of 2026-12-30: "Is the filing being refused without you noticing something that can still happen? Do we have a fix for it?"
+- **Measurements**: `karo-lane/lane.jsonl`, 2026-12-25 to 2026-12-30: 144 of 485 quiet jobs asked something at their end, 20 of them over a refused filing,
+  designation or withdrawal; none was told the session once the watchdog had read it. On 2026-12-30 one refused at 06:52Z was folded into S2719, off
+  every list, and the GM had been told it was filed; at 16:10Z the session and a helper both refiled, and S3086, S3087 and S3089 were second copies.
+- **Weighed**: a further attempt after S1532 and S1844, not enough because each looked at the wake alone: the one hid the good end, the other gave the
+  failure to a helper, and neither said it to the session.
+- **Weighed**: refused filings alone, or every quiet job that failed.
+- **Taken**: every one, by `failed_job_told`: a note a rename gives to the session or to a helper, and the helper's result back as a line.
+- **Rejected**: refused filings alone: a failed landing or hand-in is redone by both in the same way (2026-12-30T16:19Z, a job the session had rerun already).
+- **Rejected**: a helper told to look first whether the session is at it: S3084 was filed by the session while the helper worked.
+- **Rejected**: told before a call: a refusal of the call would drop the line.
+- **Reopens**: a filing said to be made that was refused, or one failure mended by both.

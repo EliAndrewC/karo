@@ -17,6 +17,9 @@
 // WHO: the coordinating session alone (`coordinator_hooks::coordinating`). A builder, whose checks are held in its foreground
 // (`builder_confine_hooks/background.rs`), any subagent, a session the lane's runner started and a clone with no pool pass.
 //
+// After any call of the session's, whatever its tool, a job of its own that failed is told it ([`failures`]); a failed call is judged for
+// nothing else, nor is a call of another tool than Bash.
+//
 // It comes last in the guards' order, so that every other guard reads the command and not the job it becomes; `no-poll-hooks`' own
 // backgrounding of `make wait-for` reaches it as a background call and passes. No other escape: `make tiers SET=coordinator-foreground-s=0` lifts the cap.
 
@@ -27,6 +30,7 @@ use serde_json::Value;
 use crate::guards::coordinator_hooks::{common_of, coordinating};
 use karo_base::state::field;
 use karo_hooks::protocol::{notice_once, Answer, Event, Guard};
+use karo_lane::quiet_job::untold;
 use karo_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
 use karo_os::log;
 use karo_os::session::Session;
@@ -37,8 +41,8 @@ mod kept;
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "foreground-hooks",
-    events: &["PreToolUse", "PostToolUse"],
-    matcher: "Bash",
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
+    matcher: "*",
     decide,
 };
 
@@ -51,6 +55,22 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, root.as_deref().or(session.clone_dir()))
 }
 
+// What the session is told, after a call and not before it since a refusal would drop it, of its quiet jobs that failed.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`
+fn failures(event: &Event, clone: Option<&Path>) -> Vec<Answer> {
+    // asked first, since it is a look into a folder that is mostly empty, and every session's every call comes here
+    let waits = |c: &&Path| untold::waits(&common_of(c));
+    let Some(clone) = clone.filter(waits) else {
+        return Vec::new();
+    };
+    if !coordinating(&event.input, clone) {
+        return Vec::new();
+    }
+    let lines = untold::taken(&common_of(clone));
+    let told = (!lines.is_empty()).then(|| Answer::Notice(lines.join("\n")));
+    told.into_iter().collect()
+}
+
 // The part of `cmd` a record holds.
 fn shown(cmd: &str) -> String {
     cmd.chars().take(200).collect()
@@ -58,21 +78,23 @@ fn shown(cmd: &str) -> String {
 
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
 pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
-    let Some(input) = event.input.get("tool_input") else {
+    let bash = event.tool() == "Bash";
+    if event.name != "PreToolUse" {
+        // most calls end in the turn, and their end asks nothing here
+        let held = event.name == "PostToolUse" && bash && kept::held(&event.input);
+        if let Some(clone) = clone.filter(|c| held && coordinating(&event.input, c)) {
+            let now = karo_os::iso::now() as i64;
+            kept::moved(&common_of(clone), &event.input, now);
+        }
+        return failures(event, clone);
+    }
+    let Some(input) = event.input.get("tool_input").filter(|_| bash) else {
         return Vec::new();
     };
-    // most calls end in the turn, and their end asks nothing here
-    if event.name == "PostToolUse" && !kept::held(&event.input) {
-        return Vec::new();
-    }
     let Some(clone) = clone.filter(|c| coordinating(&event.input, c)) else {
         return Vec::new();
     };
     let (common, now) = (common_of(clone), karo_os::iso::now() as i64);
-    if event.name == "PostToolUse" {
-        kept::moved(&common, &event.input, now);
-        return Vec::new();
-    }
     let cmd = field(input, "command");
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("foreground", kind, detail, rule, &event.input, session);

@@ -541,6 +541,7 @@ files your work under their feature. Fix: cd {c} && git rm --cached {pointer} &&
     // model does not read a Stop hook's plain output. A subagent's prompt is not the session's.
     // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
     if cx.input("agent_id").is_empty() {
+        lines.extend(karo_lane::quiet_job::untold::taken(&git_dir));
         lines.extend(hold_line(cx, &clone, &git_dir));
     }
     lines

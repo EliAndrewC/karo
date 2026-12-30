@@ -172,3 +172,49 @@ fn a_background_call_and_everyone_but_the_coordinating_session_pass() {
     std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
     assert!(quiet(&call(&slow)));
 }
+
+// Would catch a refused filing that the session at work never hears of, one told to another session or after a call of Bash alone, and a call
+// moved to the background left uncounted beside the word.
+// Asserts COORDINATOR_KEPT_AWAKE.failed_job_told.
+#[test]
+fn a_failed_quiet_job_is_told_at_the_next_call_of_any_tool() {
+    use karo_lane::quiet_job::{dir, ended, output, End};
+    let (_dir, clone) = world("failed-job");
+    let common = clone.join(".git");
+    let fail = |id: &str| {
+        put(&dir(&common).join("x"), "");
+        put(&output(&common, id), "task-add: refused, no day\n");
+        ended(
+            &common,
+            id,
+            "file it",
+            &End::Code(Some(2)),
+            "2026-12-30T16:10:18Z",
+        )
+        .unwrap();
+    };
+    let after = |name: &str, input: Value| {
+        let name = name.to_owned();
+        let e = Event { name, input };
+        judge(&e, &Session::from_input(&e.input), Some(&clone))
+    };
+    let read = json!({"tool_name": "Read", "tool_input": {"file_path": "/x"}, "session_id": "s1"});
+    assert!(after("PostToolUse", read.clone()).is_empty());
+    fail("a");
+    let mut sub = read.clone();
+    sub["agent_id"] = json!("a1");
+    assert!(after("PostToolUse", sub).is_empty());
+    assert!(after("PreToolUse", read.clone()).is_empty());
+    let got = after("PostToolUse", read.clone());
+    assert!(told(&got)
+        .unwrap()
+        .starts_with("job failed: task-add: refused, no day (file it; "));
+    assert!(after("PostToolUse", read.clone()).is_empty());
+    fail("b");
+    assert!(told(&after("PostToolUseFailure", read)).is_some());
+    fail("c");
+    let mut moved = call(&json!({"command": "make room"}));
+    moved["tool_response"] = json!({"backgroundTaskId": "b1"});
+    assert!(told(&after("PostToolUse", moved)).is_some());
+    assert!(super::kept::file(&common).exists());
+}

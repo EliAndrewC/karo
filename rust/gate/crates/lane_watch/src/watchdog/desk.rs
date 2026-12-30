@@ -11,7 +11,8 @@
 //   the helper starts ([`settle`]).
 // - An ask that judges the desk itself ([`judges`]) goes to a reader that did none of its work ([`READER`], `.claude/agents/desk-read.md`).
 // - Its final message is its report ([`news`]). A line that opens [`GM_NOW`] or [`SESSION`] wakes the session with its words; a report with
-//   neither wakes nobody. News for the GM is on the owed list first (`karo_lane::owed_due::news`), since a session that thinks it can wait
+//   neither wakes nobody. What it did with a failed job is told the session at its next call ([`super::jobs`]).
+//   News for the GM is on the owed list first (`karo_lane::owed_due::news`), since a session that thinks it can wait
 //   would else be the only one to know of it; what opens [`GM`] stops no work and waits there ([`super::kept`]). Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
 //   the wake's own line is written ([`told`]).
 // - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
@@ -25,6 +26,7 @@ use std::path::{Path, PathBuf};
 use karo_gate_core::Reply;
 use karo_lane::lane_wake::watchdog as state;
 use karo_lane::owed_due;
+use karo_lane::quiet_job::untold;
 use karo_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER, SCRATCH};
 use karo_lane_facts::agent::lives;
 use karo_os::signal::{send, Target, SIGTERM};
@@ -187,6 +189,9 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     let mut lines = Vec::new();
     if said.trim().is_empty() {
         lines.push(unanswered(asks, &format!("{why}; its output {log}")));
+        untold::unsay(common, asks);
+    } else {
+        super::jobs::told(common, asks, &said);
     }
     let at = owed_due::news::secs(now);
     let mut waits = Vec::new();
@@ -314,7 +319,10 @@ fn start_on(d: &Desk, now: f64, busy: usize, (kind, agent): (&str, &str)) -> Res
             let r = json!({"pid": s.pid, "agent": agent, "t": now, "log": s.log.to_string_lossy(), "asks": text});
             put(d.common, now, RUN, &r.to_string())?;
         }
-        Err(why) => put(d.common, now, TOLD, &unanswered(&text, &why))?,
+        Err(why) => {
+            put(d.common, now, TOLD, &unanswered(&text, &why))?;
+            untold::unsay(d.common, &text);
+        }
     }
     remove(asks);
     Ok(started)
@@ -369,6 +377,7 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     }
     let lines: Vec<&str> = asks.iter().map(|f| f.line.as_str()).collect();
     lay(d.common, now, &lines.join("\n"))?;
+    untold::laid(d.common, &lines.join("\n"));
     let asks: Vec<Finding> = asks
         .into_iter()
         .chain(stalls.into_iter().map(|(_, f)| f))
@@ -473,4 +482,4 @@ pub fn cli(common: &Path, cwd: &Path, asked: [Option<String>; 2], now: f64) -> R
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

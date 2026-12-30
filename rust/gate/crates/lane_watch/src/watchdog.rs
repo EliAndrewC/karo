@@ -52,6 +52,7 @@ pub mod guard;
 pub mod heal;
 pub mod hooks;
 pub mod idle;
+pub mod jobs;
 pub mod judge;
 pub mod kept;
 pub mod line;
@@ -692,7 +693,9 @@ fn watched(
                     return Ok(None);
                 }
                 karo_lane::quiet_job::fallen(common, proc.as_path(), &stamp(now()))?;
-                waiter.borrow_mut().step(wait)
+                let lines = waiter.borrow_mut().step(wait)?;
+                let failed = jobs::asks(common, live.transcript, now());
+                Ok(Some(lines.into_iter().flatten().chain(failed).collect()))
             },
             heal: &|| {
                 let at = (now(), k.orphan_s, proc.as_path());

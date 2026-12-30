@@ -14,11 +14,15 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   taken whatever the report's STATE says, for a task, a repair or a fix-up; the others only where STATE says the builder is done. A light task
   turned back at its hand-in wakes no one. No escape.
 - `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line; a failure, a death or
-  a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
+  a failed filing its script passed over goes by `failed_job_told`. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
   and a wait on the log of a job that files, sent in the background or in the command that starts the job,
-  but one beside another make, a `sleep` with no filing after it, or what it cannot read; one that turns out to do more than file wakes too.
+  but one beside another make, a `sleep` with no filing after it, or what it cannot read; so does one that turns out to do more than file.
   `WAKE_OK="<why>"` keeps the wake of those left out alone: a filing's number stands in the job's output, for the next message, and a step
   that needs its result goes into the same command.
+- `failed_job_told`: a quiet job that failed is told the session at its next tool call or prompt, its refusal's own line first, and is then its
+  to mend. A helper of the desk takes it only where the session is idle, its last record the end of a turn or 10 minutes (GUESS) old; never
+  both. The session is then told once a helper has it, or what the helper did, by its report's `JOB <id>:` line, with whether each task named is on the
+  GM's list. It wakes nobody, but where no helper answers (`desk_answers_first`). No escape.
 - `one_wake_kept`: in a turn that the end of the session's own job or agent opened, one more job within 30 minutes (GUESS) of the last is refused, with
   the `make desk ASK=` that gives the whole matter to a helper. A job is a command sent to the background, one with `WAKE_OK=`, or a foreground
   call once Claude Code has moved it there; a quiet filing and a wait on a condition are none, nor is a job another guard refused. A refused

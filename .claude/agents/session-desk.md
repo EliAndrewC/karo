@@ -22,7 +22,10 @@ that work, so that the session need not know of it. Nobody answers you: decide e
    when it was written may be mended by now; then nothing is owed.
 2. Do what it asks, by the make target it names:
    - A task to file: look first for an open one that holds it (`make task-files`), and add a note there. With none, `make task-add`.
-   - A filing or a quiet job that failed: read its output, mend what it was given, and make it again.
+   - A quiet job that failed: it is yours alone, and the session is told so. Read its output and its script, both named in the ask. See what it had
+     made before it failed (`make task-files`), mend what was refused, and make that and all the script still had to do. Where the script was to put the task on
+     the GM's list (`make designate`, `make prioritize`), or it came of the GM's words, what you filed goes there too, or the open task you folded it into:
+     `make designate ADD="<id>"` where a list stands (`make designate` alone prints it). Say so on a `JOB` line (below).
    - Something for a builder at work: its handoff notes, `/karo/.git/karo-handoffs/<feature>-<task>-notes.md`, or `SendMessage`.
    - A stopped builder's question, or its refused hand-in: write the answer to that same notes file. The status line then stops asking, and five
      minutes later the runner starts a builder there. Where it must wait for something first, set the hold before you write:
@@ -65,5 +68,8 @@ Your last message is read by a program. One line on what you did for each ask, a
 - `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised,
   and cannot wait: what can goes on the owed list (step 2). Say what is to be done, and all it needs for it.
 
-A `GM NOW:` or `SESSION:` line wakes the session, whatever the hour; a `GM:` line does not. Write each on one line of its own. What you could not do is a `SESSION:` line
+- `JOB <id>: <words>`: for each quiet job you took, `<id>` the name of its output file without `.log`: what became of it, short, with each task's id
+  (`refiled as S12`; `folded into S7`; `done again, nothing filed`). The session is told it at its next turn, so that what it tells the GM is true.
+
+A `GM NOW:` or `SESSION:` line wakes the session, whatever the hour; a `GM:` or `JOB` line does not. Write each on one line of its own. What you could not do is a `SESSION:` line
 with why, or an owed item where it can wait, named in your line on that ask: never leave it unsaid.

@@ -1,4 +1,4 @@
-use super::{dir, ended, fallen, output, running, write, End, FLAG};
+use super::{dir, ended, fallen, output, running, untold, write, End, FLAG};
 use crate::lane_wake::{owes, take_unread_split};
 use std::path::Path;
 
@@ -11,12 +11,12 @@ fn process(proc: &Path, pid: u32, args: &[&str]) {
     std::fs::write(at.join("cmdline"), args.join("\0") + "\0").unwrap();
 }
 
-// Would catch a job's good end that wakes the session, a failed one that does not, and a record left behind.
+// Would catch a job's end that wakes the session, a failed one kept for nobody, and a record left behind.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
-fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
+fn a_job_s_end_wakes_no_one_and_a_failed_one_is_kept_to_be_told() {
     let d = karo_os::tempdir::TempDir::new("quiet-job-ended");
-    for (id, code, woke, says) in [
+    for (id, code, kept, says) in [
         (
             "a",
             Some(0),
@@ -38,7 +38,8 @@ fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
     ] {
         write(&d, id, "file S9", 41).unwrap();
         ended(&d, id, "file S9", &End::Code(code), NOW).unwrap();
-        assert_eq!(owes(&d), woke, "{id}");
+        assert!(!owes(&d));
+        assert_eq!(untold::taken(&d).len(), usize::from(kept), "{id}");
         let said = take_unread_split(&d);
         assert!(said[0].0.contains(says), "{said:?}");
         assert!(!dir(&d).join(format!("{id}.json")).exists());
@@ -63,7 +64,8 @@ fn a_job_whose_process_is_gone_is_said_once_and_one_at_work_is_not() {
     fallen(&d, &proc, NOW).unwrap();
     let said = take_unread_split(&d);
     assert_eq!(said.len(), 1, "{said:?}");
-    assert!(said[0].0.contains("NO RESULT") && said[0].0.contains("file S9") && !said[0].1);
+    assert!(said[0].0.contains("NO RESULT") && said[0].0.contains("file S9"));
+    assert_eq!(untold::taken(&d).len(), 1);
     process(&proc, 41, &["karo-gate", "lane", FLAG, "another"]);
     assert!(!running(&d, &proc));
 }
@@ -82,7 +84,7 @@ fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
 // Would catch a job whose script exited 0 said to have gone well, though a filing in it failed, none was made, or it did more than file.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
-fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
+fn a_filing_that_failed_under_a_good_exit_is_kept_and_named() {
     let d = karo_os::tempdir::TempDir::new("quiet-job-unfiled");
     for (how, says) in [
         (
@@ -97,10 +99,17 @@ fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
     ] {
         write(&d, "a", "file S9", 41).unwrap();
         ended(&d, "a", "file S9", &how, NOW).unwrap();
-        assert!(owes(&d));
+        let done = matches!(how, End::Beside(_));
+        let opens = ["job failed: ", "job done, its filings made"][usize::from(done)];
+        assert!(untold::taken(&d)[0].starts_with(opens), "{opens}");
         let said = take_unread_split(&d);
         assert!(said[0].0.contains(says), "{said:?}");
     }
+    // one that cannot be kept asks by its line, as it did before there were notes
+    std::fs::remove_dir_all(dir(&d).join("untold")).unwrap();
+    std::fs::write(dir(&d).join("untold"), "a file").unwrap();
+    ended(&d, "a", "file S9", &End::Idle, NOW).unwrap();
+    assert!(owes(&d));
 }
 
 // Would catch the script of a job that has ended, or of one that hangs, read as work under way.

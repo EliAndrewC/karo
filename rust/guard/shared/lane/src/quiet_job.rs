@@ -55,6 +55,13 @@ pub fn output(common: &Path, id: &str) -> PathBuf {
     dir(common).join(format!("{id}.log"))
 }
 
+// The copy of the script of the job `id`, which its end leaves only where it failed: a script may take itself away, and who mends the job
+// is to see what it still had to do.
+#[must_use]
+pub fn script(common: &Path, id: &str) -> PathBuf {
+    dir(common).join(format!("{id}.sh"))
+}
+
 fn record(common: &Path, id: &str) -> PathBuf {
     dir(common).join(format!("{id}.json"))
 }
@@ -80,9 +87,9 @@ pub enum End<'a> {
     Beside(&'a str),
 }
 
-// Says the end of the job `id` at `now` in the lane's log and removes its record. A job that went well owes nothing, so it wakes no one
-// and is summed up ahead of the next line that asks; any other wakes.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
+// Says the end of the job `id` at `now` in the lane's log and removes its record. The line wakes no one: a job that went well owes nothing,
+// and any other is kept for the session or a helper to take ([`untold`]). Only where it cannot be kept does its line ask.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, `COORDINATOR_KEPT_AWAKE.failed_job_told`
 //
 // # Errors
 // The line cannot be written; the record then stays, so that the watchdog says the end.
@@ -105,12 +112,23 @@ pub fn ended(common: &Path, id: &str, what: &str, how: &End, now: &str) -> Resul
         }
     };
     let at = output(common, id);
+    let script = script(common, id);
+    let good = matches!(how, End::Code(Some(0)));
+    if good {
+        let _ = std::fs::remove_file(&script);
+    }
+    let ran = if script.exists() {
+        format!("; its script {}", script.display())
+    } else {
+        String::new()
+    };
     let line = format!(
-        "lane: quiet job {end}: {what} (its output {})",
+        "{}{end}: {what} (its output {}{ran})",
+        untold::OPENS,
         at.display()
     );
     let mut fields = json!({"line": line});
-    if matches!(how, End::Code(Some(0))) {
+    if good || untold::keep(common, id, what, (how, &line)).is_ok() {
         fields[INFO] = json!(true);
     }
     crate::lane_log::write::append(common, now, "owed", &fields)?;
@@ -192,6 +210,8 @@ pub fn fallen(common: &Path, proc: &Path, now: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+pub mod untold;
 
 #[cfg(test)]
 mod tests;

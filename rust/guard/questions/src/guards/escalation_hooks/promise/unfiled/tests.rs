@@ -192,7 +192,7 @@ fn a_running_filing_passes() {
     std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
     karo_text::env::set(karo_os::session::PROC_ENV, proc.display().to_string());
     assert_eq!(idle(&d), "");
-    // so is a quiet job at work, whatever it runs just now; its failure wakes the session
+    // so is a quiet job at work, whatever it runs just now; its failure is the session's or a helper's to mend
     let quiet = ["karo-gate", "lane", karo_lane::quiet_job::FLAG, "j"].join("\0");
     std::fs::write(proc.join("7/cmdline"), quiet).unwrap();
     assert!(!idle(&d).is_empty());

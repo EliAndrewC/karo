@@ -258,7 +258,7 @@ fn each_branch_of_work_under_way_passes_its_word_check() {
     matched(&super::SENTENCE, &["a b."]);
 }
 
-// A quiet job at work (`make quiet-job`) is work under way, though the harness lists nothing: its failure wakes the session.
+// A quiet job at work (`make quiet-job`) is work under way, though the harness lists nothing: its failure is the session's or a helper's to mend.
 // Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn a_quiet_job_at_work_is_work_under_way() {

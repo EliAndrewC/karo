@@ -825,6 +825,26 @@ fn an_unread_lane_line_is_printed_once_and_marked() {
     assert!(lane.join("read-mark").is_file());
 }
 
+// Would catch a session that starts its turn unaware of a filing refused after its last, and one told of it by another's prompt.
+// Asserts COORDINATOR_KEPT_AWAKE.failed_job_told.
+#[test]
+fn a_quiet_job_that_failed_is_told_at_the_next_prompt() {
+    use karo_lane::quiet_job::{ended, End};
+    let w = World::new("failed-job");
+    ended(
+        &w.common,
+        "a",
+        "file it",
+        &End::Code(Some(2)),
+        "2026-12-30T16:10:18Z",
+    )
+    .unwrap();
+    let sub = json!({"session_id": "s", "agent_id": "a1"});
+    assert!(w.run("UserPromptSubmit", sub).is_empty());
+    assert!(w.prompt("s", "").starts_with("job failed: "));
+    assert!(w.prompt("s", "").is_empty());
+}
+
 mod clones;
 mod costs;
 mod layout;
