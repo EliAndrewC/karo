@@ -79,8 +79,9 @@ The GM: "probably assembled from maybe a combination of other checklists", and "
 - **SC-001**: Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change ejected by the runner, and no second
   promotion of a fixed tree.
 - **SC-002**: Over the same 20, the middle time from a red to `develop` moving is at most `30 minutes` (GUESS, a target). Before, from a red to the next
-  promotion of anything: 15 to 16 minutes where a change was ejected and 35 where none was (observed 2026-12-30, method: `prom.py` and `prom2.py` over the
-  lane's log). The figures go to the GM either way.
+  promotion of anything: 24.3 minutes in the middle over all reds, 130.1 at the 90th percentile, 15 to 16 where a change was ejected and 35 where none was
+  (observed 2026-12-30, method: `prom.py` and `prom2.py` over the lane's log). The target is therefore no faster than today's middle, and the report to the
+  GM says so beside the result. The figures go to the GM either way.
 - **SC-003**: Tests show each of: a red then green on the newest `staging`; a builder's fix; a commit taken out; a conflict on the way back into `staging`; a
   hand-in during a fix-up, left for the next promotion.
 
@@ -96,9 +97,13 @@ Ours, not the GM's words, each the simpler route:
 - **A test that fails once and passes when run again alone** still counts as passed, as today: that is no search.
 - **Review**: none is added before `develop`, since the GM named none; validation judges the fix with the rest.
 - **The code that goes**: promotion's search, its ejection and the repairs filed for its ejections, once the new path stands. What validation or an ejection asked
-  for by hand also uses stays. The process decisions this changes are amended with it: `RED_BATCH_SEARCH`, `EJECTED_COMMITS_ONE_REPAIR`,
-  `RED_CHANGE_TAKEN_OFF_STAGING` and `RED_CHARGED_TO_ITS_CAUSE`, in what they say of promotion.
+  for by hand also uses stays. The process decisions this changes are amended with it, in what they say of promotion: `RED_BATCH_SEARCH`,
+  `EJECTED_COMMITS_ONE_REPAIR`, `RED_CHANGE_TAKEN_OFF_STAGING`, `RED_CHARGED_TO_ITS_CAUSE`, `LANE_CARRIED_PAST_A_STICK` and `DEPENDENT_WAITS_FOR_REPAIR`, with
+  `DEVELOP_KEEPS_TICKED_WORK` to be weighed. This is a first list, from `grep -niE "eject" docs/process/*/CLAUDE.md`; the plan makes the full census, outward
+  from promotion's red path in the code.
 
 Open, for the GM: whether and when the work starts.
 
 ## Review history
+
+- 2026-12-30, round 1: FAITHFUL, 2 mended (today's middle over all reds; the list of process decisions).
