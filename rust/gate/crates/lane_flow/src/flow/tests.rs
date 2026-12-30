@@ -85,6 +85,8 @@ mod pace;
 mod priority;
 mod promotion;
 mod prose;
+// a red promotion fixed whole by one builder
+mod red_whole;
 mod refused;
 mod relaid;
 mod repair;
@@ -203,6 +205,8 @@ impl World {
         let common = root.join(".git");
         let coordinator = karo_gate_core::ci::layout_world::coordinator_of(&root);
         let tree = dir.join("t01");
+        // the cases of promotion's search; `red_whole.rs` has the one builder's
+        karo_os::testkit::knobs::write(&coordinator, r#"{"red-promotion": {"state": "search"}}"#);
         Self {
             _dir: dir,
             root,

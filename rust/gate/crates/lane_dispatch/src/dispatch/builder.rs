@@ -552,12 +552,13 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     }
 }
 
-// Whether one of `below` (processes in `proc`) runs a hand-in ([`HAND_IN`] on its command line): its builder is never cut.
+// Whether one of `below` (processes in `proc`) runs a hand-in ([`HAND_INS`] on its command line): its builder is never cut.
 #[must_use]
 pub fn handing_in(proc: &Path, below: &[u32]) -> bool {
     below.iter().any(|p| {
         let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
-        cmd.windows(HAND_IN.len()).any(|w| w == HAND_IN.as_bytes())
+        let runs = |word: &&str| cmd.windows(word.len()).any(|w| w == word.as_bytes());
+        HAND_INS.iter().any(runs)
     })
 }
 
@@ -594,9 +595,9 @@ pub fn making(proc: &Path, below: &[u32]) -> Option<String> {
     Some(words.join(" "))
 }
 
-// The word of a hand-in's command line (`make builder-done`, `karo-gate builder-done`): a builder with a process under it running
+// The words of a hand-in's command line (`make builder-done`, `karo-gate builder-done`, a red promotion's `make promotion-fix`): a builder with a process under it running
 // one is not stopped. The builder's own command line is never read for it, since a prompt in it would name the word too.
-pub const HAND_IN: &str = "builder-done";
+pub const HAND_INS: [&str; 2] = ["builder-done", "promotion-fix"];
 
 // Every process under `pid` in `proc` (`/proc`), by each one's parent in its `stat`.
 #[must_use]

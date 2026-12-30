@@ -7,6 +7,9 @@
 // landing `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it
 // stood at. No description stands in for it: what five crates each leave in the refs and the linked worktrees is what the next reads.
 //
+// That ejection is the setting `red-promotion` at `search`. At its default a second test crosses the same world: the red one stays on
+// `staging`, `develop` does not move, and one repair is filed for the whole of it.
+//
 // The handout and the hand-in ([`handed_in`]) are stand-ins: the pool's own `take` runs the live environment (the sampler),
 // which a test does not start. The correctness tier's tree, the switch, the tier's step and the lane's step are the real
 // ones.
@@ -49,6 +52,16 @@ fn new_shape(w: &World) -> PathBuf {
     };
     tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
     coordinator
+}
+
+// The setting that searches a red for its change and ejects it.
+fn searched(coordinator: &Path) {
+    let by = tiers::By {
+        why: "the test crosses a red that is ejected",
+        who: "t",
+        utc: "2026-12-02T00:00:00Z",
+    };
+    tiers::set(coordinator, "red-promotion", "search", by).unwrap();
 }
 
 // The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, where every handout with no `at=` starts: the tree added
@@ -175,6 +188,7 @@ fn handed_in_on_its_branch(w: &World, l: &Lane) -> (PathBuf, String) {
 fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_off_main() {
     let w = world("end-to-end-layout");
     let coordinator = new_shape(&w);
+    searched(&coordinator);
     let layout = Layout::from_common(&w.common);
     assert_eq!(layout.shape(), Shape::Layout);
     assert_eq!(layout.main_checkout(), w.checkout);
@@ -268,4 +282,32 @@ fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     std::fs::write(&log, text).unwrap();
     released(w, tree);
     sha
+}
+
+// Would catch a red ejected or partly promoted at the default, a repair not filed, and a snapshot taken while it is open.
+#[test]
+fn a_red_promotion_keeps_the_whole_of_staging_off_main_for_one_repair() {
+    let w = world("end-to-end-layout-whole");
+    new_shape(&w);
+    let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
+    let l = lane_of(&w);
+    let (b1, one) = handed_in_on_its_branch(&w, &l);
+    taken(&w, "T02");
+    worked(&b1, "T02");
+    let two = handed_in(&w, &b1, "T02");
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    checked(&w, "T02.txt");
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/develop"]), develop);
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), two);
+    assert_eq!(git(&w.clone, &["rev-parse", T01]), one);
+    assert_eq!(of(&w, "eject"), Vec::<Value>::new());
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
+    assert_eq!(open.len(), 1);
+    assert!(open[0].promotion());
+    // while the repair is open, no snapshot is taken and nothing reaches main
+    assert!(!checked(&w, "T02.txt"));
+    assert_eq!(step(&l), Ok(false));
+    assert!(!holds(&w, "origin/main", "T01.txt"));
+    assert!(!holds(&w, "origin/main", "T02.txt"));
+    the_checkout_is_left_clean(&w, &checkout_at);
 }

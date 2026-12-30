@@ -54,6 +54,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
             ("r2", "develop"),
             ("r3", "revert"),
             ("r4", "hand-ins"),
+            ("r5", "promotion"),
         ],
     );
     // the merge that took main found red by the bisection: its integrate entry's `why` main
@@ -74,6 +75,12 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         ]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - hand-ins red: r4 queued")));
+    // the whole of `staging` given to one builder, with no search before it
+    lines(
+        root,
+        &red5(&[owed(json!({"why": "check-red", "repair": "r5"}))]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - promotion red: r5 queued")));
     // develop red alone: its probe, its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
     lines(
         root,
