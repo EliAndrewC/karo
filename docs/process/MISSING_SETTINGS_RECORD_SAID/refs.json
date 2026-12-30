@@ -514,6 +514,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
       "name": "S2299"
     },
     {
