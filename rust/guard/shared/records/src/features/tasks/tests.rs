@@ -47,7 +47,7 @@ fn taken_names_each_id_on_two_task_lines_once() {
 // Would catch the hand reading of a task line's box or id told apart from the pattern it stands for.
 #[test]
 fn a_line_s_id_is_the_one_the_pattern_finds() {
-    let pattern = super::re(r"^- \[([ xX])\] ([ST]\d+[a-z]?)\b");
+    let pattern = super::super::re(r"^- \[([ xX])\] ([ST]\d+[a-z]?)\b");
     for line in [
         "- [ ] T12 a",
         "- [x] S7b",
