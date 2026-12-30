@@ -304,6 +304,10 @@
       "name": "S3068"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S3148"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/why.md",
       "name": "scripts/make"
     }
