@@ -135,6 +135,8 @@ impl Filing {
             ("TASK_BLOCKING", "0"),
             ("TASK_RESEARCH", "rendering"),
             ("TASK_SPEEDUP", "no: the watchdog's own filing"),
+            // PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked
+            ("TASK_PURPOSE", "no: the watchdog's own filing"),
             ("TASK_DOCS_MINUTES", "0"),
         ];
         let mut out = vec![("TASK_TITLE", self.title.clone())];

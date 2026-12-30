@@ -18,8 +18,11 @@ item ticked without a thought, which makes the list useless, or one item setting
   cost nobody took, and a refusal nobody could act on. A change that adds no refusal is let off because its guard answered them when made
   and is watched since: its seconds by `STOP_HOOKS_TIME_BUDGET.guard_seconds_kept`, its refusals by
   `GUARD_FIRINGS_LOGGED.refusals_budgeted`. Its limit: a guard older than the list never answered them.
-- `aims_answered_unreviewed`: the GM asked for the three aims of every task, and with no review nobody else would ask them. Its limit: the
+- `aims_answered_unreviewed`: the GM asked for the aims of every task, and with no review nobody else would ask them. Its limit: the
   tool sees that each is answered, and nobody judges whether the answer is right.
+- `purpose_above_numbers`: a number is easy to build to and to test, so it takes the place of what it was for: three tasks in a day kept a report under
+  5,000 characters by leaving out what the GM wanted to see. A concrete example is owed because "is anything hidden?" was asked twice and answered no. Its
+  limit: of a small change nobody judges the answer.
 - `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways for
   a hook and a count are the session's choice, on points the GM left to it; the one for a check follows the hook's, with question 5
   added because a check that passes for the wrong reason looks just like one that works. No measurement chose any of them. What makes

@@ -26,6 +26,9 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
             if k == "TASK_RULE" {
                 return ruled.then(|| "none: a test's own task".to_owned());
             }
+            if k == "TASK_PURPOSE" {
+                return Some("no: a test's own filing".to_owned());
+            }
             if k == "TASK_NEEDED" {
                 return needed.then(|| "a test's step is not run; for good".to_owned());
             }
@@ -598,6 +601,7 @@ mod own_file;
 mod priority;
 mod procedure;
 mod programs;
+mod purpose;
 mod questions;
 mod rank;
 mod regresses;

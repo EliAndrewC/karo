@@ -1,7 +1,7 @@
 // A SMALL CHANGE: from one to nine code lines ([`UNDER`]), or up to the setting `small-change-lines` where its section holds the
 // `**Small change.**` line, for which no plan review runs. The lines are read from the tree's own diff, never from what anyone says of them.
 // Its plan section says what changed and why, and owes no label on a figure or a count, no part A of the approach checklist and no answers
-// to the question lists but the three aims, where no review rules on them (`questions/answers.rs`). Under ten lines without the line its
+// to the question lists but the aims, where no review rules on them (`questions/answers.rs`). Under ten lines without the line its
 // reviewer reads the diff itself (`bundle.rs`); from ten on without it the review reads the answers, so all of them are owed (S1912: from
 // ten lines on all were owed with the line too, and nobody read them).
 //

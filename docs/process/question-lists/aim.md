@@ -1,14 +1,14 @@
-# The three questions every task is asked first
+# The four questions every task is asked first
 
 Look here when you answer the Aim list, the first in each task's file, or judge its answers in a plan review.
 
-The GM asked for them on 2026-12-25 (S1783), after S1780 was filed to have the watchdog hold real findings back for 30 minutes because the
-session was woken too often. He has not read this page. `make task-add` writes the three into every task it attaches a question list to,
+The GM asked for the first three on 2026-12-25 (S1783), after S1780 was filed to have the watchdog hold real findings back for 30 minutes because the
+session was woken too often, and for the fourth on 2026-12-30 (S3097). They have not read this page. `make task-add` writes the four into every task it attaches a question list to,
 once, ahead of the lists of its types; `make decide` refuses the task until they are answered, and the plan review rules on each by name. Where
-a section says `**Small change.**`, for a change under 100 code lines, no review runs, and the builder answers the three in one paragraph,
-`**Aims.** (1) ... (2) ... (3) ...`, and no other list (S1836, S1912) but a speed-up's sum in one line (S2303) and the six questions on a
+a section says `**Small change.**`, for a change under 100 code lines, no review runs, and the builder answers the four in one paragraph,
+`**Aims.** (1) ... (2) ... (3) ... (4) ...`, and no other list (S1836, S1912) but a speed-up's sum in one line (S2303) and the six questions on a
 process change where its task names a rule (529 T05). A change under ten without that line writes no answers: the review
-rules on the three from its line and its diff (S1839).
+rules on the four from its line and its diff (S1839).
 The rules for an answer are in [answering.md](answering.md).
 
 | # | The question | Any work |
@@ -16,6 +16,7 @@ The rules for an answer are in [answering.md](answering.md).
 | 1 | If this began with a complaint of too much or too little, is the complaint right? | yes |
 | 2 | Is the thing we count, speed up or soften itself right, and why is there so much of it? | yes |
 | 3 | Does the change take the cause away, or leave it broken and hide it? | yes |
+| 4 | What is this for, and what would each limit in it stop someone seeing or doing? | yes |
 
 # The questions
 
@@ -67,7 +68,42 @@ fault does not show.
 - **What happened**: the GM, 2026-12-25, 7:19 PM ET: "Does our checklist-based apporach really allow "leave things broken but make a
   change that masks the brokenness"?! If so then that needs to be a question!"
 
-# Tried on five past cases
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers -->
+## 4. What is this for, and what would each limit in it stop someone seeing or doing?
+
+It is for what somebody wants to be able to see or do with the result, never for a number reached. A limit is any "at most", smallest size,
+share, cut-off or shorter form: the title's, the plan's own, and one that stood before and is kept. A number is the GM's only where their words give it.
+
+- **SETTLED BY**: the purpose in one sentence, from the GM's words or the task's `purpose` where it has them; and for each limit whose it is, and one
+  concrete thing it would hide or stop, as it would happen: "twenty pointless 5-second steps in a row would vanish". "Nothing is hidden" names no such
+  thing and is no answer. Under 100 code lines one sentence does; work with no limit in it says so in a few words.
+- **DEEPER WHEN**: what a limit of ours would hide or stop is what the purpose wants. Then the limit goes, or is moved to where it does not, though the
+  title names it. Or the limit is the GM's own: then put that one example to them, as a question.
+- **What happened**: the GM, 2026-12-30: "the whole point is to be able to see where the time goes, and seeing a bunch of 5 second tasks which are all
+  pointless and waste time, turns, and tokens wouldn't happen if we suppressed things! This is a good example of a metric being pursued **at the expense of
+  the thing we are trying to accomplish**."
+
+# The fourth tried on nine past cases
+
+On paper, from the task files and `make question-misses`, on 2026-12-30. The first four are the case it was written from.
+
+| Case | The limit | What question 4 says |
+|---|---|---|
+| **The short report of the tasks' time** (S3043) | six bullets a task, 5,000 characters, steps under 5 s left out | stops it: the steps left out are what the report is for |
+| **Its faults mended** (S3059) | the 5,000 characters and 80 lines, "kept" | stops it, since a limit that is kept is asked about too: steps are joined "for want of room" |
+| **What each step was for** (S3061) | the same, raised to 6,000 | stops it: its answer, "that hides nothing", names no example |
+| **The form after those** (S3083, its first notes) | steps under 10 s left out | stops it, for the same steps |
+| **The compile slots** (477 T628) | a fixed share of the cores for each build | stops it: a lone build ran on 3 of 22 cores |
+| **The trial of a cheaper setting** (row 45, S3014) | a made-up limit on what the trial may cost | lets it pass: the limit stopped nothing anyone wanted, and what was wrong was 60 cases where fewer would do |
+| **The wait between two builders' starts** (row 19) | 30 seconds | stops it, if asked: twelve tasks start over six minutes. It was a script typed by hand, with no task to ask it of |
+| **The conflict check that went unanswered** (S8) | 10 seconds, kept | lets it pass, as it should: it stops a git command that hangs, and the slow steps are mended |
+| **A speed-up says what needs it** (S2906) | none | lets it pass: "no limit" |
+
+Six of the seven that went wrong are stopped, and neither of the two sound ones. The first wording asked only for the limits "in the task" and let S3059 through, so
+it now names a limit that is kept. The question "is anything hidden?" had been asked of S3043 and S3061 already, as part of question 3, and both said no:
+what is new is that a concrete example is owed.
+
+# The first three tried on five past cases
 
 On paper, from the task lines and the GM's words, on 2026-12-25. The questions were written from the first case, so it proves little.
 
@@ -84,5 +120,5 @@ there for that. What would show the questions are not working is a task the GM s
 
 # Why one page, and not a row in each list
 
-A task of three types would answer the same three questions three times, eight pages would hold copies that drift apart, and a list written
+A task of three types would answer the same questions three times, eight pages would hold copies that drift apart, and a list written
 later could leave them out. A small change to a hook is asked them too, though it answers little else of its list.

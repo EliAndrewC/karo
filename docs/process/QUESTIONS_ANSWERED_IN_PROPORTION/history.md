@@ -119,3 +119,15 @@
 - **Rejected**: `DEEPER WHEN` left out: whoever answers would not know when the cheap look is too little.
 - **Reopens**: plan reviews or `make decide` refusing more answers on a process change than before; or most builders asking `LISTS=1` twice.
 - **Measurements**: `measurements/2026-12-29/s2957-plan-section-parts/results.md`.
+
+## A task says what it is for, and what its limits would hide (2026-12-30, S3097, `purpose_above_numbers`, `aim_asked_first`)
+
+- **Weighed**: a further attempt after S2622, S2170 and S1783, not enough because a question was missing: S2622 asks for a second thing where a measure is
+  chosen, and a limit is none; S2170 asks what else was weighed beside a figure in a task's line, never what the task is for; question 3 of the Aim list asks if a fault is hidden, and S3043 and S3061 answered that nothing was. The GM, 2026-12-30:
+  "a metric being pursued **at the expense of the thing we are trying to accomplish**".
+- **Taken**: a fourth question for every task, and `Aim 4` for the plan review. A concrete example is owed for each limit, since a yes or no had been given twice.
+- **Taken**: a limit that is kept is asked about too: the first wording let S3059 through, which only kept S3043's.
+- **Rejected**: the words added to question 3: it is about faults, and a report that leaves out steps has none.
+- **Rejected**: a row in each type's list, as in S1783; and the question written into the open tasks: the review rules on `Aim 4` without it.
+- **Rejected**: a tool that refuses an answer with no example: it could only count words.
+- **Reopens**: the GM says again that a number of ours was followed past its use, though question 4 was answered.

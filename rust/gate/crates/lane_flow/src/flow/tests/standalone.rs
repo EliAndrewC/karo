@@ -124,11 +124,11 @@ fn a_task_withdrawn_while_it_is_built_is_asked_as_any_and_closed_as_built() {
     let asked = "### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n3. **Does it hide the fault?**\n   - **Answer**: <what>";
     put(&w.tree, OPEN, &section(asked));
     let said = hand_in_as(&w, msg);
-    let why = "no plan review rules on its three aims";
+    let why = "no plan review rules on its aims";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
     // the refusal left the work on the withdrawn file's place: answered there, and handed in
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     put(
         &w.tree,
         CLOSED,
@@ -239,7 +239,7 @@ fn a_small_change_is_handed_in_with_its_questions_unanswered() {
 }
 
 // Would catch: a change under the setting `small-change-lines` whose section says small change held for a plan review, or let through at
-// under ten lines with its three aims answered by nobody; and one of ten lines or more asked a list that no reviewer reads.
+// under ten lines with its aims answered by nobody; and one of ten lines or more asked a list that no reviewer reads.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]
@@ -254,10 +254,10 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
     put(&w.tree, WORK, &LARGE.repeat(9));
     put(&w.tree, OPEN, &aims("<what>"));
     let said = hand_in_as(&w, msg);
-    let why = "no plan review rules on its three aims";
+    let why = "no plan review rules on its aims";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     let paragraph =
-        "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+        "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     let unread = "### S2 Questions: Hook, new (docs/process/question-lists/hooks.md)\n\n1. **Is it needed?**\n   - **Answer**: <what>\n";
     put(
         &w.tree,
@@ -303,7 +303,7 @@ fn built_inside(tag: &str, stub: &str) -> String {
     let other = format!("{head}{stub}");
     filed_beside(&w, &[("specs/open/standalone-tasks/S3.md", &other)]);
     w.review_by_builder();
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     // map work, whose rule no reviewer is asked of
     let own = OWN.replace("mechanism/tooling", "mechanism/map");
     let list = "## A. At task start\n\n1. one\n";
@@ -330,7 +330,7 @@ fn a_change_to_documents_alone_is_handed_in_by_its_section_s_word() {
     let w = World::new("flow-standalone-documents");
     filed(&w);
     let list = "### S2 Questions: Review, told (docs/process/question-lists/reviews.md)\n\n2. **Tried before?**\n   - **Answer**: <what>\n";
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     let section = format!("{OWN}\n**Small change.** One rule is said.\n\n{aims}\n\n{list}");
     put(&w.tree, OPEN, &section);
     put(&w.tree, "docs/a.md", "the rule\n");

@@ -141,7 +141,7 @@ fn speaks(env: Env, noes: &[&str]) -> bool {
 }
 
 // Does an ask's field say no, with a reason?
-fn said_no(given: &str) -> bool {
+pub(super) fn said_no(given: &str) -> bool {
     let no = given.get(..2).filter(|w| w.eq_ignore_ascii_case("no"));
     let why = no.and_then(|_| given[2..].trim_start().strip_prefix(':'));
     why.is_some_and(|w| enough(w.trim()))

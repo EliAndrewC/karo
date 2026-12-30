@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
     },
     {
+      "file": "docs/process/question-lists/aim.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers -->"
+    },
+    {
       "file": "docs/process/question-lists/answering.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked -->"
     },
@@ -264,12 +268,14 @@
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/question-lists/aim.md",
     "docs/process/question-lists/answering.md",
     "docs/process/question-lists/changeover.md",
     "docs/process/question-lists/checks.md",
@@ -324,6 +330,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1829"
     },
     {
@@ -369,6 +379,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2168"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2170"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -424,6 +438,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2622"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2678"
     },
     {
@@ -445,6 +463,22 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2957"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3043"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3061"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3097"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
@@ -789,6 +823,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2957"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S3097"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s1092-list-trial/cost.tsv",
@@ -1385,12 +1423,20 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "docs/process/question-lists/aim.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers"
     },
     {
       "file": "docs/process/question-lists/answering.md",
@@ -1603,6 +1649,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",

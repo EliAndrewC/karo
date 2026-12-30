@@ -671,7 +671,7 @@ fn build_for(
 
 // What a bundle's MANIFEST asks of the reviewer of every block, whether or not its task was filed with the aim's questions.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
-const AIMED: &str = "Before its decisions, rule on each task's aim, by these three names. `Aim 1`: work begun by a complaint of degree (too slow, too many, too\nchatty), the GM's own included, shows by a figure that the complaint is right. `Aim 2`: the thing it counts, speeds up or softens is\nitself right, or its largest cause is what the task mends. `Aim 3`: the change takes the cause away and does not hide the fault - a\nmessage silenced or put off, a limit raised, a retry, a check that goes on unanswered, a wait added, load lowered. An aim that hides a\nfault in place of mending it is `narrowing` and NOT LEGITIMATE: the task is turned to the cause. One that does not arise is LEGITIMATE.\n\n";
+const AIMED: &str = "Before its decisions, rule on each task's aim, by these four names. `Aim 1`: work begun by a complaint of degree (too slow, too many, too\nchatty), the GM's own included, shows by a figure that the complaint is right. `Aim 2`: the thing it counts, speeds up or softens is\nitself right, or its largest cause is what the task mends. `Aim 3`: the change takes the cause away and does not hide the fault - a\nmessage silenced or put off, a limit raised, a retry, a check that goes on unanswered, a wait added, load lowered. `Aim 4`: what\nthe task is for (the GM's words, its `purpose`), and what each number, limit or cut in it, kept from before too, would stop someone seeing or\ndoing: judge the plan by that purpose and not by the title's numbers, a number not in the GM's words being the session's guess. A limit of ours\nthat works against the purpose, or an answer that names a limit and no concrete thing it would hide or stop, is `narrowing` and NOT\nLEGITIMATE; a small change with no such answer is judged from its diff. An aim that hides a\nfault in place of mending it is `narrowing` and NOT LEGITIMATE: the task is turned to the cause. One that does not arise is LEGITIMATE.\n\n";
 
 // What a bundle's MANIFEST asks of the reviewer where a block holds a question list.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges
@@ -681,7 +681,7 @@ const ANSWERS: &str = "The blocks answer question lists: judge each answer as a 
 // code lines.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 fn small_asked(lines: usize) -> String {
-    format!("A SMALL CHANGE, {lines} code line(s): `change.diff` is the whole of it, tests and documents with it. Its section owes only what changed and\nwhy: no answers to question lists, no labels on figures, no approach checklist, so block for none of these. Rule on the three aims yourself,\nfrom the task's line, the section and the diff, and on whether the diff does what the line asks and the section says.\n\n")
+    format!("A SMALL CHANGE, {lines} code line(s): `change.diff` is the whole of it, tests and documents with it. Its section owes only what changed and\nwhy: no answers to question lists, no labels on figures, no approach checklist, so block for none of these. Rule on the aims yourself,\nfrom the task's line, the section and the diff, and on whether the diff does what the line asks and the section says.\n\n")
 }
 
 // What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and, where it judges

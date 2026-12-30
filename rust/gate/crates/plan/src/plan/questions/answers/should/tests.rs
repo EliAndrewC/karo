@@ -9,7 +9,7 @@ use super::super::{aims_refusal, refusal};
 use super::*;
 
 const SMALL: &str =
-    "\n**Small change.** a word.\n\n**Aims.** (1) yes, `x.log` (2) it is (3) the cause goes\n\n";
+    "\n**Small change.** a word.\n\n**Aims.** (1) yes, `x.log` (2) it is (3) the cause goes (4) no limit\n\n";
 const GOOD: &str = "**Should take.** 3 git starts at 15 ms, 0.045 processor seconds;";
 
 fn put_typed(home: &Path, id: &str, types: &str, text: &str) {

@@ -53,6 +53,8 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   both forms were read, every reader and writer did its work twice, and a mistake in one of the two went unseen. A line that no tool reads
   would be work nobody knows is open, so the check names it. A plan section was the same: one written in both places was shown
   to a builder and a reviewer as one text, and an edit of either left the other standing.
+- `purpose_asked`: with nothing in the file that says what the result is for, its numbers are all a builder has to build to, and the session's own read as
+  the GM's. It is asked at filing because whoever files has the GM's words at hand. Its limit: a title that does not name them is not asked.
 - `need_asked`: both question lists ask if a step is needed, but only as a builder starts, and by then the task has a place in the queue and someone at
   work. The fastest step is the one not run, so it is asked where the wish to make it faster is written down.
 - `no_list_in_open`: a list beside the files looks like the place where the tasks stand, as the GM read it, and it held a line on archiving

@@ -47,7 +47,7 @@ static AIMS: LazyLock<Regex> =
 
 // How many questions the aim's list holds, each answered by its number in the paragraph.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
-const AIM_QUESTIONS: usize = 3;
+const AIM_QUESTIONS: usize = 4;
 
 // The places of a list's block, by the words that open each.
 const PLACES: [&str; 5] = [ANSWER, AFTER, TRIAL, COST, CHANGED];
@@ -315,11 +315,11 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     let sum = sum.map_or_else(String::new, |s| format!("; {s}"));
     let when = if done { "" } else { " due before the work" };
     let bound = super::super::small::UNDER;
-    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its three aims alone: make it first, then ask again{sum}", whys.join("; "), an_answer()))
+    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its aims alone: make it first, then ask again{sum}", whys.join("; "), an_answer()))
 }
 
 // What a small change (`small.rs`) still owes of `task`'s questions, or None: its aims, and a speed-up's sum (`should.rs`). Where its section says small change no plan review rules on
-// its three aims, so the builder answers them, in one `**Aims.**` paragraph or in the list; no other list is asked, since nobody would read
+// its aims, so the builder answers them, in one `**Aims.**` paragraph or in the list; no other list is asked, since nobody would read
 // it. A task built inside another's section answers in its own list there, the paragraph being of the host's.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
 #[must_use]
@@ -341,13 +341,13 @@ pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> O
     );
     let form = host.map_or_else(
         || format!("One paragraph does, {AIMS_FORM}, in place of every question list"),
-        |h| format!("The `**Aims.**` paragraph there answers for {h} alone: {task}'s three are answered in {task}'s own list, {}", list_form()),
+        |h| format!("The `**Aims.**` paragraph there answers for {h} alone: {task}'s are answered in {task}'s own list, {}", list_form()),
     );
-    Some(format!("{lead}, so no plan review rules on its three aims and its builder answers them - {}. {form}. {}{sum}", whys.join("; "), an_answer()))
+    Some(format!("{lead}, so no plan review rules on its aims and its builder answers them - {}. {form}. {}{sum}", whys.join("; "), an_answer()))
 }
 
 // The form of a small change's aims.
-pub(crate) const AIMS_FORM: &str = "`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`";
+pub(crate) const AIMS_FORM: &str = "`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away> (4) <what it is for, and one thing each limit in it would hide or stop, or that it has no limit>`";
 
 // How a question and its answer are written in a list, as [`titled`] and [`read`] know them.
 fn list_form() -> String {

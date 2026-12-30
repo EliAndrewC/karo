@@ -225,7 +225,7 @@ fn the_aim_s_questions_are_answered_before_the_work_and_cannot_be_taken_out() {
     let filed = block("Aim", &[]);
     put(&home, "S2", "Aim", &filed);
     let why = refusal(&home, "S2", None, false).unwrap();
-    assert!(why.contains("Aim: 1, 2, 3 not answered."), "{why}");
+    assert!(why.contains("Aim: 1, 2, 3, 4 not answered."), "{why}");
     let why = refusal(&home, "S2", Some("S1"), false).unwrap();
     assert!(why.contains("put S2's back there, its heading `### S1 Questions: Aim, any work (docs/process/question-lists/aim.md), for S2`"), "{why}");
     put(&home, "S2", "Aim", &answered(&filed));
@@ -320,7 +320,7 @@ fn the_later_places_are_put_back_and_no_other() {
 // does not say small change and the reviewer rules on them.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
 #[test]
-fn a_small_change_with_no_review_still_owes_its_three_aims() {
+fn a_small_change_with_no_review_still_owes_its_aims() {
     let (_dir, home) = home("answers-aims");
     let lists = block("Aim", &[]) + &block("Hook", &["new"]);
     let line = "\n**Small change.** One bound is mended.\n";
@@ -331,16 +331,16 @@ fn a_small_change_with_no_review_still_owes_its_three_aims() {
     assert_eq!(ask(&lists, true), None);
     for done in [false, true] {
         let said = ask(&format!("{line}{lists}"), done).unwrap();
-        let why = "no plan review rules on its three aims";
+        let why = "no plan review rules on its aims";
         assert!(said.contains(why), "{said}");
-        assert!(said.contains("Aim: 1, 2, 3 not answered"), "{said}");
+        assert!(said.contains("Aim: 1, 2, 3, 4 not answered"), "{said}");
         assert!(!said.contains("Hook"), "{said}");
     }
     let answered = block("Aim", &[]).replace(PROMPT, SAW) + &block("Hook", &["new"]);
     assert_eq!(ask(&format!("{line}{answered}"), true), None);
     let gone = ask(line, true).unwrap();
     assert!(gone.contains("Aim: not in S7's section"), "{gone}");
-    // one paragraph stands for the lists, answered or not, and each of its three parts is asked for
+    // one paragraph stands for the lists, answered or not, and each of its four parts is asked for
     let one = |said: &str| {
         ask(
             &format!("{line}\n**Aims.** {said}\n\n(3) apart.\n{lists}"),
@@ -348,21 +348,25 @@ fn a_small_change_with_no_review_still_owes_its_three_aims() {
         )
     };
     assert_eq!(
-        one("(1) No complaint. (2) No amount,\nas #587 shows.\n(3) `x.rs` goes."),
+        one("(1) No complaint. (2) No amount,\nas #587 shows.\n(3) `x.rs` goes. (4) No limit."),
         None
     );
     for (said, why) in [
         (
-            "(1) No complaint. (2) (3) `x.rs` goes.",
+            "(1) No complaint. (2) (3) `x.rs` goes. (4) No limit.",
             "does not answer (2)",
         ),
-        ("(1) No complaint. (2) No amount.", "does not answer (3)"),
         (
-            "(1) <is it right> (2) No. (3) `x.rs`.",
+            "(1) No complaint. (2) No amount.",
+            "does not answer (3), (4)",
+        ),
+        ("(1) No. (2) No. (3) `x.rs` goes.", "does not answer (4)"),
+        (
+            "(1) <is it right> (2) No. (3) `x.rs`. (4) No limit.",
             "does not answer (1)",
         ),
         (
-            "(1) No. (2) No. (3) Yes.",
+            "(1) No. (2) No. (3) Yes. (4) No.",
             "names nothing that can be looked up",
         ),
     ] {
@@ -374,7 +378,7 @@ fn a_small_change_with_no_review_still_owes_its_three_aims() {
         &home,
         "S7",
         "Aim",
-        &format!("{line}\n**Aims.** (1) No. (2) No. (3) `x.rs`.\n"),
+        &format!("{line}\n**Aims.** (1) No. (2) No. (3) `x.rs`. (4) No limit.\n"),
     );
     let inside = aims_refusal(&home, "S8", Some("S7"), true);
     assert_eq!(inside, None, "S8 was filed with no list");
@@ -390,7 +394,7 @@ fn a_task_built_inside_a_small_change_is_asked_for_its_aims_as_a_list() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
     let (_dir, home) = home("answers-aims-inside");
     let host =
-        "\n**Small change.** One bound is mended.\n\n**Aims.** (1) No. (2) No. (3) `x.rs`.\n";
+        "\n**Small change.** One bound is mended.\n\n**Aims.** (1) No. (2) No. (3) `x.rs`. (4) No limit.\n";
     let head = "\n### S7 Questions: Aim, any work (docs/process/question-lists/aim.md), for S8\n\n";
     put(&home, "S8", "Aim", "");
     let ask = |more: &str| {
@@ -401,16 +405,19 @@ fn a_task_built_inside_a_small_change_is_asked_for_its_aims_as_a_list() {
     let form = "each of its questions a line `<number>. **<the question>**` and under it a line `   - **Answer**: <what was seen>`";
     let gone = ask("").unwrap();
     for said in [
-        "S8 is built in S7's section, which says small change, so no plan review rules on its three aims",
+        "S8 is built in S7's section, which says small change, so no plan review rules on its aims",
         head.trim(),
-        "The `**Aims.**` paragraph there answers for S7 alone: S8's three are answered in S8's own list, ",
+        "The `**Aims.**` paragraph there answers for S7 alone: S8's are answered in S8's own list, ",
         form,
     ] {
         assert!(gone.contains(said), "{said}: {gone}");
     }
     assert!(!gone.contains("One paragraph does"), "{gone}");
     // the paragraph's form under the heading: it was called no sort of work
-    let bare = ask(&format!("{head}**Aims.** (1) No. (2) No. (3) `x.rs`.\n")).unwrap();
+    let bare = ask(&format!(
+        "{head}**Aims.** (1) No. (2) No. (3) `x.rs`. (4) No limit.\n"
+    ))
+    .unwrap();
     let why = format!("Aim: no question stands under its heading in the list's form, {form}");
     assert!(bare.contains(&why), "{bare}");
     assert!(!bare.contains("is no sort"), "{bare}");

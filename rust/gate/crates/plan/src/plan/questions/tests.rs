@@ -266,7 +266,7 @@ fn a_list_whose_page_is_not_there_is_no_list() {
     assert_eq!(named("Map"), Vec::<&str>::new());
 }
 
-// Would catch: a type whose tasks are not asked the three questions of the aim, or not first, a list written later among them; one asked them
+// Would catch: a type whose tasks are not asked the questions of the aim, or not first, a list written later among them; one asked them
 // twice, or by a sort its filer must say; and the wording that asks whether a fault is hidden lost.
 #[test]
 fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
@@ -282,13 +282,13 @@ fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
     assert_eq!(of("Aim").sorts(&root()), Ok(None));
     for types in ["Hook", "Lane, Move"] {
         let asked = of("Aim").attached(&root(), (types, &[]), true).unwrap();
-        assert_eq!(numbers(&asked), [1, 2, 3]);
+        assert_eq!(numbers(&asked), [1, 2, 3, 4]);
         assert!(asked.contains("### {T} Questions: Aim, any work ("));
         assert!(asked
             .contains("**Does the change take the cause away, or leave it broken and hide it?**"));
         assert!(!asked.contains(TRIAL) && !asked.contains(COST));
         let seen = shown(&root(), &asked);
-        assert_eq!(seen.matches("   - **SETTLED BY**: ").count(), 3);
+        assert_eq!(seen.matches("   - **SETTLED BY**: ").count(), 4);
     }
 }
 

@@ -45,7 +45,7 @@ fn decide_counts_a_refusal_over_a_small_speed_up_s_sum() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
     let decide = |line: &str| {
-        let text = format!("---\nid: S7\ntitle: a start less\ntype: Speed-up\nkind: speed/tooling\nresearch: rendering\n---\n\n### S7 (it)\n\n**Small change.** Fewer starts.\n\n**Aims.** (1) no complaint (2) no amount (3) `a.log` shows the cause gone\n\n{line}\n");
+        let text = format!("---\nid: S7\ntitle: a start less\ntype: Speed-up\nkind: speed/tooling\nresearch: rendering\n---\n\n### S7 (it)\n\n**Small change.** Fewer starts.\n\n**Aims.** (1) no complaint (2) no amount (3) `a.log` shows the cause gone (4) no limit\n\n{line}\n");
         std::fs::write(dir.join("S7.md"), text).unwrap();
         run(&root, &["decide", "standalone", "S7"])
     };
@@ -98,6 +98,10 @@ fn decide_asks_the_answers_due_and_the_reviewer_judges_them() {
         "`Aim 1`: work begun by a complaint",
         "`Aim 2`: the thing",
         "`Aim 3`: the change takes the cause away",
+        // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers: a number of ours is judged by what it is for
+        "`Aim 4`: what\nthe task is for",
+        "by that purpose and not by the title's numbers",
+        "names a limit and no concrete thing it would hide or stop, is `narrowing`",
         "hides a\nfault in place of mending it is `narrowing` and NOT LEGITIMATE",
     ] {
         assert!(read("MANIFEST.md").contains(words), "{words}");

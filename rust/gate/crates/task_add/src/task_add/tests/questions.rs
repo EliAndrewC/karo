@@ -53,7 +53,7 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
     ] {
         assert!(filed.contains(heading), "{filed}");
     }
-    assert_eq!(filed.matches(ANSWER).count(), 3 + 2 + 4, "{filed}");
+    assert_eq!(filed.matches(ANSWER).count(), 4 + 2 + 4, "{filed}");
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first: the aim is asked once, ahead of both lists
     let aim = "### S1 Questions: Aim, any work (docs/process/question-lists/aim.md)";
     let at = |words: &str| filed.find(words).unwrap();
@@ -303,7 +303,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
         "{filed}"
     );
     let hooks = std::fs::read_to_string(root.join("docs/process/question-lists/hooks.md")).unwrap();
-    assert_eq!(filed.matches(ANSWER).count(), 3 + questions(&hooks));
+    assert_eq!(filed.matches(ANSWER).count(), 4 + questions(&hooks));
 
     put(
         &root,
@@ -315,7 +315,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
     let filed = text(&root, "S1");
     assert!(filed.contains("mine"), "{filed}");
     // the aim is asked of a section that brought its own list
-    assert_eq!(filed.matches(ANSWER).count(), 3, "{filed}");
+    assert_eq!(filed.matches(ANSWER).count(), 4, "{filed}");
     assert!(filed.contains("\nquestions: Aim, Hook\n"), "{filed}");
 }
 

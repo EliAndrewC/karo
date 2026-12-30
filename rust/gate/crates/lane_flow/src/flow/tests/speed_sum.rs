@@ -35,7 +35,7 @@ fn landed(world: &str, way: &str) {
     let own = OWN.replace("type: Lane", "type: Speed-up");
     let own = own.replace("kind:", &format!("rule: {way} A.one\nkind:"));
     let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n7. **q**\n   - **Answer**: none on record: `make rule-history`\n";
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     let section = |line: &str| {
         let text = format!(
             "{own}\n### S2 (it)\n\n**Small change.** Fewer starts.\n\n{aims}\n\n{line}\n\n{six}"

@@ -55,6 +55,11 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
         "<what goes wrong if it is never run again; until what, or for good; out if no speed-up>",
     ),
     (
+        "PURPOSE",
+        "TASK_PURPOSE",
+        "<what the GM wants to be able to see or do with it; GUESS: each number in it that they did not give, or none>",
+    ),
+    (
         "RULE",
         "TASK_RULE",
         "<serves, changes or adds IDENT.rule, or none: why>",

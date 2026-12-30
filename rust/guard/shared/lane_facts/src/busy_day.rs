@@ -53,6 +53,8 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
             "the lane or a guard, where a cause is taken away",
         ),
         ("TASK_DOCS_MINUTES", "0"),
+        // PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked
+        ("TASK_PURPOSE", "no: a count of the session's own day"),
     ];
     let mut all = vec![("TASK_TITLE", title)];
     all.extend(rest.map(|(k, v)| (k, v.to_owned())));

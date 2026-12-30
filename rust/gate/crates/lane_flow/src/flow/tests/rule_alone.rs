@@ -7,7 +7,7 @@ use super::standalone::{filed, filed_beside, hand_in_as, CLOSED, OPEN, OWN};
 use super::{handed, World, STAGING};
 
 // What a small change says of its three aims, no reviewer ruling on them.
-const AIMS: &str = "**Aims.** (1) the word was wrong in docs/process/A/CLAUDE.md (2) one word, counted there (3) mended where it stands";
+const AIMS: &str = "**Aims.** (1) the word was wrong in docs/process/A/CLAUDE.md (2) one word, counted there (3) mended where it stands (4) no limit";
 
 // Would catch: such work landed with its rule judged by nobody, and held on after a CLEAR verdict stands for it, or after the one attempt
 // it was blocked for, with no harm named, is said to be mended.

@@ -82,6 +82,10 @@ A Speed-up names the figure it is to lower: `FIGURE=`, a name in `.settings/pace
 It also says what needs the step, and until when: `NEEDED="<what goes wrong if it is never run again>; until <what ends its need>"`, or `; for good`. Where
 nothing goes wrong, file its removal.
 
+<!-- PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked -->
+**What does the GM want it for?** A task that comes of their words says what they want to be able to see or do with the result, and which numbers in it
+are only ours: `PURPOSE="<what they want>; GUESS: <each number they did not give, or none>"`. Never let a number of yours stand in the title as if it were theirs.
+
 **Is it there to save tokens?** Work that lets a session or an agent spend fewer has the type Token-efficiency beside its others. Where the
 title or the benefit speaks of tokens or context and the types lack it, the same is asked: the type, or `TOKENS=no:"<why>"`. A feature whose
 aim it is names the tag `token-efficiency` in its spec's `**Affects**:` line.
@@ -94,7 +98,7 @@ aim it is names the tag `token-efficiency` in its spec's `**Affects**:` line.
 | its id | `F498.T06` | `S118` |
 | its file | in the feature's `tasks/` | in `specs/open/standalone-tasks/` |
 
-The file opens with a header between two `---` lines: `id`, `title`, `kind`, `research` (`RESEARCH=`), and where they apply `type` (`TYPE=`), `waits-on` (`WAITS=`)
+The file opens with a header between two `---` lines: `id`, `title`, `kind`, `research` (`RESEARCH=`), and where they apply `purpose` (`PURPOSE=`), `type` (`TYPE=`), `waits-on` (`WAITS=`)
 `touches` (`FILES=`) and `rule` (`RULE=`), the process rule that a tooling task serves, changes or adds
 (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/`). Its plan section stands under the header. `make task-files` lists every such file, a malformed one with what is wrong.
 

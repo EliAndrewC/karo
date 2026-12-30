@@ -22,15 +22,15 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   so too where it changes tests, documents or comments alone, `specs/` apart. The tree's diff decides, at `make decide` and again at the
   hand-in, which asks for them all where the change grew. A refusal over a section with that word opens with the lines counted and the
   setting, and the builder's checks print both on a green run, with the form of such a section where the size allows it and none says so yet. Under ten lines without that word a plan review runs, is given the diff, and
-  rules on the three aims by name from it and the task's line. A tick by hand has no such diff and asks.
+  rules on the aims by name from it and the task's line. A tick by hand has no such diff and asks.
 - `new_guard_asked_two`: a small change that makes a guard, or gives one a refusal it did not have, still answers questions 4 (what it costs
   on an ordinary day) and 6 (whether whoever it stops can do what it asks) of `hooks.md`, in one line of its section,
   `**Guard.** (4) ... (6) ...`. A small change to a guard that adds no refusal owes neither. Until `make decide` asks for the line, its
   builder writes it by the form that `make builder-checks` prints with the size.
 - `aims_answered_unreviewed`: a small change whose section says `**Small change.**` has no plan review, so its builder answers the aim's
-  three, in one paragraph `**Aims.** (1) ... (2) ... (3) ...` or in the list, asked at `make decide` and at the hand-in; a part left out,
+  four, in one paragraph `**Aims.** (1) ... (2) ... (3) ... (4) ...` or in the list, asked at `make decide` and at the hand-in; a part left out,
   or a paragraph that names nothing to look up, is refused. The paragraph is the host's alone: a task built inside that section answers its
-  three in a list of its own there, and the refusal gives the form;
+  own in a list of its own there, and the refusal gives the form;
 - `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
   list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
   that has that sort; `SORT="Hook: new, Rule text: changed"` says whose each is; `SORT="changed: 4 6"` names the questions a change
@@ -40,9 +40,13 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   Token-efficiency, whose list is the same for any work. `make plan-section` names a
   list nobody has begun to answer, the questions on a process change among them, and prints one begun, with what settles each question.
   `LISTS=1` prints the task's lists alone, each question so.
-- `aim_asked_first`: every task that is given a list is given first, once and whatever its types, the three questions of `aim.md`: is the
-  complaint right, is the thing counted itself right, and does the change take the cause away or hide it. They are answered before the
+- `aim_asked_first`: every task that is given a list is given first, once and whatever its types, the four questions of `aim.md`: is the
+  complaint right, is the thing counted itself right, and does the change take the cause away or hide it, and what is it for (`purpose_above_numbers`). They are answered before the
   work and cannot be taken out. The plan review rules on each by name, on every task, and blocks an aim that hides a fault.
+- `purpose_above_numbers`: the aim's fourth answer says what the work is for, what somebody wants to be able to see or do with it, and for each limit in
+  it, one kept from before too, one concrete thing that limit would hide or stop. Where a limit of ours works against the purpose, the limit goes,
+  though the title names it. The plan review judges the plan by the purpose and not by the title's numbers, and blocks an answer that names a
+  limit and no concrete thing. A change under 100 code lines answers in a sentence; work with no limit in it says so in a few words.
 - `answers_checked`: `make decide` refuses a section while a question due before the work has no answer, and the tick, the hand-in's own
   among them, while any has none: one whose list marks it `after`, and the second place of one marked `both`, are due then. Refused too:
   an answer that names nothing to look up, "not settled" with nothing missing, a question or a list taken out.

@@ -10,7 +10,7 @@
 // lists of three types fit under the size bar on a .md file with room for what is answered. What settles a question is read from the page
 // wherever its list is shown ([`shown`]).
 //
-// THE AIM COMES FIRST ([`AIM`]): three questions of one page are asked once of every task that has a list, ahead of its types' own, so that
+// THE AIM COMES FIRST ([`AIM`]): the questions of one page are asked once of every task that has a list, ahead of its types' own, so that
 // no list, one written later among them, can leave them out. No filing says a sort for it, and it cannot be taken out of a task.
 //
 // A block no place of which is filled is part of the task's unfilled stub ([`super::template`]): nothing is decided yet. What is refused

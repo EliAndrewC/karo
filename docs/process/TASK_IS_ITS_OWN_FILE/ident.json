@@ -28,6 +28,7 @@
     }
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/purpose.rs refuses a filing of the GM's words that does not say what they want it for and which numbers are ours"},
     {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/needed.rs refuses the filing of a speed-up that does not say what needs the step, and until when"},
     {
       "kind": "tool",

@@ -148,3 +148,13 @@
 - **Rejected**: a filing refused where `until` names an open task: a step paid for daily may be worth a small cut before it goes.
 - **Reopens**: a speed-up withdrawn because its step went, whose `needed` said `for good`; or, of twenty filed, over 4 whose first half says only that the
   step would not run (a GUESS).
+
+## A task of the GM's words says what they want it for (2026-12-30, S3097, `purpose_asked`)
+
+- **Weighed**: a first attempt at the filing; the other half is `QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers`. S3043's title held "at most six
+  bullets" and "5,000 characters", the session's own, and three tasks were built to them.
+- **Weighed**: who is asked. Of the last 300 standalone tasks 59 name the GM in the title, 35 of them quoting; 2 more quote them in the text alone.
+- **Taken**: `purpose_asked`: one field, both halves owed, asked where title or text shows it and first in the header, where a builder reads.
+- **Rejected**: asked of every filing: four in five name nobody, and question 4 of the Aim list is asked of them all.
+- **Rejected**: refusing `GUESS: none` where the title holds a number: most are days, ids and counts.
+- **Reopens**: a task built to a number of ours whose `purpose` said `GUESS: none`; or of twenty titles asked, over half answered `no:` (a GUESS).

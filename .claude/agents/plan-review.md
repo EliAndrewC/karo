@@ -35,9 +35,10 @@ for a feature's task, the accepted spec.
    say how. A good argument, a neater design, more code to change or "the GM probably meant" is none of these. Test it against what the
    request is FOR, and rule on each case apart where one reason is stretched over several.
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->
-5. **Rule on every task's aim first**, as the MANIFEST says, by three names: `Aim 1`, is the complaint it began with right; `Aim 2`, is the
-   thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it. For a small change its MANIFEST says so: rule on
-   its three aims from its line, its section and `change.diff`. One that hides a fault is NOT LEGITIMATE.
+5. **Rule on every task's aim first**, as the MANIFEST says, by four names: `Aim 1`, is the complaint it began with right; `Aim 2`, is the
+   thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it; `Aim 4`, what is it for, and what would each limit in it
+   stop someone seeing or doing. Judge the plan by that purpose, not by the title's numbers: a limit of ours that works against it, or an answer
+   that names a limit and no concrete thing it would hide, is NOT LEGITIMATE. For a small change its MANIFEST says so: rule on its aims from its line, its section and `change.diff`. One that hides a fault is NOT LEGITIMATE.
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges -->
 6. **Where the section answers a question list**, judge each answer as the MANIFEST says, and open in the tree what one or two of the answers
    name. An answer that is not borne out is NOT LEGITIMATE. Take no words before you for the fact: a figure is borne out by what counted

@@ -150,12 +150,12 @@ fn a_change_its_section_calls_small_is_asked_its_aims_alone_up_to_the_setting() 
     put(&root, "rust/a.rs", &code(20 + 49));
     let said = decide();
     assert_ne!(said.code, 0, "{}", said.stdout);
-    let why = "no plan review rules on its three aims";
+    let why = "no plan review rules on its aims";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     for free in ["48 s", "7 files", "Measurement:", "Approach` block"] {
         assert!(!said.stderr.contains(free), "{free}: {}", said.stderr);
     }
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) The bound in `rust/a.rs` goes.\n";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) The bound in `rust/a.rs` goes. (4) No limit.\n";
     let plan = body.replace(SAID, &format!("{SAID}\n{aims}"));
     plan_files(&dir, &plan);
     let said = decide();
@@ -202,7 +202,8 @@ fn a_change_in_tests_alone_is_small_by_its_section_s_word() {
 // Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
 #[test]
 fn a_change_in_documents_or_comments_alone_is_small_by_its_section_s_word() {
-    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` says the rule.\n";
+    let aims =
+        "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` says the rule. (4) No limit.\n";
     let body = format!("## T05 the bath\n\n{SAID}\n{aims}\nit takes 48 s.\n\n{LIST}");
     let (root, dir) = held("## T05 the bath\n");
     plan_files(&dir, &body);
@@ -303,7 +304,7 @@ fn a_small_change_s_section_owes_what_changed_and_why_alone() {
         let small = told.contains("A SMALL CHANGE, 1 code line(s)");
         assert!(small, "{told}");
         assert!(told.contains("`Aim 1`: work begun by"), "{told}");
-        assert!(told.contains("the three aims yourself"), "{told}");
+        assert!(told.contains("the aims yourself"), "{told}");
         assert!(!told.contains("ONE OR TWO of the answers"), "{told}");
     }
     write_pool(&root.join(".git"), &[]).unwrap();
