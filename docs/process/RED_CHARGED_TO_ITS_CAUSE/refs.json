@@ -283,6 +283,7 @@
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/results.md",
+    "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_BATCH_SEARCH/why.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
@@ -1089,6 +1090,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/results.md",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/why.md",
