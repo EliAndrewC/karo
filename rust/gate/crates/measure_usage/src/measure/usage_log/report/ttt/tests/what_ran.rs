@@ -565,3 +565,62 @@ fn the_steps_of_a_make_that_a_script_started_are_its_parts() {
     let (tests, sides, _, _) = told("ls", "make ttt", &whole);
     assert_eq!((tests, sides), (8.0, 0));
 }
+
+// Catches a command's logged start told as running beside the other program of its `make` that ran before it (13 groups of 2026-12-30T17:30Z
+// to 20:30Z), also where the two read the start of that `make` some milliseconds apart; and a step of another run, or one that went on
+// past the start, or the launcher of another `make`, taken for a part of it.
+// Asserts TASK_USAGE_LOGGED.ttt_together_stands_together.
+#[test]
+fn a_command_s_start_holds_what_its_make_ran_before_it() {
+    let step = |a: f64, b: f64, run: u64, step: &str| Step {
+        span: (a, b),
+        step: step.to_owned(),
+        make: "decide".to_owned(),
+        run: Some(run),
+        ..Step::default()
+    };
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 40.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(10.0, 40.0, "Bash", "make decide T=S1")],
+    };
+    let groups = |steps: &[Step]| {
+        let steps: Vec<&Step> = steps.iter().collect();
+        let none = calls::scripts(&[]);
+        let all = story::stretches(&agent, &steps, &[], (&none, &Helps::new()));
+        all.iter().map(|s| s.sides.len()).sum::<usize>()
+    };
+    let read = step(20.0, 40.0, 1, "decide:read");
+    for began in [11.0, 11.01] {
+        let start = step(began, 20.0, 1, "decide:start");
+        assert_eq!(
+            groups(&[step(11.0, 18.0, 1, "run"), start, read.clone()]),
+            0
+        );
+        // the one line of a longer program over that of a shorter one
+        let longer = step(began, 39.0, 1, "run");
+        assert_eq!(groups(&[step(11.0, 18.0, 1, "run"), longer]), 0);
+    }
+    // the lines of the launcher, which name no run: one before the start by its own clock, and one that ended as the start began
+    let nameless = |a, b, name: &str| Step {
+        run: None,
+        ..step(a, b, 1, name)
+    };
+    let start = step(11.0, 20.0, 1, "decide:start");
+    let ran = nameless(10.5, 11.009, "run-start");
+    let made = nameless(11.009, 12.0, "make-start");
+    assert_eq!(groups(&[ran, made, start.clone()]), 0);
+    let other = Step {
+        make: "rust-test".to_owned(),
+        ..nameless(12.0, 13.0, "make-start")
+    };
+    assert_eq!(groups(&[start.clone(), other]), 1);
+    for apart in [step(12.0, 18.0, 2, "run"), step(12.0, 28.0, 1, "test")] {
+        assert_eq!(groups(&[start.clone(), apart]), 1);
+    }
+}

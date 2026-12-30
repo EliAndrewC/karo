@@ -468,15 +468,33 @@ fn overlap(s: &Step, (a, b): (f64, f64)) -> f64 {
 // The makes whose steps come one after another, so that one inside another's time is its part.
 const IN_ORDER: [&str; 2] = ["builder-done", "task-add"];
 
+// How far apart the starts of two steps that both reach back to the start of their one `make` can lie: each program reads that start for itself,
+// from a clock of hundredths of a second (up to 0.010 s apart in the logs of 2026-12-28 to 30, S3129), and the log's times are of whole
+// milliseconds.
+// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
+const REREAD: f64 = 0.015;
+
+// Whether `s` tells its run from the start of the `make` that asked it: the one line of a command that has no steps of its own, and what came
+// before a command's own program.
+fn from_make(s: &Step) -> bool {
+    s.step == names::RUN || s.step.ends_with(":start")
+}
+
 // Whether `inner` is a part of `outer`, not a step that ran beside it. The log names no parent, and a step that ran beside a longer one mostly
 // lies wholly inside its time, so the time alone does not say it: these are the pairs that never overlapped only partly in the logs of
 // 2026-12-28 to 30 (S3105), where 21,745 test runs stood inside another's time, each of another crate.
+// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
 fn part_of(outer: &Step, inner: &Step) -> bool {
-    let held = outer.span.0 <= inner.span.0 && outer.span.1 >= inner.span.1;
+    // the build of the tool that a command asked, and the other programs of its `make` (S3129); the launcher's own lines name no run
+    let one = match inner.run {
+        Some(_) => outer.run == inner.run,
+        None => outer.make == inner.make,
+    };
+    let whole = from_make(outer) && outer.run.is_some() && one;
+    let early = if whole { REREAD } else { 0.0 };
+    let held = outer.span.0 - early <= inner.span.0 && outer.span.1 >= inner.span.1;
     let named = inner.step.strip_prefix(outer.step.as_str());
     let asks = inner.step.starts_with("slot-") || inner.step == "tool-start";
-    // the one line of a command that has no steps of its own, over the build of the tool that it asked
-    let whole = outer.step == names::RUN && outer.run.is_some() && outer.run == inner.run;
     held && (whole
         || IN_ORDER.contains(&outer.make.as_str())
         || named.is_some_and(|rest| rest.starts_with(':'))
@@ -491,7 +509,12 @@ const OVERLAP: f64 = 0.005;
 // Whether the two ran side by side.
 fn beside(a: &Step, b: &Step) -> bool {
     let two = !std::ptr::eq(a, b) && !a.is_cache() && !b.is_cache();
-    two && overlap(a, b.span) >= OVERLAP && !part_of(a, b) && !part_of(b, a)
+    let least = if from_make(a) || from_make(b) {
+        REREAD
+    } else {
+        OVERLAP
+    };
+    two && overlap(a, b.span) >= least && !part_of(a, b) && !part_of(b, a)
 }
 
 // The step that a moment is booked to of those `on`: a wait for a slot, for nothing is done in it, else the shortest.

@@ -96,3 +96,13 @@
   and 17:30Z to 20:30Z, 19 held a command and its own steps, and none does now; 93 are left, one of them a true one that had stood inside a false one.
 - **Rejected**: every run that began while a command ran as its part: a trial left running in the background starts its `make`s inside the waits and reads after it.
 - **Reopens**: a look's miss on any of the three figures of the S3113 trigger.
+
+## 2026-12-30: a command's logged start holds what its make ran before it (S3129)
+
+- **Weighed**: a further attempt after S3105 and S3113, not enough because of a plain bug: `part_of` knew the `run` line of a whole `make` and not a command's
+  `:start`, which reaches back to the same moment; and each program reads that moment for itself, up to 0.010 s apart, so that `run` over `run` failed too.
+- **Taken**: `ttt_together_stands_together`: both hold what their `make` did inside them, the launcher's lines too, which name no run, and an overlap with
+  either under 0.015 s is none. Of 64 groups in 2026-12-30T17:30Z to 20:30Z, 20 held a command and its own parts, and none does now; the other 44 stand.
+- **Rejected**: a start logged from the end of the program before it: the lines already written would still be told wrong, and a command would have seconds
+  with no name where no other program logs.
+- **Reopens**: a look's miss on any of the three figures of the S3129 trigger.

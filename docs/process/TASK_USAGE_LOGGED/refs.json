@@ -207,6 +207,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -456,6 +464,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3124"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3129"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -728,6 +740,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3124"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3129"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1402,6 +1418,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
