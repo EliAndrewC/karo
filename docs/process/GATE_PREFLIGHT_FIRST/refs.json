@@ -725,6 +725,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "rust/gate/crates/land_base"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "rust/guard/builders"
     },
     {
