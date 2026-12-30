@@ -62,6 +62,31 @@ fn a_change_under_specs_alone_reads_its_task_lines_and_no_tree() {
     }
 }
 
+// Catches a filing charged for the whole tree because of the code it was filed beside: the base is that tree with its code, and the tree read
+// is that and the filing, so an edit and a new file git does not track are in neither's difference.
+#[test]
+fn a_filing_beside_uncommitted_code_reads_its_task_lines_and_no_tree() {
+    let root = standing("pi-specs-beside");
+    put(&root, "docs/a.md", "A page, changed.\n");
+    put(&root, "docs/new.md", "A new page.\n");
+    let written = || {
+        git(&root, &["add", "-A"]);
+        let tree = git(&root, &["write-tree"]);
+        git(&root, &["reset", "-q"]);
+        tree
+    };
+    let before = written();
+    let base = git(
+        &root,
+        &["commit-tree", &before, "-p", "HEAD", "-m", "before"],
+    );
+    put(&root, TASKS, "- [ ] T1 open\n- [ ] T2 filed\n");
+    let read = format!("{} {}", written(), root.display());
+    let (out, whole) = karo_base::untracked::given(&read, || against(&base, &root, &[]));
+    assert_eq!((out.code, whole), (0, false), "{}", out.stderr);
+    assert!(out.stdout.contains("1 file(s) changed, all under specs/"));
+}
+
 // Catches a judgment lost: each change here can turn the whole check red, or names no base to be read against.
 #[test]
 fn a_change_that_reaches_more_is_given_the_whole_check() {

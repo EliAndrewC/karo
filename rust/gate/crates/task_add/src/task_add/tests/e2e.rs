@@ -220,13 +220,13 @@ fn the_quick_held_in_memory_answers_as_the_real_one() {
         let tasks = "- [ ] T01 FR-4x\n- [ ] T02 cite FR-401 and FR-402\n- [ ] T03 FR-403, FR-4\n";
         task_files(&root.join("specs/open/features/9001-x"), tasks);
         let listed = lines(root).unwrap();
-        let red = run(root, &listed);
+        let red = run(root, &listed, &Vec::new());
         std::fs::remove_file(root.join("early-red")).unwrap();
         task_files(
             &root.join("specs/open/features/9001-x"),
             "- [ ] T01 clean\n",
         );
-        (listed.clone(), red, run(root, &listed))
+        (listed.clone(), red, run(root, &listed, &Vec::new()))
     };
     let (_dir, root) = quick_repo("task-add-quick-real");
     let real = asked(&root);

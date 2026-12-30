@@ -5,7 +5,8 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
 - `base_from_helper`: one helper leaves one place to be right. A repository with no `develop`, as a test's, has only main to compare with.
 - `handed_in_from_staging`: what stands on `staging` was checked as it was handed in or filed, so to read it again charges a filing
   of a few lines for other tasks' work, and may refuse it for their fault. A close-out files onto `staging` too. A base that cannot be
-  read must not make a check see less, so it falls back to the branch the helper gives.
+  read must not make a check see less, so it falls back to the branch the helper gives. The work a filing is made beside has its own
+  checks and its own hand-in; judged with the filing, it only sends checks that read a delta through the whole tree.
 - `landing_from_main`: everything main lacks is what the landing adds to it, so no narrower base will do. The empty value is said on
   purpose, by the landing's own commands, so that a base left exported in a shell never narrows what a landing judges.
 - `main_name_refused`: a check that reads its change from main judges everyone's work, and the scan finds a new one. A file has a reason

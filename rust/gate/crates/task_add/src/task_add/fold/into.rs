@@ -133,7 +133,6 @@ impl Note<'_> {
         let _tree = in_flight::hold(root).map_err(raise)?;
         let free = tree_of(root, feature, title)?;
         let before = std::fs::read_to_string(&self.path).ok();
-        self.put_back().map_err(raise)?;
         let rel = self.path.strip_prefix(root).unwrap_or(&self.path);
         let out = format!(
             "task-add: folded into {into} - a note in its file {}, no task of its own (477 T26)\n{}",

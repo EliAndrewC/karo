@@ -1,145 +1,3 @@
-## A hand-in's checks read its own work (2026-11-27, 461 T34, 461 T38)
-
-- **Weighed**: a hand-in's checks reading from main, or from the commit the work is handed in onto; or the wider reading accepted
-  while the lane was new (461 T34's line).
-- **Rejected**: main: a hand-in could be refused for the owed record or claim of another task staged before it (the same line).
-- **Rejected**: the wider reading accepted for a while: no reason is recorded.
-- **Taken**: `handed_in_from_staging` for a hand-in: the base named to the checks it starts (461 T34) and to those it runs in its
-  own process (461 T38).
-- **Reopens**: a hand-in refused for work that is not its own.
-
-## A builder's tree starts at `develop` (2026-11-28, 461 D18, 461 T134)
-
-- **Weighed**: a tree started at main, at `develop`'s tip or at `staging`'s; and, for what main alone held, `develop` itself taking
-  main at a handout, a handout waiting for promotion to carry it, the coordinator filing onto `develop`, or a merge of main kept
-  in the tree's own base.
-- **Rejected**: `staging`'s tip: fresher, but a red there would sit under every tree handed out after it
-  (`docs/process/audits/start-base.md`; 461 D18 does not price it).
-- **Rejected**: `develop` taking main at a handout: a second writer of `develop`, which promotion's move could then not fast-forward.
-- **Rejected**: the handout's wait: every newly filed task would wait a promotion, and a red `staging` would stop every handout.
-- **Rejected**: the coordinator filing onto `develop` in place of main: it moves the coordinator's workspace, another feature's
-  subject (463).
-- **Taken**: `starts_at_develop`, main merged into the tree's own base (given up on 2026-12-19, below), `origin` kept as a value, and the
-  refusal of the two knobs that clash. Answers RN-027 with `starts_at_develop`. Answers RN-164 with `starts_at_develop`.
-  Answers RN-173 with `starts_at_develop`.
-- **Reopens**: hand-ins onto `staging` that conflict with work `develop` did not yet hold: one among the last 100 landed tasks, both
-  GUESSES, kept in `docs/process/audits/start-base.md`.
-
-## What only `staging` holds (2026-12-02 to 2026-12-23, 468 T49, 470 T34, 477 T17, 500 T19, 511 T22)
-
-- **Weighed**: for a task that needs work `develop` lacks, holding it until the promotion, or starting its tree on `staging`.
-- **Rejected**: every such task at `develop`: four builders of feature 467 moved their trees to `staging` by hand (468 T49's line), and one
-  of feature 476 carried a copy of its sibling's helper (477 T17's line).
-- **Rejected**: the wait: units of one step in one crate would each wait on the last one's promotion (477 T17's commit, `0a77324c12`).
-- **Taken**: `staging_start`, its cases added one by one: a `[blocking]` line or a commit named (468 T49), a task named (470 T34), a
-  sibling's crate (477 T17), a close-out's fix round (500 T19), the first of the priority (511 T22).
-- **Reopens**: a builder that lays `staging`'s work into its tree by hand for a need the card's cases do not say.
-
-## Nothing asked of main at a handout (2026-12-19, 494 T83)
-
-- **Weighed**: main still merged into the tree's own base at a handout, or the tree at `develop`'s tip alone.
-- **Rejected**: the merge: whenever main did not merge, every handout was refused until that was repaired (494 T83's line; the
-  day's account is in `docs/process/POOL_TREES_KEPT_BUSY/history.md`).
-- **Taken**: `starts_at_develop` as it stands.
-- **Reopens**: work a builder had to redo because only main held a commit it needed.
-
-## A filing's checks read what `staging` lacks (2026-12-23, 511 T09, 511 T27)
-
-- **Weighed**: a filing's and a close-out's checks reading all that main lacked, or what `staging` lacks alone.
-- **Rejected**: main: one filing cost 435 CPU-seconds and 505 s of clock (511 T09's commit, `c1de61d224`).
-- **Taken**: `handed_in_from_staging`: with that task's other savings, a filing at 30 CPU-seconds and 28 s.
-- **Reopens**: a fault that a filing let onto `staging` and only a landing's checks found.
-
-## Everything else compared with `develop` (2026-12-24, RN-259)
-
-- **Weighed**: each guard and check keeping the branch it named, or all asking one helper; and an unset base read as main or as
-  `develop`.
-- **Rejected**: each its own: the GM found work still compared with main after the rule had been agreed (his words as RN-259 names them).
-- **Rejected**: an unset base read as main: a check run with none named judged everyone's work.
-- **Taken**: `base_from_helper`, `landing_from_main` and `main_name_refused` (commits `5ece46810b`, `bca488f238`, `a31dc5d825`), the
-  scan the session's own addition. Answers RN-259 with `main_name_refused`.
-- **Reopens**: a place found comparing work with main that the scan passes.
-
-## An ident of its own (2026-12-25, 528 T05)
-
-- **Weighed**: which decision owns the base: `POOL_TREES_KEPT_BUSY`, `BUILDER_TREES_FROM_POOL`, `BUILDER_SCHEDULING_POLICY`,
-  `LANDING_TAKES_FINISHED_WORK`, or one of its own; and one ident for where a tree starts beside another for what work is compared with.
-- **Rejected**: `POOL_TREES_KEPT_BUSY`: it says that a free tree is filled, not what the tree stands on.
-- **Rejected**: `BUILDER_TREES_FROM_POOL`: its reason is a warm build cache, which any base serves.
-- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it says which task is next; it states one case of `staging_start`, the prioritized task.
-- **Rejected**: `LANDING_TAKES_FINISHED_WORK`: it says what a push may hold, and reads the base this decision gives.
-- **Rejected**: two idents: both rest on main moving only at a validation, and to change the branch in one is to weigh the other again.
-- **Taken**: this ident, each rule as the code has it; no behavior changed.
-- **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T05-29-19Z/` - 51 source files ask the helper; the scan refuses no source and one row of its 52, out of
-    date; 30 handouts were refused over main on 2026-12-19, the day the merge went, and 1,308 were made from then to 2026-12-25.
-- **Reopens**: a rule on the base of work found in the code that this card does not hold.
-
-## A light task waits for the build of its command (2026-12-25, S1630)
-
-- **Weighed**: holding every wait until `develop` has it; a form by which a filing says that its work runs the command; giving a light tree a
-  build; and holding light work alone, read from the waits it states already.
-- **Taken**: `light_waits_for_build`, the last. S1566 was started on 2026-12-25 right after the hand-in of the command it waited for, S1522's,
-  never got it, and left its 57 moves to a second task.
-- **Rejected**: every wait held: a Rust builder's tree builds the command from `staging`, so its task would lose the time for nothing.
-- **Rejected**: a form in the filing: `waits-on:` and a kind that compiles nothing say it already.
-- **Rejected**: a build for the light tree: one build of the tools serves everyone (`scripts/hooks/lib/tool-source.sh`).
-- **Taken**: the build asked and not the branch: S1629 was refused the command at 21:16Z, `develop` holding it since 21:13Z, and ran it at 21:21Z.
-- **Reopens**: a light task held for long by a wait that needs no command.
-
-## A task's own build half (2026-12-26, S1881)
-
-- **Weighed**: a closing half whose build half `staging` alone holds, S1717 having put a build half's commit there at its hand-in.
-- **Taken**: one more case of `staging_start`, read from the subject of the task's own hand-in. 529 T01's closing half was started at `develop`
-  at 2:07 AM ET, four minutes after its build half's hand-in, with none of its code, and fetched it by `ONTO_STAGING=1`.
-- **Rejected**: the closing half held until the promotion: it is ranked first so that a half-built task ends soon.
-- **Rejected**: the task's branch read too: a tree released with no hand-in may leave it at the commit it started from.
-- **Reopens**: a closing half that lacks its build half's code, or a repair of it, in its tree.
-
-## No crate read from a queue entry (2026-12-26, S1872)
-
-- **Weighed**: a tree started at `staging`'s tip where a task's queue entry named a crate its feature's unpromoted work had changed
-  (477 T17), against the task's own line and its brief alone.
-- **Rejected**: the entry's crates: no task has had an entry since S1534, so the case never arose.
-- **Taken**: `staging_start` without it. A task that builds on such work names its task or its commit.
-- **Reopens**: a hand-in in conflict with its own feature's work on `staging` in the same crate, on more than 2 of the last 50 landed
-  tasks (a GUESS).
-
-## A place on the priority alone starts nothing at `staging` (2026-12-26, S2048)
-
-- **Weighed**: a further attempt after S2034, S2045, 511 T22, not enough because the rule was too loose: S2034 stopped one of the ways a tree is moved
-  onto `staging`'s newer text before it compiles, and left this one; S2045 keeps
-  `develop`'s libraries in the cache, not `staging`'s; 511 T22 let a first name start at `staging` wherever its line stood.
-- **Rejected**: the case dropped whole: a filing that `develop` cannot take at once would again hold a prioritized task until the promotion.
-- **Rejected**: the case kept for a line that names a make target `staging` alone holds: such a line can name the task that built it, or its
-  brief say `WAITS=`, and either starts it there.
-- **Taken**: `staging_start` asks of a first name that `develop` lack its line. Filings under `specs/` alone reach `develop` at once
-  (`FILING_STRAIGHT_TO_DEVELOP`), so from 17:00Z to 21:35Z 9 of 10 such starts had their line there, 6 of them with no other need of `staging`;
-  S1419 compiled 23 libraries, 456 s, for it.
-- **Measurements**: `measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md`.
-- **Reopens**: a prioritized task held for a promotion, or one whose builder laid `staging`'s work into its tree by hand.
-
-## The way back to main as a tree's start goes (2026-12-27, S1774)
-
-- **Weighed**: a further attempt after 461 T134, 464 T05 and 503 T104, not enough because the first two kept `origin` and a way back with
-  no time set for them to go, and the third ran in a tree that compiles nothing: the setting `start-base` kept, or taken out with the way
-  not chosen.
-- **Rejected**: kept: it had stood at `develop` since 2026-11-29 with no return, and every handout asked it.
-- **Taken**: `starts_at_develop` with no setting; `make tiers-staged` and `make tiers-origin`, which set it with `hand-in-base`, go too.
-  The setting's own reason, author and date stand in `docs/process/audits/start-base.md`.
-- **Reopens**: as the start itself does (2026-11-28, above); the way back is then built again.
-
-## No setting for where a hand-in goes (2026-12-27, S1776)
-
-- **Weighed**: a further attempt after 461 T134, 464 T05, 503 T104 and S1774, not enough because the first two kept `origin` as a value with no
-  time set for it to go, the third ran in a tree that compiles nothing, and S1774 took out the start's setting alone and left the refusal
-  of this one's `origin` in its place.
-- **Rejected**: the setting kept beside its refusal: a choice whose other values are refused or unused is no choice, and the code asked it at every
-  hand-in, handout, filing and Stop.
-- **Taken**: `starts_at_develop` with the hand-in onto `staging` a fact of the code. The setting's row stays in
-  `switches.json`, read by the shell launchers alone, and in `knobs.json` with `staged` its one value, until S2147 takes both.
-- **Reopens**: as the start itself does (2026-11-28, above).
-
 ## The scripts ask no setting for where a hand-in goes (2026-12-27, S2147)
 
 - **Weighed**: a further attempt after S1774, 503 T104 and S1776, not enough because S1774 took out the twin setting alone, 503 T104 ran in a
@@ -234,3 +92,15 @@
 - **Measurements**: `measurements/2026-12-29/standalone-s2226-starts-by-case/results.md`.
 - **Reopens**: a sign on the task's file, there before its start, that by `clash.py` drops 30 needless minutes a day and loses no more than 1
   needed start in 20 (both a GUESS).
+
+## A filing is judged on what it wrote (2026-12-30, S1163)
+
+- **Weighed**: a further attempt after 511 T09 and T27, not enough because they took other tasks' work out of a filing's delta and left the
+  builder's own in it: a filing's checks reading what `staging` lacks, or what differs from the tree as it stood just before the filing wrote. From a
+  builder's tree the first holds the builder's own code, so `process-idents` read the whole tree: 7.5 and 5.7 CPU-seconds in two runs,
+  against 0.19 and 0.17 with the second, on this task's own uncommitted change, by `time` on the check with each base.
+  In 11 hours, 16 filings from pool trees took a median of 35.9 CPU-seconds in their checks, 72 from the coordinator's 3.9.
+- **Taken**: `handed_in_from_staging` narrowed for `make task-add`: the tree written as a git tree before and after, 0.18 to 0.23
+  CPU-seconds each. `staging`'s base stays where git cannot write them.
+- **Rejected**: a base from the tracked files alone: a file git does not track would still be read as the filing's.
+- **Reopens**: a fault in a builder's own code that its checks and its hand-in let through and a filing's checks would have found.

@@ -13,6 +13,7 @@ pub(super) trait Put {
     fn tid(&self) -> &str;
     fn logged(&self) -> String;
     fn take_out(&self) -> Result<(), String>;
+    // It written: at first, and again once taken out.
     fn put_back(&self) -> Result<(), String>;
     // Its id given back, once it is withdrawn.
     fn release(&self);
@@ -21,7 +22,7 @@ pub(super) trait Put {
     fn again(&self) -> String;
 }
 
-// Quick's checks over what a filing wrote. On a red the filing is taken out and the red checks run again without it: a failure they
+// The filing written, and quick's checks over what it wrote, not over what the tree held before it ([`quick::Before`]). On a red the filing is taken out and the red checks run again without it: a failure they
 // share was there before, so the filing is put back and kept; one that only the filing brings refuses it, unless `QUICK_OK` gives a
 // reason.
 pub(super) fn checked(
@@ -32,7 +33,9 @@ pub(super) fn checked(
     quick_ok: &str,
 ) -> Result<Reply, String> {
     let tid = put.tid();
-    let with = quick::run(root, lines);
+    let before = quick::Before::of(root);
+    put.put_back()?;
+    let with = quick::run(root, lines, &before.sides());
     if with.is_empty() {
         let _ = writeln!(
             out,
@@ -42,7 +45,7 @@ pub(super) fn checked(
         return Ok(reply(out, err, 0));
     }
     put.take_out()?;
-    let without = quick::again(root, lines, &with);
+    let without = quick::again(root, lines, &with, &before.sides());
     let added = quick::introduced(&with, &without);
     let logged = put.logged();
     let listed: String = added.iter().map(quick::Failure::shown).collect();

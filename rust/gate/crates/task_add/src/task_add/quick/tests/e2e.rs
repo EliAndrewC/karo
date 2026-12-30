@@ -1,6 +1,8 @@
 // What the real `make` lists of a quick, and what reaches a check through the real `make` and `sh`.
 
-use super::super::{again, lines, run};
+use karo_os::tempdir::TempDir;
+
+use super::super::{again, lines, run, Before};
 use crate::held::real_quick;
 use crate::task_add::tests::quick_repo;
 
@@ -23,7 +25,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
         lines,
         ["sh early.sh", "touch ruffed # python3 -m ruff check karo/"]
     );
-    assert!(run(&root, &lines).is_empty());
+    assert!(run(&root, &lines, &Vec::new()).is_empty());
     let ran: Vec<_> = ["ruffed", "phased", "judged", "stamped", "unread", "printed"]
         .into_iter()
         .filter(|f| root.join(f).exists())
@@ -32,32 +34,63 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
 }
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
-// A filing's checks read what `staging` lacks, and the run without the filing asks the red ones alone: each check notes the base it was
-// handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
+// Catches a filing's checks judging the work it was filed beside: a commit `staging` lacks, an edit and a new file not committed. Each check
+// notes what the sides it is handed differ in: the filing alone, then nothing in the second run, which asks the red one only. The tree's
+// own index is left as it was.
 #[test]
-fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_ones() {
+fn a_filing_s_checks_are_handed_what_it_wrote_and_its_second_run_is_the_red_ones() {
     let (_dir, root) = quick_repo("task-add-quick-base");
     real_quick();
     let git = |args: &[&str]| karo_gate_core::record::repo::git(&root, args);
-    let note = |to: &str| format!("\t@echo \"$${{KARO_DELTA_BASE-unset}}\" >> {to}");
-    let make = format!("quick:\n{}\n{}; false\n", note("green"), note("red"));
-    karo_gate_core::ci::fixtures::put(&root, "Makefile", &make);
-    let lines = lines(&root).unwrap();
-    let ran = || {
-        let with = run(&root, &lines);
-        assert_eq!(again(&root, &lines, &with), with);
-        ["green", "red"].map(|f| {
-            let said = std::fs::read_to_string(root.join(f)).unwrap();
-            std::fs::remove_file(root.join(f)).unwrap();
-            said
-        })
-    };
-    git(&["update-ref", "-d", "refs/heads/staging"]);
-    let unset = karo_gate_core::delta_base::VAR;
-    assert!(std::env::var(unset).is_err(), "{unset} stands in the run");
-    assert_eq!(ran(), ["unset\n", "unset\nunset\n"]);
+    let put = |path: &str, text: &str| karo_gate_core::ci::fixtures::put(&root, path, text);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    let base = git(&["rev-parse", "HEAD"]);
-    let base = base.trim();
-    assert_eq!(ran(), [format!("{base}\n"), format!("{base}\n{base}\n")]);
+    let notes = TempDir::new("task-add-quick-notes");
+    let note = |to: &str| {
+        let to = notes.path().join(to).display().to_string();
+        format!("\t@echo \"$$KARO_DELTA_BASE $$KARO_TREE_READ\" >> {to}")
+    };
+    let make = format!("quick:\n{}\n{}; false\n", note("green"), note("red"));
+    put("Makefile", &make);
+    put("code.rs", "// committed\n");
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "the builder's own"]);
+    put("code.rs", "// edited\n");
+    put("new.rs", "// new\n");
+    let index = git(&["status", "--porcelain"]);
+    let lines = lines(&root).unwrap();
+    let before = Before::of(&root);
+    put("specs/filed.md", "filed\n");
+    let with = run(&root, &lines, &before.sides());
+    std::fs::remove_file(root.join("specs/filed.md")).unwrap();
+    assert_eq!(again(&root, &lines, &with, &before.sides()), with);
+    let wrote = ["green", "red"].map(|f| {
+        let said = std::fs::read_to_string(notes.path().join(f)).unwrap();
+        let of = |row: &str| {
+            let words: Vec<_> = row.split(' ').collect();
+            assert_eq!(words[2], root.display().to_string());
+            let named = git(&["diff", "--name-only", words[0], words[1]]);
+            named.trim().to_owned()
+        };
+        said.lines().map(of).collect::<Vec<_>>()
+    });
+    assert_eq!(wrote[0], ["specs/filed.md"]);
+    assert_eq!(wrote[1], ["specs/filed.md", ""]);
+    assert_eq!(git(&["status", "--porcelain"]), index);
+}
+
+// Asserts WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
+// Catches a filing's checks handed nothing where the tree cannot be written: they read what `staging` lacks, or their own base where there
+// is no `staging`. An index that is gone stands for whatever keeps it from writing one.
+#[test]
+fn a_tree_git_cannot_write_leaves_the_checks_staging_s_base() {
+    let (_dir, root) = quick_repo("task-add-quick-unwritten");
+    let git = |args: &[&str]| karo_gate_core::record::repo::git(&root, args);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let head = git(&["rev-parse", "HEAD"]).trim().to_owned();
+    let index = git(&["rev-parse", "--path-format=absolute", "--git-path", "index"]);
+    std::fs::remove_file(index.trim()).unwrap();
+    let sides = || Before::of(&root).sides();
+    assert_eq!(sides(), [(karo_gate_core::delta_base::VAR, head)]);
+    git(&["update-ref", "-d", "refs/heads/staging"]);
+    assert_eq!(sides(), []);
 }

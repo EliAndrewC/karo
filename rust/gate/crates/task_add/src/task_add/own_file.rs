@@ -618,7 +618,6 @@ fn filed(
         id,
         text,
     };
-    put.put_back().map_err(raise)?;
     let rel = put.path.strip_prefix(root).unwrap_or(&put.path);
     // the id its feature knows it by, as a line's filing says it: the carry's record, the close-out's script and a builder's report take it
     let out = format!("task-add: {} filed in {}\n", put.own, rel.display());

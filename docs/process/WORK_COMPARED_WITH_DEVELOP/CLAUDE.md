@@ -5,7 +5,8 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   in a script. The answer is `develop`; main only where the repository has no `develop`. `main_name_refused` alone enforces
   this: nothing refuses another branch named, or a file outside its directories.
 - `handed_in_from_staging`: the checks of a filing, a hand-in or a close-out read their delta from what `staging` lacks: the caller
-  names that commit in `KARO_DELTA_BASE`. A name that resolves to no commit narrows nothing.
+  names that commit in `KARO_DELTA_BASE`. A name that resolves to no commit narrows nothing. A `make task-add` narrows further: its
+  checks read what it wrote, against the tree as it stood just before, so the uncommitted work beside it is not judged.
 - `landing_from_main`: what lands on main is judged against main, everything it lacks: the landing hands `KARO_DELTA_BASE` empty. Unset
   is no landing.
 - `main_name_refused`: `check tree-scans` (`make static`) refuses a source under `rust/gate`, `rust/guard` or `scripts` that names main

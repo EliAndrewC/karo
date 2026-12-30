@@ -15,10 +15,13 @@ use std::process::{Command, Output};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use karo_gate_core::delta_base;
 use karo_os::spawn;
 
 use crate::re;
+
+mod before;
+
+pub(super) use before::{Before, Sides};
 
 // The line that would stamp quick green, set aside by a text of its own. Every line of the recipe but this one, the closing `printf`,
 // [`UNREAD`] and a [`RECURSION`] is run, so that a check added to quick is run here with nothing to update. A list of the checks that
@@ -115,19 +118,15 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging
-// The failures of the lines run in `root`, side by side, each to its own end. A check that reads a delta is told to judge only what
-// `staging` lacks (`delta_base::unchecked`): what stands there was checked as it was handed in or filed, and to judge everything
-// since `develop` again would cost a small filing minutes of CPU time.
-pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
-    let base = delta_base::unchecked(root).map(|b| (delta_base::VAR, b));
+// The failures of the lines run in `root`, side by side, each to its own end, with `sides` in their environment ([`Before::sides`]).
+pub(super) fn run(root: &Path, lines: &[String], sides: &Sides) -> Vec<Failure> {
     let started: Vec<_> = lines
         .iter()
         .map(|line| {
             let mut check = Command::new("sh");
             check
                 .args(["-c", line])
-                .envs(base.clone())
+                .envs(sides.iter().cloned())
                 .current_dir(root);
             (shown(line), spawn::started(&mut check))
         })
@@ -146,13 +145,18 @@ fn shown(line: &str) -> String {
 
 // The run without what was filed, after `with`, the run with it. It asks only the lines red in `with`, since a check that was green with
 // the filing has no failure for [`introduced`] to compare.
-pub(super) fn again(root: &Path, lines: &[String], with: &[Failure]) -> Vec<Failure> {
+pub(super) fn again(
+    root: &Path,
+    lines: &[String],
+    with: &[Failure],
+    sides: &Sides,
+) -> Vec<Failure> {
     let red: Vec<String> = lines
         .iter()
         .filter(|l| with.iter().any(|f| f.check == shown(l)))
         .cloned()
         .collect();
-    run(root, &red)
+    run(root, &red, sides)
 }
 
 // A finished check's failures: none when it passed.
