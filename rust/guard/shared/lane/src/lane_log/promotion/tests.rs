@@ -138,7 +138,7 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
     let is = || awaited(&w.common, &w.tree).is_some();
     let owed = |why: &str| json!({"utc": SINCE, "event": "owed", "id": "check-2897", "why": why, "repair": "r570"});
     let moved = json!({"utc": SINCE, "event": "moved", "id": "check-2900"});
-    for why in ["main", "hand-ins", "revert", "on-top"] {
+    for why in ["main", "revert", "on-top"] {
         filed(&w, "r570", "integrate", why);
         // no red snapshot names it: a landing batch's repair, which holds no promotion
         lane(&[]);

@@ -48,11 +48,6 @@ pub const WHY_SPENT: &str = "spent";
 // `main` as a red merge's entry is, and handed out at `staging` with that delta picked onto it, the conflict kept for the
 // builder; open until answered. Without it the carry would be left to the coordinating session, which may not make one.
 pub const WHY_ENDED: &str = "ended";
-// The `why` of the repair of a red that promotion's search left behind a red merge of main, filed by nothing since 533 T06: the units red in the snapshot and not in the merge's own prefix,
-// so the hand-ins', or the whole red where the merge's repair was already handed in. Filed with no `eject` line and no task, held
-// under `main` and handed out at `staging`'s tip as develop's own red is, open until answered. Without it such a red would be
-// taken as the answered repair's, and develop would stand still with nothing naming it.
-pub const WHY_HAND_INS: &str = "hand-ins";
 // The `why` of the one repair a red promotion files: the whole of `staging`, which its builder makes green and lands by
 // `make promotion-fix`, nothing of it ejected. Filed with no `eject` line and no task, its batch the red `check-<n>`, held under `main`
 // and handed out at `staging`'s tip as develop's own red is, open until answered.
@@ -173,11 +168,10 @@ impl Repair {
         // Only a gate's red units name crates. An arbiter's units are its ruling's words (`continue: fix the test`), and an
         // integrate entry's are its conflicting files, its carry's stop lines or its push line, whatever their last word. The
         // integrate entries below are the exceptions, their units the gate's: a red merge that took main, a red alone batch's
-        // gate, develop's own red, the hand-ins' and a red promotion's. An `on-top` entry's units are a red's too, and name no crate here.
+        // gate, develop's own red and a red promotion's. An `on-top` entry's units are a red's too, and name no crate here.
         let red_main = (self.why == "main" && self.main.is_empty())
             || (self.alone() && self.why == "red")
             || self.why == WHY_DEVELOP
-            || self.why == WHY_HAND_INS
             || self.promotion();
         let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
@@ -307,7 +301,7 @@ impl Repair {
                 );
             }
             // each of these is a red, so its attempt is, or opens with, the output of the gate that found it
-            WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP | WHY_PROMOTION | WHY_UNNAMED => {
+            WHY_DEVELOP | WHY_ON_TOP | WHY_PROMOTION | WHY_UNNAMED => {
                 return format!("the gate's output {}", self.attempt)
             }
             // a spent fix-up's stopping findings, read from the findings log by their units

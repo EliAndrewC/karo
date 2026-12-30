@@ -7,7 +7,7 @@ A lane repair with nothing left to build is closed without a builder, and only o
   adds still standing there (a GUESS, between measured figures). A line reworded by later work counts as standing; one its own
   revert took out does not. A change of documents of the record alone needs its patch only, and one that only deletes code is refused.
 - `red_since_passed`: a repair of a red that names no change is closed by a green run made after it was filed: a full correctness run of a
-  snapshot holding the red one, or the red tests alone on `staging`'s tip.
+  snapshot holding the red one.
 - `main_repairs_apart`: a repair of a stopped taking of main is closed by its hand-in alone; one of a snapshot that did not merge with main,
   once `origin/main` holds the snapshot, if main lacked it at the filing.
 - `arbiter_ruled_moot`: `RULING=ask:<trigger>` closes any open repair, a running batch's fix-up too, on the round arbiter's ruling, a

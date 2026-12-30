@@ -19,12 +19,11 @@ use karo_gate_land_base::branches::short;
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 pub(super) const KEPT: &str = "kept";
 
-// The last `kept` line of snapshot commit `at` among the tier's lines `own`, where no move of `develop` ended it; a bisection's
-// prefix, whose line names it, is none.
+// The last `kept` line of snapshot commit `at` among the tier's lines `own`, where no move of `develop` ended it.
 pub(super) fn standing<'a>(own: &'a [Value], at: &str) -> Option<&'a Value> {
     let i = own
         .iter()
-        .rposition(|l| l["event"] == KEPT && l["snapshot"] == at && l["prefix"].is_null())?;
+        .rposition(|l| l["event"] == KEPT && l["snapshot"] == at)?;
     let ended = own[i..]
         .iter()
         .any(|l| l["event"] == "moved" && l["id"] == own[i]["id"]);

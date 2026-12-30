@@ -37,15 +37,13 @@ fn a_mend_stands_once_and_silent_until_it_is_closed() {
     assert!(keep(&at.join("none"), 0, &m).unwrap_err().contains(FILE));
 }
 
-// A search's prefix runs say nothing of the batch, and a move of `develop` ends its red.
+// A move of `develop` ends a batch's red.
 // Asserts COORDINATOR_KEPT_AWAKE.mend_owed_till_passed.
 #[test]
-fn promotion_stands_red_from_a_whole_red_run_until_develop_moves() {
+fn promotion_stands_red_from_a_red_run_until_develop_moves() {
     let run = |code: i64| json!({"tier": "check", "event": "run", "id": "check-7", "code": code});
-    let prefix =
-        json!({"tier": "check", "event": "run", "id": "check-7", "code": 0, "prefix": "a"});
     let moved = json!({"tier": "check", "event": "moved", "id": "check-7"});
-    assert_eq!(red_now(&[run(2), prefix]), Some("check-7".to_owned()));
+    assert_eq!(red_now(&[run(2)]), Some("check-7".to_owned()));
     assert_eq!(red_now(&[run(2), moved]), None);
     assert_eq!(red_now(&[run(0)]), None);
     assert_eq!(red_now(&[]), None);

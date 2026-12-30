@@ -70,7 +70,7 @@ fn only_a_gate_s_red_names_crates() {
         },
     ];
     assert!(none.iter().all(|r| r.crates().is_empty()));
-    for why in ["main", "red", WHY_DEVELOP, WHY_HAND_INS, WHY_PROMOTION] {
+    for why in ["main", "red", WHY_DEVELOP, WHY_PROMOTION] {
         assert_eq!(on_main(why, &unit).crates(), ["rust/a"], "{why}");
     }
 }
@@ -133,14 +133,7 @@ fn an_arbiter_s_repair_reads_its_ruling_and_the_red_attempts() {
 fn a_red_or_a_merge_s_red_is_read_from_the_gate_s_output() {
     let gate = "the gate's output /a/1.log";
     assert_eq!(repair("fix", "red", &["x"]).read(), gate);
-    for why in [
-        "red",
-        "main",
-        WHY_DEVELOP,
-        WHY_HAND_INS,
-        WHY_ON_TOP,
-        WHY_PROMOTION,
-    ] {
+    for why in ["red", "main", WHY_DEVELOP, WHY_ON_TOP, WHY_PROMOTION] {
         assert_eq!(on_main(why, &["x"]).read(), gate, "{why}");
     }
     // develop's shared tools that do not build: what failed is named beside the build's output

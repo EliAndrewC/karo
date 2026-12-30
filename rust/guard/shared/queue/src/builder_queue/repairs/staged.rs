@@ -40,8 +40,7 @@ use serde_json::Value;
 
 use super::Repair;
 pub use karo_lane::repair_type::{
-    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_PROMOTION, WHY_SPENT,
-    WHY_UNNAMED,
+    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HOLD, WHY_ON_TOP, WHY_PROMOTION, WHY_SPENT, WHY_UNNAMED,
 };
 use karo_text::names::STAGING;
 
@@ -196,20 +195,13 @@ pub(super) fn hold_open(
     })
 }
 
-// Whether `e` is a `main` entry, or one of the `why`s read by the same rule: [`WHY_DEVELOP`], [`WHY_SPENT`], [`WHY_ENDED`],
-// [`WHY_HAND_INS`] and [`WHY_PROMOTION`].
+// Whether `e` is a `main` entry, or one of the `why`s read by the same rule: [`WHY_DEVELOP`], [`WHY_SPENT`], [`WHY_ENDED`]
+// and [`WHY_PROMOTION`].
 pub(super) fn is_main(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE
-        && [
-            MAIN_KEY,
-            WHY_DEVELOP,
-            WHY_SPENT,
-            WHY_ENDED,
-            WHY_HAND_INS,
-            WHY_PROMOTION,
-        ]
-        .iter()
-        .any(|w| e["why"] == *w)
+        && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED, WHY_PROMOTION]
+            .iter()
+            .any(|w| e["why"] == *w)
 }
 
 // The `main` entry `e` as a repair, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and, for a conflict

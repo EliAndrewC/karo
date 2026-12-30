@@ -3370,6 +3370,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
     {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.promotion_idle"
+    },
+    {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },

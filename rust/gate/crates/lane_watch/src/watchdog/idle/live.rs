@@ -7,7 +7,7 @@ use karo_lane::deliberate;
 use karo_queue::builder_queue::repairs;
 use karo_queue::handout::idle::left::waits_behind;
 
-use super::{idle, Bounds, Repair, Seen, Staged, TASK};
+use super::{idle, Bounds, Repair, Seen, Staged};
 use crate::supervised::{self, Which};
 use crate::wake::promotion::{tier_alive_of, unheld_of};
 use crate::watchdog::progress::live::arrived;
@@ -36,9 +36,6 @@ pub fn staged(common: &Path) -> Option<Staged> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.promotion_idle`
 #[must_use]
 pub fn repair(common: &Path, id: &str) -> Repair {
-    if let Some(task) = id.strip_prefix(TASK) {
-        return worked(common, task);
-    }
     if let Some(o) = unheld_of(common)().into_iter().find(|o| o.id == id) {
         return Repair::Unworked(o.why);
     }
@@ -52,18 +49,6 @@ pub fn repair(common: &Path, id: &str) -> Repair {
             t.tree.display()
         ))
     })
-}
-
-// Whether a builder's tree holds the open `task` (`S2073`, `527 T14`), which holds the snapshots until it is closed.
-fn worked(common: &Path, task: &str) -> Repair {
-    let (feature, id) = task
-        .split_once(' ')
-        .unwrap_or((karo_text::names::STANDALONE, task));
-    if karo_text::builder_pool::holding(common, feature, id).is_some() {
-        Repair::Worked
-    } else {
-        Repair::Unworked("no builder's tree holds it".to_owned())
-    }
 }
 
 // The file that keeps when promotion was last seen held on purpose, in the lane's directory: its epoch seconds.

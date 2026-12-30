@@ -72,12 +72,6 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds develop".to_owned(),
             "fix it on top, green; your hand-in is ONE commit there",
         ),
-        // the hand-ins' red a red merge of main left behind, mended on `staging`, which holds them
-        staged::WHY_HAND_INS => (
-            "the hand-ins' red behind a red merge of main",
-            "staging's tip, which holds the hand-ins".to_owned(),
-            "fix it on top, green; your hand-in is ONE commit there",
-        ),
         // an eject whose stacked revert reached past its change's files: nothing reverted, its red mended on top
         staged::WHY_ON_TOP => (
             "revert too wide, nothing reverted",

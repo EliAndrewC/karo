@@ -41,7 +41,7 @@ mod step;
 use step::{Desc, Do, OnTip, Outcome};
 
 // The lane log's event of a re-check.
-pub const EVENT: &str = crate::moot::RECHECK;
+pub const EVENT: &str = "recheck";
 // The steps whose run reads the machine, and so stands on no kept green.
 const OF_THE_HOST: [&str; 2] = ["test", "cover"];
 // The Makefile's target that runs one step over its crates.

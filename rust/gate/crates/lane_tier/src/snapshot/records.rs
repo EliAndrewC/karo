@@ -26,8 +26,7 @@ fn held(own: &[Value]) -> bool {
     let Some(last) = own.iter().rposition(|l| l["event"] == "snapshot") else {
         return false;
     };
-    let moved =
-        |l: &Value| l["event"] == "moved" && l["prefix"].is_null() && l["id"] == own[last]["id"];
+    let moved = |l: &Value| l["event"] == "moved" && l["id"] == own[last]["id"];
     !own[last..].iter().any(moved)
 }
 

@@ -577,13 +577,7 @@ pub fn status(common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
     let last = own.iter().rev().find(|l| l["event"] == "snapshot");
     if let Some(s) = last {
         let id = s["id"].as_str().unwrap_or_default();
-        // A `run` or `moved` line with a `prefix` is of a part of the snapshot, run alone to find what broke it, so it is not the
-        // snapshot's own.
-        let of = |e: &str| {
-            own.iter()
-                .rev()
-                .find(|l| l["event"] == e && l["id"] == id && l["prefix"].is_null())
-        };
+        let of = |e: &str| own.iter().rev().find(|l| l["event"] == e && l["id"] == id);
         let state = match (of("moved"), of("run")) {
             (Some(_), _) => "green, develop moved to it".to_owned(),
             (None, Some(r)) if r["code"] != 0 => format!(

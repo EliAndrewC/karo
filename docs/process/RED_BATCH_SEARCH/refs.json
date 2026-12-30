@@ -48,6 +48,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ],
   "named_by": [
@@ -71,6 +75,7 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -97,7 +102,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/whole.rs"
+    "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/idle.rs"
   ],
   "names": [
     {
@@ -213,6 +219,10 @@
       "name": "533 T13"
     },
     {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "533 T14"
+    },
+    {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "docs/instructions"
     },
@@ -291,6 +301,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "533 T13"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "533 T14"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/back.py",
@@ -612,6 +626,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ]

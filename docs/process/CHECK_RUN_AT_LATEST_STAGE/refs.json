@@ -70,10 +70,6 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
-      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
-    },
-    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -179,7 +175,6 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
@@ -466,10 +461,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S1991"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
-      "name": "S2092"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1316,10 +1307,6 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",

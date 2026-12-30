@@ -42,19 +42,14 @@ fn said(lane: &[Value], d: &str, now: f64) -> bool {
     })
 }
 
-// Whether a `moved` line of the correctness tier moved `develop` to `d` after a green run of `d` itself. What it ran is `ran` where
-// it ran a bisection's prefix, else `snapshot`. Where the line's `to` names another commit, that one is the snapshot merged with a
-// filing made during the run (`fast_track::promote`), which no check has run.
+// Whether a `moved` line of the correctness tier moved `develop` to `d` after a green run of `d` itself, its
+// `snapshot`. Where the line's `to` names another commit, that one is the snapshot merged with a filing made during the run
+// (`fast_track::promote`), which no check has run.
 fn ran(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| {
-        let ran = if x["prefix"].is_null() {
-            &x["snapshot"]
-        } else {
-            &x["ran"]
-        };
         x["tier"] == crate::tier::TIER
             && x["event"] == "moved"
-            && ran == d
+            && x["snapshot"] == d
             && x.get("to").is_none_or(|to| to == d)
     })
 }

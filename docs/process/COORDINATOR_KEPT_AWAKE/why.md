@@ -123,7 +123,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   or where a hold or a repair in work ends; a hold is the reason only where no runner lives and the tier has not run since it was placed. Such a hold, or a repair in work, is
   named once as held on purpose. The 3 minutes are past the ordinary: of 392 gaps between batches, 2026-12-21 to 24, the median was 28 s,
   the 95th percentile 130 s (commit `8482352321`). Do instead: act on what the line names, the lock's holder, the dead runner or the repair
-  nobody works. Its limit: a red whose search has stopped with no line reads as in test, and is `lane_stall_said`'s.
+  nobody works. Its limit: a red run that no line follows reads as in test, and is `lane_stall_said`'s.
 - **`research_idle`: an empty research place showed nowhere, so the GM saw it first.** This line says where the runner's hand-out
   (`POOL_TREES_KEPT_BUSY.runner_dispatches`) fails. Do instead: the command it prints. Its limits: a wait in words it does not know reads as
   none, and an idle session counts as at work.

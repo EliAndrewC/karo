@@ -161,30 +161,26 @@ fn a_move_over_a_run_that_asked_no_rust_test_settles_nothing() {
     assert_eq!(since(&own), None);
 }
 
-// Catches a move read against another snapshot's run, a prefix's move read against its snapshot's own run, and a run written after a
+// Catches a move read against another snapshot's run, and a run written after a
 // move counted as standing behind it.
 // Asserts HOOK_AND_GUARD_BRANCH.left_tests_run_next.
 #[test]
 fn a_move_is_read_against_its_own_snapshots_runs_before_it() {
     let ran = json!({"target": "rust-changed"});
     let left = json!({"target": "rust-changed", UNTESTED: "rust test --own develop"});
-    let run = |id: &str, k: Value, check: &Value| json!({"event": "run", "id": id, "k": k, "checks": [check]});
-    let moved = |id: &str, prefix: Value, from: &str| json!({"event": "moved", "id": id, "prefix": prefix, "from": from});
+    let run = |id: &str, check: &Value| json!({"event": "run", "id": id, "checks": [check]});
+    let moved = |id: &str, from: &str| json!({"event": "moved", "id": id, "from": from});
     let mut own = vec![
-        run("check-1", Value::Null, &left),
-        moved("check-1", Value::Null, "d0"),
+        run("check-1", &left),
+        moved("check-1", "d0"),
         // another snapshot's tested run between them, and its own only after the move
-        run("check-2", Value::Null, &ran),
-        moved("check-3", Value::Null, "d1"),
-        run("check-3", Value::Null, &ran),
-        // the whole snapshot tested, the prefix it moved to not asked
-        run("check-4", Value::Null, &ran),
-        run("check-4", json!(2), &json!({"target": "hooks-test"})),
-        moved("check-4", json!(2), "d2"),
+        run("check-2", &ran),
+        moved("check-3", "d1"),
+        run("check-3", &ran),
     ];
     assert_eq!(since(&own).as_deref(), Some("d0"));
-    own.push(run("check-5", json!(1), &ran));
-    own.push(moved("check-5", json!(1), "d3"));
+    own.push(run("check-5", &ran));
+    own.push(moved("check-5", "d3"));
     assert_eq!(since(&own), None);
 }
 

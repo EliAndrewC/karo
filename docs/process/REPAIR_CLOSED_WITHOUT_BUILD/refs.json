@@ -39,10 +39,6 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
-      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
       "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
     },
     {
@@ -77,6 +73,8 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
+    "docs/process/RED_BATCH_SEARCH/history.md",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -227,6 +225,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
     {
       "file": "rust/gate/crates/lane/src/end/fixup_tree.rs",
       "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed"

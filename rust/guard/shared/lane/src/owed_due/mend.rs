@@ -105,11 +105,12 @@ pub fn close(common: &Path, now: u64, commit: &str, why: &str) -> Result<(), Str
     })
 }
 
-// The snapshot of promotion that stands red at the end of the lane's `log`: its last whole run, where that was red and `develop` has not moved since.
+// The snapshot of promotion that stands red at the end of the lane's `log`: its last run, where that was red and
+// `develop` has not moved since.
 #[must_use]
 pub fn red_now(log: &[Value]) -> Option<String> {
     let last = log.iter().rfind(|l| {
-        let ends = l["event"] == "moved" || (l["event"] == "run" && l["prefix"].is_null());
+        let ends = l["event"] == "moved" || l["event"] == "run";
         l["tier"] == "check" && ends
     })?;
     let red = last["event"] == "run" && last["code"].as_i64().is_some_and(|c| c != 0);

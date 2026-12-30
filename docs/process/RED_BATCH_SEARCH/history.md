@@ -140,3 +140,13 @@
   whose `finding bad commit` is now `checking a red`.
 - **Rejected**: the readers kept for the old lines the log still holds: an old line read as standing would call a promotion stuck that nothing holds.
 - **Reopens**: a red promotion whose cause the status line cannot name.
+
+## The last readers of promotion's search deleted (2026-12-30, 533 T14, `red_promotion_given_whole`)
+
+- **Weighed**: a further attempt after 533 T13, not enough because other: T13 went by the names T06 had left, and these were found by the writer of each
+  row and file. **The cause**: a row of the lane's log is written in one crate and read in others by its keys, which no compiler ties together.
+- **Taken**: the brief's line `RED TOO` (S2092), the moot of a repair by a `recheck` row, the repair kind `hand-ins`, the idle watch's `holds` and filed
+  task, and the reads of `prefix` in `lane_tier`, `lane_runner`, `lane_snapshot`'s `filings.rs` and `owed_due/mend.rs`. `callers_at_promotion` loses the
+  look of S2092, `COORDINATOR_KEPT_AWAKE.promotion_idle` its filed task, `REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed` the red tests run alone.
+- **Rejected**: the reads of `prefix` taken out of `make repair-moot` and the pace report too: both read old rows, which still hold 87 moves over a prefix.
+- **Reopens**: a commit that tests are owed from read wrongly by `untested.rs` off an old row; replayed over the whole log it was the same at every move.

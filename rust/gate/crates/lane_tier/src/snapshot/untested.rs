@@ -7,8 +7,8 @@
 // that commit, not from `develop` ([`words`]), until `develop` moves over a run that did test ([`since`]). No batch is held and no tool
 // is compiled. The commit is read from the lane's log each time, so a runner started again finds it.
 //
-// A snapshot reads its commit once (`Snap::since`), and its prefixes and its red checks run again test from there.
-// One that tested from a nearer commit would miss a red in an earlier batch's crate, and the search would charge a later change with it.
+// A snapshot reads its commit once (`Snap::since`), and its red checks run again test from there. One that tested from a nearer commit
+// would miss a red in an earlier batch's crate.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -67,8 +67,7 @@ fn tested(run: &Value) -> bool {
 
 // PROCESS: HOOK_AND_GUARD_BRANCH.left_tests_run_next
 // The commit the next tests are owed from, by the tier's lines `own`: where `develop` stood before the first move over an untested run
-// since its last move over a tested one. A bisection's move is over the run of its prefix, and is untested too where the whole
-// snapshot's was; one over a run that asked no Rust check settles nothing.
+// since its last move over a tested one. A move over a run that asked no Rust check settles nothing.
 //
 // The log is read once, each snapshot's runs kept by its id: read again from its top for each move, its 25,844 lines and 3,828 moves
 // took 26 s a batch, and more with every batch (S2046).
@@ -83,7 +82,7 @@ pub(crate) fn since(own: &[Value]) -> Option<String> {
             let runs = ran.get(&l["id"].as_str()).map_or(&[][..], Vec::as_slice);
             if runs.iter().any(|r| left(r).is_some()) {
                 from = from.or_else(|| l["from"].as_str().map(str::to_owned));
-            } else if over(runs, l).is_some_and(tested) {
+            } else if runs.last().is_some_and(|r| tested(r)) {
                 from = None;
             }
         }
@@ -91,12 +90,7 @@ pub(crate) fn since(own: &[Value]) -> Option<String> {
     from
 }
 
-// The run that the move `moved` rests on, among its snapshot's `runs` before it: the snapshot's own, or its prefix's.
-fn over<'a>(runs: &[&'a Value], moved: &Value) -> Option<&'a Value> {
-    runs.iter().rfind(|r| r["k"] == moved["prefix"]).copied()
-}
-
-// The command left in a run of the snapshot `id`, its own or a prefix's.
+// The command left in the last run of the snapshot `id` that left one.
 fn untested<'a>(own: &'a [Value], id: &str) -> Option<&'a str> {
     let runs = own.iter().filter(|l| l["event"] == "run" && l["id"] == id);
     runs.filter_map(left).last()

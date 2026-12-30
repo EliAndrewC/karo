@@ -89,10 +89,6 @@ fn the_tier_ran_a_tip_only_where_its_move_names_it_as_what_it_ran() {
     assert!(is(json!({"snapshot": D, "to": D})));
     assert!(!is(json!({"snapshot": "a", "to": D})));
     assert!(!is(json!({"snapshot": "a"})));
-    assert!(is(json!({"snapshot": "a", "prefix": 1, "ran": D, "to": D})));
-    assert!(!is(
-        json!({"snapshot": D, "prefix": 1, "ran": "b", "to": D})
-    ));
     assert!(!ran(
         &[json!({"tier": TIER, "event": "red", "snapshot": D})],
         D
