@@ -59,26 +59,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
@@ -186,12 +166,32 @@
       "citation": "// PROCESS: `TASK_APPROACH_ANSWERED`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
       "citation": "// PROCESS: `TASK_APPROACH_ANSWERED.checklist_by_domain`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/verbs.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
     },
     {
       "file": "rust/gate/crates/task_tick/src/set_down.rs",
@@ -276,12 +276,15 @@
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/approach/tests.rs",
+    "rust/gate/crates/plan/src/plan/decide.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/bundle.rs",
+    "rust/gate/crates/plan/src/plan/tests/decide.rs",
+    "rust/gate/crates/plan/src/plan/verbs.rs",
     "rust/gate/crates/task_add/src/task_add/tests/kind.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_tick/src/set_down.rs",
@@ -753,18 +756,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
@@ -861,6 +852,22 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
@@ -881,14 +888,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
     },
     {
@@ -898,6 +897,18 @@
     {
       "file": "rust/gate/crates/plan/src/plan/tests/bundle.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/verbs.rs",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/kind.rs",

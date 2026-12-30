@@ -128,3 +128,12 @@
   `builder_brief/tests/repair_words.rs` and `kind_blocks.rs`, `tool_builds/tests/kept_builds.rs`. No function or test is changed.
 - **Rejected**: a cut at the bar alone, which `split_never_trimmed` refuses.
 - **Reopens**: one of the four is past 1,000 lines again.
+
+## The plan crate's four files split (2026-12-30, S3145)
+
+- **Weighed**: `over_bar_refused` served, not changed: `plan.rs`, `plan/status.rs`, `plan/tests.rs` and `plan/bundle/tests.rs` of
+  the plan crate were past the bar, which left `make static` red on develop.
+- **Taken**: all four, by what is used together: `decide.rs`, `verbs.rs` and `tier.rs` out of `plan.rs`; `status/held.rs` (what a
+  feature is held for) out of `status.rs`; `tests/decide.rs` and `bundle/tests/carried.rs` out of the two test files. No item changed.
+- **Rejected**: a cut at the bar alone, which leaves the next task's lines to refuse.
+- **Reopens**: one of the ten files is past 1,000 lines again.

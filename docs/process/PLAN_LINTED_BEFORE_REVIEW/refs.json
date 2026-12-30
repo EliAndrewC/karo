@@ -10,23 +10,23 @@
       "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`"
     },
     {
@@ -270,7 +270,7 @@
     "docs/process/for-other-projects.md",
     "docs/process/process-decisions/part-3.md",
     "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
-    "rust/gate/crates/plan/src/plan.rs",
+    "rust/gate/crates/plan/src/plan/decide.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
     "rust/gate/crates/plan/src/plan/filed.rs",
@@ -290,7 +290,7 @@
     "rust/gate/crates/plan/src/plan/show.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
-    "rust/gate/crates/plan/src/plan/tests.rs",
+    "rust/gate/crates/plan/src/plan/tests/decide.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/tests.rs"
   ],
@@ -549,10 +549,6 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests"
     },
     {
@@ -798,15 +794,15 @@
       "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.before_review"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.escape_kept"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan.rs",
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled"
     },
     {
@@ -1030,15 +1026,15 @@
       "rule": "PLAN_LINTED_BEFORE_REVIEW.red_exit_routed"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.before_review"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
     },
     {

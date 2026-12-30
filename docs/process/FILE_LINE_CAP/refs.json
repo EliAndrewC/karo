@@ -86,6 +86,10 @@
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/reach/named.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
@@ -132,6 +136,7 @@
     "rust/gate/crates/land_filing/src/file_staged/scale.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+    "rust/gate/crates/plan/src/plan/decide.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reach/named.rs",
     "rust/guard/shared/held_git/src/state.rs",
     "scripts/gates/static-run.sh",
@@ -158,6 +163,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3068"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3145"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -237,11 +246,19 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "S1265"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "S3068"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S3145"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
@@ -367,6 +384,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
     },
     {

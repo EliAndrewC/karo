@@ -1,12 +1,13 @@
 # `plan`: what a plan section owes before its task is ticked
 
 `karo-gate plan <verb>`, and the same questions asked in process by the tick, the hand-in and the landing. The rules are the process decisions
-each file cites as `PROCESS:`; a file's head comment says how it works and why. `src/plan.rs` holds every verb. In `src/plan/`:
+each file cites as `PROCESS:`; a file's head comment says how it works and why. `src/plan.rs` holds the verbs other crates call and `answer`. In `src/plan/`:
 
 | open | for |
 |---|---|
 | `sections.rs`, `sections/digests.rs` | a plan read into task sections and blocks, and their digests |
-| `status.rs` | which blocks a review still owes |
+| `decide.rs`, `verbs.rs`, `tier.rs` | `make decide` and `plan-delta`; the verbs that record; what a later review tier owes |
+| `status.rs`, `status/held.rs` | which blocks a review still owes, and what a feature is held for |
 | `status/scope.rs` | which of them a tick or a push asks |
 | `status/kept.rs`, `status/stubs.rs` | the record read at this tree's texts; a stub's leaving, which asks no new review |
 | `lint.rs`, `lint/` | what `make decide` refuses before a review: `deferral.rs`, `perf_line.rs`, `task_line.rs` (the GM's words on a task's line) |
