@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/wide.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wide_task_told"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
@@ -199,6 +203,7 @@
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
+    "rust/gate/crates/task_add/src/task_add/wide.rs",
     "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
@@ -298,6 +303,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2954"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S3084"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -546,6 +555,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S2954"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S3084"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",
@@ -3108,6 +3121,26 @@
       "name": "532 T40"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/reads.py",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/results.md",
+      "name": "S2431"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/results.md",
+      "name": "S2457"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/results.md",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/wide.py",
+      "name": "S3084"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
       "name": "S1907"
     },
@@ -3268,6 +3301,10 @@
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/wide.rs",
+      "rule": "BUILDER_CONTEXT_CAP.wide_task_told"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",

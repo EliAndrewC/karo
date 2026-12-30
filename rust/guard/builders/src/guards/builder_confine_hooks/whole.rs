@@ -2,7 +2,8 @@
 // would print them and added up: a Read's, whole or by its offset and limit, and each that a Bash command's `cat`, `nl`, `sed`, `head` and
 // `tail` print with no pipe after it and no redirect to a file. Past the bar (`karo_lane::tiers::read_bar`, the knob `builder-read-bar`)
 // the call is refused before it runs. The refusal names the two most read, the bytes read of each and its own size, and the ranged read that replaces it:
-// `grep -n` for the place, then `sed -n '<a>,<b>p'`.
+// `grep -n` for the place, then `sed -n '<a>,<b>p'`. Of a Rust file it lists the functions, each with its lines ([`functions`]), so that the
+// next call reads those it needs: over half of the function text builders printed was in functions they never named again (S3084).
 //
 // THE BAR IS HALF AS HIGH AGAIN AS THE KNOB'S WHILE THE BUILDER'S CONTEXT IS UNDER A THIRD OF ITS CAP ([`bar_at`]): a small task never
 // comes near the cap.
@@ -544,6 +545,75 @@ fn named(path: &Path, brief: &str) -> bool {
             })
 }
 
+// The characters the refusal's lists of functions take in all, shared by the files it names: with them it stays inside a refusal's budget.
+//
+// PROCESS: GUESS
+const LISTED: usize = 1_000;
+
+// The characters of a function's name shown: a test's name is a sentence, and its opening tells it.
+//
+// PROCESS: GUESS
+const NAMED: usize = 40;
+
+// The functions of the Rust text `text`, in its order: each one's name and its first and last lines, counted from 1. A function ends at the
+// closing brace that stands as far in as its `fn` line; one with no body, or whose end is not found so, is its first line alone.
+fn functions(text: &str) -> Vec<(&str, usize, usize)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut found = Vec::new();
+    for (at, line) in lines.iter().enumerate() {
+        let bare = line.trim_start();
+        let Some((before, after)) = bare.split_once("fn ") else {
+            continue;
+        };
+        // `pub(in crate::x) const unsafe extern "C" fn`: words alone, never a comment or a string that holds `fn `
+        let words = before.split_whitespace().all(|w| {
+            w.starts_with("pub") || matches!(w, "const" | "async" | "unsafe" | "extern" | "\"C\"")
+        });
+        let name = after
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .next();
+        let Some(name) = name.filter(|n| words && !n.is_empty()) else {
+            continue;
+        };
+        let indent = &line[..line.len() - bare.len()];
+        let closes = |l: &&str| l.strip_prefix(indent) == Some("}");
+        let end = if line.ends_with(['}', ';']) {
+            None
+        } else {
+            lines[at..].iter().position(closes)
+        };
+        found.push((name, at + 1, at + 1 + end.unwrap_or_default()));
+    }
+    found
+}
+
+// The functions of the file `path`, named `shown` in the command, in at most about `room` characters; none for a file that is not Rust,
+// has no function or does not read.
+fn outline(path: &Path, shown: &str, room: usize) -> Option<String> {
+    if path.extension().is_none_or(|e| e != "rs") {
+        return None;
+    }
+    let text = std::fs::read_to_string(path).ok()?;
+    let all = functions(&text);
+    let mut line = format!("\nFunctions of {shown}:");
+    let mut listed = 0;
+    for (name, from, to) in &all {
+        let cut: String = name.chars().take(NAMED).collect();
+        let item = format!(" {cut} {from}-{to},");
+        if line.len() + item.len() > room {
+            break;
+        }
+        line.push_str(&item);
+        listed += 1;
+    }
+    line.pop();
+    match all.len() - listed {
+        _ if listed == 0 => None,
+        0 => Some(line),
+        more => Some(format!("{line}, and {more} more: `grep -n 'fn ' {shown}`")),
+    }
+}
+
 // PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.why_by_ident, GUARD_MESSAGE_TERSE.list_capped
 // The refusal of a call whose reads of the files `over` print more than `bar` bytes, `shell` whether a Bash command made them. A command
 // is told a file of the builder's tree `tree` by its path there; the Read tool, which takes none but a full path, by that.
@@ -552,16 +622,17 @@ pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool, tree: Option<&Pat
     let mut text = format!(
         "BLOCKED (builder-confine): a builder's call reads at most {bar} bytes of files in all; this one reads {total}:\n"
     );
+    let named = |f: &Counted| {
+        let inside = tree.filter(|_| shell);
+        let path = inside.and_then(|t| f.path.strip_prefix(t).ok());
+        path.unwrap_or(&f.path).display().to_string()
+    };
     let files: Vec<String> = over
         .iter()
         .map(|f| {
-            let path = tree
-                .filter(|_| shell)
-                .and_then(|t| f.path.strip_prefix(t).ok())
-                .unwrap_or(&f.path);
             format!(
                 "  {}: {} of {} bytes, {} lines",
-                path.display(),
+                named(f),
                 f.read,
                 f.bytes,
                 f.lines
@@ -569,6 +640,12 @@ pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool, tree: Option<&Pat
         })
         .collect();
     text.push_str(&karo_base::listed::capped(&files, "  ", "wc -c <files>"));
+    let most = &over[..over.len().min(karo_base::listed::SHOWN)];
+    let room = LISTED / most.len().max(1);
+    text.extend(
+        most.iter()
+            .filter_map(|f| outline(&f.path, &named(f), room)),
+    );
     // the Read tool carries no command, so its escape is the brief's line alone
     let (part, escape) = if shell {
         (

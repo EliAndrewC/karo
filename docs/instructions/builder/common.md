@@ -30,8 +30,8 @@ THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the
   log, a transcript or a run (reading it in the code is not seeing it), shows its test failing on the old code first. A test still
   states what it would catch; one of code citing `PROCESS: <IDENT>` also says `// Asserts <IDENT>.<rule>.` (a suite's: `#`), or stands in that `ident.json`'s `untested_by_design`. A task line that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
   another) needs only its coverage. How the Rust is written:
-  `docs/process/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
-  `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
+  `docs/process/rust-code.md`. No Python is left. Everything runs through `make`. Edit with
+  `Edit`; batch the reads you know you need, a Rust file's `grep -n 'fn '` before its functions. A check that fails in a known way prints the concrete fix, pinned by a test.
 <!-- PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way -->
 - A command you expect to take over 30 s, and no other, carries a `description`: what it is for, under 12 plain words, an -ing word first
   ("timing the old and new version three times each"). The GM reads it in the report of the tasks' times.

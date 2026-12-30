@@ -634,6 +634,7 @@ mod subject;
 pub mod task_move;
 pub mod trivial;
 mod waits;
+mod wide;
 pub mod wrote;
 
 #[cfg(test)]

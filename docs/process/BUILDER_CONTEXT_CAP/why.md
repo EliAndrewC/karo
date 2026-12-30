@@ -72,6 +72,13 @@ itself saves about nothing, 89% of it being read back (`docs/process/audits/buil
 half as high again (the third a GUESS): a builder there has room for what it reads, and small tasks, which peaked at 187,000 tokens at the
 90th percentile, paid 1.5 turns each for refusals. The 24,000 bytes still print whole under the harness's 30,000 characters.
 
+The refusal lists a Rust file's functions with their lines because of what builders read: 56% of the function text that 160 of them printed was in
+functions they never named again (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/results.md`). The list comes with a
+refusal that is paid for already, so it costs no call. Its 1,000 characters (a GUESS) keep the message inside a refusal's budget.
+
+`wide_task_told` is a note and no refusal because the sign is weak: 4 of 9 tasks that named four or more modules filled a builder, 13 of the other
+123 did, and no other mark of a title told more. The filer knows whether the parts can land apart; a program does not.
+
 `conversion_reads_in_parts` is the same economy where a guard cannot judge it. A conversion has more to read than any other kind of
 task: one builder read for five minutes, passed the cap and lost the one command that would have written the directory, and two later
 ones had used 245,000 and 254,000 tokens at their first write. So the sources are listed with their bytes first. One over 10,000 bytes

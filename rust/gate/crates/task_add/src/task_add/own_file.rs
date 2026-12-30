@@ -561,6 +561,7 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
+        done.stderr += &super::wide::told(&said.title);
         for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
             answer.counted(ask, &said.title);
         }

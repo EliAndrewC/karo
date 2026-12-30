@@ -350,6 +350,51 @@ fn the_refusal_names_the_two_most_read_by_their_paths_in_the_tree_and_counts_the
     );
 }
 
+// Catches a refusal that leaves the builder to look for a Rust file's functions, one whose list outgrows its budget, and a list made of
+// comments, of strings or of a file that is not Rust.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+#[test]
+fn the_refusal_lists_a_rust_files_functions_with_their_lines() {
+    let w = world("whole-functions", &["T06"], "");
+    let pad = format!("// {}\n", "x".repeat(96)).repeat(85);
+    let code = "pub(crate) fn first(a: u8) -> u8 {\n    a\n}\n\n// a fn of prose\nimpl X {\n    const fn inner(\n        b: u8,\n    ) {\n    }\n    fn owed(&self);\n    fn short() {}\n    let s = \"fn no\";\n}\ntype F = fn (u8);\n";
+    put(&w.tree.join("src/a.rs"), &format!("{code}{pad}"));
+    let ask = |cmd: &str| {
+        let said = w.bash(&format!("cd {} && {cmd}", w.tree.display()));
+        refusal(&said).expect("past the bar").to_string()
+    };
+    let text = ask("cat src/a.rs");
+    assert!(
+        text.contains("\nFunctions of src/a.rs: first 1-3, inner 7-10, owed 11-11, short 12-12\nFind the lines"),
+        "{text}"
+    );
+    // many functions of long names, in the two most read of three files
+    let long = "a_test_whose_name_is_a_sentence_of_the_kind_we_write_here_always";
+    let many: String = (0..90)
+        .map(|n| format!("fn t{n}_{long}() {{\n    x();\n}}\n"))
+        .collect();
+    for name in ["m.rs", "n.rs", "o.rs"] {
+        put(&w.tree.join("src").join(name), &many);
+    }
+    let text = ask("cat src/m.rs src/n.rs src/o.rs");
+    assert_eq!(text.matches("\nFunctions of ").count(), 2, "{text}");
+    assert!(
+        text.contains("t0_a_test_whose_name_is_a_sentence_of_th 1-3,"),
+        "{text}"
+    );
+    assert!(text.contains(" more: `grep -n 'fn ' src/m.rs`"), "{text}");
+    assert!(text.chars().count() < 1_800, "{text}");
+    // no Rust, no list; nor for a Rust file with no function
+    put(&w.tree.join("src/a.md"), &format!("{code}{pad}"));
+    file(&w, "src/none.rs", 120);
+    for name in ["a.md", "none.rs"] {
+        assert!(
+            !ask(&format!("cat src/{name}")).contains("Functions of"),
+            "{name}"
+        );
+    }
+}
+
 // Catches a reading that grows with the product of a command's braces or variables: the Perl script of S1833, which took the
 // guard to 5 GB, and a name built from itself.
 // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.

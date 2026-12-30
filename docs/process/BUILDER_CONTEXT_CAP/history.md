@@ -1,3 +1,15 @@
+## 2026-12-30: a Rust file's functions listed in the refusal, and a wide task told as it is filed (S3084)
+
+- **Weighed**: a further attempt after S1083 and S2538, not enough because of other reasons: S1083 speaks at 200,000 tokens, when the reading is
+  done, and S2538 set the bar by a refusal's price and left the refusal to say how much was read, never what stands where. A split before the
+  brief, by a program; a note to the filer; a command that lists functions; or the list in the refusal.
+- **Taken**: the list, in `call_reads_barred`, with a line in the builders' common rules to list functions first; and the note, `wide_task_told`. Of
+  160 builders 19 passed 290,000 tokens, for 29.2 of 99.4 M of price. They printed 121,000 characters of Rust functions each and never named 54% of it again.
+- **Rejected**: a split by a program, or a refusal: four modules in a title is the best sign there is, right 4 times in 9, and it finds 4 of 17.
+  A command, since `grep -n 'fn '` gives the same.
+- **Reopens**: over 11,000 characters never named again a refusal that names a Rust file.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3084-reads-that-fill/results.md`.
+
 ## 2026-12-26: a builder far in with no edit is told (S1083)
 
 - **Weighed**: leaving a builder to find the cap by itself; one notice at 200,000 tokens with nothing edited; a refusal there.
