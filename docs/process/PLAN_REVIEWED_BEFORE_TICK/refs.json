@@ -82,6 +82,10 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
@@ -542,6 +546,8 @@
     "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
     "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/measured.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/bundle/other_requests.rs",
@@ -744,6 +750,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "489 T89"
     },
     {
@@ -769,6 +779,18 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "530 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "533 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "533 T11"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "533 T12"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1429,6 +1451,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2633"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "533 T12"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -4679,6 +4705,14 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/measured.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",

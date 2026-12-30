@@ -11,6 +11,7 @@
 //    builder. Where the merge brought more than documents the checks run again, and `develop` is looked at again.
 // 5. The tree, as it goes onto `develop`, is asked what a snapshot is asked before its checks (`snapshot/questions.rs`): a task id used
 //    twice, a hand-in of `develop`'s reverted, a feature closed with work owed. One that stands ends the command with nothing moved.
+//    Where `review-tier` is `staged-to-develop` the tier review is asked and waited for there too (`promotion_fix/review.rs`).
 // 6. `develop` is moved by the swap. One lost to a filing goes back to 4. The lines of a green promotion are written, under the red
 //    snapshot's id with the repair named, and what follows any move is done ([`after_move`]). What they say is kept in the tree's git
 //    directory from before the swap ([`MOVE`]), so a command killed after it is finished by the next run ([`cut_short`]).
@@ -35,6 +36,7 @@ use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use crate::log;
+use crate::snapshot::review::WHY;
 use crate::snapshot::{after_move, chain, order, questions, timed, untested, Tier, REPORTED};
 use crate::tier::{at, line, lines};
 
@@ -61,6 +63,9 @@ const MESSAGE: &str = "karo-promotion-fix-message";
 
 // The file of the tree's git directory that holds the `run` line of a move under way, from before the swap until all that follows it is done.
 const MOVE: &str = "karo-promotion-fix-move";
+
+// How the subject ends of the merge the command itself makes of `develop`, which holds nothing of the builder's.
+const TAKING: &str = "taken before it goes there";
 
 // A stop: its exit and its words.
 struct No(i32, String);
@@ -117,8 +122,12 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
         }
         let to = tip(tree, "HEAD")?;
         unheld(&fix, (&to, &d))?;
+        let reviewed = review::green(&fix, (&to, &d))?;
         let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
-        let run = ran(&fix, &green, (&d, &to), minutes);
+        let mut run = ran(&fix, &green, (&d, &to), minutes);
+        if let Some(id) = reviewed {
+            run[WHY] = Value::from(id);
+        }
         let under_way = git_dir(tree)?.join(MOVE);
         at(&under_way, std::fs::write(&under_way, run.to_string()))?;
         if branches::advance(tree, DEVELOP, &to, &d)? == Swap::Moved {
@@ -295,11 +304,7 @@ fn brought_code(fix: &Fix, d: &str) -> Result<bool, No> {
     if git(tree, &["merge-base", "--is-ancestor", d, &head])?.0 == 0 {
         return Ok(false);
     }
-    let subject = format!(
-        "{}: develop {} taken before it goes there",
-        fix.repair,
-        short(d)
-    );
+    let subject = format!("{}: develop {} {TAKING}", fix.repair, short(d));
     let sides = Sides {
         taken: "develop",
         onto: "the mended tree",
@@ -342,6 +347,9 @@ fn written(fix: &Fix, run: &Value) -> Result<(), String> {
     for key in ["id", "repair", "snapshot", "from", "minutes", "reported"] {
         said[key] = run[key].clone();
     }
+    if run[WHY].is_string() {
+        said[WHY] = run[WHY].clone();
+    }
     let word = |key: &str| run[key].as_str().unwrap_or_default();
     let done = after_move(t, tree, &said, (&fix.batch, word("from"), word("snapshot")));
     let under_way = git_dir(tree)?.join(MOVE);
@@ -366,6 +374,7 @@ fn cut_short(fix: &Fix) -> Result<(), String> {
     written(fix, &run)
 }
 
+mod review;
 pub mod staging;
 #[cfg(test)]
 mod tests;

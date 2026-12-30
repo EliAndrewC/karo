@@ -97,7 +97,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   review is the correctness tier's, asked of each snapshot before it moves `develop`: the push for a snapshot batch owes one row while
   the review of the tier's snapshot that moved `develop` to the batch's tip is owed or has findings open (a finding answered by the
   tier's ejection of its change), since such a move went round the tier's own ask; a tip no reviewed move names, a move before the
-  switch or a filing, owes nothing. An `origin` batch, a push naming no batch or another base owes nothing: the tier review is asked
+  switch or a filing, owes nothing. A red snapshot's repair is asked too: `make promotion-fix` moves `develop` only once a review
+  of what a snapshot's would read, and of the builder's own commits and merges, is green, and its `moved` line names that review. An `origin` batch, a push naming no batch or another base owes nothing: the tier review is asked
   of a snapshot batch alone (the develop-to-main tier's spec: the review runs once over each `develop` to `main` batch), so they have
   none to read; why the tier asks no review of them is unexplained. The lane's runner asks the same state before it gates, so the push
   holds only a batch that went round it.

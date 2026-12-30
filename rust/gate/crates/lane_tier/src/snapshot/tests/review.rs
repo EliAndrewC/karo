@@ -381,7 +381,10 @@ fn a_red_review_is_one_builder_s_and_ejects_nothing() {
         );
         assert!(output.contains(&told), "{output}");
     }
-    assert_eq!(of(&w, "review-released")[0]["spent"], true);
+    let released = &of(&w, "review-released")[0];
+    assert_eq!(released["spent"], true);
+    // the changes the builder's mend is told apart from
+    assert_eq!(released["told"], of(&w, "owed")[0]["changes"]);
     // nothing runs while the repair is open
     let ran = m.calls.borrow().len();
     w.hand_in("c.txt");

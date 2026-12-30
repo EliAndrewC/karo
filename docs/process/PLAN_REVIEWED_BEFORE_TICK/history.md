@@ -113,3 +113,13 @@
 - **Taken**: `make wait-reply FORM=plan-review` prints the line's form where the reply holds BLOCKED. What is refused is unchanged.
 - **Rejected**: the line written by the tool: only the builder knows how it was mended.
 - **Reopens**: those refusals as many as before, of 100 reviews that block.
+
+## 2026-12-30: a red promotion's mend at `staged-to-develop`: reviewed before `develop` moves, or at the push (533 T12, `builder_tier`)
+
+- **Weighed**: a further attempt after 483 T55, not enough because other: it asked each snapshot's review before the move, and 533 T04 then
+  gave a red snapshot to one builder whose command moves `develop` with no snapshot, so with no ask. Found by reading, 533 T11.
+- **Rejected**: the `moved` line naming a review still owed, for the push to `main` to refuse: `develop` would hold work with findings open,
+  and nothing after the move mends them.
+- **Taken**: `make promotion-fix` asks the review once its checks are green, waits for it, and moves `develop` on a green one of all that a
+  snapshot's would read and all the builder made. What an earlier review passed is one line of the bundle. Findings are the same builder's to mend.
+- **Reopens**: a `moved` line of a repair with no review, written at `staged-to-develop`; or repairs held longer by the review than by the mend.
