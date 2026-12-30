@@ -98,6 +98,14 @@
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -115,6 +123,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -574,6 +586,9 @@
     "rust/gate/crates/lane_watch/src/watchdog/kept/tests.rs",
     "rust/gate/crates/measure_session/src/measure/wave_report/tests.rs",
     "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
@@ -583,11 +598,14 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
     "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
@@ -697,6 +715,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3019"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3082"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1376,6 +1398,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3100"
     },
     {
@@ -2017,6 +2043,18 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -2053,6 +2091,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -2070,6 +2116,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

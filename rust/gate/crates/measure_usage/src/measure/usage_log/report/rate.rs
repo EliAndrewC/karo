@@ -18,7 +18,9 @@
 // of `make busy-spend` ([`super::busy_spend::Worked`]), which cutting tasks up cannot raise. The hours hold the spread rises. One with no reading and
 // no part of a rise is unknown, and under n known hours there is no number. Without `BUSIEST` a rise stands at the hour it was read in.
 //
-// UNKNOWN IS NEVER 0: with no reading in the stretch, or the last one [`OLD_S`] before its end, there is no `NUMBER` line and the exit is 1.
+// UNKNOWN IS NEVER 0: with no reading in the stretch, or the last one [`OLD_S`] before its end, there is no `NUMBER` line and the exit is 1. Nor
+// is there one over an hour whose work's tokens are not seen ([`super::seen`]): its points may be another account's, not read. An account with
+// no reading in the stretch is named as not read.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -32,6 +34,7 @@ use super::super::super::shared::iso_of;
 use super::super::sources::{hour_of, BUILDERS, HOUR};
 use super::super::{log, secs, utc_of, UNKNOWN};
 use super::busy_spend::{count, Changed, Commits, Key, Worked};
+use super::seen::or_unknown;
 use super::token_spend::{lines, whole, NO_HOUR};
 use super::{common_of, head, key_of, line, millions, read_at, text, Row, Week, SOURCES};
 use crate::Reply;
@@ -250,14 +253,16 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
     out.push('\n');
 }
 
-// What each week did, and what is not known of it.
-fn told(out: &mut String, weeks: &[Course], lo: f64) {
+// What each week did, and what is not known of it; then each account with no reading in the stretch.
+fn told(out: &mut String, rows: &[Row], weeks: &[Course], (lo, hi): (f64, f64)) {
     for w in weeks {
         let (from, to, risen) = (w.from.0, w.to.0, w.risen());
         let _ = writeln!(
             out,
-            "{}: {from}% to {to}% of the week that resets {}, {risen} points risen.",
-            w.account, w.resets
+            "{}: {from}% to {to}% of the week that resets {}, {risen} points risen. Last read at {}.",
+            w.account,
+            w.resets,
+            iso_of(w.to.1)
         );
         if w.unseen {
             out.push_str("  Nothing was read of it before the stretch: its rise is counted from its first reading.\n");
@@ -274,6 +279,22 @@ fn told(out: &mut String, weeks: &[Course], lo: f64) {
                 "  It was set back in the stretch: what rose from there is counted too.\n",
             );
         }
+    }
+    // each other account the log has met by then, at its last reading
+    let mut others: BTreeMap<&str, (f64, f64)> = BTreeMap::new();
+    for (r, at) in read_at(rows).into_iter().filter(|(_, at)| *at <= hi) {
+        let one = others.entry(r.account).or_insert((at, r.percent));
+        if at >= one.0 {
+            *one = (at, r.percent);
+        }
+    }
+    others.retain(|account, _| weeks.iter().all(|w| w.account != *account));
+    for (account, (at, percent)) in others {
+        let _ = writeln!(
+            out,
+            "{account}: not read in the stretch, so what it rose is unknown. Last read at {}, at {percent}%.",
+            iso_of(at)
+        );
     }
 }
 
@@ -354,7 +375,7 @@ fn busiest(
         line(&mut out, &cells);
     }
     out.push('\n');
-    told(&mut out, &weeks, lo);
+    told(&mut out, rows, &weeks, (lo, hi));
     if let Some(why) = unread(&weeks, hi) {
         return (out, Some(why));
     }
@@ -398,7 +419,7 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
         iso_of(hi)
     );
     hours(&mut out, rows, (lo, hi), &weeks, &tasks);
-    told(&mut out, &weeks, lo);
+    told(&mut out, rows, &weeks, (lo, hi));
     if let Some(why) = unread(&weeks, hi) {
         return (out, Some(why));
     }
@@ -485,7 +506,9 @@ pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> 
 pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
     let name = "week-usage";
     let Some(i) = args.iter().position(|a| a == "--busiest") else {
-        return stretch(name, args, now, &|_, rows, span| render(rows, span));
+        return stretch(name, args, now, &|common, rows, span| {
+            or_unknown(render(rows, span), (common, rows, changed), span)
+        });
     };
     let n = args.get(i + 1).and_then(|n| n.parse::<usize>().ok());
     let Some(n) = n.filter(|n| *n > 0) else {
@@ -494,8 +517,9 @@ pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
     };
     let rest = [&args[..i], &args[i + 2..]].concat();
     stretch(name, &rest, now, &|common, rows, span| {
-        let changed = |since: &str, tasks: &[Key]| changed(common, since, tasks);
-        busiest(rows, &changed, span, (n, secs(now)))
+        let by_clone = |since: &str, tasks: &[Key]| changed(common, since, tasks);
+        let told = busiest(rows, &by_clone, span, (n, secs(now)));
+        or_unknown(told, (common, rows, changed), span)
     })
 }
 

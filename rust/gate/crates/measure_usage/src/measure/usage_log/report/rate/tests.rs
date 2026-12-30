@@ -186,8 +186,8 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
         "The whole account's, other projects' use with it".to_owned(),
         format!("| {first} | 5 | 1 | {} | {} |", millions(3e6), millions(2e6)),
         format!("| {second} | 1 | 0 | - | - |\nNo price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n"),
-        format!("Eli: 10% to 15% of the week that resets {}, 5 points risen.\n  Last read before the stretch at {}: some", utc(RUNNING), utc(NOW - 15_000)),
-        "1 points risen.\n  Nothing was read of it before the stretch".to_owned(),
+        format!("Eli: 10% to 15% of the week that resets {}, 5 points risen. Last read at {}.\n  Last read before the stretch at {}: some", utc(RUNNING), utc(NOW - 60), utc(NOW - 15_000)),
+        format!("1 points risen. Last read at {}.\n  Nothing was read of it before the stretch", utc(NOW - 3700)),
         "\n3.00 points an hour over 2.0 hours, up to 1.00 off either way".to_owned(),
         "A week spread evenly is 0.60.\nWARNING: under 3 hours".to_owned(),
         "At that rate Eli's week would stand at 87% when it resets, in 24.0 hours.\nNUMBER 3.00 WORK 1\n".to_owned(),
@@ -200,6 +200,26 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
     let (out, _) = over(4, &log);
     assert!(out.contains("50% to 4%") && out.contains("It was set back in the stretch"));
     assert!(!out.contains("WARNING") && !out.contains("At that rate"));
+}
+
+// Catches an account nobody read in the stretch left out, or told as one that rose 0 points; one first read after it is not known then.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// Asserts TASK_USAGE_LOGGED.unread_is_unknown.
+#[test]
+fn an_account_with_no_reading_in_the_stretch_is_told_as_not_read() {
+    let log = [
+        at(90_000, "Julie", RUNNING + 60, 71),
+        at(80_000, "Julie", RUNNING + 60, 72),
+        at(15_000, "Eli", RUNNING, 10),
+        at(60, "Eli", RUNNING, 14),
+        with(at(0, "Kim", BEGUN, 5), "read", json!(utc(NOW + 1))),
+    ];
+    let (out, why) = over(4, &log);
+    assert_eq!(why, None);
+    let told = "Julie: not read in the stretch, so what it rose is unknown. Last read at";
+    let told = format!("{told} {}, at 72%.\n", utc(NOW - 80_000));
+    assert!(out.contains(&told), "{out}");
+    assert!(!out.contains("Eli: not read") && !out.contains("Kim"));
 }
 
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.

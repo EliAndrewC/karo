@@ -78,6 +78,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
@@ -108,6 +112,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
@@ -315,6 +323,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
@@ -324,6 +334,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
@@ -1237,6 +1248,14 @@
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
@@ -1282,6 +1301,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {

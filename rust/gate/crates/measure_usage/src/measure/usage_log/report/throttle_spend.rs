@@ -12,7 +12,8 @@
 //
 // THE WORK is a pace as well, so that builders who are slow or wait cannot make the figure good.
 //
-// UNKNOWN IS NEVER 0: with no whole hour, one the log has no line for, one from which builders' transcripts are deleted, or too few
+// UNKNOWN IS NEVER 0: with no whole hour, one the log has no line for, one from which builders' transcripts are deleted, one whose
+// work's tokens are not seen ([`super::seen`]), or too few
 // builder-hours ([`FEW_H`]), there is no `NUMBER` line and the exit is 1.
 
 use std::fmt::Write as _;
@@ -22,9 +23,12 @@ use karo_lane_facts::at_work::{read, seconds, Read, Stay};
 
 use super::super::super::events::fixed;
 use super::super::super::shared::iso_of;
+use super::super::folders::projects;
 use super::super::sources::{COORDINATOR, HOUR};
 use super::super::{secs, utc_of};
+use super::busy_spend::Changed;
 use super::rate::{finished, stretch};
+use super::seen::or_unknown;
 use super::token_spend::{lines, unlogged, weight, whole, NO_HOUR};
 use super::{by_source, float, head, line, millions, share, Row, Week, BASE};
 use crate::Reply;
@@ -162,13 +166,29 @@ fn render(
     (out, None)
 }
 
-// `karo-gate measure throttle-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
+// The builders of two transcripts' folders, by their start.
+fn both(mut a: Read, b: Read) -> Read {
+    a.stays.extend(b.stays);
+    a.stays.sort_by(|a, b| a.from.total_cmp(&b.from));
+    a.since = a.since.min(b.since);
+    a
+}
+
+// `karo-gate measure throttle-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`, `changed` finding the
+// tasks' commits.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
-pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
+pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
     stretch("throttle-spend", args, now, &|common, rows, span| {
-        let builders = read(common, &home.join(".claude/projects"));
-        render(rows, builders, span, secs(now))
+        let folders = projects(common, &home.join(".claude/projects"));
+        let each = folders.iter().map(|p| read(common, p));
+        let none = Read {
+            stays: Vec::new(),
+            since: f64::INFINITY,
+        };
+        let builders = each.fold(none, both);
+        let told = render(rows, builders, span, secs(now));
+        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
     })
 }
 

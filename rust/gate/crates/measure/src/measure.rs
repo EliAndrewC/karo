@@ -120,10 +120,6 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("usage-fill") => usage_log::after::cli(rest, &karo_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
         Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
-        // the tokens spent an hour, whichever account or key paid, from that log
-        Some("token-spend") => usage_log::report::token_spend::cli(rest, now_secs(), &home()),
-        // the tokens spent in six builder-hours, from that log and the builders' transcripts
-        Some("throttle-spend") => usage_log::report::throttle_spend::cli(rest, now_secs(), &home()),
         // the kinds of builder and agent at high effort, from `staging`'s history and the transcripts
         Some("high-effort") => usage_log::report::high_effort::cli(rest, now_secs(), &home()),
         // the builder pre-review trial's five figures

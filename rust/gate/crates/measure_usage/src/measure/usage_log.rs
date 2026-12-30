@@ -32,6 +32,7 @@
 
 mod activity;
 pub mod after;
+pub mod folders;
 pub mod handed;
 pub mod list_prices;
 mod parts;
@@ -60,7 +61,7 @@ pub const FILE: &str = "karo-events/usage/usage.jsonl";
 // What a line says where a reading is missing or of a week since reset.
 // PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 pub const UNKNOWN: &str = "unknown";
-// How far back [`last`] reads for the last percentage, in bytes: some two hundred lines.
+// How far back [`last`] first reads for the last percentage, in bytes: some two hundred lines; four times as far each time none is found.
 const TAIL: u64 = 64 << 10;
 
 // Where Claude Code and the user's usage hook keep what a line reads; none where no home is set.
@@ -186,17 +187,50 @@ fn log(common: &Path) -> Vec<Map<String, Value>> {
     rows.filter_map(Result::ok).collect()
 }
 
-// The line without a task, written where the percentage is not the one the log last knew for that account; none while it is unknown. A
-// reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
+// The lines without a task, one for each account whose percentage is not the one the log last knew for it; none for one whose week is
+// unknown. The usage hook keeps a file for each account it has met, and all are asked ([`readings`]), so the week of one that nobody is
+// logged in to here counts too. A reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
 // PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub fn moved(common: &Path, homes: &Homes, now: u64) {
-    let row = state(common, homes, now);
     let file = common.join(FILE);
     let what = |r: &Map<String, Value>| (r["percent"].clone(), r["account"]["id"].clone());
-    let id = row["account"]["id"].as_str().unwrap_or_default();
-    if row["percent"] != UNKNOWN && last(&file, id).is_none_or(|l| what(&l) != what(&row)) {
-        append(&file, row);
+    for (account, read) in readings(homes) {
+        let row = row_of(common, (&account, &read), now);
+        let id = row["account"]["id"].as_str().unwrap_or_default();
+        if row["percent"] != UNKNOWN && last(&file, id).is_none_or(|l| what(&l) != what(&row)) {
+            append(&file, row);
+        }
     }
+}
+
+// Each account that the usage hook has a file for, with its reading. Of files that hold one week, known by when it resets, the one read
+// last alone, so that two figures of one week never take turns; of one moment, the login's.
+fn readings(homes: &Homes) -> Vec<(Map<String, Value>, Map<String, Value>)> {
+    let login = account(homes).unwrap_or_default();
+    let mut all = Vec::new();
+    let files = homes.cap.iter().filter_map(|d| std::fs::read_dir(d).ok());
+    for file in files.flatten().flatten() {
+        let name = file.file_name().to_string_lossy().into_owned();
+        let id = name.strip_prefix("account-");
+        let Some(id) = id.and_then(|n| n.strip_suffix(".json")) else {
+            continue;
+        };
+        let read = object(&file.path());
+        let own = login.get("uuid").is_some_and(|u| u == id);
+        let mut whose = if own {
+            login.clone()
+        } else {
+            let named = read.get("account").and_then(Value::as_object);
+            named.cloned().unwrap_or_default()
+        };
+        whose.insert("uuid".to_owned(), id.into());
+        all.push((at(&read, "at"), own, whose, read));
+    }
+    all.sort_by_key(|(when, own, ..)| std::cmp::Reverse((*when, *own)));
+    let mut weeks = std::collections::BTreeSet::new();
+    all.retain(|(.., read)| at(read, "seven_day_resets_at").is_none_or(|t| weeks.insert(t)));
+    all.into_iter().map(|(.., who, read)| (who, read)).collect()
 }
 
 // A task's line's usage at `now` (a hand-in's, or an `after` one's): the login's. Where the hook's file holds another account's week, it
@@ -240,8 +274,19 @@ fn state(common: &Path, homes: &Homes, now: u64) -> Map<String, Value> {
     let read = id
         .zip(homes.cap.as_deref())
         .map(|(id, dir)| object(&dir.join(format!("account-{id}.json"))))
-        .filter(|r| at(r, "seven_day_resets_at").is_none_or(|t| now <= t))
         .unwrap_or_default();
+    row_of(common, (&account, &read), now)
+}
+
+// The fields every line holds at `now`, of the reading `read` in the file of `account`; a figure of a week since reset is unknown.
+fn row_of(
+    common: &Path,
+    (account, read): (&Map<String, Value>, &Map<String, Value>),
+    now: u64,
+) -> Map<String, Value> {
+    let id = account.get("uuid").and_then(Value::as_str);
+    let past = at(read, "seven_day_resets_at").is_some_and(|t| now > t);
+    let read = if past { Map::new() } else { read.clone() };
     let when = |key: &str| at(&read, key).map_or(UNKNOWN.into(), |t| Value::from(iso::utc(t)));
     let percent = read.get("seven_day").filter(|p| p.is_number());
     let mut row = Map::new();
@@ -252,7 +297,7 @@ fn state(common: &Path, homes: &Homes, now: u64) -> Map<String, Value> {
     );
     row.insert("resets".to_owned(), when("seven_day_resets_at"));
     row.insert("read".to_owned(), when("at"));
-    let login = id.map_or(UNKNOWN.into(), |id| named(&account, &short(id)));
+    let login = id.map_or(UNKNOWN.into(), |id| named(account, &short(id)));
     let whose = at(&read, "seven_day_resets_at").filter(|_| percent.is_some() && id.is_some());
     let named = whose.map_or_else(|| login.clone(), |t| weeks::owner(common, t, &login, now));
     row.insert("account".to_owned(), named);
@@ -307,17 +352,26 @@ fn account(homes: &Homes) -> Option<Map<String, Value>> {
 // that of the line it replaces.
 fn last(file: &Path, id: &str) -> Option<Map<String, Value>> {
     let mut f = std::fs::File::open(file).ok()?;
-    let from = f.metadata().ok()?.len().saturating_sub(TAIL);
-    f.seek(SeekFrom::Start(from)).ok()?;
-    let mut tail = Vec::new();
-    f.read_to_end(&mut tail).ok()?;
-    String::from_utf8_lossy(&tail)
-        .lines()
-        .rev()
-        .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
-        .filter(|r| !r.contains_key("filled"))
-        .filter(|r| r.get("account").and_then(|a| a["id"].as_str()) == Some(id))
-        .find(|r| r.get("percent").is_some_and(Value::is_number))
+    let len = f.metadata().ok()?.len();
+    let mut back = TAIL;
+    loop {
+        let from = len.saturating_sub(back);
+        f.seek(SeekFrom::Start(from)).ok()?;
+        let mut tail = Vec::new();
+        f.read_to_end(&mut tail).ok()?;
+        let found = String::from_utf8_lossy(&tail)
+            .lines()
+            .rev()
+            .filter(|l| l.contains(id))
+            .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
+            .filter(|r| !r.contains_key("filled"))
+            .filter(|r| r.get("account").and_then(|a| a["id"].as_str()) == Some(id))
+            .find(|r| r.get("percent").is_some_and(Value::is_number));
+        if found.is_some() || from == 0 {
+            return found;
+        }
+        back *= 4;
+    }
 }
 
 // `row` at the log's end in one write, its folder made.

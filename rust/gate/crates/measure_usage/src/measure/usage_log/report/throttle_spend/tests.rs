@@ -6,9 +6,15 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::{put, NOW};
 use super::super::super::FILE;
+use super::super::busy_spend::{Commits, Key};
 use super::*;
 
 const HOUR_S: u64 = 3600;
+
+// No task's commits are asked for: the logs here say no builder's tokens.
+fn no_task(_: &Path, _: &str, _: &[Key]) -> Commits {
+    Err("asked for commits".to_owned())
+}
 
 // The line of the hour that began `ago` hours before NOW, `millions` of tokens to each source of `of`.
 fn hour(ago: u64, of: &[(&str, u64)]) -> Value {
@@ -177,7 +183,7 @@ fn the_command_reads_the_usage_log_and_the_builders_transcripts() {
         let root = root.display().to_string();
         let (since, until) = (utc(NOW - HOUR_S), utc(until));
         let args = ["--root", &root, "--since", &since, "--until", &until].map(str::to_owned);
-        cli(&args, NOW + 900, &home)
+        cli(&args, NOW + 900, &home, &no_task)
     };
     // the first of them ended at NOW, so the hour before it is not whole
     let got = ask(NOW);

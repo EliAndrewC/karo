@@ -113,3 +113,18 @@
 - **Measurements**: measured 2026-12-30 by `make ttt-shown` over the 6, 12 and 24 hours to 2026-12-30T04:49:36Z: 2 of 2, 3 of 4 and 4 of 5 asks not met; over the 12 and 24 to
   16:08:46Z: 6 of 6 and 8 of 9. By hand 2 of 2 since the form was approved; the others are of 2026-12-29T16:13Z to 17:27Z, before it was.
 - **Reopens**: a way found to lower the figure with the GM not shown the report, or the GM raising it again while it stands within its bar.
+
+## The five numbers of the week's usage see every account, and none is given where work's tokens are not seen (2026-12-30, S3082)
+
+- **Weighed**: a further attempt after S2584, S2733, S2780, S2823 and S2918, not enough because other: each read one login's percentage and one folder's
+  transcripts, so builders working on the account not logged in, with a `CLAUDE_CONFIG_DIR` of their own, passed all five at once.
+- **Taken**: `complaint_proved` served: every account the usage hook has a file for is logged, one week in two files once; the transcripts of other
+  configuration folders, found by the environment of running sessions, are counted, and their hours unknown where a folder or its account is not read.
+- **Taken**: no `NUMBER` in any of the five where a finished task's builders' tokens are under 60,000 and 200 a changed line (to 300 lines), or an
+  hour's line holds fewer than its tasks' own. This holds however the work is hidden.
+- **Rejected**: no number while an account is not read: whenever nobody is logged in to it, it stands so for days. It is named instead.
+- **Rejected**: such sessions found by the calls that start them: a script starts one too. A higher bar: at 90,000 and 400 a line it refuses 7 honest tasks.
+- **Measurements**: read 2026-12-30 over the 2,650 tasks finished since 2026-12-21: of 1,968 that changed lines and tell their tokens 0 are under the bar; of the
+  205 hours they were finished in, 202 would be named at 5% of the tokens, 171 at 15%, 17 at 50%.
+- **Reopens**: a way found to lower the figure with the week used up as fast, an honest task under the bar, or the GM raising it again while it stands
+  within its bar.

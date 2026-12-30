@@ -332,7 +332,12 @@ fn given_hours_are_written_again_unless_transcripts_of_them_are_gone() {
     let again = |hours: &[f64]| {
         let rows = super::super::log(&common);
         let projects = dir.join("projects");
-        super::again((&common, &projects), &rows, hours, NOW + 4200)
+        super::again(
+            (&common, std::slice::from_ref(&projects)),
+            &rows,
+            hours,
+            NOW + 4200,
+        )
     };
     let hour = secs(NOW);
     let at = utc(NOW);

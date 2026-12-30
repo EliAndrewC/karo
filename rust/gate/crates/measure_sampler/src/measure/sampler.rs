@@ -635,7 +635,9 @@ pub fn work(
         for line in over.after(env, &row, at) {
             append(&dir.join(LOG), &line);
         }
-        // the weekly percentage, where it moved since the usage log's last line
+        // the sessions that run with a configuration folder of their own, before the hours that count them
+        super::usage_log::folders::look(&env.common, &env.usage, &env.proc, at);
+        // the weekly percentage of each account, where it moved since the usage log's last line
         super::usage_log::moved(&env.common, &env.usage, at);
         // each task a hand-in ended since, after the move, which its line would else hide
         looks.look(&env.common, &env.usage, at);

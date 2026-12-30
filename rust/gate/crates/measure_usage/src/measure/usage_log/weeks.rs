@@ -1,7 +1,8 @@
 // THE WEEKS' OWNERS: whose week a reading in the login's file is, kept at `karo-events/usage/weeks.json` beside the log, a week (when it
 // resets, as a line writes it) to the account a line names. The usage hook files every session's reading under the account the login
 // names, so a session still on the account before a `/login` files that account's week under the login's, turn about with the login's
-// own. No other account's file is asked: it may hold the login's week the same way.
+// own. Any other account's file may hold the login's week the same way, so of files that hold one week one alone is asked
+// (`readings` in `usage_log.rs`), and here `login` is the account whose file it is.
 //
 // A WEEK NOT KEPT YET is given, in this order, to the account of the week that reset 7 days before it (an account's week resets at
 // one hour of one weekday); to the login's account where it has no week still running; to the one other account with none; else to
@@ -110,7 +111,7 @@ fn secs(t: u64) -> f64 {
 }
 
 // `weeks` written whole: a file beside it renamed over it, so a reader never meets half of it.
-fn save(file: &Path, weeks: &Map<String, Value>) {
+pub(super) fn save(file: &Path, weeks: &Map<String, Value>) {
     let _ = file.parent().map(std::fs::create_dir_all);
     let part = file.with_extension(format!("json.{}.tmp", std::process::id()));
     let text = Value::Object(weeks.clone()).to_string();

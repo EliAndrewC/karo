@@ -25,7 +25,8 @@ use super::super::events::{git, ts};
 use super::phases::{self, Logged};
 use super::read::{agents, number, written, Agent, Head, Index};
 use super::{
-    append, briefed, fields, log, own, secs, sources, unknown, unknown_state, utc_of, Homes, FILE,
+    append, briefed, fields, folders, log, own, secs, sources, unknown, unknown_state, utc_of,
+    Homes, FILE,
 };
 use crate::Reply;
 
@@ -246,6 +247,7 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
     let (Ok(Some(_lock)), Some(projects)) = (lock, homes.projects.as_deref()) else {
         return;
     };
+    let projects = &*folders::projects(common, projects);
     let rows = log(common);
     sources::write((common, projects), &rows, (secs(now) - SWEEP_S, now), false);
     let last = last_lines(&rows, secs(now) - SWEEP_S);
@@ -357,7 +359,7 @@ pub fn fill(common: &Path, homes: &Homes, now: u64) -> Result<(usize, Vec<String
 }
 
 // The transcripts' directory, and the lock of whoever writes the log, waited for `wait` seconds.
-fn held<'a>(common: &Path, homes: &'a Homes, wait: f64) -> Result<(&'a Path, impl Sized), String> {
+fn held(common: &Path, homes: &Homes, wait: f64) -> Result<(Vec<PathBuf>, impl Sized), String> {
     let projects = homes
         .projects
         .as_deref()
@@ -365,7 +367,7 @@ fn held<'a>(common: &Path, homes: &'a Homes, wait: f64) -> Result<(&'a Path, imp
     let lock = karo_os::tool::flock_within(&common.join(LOCK), wait)
         .map_err(|e| e.to_string())?
         .ok_or("the sampler is writing the log - run it again")?;
-    Ok((projects, lock))
+    Ok((folders::projects(common, projects), lock))
 }
 
 // [`fill`], waiting `wait` seconds for the lock.
@@ -377,11 +379,11 @@ fn fill_within(
 ) -> Result<(usize, Vec<String>), String> {
     let (projects, _lock) = held(common, homes, wait)?;
     let rows = log(common);
-    let index = Index::new(projects, 0.0);
+    let index = Index::new(&projects, 0.0);
     // a transcript's first rows may be a day before its last write
     let oldest = index.oldest() - 86_400.0;
     // an hour before the oldest was last written may lack the transcript of one since deleted
-    let hours = sources::write((common, projects), &rows, (index.oldest(), now), true);
+    let hours = sources::write((common, &projects), &rows, (index.oldest(), now), true);
     let mut pass = Pass {
         common,
         homes,
@@ -452,7 +454,7 @@ fn fill_within(
 fn hours_again(common: &Path, homes: &Homes, hours: &str, now: u64) -> Result<Vec<String>, String> {
     let hours: Vec<f64> = hours.split_whitespace().map(ts).collect::<Result<_, _>>()?;
     let (projects, _lock) = held(common, homes, LOCK_S)?;
-    sources::again((common, projects), &log(common), &hours, now)
+    sources::again((common, &projects), &log(common), &hours, now)
 }
 
 // `karo-gate measure usage-fill --root <tree> [--hours "<utc> ..."]`, `make usage-fill [HOURS=]`.

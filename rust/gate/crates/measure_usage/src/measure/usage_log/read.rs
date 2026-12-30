@@ -235,15 +235,17 @@ fn flow(path: &Path) -> Option<&Path> {
 }
 
 impl Index {
-    // The project's transcripts under `projects` last written at or after `since`, each once.
-    pub fn new(projects: &Path, since: f64) -> Self {
-        Self::read(once(under_all(folders(projects), since)))
+    // The project's transcripts under each of `projects` ([`super::folders::projects`]) last written at or after `since`, each once.
+    pub fn new(projects: &[PathBuf], since: f64) -> Self {
+        let own = projects.iter().flat_map(|p| folders(p));
+        Self::read(once(under_all(own, since)))
     }
 
     // Every transcript under `projects`, whatever its folder is called: whose it is, [`super::sources`] tells. For tokens alone: a
     // trial's prompt may quote a task's brief. A copy is read too: there each message is counted once by its id.
-    pub fn every(projects: &Path, since: f64) -> Self {
-        let all = std::fs::read_dir(projects).into_iter().flatten().flatten();
+    pub fn every(projects: &[PathBuf], since: f64) -> Self {
+        let all = projects.iter().filter_map(|p| std::fs::read_dir(p).ok());
+        let all = all.flatten().flatten();
         let mut all = under_all(all.map(|d| d.path()), since);
         all.sort();
         Self::read(all)
@@ -264,7 +266,7 @@ impl Index {
 
     // The transcripts the tasks' lines are read from, each last written at or after `since`, a time no transcript of theirs is older
     // than. A builder's workflow is read whole whatever its times: whose fix round the builder is, an agent done before it may say.
-    pub fn with_flows(projects: &Path, since: f64) -> Self {
+    pub fn with_flows(projects: &[PathBuf], since: f64) -> Self {
         let mut index = Self::new(projects, since);
         let builders = index
             .all

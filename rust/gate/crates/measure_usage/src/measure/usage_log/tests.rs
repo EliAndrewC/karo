@@ -349,12 +349,61 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     moved(&common, &homes, NOW);
     assert_eq!(logged(&common)[3]["account"]["id"], "aa8548da");
     assert_eq!(logged(&common)[3]["resets"], "unknown");
-    // only the log's tail is read: past it, the figure is said again
+    // the log is read back as far as the account's last figure stands, so it is not said again
     let text = std::fs::read_to_string(common.join(FILE)).unwrap();
     let pad = " ".repeat(usize::try_from(TAIL).unwrap());
     put(&common.join(FILE), &format!("{text}{pad}\n"));
     moved(&common, &homes, NOW);
-    assert_eq!(percents().len(), 5);
+    assert_eq!(percents().len(), 4);
+}
+
+// Catches the week of an account nobody is logged in to here left unread, one week in two files counted twice, and a file that is no
+// account's or whose week is over taken for a reading.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
+#[test]
+fn the_week_of_every_account_is_logged_and_one_in_two_files_once() {
+    let dir = TempDir::new("usage-log-accounts");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    let said = || -> Vec<(Value, Value)> {
+        let rows = logged(&common);
+        let of = |r: &Value| (r["account"]["id"].clone(), r["percent"].clone());
+        rows.iter().map(of).collect()
+    };
+    let hers = |percent: u64, resets: u64, at: u64| {
+        let who = json!({"uuid": JULIE, "email": "julie.b@example.org", "name": "Julie B"});
+        let text =
+            json!({"seven_day": percent, "seven_day_resets_at": resets, "at": at, "account": who});
+        let file = format!(".claude/usage-cap/account-{JULIE}.json");
+        put(&dir.join(file), &text.to_string());
+    };
+    let (eli, julie) = (json!("10d9fc9e"), json!("aa8548da"));
+    let week = RESETS - 3 * 86_400;
+    login(&dir, "x", "eli-refresh");
+    reading(&dir, 58, RESETS);
+    hers(30, week, NOW);
+    put(&dir.join(".claude/usage-cap/account-x.json.1.tmp"), "");
+    moved(&common, &homes, NOW);
+    hers(33, week, NOW + 60);
+    moved(&common, &homes, NOW + 60);
+    let risen = [
+        (julie.clone(), json!(30)),
+        (eli.clone(), json!(58)),
+        (julie.clone(), json!(33)),
+    ];
+    assert_eq!(said(), risen);
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap();
+    assert!(!text.contains('@'));
+    // her file holds his week, read later: his, once, however often both are asked
+    hers(61, RESETS, NOW + 120);
+    moved(&common, &homes, NOW + 120);
+    moved(&common, &homes, NOW + 130);
+    assert_eq!(said()[3..], [(eli, json!(61))]);
+    // her week is over: nothing is read of it
+    hers(90, week, NOW);
+    moved(&common, &homes, week + 1);
+    let after = said();
+    assert!(after.iter().all(|(id, p)| *id != julie || *p != json!(90)));
 }
 
 // Asserts TASK_USAGE_LOGGED.account_never_email.

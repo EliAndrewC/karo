@@ -521,7 +521,8 @@ fn run(
         });
     }
     let (projects, home) = homes;
-    let index = Index::new(projects, lo - BACK_S);
+    let projects = super::super::folders::projects(&common, projects);
+    let index = Index::new(&projects, lo - BACK_S);
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
     let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
     let sids: BTreeSet<String> = found.map(|(p, _)| super::super::read::session(p)).collect();

@@ -5,7 +5,9 @@
 use std::path::PathBuf;
 
 use karo_gate_core::Reply;
-use karo_gate_measure::measure::usage_log::report::{busy_spend, rate, ttt};
+use karo_gate_measure::measure::usage_log::report::{
+    busy_spend, rate, throttle_spend, token_spend, ttt,
+};
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed, recompiled};
 use karo_gate_split::{count, rename, taken};
@@ -48,14 +50,20 @@ pub fn arm(verb: &str) -> Option<Arm> {
             Some((word, rest)) if word == "busy-spend" => {
                 busy_spend::cli(rest, measure::now_secs(), &changed::changed)
             }
+            // the tokens by the clock and by builders at work, unknown where those lines say that not all is seen
+            Some((word, rest)) if word == "token-spend" => {
+                token_spend::cli(rest, measure::now_secs(), &home(), &changed::changed)
+            }
+            Some((word, rest)) if word == "throttle-spend" => {
+                throttle_spend::cli(rest, measure::now_secs(), &home(), &changed::changed)
+            }
             // the report of the finished tasks' time, turns and tokens, whose sizes and needless compiles `pace` reads
             Some((word, rest)) if word == "ttt" => {
-                let home = PathBuf::from(karo_text::env::var("HOME"));
                 let asked = ttt::Asked {
                     sizes: &changed::sizes,
                     again: &recompiled::recompiled,
                 };
-                ttt::cli(rest, measure::now_secs(), &home, asked)
+                ttt::cli(rest, measure::now_secs(), &home(), asked)
             }
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),
@@ -65,6 +73,10 @@ pub fn arm(verb: &str) -> Option<Arm> {
         "preflight" => |a| preflight::cli(a),
         _ => return None,
     })
+}
+
+fn home() -> PathBuf {
+    PathBuf::from(karo_text::env::var("HOME"))
 }
 
 // `measure pace` in this tree's clone, by its settings.

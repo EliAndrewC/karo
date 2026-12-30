@@ -12,7 +12,7 @@
 // finished. A TASK THAT CHANGES DOCUMENTS ALONE is a task of the first pace and brings no line to the second. A repair of `main` or of
 // a batch is no task here, though the other three reports count it.
 //
-// UNKNOWN IS NEVER 0: with too few whole hours, one the log has no line for, or a task whose commits are not found, there is no `NUMBER`
+// UNKNOWN IS NEVER 0: with too few whole hours, one the log has no line for, one whose work's tokens are not seen ([`super::seen`]), or a task whose commits are not found, there is no `NUMBER`
 // line and the exit is 1.
 
 use std::collections::BTreeSet;
@@ -24,6 +24,7 @@ use super::super::super::shared::iso_of;
 use super::super::sources::HOUR;
 use super::super::{secs, utc_of};
 use super::rate::{named, stretch};
+use super::seen::or_unknown;
 use super::token_spend::{lines, unlogged, weight, whole, NO_HOUR};
 use super::{by_source, float, head, line, millions, Row, Week, BASE};
 use crate::Reply;
@@ -39,7 +40,7 @@ const BUSIEST: usize = 6;
 const A_TASK: f64 = 329.0;
 // How long before the stretch a task's commits are looked for.
 // PROCESS: GUESS (a day, as `make pace` looks back)
-const BACK_S: f64 = 24.0 * HOUR;
+pub(super) const BACK_S: f64 = 24.0 * HOUR;
 // The feature that the log's lines give a repair of `main`.
 const MAIN: &str = "main";
 
@@ -151,7 +152,7 @@ pub(super) fn count(n: usize) -> f64 {
 }
 
 // The tasks of the hours `span`, each with when it was finished, and how many repairs were left out.
-fn tasks_in(rows: &[Row], span: (f64, f64)) -> (Vec<(f64, Key)>, usize) {
+pub(super) fn tasks_in(rows: &[Row], span: (f64, f64)) -> (Vec<(f64, Key)>, usize) {
     let every = named(rows, span).into_iter().map(|(at, (feature, ids))| {
         let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
         (at, (feature, ids))
@@ -295,8 +296,9 @@ fn render(
 #[must_use]
 pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
     stretch("busy-spend", args, now, &|common, rows, span| {
-        let changed = |since: &str, tasks: &[Key]| changed(common, since, tasks);
-        render(rows, &changed, span, secs(now))
+        let by_clone = |since: &str, tasks: &[Key]| changed(common, since, tasks);
+        let told = render(rows, &by_clone, span, secs(now));
+        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
     })
 }
 

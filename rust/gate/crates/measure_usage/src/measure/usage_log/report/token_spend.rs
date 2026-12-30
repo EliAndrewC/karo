@@ -5,7 +5,8 @@
 // another moves no figure here. `make week-usage` reads the percentage of a login's week, which a key's tokens never raise.
 //
 // WHOLE HOURS ALONE: a line is a clock hour's, so the hours, tokens and tasks counted are those of the hours wholly in the stretch and
-// finished. UNKNOWN IS NEVER 0: with no such hour, or one the log has no line for, there is no `NUMBER` line and the exit is 1.
+// finished. UNKNOWN IS NEVER 0: with no such hour, one the log has no line for, or one whose work's tokens are
+// not seen ([`super::seen`]), there is no `NUMBER` line and the exit is 1.
 //
 // BUILDERS ON A KEY: the starts that two records name, the lane's launches with an `account` and [`STARTS`], which a launcher made by
 // hand wrote. No hour line says what a key paid, so the starts are told and their tokens are not.
@@ -25,7 +26,9 @@ use super::super::super::shared::iso_of;
 use super::super::after::QUIET_S;
 use super::super::sources::{hour_of, HOUR, HOUR_UNKNOWN};
 use super::super::{secs, utc_of};
+use super::busy_spend::Changed;
 use super::rate::{courses, finished, stretch};
+use super::seen::or_unknown;
 use super::{by_source, head, line, millions, text, Row, Week, BASE, FILL, SOURCES};
 use crate::Reply;
 
@@ -239,12 +242,14 @@ fn render(
     (out, None)
 }
 
-// `karo-gate measure token-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
+// `karo-gate measure token-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`, `changed` finding the
+// tasks' commits.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
-pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
+pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
     stretch("token-spend", args, now, &|common, rows, span| {
-        render(rows, &starts(common, home), span, secs(now))
+        let told = render(rows, &starts(common, home), span, secs(now));
+        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
     })
 }
 

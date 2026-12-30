@@ -18,7 +18,8 @@
 // in a new place is seen the first time.
 //
 // AN HOUR WHOSE TRANSCRIPTS WERE NOT FOUND says `unknown` beside its sources: a task was finished in it or the week rose, and no answer of
-// the coordinating session or of a builder stands in it. The reports give no number over it. A later line for an hour replaces the
+// the coordinating session or of a builder stands in it (`true`); or a session ran in it with another configuration folder and its use is
+// not all seen (the reason in words, [`folders::unseen`]). The reports give no number over it. A later line for an hour replaces the
 // earlier, so it is read again with the next hour written, by `make usage-fill`, and by [`again`].
 
 use std::collections::{BTreeMap, HashMap};
@@ -32,7 +33,7 @@ use super::super::events::ts;
 use super::after::QUIET_S;
 use super::read::{meta, Head, Index};
 use super::report::rate::stirred;
-use super::{append, secs, utc_of, FILE};
+use super::{append, folders, secs, utc_of, FILE};
 
 pub const COORDINATOR: &str = "coordinator";
 pub const BUILDERS: &str = "builders";
@@ -108,8 +109,13 @@ fn owed(rows: &[Map<String, Value>], from: f64, now: f64) -> (Vec<f64>, Vec<f64>
     (lacking, unknown)
 }
 
-// The line of the hour that began at `hour`, of the messages `spent`; `rows` tell whether work was done in it.
-fn line_of(rows: &[Map<String, Value>], spent: &[Message], hour: f64) -> Map<String, Value> {
+// The line of the hour that began at `hour`, of the messages `spent`; `rows` tell whether work was done in it, `unseen` the hours whose use
+// is not all seen.
+fn line_of(
+    (rows, unseen): (&[Map<String, Value>], &BTreeMap<String, String>),
+    spent: &[Message],
+    hour: f64,
+) -> Map<String, Value> {
     let mut sources = BTreeMap::<&str, BTreeMap<&str, Counts>>::new();
     let own = |m: &&Message| hour_of(m.at).total_cmp(&hour).is_eq();
     for m in spent.iter().filter(own) {
@@ -139,7 +145,9 @@ fn line_of(rows: &[Map<String, Value>], spent: &[Message], hour: f64) -> Map<Str
     row.insert("utc".to_owned(), utc_of(hour + HOUR).into());
     row.insert("hour".to_owned(), utc_of(hour).into());
     row.insert("sources".to_owned(), sources.into());
-    if !found && stirred(rows, hour) {
+    if let Some(why) = unseen.get(&utc_of(hour)) {
+        row.insert(HOUR_UNKNOWN.to_owned(), why.as_str().into());
+    } else if !found && stirred(rows, hour) {
         row.insert(HOUR_UNKNOWN.to_owned(), true.into());
     }
     row
@@ -149,7 +157,7 @@ fn line_of(rows: &[Map<String, Value>], spent: &[Message], hour: f64) -> Map<Str
 // hours then begin at the first message found, since what was spent before it is not known, however old a transcript's file is.
 // PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged
 pub fn write(
-    (common, projects): (&Path, &Path),
+    (common, projects): (&Path, &[PathBuf]),
     rows: &[Map<String, Value>],
     (from, now): (f64, u64),
     filled: bool,
@@ -173,8 +181,10 @@ pub fn write(
     }
     // after the first hour is known: the transcripts alone say from when an hour is whole
     spent.extend(asked(common));
-    let lacking = owed.iter().map(|h| line_of(rows, &spent, *h));
-    let found = unknown.iter().map(|h| line_of(rows, &spent, *h));
+    let unseen = folders::unseen(common);
+    let line = |h: &f64| line_of((rows, &unseen), &spent, *h);
+    let lacking = owed.iter().map(line);
+    let found = unknown.iter().map(line);
     let found = found.filter(|row| !row.contains_key(HOUR_UNKNOWN));
     let mut lines = 0;
     for mut row in lacking.chain(found) {
@@ -206,7 +216,7 @@ fn turns(row: &Map<String, Value>) -> i64 {
 // One of `hours` starts no clock hour or is not over.
 // PROCESS: TASK_USAGE_LOGGED.filled_and_marked
 pub fn again(
-    (common, projects): (&Path, &Path),
+    (common, projects): (&Path, &[PathBuf]),
     rows: &[Map<String, Value>],
     hours: &[f64],
     now: u64,
@@ -221,10 +231,11 @@ pub fn again(
     let first = hours.iter().copied().fold(f64::INFINITY, f64::min);
     let mut spent = spent(&Index::every(projects, first));
     spent.extend(asked(common));
+    let unseen = folders::unseen(common);
     let mut said = Vec::new();
     for hour in hours {
         let at = utc_of(*hour);
-        let mut row = line_of(rows, &spent, *hour);
+        let mut row = line_of((rows, &unseen), &spent, *hour);
         let last = rows.iter().rfind(|r| r.get("hour") == row.get("hour"));
         let (old, new) = (last.map_or(0, turns), turns(&row));
         if new < old {
