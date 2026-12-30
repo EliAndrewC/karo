@@ -39,7 +39,7 @@
     },
     {
       "file": "docs/instructions/main-session.md",
-      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled, GM_ESCALATIONS_FILTERED.lapse_mended -->"
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled, GM_ESCALATIONS_FILTERED.lapse_mended, GM_ESCALATIONS_FILTERED.lapse_not_repeated -->"
     },
     {
       "file": "docs/process/feature-work/part-4.md",
@@ -232,6 +232,14 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_not_repeated"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_not_repeated"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
@@ -671,6 +679,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2960"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3100"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1341,8 +1353,16 @@
       "name": "S2960"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3100"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
+      "name": "S2939"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -1641,6 +1661,30 @@
       "name": "S2939"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/commands.txt",
+      "name": "S2939"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/commands.txt",
+      "name": "S3100"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/results.md",
+      "name": "S2719"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/results.md",
+      "name": "S2916"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/results.md",
+      "name": "S2939"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-30T17-00-00Z/results.md",
+      "name": "S3100"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
       "name": "docs/process/GM_REVIEW_AFTER_LANDING"
     }
@@ -1681,6 +1725,10 @@
     {
       "file": "docs/instructions/main-session.md",
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_not_repeated"
     },
     {
       "file": "docs/instructions/main-session.md",
@@ -2048,6 +2096,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_not_repeated"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
       "rule": "GM_ESCALATIONS_FILTERED.offer_significant"
     },
     {
@@ -2065,6 +2117,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_not_repeated"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",

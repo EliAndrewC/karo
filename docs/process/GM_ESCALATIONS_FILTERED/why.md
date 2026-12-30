@@ -81,6 +81,10 @@ and the GM has the message by then: what it buys is that the fix follows at once
 `failed-open` row in the guard log. A message written again after a refused Stop is not read: the GM's words are looked for only back
 to the final message before it. Why it stops there is unexplained. It has no escape because it holds nothing back.
 
+`lapse_not_repeated` stands beside `lapse_mended` because a mend of the one case answered that: on 2026-12-30 the session wrote that a filing had been
+refused and it "never checked", the thing not filed now being worked, and the read passed it. The GM had to ask what would catch the next. It is a list of
+its own in the prompt, so that what mends a fault is read as before. A wrong figure or judgment is left out: no task remembers it.
+
 `correction_names_question` exists because a correction was mended for the work in hand and never carried to the lists: on the evening of
 2026-12-25 the GM put questions no list had, each after a plan of ours had gone wrong, and asked that the lists be made to ask them. His
 words are read by a model because he corrects in any words, and by the large one, twice, because the small one held plain wishes. It asks

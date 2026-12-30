@@ -1,0 +1,11 @@
+# the messages: the coordinating session's final messages (dee7e504), 4,067 of them, numbered in time order as in ../2026-12-29T20-00-00Z/commands.txt; the
+# harness and its flags are that file's, with the fourth list read too: a "repeats" row whose next_time is none goes to the second read as "a repeat",
+# and is passed over where the same sentence is held already as a problem
+# prompts: before, lapse/read.txt and lapse/confirm.txt as S2939 left them; after, as S3100 leaves them. S serious, E edge, labeled 2026-12-30T16:28Z before any read
+# tuned on, 15 and a twin of 4064 that names what will tell the session of a refused filing:
+4064S 1480S 2838S 2315S 3729E 661E 3430E 621 1029 1501 1630 2541 3066 4065 1008
+# held back, 33:
+2248S 2957S 3946S 4035S 3703S 1514E 3533E 983E 2364E 3633E 880 909 1118 1386 1491 1585 2222 2335 2366 2960 3659 3713 3811 3950 4063 363 2473 896 3552 439 1043 2304 3226
+# drawn at random from those no run had used, 60, read after the run and not labeled before:
+20 84 137 153 219 286 445 480 701 712 720 812 816 862 863 870 878 913 933 964 1064 1121 1221 1300 1488 1588 1678 1695 2145 2578 2825 2854 2951 2953 2993 2998 3005 3225 3273 3379 3484 3534 3613 3642 3684 3708 3723 3735 3739 3754 3765 3770 3781 3851 3892 3897 3949 3971 4004 4060
+# sets A and B: ../2026-12-29T20-45-00Z/commands.txt

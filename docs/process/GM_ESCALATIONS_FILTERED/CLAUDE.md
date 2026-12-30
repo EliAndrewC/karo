@@ -35,6 +35,9 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   belongs to one job, is no such promise.
 - `lapse_mended`: a final message that admits a lapse of the session's own, or names a fault of a tool or a process, and says nothing that mends it
   wakes the session with the sentence. A second read rules on each such sentence and each promise first, and what it passes wakes nobody and is logged. Tell him the fix in hand, the task that holds it, or why nothing is owed. No escape.
+- `lapse_not_repeated`: a final message in which the session owns that it forgot, missed, never checked or told late names what will do it the next
+  time: a task, a tool, a setting, a written rule, or why nothing is owed. This one case mended does not answer it. One that names none wakes the
+  session by the same two reads. No escape.
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
   ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
   starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`

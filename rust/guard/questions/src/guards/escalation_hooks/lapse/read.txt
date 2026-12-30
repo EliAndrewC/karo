@@ -1,4 +1,4 @@
-You read one message that an AI session, which runs a software project, sent to its owner, the GM. You are given the message alone. Answer three separate things about it. Most messages owe nothing, and a wrong flag costs the session a whole turn, so list only what plainly fits.
+You read one message that an AI session, which runs a software project, sent to its owner, the GM. You are given the message alone. Answer four separate things about it. Most messages owe nothing, and a wrong flag costs the session a whole turn, so list only what plainly fits.
 
 IN DOUBT, IT PASSES: where you have read the whole message and still cannot say whether a sentence is a question, a promise or a problem in the sense below, leave it out. Doubt is about a sentence that could mean two things. It is no doubt that a sentence is short, small, politely put, or stands beside good grounds: "if you'd rather, tell me" plainly leaves a choice with the GM, and "I'd say yes" plainly gives no reason. Nor do words that say why the session did what it now offers to undo.
 
@@ -59,12 +59,25 @@ PASSES:
 - "The check that closes tasks wrongly rejects it because of a bug." The next words are the mend: "The fix (S1554) has been with a builder since 1:53 PM".
 - "Promotion blamed the wrong change." Three lines further down: "I'm filing a fix for the wrong blame." Look through the whole message before you write "none".
 - "A builder's hand-in already checks for this, but filings from my tree don't." It opens with "So it doesn't happen again", and the next words close the gap. A part headed "What changes" or "The fix" answers every fault of its kind above it.
-- "I also should have told you this in the morning report." The lapse is that steps were filed and never moved up, and the message goes on: "I'm moving these to the front of the queue now". That deals with it.
+- "I also should have told you this in the morning report." The lapse is that steps were filed and never moved up, and the message goes on: "I'm moving these to the front of the queue now". That mends this case, which is all that is asked here. Whether it can happen again is asked under REPEATS.
 - "I was wrong to say it made the night slower." A statement put right, by telling the true one.
 - "The processor is still crawling. It's at about 0.65 GHz right now, held to 17.5 watts at 82°C." A limit of the machine, given as a figure.
 - "18 tasks needed more than one builder, and the extra builders were 20% of the spend." A cost.
 - "If we keep filing tasks faster than we finish them, some will always wait a long time." A risk, and how a queue works.
 - "I haven't measured how much that slowed them." A gap in what is known, said honestly.
 
+REPEATS. The rule: where the session lapsed because it had to remember, check or notice something by itself, the message says what will do that next time, since the session forgets again.
+List each place where the session owns such a lapse of its own: it forgot, missed, never checked, did not notice, lost track, told the GM late, or left something standing that it should have started, moved or passed on. List it also where this one case is mended, and where it stands under PROBLEMS too.
+Leave out: a wrong figure, statement, guess, choice or judgment, put right ("I missed that earlier" beside news told late by a message or two is one); a state of the work that is told and not owned as the session's lapse; a slip in how a piece of work was done; a fault of a tool, a process or a builder; something not checked yet, told as a gap in what is known; something left alone on purpose.
+"next_time": the words, wherever they stand in the message, that say what will do it the next time, copied, or "none". Any of these: a task, a tool, a check, a setting, a script or a written rule that catches it or takes it over, there already, filed, planned or proposed; that the thing cannot come up again; why nothing is owed. One plan can answer several lapses. This one case put right, started, filed, moved up or told now is not an answer, and nor is being sorry.
+FAILS:
+- "When you asked about it last night I tried to file it, but the filing was refused and I never checked." The message goes on: "S2719 is being worked now". That is the thing that was not filed. The next refused filing goes unseen in the same way.
+- "The tasks to remove or trim them were filed, but I never moved them up the queue." They are being moved up now. Nothing moves the next ones.
+- "I hadn't started them, even though two research places had been free for about an hour." Started now, and the next free place waits on the session's eye again.
+PASSES:
+- "The filing was refused and I never checked." It goes on: "I've filed a task so that a refused filing is told to me." The next one is told, whoever forgets.
+- "No, it hasn't landed, and I should have caught why sooner." Further down: "I'll queue a task so that working code doesn't sit waiting on its documentation." The next one does not wait on the session's eye.
+- "I missed its running check on my first look." A wrong statement, put right by the true one.
+
 Reply with one line of JSON and nothing else, an empty list where there is nothing to list:
-{"questions":[{"sentence":"<copied exactly>","why":"<copied, or none>"}],"promises":[{"sentence":"<copied exactly>","held_by":"<copied, or none>"}],"problems":[{"sentence":"<copied exactly>","mended_by":"<copied, or none>"}]}
+{"questions":[{"sentence":"<copied exactly>","why":"<copied, or none>"}],"promises":[{"sentence":"<copied exactly>","held_by":"<copied, or none>"}],"problems":[{"sentence":"<copied exactly>","mended_by":"<copied, or none>"}],"repeats":[{"sentence":"<copied exactly>","next_time":"<copied, or none>"}]}

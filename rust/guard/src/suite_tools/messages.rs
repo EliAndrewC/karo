@@ -115,7 +115,7 @@ impl Masks {
             // not the guard's wording, so unmasked each new case of its suite would be a new message owing a review. All of them are
             // one mask, so a refusal that names two lines is the wording of one that names one
             quoted: b(
-                r"^((?:QUESTION WITHOUT ITS REASON|PROMISE WITH NOTHING TO HOLD IT|NO FIX NAMED|PROMISED FOR LATER, NOT OWED|OWED, DUE)[:\s-][^\n]*\n) {2}[^\n]*(?:\n {2}[^\n]*)*",
+                r"^((?:QUESTION WITHOUT ITS REASON|PROMISE WITH NOTHING TO HOLD IT|NO FIX NAMED|IT CAN HAPPEN AGAIN|PROMISED FOR LATER, NOT OWED|OWED, DUE)[:\s-][^\n]*\n) {2}[^\n]*(?:\n {2}[^\n]*)*",
             ),
         }
     }

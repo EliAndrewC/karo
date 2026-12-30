@@ -1,17 +1,18 @@
-// The session's message to the GM read by a model for three things (S2916): a question or an offer that says not why the session could not
-// decide it, a promise of a lasting change that nothing holds, and a fault named with nothing that mends it. The word patterns that held the first two
-// at the Stop were right 17 times in 44 (2026-12-28T05Z to 12-29T19Z), and each wrong hold was a turn on the GM's screen.
+// The session's message to the GM read by a model for four things (S2916, S3100): a question or an offer that says not why the session could not
+// decide it, a promise of a lasting change that nothing holds, a fault named with nothing that mends it, and a lapse of the session's memory or
+// attention with nothing that does it the next time, be this one case mended. The word patterns that held
+// the first two at the Stop were right 17 times in 44 (2026-12-28T05Z to 12-29T19Z), and each wrong hold was a turn on the GM's screen.
 //
 // It is asked from the Stop's background check (`karo-guard --idle-check`), never at the Stop itself: a read takes some seconds, the
 // Stop's guards together have one (`timing::STOP_BUDGET_SECS`), and the message is before the GM by then either way.
 //
 // Two steps, both by the small model at low effort, given the message alone. The first (`lapse/read.txt`) lists what the message says of each of the
-// three with the words that answer it. A question or an offer with none wakes the session. A promise or a fault with none is put to the second
+// four with the words that answer it. A question or an offer with none wakes the session. A promise, a fault or a lapse with none is put to the second
 // (`lapse/confirm.txt`), which rules on that one flag, and what it passes wakes nobody and goes to the guard log. A question is not asked about
 // twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. The prompts, the model and the effort are
 // the measured ones, so a change to any is measured again the same way
-// (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt). The
-// examples in `lapse/read.txt` are of real messages, and none of them is of a message it is tried on.
+// (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt,
+// `2026-12-30T17-00-00Z/` for the lapse that can happen again). The examples in `lapse/read.txt` are of real messages, but one passing twin, and none of them is of a message it is tried on.
 //
 // A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise; for
 // a view on a setting (`setting.rs`) every one with its words is.
@@ -36,7 +37,7 @@ use karo_records::gm_questions;
 const READ: &str = include_str!("lapse/read.txt");
 const CONFIRM: &str = include_str!("lapse/confirm.txt");
 
-// One of the three things a message is read for.
+// One of the four things a message is read for.
 struct Kind {
     // its list in the first read's reply, and the field of a row that answers it
     list: &'static str,
@@ -53,7 +54,8 @@ struct Kind {
 // PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 // PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
-const KINDS: [Kind; 3] = [
+// PROCESS: GM_ESCALATIONS_FILTERED.lapse_not_repeated
+const KINDS: [Kind; 4] = [
     Kind {
         list: "questions",
         answer: "why",
@@ -84,15 +86,26 @@ const KINDS: [Kind; 3] = [
             "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nNext time: the fix stands beside the fault.",
         ],
     },
+    Kind {
+        list: "repeats",
+        answer: "next_time",
+        name: Some("repeat"),
+        rule: REPEAT,
+        told: [
+            "IT CAN HAPPEN AGAIN: your last message to the GM owns this, and names nothing that will do it for you next time",
+            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\"`.\nNext time: name it beside the lapse.",
+        ],
+    },
 ];
 
 // The two sizes of reader, which a [`Reader`] is asked for; [`model_of`] says which model each is.
 pub(super) const SMALL: &str = "small";
 pub(super) const LARGE: &str = "large";
 
-// The rules two of the kinds are logged under.
+// The rules three of the kinds are logged under.
 const QUESTION: &str = "question-unreasoned";
 const LAPSE: &str = "lapse-unmended";
+const REPEAT: &str = "lapse-can-recur";
 // The rule of a correction of the GM's that no question is named for.
 const UNNAMED: &str = "question-unnamed";
 // The rule of a complaint of the GM's.
@@ -240,6 +253,10 @@ fn judge(
             if kind.rule == QUESTION && settled(&sentence) {
                 continue;
             }
+            // a lapse with nothing that mends it is told once, as that
+            if flags.iter().any(|f| f.held && f.sentence == sentence) {
+                continue;
+            }
             let held = match kind.name {
                 None => true,
                 Some(name) => {
@@ -298,6 +315,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
 // PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 // PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
+// PROCESS: GM_ESCALATIONS_FILTERED.lapse_not_repeated
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page

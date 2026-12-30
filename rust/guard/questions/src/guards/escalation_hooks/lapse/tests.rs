@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{
     asked_by_gm, judge, marker, model_of, object, shown, told, unanswered, unmended, Flag, Reader,
-    CONFIRM, KINDS, LAPSE, LARGE, QUESTION, READ, SMALL,
+    CONFIRM, KINDS, LAPSE, LARGE, QUESTION, READ, REPEAT, SMALL,
 };
 use karo_os::tempdir::TempDir;
 use karo_os::testkit;
@@ -50,7 +50,7 @@ fn second(verdict: &str) -> String {
     json!({"says": "slow", "passes": "none", "verdict": verdict}).to_string()
 }
 
-// A first read with one unanswered sentence of each kind.
+// A first read with one unanswered sentence of each of the first three kinds.
 fn all_three() -> String {
     json!({
         "questions": [{"sentence": "Shall I?", "why": "none"}],
@@ -157,6 +157,62 @@ fn one_read_asks_all_three_and_each_is_told_in_its_own_words() {
     }
     assert_eq!(said.matches("Next time: ").count(), 3);
     assert!(said.ends_with("say nothing of this to him."), "{said}");
+}
+
+// Catches a lapse let by because the one case it speaks of was mended, one the second read is not told the kind of, and a wake that says not what
+// is owed.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_not_repeated.
+#[test]
+fn a_lapse_mended_this_once_is_held_for_the_next_time() {
+    let never = "The filing was refused and I never checked.";
+    let words = format!("{never} It is being worked now.");
+    let d = world(&[typed("is it fixed?"), ended(&words)]);
+    let read = |next: &str| {
+        json!({
+            "problems": [{"sentence": never, "mended_by": "It is being worked now."}],
+            "repeats": [{"sentence": never, "next_time": next}],
+        })
+        .to_string()
+    };
+    let calls = model(vec![read("none"), second("HOLD")]);
+    let said = unmended(&stop(&d, &words)).unwrap();
+    assert!(said.starts_with("IT CAN HAPPEN AGAIN: "), "{said}");
+    let held = said.contains(&format!(":\n  {never}\nThis one case"));
+    assert!(held, "{said}");
+    assert!(calls.borrow()[1][1].contains("\n\nTHE FLAG: a repeat\nTHE SENTENCE:\n"));
+    assert!(logged(REPEAT));
+    let twin = format!("{words} S9 tells me of the next refusal.");
+    let _calls = model(vec![read("S9 tells me of the next refusal")]);
+    assert_eq!(unmended(&stop(&d, &twin)), None);
+}
+
+// Catches one sentence told twice, as a fault with no fix and as a lapse that can happen again, and one the second read passed as a fault lost.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_not_repeated.
+#[test]
+fn a_sentence_held_as_a_fault_is_not_held_again_as_a_lapse() {
+    let both = json!({
+        "problems": [{"sentence": SLOW, "mended_by": "none"}],
+        "repeats": [{"sentence": SLOW, "next_time": "none"}],
+    });
+    let ask = |fault: &str| {
+        let read = |_: &str, system: &str, prompt: &str| {
+            let verdict = if prompt.contains("a problem\n") {
+                fault
+            } else {
+                "HOLD"
+            };
+            Some(if system == READ {
+                both.clone()
+            } else {
+                json!({ "verdict": verdict })
+            })
+        };
+        let flags = judged(&read, false).unwrap();
+        let held = flags.iter().filter(|f| f.held);
+        held.map(|f| f.kind.rule).collect::<Vec<_>>()
+    };
+    assert_eq!(ask("HOLD"), [LAPSE]);
+    assert_eq!(ask("PASS"), [REPEAT]);
 }
 
 // Catches a false alarm that wakes the session, or one that leaves no line in the log.
@@ -384,11 +440,12 @@ fn each_size_of_reader_is_the_model_its_setting_names() {
     assert_eq!(models(), ("haiku".to_owned(), "fable".to_owned()));
 }
 
-// It would catch a rewrite of the first read's prompt that drops, for one of the three things, what fails or what passes, or the word on doubt; or
+// It would catch a rewrite of the first read's prompt that drops, for one of the four things, what fails or what passes, or the word on doubt; or
 // that asks for a list or a field the code does not read.
 // Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 // Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_not_repeated.
 #[test]
 fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
     assert!(READ.contains("IN DOUBT, IT PASSES"));
@@ -407,6 +464,10 @@ fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
         let asked = format!("\"{}\":[{{\"sentence\":", kind.list);
         assert!(READ.contains(&asked));
         assert!(part.contains(&format!("\n\"{}\": ", kind.answer)));
+        // the second read has a test for each kind it is asked of
+        if let Some(name) = kind.name {
+            assert!(CONFIRM.contains(&format!("\nA {}. The rule: ", name.to_uppercase())));
+        }
     }
 }
 

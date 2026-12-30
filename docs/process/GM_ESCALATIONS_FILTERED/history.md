@@ -85,3 +85,15 @@
   1.83, 1.46 and 1.58 an hour, at 115, 184, 203, 334 and 671 messages. By hand the holds were the same, 10, 18, 19, 32 and 71, and the messages 672: one was `…` alone.
   From 12-29T19:22:35Z to 12-30T04:54Z, in which S2916 and S2945 landed: 5 firings, 0.53 an hour, at 91 messages.
 - **Reopens**: a way found to lower the figure with hooks firing as often, or the GM raising it again while it stands within its bar.
+
+## A lapse mended this once is asked what will do it the next time (2026-12-30, S3100; the GM)
+
+- **Weighed**: a further attempt after S2916 and S2939, not enough because the rule was too loose: `lapse_mended` took the mend of one case for an answer. The GM: "you
+  identified a real scenario in which you had to remember to do something because it wasn't enforced, but then you didn't file a task for enforcing".
+- **Taken**: `lapse_not_repeated` added: a list of its own in `lapse/read.txt`, a test of its own in `lapse/confirm.txt`, its own wake and log name. `lapse_mended` stands, and its
+  passing example "I'm moving these to the front of the queue now" says that it mends the case alone. A sentence held as a fault is not held twice.
+- **Rejected**: the definition of a mend narrowed in `lapse_mended`: it would tighten what mends a tool's fault too. A wrong judgment counted as such a lapse: wrong holds.
+- **Measurements**:
+  - `measurements/results/2026-12-30T17-00-00Z/`: 0 of 10 such lapses missed where the prompt before missed 7; no serious one of 63 missed; 25% of the messages
+    held were held wrongly against 23%.
+- **Reopens**: over a third of the messages held found wrong by one who did not write them, or the GM asking what will catch a lapse the next time.

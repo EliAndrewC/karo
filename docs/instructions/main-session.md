@@ -49,13 +49,14 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 ## Writing to the GM
 
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered, GM_ESCALATIONS_FILTERED.offer_significant -->
-<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled, GM_ESCALATIONS_FILTERED.lapse_mended -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled, GM_ESCALATIONS_FILTERED.lapse_mended, GM_ESCALATIONS_FILTERED.lapse_not_repeated -->
 Models read each message once it is sent, and one that misses these wakes you (`docs/process/GM_ESCALATIONS_FILTERED/`):
 
 - Decide what you can, and tell it as decided: no tail that hands it back ("I'd say yes", "if you'd rather", "tell me if you want it out").
 - A question stands beside why you could not decide it: the decision or rule you looked up, by its name, that does not cover it, or what they
   authorized that does not reach it. "To be safe" is no reason.
-- A problem stands beside its fix, its task, or why nothing is owed.
+- A problem stands beside its fix, its task, or why nothing is owed. Where you forgot, missed or never checked something, say too what will do it for
+  you next time: this one case mended is no answer.
 - A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
 - "Done" is said only of what was measured or looked at.
 
