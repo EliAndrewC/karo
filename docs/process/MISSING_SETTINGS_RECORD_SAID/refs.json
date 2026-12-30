@@ -157,6 +157,8 @@
   "named_by": [
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
