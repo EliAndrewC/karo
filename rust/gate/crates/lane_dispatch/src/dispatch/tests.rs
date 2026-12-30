@@ -316,3 +316,25 @@ fn a_word_of_the_caller_s_make_reaches_no_builder() {
 
 // the programs really started
 mod e2e;
+
+// Catches a launch of an agent started without its row's effort, which Claude Code then runs at the user's own (S3057), and one that names
+// an effort given a second.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn every_launch_of_an_agent_is_told_its_rows_effort() {
+    let (t, common) = stand::repo("s3057-effort");
+    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
+    let rows = r#"{"tier-cycle": {"effort": "low"}, "builder": {"effort": "session"}}"#;
+    std::fs::write(t.path().join(karo_lane_facts::row_effort::ROWS), rows).unwrap();
+    let stub = t.path().join("stub");
+    stand::script(&stub, "#!/bin/sh\necho \"$*\"\n");
+    let program = stub.to_string_lossy().into_owned();
+    let said = |batch: &str, cmd: &[String]| {
+        let sent = start(&common, batch, cmd).unwrap();
+        std::fs::read_to_string(sent.log).unwrap()
+    };
+    let cycle = said("lane-1", &command(&program));
+    assert_eq!(cycle.matches("--effort low").count(), 1, "{cycle}");
+    let builder = said("lane-2", &super::builder::command(&program));
+    assert!(!builder.contains("--effort"), "{builder}");
+}

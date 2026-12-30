@@ -91,8 +91,10 @@ impl Trial {
         } else {
             cmd.extend(["--agent".to_owned(), agent.to_owned()]);
             // a subagent takes its file's effort; a session's own agent is told it
-            if let Some(effort) = meta["effort"].as_str() {
-                cmd.extend(["--effort".to_owned(), effort.to_owned()]);
+            // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
+            match meta["effort"].as_str() {
+                Some(effort) => cmd.extend(["--effort".to_owned(), effort.to_owned()]),
+                None => cmd.extend(karo_lane_facts::row_effort::owed(&self.clone, &cmd)),
             }
             cmd.extend(off.map(str::to_owned));
             cmd.push(std::fs::read_to_string(out.join("prompt.txt")).unwrap_or_default());

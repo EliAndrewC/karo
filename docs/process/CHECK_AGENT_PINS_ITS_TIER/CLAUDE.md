@@ -36,4 +36,5 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   code landed), until two such builders have stopped on it; for a task whose file is marked `mechanical: yes` (`[mechanical]` before its title at
   filing), until one has; and for the small changes to tooling, until one has. The
   setting `builder-model` says which. The first builder of a red in tests alone, or of a task filed to mend tests, is on Sonnet by the
-  setting `test-mends-model`, and told to give back a red that shows broken behavior. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs.
+  setting `test-mends-model`, and told to give back a red that shows broken behavior. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs. A launch of an agent whose
+  row names an effort passes it as `--effort`: a session of its own passes over the file's.

@@ -16,6 +16,7 @@ pub mod launched;
 pub mod machine_load;
 pub mod ref_names;
 pub mod repair_note;
+pub mod row_effort;
 pub mod runner;
 pub mod session_proc;
 pub mod short_reads;

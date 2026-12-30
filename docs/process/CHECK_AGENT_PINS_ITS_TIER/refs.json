@@ -50,6 +50,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -63,6 +67,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/effort.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
@@ -88,6 +96,14 @@
     {
       "file": "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
       "citation": "// PROCESS: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/row_effort.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
       "file": "scripts/make/switches.mk",
@@ -127,6 +143,7 @@
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
     "rust/gate/crates/lane/src/lane/tests/e2e.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
@@ -135,14 +152,18 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/mends/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/effort.rs",
     "rust/gate/crates/plan/src/plan/second.rs",
     "rust/gate/crates/plan/src/plan/second/tests.rs",
     "rust/gate/crates/rustc/src/rustc/laid_over.rs",
     "rust/gate/crates/rustc/src/rustc/tests/laid_over.rs",
     "rust/gate/crates/task_tick/src/wording/rule.rs",
     "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
+    "rust/guard/shared/lane_facts/src/row_effort.rs",
     "scripts/make/switches.mk"
   ],
   "names": [
@@ -257,6 +278,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S3050"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3057"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
@@ -477,6 +502,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S3050"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3057"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1535,6 +1564,38 @@
       "name": "S3053"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S2778"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S3050"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/results.md",
+      "name": "S3057"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/runs.py",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3057-own-sessions-effort/runs.py",
+      "name": "S2783"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": ".claude/agents"
     },
@@ -1941,6 +2002,10 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -1973,6 +2038,14 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/effort.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/second.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
@@ -1997,12 +2070,24 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/row_effort.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
       "file": "scripts/make/switches.mk",

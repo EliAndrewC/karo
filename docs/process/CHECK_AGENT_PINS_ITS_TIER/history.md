@@ -120,3 +120,14 @@
 - **Rejected**: the words mended here. All 3 edge cases at low are a line sent up that need not have gone, and S2990 has narrowed that line since: none of the first 14 reports after it woke the session.
 - **Reopens**: a serious fault at a look, or more than 18 of a hundred runs that wake the session.
 - **Measurements**: `measurements/2026-12-30/s3050-session-desk-second-ten/results.md`.
+
+## A session of its own is told its row's effort (2026-12-30, S3057, `session_tier_named`)
+
+- **Weighed**: a further attempt after S2782 and S3050, not enough because a plain bug: no launch named an effort, so their runs at low ran at
+  medium. `--effort` at each of the lane's launch commands, against one point where the program is started. Claude Code takes an agent file's
+  `model:` for `claude -p --agent` and passes over its `effort:`, so 241 of 244 such runs at a row of low ran at medium.
+- **Taken**: `karo_lane_facts::row_effort`, asked where the lane starts an agent and by `model_trial`, reading the row; a row on `session` asks none.
+  The watchdog says a session's run whose replies show another effort than its row (`effort-off`). `session-desk`'s row is `tried: no` again.
+- **Rejected**: each command builder passing its own: the next launch written would be missed, as these were.
+- **Reopens**: a run of an agent in a session of its own at another effort than its row's.
+- **Measurements**: `measurements/2026-12-30/s3057-own-sessions-effort/results.md`.

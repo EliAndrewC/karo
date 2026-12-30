@@ -323,6 +323,8 @@ fn start_with(
     command.envs(path.map(|p| ("PATH", p)));
     command
         .args(args)
+        // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
+        .args(karo_lane_facts::row_effort::owed(tree, args))
         .current_dir(tree)
         .envs(vars.iter().copied())
         .env(ENV, batch)

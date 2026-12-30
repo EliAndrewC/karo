@@ -643,6 +643,20 @@ fn an_as_subagent_run_dispatches_the_check_once() {
     assert!(cmd.contains(&"{\"disableAllHooks\": true}".to_owned()));
 }
 
+// Catches a session's own agent run with no effort asked, which Claude Code would run at the user's and not its row's (S3057).
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_run_asked_no_effort_is_told_its_rows() {
+    let (_dir, t, out, _) = case("mt-effort", "p", &["--head"]);
+    std::fs::create_dir_all(t.clone.join(".settings")).unwrap();
+    let rows = r#"{"spec-fidelity": {"effort": "low"}}"#;
+    std::fs::write(t.clone.join(karo_lane_facts::row_effort::ROWS), rows).unwrap();
+    let mut meta = meta(&out);
+    meta["effort"] = serde_json::Value::Null;
+    let cmd = t.run_command(&out, &meta).join(" ");
+    assert!(cmd.contains("--agent spec-fidelity --effort low"), "{cmd}");
+}
+
 #[test]
 fn run_all_starts_what_is_unfinished_and_holds_its_limit() {
     let (top, t, out, _) = case("mt-all", "p", &["--head"]);

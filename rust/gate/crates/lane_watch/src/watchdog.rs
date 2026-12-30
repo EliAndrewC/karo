@@ -44,6 +44,7 @@ use crate::{locks, real, turns};
 pub mod apart;
 pub mod desk;
 pub mod disk;
+pub mod effort;
 pub mod filing;
 pub mod find;
 pub mod flag;
@@ -346,6 +347,7 @@ fn lane_stalls(
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
     found.extend(needless::found(&events_dir(common), &log, at));
     found.extend(served::found(&events_dir(common), &log, at));
+    found.extend(effort::found(common, env("HOME").as_deref(), &log));
     found.extend(looks::live(common, env, at, bounds.again_s));
     found.extend(disk::filling::found(
         common,
