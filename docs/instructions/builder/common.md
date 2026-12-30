@@ -74,10 +74,9 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,
   `crate-checks`, `rust-test`, `decide`, `plan-delta` (497 T64: the last two build the tree's gate first) and `guard-messages SUITE=` as `timeout 170 make ...`
-  and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
+  and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line. Write your
   plan section between two asks: `specs/`, `docs/` (not `.settings/`), a crate's notes and a crate the check does not build start
-  nothing over - a green is asked once more for what reads them - and any other edit does. ONE WAIT A MESSAGE (S2771): a runner-started
-  builder's cache lasts 5 minutes, so a call that waits is cut to what its message has left of 240 s; ask it again, alone. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
+  nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
   builder-done ...`, the very same words (an exported `MSG` too) while it prints `the hand-in goes on`; no edit stops it, so make none
   till it ends, and other words are refused while it runs. Any other make stopped so is lost: wait on it with `timeout 170 tail
   --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW is sent with
@@ -96,5 +95,4 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.
 - A task you build inside yours: `Built here: T<n> - <what>`, its own line of your plan section; once reviewed, `ALSO=T<n>` at the hand-in.
 - Filing a stall or deadlock you found and a tool missed: `DETECTION=1`.
-- Past Bash commands (a replay, a count) are asked of `make bash-calls PATTERN='<regex>' SINCE=<ISO UTC>`, never searched for in `~/.claude/projects`.
 - Logs, state: `/karo/.git/[bl]*`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.

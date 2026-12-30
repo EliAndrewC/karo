@@ -158,7 +158,7 @@
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/opening.py",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
-    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -783,7 +783,7 @@
   ],
   "rules": [
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {

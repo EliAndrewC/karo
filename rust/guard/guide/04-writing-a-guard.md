@@ -55,6 +55,8 @@ section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the hi
 `rust/maps/shared/src/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
 which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
 
+Past Bash commands (a replay, a count) are asked of `make bash-calls PATTERN='<regex>' SINCE=<ISO UTC>`, never searched for in `~/.claude/projects`.
+
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->

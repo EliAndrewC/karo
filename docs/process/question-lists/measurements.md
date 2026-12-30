@@ -66,7 +66,7 @@ counted, and is the number measured or a guess?
 ## 2. Can something already tell us, and is it worth what it ties up?
 
 - **SETTLED BY**: `make settled ASK="<words>"` first: is it settled, what has moved since, and would another answer change what we do? SETTLED, or
-  no change: it is not measured again. Then the tools and records looked at, by name, and what each could not say. Where the result is to choose a design, a
+  no change: it is not measured again. Then the tools and records looked at (past Bash commands: `make bash-calls PATTERN='<regex>' SINCE=<ISO UTC>`, never a search of `~/.claude/projects`), by name, and what each could not say. Where the result is to choose a design, a
   size or a limit, also how the tool, the language or others settle it, with the source and its date. For whatever is run over past data or builds code, a
   tool or script of the task's own too: how many runs the task will need (the windows, times each change of what counts) times the minutes
   of one, the first timed on one short window.

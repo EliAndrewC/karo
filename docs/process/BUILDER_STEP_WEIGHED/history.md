@@ -1,119 +1,3 @@
-## 2026-12-29: each row says until when its step stands (S2906)
-
-- **Weighed**: a first attempt at a step's end: `taken_out_stays_out` and `refused_taken_out_next` act on a step that is judged and not on one whose need has
-  passed. S2816, a faster `check split-ties`, was filed and queued with the move that ends the check's need days away; and `make guard-messages`, whose
-  row said in words that its suite goes once S1686 lands, still stood after S1686 had closed (2026-12-28).
-- **Taken**: `until_said`: a field of its own, an open task's id or `for good`, asked of all 55 standing rows, and read by promotion, which reads the
-  list already. The two above name F532.T40 and S2462. It is no answer of a reader's verdict, so no step is judged again for it.
-- **Taken**: the ended step filed as a removal, under a title that says so, and not as one to be cut back.
-- **Rejected**: the closing task's own hand-in telling it: one more read for every builder, for a thing that comes a few times a year.
-- **Rejected**: a date in place of a task: nothing closes on a date, and a guessed one would file a step still needed.
-- **Reopens**: a step taken out late whose row said `for good`, or an ended one filed and put back.
-
-## 2026-12-29: the row of `make decide` says what it saves (S2966)
-
-- **Weighed**: a further attempt after S2256, not enough because other: it judged the row before a program weighed rows, which then asked for the fault counted.
-- **Taken**: by `row_judged`, unchanged: the step stays, its fault the plan ruled BLOCKED while its builder can still mend it, 475 minutes a day saved against
-  314.6 taken (`measurements/2026-12-29/s2966-decide-row/`). The row states the minutes of 2026-12-28 in place of 2026-12-26's.
-- **Rejected**: the step taken out. The plan review reads the bundle it makes, and runs while the builder builds on the GM's word (RN-243).
-- **Rejected**: the refusals of a section's form as the fault counted. They are one part of what the step does, and cost a rerun each.
-- **Reopens**: the step's minutes a day above what it saves, or its row refused by its reader.
-
-## 2026-12-29: the check of new ties to the map project is taken out (S2901)
-
-- **Weighed**: a further attempt after F532.T06, which put the step in, not enough because other: its row did not say until when it was needed. S2906 has every row say so.
-- **Taken**: by `taken_out_stays_out`, unchanged: its row is `out`, on the GM's words of 2026-12-29. It ran 49 times in karo's first 12 minutes after the
-  move, 0.20 s at the median, and 726 times in the 19 hours before it, 17.5 min of builders' wait (the event logs' `check:split-ties` lines). Why it is needed no more: `MAP_DECISIONS_MARKED_APART`.
-- **Rejected**: the step made faster (S2816, withdrawn): what is not needed is not made cheap.
-- **Reopens**: the GM's word, as for every step that is `out`.
-
-## 2026-12-28: the check of new ties to the map project has its row (F532.T06)
-
-- **Weighed**: a first attempt: no step refused such a tie before. What it refuses and why is `new_tie_refused` of `MAP_DECISIONS_MARKED_APART`, with its figures.
-- **Taken**: by `row_judged`, unchanged: the row of `check split-ties`, for 171 ties in a day (`measurements/2026-12-28/f532-split-ties/`), asked only where a
-  file of code changed. Its minutes a tie are a guess and its time an estimate, both said so in the row; `builder-step-check` judges it as it lands.
-- **Reopens**: the step above 0.5 s a run in a day's log.
-
-## 2026-12-28: the format reads the tree only where it writes a file, and has one line a run (S2501)
-
-- **Weighed**: a further attempt after S2274, not enough because other: its row counted from the first file's line, and its reader found 2.0 s a run before it. After
-  S2361, which made each reading of the tree cheap and left both in every run. **The cause**: the format said its rewrite to the kept output (`own_writes`) whether it
-  wrote or not.
-- **Taken**: by `row_judged`, unchanged: the readings are made at the first write (`own_writes::Rewrite`), and one line spans the program whole, so what
-  is done before the first file is in the row's minutes and its runs are runs. The whole went from 0.80 s at the median to about 0.31 (`measurements/2026-12-28/s2501-format-lead/`).
-- **Rejected**: a line of its own for the lead. It would be a second row to judge, and the step's cost would stand in two places.
-- **Rejected**: the step taken out, the test run parsing the changed files in its place. The lead could be cut, and 68 runs a day end there before they wait for a slot.
-- **Reopens**: the format's whole above 0.6 s at the median over a day, or its row refused again.
-
-## 2026-12-28: a hand-in writes no line of the usage log (S2537)
-
-- **Weighed**: a further attempt after S2530, not enough because other: it gave the step its row and left the step where it was, and the reader refused it.
-  It is a record, and catches no fault. **The cause**: the hand-in was the only place that knew a task had ended when the log was made, and a record put there
-  is waited on by every builder.
-- **Taken**: by `row_judged`, unchanged: the step is `out`. The memory sampler writes the line from the hand-in's row of the pool's log
-  (`TASK_USAGE_LOGGED.logged_as_task_finishes`).
-- **Rejected**: the row argued again with a count. No fault stands behind it to be counted.
-- **Reopens**: a finished task with no line in the usage log, over 1 in 100 in a week.
-
-## 2026-12-28: whether a change is of comments alone is told by the test run, and asked by no step (S2502)
-
-- **Weighed**: a further attempt after S2256 and S2274, not enough because other: the first only judged the step, and the second asked it in fewer runs and kept it,
-  since a start of the test run might compile the tree's own l7r-rust. **The cause**: the answer was wanted before a program that already reads the change could be started.
-- **Taken**: by `row_judged`, unchanged: the step is `out`. `rust test --reaching` starts on the build there is, and ends before its pick, a lock or a slot where all
-  that changed is comments. `L7R_GATE_RUN_AS_BUILT` asks that of the launcher for this program alone, so that its tests' own launchers are told nothing.
-- **Taken**: the ask of `staging` goes without the answer. A change of comments that conflicts is refused before its checks, as its hand-in would refuse it.
-- **Rejected**: the answer handed from the test run to `BUILDER_LINT=1` and `BUILDER_COVER=1`. Each asks for a compile by name.
-- **Reopens**: a change of comments that compiled in a builder, or one of code that ended untested.
-
-## 2026-12-28: a program weighs a step's figures, and a reader's refusal holds nobody (S2625)
-
-- **Weighed**: a further attempt after S2460, not enough because the rule was too loose: a refusal still held promotion, on one reading that does not
-  hold still (check-4554, the plan stub's line). After S2438 too, not enough because other: it asked the reader sooner and as openly. After S2310 and S2528,
-  not enough because other: each settled one row whose readers disagreed. After S2535, not enough
-  because other: it told a builder of a refused row sooner, and the refusal still held promotion. **The cause**: the reader was asked
-  seven open questions that all had to hold, sums among them, with no line to rule by.
-- **Weighed**: a program alone, which cannot tell a fault counted from an occasion counted; the same check on a dearer model, which split on five of eight steps
-  itself; or a program for the sums and a reader for two facts.
-- **Taken**: the third, `worth_weighed` added. 15 steps got one verdict each in all of 12 runs, on Sonnet and on Opus
-  (`measurements/2026-12-28/s2625-steady-verdict/results.md`), so the reader stays on Sonnet.
-- **Taken**: by `asked_at_promotion`, changed: a refusal is filed and stops nobody. This turns back what S2460 rejected: a refused step costs some 5 minutes a day until its
-  task takes it out, and a red held 90 finished changes at check-4461.
-- **Taken**: `should_stated`, changed: a new row's sum is given in parts that the program adds up, each with a number in its words. It was the reader's to judge since
-  S2296, whose trouble was a step adopted at any multiple of need. What goes: nobody asks before the landing whether a size or a rate is right, or whether the sum is what the
-  step takes now. The four-hourly look asks it of a step that takes ten times its sum or more (`TARGET_TIME_RATCHETED.steps_walked`), and an inflated sum hides from that.
-- **Taken**: faults that came despite a step refuse it (`when`). The reader adopted `common-end.md` in 12 of 12 runs on such a count, which no words of the row showed.
-- **Taken**: `reader_notes_filed` added: what a step repeats, and what is for few, is noted and filed, and moves no verdict. Such a thing was found in four pages
-  the old check refused, the four its runs split on: the fact was steady, and whether it should refuse a whole page was not.
-- **Rejected**: the page read before the two answers. Sonnet then argued from the page and refused `fix.md` in 6 of 6 runs, where Opus adopted it.
-- **Rejected**: a second reading before a refusal holds promotion. It would keep a stop that costs more than the step.
-- **Rejected**: figures asked of the rows that stood before. A row is asked as it next asks more.
-- **Reopens**: a step whose verdict differs between two readings of the same answers, or one adopted that `day_told` then finds dearer than it saves.
-
-## 2026-12-28: a command is given the time it ran, not the whole call that named it first (S2425)
-
-- **Weighed**: a further attempt after S2084, not enough because a plain bug: it divided a day by the calls, and a call is no run. After S2416 too, which
-  mended the same in the four-hourly look's walk alone. **The cause**: two programs each read the calls in their own way, so a mend of one left the other.
-- **Taken**: one reading for both, `rust/guard/shared/lane_facts/src/call_time.rs`, by `day_told` and `should_stated`. On 2026-12-28 from 07:09Z to 15:45Z `make decide` goes
-  from 186.2 minutes to 118.1, 97.0 of them inside its runs' own lines, and `make rust-test` from 593 calls to 445 runs, 155 s each and not 116.
-- **Taken**: `takes` of the five rows read from whole calls is read again, from calls that name no other command: `measurements/2026-12-28/s2425-shared-calls/`.
-- **Rejected**: those five by the runs' own lines. The lines began on 2026-12-28 at 07:08Z, and no call since has ended at a load under 22.
-- **Weighed**: `minutes_day` and `runs_day` are whole calls of 2026-12-26 still. No whole day has the lines yet, and none of these commands is past `PAST` times its row by it. S2509 does it.
-- **Reopens**: a reader of the event logs that gives a call to one command by a way of its own, or a command that `last-run.sh` holds and that writes no lines.
-
-## 2026-12-28: the report's form is printed by a green of the checks, and its page goes (S2531)
-
-- **Weighed**: a further attempt after S2256, S2279 and S2532, not enough because other: the first only judged, the next cut the page and put a small change's three lines first, which its builder
-  still read whole, and the last moved two asks onto it. Its reader refused it (builder-step-check-2026-12-28T162403Z). **The cause**: a form that only the end of
-  a task needs was a page read at its own cost, by every builder, beside a command each runs just before it.
-- **Taken**: by `row_judged`, unchanged: no builder is sent to the page, and `builder-green.sh record` prints the form, the fields kept and their words cut. The brief names the
-  headline, and the three fields of a builder with no green run; `common.md` says what a task that waits writes.
-- **Rejected**: the form printed by `make builder-done`, as the reader named it: the report is written inside that command, so it would come a turn late.
-- **Rejected**: a reader asked again on a reworded row. A builder asks none, and the page's cost stands whatever the words.
-- **Taken**: in two landings. With the page deleted here, check-4595 was red: promotion judges with `develop`'s build of the check, which opened the page by its path.
-  So this landing ends the check's naming of it and leaves a pointer of a few lines, the row still standing; the next deletes the page and marks the row `out`.
-- **Rejected**: the tree's own build of the check at promotion: it held one 12 minutes.
-- **Reopens**: the form printed to a builder more often than it saves over one read of the page, or a report that lacked a field.
-
 ## 2026-12-28: three refused steps that no open task acted on (S2507)
 
 - **Weighed**: a further attempt after S2445, not enough because other: its command places only a task the row names, and these rows named a closed one or none.
@@ -182,3 +66,15 @@
   since their verdict. No run is doubled: `decide` says when `plan-delta` would add nothing (S2304).
 - **Rejected**: the rows reworded. Their words already say which is which, and an answer changed asks the reader again.
 - **Reopens**: builders that run both on one unchanged section.
+
+## 2026-12-29: two asks leave the page of every builder, and its row is left as it is (S2999)
+
+- **Weighed**: a further attempt after S2279 and S2533, not enough because nothing enforced the rule: S2771 and S2471 each added a sentence to
+  `docs/instructions/builder/common.md` for something a guard says or two kinds of work want, 8,765 bytes against a row of 7,754 (`make builder-steps`, 2026-12-29).
+  **The cause**: the page is where a new ask is easiest to write; a page past its row is only told to its builder (S2208), and S2471 landed past it.
+- **Taken**: by `row_judged`, unchanged: the one wait a message is left to `builder-confine`, which says it as it cuts a wait; `make bash-calls` stands in
+  `rust/guard/guide/04-writing-a-guard.md` and in question 2 of `question-lists/measurements.md`. 8,420 bytes, within `GROWN` of the row.
+- **Rejected**: the row's `bytes` raised. Its verdict is refuse, which stands whatever the row says since (`owes_a_reader`), so a row that asks more is
+  named "take the step out". S2929 mends that, and the row's new verdict is its.
+- **Rejected**: the report of a builder with no green run and the landing a task waits on taken out too. Nothing else tells either.
+- **Reopens**: `make builder-steps` naming the page again, or builders reading `~/.claude/projects` on more than 171 transcripts in a day.

@@ -453,15 +453,15 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "docs/process/feature-work/part-1.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "rust/guard/shared/lane_facts/src/call_time.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S1686"
+      "name": "rust/guard/guide/04-writing-a-guard.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -473,7 +473,7 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2084"
+      "name": "S2208"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -493,31 +493,11 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2296"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2304"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2310"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2361"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2403"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2416"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2425"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -529,11 +509,7 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2460"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2462"
+      "name": "S2471"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -549,23 +525,15 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2509"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2528"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2530"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2531"
+      "name": "S2532"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2532"
+      "name": "S2533"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -577,27 +545,11 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2537"
+      "name": "S2771"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2625"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2816"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2901"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2906"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2966"
+      "name": "S2929"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -605,15 +557,11 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2999"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "468 T91"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "532 T06"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "532 T40"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
@@ -932,6 +880,126 @@
       "name": "S2667"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "rust/guard/shared/lane_facts/src/call_time.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2084"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2310"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2361"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2416"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2425"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2438"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2460"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2502"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2509"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2528"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2530"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2531"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2535"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2537"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2816"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2901"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2906"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "S2966"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "532 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": ".claude/agents/builder.md"
     },
@@ -1178,6 +1246,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2972"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2999"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
