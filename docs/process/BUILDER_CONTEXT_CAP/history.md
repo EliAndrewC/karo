@@ -172,3 +172,13 @@
 - **Rejected**: dropping DEEPER WHEN on these figures: an answer that found no reason to go deeper names none.
 - **Reopens**: `LISTS=1` print a builder that asks above 17,404 characters.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/results.md`.
+
+## 2026-12-30: no outline before source and no bar on files a call (S3142, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S3140, not enough because of other reasons: it found calls of 3 or more files carrying 22.7% and
+  left what of them is used, and what a cut would save, unmeasured. An outline (names with line numbers) before source, or a bar on files.
+- **Taken**: neither. 3,211 such calls of 307 builders: 5.6% of lines used as printed, 51% of characters in a function or section with a used
+  line. An outline first nets -5.5% of builder price (8.3 turns more a builder, each dearer than what it keeps out).
+- **Rejected**: a bar at 3, 4, 5 or 6 files: a refusal costs about 12 k price units, the unused part of one call is worth about 7 k.
+- **Reopens**: that script's `outline first` net above 0, as it would be with turns much cheaper or calls much larger.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md`.

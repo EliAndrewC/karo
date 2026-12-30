@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
+    },
+    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
@@ -615,6 +619,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S3142"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -3251,6 +3259,18 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3140-read-never-used/results.md",
       "name": "S3144"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/reads.py",
+      "name": "S3142"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md",
+      "name": "S3140"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md",
+      "name": "S3142"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/lists.py",
