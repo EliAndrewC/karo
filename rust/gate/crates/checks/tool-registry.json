@@ -5,14 +5,6 @@
       "kind": "check",
       "what": "rust/gate/crates/plan/src/plan/approach.rs - a refusing check; each run recorded passed or refused"
     },
-    "check-claims-rekey": {
-      "kind": "check",
-      "what": "the project's own command (.settings/project/checks.toml) that carries the claims' moved rows at a hand-in - each run recorded passed or refused"
-    },
-    "check-entry-headings": {
-      "kind": "check",
-      "what": "the project's own check (.settings/project/checks.toml) of each class entry's headings - a refusing check; each run recorded passed or refused"
-    },
     "check-rust-tooling": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/rust_tooling.rs - a refusing check (make rust-tooling, a step of make hooks-test); each run recorded passed or refused"
@@ -52,22 +44,6 @@
     "check-house-style-delta": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/house_style_delta.rs - a refusing check; each run recorded passed or refused"
-    },
-    "check-partial-citations": {
-      "kind": "check",
-      "what": "the project's own check (.settings/project/checks.toml) of footnotes on sources no one can wholly read - a refusing check; each run recorded passed or refused"
-    },
-    "check-question-size": {
-      "kind": "check",
-      "what": "the project's own check (.settings/project/checks.toml) of a research question's size - a refusing check; each run recorded passed or refused"
-    },
-    "check-research-pointers": {
-      "kind": "check",
-      "what": "the project's own check (.settings/project/checks.toml) of pointers to the research - a refusing check; each run recorded passed or refused"
-    },
-    "check-spec-rows": {
-      "kind": "check",
-      "what": "the project's own check (.settings/project/checks.toml) of a feature directory in a copy, asked by a filing of specs; a run by hand alone is recorded, passed or refused"
     },
     "check-run-plausible": {
       "kind": "check",
@@ -129,10 +105,6 @@
       "kind": "check",
       "what": "rust/gate/crates/cohort/src/close_check.rs (`karo-gate close-check`) - a refusing check; each run recorded passed or refused"
     },
-    "cohort_gate": {
-      "kind": "check",
-      "what": "rust/maps/landing/src/cohort.rs (`karo-gate cohort check`) - a refusing check; each run recorded passed or refused"
-    },
     "gate-stamp": {
       "kind": "check",
       "what": "karo-gate stamp (rust/gate/crates/tree/src/stamp.rs) - a refusing check; each run recorded passed or refused"
@@ -152,10 +124,6 @@
     "ledger-owed-write": {
       "kind": "step",
       "what": "karo-gate reviews ledger-owed - review ledger rows written for check passes that had none"
-    },
-    "memo_check": {
-      "kind": "check",
-      "what": "karo-gate record check record|glossary|<name> --inputs ... -- <command> (memo_check.py, ported by feature 449 T148) - a refusing check; each run recorded passed or refused"
     },
     "static-run": {
       "kind": "check",
@@ -196,10 +164,6 @@
     "rust_checks": {
       "kind": "check",
       "what": "rust/gate/crates/cohort/src/rustc.rs (`karo-gate rust`) - the Rust phases' clippy (all, pedantic, the function cap, reasons on every exception) and rustfmt, in make static and make format (feature 444 T17, FR-011); no crate under rust/ is no work; each run recorded passed or refused"
-    },
-    "phase_sources": {
-      "kind": "check",
-      "what": "`karo-gate phase-read`, the program of that name in .settings/project/tasks.toml (feature 449 T131) - make phase-read: one of a started phase task's held old-code files let through the phase-source guard for ten minutes, the reason logged (feature 444, the GM 2026-10-30); each run recorded passed or refused"
     },
     "push_gates": {
       "kind": "check",

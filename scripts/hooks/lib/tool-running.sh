@@ -54,7 +54,7 @@ running_say() {
 }
 
 # running_alone <clone>: true where develop's list of projects names no other one as worked; a list that is missing says nothing, so false
-running_alone() { git -C "$1" show refs/heads/develop:.settings/project/projects.toml 2>/dev/null | grep -qE '^other[[:space:]]*=[[:space:]]*""'; }
+running_alone() { grep -qE '^other[[:space:]]*=[[:space:]]*""' <<< "$(git -C "$1" show refs/heads/develop:.settings/project/projects.toml 2>/dev/null)"; }
 
 # running_follow <clone>: the running build moved to develop's newest good one, where it is to follow (the header). The sources of the builds that
 # are neither it nor the one before go, 100 MB each and a move every few minutes

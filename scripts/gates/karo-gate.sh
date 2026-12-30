@@ -75,7 +75,7 @@ PKG=(-p karo_gate --bin karo-gate)
 # GUARD_EDIT_OK: S1845 - the files a program compiles in from outside its crates, listed; no refusal changed
 # (`tools_outside`, ../hooks/lib/tool-command.sh: written out here and in the arms below, which source that file for nothing else)
 # (what the gate's crates build on outside these two folders is added where no area's program is run, below: S2822)
-SOURCES=("$TREE"/rust/gate "$TREE"/scripts/container/sccache.pin)
+SOURCES=("$TREE"/rust/gate "$TREE"/scripts/container/sccache.pin "$TREE"/.settings/project/names.toml)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
@@ -83,7 +83,7 @@ if [ "${1:-}" = rust ]; then
   # rustc_base beside rustc, which it was cut out of (501 T98), and memory, cut out of the shared base (519 T34):
   # unnamed here, a tree that edited one alone ran a kept build without the edit
   SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory
-    "$TREE"/scripts/container/sccache.pin)
+    "$TREE"/scripts/container/sccache.pin "$TREE"/.settings/project/names.toml)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `karo-gate` nor `karo-guard` depends

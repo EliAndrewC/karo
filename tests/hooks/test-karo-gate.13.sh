@@ -270,7 +270,7 @@ again
 
 # 9. THE KEY HOLDS WHAT THE REAL TREE'S TOOLS READ: every file compiled in by path (`include_str!`, `#[path]`) from outside its own crate's
 # closure is listed for each binary that compiles it, or that binary is built by every tree, unkept. Each area's program too (S1845)
-programs="karo-gate karo-guard karo-rust l7r-building-maps hamlet l7r-browser l7r-embed"
+programs="karo-gate karo-guard karo-rust"
 for d in "$ROOT"/rust/gate/programs/*/src/main.rs; do d=${d%/src/main.rs}; programs+=" karo-gate-${d##*/}"; done
 miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
   for b in $programs; do
@@ -279,7 +279,7 @@ miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
       m=${m%\"}; p=$(realpath -ms --relative-to="$ROOT" "$ROOT/${f%/*}/${m##*\"}")
       [ -e "$ROOT/$p" ] && ! grep -qxF "$p" <<< "$STORE_LIST" || continue
       # one that its closing test module alone names is compiled into no tool
-      tools_untested < "$ROOT/$f" | grep -qF "${m##*\"}" && echo "$b: $f reads $p"
+      grep -qF "${m##*\"}" <<< "$(tools_untested < "$ROOT/$f")" && echo "$b: $f reads $p"
     done
   done | grep -vE 'reads .*(/tests/|tests\.rs$|_tests\.rs$)')
 is "every file the tools compile in is in their key" "" "$miss"
@@ -299,8 +299,7 @@ looked() { # <binary> <launcher> <word>...: the keyed files under none of the pa
   awk -F'\t' '$2 == "c-tree" { print $3 }' "$T/log" | while IFS= read -r p; do [ -e "$p" ] || echo "$b: names $p, which is not there"; done
 }
 miss=$(G=scripts/gates/karo-gate.sh
-  looked karo-gate $G --version; looked karo-guard scripts/hooks/karo-guard.sh x; looked karo-rust $G rust x; looked l7r-building-maps $G building-maps x
-  looked hamlet $G hamlet x; looked l7r-browser $G browser x; looked l7r-embed $G embed x
+  looked karo-gate $G --version; looked karo-guard scripts/hooks/karo-guard.sh x; looked karo-rust $G rust x
   for v in checks:check measure:measure reviews:reviews lane:lane land:land task:task-add rest:stamp; do looked "karo-gate-${v%%:*}" $G "${v##*:}"; done)
 is "every keyed file is among its launcher's sources, and each source it names is there" "" "$miss"
 exit "$FAILED"

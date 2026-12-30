@@ -271,11 +271,15 @@ fn file_of(event: &Event) -> &str {
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
 // The question the gate itself asks: true when the change is one it does not see. It is true as well where no gate is
-// built (`tool::UNBUILT`): a hook never compiles one, and skips its check.
+// built (`tool::UNBUILT`): a hook never compiles one, and skips its check. A tree whose gate has noted no snapshot has nothing to compare
+// with, which the tree check answers as an unmoved tree, so there no change is unseen.
 fn unseen(c: &Gate, extra: &[&str]) -> bool {
     let top = c.top.to_string_lossy();
     let gate_dir = ask(&c.top, "git", &["rev-parse", "--absolute-git-dir"], "").out;
     let snap = format!("{gate_dir}/gate-tree.json");
+    if !Path::new(&snap).is_file() {
+        return false;
+    }
     let mut args = vec![
         "preflight",
         "--root",

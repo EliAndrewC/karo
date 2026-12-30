@@ -82,3 +82,16 @@ fn every_listed_target_is_refused_wherever_it_stands_in_the_command() {
     }
     assert!(blocked.contains("900 format"), "{blocked}");
 }
+
+// A project's own list adds to the targets held, and only there.
+// Asserts LIVE_RUN_NOT_ABANDONED.unwatched_refused.
+#[test]
+fn a_target_the_project_lists_is_held_in_that_project() {
+    let w = world("quiet-project");
+    w.detached(100, &["make", "maps"]);
+    assert!(w.logged()[0].starts_with("permitted no-verdict 100 maps"));
+    std::fs::create_dir_all(w.clone.join(".settings/project")).unwrap();
+    let names = w.clone.join(".settings/project/names.toml");
+    std::fs::write(names, "[lists]\nverdict-runs = [\"maps\"]\n").unwrap();
+    assert_eq!(w.logged(), ["blocked run-still-going 100 maps"]);
+}

@@ -7,7 +7,7 @@
 # append-only, 122 MB) live only in its common .git, so a lost container lost every check answer and every measurement. `push`
 # commits both into a bare mirror at <common .git>/tooling-state.git and pushes the branch named for the coordinator's tree (every
 # tree's: `coordinator`, 463 T87); `restore` fetches that branch (or another's by name, the session clone's of before 463 among them) and
-# MERGES it in: an answer by its record's utc, the newer kept with every fingerprint either answered (`karo-gate record merge-answers`, the answer store's one other writer), a log by the
+# MERGES it in: an answer by its record's utc, the newer kept with every fingerprint either answered (`merge_answers` below: whose answers they are, a project of its own, is no matter here), a log by the
 # lines the local one lacks, appended (its readers sort by `t`). Nothing local is overwritten by something older, nothing is removed.
 #
 # THE RUN RECORDS (<common .git>/karo-records, feature 462 T595; the GM 2026-11-29: "we can use the existing karo tooling state
@@ -45,9 +45,6 @@ for a in "$@"; do case "$a" in --detach) DETACH=1 ;; --if-fresh) FRESH=1 ;; *) F
 # THE COMMON DIRECTORY IS THE LAYOUT RESOLVER'S (463 T072, plan D2): `karo-gate layout common`, asked in the working directory -
 # `/karo/.git` in the develop branch layout, every tree under `/karo/.worktrees/` sharing it.
 C=$("$HERE/gates/karo-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
-# the tree whose `.git` the common directory is - `/karo`, the main checkout - so a worktree's state is its repository's: the root
-# `record merge-answers` joins `.git/record-checks` to. Its parent: `.git`'s parent is git's own fact, no layout rule.
-OWNER=$(dirname "$C")
 # THE BRANCH IS NAMED FOR THE COORDINATOR'S TREE (463 T87): the basename of `karo-gate layout coordinator` - `coordinator`
 # (`/karo/.worktrees/coordinator`, the registry's entry). Not the checkout's directory, `karo`, a session name the root CLAUDE.md
 # forbids. The session clone's branch (before 463) was carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's
@@ -121,12 +118,48 @@ fetch() { # <branch>: 0 fetched into refs/remotes/state/<branch>, 1 the remote h
   [ -n "$heads" ] || return 1
   g fetch -q "$REMOTE" "+refs/heads/$1:refs/remotes/state/$1" 2>"$ERR" || return 2
 }
+# merge_answers <from> <to>: the answer records of folder <from> merged into <to>'s. One that <to> lacks is copied; one both hold keeps every
+# fingerprint and link either has, and the newer one's result. 3 where a record could not be merged, each named with its reason, that of <to>
+# left as it was and the rest merged; 1 where a file could not be read or written.
+merge_answers() {
+  local from=$1 to=$2 line name out rc=0 differ
+  [ -d "$from" ] || return 0
+  mkdir -p "$to" || return 1
+  find "$from" -maxdepth 1 -name '*.json' -exec cp -n -t "$to" {} + 2>/dev/null  # a file it skips is one both hold; one it could not write is found below
+  # the records that differ, told by one process: each landing's push meets some 3,000 that do not
+  differ=$(LC_ALL=C diff -rq "$from" "$to"); [ $? -le 1 ] || return 1
+  while IFS= read -r line; do
+    case $line in
+      "Only in $from: "*.json) echo "${line##*: } could not be copied to $to"; rc=1; continue ;;
+      "Files $from/"*.json" and "*) name=${line#"Files $from/"}; name=${name%% and *} ;;
+      *) continue ;;
+    esac
+    if out=$(jq -n --rawfile mine "$to/$name" --rawfile theirs "$from/$name" '
+        def rec: try fromjson catch null;
+        def list: .answered // [];
+        def links: [.links | arrays | .[] | strings];
+        def broken($where): if type != "object" then "it is no JSON object in \($where)"
+          elif (list | type) != "array" then "its `answered` is no list in \($where)" else empty end;
+        ($mine | rec) as $a | ($theirs | rec) as $b
+        | (first(($a | broken("this checkout")), ($b | broken("the fetched state"))) // null) as $why
+        | if $why then $why | halt_error(5) else
+            (($a | links) + ($b | links) | unique) as $links
+            | $a + {answered: (($a | list) + ($b | list) | unique)}
+              + (if $links == [] then {} else {links: $links} end)
+              + (if ($b.utc // "") > ($a.utc // "") then $b | {fingerprint, result, utc} else {} end)
+          end' 2>&1); then
+      printf '%s\n' "$out" > "$to/$name.tmp" && mv -f "$to/$name.tmp" "$to/$name" || { echo "$name could not be written to $to"; rc=1; }
+    elif [ $? -eq 5 ]; then echo "$name: $out; mend or delete it there"; [ "$rc" = 1 ] || rc=3
+    else echo "$name: jq failed: $out"; rc=1; fi
+  done <<< "$differ"
+  return "$rc"
+}
 merge_in() { # <ref>: that commit's answers and logs merged into the common directory's, nothing newer overwritten
   local before name target
   TMP=$(mktemp -d); mkdir "$TMP/.git"
   g archive "$1" 2>"$ERR" | tar -x -C "$TMP/.git" || return 1
   before=$(find "$C/record-checks" -name '*.json' 2>/dev/null | wc -l)
-  "$HERE/gates/karo-gate.sh" record merge-answers "$TMP" "$OWNER" 2>"$ERR"
+  merge_answers "$TMP/.git/record-checks" "$C/record-checks" > "$ERR"
   case $? in
     0) ;;
     3) UNMERGED="; answers NOT merged: $(why)" ;;  # the rest are in, and one broken record must not stop every later push

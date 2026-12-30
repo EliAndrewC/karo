@@ -21,8 +21,8 @@ checkout() {
   local m=$1
   mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/.settings"
   cp "$ROOT/scripts/gates/karo-gate.sh" "$m/scripts/gates/"
-  cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$m/scripts/hooks/lib/"
-  : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/VERSION"; : > "$m/rust/gate/lib.rs"
+  cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$m/scripts/hooks/lib/"
+  : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/rust/gate/VERSION"; : > "$m/rust/gate/lib.rs"
   git init -q -b main "$m" && git -C "$m" add -A && git -C "$m" commit -qm base && git -C "$m" branch develop
   echo .worktrees/ >> "$m/.git/info/exclude"
   git -C "$m" worktree add -q --detach "$m/.worktrees/coordinator" && git -C "$m" worktree add -q --detach "$m/.worktrees/b1" develop
@@ -35,10 +35,10 @@ tools() {
   else git -C "$M" update-ref refs/heads/develop "$(cat "$TMP/develop-was")"; fi
 }
 # develop <version> [file]: develop moved one commit, its VERSION <version>, with [file] (BREAK: does not compile; BADCHECK: fails the
-# guard's self-check) and without the others
+# guard's self-check) and without the others; all three stand among a tool's sources, since a move of none is adopted with no build (S2854)
 develop() {
   local w="$M/.worktrees/dw"; rm -rf "$w"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
-  echo "$1" > "$w/VERSION"; rm -f "$w/BREAK" "$w/BADCHECK"; [ -n "${2:-}" ] && : > "$w/$2"
+  echo "$1" > "$w/rust/gate/VERSION"; rm -f "$w/rust/gate/BREAK" "$w/rust/gate/BADCHECK"; [ -n "${2:-}" ] && : > "$w/rust/gate/$2"
   git -C "$w" add -A && git -C "$w" commit -q --allow-empty -m "$1"; git -C "$C" worktree remove --force "$w"
 }
 
@@ -52,8 +52,8 @@ EOF
 cat > "$TMP/cargo-tools" <<'EOF'
 #!/usr/bin/env bash
 echo build >> "$CALLS"
-[ -e BREAK ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
-v=$(cat VERSION); check=0; [ -e BADCHECK ] && check=1
+[ -e rust/gate/BREAK ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
+v=$(cat rust/gate/VERSION); check=0; [ -e rust/gate/BADCHECK ] && check=1
 mkdir -p "$CARGO_TARGET_DIR/tool"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit %s\necho "develop %s guard"\n' "$check" "$v" > "$CARGO_TARGET_DIR/tool/karo-guard"
 for b in karo-gate karo-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
@@ -139,7 +139,7 @@ develop v4
 KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 gate >/dev/null
 is "good develop: the tools move" "develop v4 karo-gate x" "$(gate x)"
 is "good develop: an unchanged file is not rewritten" "$was" "$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")"
-[ -e "$TOOLS/src/BADCHECK" ]; is "good develop: a file develop removed is removed" 1 $?
+[ -e "$TOOLS/src/rust/gate/BADCHECK" ]; is "good develop: a file develop removed is removed" 1 $?
 
 # 7b. promotion's query (`KARO_GATE_TOOLS_AHEAD=1`) names the kept build at once, `owed` on a second line, and develop's own once it is there;
 # validation's, without that word, waits (above)

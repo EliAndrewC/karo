@@ -10,7 +10,7 @@ use karo_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_os::testkit::{git, launcher, says, unlaunched};
-use karo_os::tool::UNBUILT;
+use karo_os::tool::{ask, UNBUILT};
 
 struct World {
     top: PathBuf,
@@ -23,12 +23,20 @@ fn init(at: &Path) {
     git::run(&at.to_string_lossy(), &["init", "-q"]);
 }
 
-// The gate's tree check of `tree` says "unseen" while `unseen` stands there.
+// The gate's tree check of `tree` says "unseen" while `unseen` stands there, the gate's snapshot noted.
 fn unseen_by_mark(tree: &Path) {
+    std::fs::write(snapshot(tree), "{}").unwrap();
     let mark = tree.join("unseen");
     launcher(&tree.join(GATE), move |_| {
         says(i32::from(!mark.is_file()), "")
     });
+}
+
+// Where the gate notes its snapshot of `tree`, its git directory made there.
+fn snapshot(tree: &Path) -> PathBuf {
+    let dir = ask(tree, "git", &["rev-parse", "--absolute-git-dir"], "").out;
+    std::fs::create_dir_all(&dir).unwrap();
+    PathBuf::from(dir).join("gate-tree.json")
 }
 
 const GATE: &str = "scripts/gates/karo-gate.sh";
@@ -494,6 +502,18 @@ fn what_the_gate_does_not_see_passes() {
         ),
         "an Edit of gone.py"
     ));
+}
+
+// With no snapshot noted the tree check compares nothing and answers "unmoved": a commit was let through while a gate ran (r777).
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
+#[test]
+fn a_gate_with_no_snapshot_noted_holds_every_change() {
+    let w = world("no-snapshot");
+    w.make(60, "gmake", "--no-print-directory\0done", &w.top);
+    std::fs::write(w.top.join("unseen"), "").unwrap();
+    assert!(w.bash("git commit -qm x").is_empty());
+    std::fs::remove_file(snapshot(&w.top)).unwrap();
+    assert!(refused(&w.bash("git commit -qm x"), "a git commit or add"));
 }
 
 // The tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash`, which costs 2.5 ms a call; so a

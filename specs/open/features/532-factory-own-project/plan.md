@@ -97,3 +97,9 @@ Python project proves it afterwards (D18).
 T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too. T12 is at work; T18, T19, T20, T38 and T42 are the next that can start.
 
 <!-- plan-archive: T21 to T71 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
+
+### T40 repair r777 (the hook suites red since the project split)
+
+**Small change.** The move took the map project's programs, guards and commands out of karo, and `hooks-changed` came back into the correctness tier only on 2026-12-30 (15064c4106), so 16 suites and three checks met it at once in check-5012. Four faults were real and are mended at their cause: `gate-write-hooks` let a commit through where the gate had noted no snapshot (`unseen` now answers false there); `state-sync.sh` asked `karo-gate record merge-answers`, which left, so it merges the answers itself (`merge_answers`); `tools_unknown` asked git inside a merge driver, whose GIT_DIR names another repository, so promotion's check tree ran no merge driver; `.settings/project/names.toml` is compiled into the tools and was in no key. The held target `maps` becomes the project's own list `verdict-runs`. The rest is the suites': cases of what left are dropped, `test-review-gate.sh` answers for the project by a stand-in, `project-tools` is on the roster, pipes into an early-exit `grep` are here-strings. `test-karo-gate.2.sh` and `.3.sh` tested the map project's `record` and `embed` alone and are deleted here.
+
+**Aims.** (1) Yes: each red was seen in `/karo/.git/karo-lane/attempts/check-5012.log`, and each suite named there runs green in this tree. (2) A suite counts what it drives; most drove programs that karo no longer holds, a wrong outcome of the suite, and the four faults above are wrong outcomes of the tools. (3) The suites run at every promotion again, so the next command or guard that leaves is met by its own landing.

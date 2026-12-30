@@ -411,6 +411,14 @@ left() { printf "karo-gate.sh: not run in promotion: '%s' - develop's kept %s, %
 is "a command only the snapshot has: left to validation" "$(left recount karo-rust '"recount"') rc 0 0" "$(KARO_GATE_KEPT_SAID=1 said rust recount) rc $(lgate rust recount > /dev/null; echo $?) $(owns)"
 is "a flag only the snapshot has: the same" "$(left "y --fast=2" karo-rust '"--fast"')" "$(KARO_GATE_KEPT_SAID=1 said rust y --fast=2)"
 is "a check only the snapshot has, by an unbuilt recipe" "$(left "check new-check" karo-gate '"new-check"')" "$(KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1 said check new-check)"
+# r777: a merge driver runs with git's GIT_DIR, the repository merging, which has no commit of develop's. Would catch a command the kept
+# build has read there as one it lacks, the driver then not run and its file merged as text
+W="$TMP/words"; mkdir -p "$W/rust/gate/crates/rustc/src"; echo '"recount"' > "$W/rust/gate/crates/rustc/src/words.rs"
+git init -q "$W"; git -C "$W" add -A; git -C "$W" commit -qm words; git init -q "$TMP/merging"; words=$(git -C "$W" rev-parse HEAD)
+lacks() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; GIT_DIR="$TMP/merging/.git"; export GIT_DIR; tools_unknown "$W" "$words" karo-rust "$1" && echo lacks || echo has); }
+is "a command the kept build has, asked inside another repository's merge" has "$(lacks recount)"
+echo '"later"' >> "$W/rust/gate/crates/rustc/src/words.rs"
+is "...and one it lacks" lacks "$(lacks later)"
 is "nothing of it on stdout" "" "$(lgate rust recount)"
 is "a word no build knows: the kept build, which refuses it" "develop v30 karo-rust y --typo 0" "$(lgate rust y --typo) $(owns)"
 pooled

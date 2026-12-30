@@ -40,7 +40,7 @@ crate "$P/rust/engine" a engine
 # the two engines the launcher has an arm for, by its own lines: each one's word, its crate's folder and its program. The first is built on the tools' crates
 L="$ROOT/scripts/gates/karo-gate.sh"
 mapfile -t E < <(grep -oP 'karo-gate:\K[a-z-]+(?=[|)])' "$L")
-arm() { sed -n "/^if.* = $1 \]/,/^fi/p" "$L" | grep -oP -m 1 "$2"; }
+arm() { grep -oP -m 1 "$2" <<< "$(sed -n "/^if.* = $1 \]/,/^fi/p" "$L")"; }
 for i in 0 1; do DIR[i]=$(arm "${E[i]}" 'SOURCES=\("\$TREE"/\K[a-z_/]+'); N[i]=$(arm "${E[i]}" '\-\-bin \K[a-z0-9-]+'); done
 crate "$P/${DIR[0]}" a karo_engine_one 'karo_base.workspace = true
 '
@@ -82,7 +82,7 @@ running "$S1"
 KARO_GATE_HOOK=1 till "$P" x; is "a hook's query is skipped, as any tool's not built" 75 "$?"
 sleep 0.3; settle; is "...and starts its build" 1 "$(built)"
 is "...which the next one runs, for the tree it was asked of" "till1 on tools1 for b1: x" "$(KARO_GATE_HOOK=1 till "$P/.worktrees/b1" x)"
-is "it is kept in the project's place, not among the tools' own" "karo-shop-till no" "$(ls "$PLACE" | grep -m 1 '^karo-shop-till$') $([ -e "$TOOLS/side" ] && echo yes || echo no)"
+is "it is kept in the project's place, not among the tools' own" "karo-shop-till no" "$(grep -m 1 '^karo-shop-till$' <<< "$(ls "$PLACE")") $([ -e "$TOOLS/side" ] && echo yes || echo no)"
 is "...and in the store, by what it is built from" "built	-" "$(last)"
 rm -rf "$PLACE" "$TOOLS/store"; is "a typed call waits for the first build" "till1 on tools1 for shop: x" "$(till "$P" x)"; settle; built > /dev/null
 

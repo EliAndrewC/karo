@@ -85,7 +85,6 @@ fires shell-check-hooks escaped shell-check-ok pretool "$(bash_in 'echo "a `span
 fires house-style-hooks warned bash-payload pretool "$(bash_in "sed -i 's/centre/center/g' docs/a.md" '{"cwd": "/karo"}')"
 fires house-style-hooks rewrote corrected-command pretool "$(bash_in "echo 'the centre of it' >> docs/a.md" '{"cwd": "/karo"}')"
 fires gate-hooks escaped gate-ok pretool "$(bash_in 'make done # GATE_OK: the subset run answers another question')"
-fires budget-change-hooks blocked no-words pretool "$(bash_in 'make budget-change PHASE=web TO=40')"
 fires builder-pool-hooks blocked BUILDER_TREE_OK-no-reason pretool "$(bash_in 'git worktree remove /karo/.worktrees/b1 # BUILDER_TREE_OK')"
 
 echo "2. a file's path or an edit's text"
@@ -94,9 +93,7 @@ fires guard-file-hooks blocked recipe-comment-substitution pretool "$(edit_in /r
 fires guard-file-hooks blocked no-marker pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh x)"
 fires guard-file-hooks escaped guard-edit-ok pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: fixing a guard that fires on correct work')"
 fires guard-file-hooks blocked GUARD_EDIT_OK-no-reason pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: why')"
-fires download-copy-hooks blocked the-gm-s-copy pretool "$(edit_in /host-l7r-repo/academic-sources/TO-DOWNLOAD.md x Write)"
 fires gm-tree-hooks blocked write-in-gm-tree pretool "$(edit_in /host-l7r-repo/gm-assistant/setting/economics.md x)"
-fires claims-file-hooks blocked hand-edit-of-claims-sheet pretool "$(edit_in /karo/.worktrees/RESEARCH-CLAIMS.md x)"
 
 echo "3. an agent's dispatch"
 fires escalation-hooks armed review-dispatched pretool "$(agent_in settlement-review 'DELTA review of Inashiro')"
@@ -109,9 +106,6 @@ fires review-round-hooks blocked REVIEW_ROUND_OK-no-reason pretool "$(agent_in s
 fires agent-model-hooks blocked no-model pretool "$(agent_in general-purpose 'read three pages')"
 fires agent-model-hooks permitted model-named pretool "$(call Agent '{"subagent_type": "general-purpose", "model": "sonnet", "prompt": "read three pages"}')"
 fires agent-model-hooks permitted fork-inherits pretool "$(agent_in fork 'carry on')"
-fires check-bundle-hooks blocked repo-path pretool "$(agent_in record-format 'check research/questions/0010-x.html')"
-fires check-bundle-hooks permitted bundle-named pretool "$(agent_in record-format 'read /tmp/karo-check/ways-010/MANIFEST.md')"
-fires check-bundle-hooks escaped check-bundle-ok pretool "$(agent_in record-format 'read research/questions/0010-x.html CHECK_BUNDLE_OK="the term file itself is under review"')"
 # a block two prompts share, each after words of its own
 SHARED=$(for n in $(seq 40); do echo "Rule $n: judge the pop-up's form against the guideline of that number, and quote the words it breaks."; done)
 "$HERE/agent-prefix-hooks.sh" pretool <<< "$(agent_in modal-form "Judge the byre's pop-up.
@@ -136,19 +130,6 @@ fires conflict-marker-hooks blocked staged-conflict pretool "$(bash_in 'git add 
 mkdir -p "$R/specs/open/features/900-new"; printf '# 900\n\n**Status**: Draft\n' > "$R/specs/open/features/900-new/spec.md"
 fires feature-approval-hooks blocked unapproved-feature pretool "$(bash_in 'git add specs/open/features/900-new/spec.md')"
 fires ledger-hooks escaped ledger-lint-ok pretool "$(bash_in 'git commit -qm x # LEDGER_LINT_OK: a row the lint cannot read')"
-URL=https://example.org/minka; uid=$(printf %s "$URL" | sha256sum | cut -c1-12); p=${uid:0:2}/$uid/20261002T120000Z
-mkdir -p "$R/research/archive/${uid:0:2}" "$T/store/$p"; echo text > "$T/store/$p/text.txt"
-jq -nc --arg u "$URL" --arg p "$p" '{url: $u, path: $p, captured: "2026-10-02T12:00:00+00:00"}' > "$R/research/archive/${uid:0:2}/$uid.json"
-fires archive-first-hooks blocked archived-page pretool "$(call WebFetch "$(jq -nc --arg u "$URL" '{url: $u, prompt: "read"}')")" KARO_ARCHIVE_FIRST_STATE="$T/fetched" KARO_ARCHIVE_STORE="$T/store"
-fires blocked-fetch-hooks blocked blocked-domain pretool "$(call WebFetch '{"url": "https://grokipedia.com/page/x", "prompt": "read"}')" KARO_ATTEMPTS_ROOT="$T/attempts" KARO_SOURCES_HOME="$T/home"
-mkdir -p "$R/.settings" && printf '[research]\nstate = "deferred"\nwhy = "a fixture"\nwho = "E"\nutc = "2026-11-25T00:00:00Z"\n' > "$R/.settings/switches.toml"
-fires research-switch-hooks blocked research-deferred pretool "$(agent_in research-pass 'search for byres')" CLONE_MAIN="$R"
-Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
-fires record-edit-hooks rewrote edit-moved-to-fragment pretool "$(call Edit "$(jq -nc --arg f "$R/research/site/q/x.html" '{file_path: $f, old_string: "the deck lands past the bank", new_string: "N"}')")"
-mkdir -p "$R/map-data/water"; echo old > "$R/map-data/water/fields.rs"
-printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/900-new/tasks.md" && task_files "$R/specs/open/features/900-new"
-echo '{"feature": "900-new", "task": "T16", "phase": "field", "derivation": "d.md", "files": ["map-data/water/fields.rs"], "allow": []}' > "$R/.git/phase-sources.json"
-fires phase-source-hooks blocked field pretool "$(call Read "$(jq -nc --arg f "$R/map-data/water/fields.rs" '{file_path: $f}')")" PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
 # a plan section held while its review runs, changed by the call that has just ended
 printf '# p\n\n## T01 x\n\nnow\n' > "$R/specs/open/features/900-new/plan.md"
 jq -nc --argjson now "$(date +%s)" '{plan_holds: {h: {feature: "900-new", task: "T01", t: $now, state: "running", aid: "ag"}}, plan_snaps: {toolu_1: {h: ["## T01 x\n\nbefore\n"]}}}' > "$R/.git/plan-holds.json"
@@ -211,12 +192,10 @@ mkdir -p "$N/.git/karo-events/samples/over-memory"
 ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
 jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/karo-events/samples/over-memory/451-T84.json"
 fires builder-memory-hooks reminded tree-past-cap posttool "$(bash_in true "$(jq -c '. + {hook_event_name: "PostToolUse"}' <<< "$A1")")"
-fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/map-data/interactive/assets/glossary/00000/0200-hitoyado.json" '{}' Write)"
 g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/open/features/470-other"; echo changed | tee "$C/specs/open/features/470-other/spec.md" >> "$C/specs/open/features/$F/spec.md"; g -C "$C" add -A
 fires spec-commit-hooks blocked outside-own-feature pretool "$(bash_in "git -C $C commit -m '451: the amendment'" '{"agent_type": "spec-amend", "agent_id": "a2"}')"
 g -C "$C" commit -qm more
 fires builder-stop-hooks blocked not-ready SubagentStop "$(jq -nc --arg c "$B" --argjson a "$A1" '{hook_event_name: "SubagentStop", cwd: $c, last_assistant_message: "done"} + $a')"
-fires pair-hooks blocked review-without-gate pretool "$(agent_in settlement-review 'review pool/hamlets/sawada and pool/hamlets/inashiro' "$TR")"
 printf '%s\n%s\n' '{"type":"user","message":{"content":"go"}}' '{"type":"user","message":{"content":[{"type":"tool_result"}]}}' > "$S/subagents/agent-r1.jsonl"
 echo '{"agentType": "settlement-review"}' > "$S/subagents/agent-r1.meta.json"
 touch -d '-600 seconds' "$S/subagents/agent-r1.jsonl"

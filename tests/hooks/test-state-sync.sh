@@ -2,13 +2,13 @@
 # Tests for scripts/state-sync.sh (`make state-push`, `make state-restore`, feature 451 T258): a checkout's check answers
 # (<common .git>/record-checks) and event logs (<common .git>/karo-events) committed into a bare mirror under the common .git and pushed
 # to the tooling-state repository on the branch named for its coordinator's tree, the logs as fixed-size segments so an append
-# changes one small file; a restore merging both back - an answer by its record's utc (`karo-gate record merge-answers`), a log by
+# changes one small file; a restore merging both back - an answer by its record's utc (`merge_answers`), a log by
 # the lines it lacks - and never overwriting a newer local answer; a failed push said in one line, logged, and exiting 0 so no
 # landing is refused.
 # Run: tests/hooks/test-state-sync.sh   (exit 0 = all green)
 #
 # THE REMOTE IS A LOCAL BARE FIXTURE, ALWAYS (STATE_REMOTE), and git is held to the file transport (GIT_ALLOW_PROTOCOL=file), so no
-# case can reach the real repository; every answer and log line here is made up. The gate is the repository's own (merge-answers).
+# case can reach the real repository; every answer and log line here is made up.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
@@ -124,6 +124,20 @@ seen "$I" '"result": "PASS"' && seen "$I" '"utc": "2026-11-21' && ok "an older l
 [ -f "$B/.git/record-checks/modal-form%3A0003.json" ] && [ -f "$B/.git/karo-events/449-y.jsonl" ] && ok "what is only here stays" || no "what is only here stays"
 L="$B/.git/karo-events/451-x.jsonl"
 [ "$(wc -l < "$L")" = 15 ] && [ "$(sort "$L" | uniq -d | wc -l)" = 0 ] && grep -q 'made-up-line-0003' "$L" && grep -q 'made-up-line-0015' "$L" && ok "the log gains the line it lacked, keeps its own, repeats none" || no "the log merges by line" "$(wc -l < "$L")"
+# the merge itself: links of both kept, a record that cannot be merged named and left as it was, the rest merged. Would catch one broken
+# record stopping every later push, or lost without a word
+(
+  eval "$(sed -n '/^merge_answers() {/,/^}/p' "$HERE/../../scripts/state-sync.sh")"
+  mkdir -p "$T/ma/from" "$T/ma/to"; cd "$T/ma" || exit 1
+  echo '{"answered": ["a"], "links": ["l1"], "utc": "2026-11-02", "result": "PASS"}' > from/1.json; echo '{"answered": ["b"], "links": ["l2"], "utc": "2026-11-03", "result": "FAIL"}' > to/1.json
+  echo '{"answered": ["a"]}' > from/2.json; echo 'half' > to/2.json
+  echo '{"answered": "a"}' > from/3.json; echo '{"answered": ["b"]}' > to/3.json; echo '{}' > from/4.json
+  merge_answers from to > said; echo "$?" > rc
+)
+[ "$(cat "$T/ma/rc")" = 3 ] && [ "$(jq -c . "$T/ma/to/1.json")" = '{"answered":["a","b"],"links":["l1","l2"],"utc":"2026-11-03","result":"FAIL"}' ] && [ -f "$T/ma/to/4.json" ] \
+  && ok "links and fingerprints of both are kept, and a record not here is copied" || no "the records merge" "$(cat "$T/ma/rc" "$T/ma/said" "$T/ma/to/1.json")"
+[ "$(cat "$T/ma/to/2.json")" = half ] && [ "$(jq -c . "$T/ma/to/3.json")" = '{"answered":["b"]}' ] && seen "$(cat "$T/ma/said")" '2.json: it is no JSON object in this checkout' \
+  && seen "$(cat "$T/ma/said")" '3.json: its `answered` is no list in the fetched state' && ok "a record that cannot be merged is named and left as it was" || no "an unmergeable record is named" "$(cat "$T/ma/said")"
 BEFORE=$(cat "$L" "$B"/.git/record-checks/*.json | sha256sum)
 run "$B/$CO" restore >/dev/null
 [ "$(cat "$L" "$B"/.git/record-checks/*.json | sha256sum)" = "$BEFORE" ] && ok "a second restore changes nothing" || no "a second restore changes nothing"

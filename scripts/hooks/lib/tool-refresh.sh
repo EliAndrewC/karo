@@ -683,7 +683,7 @@ tools_side_compile() {
 tools_side_lay() { case $1 in "$tgt"/*) cp "$1" "$2" ;; *) ln "$(readlink -f "$1")" "$2" 2>/dev/null || cp "$1" "$2" ;; esac; }
 
 # tools_side_passes <program>: asked nothing it answers with its usage, so it is linked and runs here
-tools_side_passes() { "$1" < /dev/null 2>&1 | grep -q "^usage: ${1##*/}"; }
+tools_side_passes() { grep -q "^usage: ${1##*/}" <<< "$("$1" < /dev/null 2>&1)"; }
 
 # tools_side_build <clone> <sha>: each of the two that is owed built from develop's <sha> and kept; one that fails leaves its last kept one and
 # the other as they are. Run under `side/lock`

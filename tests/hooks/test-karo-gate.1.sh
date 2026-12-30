@@ -282,18 +282,6 @@ BT="$TMP/building-maps-target"; mkdir -p "$BT/tool"
 printf '#!/usr/bin/env bash\necho "l7r-building-maps $*"\n' > "$BT/tool/l7r-building-maps"; chmod +x "$BT/tool/l7r-building-maps"; touch -d '2100-01-01' "$BT/tool/l7r-building-maps"
 OUT=$(KARO_GATE_TARGET="$BT" KARO_GATE_CARGO="$TMP/cargo" "$STAMP" building-maps --version 2>&1); check "building-maps: the launcher runs its program" 0 $?
 [ "$OUT" = "l7r-building-maps --version" ]; check "building-maps: ...l7r-building-maps, handed the words after it ($OUT)" 0 $?
-# `make building-programs CHECK=1`'s form of it finds the real page current: the real engine, built where stale, so run only while the
-# map work is on, as `make quick` runs it. The switch answers 1 and nothing where it is on; it answers no one outside make, where the
-# case is left out rather than build an engine nobody asked for
-# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
-ASKED=$(cd "$HERE/../.." && "$STAMP" switches map-skip "test-karo-gate.1.sh's building-maps building-programs --check" 2>&1)
-case $?:$ASKED in
-  0:*) echo "$ASKED" ;;
-  1:) OUT=$(cd "$HERE/../.." && "$STAMP" building-maps building-programs --check); check "building-maps building-programs --check: the real page" 0 $?
-    case $OUT in *"building-programs: map-data/buildings/programs/magistracies.md is current"*) : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac ;;
-  *"was not run through make"*) echo "building-maps building-programs --check: not run, the map-work switch is asked under make alone (make hooks-test)" ;;
-  *) echo "FAIL  the map-work switch did not answer: $ASKED"; FAILED=1 ;;
-esac
 
 # ---- the hamlet driver through the launcher (feature 449 T221): `karo-gate.sh hamlet` is the tool build of `rust/phases`' `hamlet`, the
 # binary the generation cache identifies the hamlets' engine by; `rust hamlet ...` (the counting runs) stays `karo-rust`'s ------------------
@@ -324,11 +312,6 @@ touch -d '2000-01-01' "$HK/rust/gate/src/lib.rs"; touch -d '2020-01-01' "$HK/rus
 hamlet_fresh hamlet; check "hamlet walk: a rust/phases edit makes it stale" 1 $?
 touch -d '2000-01-01' "$HK/rust/phases/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/Cargo.lock"
 hamlet_fresh hamlet; check "hamlet walk: a workspace lock edit makes it stale" 1 $?
-# make seeds, cohort and hamlet run the driver through this arm (470 T46): HAMLET_RUN's own `cargo run --release` compiled rust/phases
-# with no build slot and no Phase line, a second build of the engine beside the arm's tool one that `make map` already runs
-OUT=$(make -s -n -C "$HERE/../.." seeds cohort hamlet SPEC=pool/x.spec.json 2>&1)
-[ "$(grep -c 'karo-gate.sh" hamlet ' <<< "$OUT")" = 3 ] && ! grep -q 'cargo run\|run --release' <<< "$OUT"
-check "hamlet: make seeds, cohort and hamlet run the launcher's slotted arm, never cargo run" 0 $?
 
 # ---- the build an answer was judged by (feature 451 T197): a build writes its id beside the binary - the tree's HEAD and each uncommitted
 # file it is built from at its blob - and every run hands it to the binary in KARO_GATE_BUILD, so a recorded answer can say what judged it --

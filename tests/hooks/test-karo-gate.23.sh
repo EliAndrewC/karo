@@ -75,7 +75,7 @@ rm -r "$TOOLS/good.$now/scripts" "$TOOLS/good.$now/main-checkout"
 # Asserts TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all.
 printf 'mod git_tests;\n#[cfg(test)]\nmod own_tests;\n' >> "$M/rust/gate/src/main.rs"; echo 'fn g() {}' > "$M/rust/gate/src/git_tests.rs"; commit named
 keyed() { bash -c '. "$1/scripts/hooks/lib/tool-store.sh"; tool_store_list "$1" karo-gate; grep _tests <<< "$STORE_LIST"' _ "$M" | paste -sd' '; }
-refresh; is "the build of it is kept" "karo-gate built" "$(grep karo-gate "$TOOLS/store/asks.log" | tail -n 1 | cut -f3,5 | tr '\t' ' ')"
+refresh; is "the build of it is kept" "karo-gate built" "$(awk -F'\t' '$3 == "karo-gate" { last = $3 " " $5 } END { print last }' "$TOOLS/store/asks.log")"
 echo 'fn o() {}' > "$M/rust/gate/src/own_tests.rs"; is "the test file is not in the key" rust/gate/src/git_tests.rs "$(keyed)"
 rm "$M/rust/gate/src/own_tests.rs"; ran > /dev/null
 

@@ -9,6 +9,8 @@
 # `update-alternatives` a session runs itself, which is no dpkg run. So a name is moved on purpose by that command, after the install.
 # It never fails: dpkg would call the install failed.
 KEPT="${KEEP_COMMANDS_STATE:-/run/karo-command-names}"
+NL='
+'
 case "${1:-}" in
 before) update-alternatives --get-selections >"$KEPT" 2>/dev/null ;;
 after)
@@ -16,7 +18,9 @@ after)
     while read -r name _ was; do
         now=$(update-alternatives --query "$name" 2>/dev/null | sed -n 's/^Value: //p')
         [ "$now" != "$was" ] || continue
-        update-alternatives --list "$name" 2>/dev/null | grep -qxF -- "$was" || continue
+        # (no pipe into an early-exit grep, and no here-string: this runs under dash)
+        listed=$(update-alternatives --list "$name" 2>/dev/null)
+        case "$NL$listed$NL" in *"$NL$was$NL"*) ;; *) continue ;; esac
         if update-alternatives --set "$name" "$was" >/dev/null 2>&1; then
             echo "keep-commands: this install made \`$name\` $now for every tree; put back to $was. Call the new one by its own path."
         else

@@ -44,7 +44,7 @@
 # THE CRATES A COMMAND IS MADE OF, and so whose edit keeps it from a kept build, are `tool-command.sh`, beside this file.
 
 # what the shared tools are built from, from the tree's root: `karo-gate.sh`'s SOURCES and GUARD_SRC for `karo-gate`, the widest of the three
-TOOLS_SOURCES=(rust/gate rust/guard scripts/container/sccache.pin rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
+TOOLS_SOURCES=(rust/gate rust/guard scripts/container/sccache.pin .settings/project/names.toml rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
 # A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
 # same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
@@ -729,7 +729,8 @@ tools_kept_any() {
 
 # tools_unknown <tree> <sha> <name> <word>...: true where the command, its subcommand or a flag among <word>... is named in the tool's OWN
 # code (`tools_own`) as <tree> holds it and not in commit <sha>'s: a build of <sha> would only answer a usage refusal. TOOLS_WORD, that
-# word, quoted. A word that neither holds is the caller's mistake, for the kept build to refuse
+# word, quoted. A word that neither holds is the caller's mistake, for the kept build to refuse. Asked with git's own GIT_DIR dropped: in a
+# merge driver it names the repository merging, which has no commit <sha>, so the kept build read as lacking `land` and no driver ran (r777)
 tools_unknown() {
   local tree=$1 sha=$2 name=$3 w n=0
   shift 3
@@ -738,8 +739,8 @@ tools_unknown() {
     n=$((n + 1))
     case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
     TOOLS_WORD="\"${w%%=*}\""
-    git -C "$tree" grep -qF -e "$TOOLS_WORD" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
-    git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
+    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -qF -e "$TOOLS_WORD" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
+    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
   done
   return 1
 }
@@ -911,7 +912,7 @@ tools_nearest() {
   for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$2" ] && kept+=(-e "$d"); done
   [ "${#kept[@]}" -gt 0 ] || return 1
   # git stops at the first match, which is among the newest: the whole history, 39,000 commits, took most of a call that builds nothing
-  TOOLS_SHA=$(git -C "$1" rev-list HEAD 2>/dev/null | grep -m1 -xF "${kept[@]}") || :; [ -n "$TOOLS_SHA" ]
+  TOOLS_SHA=$(grep -m1 -xF "${kept[@]}" <<< "$(git -C "$1" rev-list HEAD 2>/dev/null)") || :; [ -n "$TOOLS_SHA" ]
 }
 
 # tools_newest <tree> <name> <clone>: TOOLS_BIN, `tools_nearest`'s build while the tools are on for <clone>, for a call that waits for

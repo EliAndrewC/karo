@@ -354,12 +354,12 @@ ok "the quick checks and the ask of staging run together, and one's red still st
 # S2900: would catch the two asks which build answers and the first reading of the tree put in a row again: each ask goes on only once the
 # other has begun and the reading is told, or says after ten seconds that it stood alone
 cat > "$T/opening" <<'EOF'
-touch "$KARO_STEP_SPANS.$1"; n=0
-until [ -e "$KARO_STEP_SPANS.rust" ] && [ -e "$KARO_STEP_SPANS.check" ] && grep -q ^green-tree: "$KARO_STEP_SPANS"; do
+at=${BASH_SOURCE[0]}; touch "$at.$1"; n=0
+until [ -e "$at.rust" ] && [ -e "$at.check" ] && grep -q ^green-tree: "$KARO_STEP_SPANS"; do
   n=$((n + 1)); [ "$n" -le 100 ] || { echo "$1 stood alone" >&2; break; }; sleep 0.1
 done
 EOF
-steps ''; rm -f "$T/opening"
+steps ''; rm -f "$T/opening" "$T/opening."*
 ok "which build answers is asked for both programs beside the reading of the tree" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && case $OUT in *"stood alone"*) false ;; *) true ;; esac'
 # S2225: which build answers is asked once a program and handed on, and the time between the checks told to the event log in one call.
 # Would catch a check that asks again, and a step of the recipe that nothing logs.
@@ -429,7 +429,7 @@ for moved in rust/gate/programs/rest/src/lib.rs rust/gate/src/tests/operations.r
 done
 # S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
 ok "...and the disk is not asked for one: the tree already read says" \
-   '! grep "check make-lists --delta" "$Q/scripts/make/builder-checks.mk" | grep -q "ls-files"'
+   '! grep -q "check make-lists --delta.*ls-files\|ls-files.*check make-lists --delta" "$Q/scripts/make/builder-checks.mk"'
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that

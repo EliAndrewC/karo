@@ -80,7 +80,8 @@ fn waits(text: &str) -> bool {
 // The runs a Stop is held for, by target, and the one list of them: the gate, what runs the gate, and the tests and checks a session
 // starts for their answer. Such a run ends green or red, and a red nobody reads is what the rule exists for. Any other make does a
 // job (`task-add`, `builder-brief`) or a wait, whose end the session owes nobody, so a target not named here passes, and a new test
-// or check target is held only once it is added.
+// or check target is held only once it is added. A project's own such targets are its list `verdict-runs`
+// (`.settings/project/names.toml`).
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
 pub(crate) const VERDICT_RUNS: &[&str] = &[
     // the gate, and what runs it
@@ -105,7 +106,6 @@ pub(crate) const VERDICT_RUNS: &[&str] = &[
     "counters-inert",
     "parts-sweep",
     "under-load",
-    "maps",
 ];
 
 // A root run's status. Only `Unwatched` can go unread: any other run will wake the session, or is another session's to name.
@@ -329,6 +329,7 @@ impl Procs {
         starter: &dyn Fn(&str) -> Starter,
     ) -> Vec<Root> {
         let live = self.live_runs(clone);
+        let theirs = karo_project::Names::at(clone).list_kept("verdict-runs");
         let loops = self.loops();
         let mut out = Vec::new();
         for (&pid, target) in &live {
@@ -343,7 +344,7 @@ impl Procs {
             let verdict = self
                 .targets(pid)
                 .iter()
-                .any(|t| VERDICT_RUNS.contains(&t.as_str()));
+                .any(|t| VERDICT_RUNS.contains(&t.as_str()) || theirs.contains(t));
             if self.gone(pid) {
                 continue;
             }

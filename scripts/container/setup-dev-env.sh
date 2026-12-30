@@ -319,7 +319,7 @@ if [ ! -x "$HOME/.cargo/bin/cargo-llvm-cov" ]; then
         | tar xz -C "$HOME/.cargo/bin"
 fi
 # maturin is no longer installed: the PyO3 doors it built went with the Python hamlet engine (feature 444 T39)
-# Every locked crate into ~/.cargo/registry: the suites that run cargo offline (the embedder's, `tests/hooks/test-karo-gate.3.sh`,
+# Every locked crate into ~/.cargo/registry: the suites that run cargo offline (a suite that builds a tool, behind
 # a proxy of 127.0.0.1:9) need them present, and a fresh container had none (2026-11-28: its first land-tooling went red on
 # "failed to download from static.crates.io"). Idempotent; a warm registry fetches nothing.
 (cd "$CRATES/rust" && "$HOME/.cargo/bin/cargo" fetch --locked -q)

@@ -119,7 +119,7 @@ exec 8>&-
 S0=$S S="$TMP/moves"; mkdir "$S"; rm -f "$TMP/order"
 line() { [ "$(ls "$S" | grep -c "^wait-0-4-2-$1-")" -eq "$2" ]; }
 joined() { local n=${1#wait-0-4-2-?-111-}; echo $((10#${n%%-*} / 1000)); }  # when the ticket's build joined its line, in microseconds
-at_one() { ls "$S" | grep -q '^wait-2-0-0-1-'; }
+at_one() { grep -q '^wait-2-0-0-1-' <<< "$(ls "$S")"; }
 tokens=(); for i in 0 1 2 3 4 5 6 7; do exec {fd}<> "$S/token-$i"; flock "$fd"; tokens+=("$fd"); done
 exec 8<> "$S/token-8"; flock 8; echo 5 > "$S/compiler-places"
 KARO_BUILD_SLOT_POLL=0.4 build older 8>&- & pids=($!); until_ line 5 1; began=$(ls "$S" | grep '^wait-')

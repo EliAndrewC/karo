@@ -14,6 +14,8 @@ name = "karo_guard_run_state"
 [dependencies]
 karo_text = { path = "../shared/text" }
 karo_os = { path = "../shared/os" }
+# the project's own runs that end in a verdict (`verdict-runs`)
+karo_project = { path = "../shared/project" }
 karo_base = { path = "../shared/base" }
 karo_records = { path = "../shared/records" }
 # the walk of a command and its parked stages, out of `karo_records` (499 T97)
