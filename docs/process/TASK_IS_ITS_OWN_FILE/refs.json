@@ -976,6 +976,18 @@
       "name": "S3000"
     },
     {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S3052"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S3086"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S3087"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
       "name": "S128"
     },
