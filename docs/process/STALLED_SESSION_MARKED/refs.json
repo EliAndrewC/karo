@@ -257,6 +257,10 @@
       "name": "S1432"
     },
     {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/looks.jsonl",
+      "name": "532 T33"
+    },
+    {
       "file": "docs/process/STALLED_SESSION_MARKED/why.md",
       "name": "scripts/hooks/karo-guard.sh"
     }
