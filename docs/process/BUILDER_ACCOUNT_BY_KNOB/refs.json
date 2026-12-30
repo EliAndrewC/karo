@@ -219,6 +219,14 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
       "name": "S2830"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S2874"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
+      "name": "S2918"
     }
   ],
   "rules": [
