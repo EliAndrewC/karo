@@ -2,7 +2,8 @@
 // tier's second tree (`asked.rs`), while the search runs its prefixes in the first ([`Asker`]).
 //
 // - The question starts before the first prefix, and again between two where `staging` has moved in the red's crates since (`tip.rs`'s
-//   `wanted`). One is asked at a time, and its answer is read between prefixes, so a green ends the search once the prefix under way has.
+//   `wanted`). One is asked at a time, and its answer is read between prefixes. A green ends the check of a prefix under way too, once
+//   that prefix has shown a red ([`Asker::watched`]): it can move `develop` nowhere. One still green goes on, since its green may.
 // - Nothing is charged while one goes on: [`Asker::settled`] waits for it, and asks a tip that came meanwhile, before a change is
 //   taken out.
 // - With no second tree, or where it cannot be brought, the first is asked and the search waits, as before.
@@ -12,8 +13,10 @@
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::thread::{Scope, ScopedJoinHandle};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -21,7 +24,7 @@ use super::{mends, noted, wanted, Asked, Fixed, For, Runs};
 use crate::attribute::afresh::probe;
 use crate::place::Place;
 use crate::snapshot::red::{events, read, unnamed, Snap, Tier};
-use crate::snapshot::{asked, untested};
+use crate::snapshot::{again, asked, leftover, untested};
 
 // The failed tests of each crate, by its directory.
 pub(super) type Tests = Vec<(String, Vec<String>)>;
@@ -33,7 +36,23 @@ pub(super) struct Made {
     pub left: bool,
     // each run's entry on the `recheck` line
     pub ran: Vec<Value>,
+    // when the last of them ended
+    pub ended: Instant,
 }
+
+impl Made {
+    // Whether they are a pass.
+    pub fn green(&self) -> bool {
+        self.code == 0 && !self.left
+    }
+}
+
+// A check's exit and its entry on the `run` line.
+pub(in crate::snapshot::red) type Timed = (i32, Value);
+
+// What a check of a prefix is run under ([`Asker::watched`]).
+pub(in crate::snapshot::red) type Watch<'a> =
+    dyn Fn(bool, &Path, &dyn Fn() -> Timed) -> Result<(Timed, Option<Fixed>), String> + 'a;
 
 // The tests of `runs`' crates that failed twice in the red snapshot `snap`; a crate with none so named is left out.
 pub(super) fn tests(t: &Tier, snap: &Snap, runs: &Runs) -> Tests {
@@ -61,6 +80,7 @@ pub(super) fn made(
         code: 0,
         left: false,
         ran: Vec::new(),
+        ended: Instant::now(),
     };
     let ours = |code: i32, said: &str| match part {
         Some(p) if !p.shown(said) => 0,
@@ -93,6 +113,7 @@ pub(super) fn made(
             break;
         }
     }
+    made.ended = Instant::now();
     made
 }
 
@@ -112,6 +133,8 @@ pub(in crate::snapshot::red) struct Asker<'s, 'e> {
     t: &'e Tier<'e>,
     snap: &'e Snap<'e>,
     going: RefCell<Option<Going<'s>>>,
+    // whether a question was answered green: told by its own thread, before the search reads the answer
+    green: Arc<AtomicBool>,
     // whether the session is still to be told that a red which names no change is searched for (`unnamed.rs`)
     untold: Cell<bool>,
 }
@@ -129,6 +152,7 @@ pub(in crate::snapshot::red) fn asking<'e, R>(
             t,
             snap,
             going: RefCell::new(None),
+            green: Arc::default(),
             untold: Cell::new(untold),
         })
     })
@@ -148,11 +172,15 @@ impl Asker<'_, '_> {
         let attempt = Asked::of(snap).attempt(None, &tip);
         let (common, part) = (t.common, snap.part.map(|_| snap));
         let theirs = (tip.clone(), runs.clone(), tests.clone(), attempt.clone());
+        let green = Arc::clone(&self.green);
         let thread = self.scope.spawn(move || {
             let (tip, runs, tests, attempt) = theirs;
-            asked::in_second(common, second, (&tip, &attempt), &|tree, run| {
+            let made = asked::in_second(common, second, (&tip, &attempt), &|tree, run| {
                 made(tree, (&runs, &tests, part), &attempt, run)
-            })
+            });
+            let is = made.as_ref().is_ok_and(Made::green);
+            green.store(is, Ordering::Release);
+            made
         });
         let began = (t.now)();
         *self.going.borrow_mut() = Some(Going {
@@ -206,6 +234,37 @@ impl Asker<'_, '_> {
         Ok(green.map(Fixed::on_tip))
     }
 
+    // `run`, a check of a prefix that writes to `attempt`, stopped once the tip has passed and the prefix has shown a red: in a check
+    // before this one (`red`), or in a test of this one ([`shown`]). What it came to, and where it was stopped, the tip that mends the red.
+    //
+    // # Errors
+    //
+    // A line that could not be written.
+    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
+    pub(in crate::snapshot::red) fn watched(
+        &self,
+        red: bool,
+        attempt: &Path,
+        run: &dyn Fn() -> Timed,
+    ) -> Result<(Timed, Option<Fixed>), String> {
+        let Some(second) = &self.t.second else {
+            return Ok((run(), None));
+        };
+        let (common, look) = (self.t.common, second.look);
+        let (green, ended) = (&*self.green, &AtomicBool::new(false));
+        let (ran, stopped) = std::thread::scope(|s| {
+            let due = move || green.load(Ordering::Acquire) && (red || shown(attempt));
+            let watch = s.spawn(move || stopped(common, &due, ended, look));
+            let ran = {
+                let _ended = asked::Ended(ended);
+                run()
+            };
+            (ran, watch.join().unwrap_or(false))
+        });
+        let mended = if stopped { self.waited()? } else { None };
+        Ok((ran, mended))
+    }
+
     // The tip that mends the red, asked before a change is charged: the question under way waited for, and a tip that came since asked.
     //
     // # Errors
@@ -231,4 +290,25 @@ impl Asker<'_, '_> {
         }
         Ok(())
     }
+}
+
+// Whether a test failed twice in the prefix whose output is `attempt`, which is said as it happens (`again.rs`), minutes before the check ends.
+fn shown(attempt: &Path) -> bool {
+    let output = std::fs::read_to_string(attempt).unwrap_or_default();
+    let mut said = again::said(&output).into_iter();
+    said.any(|r| !again::names(&r, "failed").is_empty())
+}
+
+// The check that runs in the first tree ended as soon as it is `due`, looked at until it has `ended`: whether it was due.
+fn stopped(common: &Path, due: &dyn Fn() -> bool, ended: &AtomicBool, look: Duration) -> bool {
+    let mut stopped = false;
+    while !ended.load(Ordering::Acquire) {
+        if due() {
+            stopped = true;
+            // one that outlives its signals is tried again at the next look, and its row names its pids each time
+            let _ = leftover::stopped(common);
+        }
+        std::thread::sleep(look);
+    }
+    stopped
 }

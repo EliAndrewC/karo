@@ -47,6 +47,7 @@ pub(in crate::snapshot::red) fn stands(
         units,
         checks: t.checks,
         known: &Runs::default(),
+        watch: None,
     };
     let t0 = now_stamp(SystemTime::now());
     let (tree, judged) = match asked(t, snap, &with, 0) {

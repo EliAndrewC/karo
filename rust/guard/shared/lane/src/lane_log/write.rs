@@ -222,6 +222,9 @@ pub const EVENTS: &[&str] = &[
     // what a killed runner's check left running, ended by the correctness tier's next runner before it moves the tree
     // (`lane_tier/src/snapshot/leftover.rs`): `target`, `tree`, `pids`
     "leftover",
+    // a check of a red prefix that tier ended because `staging`'s tip had passed the red (`lane_tier/src/snapshot/red/tip/question.rs`):
+    // `target`, `tree`, `pids`
+    "prefix-stopped",
     // a check of that tier that another live run's lock refused, asked again once that run has ended: `target`, `pid` (the run's), `attempt`
     "check-refused",
     // the units a red snapshot of promotion was red in, and the changes it held (`snapshot/red/shut_in.rs`)

@@ -72,6 +72,7 @@ fn on_develop(
         units,
         checks: &checks,
         known: &Runs::default(),
+        watch: None,
     };
     let read = |tree: &Path, span: (&str, &str), now: &str| named(t, tree, span, now, units);
     shown(t, snap, &with, (0, (Run::Search, Run::Alone)), &read)

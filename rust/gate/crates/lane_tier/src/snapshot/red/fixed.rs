@@ -11,9 +11,9 @@
 // `fix` entry sharing a unit is another change's: the change it mends was reverted, so this snapshot's red is not that change's.
 // A filing is no hand-in, since no `done` line names its commit.
 //
-// A check under way is not stopped. It runs in the runner's own process group, which a stop of the lane ends whole; a group of
-// its own would outlive that stop. So the wait left is at most that one check's. A hand-in that names the red and does not mend
-// it costs one snapshot, red again and bisected under its own id.
+// A check under way is stopped by the tip's green alone, never by a hand-in, and by its pids (`tip/question.rs`): it runs in the runner's
+// own process group, which a stop of the lane ends whole, while a group of its own would outlive that stop. So a hand-in waits for that
+// one check at most. One that names the red and does not mend it costs one snapshot, red again and bisected under its own id.
 
 use std::path::Path;
 

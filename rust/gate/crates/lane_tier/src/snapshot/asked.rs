@@ -175,7 +175,7 @@ struct Beside<'a> {
 }
 
 // Set as it is dropped, so that a run that panics ends the look at its file too.
-struct Ended<'a>(&'a AtomicBool);
+pub(super) struct Ended<'a>(pub &'a AtomicBool);
 
 impl Drop for Ended<'_> {
     fn drop(&mut self) {

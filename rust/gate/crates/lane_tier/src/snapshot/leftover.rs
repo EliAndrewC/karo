@@ -8,6 +8,8 @@
 // A check refused all the same, by a run nothing here started, has judged nothing. It is asked again once that run is gone ([`asked`]),
 // its refusal taken out of the attempt's file, so no change is charged for it and no search is begun. `make develop-fix` reads its checks
 // the same way.
+//
+// The runner itself ends its check so too, where the search the check belongs to is answered meanwhile ([`stopped`]).
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -115,25 +117,54 @@ pub(super) fn ended_by(common: &Path, signals: &[i32], grace: Duration) -> Resul
         return Ok(());
     };
     let said: Value = serde_json::from_str(&text).unwrap_or_default();
-    let mut living = left(&said);
+    end(common, "leftover", &said, (signals, grace))?;
+    let _ = std::fs::remove_file(&path);
+    Ok(())
+}
+
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
+// Ends the check that runs in the tier's tree now, with a `prefix-stopped` line; its record is left to the run it belongs to. Nothing where
+// none is recorded, or its record is being written.
+//
+// # Errors
+//
+// As [`ended`]'s.
+pub(super) fn stopped(common: &Path) -> Result<(), String> {
+    let text = std::fs::read_to_string(record(common)).unwrap_or_default();
+    let said = serde_json::from_str(&text).unwrap_or_default();
+    end(
+        common,
+        "prefix-stopped",
+        &said,
+        (&[SIGTERM, SIGKILL], GRACE),
+    )
+}
+
+// What still runs of the check `said` records ended by `signals` in turn, each given `grace`, one line of `event` naming it.
+fn end(
+    common: &Path,
+    event: &str,
+    said: &Value,
+    (signals, grace): (&[i32], Duration),
+) -> Result<(), String> {
+    let mut living = left(said);
     if !living.is_empty() {
         let pids: Vec<u32> = living.iter().map(|p| p.pid).collect();
         line(
             common,
-            "leftover",
+            event,
             &json!({"target": said["target"], "tree": said["tree"], "pids": pids}),
         )?;
         for sig in signals {
-            living = signaled(&said, living, (*sig, grace));
+            living = signaled(said, living, (*sig, grace));
         }
         if let Some(p) = living.first() {
             return Err(format!(
-                "the check a killed runner left running ({}, pid {}) did not end - the tier's tree is not moved under it",
+                "the check left running ({}, pid {}) did not end - the tier's tree is not moved under it",
                 said["target"], p.pid
             ));
         }
     }
-    let _ = std::fs::remove_file(&path);
     Ok(())
 }
 

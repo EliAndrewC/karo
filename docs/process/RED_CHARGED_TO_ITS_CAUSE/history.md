@@ -114,3 +114,17 @@
 - **Rejected**: git asked again until it answers: a commit that is gone never answers, and the task filed costs less than a fault lost.
 - **Taken**: `failed_test_run_again_alone` and `mended_red_starts_no_builder` stand as they are. That a run lacks a commit is taken on git's own word alone.
 - **Reopens**: a failure passed over, or a red joined to a repair handed in since, whose run's commit git could not read.
+
+## A red prefix ended as the tip passes (2026-12-30, S2503)
+
+- **Weighed**: a further attempt after F525.T07, S120, S1788, 519 T29 and 497 T44, not enough because other: they say when `staging`'s tip is asked, and its
+  answer was read between prefixes alone. F525.T07 turned down stopping the prefix under way, since a green one moves `develop`; a prefix that has
+  shown a red can move it nowhere, so that reason does not cover it. The cause: the search takes in nothing while a check runs.
+- **Rejected**: every prefix stopped: check-4460's prefix 11 ended green 18 minutes after the tip's pass, and `develop` moved to it.
+- **Rejected**: a `FAILED on` line read as the red: the crates' are printed at the check's end, so it comes no sooner.
+- **Taken**: `mended_red_ends_search`: a quick check red before, or a test that failed twice, is a red shown.
+  Of the four prefixes of 2026-12-28 this spares about 10.6 of 33.9 minutes: check-4457 7.0 of 7.0, check-4462 3.0 of 13.6, check-4463 0.6 of 10.7,
+  check-4461 0 of 2.6 (measured 2026-12-30, method: the tips' and prefixes' attempt files' last writes, and the times in the names of the
+  first failures' kept outputs). The rest passes before the prefix shows any red: S3056 can reach check-4462's 10.5 minutes of it, and no task the
+  12.7 of check-4463 and check-4461, whose snapshots were red in `builder-steps` alone.
+- **Reopens**: a check stopped so that is read as a red; or prefixes that go on past the tip's pass for minutes and then prove red.

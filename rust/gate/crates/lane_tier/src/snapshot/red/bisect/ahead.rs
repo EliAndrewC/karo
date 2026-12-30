@@ -144,6 +144,7 @@ fn stood(
         units: &[],
         checks: &[],
         known: &Runs::default(),
+        watch: None,
     };
     let (crates, others): (Vec<&Red>, Vec<&Red>) = asked.iter().partition(|r| of_crate(r));
     let by_checks = by_checks(t, snap, &with, &units_of(&others), k)?;

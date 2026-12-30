@@ -730,7 +730,7 @@ fn passes(
 }
 
 // The `recheck` line of what `runs` came to on the tip `tip`, begun at `began` and `beside` a search or not: the tip and what was found, in
-// words, where every one is green.
+// words, where every one is green. `read_after` is the minutes from the answer to its reading here.
 fn noted(
     t: &Tier,
     asked: &Asked,
@@ -747,9 +747,9 @@ fn noted(
         t.common,
         crate::moot::RECHECK,
         &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "task": task, "narrowed": asked.narrowed, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": made.ran, "code": made.code, "part": asked.part.is_some(),
-                "beside": beside, "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
+                "beside": beside, "minutes": crate::snapshot::minutes_since(t, began), "read_after": crate::snapshot::asked::minutes(made.ended), "attempt": attempt.to_string_lossy()}),
     )?;
-    if made.code != 0 || made.left {
+    if !made.green() {
         return Ok(None);
     }
     let targets = runs.targets().into_iter().map(|target| {

@@ -392,3 +392,141 @@ fn the_session_is_told_once_of_a_search_that_goes_on() {
     assert_eq!(of(&w, "recheck")[0]["code"], 2);
     assert!(at(&w, "recheck") < at(&w, "eject"));
 }
+
+// A folder beside the clone whose Makefile's `long` names its child in `child`, and runs until it is ended.
+fn long(w: &World) -> PathBuf {
+    let at = w.root.with_extension("make");
+    std::fs::create_dir_all(&at).unwrap();
+    let said = "check-tier:\n\t@:\nlong:\n\t@sleep 60 & echo $$! > child; wait\n";
+    std::fs::write(at.join("Makefile"), said).unwrap();
+    at
+}
+
+// One step of the tier over `checks`, whose prefixes each run `long` after a red: a test that failed twice, or with `quick_red` the quick
+// check. The whole checks started, in order.
+fn cut(w: &World, checks: &[&str], quick_red: bool) -> Vec<String> {
+    let make = long(w);
+    let started = Mutex::new(Vec::new());
+    let run = |tree: &Path, target: &str, attempt: &Path| {
+        if target.contains("AGAIN=") {
+            return ran(tree, target, attempt, (PLAIN.at, false));
+        }
+        let n = {
+            let mut all = started.lock().unwrap();
+            all.push(target.to_owned());
+            all.iter().filter(|t| *t == target).count()
+        };
+        if target != "rust-test" {
+            // a quick check red on a prefix alone
+            return i32::from(quick_red && n > 1);
+        }
+        if n == 1 {
+            let code = ran(tree, target, attempt, (PLAIN.at, false));
+            phase(w, tree);
+            w.hand_in(FIX);
+            return code;
+        }
+        if !quick_red {
+            let passed = json!({"crate": "rust/crate_b", "passed": ["t::two"], "failed": []});
+            let failed = json!({"crate": "rust/crate_b", "passed": [], "failed": ["t::one"]});
+            append(
+                attempt,
+                &format!("rust-checks: AGAIN {passed}\nrust-checks: AGAIN {failed}\n"),
+            );
+        }
+        crate::snapshot::recorded(&w.common, &make, "long", attempt)
+    };
+    let (common, share) = (w.common.clone(), w.sharing());
+    let there = |c: &str| {
+        share();
+        second_tree(&common, c)
+    };
+    let start = w.tip(DEVELOP);
+    let child = make.join("child");
+    let ask = |tree: &Path, target: &str, attempt: &Path| {
+        // the tip answers once the prefix's check runs
+        if git(tree, &["rev-parse", "HEAD"]) != start {
+            wait(&|| child.is_file());
+        }
+        ran(tree, target, attempt, (PLAIN.at, false))
+    };
+    let checks: Vec<String> = checks.iter().map(|c| (*c).to_owned()).collect();
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &|c: &str| brought(&w.common, c),
+        make: &run,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+        second: Some(Second {
+            tree: &there,
+            make: &ask,
+            look: Duration::from_millis(5),
+        }),
+    };
+    let began = Instant::now();
+    step(&tier, &mut None).unwrap();
+    // the check would sleep a minute: it was ended, and its child with it
+    assert!(began.elapsed() < Duration::from_secs(50));
+    let pid = std::fs::read_to_string(&child).unwrap();
+    let stat = std::fs::read_to_string(format!("/proc/{}/stat", pid.trim()));
+    assert!(!stat.is_ok_and(|s| !s.contains(") Z ")));
+    std::fs::remove_dir_all(&make).unwrap();
+    started.into_inner().unwrap()
+}
+
+// The tip passes while a prefix's check runs on, the prefix red already, in a test that failed twice or in a quick check before it. The
+// check is ended, no further prefix is run, nothing is put out, and the tree is left clean.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn the_check_of_a_red_prefix_is_ended_as_the_tip_passes() {
+    for (checks, quick) in [
+        (&["rust-test"][..], false),
+        (&["taken-ids", "rust-test"][..], true),
+    ] {
+        let w = chain(&format!("check-question-cut-{quick}"));
+        let started = cut(&w, checks, quick);
+        assert_eq!(started.len(), 2 * checks.len(), "{started:?}");
+        assert_eq!(rechecked(&w), (0, true));
+        assert!(of(&w, "recheck")[0]["read_after"].is_number());
+        let ended = of(&w, "prefix-stopped");
+        assert!(!ended.is_empty());
+        assert_eq!(ended[0]["target"], "long");
+        assert!(of(&w, "eject").is_empty());
+    }
+}
+
+// The tip passes while a prefix still green is run: its check goes on to its end, and `develop` moves to it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn the_check_of_a_green_prefix_goes_on_past_the_tip_s_pass() {
+    let w = chain("check-question-on");
+    let start = w.tip(DEVELOP);
+    let slow = |n| {
+        if n == 1 {
+            w.hand_in(FIX);
+        } else {
+            // long enough for the tip's answer, and many looks at it
+            wait(&|| {
+                let said = w.common.join("karo-lane/attempts");
+                let files = std::fs::read_dir(said).into_iter().flatten().flatten();
+                let mut texts = files.filter_map(|f| std::fs::read_to_string(f.path()).ok());
+                texts.any(|t| t.contains("BY NAME") && t.contains("\"passed\":[\"t::one\"]"))
+            });
+            std::thread::sleep(Duration::from_millis(200));
+        }
+    };
+    let case = Case {
+        meanwhile: &slow,
+        ..PLAIN
+    };
+    assert_eq!(stepped(&w, &case).0, 2);
+    assert_eq!(rechecked(&w), (0, true));
+    assert_ne!(w.tip(DEVELOP), start);
+    assert_eq!(of(&w, "moved").len(), 1);
+    assert!(of(&w, "prefix-stopped").is_empty());
+}

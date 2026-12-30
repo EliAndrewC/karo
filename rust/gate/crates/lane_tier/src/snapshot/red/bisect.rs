@@ -1,8 +1,8 @@
 // The bisection of a red snapshot (`red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop` moved on each green one outside a
 // span, and the first red change charged. Two things end the search early. One is a hand-in on `staging` that mends the red
 // (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. A fix that names
-// nothing is asked for beside the prefixes and before the charge, by its green (`tip/question.rs`). The other is a
-// prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
+// nothing is asked for beside the prefixes and before the charge, by its green (`tip/question.rs`), which ends a red prefix's check too.
+// The other is a prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
 //
 // A prefix red only in other tests is not red for the search (`lane_base`'s `attribute/another.rs`). Where none of the tests it
 // fails is one the snapshot fails, a later change cured them, so the search goes on past it as past a green one; `develop` is not
@@ -30,7 +30,7 @@ use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
-use super::tip::question::Asker;
+use super::tip::question::{Asker, Timed, Watch};
 use super::tip::Answered;
 use super::{
     ejectable, files_of, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck,
@@ -83,6 +83,8 @@ struct With<'a> {
     units: &'a [String],
     checks: &'a [String],
     known: &'a Runs,
+    // what stops a check once the tip has passed, where one asks it beside these runs
+    watch: Option<&'a Watch<'a>>,
 }
 
 // `develop` as the search moves it: its tip, and the last green prefix it took. The two differ where a spec-only filing was
@@ -120,6 +122,8 @@ pub(super) fn bisect(
     let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
     let part = snap.part.map(|p| p.runs.targets());
+    let watch =
+        |red: bool, attempt: &Path, run: &dyn Fn() -> Timed| asker.watched(red, attempt, run);
     let with = With {
         lane,
         spans: &spans,
@@ -128,6 +132,7 @@ pub(super) fn bisect(
         units,
         checks: part.as_deref().unwrap_or(t.checks),
         known: &known,
+        watch: Some(&watch),
     };
     let mut develop = Develop {
         tip: snap.d.to_owned(),
@@ -709,7 +714,16 @@ fn checked(
             }
             let before = read().len();
             let words = untested::words(&target, snap.since);
-            let (c, said) = crate::snapshot::timed(t, tree, &words, attempt);
+            let run = || crate::snapshot::timed(t, tree, &words, attempt);
+            let ((c, said), mended) = match with.watch {
+                Some(watch) => watch(!red.is_empty(), attempt, &run)?,
+                None => (run(), None),
+            };
+            // the check was stopped, its prefix red already
+            if let Some(f) = mended {
+                let _ = git(tree, &["reset", "-q", "--hard"]);
+                return Err(End::Fixed(f));
+            }
             ran.push(said);
             // a reported check's red turns no prefix red: the bisection would charge it to the first change that runs the check
             if c != 0 && !of.iter().any(|o| REPORTED.contains(&o.as_str())) {
@@ -798,6 +812,7 @@ pub(super) fn stands_before(
         units: &suites,
         checks: &hooks,
         known: &Runs::default(),
+        watch: None,
     };
     let red_of = |with: &With, run: Run, asked: Vec<String>| -> Result<Vec<String>, String> {
         match prefix(t, snap, with, k, run) {
