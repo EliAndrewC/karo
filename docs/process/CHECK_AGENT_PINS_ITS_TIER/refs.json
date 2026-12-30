@@ -102,6 +102,8 @@
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
