@@ -1054,6 +1054,14 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "tests/hooks"
     },
     {
