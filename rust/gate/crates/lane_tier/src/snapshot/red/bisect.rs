@@ -680,6 +680,7 @@ impl Checked {
 // check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes. They run in a
 // snapshot's order, the quick ones first (`order.rs`). Where one of those is red, the ones that can compile are asked only if the snapshot
 // is red in one of them, and then by its red crates and suites alone ([`compiling`]): the prefix is not green, and that is all it can tell.
+// Where the quick ones pass, the red crates the prefix changed go before the whole, which is not run where one is red (`bisect/sooner.rs`).
 fn checked(
     t: &Tier,
     snap: &Snap,
@@ -698,13 +699,23 @@ fn checked(
         let ask = |c: &String| (named::target(c, with.units), vec![c.clone()]);
         checks.iter().map(ask).collect()
     };
-    for quick in [true, false] {
-        let asks = match (quick, red.is_empty() || snap.part.is_some()) {
-            (true, _) => whole(&order.quick),
-            (false, true) => whole(&order.slow),
-            (false, false) => {
-                compiling(t, snap, tree, &order.slow).unwrap_or_else(|red| whole(&red))
+    let mut then = None;
+    for stage in [Stage::Quick, Stage::Sooner, Stage::Slow] {
+        let green = red.is_empty();
+        let asks = match stage {
+            Stage::Quick => whole(&order.quick),
+            Stage::Sooner if green => {
+                let sooner = sooner::of(t, snap, tree, &order.slow);
+                sooner.map_or_else(Vec::new, |s| {
+                    then = Some(s.then);
+                    s.first
+                })
             }
+            Stage::Sooner => Vec::new(),
+            Stage::Slow if green || snap.part.is_some() => whole(&order.slow),
+            Stage::Slow => then.take().unwrap_or_else(|| {
+                compiling(t, snap, tree, &order.slow).unwrap_or_else(|red| whole(&red))
+            }),
         };
         for (target, of) in asks {
             // the red mended on `staging` meanwhile ends the search, the tree left clean
@@ -742,6 +753,13 @@ fn checked(
         ran,
         silent,
     })
+}
+
+// The parts of a prefix's run, in their order.
+enum Stage {
+    Quick,
+    Sooner,
+    Slow,
 }
 
 // A target asked of a prefix, and the checks that its red is a red of.
@@ -900,6 +918,7 @@ mod base;
 pub(super) mod beyond;
 mod brought;
 pub(super) mod placed;
+mod sooner;
 
 #[cfg(test)]
 mod tests;

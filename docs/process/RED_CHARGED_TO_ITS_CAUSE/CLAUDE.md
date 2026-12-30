@@ -46,8 +46,9 @@ set by running prefixes of it.
   the same checks again, but for the review gate, until they name none.
 - `mended_red_ends_search`: promotion's search ends, with nothing put out, once `staging` holds a hand-in naming the red or passes the red's
   own failed tests or quick checks. Both are asked from the search's start, the tests by name and beside it in the second tree. The tip's
-  pass ends a prefix's check under way once that prefix has shown a red; one still green goes on, since it may move `develop`. Nothing is put
-  out before `staging`'s tip has answered.
+  pass ends a prefix's check under way once that prefix has shown a red; one still green goes on, since it may move `develop`. A prefix that
+  changed a red crate's own files is asked that crate before the whole check, which is not run where the crate is red. Nothing is put out
+  before `staging`'s tip has answered.
 - `mend_tried_before_ejection`: before promotion puts out the change at fault, a later commit on `staging` that touches its files is tried
   with it, over the change's own red. Where that passes, both stay.
 - `mended_red_starts_no_builder`: before a red costs a builder, its tests are run on `staging`'s tip, where such a run can answer it; where

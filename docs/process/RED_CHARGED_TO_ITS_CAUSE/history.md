@@ -128,3 +128,18 @@
   first failures' kept outputs). The rest passes before the prefix shows any red: S3056 can reach check-4462's 10.5 minutes of it, and no task the
   12.7 of check-4463 and check-4461, whose snapshots were red in `builder-steps` alone.
 - **Reopens**: a check stopped so that is read as a red; or prefixes that go on past the tip's pass for minutes and then prove red.
+
+## A prefix asked the red crates it changed first (2026-12-30, S3056)
+
+- **Weighed**: a further attempt after S2503, not enough because other: it ends a prefix that has shown its red, and a prefix shows it only at the
+  end of the whole check. Which red crates go first: all of them, or those the prefix changed.
+- **Rejected**: all of them on every prefix, as the task asked: of 110 prefixes in 38 searches from 2026-12-23 to 2026-12-29, 63 were green, and
+  their whole check never asked 46 of the 85 red crates. It would add up to 134 minutes there and spare about 41 on the 47 red ones.
+- **Rejected**: the crates it changed alone, the rest left unasked after a red: the change is charged by the crates its prefix's output shows, so
+  one left out would be searched for again.
+- **Rejected**: these runs with `KARO_RUST_FRESH=1`: the whole stands on a kept green, and 8 green crates would be run again for it.
+- **Taken**: `mended_red_ends_search`: first the red crates whose own files the prefix changed; once one is red, the other red crates that rest on its
+  changes and the red suites, and no whole. 29 of the 47 red prefixes had such a crate red: about 29 of their 121 minutes, or 4 a day
+  (measured 2026-12-30, method: the `run` rows with their attempt files, a crate's run taken at its median in the `recheck` rows or 1.2 minutes,
+  and no longer than the whole; the prefix's files by `git diff` from the last `moved` row's commit).
+- **Reopens**: a change charged with less than its red for a crate its prefix was not asked; or first runs that are green more often than red.

@@ -146,6 +146,10 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/sooner.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/fixed.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
     },
@@ -322,6 +326,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/sooner.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/filed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/fixed.rs",
@@ -357,6 +362,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/shared.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/shut_in.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/sooner.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/with_mend.rs",
@@ -808,6 +814,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "S2612"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "S3056"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
@@ -1348,6 +1358,10 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/sooner.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
     },
@@ -1574,6 +1588,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/shut_in.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.standing_red_told_with_fix"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/sooner.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs",

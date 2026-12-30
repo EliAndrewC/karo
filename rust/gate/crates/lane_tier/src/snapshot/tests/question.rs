@@ -414,9 +414,14 @@ fn cut(w: &World, checks: &[&str], quick_red: bool) -> Vec<String> {
         let n = {
             let mut all = started.lock().unwrap();
             all.push(target.to_owned());
-            all.iter().filter(|t| *t == target).count()
+            // a run of the red crate alone is one of the check's
+            all.iter().filter(|t| named(t) == named(target)).count()
         };
-        if target != "rust-test" {
+        if quick_red && target.contains("CRATE=") {
+            // the red crate passes, so its prefix is asked every check
+            return 0;
+        }
+        if named(target) != "rust-test" {
             // a quick check red on a prefix alone
             return i32::from(quick_red && n > 1);
         }
@@ -490,7 +495,13 @@ fn the_check_of_a_red_prefix_is_ended_as_the_tip_passes() {
     ] {
         let w = chain(&format!("check-question-cut-{quick}"));
         let started = cut(&w, checks, quick);
-        assert_eq!(started.len(), 2 * checks.len(), "{started:?}");
+        let own = "rust-test CRATE=rust/crate_b";
+        let prefix = if quick {
+            [&[own], checks].concat()
+        } else {
+            vec![own]
+        };
+        assert_eq!(started, [checks, &prefix[..]].concat());
         assert_eq!(rechecked(&w), (0, true));
         assert!(of(&w, "recheck")[0]["read_after"].is_number());
         let ended = of(&w, "prefix-stopped");
