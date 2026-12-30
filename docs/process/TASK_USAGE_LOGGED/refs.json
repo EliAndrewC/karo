@@ -1002,11 +1002,35 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3083"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S3084"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S3099"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3101"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3105"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3108"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/why.md",
