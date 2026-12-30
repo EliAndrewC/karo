@@ -196,9 +196,9 @@ fn narrower(step: &str, key: &str, noted: &[String]) -> Filing {
     Filing {
         key: format!("builder-step-notes-{key}"),
         mark: format!("a builders' step its reader would narrow: {step}"),
-        title: format!("the builders' step {step:?}: cut what is said or done twice, and ask of few what only few need, as its reader noted"),
+        title: format!("the builders' step {step:?} is narrowed, as its reader noted"),
         note: noted.join("; "),
-        asks: "It is done when each note is cut, moved to those it is for, or answered with why it stays.".to_owned(),
+        asks: "Cut what is said or done twice, and ask of few what only few need. It is done when each note is cut, moved to those it is for, or answered with why it stays.".to_owned(),
         rule: "serves BUILDER_STEP_WEIGHED.reader_notes_filed".to_owned(),
         ..Filing::default()
     }
@@ -207,19 +207,19 @@ fn narrower(step: &str, key: &str, noted: &[String]) -> Filing {
 // The task for a step that `develop` took and that its reader refused, or that nobody could be got to read.
 fn task(step: &str, key: &str, refused: bool) -> Filing {
     let (what, asks) = if refused {
-        ("its reader refused it once develop held it: take it out of the builders", "It is done when no builder runs the step, or a reader has adopted a row with other answers.")
+        ("is taken out, since its reader refused it", "Its reader refused it once develop held it. It is done when no builder runs the step, or a reader has adopted a row with other answers.")
     } else {
         (
-            "no reader gave a verdict on it, and develop holds it: have it read",
-            "It is done when its row holds a reader's verdict (make builder-step-judged).",
+            "is read, since nobody gave a verdict on it",
+            "No reader gave one, and develop holds it. It is done when its row holds a reader's verdict (make builder-step-judged).",
         )
     };
     Filing {
         key: format!("builder-step-{key}"),
         mark: format!("a builders' step no reader adopted: {step}"),
-        title: format!("the builders' step {step:?} of {PATH}: {what}"),
+        title: format!("the builders' step {step:?} {what}"),
         note: format!(
-            "the row's answers are {key}; the lane's log has its readers' ends as {JUDGED}"
+            "a row of {PATH}, whose answers are {key}; the lane's log has its readers' ends as {JUDGED}"
         ),
         asks: asks.to_owned(),
         rule: "serves BUILDER_STEP_WEIGHED.row_judged".to_owned(),

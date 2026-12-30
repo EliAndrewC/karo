@@ -24,7 +24,9 @@ fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
     batch(&w, 200.0, "rust/c/b.rs", "");
     assert_eq!(filer.count(), 1);
     let title = filer.told(0, "TASK_TITLE").unwrap();
-    assert!(title.starts_with("on 2026-12-24 the coordinating session was woken 20.0 times"));
+    assert!(title.ends_with(" on 2026-12-24"));
+    let about = filer.told(0, "TASK_DESCRIPTION").unwrap();
+    assert!(about.starts_with("The session was woken 20.0 times"));
     let section = w.common.join("karo-lane/busy-day.md");
     let text = std::fs::read_to_string(section).unwrap();
     assert!(text.contains("\nwatch: coordinator-day\n") && text.contains("\na table\n"));

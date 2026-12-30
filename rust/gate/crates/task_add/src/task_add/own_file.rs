@@ -499,6 +499,16 @@ pub(super) fn cli(
     let (title, waits_on) = waits_of(asks, &line, (&home, housed));
     let (mut tags, words, warned) = tags(&title);
     let (title, description) = task_words::parted(&words);
+    let (title, clause) = super::waits::apart(title);
+    let title = title.as_str();
+    let owed: &[&str] = if description.is_empty() {
+        &["DESCRIPTION"]
+    } else {
+        &[]
+    };
+    asks.or(super::parts::held(title, description), owed, || ());
+    let description = format!("{description} {clause}");
+    let description = description.trim();
     // all that names a file or quotes the GM
     let whole = format!("{line} {asked_of}");
     // the SECTION= file, "" where none is given; one that does not read is refused below, where the text is written

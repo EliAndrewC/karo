@@ -23,7 +23,8 @@ use karo_gate_plan::plan::folded;
 use karo_lane::lane_log::kept::pool_lines;
 use karo_os::change_kind;
 use karo_records::features::tasks::{done_text, id_key};
-use karo_records::features::{task_file, task_view};
+use karo_records::features::{task_file, task_view, task_words};
+use karo_text::task_parts::{described, titled};
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
 // files - by its [`id_key`]: a quoted id taken too, so a new box never reuses a name the record already gives.
@@ -168,13 +169,20 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     let kept = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
     let mut files = vec![(path.clone(), kept)];
     for (id, note) in &boxes {
-        let title = format!(
+        let (short, more) = task_words::parted(&note.finding);
+        let short = titled(short);
+        let whole = format!(
             "{} (folded into {task} late, {}: kept open at its tick, 477 T37)",
-            note.finding, note.who
+            format!("{} {more}", task_words::parted(&note.finding).0).trim_end(),
+            note.who
         );
+        let about = described(&whole);
+        let title = task_words::joined(&short, &about);
+        // what is cut from the description stands in the file's text
+        let rest = if about == whole { "" } else { &*whole };
         // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
         out += &format!("- [ ] {id} {title}\n");
-        files.push(own_file(&path, id, (&title, work, &kind)));
+        files.push(own_file(&path, id, (&short, &about, rest), (work, &kind)));
     }
     Ok(Split {
         text: out,
@@ -183,9 +191,14 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     })
 }
 
-// The file of the new task `id`, `title` its title, `work` and `kind` its host's type and kind, beside its host's at `host`: where it goes
+// The file of the new task `id`, `title` its title, `about` its description, `rest` its text, `work` and `kind` its host's type and kind, beside its host's at `host`: where it goes
 // and what it holds.
-fn own_file(host: &Path, id: &str, (title, work, kind): (&str, &str, &str)) -> (PathBuf, String) {
+fn own_file(
+    host: &Path,
+    id: &str,
+    (title, about, rest): (&str, &str, &str),
+    (work, kind): (&str, &str),
+) -> (PathBuf, String) {
     let name = host.file_name().unwrap_or_default().to_string_lossy();
     // `F498.T06.md` gives `F498.T06a`, and a standalone task's file is named by its id alone
     let id = name
@@ -195,11 +208,12 @@ fn own_file(host: &Path, id: &str, (title, work, kind): (&str, &str, &str)) -> (
     let fields = [
         ("id", id.as_str()),
         ("title", title),
+        (task_file::DESCRIPTION, about),
         (task_file::TYPE, work),
         ("kind", kind),
         ("research", "rendering"),
     ];
-    let text = task_file::written(&fields, "");
+    let text = task_file::written(&fields, rest);
     (host.with_file_name(format!("{id}.md")), text)
 }
 

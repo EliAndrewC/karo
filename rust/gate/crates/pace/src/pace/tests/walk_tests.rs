@@ -275,7 +275,7 @@ fn a_step_whose_task_is_open_is_not_asked_of_and_one_unanswered_is_filed() {
         .iter()
         .find(|f| f.mark.ends_with("the step make pace"));
     let title = &pace.unwrap().title;
-    assert!(title.contains("make pace took standalone S2 120.0 s by the clock in 1 runs, and it has no row, and the look's reader gave no answer"), "{title}");
+    assert!(title.starts_with("the step make pace is past"), "{title}");
     // the row's task is closed since, and the answer's is open
     w.file("specs/closed/standalone-tasks/S2288.md", "done\n");
     w.commit("S2288 closed");

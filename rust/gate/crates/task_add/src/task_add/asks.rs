@@ -68,7 +68,11 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("FIGURES", "TASK_FIGURES", "<each figure and its method>"),
     ("POPULATION", "TASK_POPULATION", "<what is counted>"),
     ("BEFORE", "TASK_BEFORE", "<what it must run before>"),
-    ("DESCRIPTION", "TASK_DESCRIPTION", ""),
+    (
+        "DESCRIPTION",
+        "TASK_DESCRIPTION",
+        "<enough to understand it and to know a duplicate, to 800 characters>",
+    ),
     ("DETAILS", "TASK_DETAILS", ""),
     ("FILES", "TASK_FILES", ""),
     ("WAITS", "TASK_WAITS", ""),

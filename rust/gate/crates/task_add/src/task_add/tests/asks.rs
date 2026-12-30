@@ -39,7 +39,7 @@ pub(super) fn last(said: &crate::Reply) -> &str {
 }
 
 // What a filing by hand is asked for a title that names a hook and a time, less its home.
-const ASKED: [&str; 10] = [
+const ASKED: [&str; 11] = [
     "KIND='<",
     "PRIORITY='<",
     "BLOCKING='<",
@@ -50,10 +50,11 @@ const ASKED: [&str; 10] = [
     "SORT='<",
     "SPEEDUP='<",
     "RULE='<",
+    "DESCRIPTION='<",
 ];
 
 // The answers that file it.
-pub(super) const ANSWERS: [(&str, &str); 10] = [
+pub(super) const ANSWERS: [(&str, &str); 11] = [
     ("TASK_KIND", "local/tooling"),
     ("TASK_PRIORITY", "no"),
     ("TASK_BLOCKING", "0"),
@@ -64,6 +65,7 @@ pub(super) const ANSWERS: [(&str, &str); 10] = [
     ("TASK_SORT", "changed"),
     ("TASK_SPEEDUP", "no: it tells what a fault cost"),
     ("TASK_RULE", "none: a test's own task"),
+    ("TASK_DESCRIPTION", "why"),
 ];
 
 // Would catch: a filing refused once for each field it lacks, and one that is asked for a field only after another is given.
@@ -80,7 +82,7 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let homes = "make task-add F='<feature, or standalone>' KIND='<";
     assert!(line.starts_with(homes), "{line}");
     let places = ASKED.iter().filter(|p| line.contains(*p)).count();
-    assert_eq!((places, line.matches("='<").count()), (10, 13), "{line}");
+    assert_eq!((places, line.matches("='<").count()), (11, 14), "{line}");
     assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
     let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
     assert!(said.stderr.starts_with(all), "{}", said.stderr);
@@ -89,8 +91,8 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
         "{}",
         said.stderr
     );
-    // the thirteen places are told by nine refusals: a type with its sort, the code with its minutes, and a speed-up with its figure and its need
-    assert_eq!(said.stderr.matches("\n- ").count(), 9, "{}", said.stderr);
+    // the fourteen places are told by ten refusals: a type with its sort, the code with its minutes, and a speed-up with its figure and its need
+    assert_eq!(said.stderr.matches("\n- ").count(), 10, "{}", said.stderr);
     assert_eq!(changed(&root), before);
     // any one left out is the one that is asked for
     for (at, (var, _)) in ANSWERS.iter().enumerate() {
@@ -152,7 +154,7 @@ fn what_is_given_and_wrong_is_told_with_the_rest() {
         assert!(said.stderr.contains(why), "{why}: {}", said.stderr);
     }
     assert!(!said.stderr.contains("(waits: ...)"), "{}", said.stderr);
-    assert_eq!(last(&said), "make task-add F='9009' SECTION='gone.md' PRIORITY='no' RESEARCH='web' LANDS_CODE='none' TYPE='Other' SORT='<the sort of work>' TITLE='[kind: huge/map] (waits: T07 lands) x'");
+    assert_eq!(last(&said), "make task-add F='9009' SECTION='gone.md' PRIORITY='no' RESEARCH='web' LANDS_CODE='none' TYPE='Other' SORT='<the sort of work>' DESCRIPTION='<enough to understand it and to know a duplicate, to 800 characters>' TITLE='[kind: huge/map] (waits: T07 lands) x'");
 }
 
 // Would catch: a value that the shell or make changes on its way back in, and a flag or an escape lost from the line.
@@ -175,7 +177,7 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' BUGFIX='<severity> <day it happened>' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' NEEDED='<what goes wrong if it is never run again; until what, or for good; out if no speed-up>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' BUGFIX='<severity> <day it happened>' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' NEEDED='<what goes wrong if it is never run again; until what, or for good; out if no speed-up>' RULE='<serves, changes or adds IDENT.rule, or none: why>' DESCRIPTION='<enough to understand it and to know a duplicate, to 800 characters>' BENEFIT_OK='nobody has counted it' PERF='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 
@@ -279,7 +281,7 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
     super::research::judged(&root);
     let nine = ["9001"];
     let docs = by_hand(&root, &nine, "a page", &[("TASK_KIND", "docs/tooling")]);
-    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
+    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' DESCRIPTION='<enough to understand it and to know a duplicate, to 800 characters>' TITLE='a page'");
     let speed = by_hand(&root, &nine, "a page", &[("TASK_KIND", "speed/tooling")]);
     for place in ["BLOCKING='<", "BENEFIT='<", "LANDS_CODE='<"] {
         assert!(last(&speed).contains(place), "{}", speed.stderr);
@@ -292,7 +294,11 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
         ("TASK_POPULATION", "b"),
         ("TASK_BEFORE", "c"),
     ];
-    let typed = [("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    let typed = [
+        ("TASK_TYPE", "Lane"),
+        ("TASK_SORT", "changed"),
+        ("TASK_DESCRIPTION", "why"),
+    ];
     let twice = [&twice[..], &checked, &typed].concat();
     let title = "[regresses: T01] a page";
     let wrong = by_hand(&root, &nine, title, &twice);

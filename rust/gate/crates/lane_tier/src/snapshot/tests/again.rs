@@ -157,12 +157,11 @@ fn each_test_that_passed_again_is_a_task_of_its_own_and_develop_has_moved() {
         assert_eq!(filer.told(n, "TASK_PRIORITY").as_deref(), Some("no"));
         assert_eq!(filer.told(n, "TASK_FILES").as_deref(), Some("rust/c"));
         let title = filer.told(n, "TASK_TITLE").unwrap();
-        assert!(
-            title.starts_with(&format!(
-                "`{test}` in rust/c fails now and then: in check-1"
-            )),
-            "{title}"
-        );
+        // its words in form, whatever the test is named
+        let words = format!("`{test}` in rust/c fails now and then");
+        assert_eq!(title, karo_text::task_parts::titled(&words));
+        let about = filer.told(n, "TASK_DESCRIPTION").unwrap();
+        assert!(about.contains(test) && about.starts_with("In check-1"));
     }
     let dir = kept(&w, "check-1");
     let first = std::fs::read_to_string(dir.join("0-first.txt")).unwrap();
@@ -285,7 +284,7 @@ fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
     let section = kept(&w, "check-1").join("0.md");
     for part in [
         "(exit 2: the last word)",
-        "make task-add PRIORITY=\"no\" TITLE=\"\\`t::held\\` in rust/c",
+        "make task-add PRIORITY=\"no\" TITLE=\"\\`t.held\\` in rust/c",
         &format!("FORM=file SECTION=\"{}\"", section.display()),
     ] {
         assert!(line.contains(part), "{part}: {line}");

@@ -53,3 +53,19 @@ fn a_carried_finding_that_names_documents_alone_is_filed_as_docs() {
         assert_eq!(kinded(code), format!("[kind: local/tooling] {code}"));
     }
 }
+
+// Would catch a finding whose title `make task-add` refuses, or whose words past a description's length are lost.
+// Asserts TASK_IS_ITS_OWN_FILE.form_refused.
+#[test]
+fn a_finding_is_filed_in_form_and_a_long_one_whole_in_its_details() {
+    let text = "[domain: map] a::b in rust/a.rs:9 says ten: it is nine";
+    let title = super::worded(text, &format!("the tier review: {text}"));
+    let want = "a.b in rust/a.rs.9 says ten - it is nine";
+    let told = "the tier review: [domain: map] a::b in rust/a.rs:9 says ten: it is nine";
+    assert_eq!(super::in_parts(&title), (want, told.to_owned(), ""));
+    let long = format!("a slip: {}", "word ".repeat(200).trim_end());
+    let title = super::worded(&long, &long);
+    let (short, about, details) = super::in_parts(&title);
+    assert_eq!(karo_text::task_parts::faults(short, &about), [""; 0]);
+    assert_eq!(details, long);
+}

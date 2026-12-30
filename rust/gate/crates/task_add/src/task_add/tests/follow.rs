@@ -71,7 +71,7 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
         &words(&["9001"]),
         &root,
         "a second finding",
-        &parents,
+        (&parents, ""),
         &super::env_of(&[]),
     );
     assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);

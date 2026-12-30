@@ -104,7 +104,9 @@ fn committed_alone(dir: &Path) {
     let ok = said.contains(line) && said.contains("make file-staged COMMITTED=1");
     assert!(ok, "{said}");
     let head = git(dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
-    let ok = head.contains("- [ ] T09 the tier review of batch lane-125: finding f2");
+    let ok = head.contains(
+        "- [ ] T09 no after figure [description] the tier review of batch lane-125: finding f2",
+    );
     assert!(ok, "{head}");
     assert!(head.contains("- [ ] T01 a\n"), "{head}");
     assert!(
@@ -275,7 +277,7 @@ fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alon
     let ok = said.contains("  committed alone on the tree's HEAD as ");
     assert!(ok, "{said}");
     let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
-    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
+    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 no after figure [description] the tier review of batch lane-125: finding f2";
     let ok = head.starts_with(want) && head.ends_with("\n- [ ] GM review");
     assert!(ok, "{head}");
     assert!(!head.contains("T08"), "{head}");
@@ -314,7 +316,7 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     let committed = said.contains("  committed alone on the tree's HEAD as ");
     assert!(committed, "{said}");
     let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
-    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
+    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 no after figure [description] the tier review of batch lane-125: finding f2";
     let ok = head.starts_with(want) && head.ends_with("\n- [ ] GM review");
     assert!(ok, "{head}");
     let plan = git(&dir, &["show", "HEAD:specs/open/features/461-x/plan.md"]);
@@ -419,7 +421,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     let ok = said.contains("  committed alone on the tree's HEAD as ");
     assert!(ok, "{said}");
     let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
-    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
+    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 no after figure [description] the tier review of batch lane-125: finding f2";
     assert!(head.starts_with(want) && !head.contains("T03"), "{head}");
     assert_eq!(
         git(

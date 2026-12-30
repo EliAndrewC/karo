@@ -30,6 +30,14 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/look.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
@@ -95,6 +103,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/parts.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/parts.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
@@ -118,6 +130,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.subject_asked"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/waits.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_withdraw.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -132,6 +148,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
@@ -192,6 +212,18 @@
     {
       "file": "rust/guard/shared/records/src/features/work_type.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/text/src/task_parts.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/guard/shared/text/src/task_parts.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.three_parts"
+    },
+    {
+      "file": "rust/guard/shared/text/src/task_parts.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
       "file": "scripts/make/tasks.mk",
@@ -320,10 +352,12 @@
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
+    "rust/gate/crates/task_add/src/task_add/waits.rs",
     "rust/gate/crates/task_add/src/task_withdraw.rs",
     "rust/gate/crates/task_add/src/task_withdraw/tests.rs",
     "rust/gate/crates/task_base/src/open_tasks.rs",
     "rust/gate/crates/task_base/src/open_tasks/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/late/tests.rs",
     "rust/gate/programs/rest/src/find/tests.rs",
     "rust/guard/shared/lane/src/class_tags/severity.rs",
     "rust/guard/shared/lane/src/class_tags/severity/tests.rs",
@@ -347,6 +381,7 @@
     "rust/guard/shared/records/src/features/tasks/open_lines/tests.rs",
     "rust/guard/shared/records/src/features/work_type.rs",
     "rust/guard/shared/records/src/features/work_type/tests.rs",
+    "rust/guard/shared/text/src/task_parts.rs",
     "scripts/make/tasks.mk",
     "tests/hooks/task-files.sh"
   ],
@@ -498,6 +533,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S3110"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S3111"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -729,7 +768,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "rust/guard/shared/records/src/features/task_words.rs"
+      "name": "rust/guard/shared/text/src/task_parts.rs"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -814,6 +853,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S3110"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S3111"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -2767,6 +2810,10 @@
   "rules": [
     {
       "file": ".claude/workflows/close-out.js",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
@@ -2890,8 +2937,16 @@
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/look.rs",
@@ -2991,6 +3046,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/parts.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/parts.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
@@ -3063,6 +3122,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.purpose_asked"
     },
     {
@@ -3110,6 +3173,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/waits.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_withdraw.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -3126,6 +3193,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/late/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
       "file": "rust/gate/programs/rest/src/find/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
@@ -3140,6 +3211,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.purpose_asked"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
@@ -3240,6 +3315,14 @@
     {
       "file": "rust/guard/shared/records/src/features/work_type/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/text/src/task_parts.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/guard/shared/text/src/task_parts.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
       "file": "scripts/make/tasks.mk",

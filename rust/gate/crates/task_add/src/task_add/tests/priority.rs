@@ -31,8 +31,15 @@ impl World {
 
     fn add(&self, args: &[&str], title: &str, more: &[(&str, &str)]) -> Reply {
         let code = ("TASK_LANDS_CODE", "the gate's code");
+        // a quotation of the GM's has a colon, so the words stand in the description
+        let (title, about) = if title.contains(':') {
+            ("the one task", title)
+        } else {
+            (title, "why")
+        };
         let env = [
             &[
+                ("TASK_DESCRIPTION", about),
                 ("TASK_KIND", KIND),
                 ("TASK_RESEARCH", "rendering"),
                 code,

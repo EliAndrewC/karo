@@ -25,6 +25,7 @@ use karo_gate_land_base::branches::{short, STAGING};
 use karo_os::tool::{ask, Said};
 use karo_records::features::lookup::{home, Kind};
 use karo_text::layout::Layout;
+use karo_text::task_parts::{described, titled};
 use serde_json::{json, Value};
 
 use self::ran::{Case, Ran};
@@ -339,9 +340,11 @@ fn filing(
     }
     let text = text(batch.id, test, cases, (held, &changes));
     at(section, std::fs::write(section, text))?;
-    let title = format!("`{name}` in {krate} fails now and then: in {} it failed and then passed when run again alone, so what makes it fail is found and mended", batch.id);
+    let title = titled(&format!("`{name}` in {krate} fails now and then"));
+    let about = described(&format!("In {} the test `{name}` of {krate} failed and then passed when run again alone, so what makes it fail is found and mended.", batch.id));
     env.extend([
         ("TASK_TITLE", title),
+        ("TASK_DESCRIPTION", about),
         ("TASK_KIND", "local/tooling".to_owned()),
         ("TASK_BLOCKING", "0".to_owned()),
         ("TASK_TYPE", "Check".to_owned()),

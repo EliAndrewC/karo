@@ -10,15 +10,16 @@ use super::{cli_wrote_with, process_env, wrote, Env, Reply};
 // builder filed does.
 pub const PARENTS: &str = "KARO_TASK_ADD_PARENTS";
 
-// [`super::cli_wrote`] for a filing whose parents are `parents` beside its tree's.
+// [`super::cli_wrote`] for a filing whose parents are `parents` beside its tree's, and whose details are `details`.
 #[must_use]
 pub fn cli_wrote_by(
     words: &[String],
     cwd: &Path,
     title: &str,
     parents: &[String],
+    details: &str,
 ) -> (Reply, wrote::Wrote) {
-    cli_wrote_by_with(words, cwd, title, parents, &process_env)
+    cli_wrote_by_with(words, cwd, title, (parents, details), &process_env)
 }
 
 // [`cli_wrote_by`] with the environment read through `env`.
@@ -26,16 +27,16 @@ pub(super) fn cli_wrote_by_with(
     words: &[String],
     cwd: &Path,
     title: &str,
-    parents: &[String],
+    (parents, details): (&[String], &str),
     env: Env,
 ) -> (Reply, wrote::Wrote) {
     let named = parents.join(", ");
-    cli_wrote_with(words, cwd, title, &|k| {
-        if k == PARENTS {
-            Some(named.clone())
-        } else {
-            env(k)
-        }
+    cli_wrote_with(words, cwd, title, &|k| match k {
+        PARENTS => Some(named.clone()),
+        "TASK_DETAILS" => Some(details.to_owned()),
+        // the carry has asked it of the whole finding, and folded a trivial one
+        super::trivial::ESCAPE => Some("the review's carry has asked".to_owned()),
+        _ => env(k),
     })
 }
 

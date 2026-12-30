@@ -176,3 +176,19 @@
 - **Rejected**: old tasks rewritten: their titles are read whole and cut in lists.
 - **Rejected**: a long title refused in this change: the programs that file still write one, and their filings would be lost (S3114).
 - **Reopens**: a duplicate filed because a reader saw a title alone; or, of ten tasks filed, over 2 whose title and description do not tell what the task is (a GUESS).
+
+## A title out of form is refused, and programs file in form (2026-12-30, S3111, `form_refused`, `three_parts`)
+
+- **Weighed**: a further attempt after S3110, not enough because nothing enforced the rule: it gave the parts their places the same day and refused
+  nothing, since the programs still filed one long title, so whoever did not know of them went on as before.
+- **Weighed**: the GM, 2026-12-30: "I think we should have our titles not contain `:` characters as a general rule to make this error less common". Only a
+  colon and a space make the error; the rule is theirs, every colon.
+- **Weighed**: the GM of the colon, later that day: "I don't need the error to be impossible. It's not worth a huge amount of effort to make it never happen."
+- **Taken**: `form_refused`: a title past 120 characters or with a colon, a missing description, and one past 800, all told in one refusal. The words of
+  each program that files are put into form by one pair of functions; `titled` cuts the parts a program does not choose, a test's name or a finding.
+- **Taken**: a `(waits: <time>)` clause stands at the description's end, for it holds a colon. A clause that ends a title before a description is read
+  too: since S3110 such a line was read as waiting on nothing.
+- **Rejected**: a program's long title cut by `make task-add` itself: a person's would be cut unseen in the same way, and end in the middle of its sense.
+- **Rejected**: an escape: a title can always be shortened, and what is taken out has two places to go.
+- **Rejected**: the other header fields, whose colons GitHub refuses as well, and the files that stand: another task's, as the GM's words are on titles.
+- **Reopens**: a finding of a program's lost to the refusal; or, of ten tasks filed, over 2 whose title, cut or not, does not tell what the task is (a GUESS).

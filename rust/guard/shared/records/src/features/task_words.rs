@@ -9,7 +9,7 @@
 pub const ABOUT: &str = " [description] ";
 // The most characters of a title that a list shows (a GUESS): our own tools cut one at 80, 100 or 120 before.
 // PROCESS: TASK_IS_ITS_OWN_FILE.three_parts
-pub const SHOWN: usize = 120;
+pub const SHOWN: usize = karo_text::task_parts::TITLE;
 
 // `title` with its `description`, "" for none, as a line has the two.
 #[must_use]

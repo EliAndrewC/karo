@@ -6,6 +6,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_reviews::reviews::tier_review::{self, Change, Class};
+use karo_records::features::task_words;
+use karo_text::task_parts::{described, titled};
 
 use super::{commits, own, shown, HOME};
 
@@ -48,9 +50,32 @@ pub(super) fn file_task(
     parents: &[String],
 ) -> Result<Filed, Refused> {
     let title = kinded(tree, title, parents)?;
+    let (short, about, details) = in_parts(&title);
+    let title = task_words::joined(short, &about);
+    let words = [feature.to_owned()];
     let (said, wrote) =
-        karo_gate_task_add::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
+        karo_gate_task_add::task_add::cli_wrote_by(&words, tree, &title, parents, details);
     filing_of(&said, wrote)
+}
+
+// The title, the description and the details of a finding filed as `title`: one longer than a description may be stands whole in the details.
+// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
+fn in_parts(title: &str) -> (&str, String, &str) {
+    let (short, whole) = task_words::parted(title);
+    let about = described(whole);
+    let details = if about == whole { "" } else { whole };
+    (short, about, details)
+}
+
+// The words `told` of a finding, `text` its own, as a filing takes them: the finding first, the title, and after it all that is known of it.
+// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
+fn worded(text: &str, told: &str) -> String {
+    let mut bare = text.trim_start();
+    // a `[domain: map]` that the finding opens with is read in what follows, and its colon is no title's
+    while let Some((_, after)) = bare.strip_prefix('[').and_then(|t| t.split_once(']')) {
+        bare = after.trim_start();
+    }
+    task_words::joined(&titled(bare), told)
 }
 
 // A carried finding's title with its kind tag, since a finding filed untagged would count as no kind once it lands: the tag is
@@ -217,7 +242,7 @@ fn carry(
             f.class.word(),
             f.text
         );
-        (id.clone(), home(log, batch, &c.answered), title, mended.clone())
+        (id.clone(), home(log, batch, &c.answered), worded(&f.text, &title), mended.clone())
     });
     let left = c.carried.iter().map(|(id, why)| {
         let line = log
@@ -230,7 +255,7 @@ fn carry(
             field("class"),
             field("text")
         );
-        (id.clone(), feature, title, line.map(parents_of).unwrap_or_default())
+        (id.clone(), feature, worded(&field("text"), &title), line.map(parents_of).unwrap_or_default())
     });
     let message = |filed: &str| {
         format!("the tier review of {batch}: the fix-up {short}'s carried findings filed as {filed} (468 T117)")
@@ -328,7 +353,9 @@ fn file_one(
         );
         return (None, deferred((common, now), batch, &id, &task, said));
     }
-    if let Some(word) = karo_gate_task_add::task_add::trivial::class(&title) {
+    let (short, whole) = task_words::parted(&title);
+    let asked = if whole.is_empty() { short } else { whole };
+    if let Some(word) = karo_gate_task_add::task_add::trivial::class(asked) {
         // A trivial one (a prose finding, a lint) is no task: it is folded into the next fix-up's list to mend.
         let Err(why) = tier_review::fold::fold(common, now, batch, &id) else {
             let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
@@ -357,7 +384,9 @@ fn file_one(
             for m in moved {
                 wrote.moved(tree, m);
             }
-            let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} KIND=<kind>/<domain> TITLE=\"{}\"", title.replace('"', "'"));
+            let (short, about, details) = in_parts(&title);
+            let plain = |words: &str| words.replace('"', "'");
+            let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} KIND=<kind>/<domain> TITLE=\"{}\" DESCRIPTION=\"{}\" DETAILS=\"{}\"", plain(short), plain(&about), plain(details));
             uncarry((common, now), batch, &id, said);
             (None, 1)
         }

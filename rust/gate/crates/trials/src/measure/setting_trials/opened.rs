@@ -154,9 +154,9 @@ fn owes_a_sheet(setting: &str) -> Filing {
     Filing {
         key: format!("sheet-{setting}"),
         mark: format!("the setting {setting} has no sheet"),
-        title: format!("the setting {setting} was set a second time through the general sheet: write .settings/sheets/{setting}.md, what a value of it is judged by, and turn its place to sheet"),
+        title: format!("the setting {setting} gets a sheet of its own"),
         note: format!("make trials SET={setting} lists its sets"),
-        asks: "It is done when make tiers shows its place as a sheet; .settings/sheets/CLAUDE.md says what a sheet holds.".to_owned(),
+        asks: format!("It was set a second time through the general sheet. Write .settings/sheets/{setting}.md, what a value of it is judged by, and turn its place to sheet. It is done when make tiers shows its place as a sheet; .settings/sheets/CLAUDE.md says what a sheet holds."),
         ..Filing::default()
     }
 }

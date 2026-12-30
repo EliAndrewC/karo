@@ -24,8 +24,8 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
     let done = split(&dir, &d, &text, "T02");
     let want = format!(
         "- [ ] T02 [touches: none] two\n      research: rendering\n{FOLDED}a lint\n\
-        - [ ] T02b a quote (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)\n\
-        - [ ] T02c a slip (folded into T02 late, T02's hand-in waited: kept open at its tick, 477 T37)\n"
+        - [ ] T02b a quote [description] a quote (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)\n\
+        - [ ] T02c a slip [description] a slip (folded into T02 late, T02's hand-in waited: kept open at its tick, 477 T37)\n"
     );
     assert!(done.text.ends_with(&want), "{}", done.text);
     let names: Vec<_> = done.files.iter().map(|(p, _)| p.clone()).collect();
@@ -95,7 +95,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     std::fs::write(&pool, others).unwrap();
     let done = split(&root, &d, &text, "T02");
     let short: String = open.chars().take(10).collect();
-    let kept = format!("- [ ] T02a new (folded into T02 late, filed after T02's hand-in {short}:");
+    let kept = format!("- [ ] T02a new [description] new (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(done.text.contains(&kept), "{}", done.text);
     assert_eq!(done.said.len(), 1);
 }
@@ -122,7 +122,9 @@ fn a_late_note_becomes_a_file_beside_its_task_s() {
     let text = crate::open_tasks::whole(&d).unwrap();
     let done = super::split(&dir, &d, &text, "T02").unwrap();
     let title = "a slip (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)";
-    let end = format!("- [ ] T02 [touches: none] two\n{FOLDED}a lint\n- [ ] T02a {title}\n");
+    let end = format!(
+        "- [ ] T02 [touches: none] two\n{FOLDED}a lint\n- [ ] T02a a slip [description] {title}\n"
+    );
     assert!(done.text.ends_with(&end), "{}", done.text);
     assert!(done.said[0].starts_with("tick: kept open T02a"));
     let new = d.join("tasks/F9001.T02a.md");
@@ -131,7 +133,7 @@ fn a_late_note_becomes_a_file_beside_its_task_s() {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap();
     assert_eq!(read(&d.join("tasks/F9001.T02.md")), host(""));
     let own =
-        format!("---\nid: F9001.T02a\ntitle: {title}\ntype: Lane\nresearch: rendering\n---\n\n");
+        format!("---\nid: F9001.T02a\ntitle: a slip\ndescription: {title}\ntype: Lane\nresearch: rendering\n---\n\n");
     assert_eq!(read(&new), own);
     let staged = karo_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
     assert!(staged.contains("tasks/F9001.T02a.md"), "{staged}");
@@ -162,4 +164,21 @@ fn a_late_note_becomes_a_file_beside_its_task_s() {
     assert!(held_2, "{}", done.files[1].1);
     put(&home, "S2.md", "no header\n");
     assert!(super::split(&dir, &home, &text, "S2").is_err());
+}
+
+// Would catch a long note's words lost where its task's title and description are cut.
+// Asserts TASK_IS_ITS_OWN_FILE.form_refused.
+#[test]
+fn a_long_late_note_stands_whole_in_the_text_of_its_task() {
+    let dir = karo_os::tempdir::TempDir::new("task-late-long");
+    let d = dir.join("specs/open/features/9001-x");
+    let note = format!("a slip: {}end", "word ".repeat(200));
+    let text = format!("- [ ] T02 two\n{FOLDED}{note}{LATE}b4 held T02]\n");
+    let done = split(&dir, &d, &text, "T02");
+    let (_, own) = &done.files[1];
+    let (fields, rest) = karo_records::features::task_file::split(own).unwrap();
+    let of = |key: &str| fields.iter().find(|(k, _)| *k == key).unwrap().1;
+    let faults = karo_text::task_parts::faults(of("title"), of("description"));
+    assert_eq!(faults, [""; 0]);
+    assert!(rest.contains(&note), "{own}");
 }

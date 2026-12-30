@@ -207,7 +207,7 @@ fn goes_on(row: &Value, id: &Value, why: &str) -> Filing {
     Filing {
         key: format!("speed-up's sum {id}"),
         mark: format!("speed-up {commit} whose sum did not hold"),
-        title: format!("{task}'s speed-up goes on, from what its work should take: {note}"),
+        title: format!("{task}'s speed-up goes on, from what its work should take"),
         note,
         asks: "The speed-up has landed and stands. Work out what its work should take, by question 12 of docs/process/question-lists/speed-ups.md: each thing it must read, start, compute or write, with its size or count and its rate. Then say how many times above that it stands today, and close the gap where it is ten or more.".to_owned(),
         rule: should::SERVES.to_owned(),
@@ -261,7 +261,7 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
         keep(w, &Filing {
             key: format!("hand fix {id}"),
             mark,
-            title: format!("a landed change would have been stopped by a plan review: {note}"),
+            title: format!("a landed change would have been stopped by a plan review, {commit}"),
             note,
             asks: "The fix has landed and stands. Read the verdict in karo-hand-fixes/ of the git common directory, then what it found: an earlier attempt that fell short, or a rule that does not fit. Mend what follows from it.".to_owned(),
             rule: split(found).map(|_| format!("changes {found}")).unwrap_or_default(),

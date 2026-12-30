@@ -62,9 +62,9 @@ fn late(since: &str) -> Filing {
     Filing {
         key: format!("pace-late-{since}"),
         mark: "the look at finished tasks gives no row".to_owned(),
-        title: format!("make pace, the four-hourly look that shows what slows builders, has written no row since {since}: find why (karo-lane/pace.out) and mend it"),
+        title: "make pace, the look every four hours at what slows builders, writes no row".to_owned(),
         note: format!("no row in karo-lane/pace.jsonl since {since}"),
-        asks: "It is done when `make pace-report` shows a new look.".to_owned(),
+        asks: "Find why (karo-lane/pace.out) and mend it. It is done when `make pace-report` shows a new look.".to_owned(),
         ..Filing::default()
     }
 }
