@@ -1711,6 +1711,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "scripts/make"
     },
     {
