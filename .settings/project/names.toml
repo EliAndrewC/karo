@@ -13,3 +13,8 @@ staging = "staging"
 develop = "develop"
 main = "main"
 task = "task"
+
+# Where the project is read on the web, each address ending in a `/`: `develop` is the files of that branch, a task's number on the page of
+# `make ttt` a link to its file there. With none, the number is plain text.
+[addresses]
+develop = "https://github.com/EliAndrewC/karo/blob/develop/"
