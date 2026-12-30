@@ -5,6 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[package.metadata.karo]
+reads = ["scripts/make/gate.mk"]
+readers = ["preflight::tests::the_recipe_says_no_only_of_a_target_no_makefile_holds"]
+
 [dependencies]
 aho-corasick = { workspace = true }
 fancy-regex = { workspace = true }

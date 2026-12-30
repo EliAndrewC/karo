@@ -713,3 +713,23 @@ fn a_step_the_project_does_not_have_is_left_out() {
         .collect();
     assert_eq!(steps, ["docs ", "quick FROM_PREFLIGHT=1"]);
 }
+
+// The recipe itself, by the real `make`: it says `no` of a target no makefile holds, and nothing of one that a makefile holds, wherever
+// that stands (S3137). It would catch a recipe that says `no` of the map project's own targets, whose steps would then never run.
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
+#[test]
+fn the_recipe_says_no_only_of_a_target_no_makefile_holds() {
+    let root = repo("pf-has-target");
+    let gate = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/make/gate.mk");
+    let own = "glossary:       ## [docs] one\n\t@true\nrecord-owed: ## two\n\t@true\n";
+    std::fs::write(root.join("own.mk"), own).unwrap();
+    let main = format!("include own.mk\ninclude {}\n", gate.display());
+    std::fs::write(root.join("Makefile"), main).unwrap();
+    let tools = Tools {
+        make: "make".to_owned(),
+    };
+    assert!(!super::no_target(&root, &tools, "glossary"));
+    assert!(!super::no_target(&root, &tools, "has-target"));
+    assert!(super::no_target(&root, &tools, "record"));
+    assert!(super::no_target(&root, &tools, "building-programs"));
+}
