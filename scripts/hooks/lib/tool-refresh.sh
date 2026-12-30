@@ -498,7 +498,10 @@ tools_prune() {
   while IFS= read -r d; do
     d=${d#*/good.}; pins="$pins ${d%%/*}"
   # by `find`: the image's `readlink` ends at the first link it may not read, and names none after it
-  done < <(find /proc -maxdepth 2 -path '/proc/[0-9]*/exe' -printf '%l\n' 2>/dev/null | grep -F "/good." | sort -u)
+  done < <({ find /proc -maxdepth 2 -path '/proc/[0-9]*/exe' -printf '%l\n' 2>/dev/null | grep -F "/good."
+    # A BUILD A RUN WAS HANDED (repair r785): `make hooks-test` asks once and hands its path to every call of the run, which outlived ten
+    # moves of develop in 15 minutes. Between two calls no process runs it, so it was removed after the launcher looked and before its exec
+    grep -azhoE '^KARO_(GATE|GUARD)_(FRESH|AS_BUILT|RUN_AS_BUILT)=.*/good\.[^/]+/' /proc/[0-9]*/environ 2>/dev/null | tr '\0' '\n'; } | sort -u)
   while IFS= read -r d; do
     d=${d%/}
     case " $pins " in *" ${d##*/good.} "*) continue ;; esac

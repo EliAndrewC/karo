@@ -28,7 +28,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   review gate is, by the push to `main` (`sync-with-main`), the moment work becomes everyone's, and by each first pass, a
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its
   open and archived boxes together, and only a feature with a ticked task: until one is ticked, no plan decision has reached
-  built work. Do instead: as `tick_held`'s.
+  built work. Do instead: as `tick_held`'s. A program that failed and named nothing owed is no clean answer: read as one, it let a
+  push through unreviewed when its build was removed under it (check-5068). Do instead: push again.
 - **`tick_scope` and `push_scope`: each builder's review clears its own section alone.** Under review-tier `builder` the
   sections of other tasks, written in parallel, are always owed somewhere in a busy feature, so a tick or push held on them
   would never pass. A tick answers for what it lands and relies on: its section, and the ticked sections and `D<n>` blocks it
