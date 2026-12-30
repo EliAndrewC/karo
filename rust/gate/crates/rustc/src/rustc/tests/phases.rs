@@ -426,3 +426,11 @@ fn a_stopped_build_s_line_names_its_crates() {
     assert_eq!(line["cut"], true);
     assert_eq!(line["make"], "static");
 }
+
+// Would catch a builder's checks made to pay for more lines, and the gaps of `make rust-test` left as they were.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_short_reading_is_told_but_for_a_builder_s_checks() {
+    let of = |make: &str| crate::rustc::phase::unsaid(make).as_millis();
+    assert_eq!([of("builder-checks"), of("rust-test")], [200, 50]);
+}

@@ -427,7 +427,7 @@ impl<'a> Teller<'a> {
         one.turns = s.turns;
         one.rows.clone_from(&s.rows);
         one.beside = plainly(s, &s.beside);
-        // what a command did in no logged step is told by what it was for, as its step
+        // what a command did beside its steps is told by what it was for, as its step
         one.rows
             .retain(|row, _| s.kind != Kind::Check || !s.plain.contains_key(row));
         match s.kind {

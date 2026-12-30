@@ -366,7 +366,7 @@ fn each_span_s_line_holds_its_own_processor_seconds() {
             env.reader(),
         )
     };
-    for bad in ["0.3", "0.3,x", "0.3,-1", "0.3,inf", "1,2,3"] {
+    for bad in ["0.3,x", "0.3,-1", "0.3,inf", "1,2,3"] {
         assert_eq!(ask(bad).code, 2, "{bad}");
     }
     assert!(!d.join(".git/karo-events").exists());
@@ -378,6 +378,10 @@ fn each_span_s_line_holds_its_own_processor_seconds() {
     got.sort();
     let of = |step: &str, cpu: &str| (format!("{step:?}"), cpu.to_owned());
     assert_eq!(got, [of("run-keep", "0.12"), of("run-start", "0.31")]);
+    // those nobody measured are the last ones, and say none
+    assert_eq!(ask("0.5").code, 0);
+    let last = lines(&d).iter().filter(|l| l["cpu"].is_null()).count();
+    assert_eq!(last, 1);
 }
 
 // Catches a tool build's line that names its crates and not why each was compiled, though its launcher handed over cargo's log.

@@ -337,19 +337,19 @@ The machine: load 15 on 22 cores, memory 10.0 GB, something waiting for the proc
   * 7.0 s: getting the shared cache ready
   * 5.0 s: waiting for a compile slot
   * 3.0 s: keeping its output for that
-  * 2.0 s: not logged: between \"asking whether this very command was already answered on this code\" and \"waiting for a compile slot\"
-  * 2.0 s: not logged: the edits saved and `make` starting, before \"asking whether this very command was already answered on this code\"
-  * 3.0 s, together: asking whether this very command was already answered on this code; 1 short gap between them that no step logs
+  * 2.0 s: after \"keeping its output for that\": its answer on the way back
+  * 2.0 s: before \"asking whether this very command was already answered on this code\": the edits saved and `make` starting
+  * 3.0 s, together: asking whether this very command was already answered on this code; 1 short gap between them
   * at the same time, 2.0 s: formatting
   * `make rust-test`: 12 tests ran
 * **23.0 s: check run** (1 turn)
   * 10.0 s: compiling
-  * 3.0 s: not logged: the end, after \"compiling\"
+  * 3.0 s: after \"compiling\": its answer on the way back
   * 3.0 s: writing the check's command
+  * 2.0 s: before \"formatting\": `make` starting
   * 2.0 s: formatting
   * 2.0 s: looking for files no module names
-  * 2.0 s: not logged: `make` starting, before \"formatting\"
-  * 1.0 s: 1 short gap between them that no step logs
+  * 1.0 s: 1 short gap between them
   * at the same time, 1.0 s: looking for files no module names
   * at the same time, 10.0 s: the agent `plan-review`, 1 turn in all
   * `make builder-checks` came back red after 20.0 s: FAILED: one test
@@ -380,7 +380,7 @@ waits for nothing. The others must wait, for a compile slot: compiling; "
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
     assert!(got.ends_with(
-        "\nIn no logged step: 8.0% of the told tasks' time, each told by the command it ran in.\n"
+        "\nKnown only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.\n"
     ));
 }
 
@@ -493,7 +493,7 @@ fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
     for want in [
         "The machine: no sample of it was kept.\n",
         "\nBuilder 1, 32.0 s:\n\n* **20.0 s: the plan review** (1 turn)\n  * 10.0 s: running `python3 /tmp/x.py` beside starting the reviewer\n  * 10.0 s: writing to the reviewer, and reading its answer\n",
-        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: `make task-add`, which logs no step\n",
+        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: `make task-add`\n",
         "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing up the change** (2 turns)\n  * 10.0 s: writing a.md\n",
         "* **15.0 s: only waiting** (1 turn)\n  * 10.0 s: deciding to wait\n  * 5.0 s: sleeping till something else ended\n",
         "  * 10.0 s: waiting for the plan review\n",
@@ -580,7 +580,7 @@ fn what_a_call_was_for_is_read_from_its_command() {
     );
     assert_eq!(
         calls::told(&call("Bash", "make a && make b")),
-        "`make a` and `make b`, which logs no step"
+        "`make a` and `make b`"
     );
     let long = calls::told(&call("Bash", &format!("cd /b\npython3 {}", "x".repeat(80))));
     assert_eq!(long, format!("running `python3 {}...`", "x".repeat(52)));
@@ -686,7 +686,7 @@ fn a_task_is_told_in_bullets_in_the_order_things_happened() {
 
 What stood out: the slowest task took 3.6 times the median; the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
-In no logged step: 8.0% of the told tasks' time, each told by the command it ran in.
+Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.
 
 Every step, as a page: ";
     let told = section(&got.stdout, "10th percentile, median: ");
@@ -1068,7 +1068,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         (&Scripts::new(), &Helps::new()),
     );
     let of = |row: &str| (told[0].rows[row], told[0].plain[row].as_str());
-    let between = "not logged: between \"running the tests\" and \"running the tests\"";
+    let between = "between \"running the tests\" and \"running the tests\"";
     assert_eq!(
         of("running `perf stat x`"),
         (80.0, "timing how long the program takes")
@@ -1639,4 +1639,59 @@ fn every_turn_is_told_on_one_step() {
         (1, "the report and the final message"),
     ];
     assert_eq!(got, want.map(|w| (w.0, w.1.to_owned())));
+}
+
+// Catches a command given the seconds of what ran in its call, one told as failing to log, and a gap whose make ran something beside it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
+    let agent = |command: &str| Agent {
+        kind: "karo-builder".to_owned(),
+        head: Head::Other,
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 100.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(0.0, 100.0, "Bash", command)],
+    };
+    let step = |a: f64, b: f64, make: &str| Step {
+        span: (a, b),
+        step: "run".to_owned(),
+        make: make.to_owned(),
+        ..Step::default()
+    };
+    let told = |command: &str, steps: &[Step]| {
+        let steps: Vec<&Step> = steps.iter().collect();
+        let words = (&Scripts::new(), &Helps::new());
+        let mut told = story::stretches(&agent(command), &steps, &[], words);
+        let one = told.remove(0);
+        let rows: Vec<_> = one.rows.into_iter().filter(|r| r.1 > 0.0).collect();
+        (rows, one.unnamed)
+    };
+    let row = |name: &str, secs: f64| (name.to_owned(), secs);
+    let script = "running `python3 t.py`";
+    let waited = "waiting for something else to end";
+    // no line of any: the program or the wait beside the make, and else the make itself, none of it unknown
+    let quiet = |command: &str| told(command, &[]);
+    assert_eq!(
+        quiet("make how-sure; python3 t.py"),
+        (vec![row(script, 100.0)], 0.0)
+    );
+    assert_eq!(
+        quiet("make how-sure; wait 7"),
+        (vec![row(waited, 100.0)], 0.0)
+    );
+    assert_eq!(
+        quiet("make how-sure"),
+        (vec![row("`make how-sure`", 100.0)], 0.0)
+    );
+    // each by its own line, and between two commands what ran there
+    let two = [step(0.0, 10.0, "settled"), step(90.0, 100.0, "how-sure")];
+    let made = [row("`make how-sure`", 10.0), row("`make settled`", 10.0)];
+    let got = told("make settled; python3 t.py; make how-sure", &two);
+    assert_eq!(got, ([&made[..], &[row(script, 80.0)]].concat(), 0.0));
+    let got = told("make settled; make how-sure", &two);
+    let gap = row("between \"`make settled`\" and \"`make how-sure`\"", 80.0);
+    assert_eq!(got, ([&made[..], &[gap]].concat(), 80.0));
 }

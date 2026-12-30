@@ -161,3 +161,13 @@
 - **Taken**: `parts_with_total`: the steps are told from `cli_os`, which both come through, and a test holds it there.
 - **Rejected**: the same call put into the second `main` too: a third program would lack it again.
 - **Reopens**: a day's runs of `make decide`, `make split-count` or `make task-add` with no step line.
+
+## Every command is told by a line, not those on a list (2026-12-30, S3102)
+
+- **Weighed**: a further attempt after S2789, S2915 and S2893, not enough because each gave steps to the commands someone had put on a list, so
+  `make task-time`, `make how-sure`, `make wait-reply` and the rest wrote nothing.
+- **Taken**: `parts_with_total`: a command with no steps of its own writes one line, `run`; `task-time`, `test-starts` and `plan-section` write their steps.
+  `last-run.sh` holds the file of the launcher's spans for each check but `make builder-checks`, and tells make's start from its first.
+  A reading of a check has a line from 0.05 s, `make builder-checks` still from 0.2 s.
+- **Rejected**: a line for a program that a test or another program starts: its seconds are the starter's, and a test run starts hundreds.
+- **Reopens**: a `make` of ours in a day's transcripts that ran over a second and has no line.

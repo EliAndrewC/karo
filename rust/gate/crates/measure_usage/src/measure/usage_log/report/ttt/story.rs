@@ -5,7 +5,8 @@
 // before a command that both edits and runs something is of the edit; its seconds are of what it ran. Reading on the way to an edit or a check is told inside that; before a wait it stands alone.
 //
 // INSIDE A COMMAND each second goes to the innermost logged step of its own `make` ([`super::names`]). A second that no step covers is told
-// by the steps on its two sides, or, before the first of them and after the last, by what the command ran beside its `make`. A step of
+// by what the command ran beside its `make`: before the first step, after the last, and between two commands. Where it ran nothing else, a
+// `make` that writes no step is told as itself, and what is left by the steps on its two sides ([`GAPS`]), the one time counted as not known. A step of
 // another run, one that went on without its call, ran beside and is never added.
 
 use std::cmp::Ordering;
@@ -13,14 +14,21 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    bare, beside_make, edits, kind, main_ones, targets, told, writes, Kind, Scripts,
+    bare, beside_make, edits, kind, main_ones, targets, told, waits_beside, writes, Kind, Scripts,
 };
 use super::names::{name, waits, Helps, Waits};
 use super::steps::Step;
 use super::{several, short, why};
 
-// How the row of a gap between steps opens.
-pub const GAP: &str = "not logged";
+// How the row of a gap opens, one that nothing but the steps on its two sides tells: the GM read "not logged" as a log that had failed
+// (S3102).
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+const GAPS: [&str; 3] = ["before \"", "after \"", "between \""];
+
+// Whether `row` is told by nothing but the steps beside it.
+pub fn is_gap(row: &str) -> bool {
+    GAPS.iter().any(|g| row.starts_with(g))
+}
 
 pub type Rows = BTreeMap<String, f64>;
 
@@ -77,7 +85,7 @@ pub struct Stretch {
     pub beside: Rows,
     // The calls it holds, by their id.
     pub calls: Vec<Call>,
-    // The seconds in no logged step.
+    // The seconds known only by the steps beside them.
     pub unnamed: f64,
     // The steps that ran alone in a run, with what each waits for.
     pub alone: BTreeMap<String, (f64, Waits)>,
@@ -276,7 +284,8 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let edges = own.iter().flat_map(|s| [s.span.0, s.span.1]);
     cuts.extend(edges.filter(|t| *t > w.span.0 && *t < w.span.1));
     cuts.sort_by(f64::total_cmp);
-    let mut told_as: Vec<(Option<String>, f64)> = Vec::new();
+    // each piece by its row, none for a gap, with the make it is of
+    let mut told_as: Vec<(Option<String>, f64, &str)> = Vec::new();
     for at in cuts.windows(2).filter(|c| c[1] > c[0]) {
         let secs = at[1] - at[0];
         let now: Vec<&Step> = own
@@ -301,7 +310,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let row = main.map(|m| name(&m.step, &m.make));
         match told_as.last_mut().filter(|l| l.0 == row) {
             Some(last) => last.1 += secs,
-            None => told_as.push((row, secs)),
+            None => told_as.push((row, secs, main.map_or("", |m| m.make.as_str()))),
         }
     }
     let edited = w.calls.iter().any(|c| writes(&c.command));
@@ -310,16 +319,36 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let beside = main.iter().filter(|c| !targets(&c.command).is_empty());
     let beside = beside.filter_map(|c| Some((beside_make(&c.command)?, why::why(c, words))));
     let beside = beside.last();
-    for (i, (row, secs)) in told_as.iter().enumerate() {
+    // a wait that stands beside a `make` ran as long as what it waited for
+    let waited = main
+        .iter()
+        .any(|c| !targets(&c.command).is_empty() && waits_beside(&c.command));
+    let beside = beside.or_else(|| {
+        let words = "waiting for something else to end".to_owned();
+        waited.then(|| (words.clone(), words))
+    });
+    for (i, (row, secs, _)) in told_as.iter().enumerate() {
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
+        let make = |at: Option<usize>| at.and_then(|n| told_as.get(n)).map(|t| t.2);
+        // nothing of one run stands between two others' steps
+        let apart = make(i.checked_sub(1)) != make(Some(i + 1));
         let mut said = None;
         let row = row.clone().unwrap_or_else(|| {
             let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
             each.sort();
             each.dedup();
             said = Some(each.join(", and "));
-            let saved = if edited { "the edits saved and " } else { "" };
+            let saved = if edited {
+                "the edits saved and `make` starting"
+            } else {
+                "`make` starting"
+            };
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
+                (None, None) if beside.is_some() => {
+                    let (row, ran) = beside.clone().unwrap_or_default();
+                    said = Some(ran);
+                    row
+                }
                 (None, None) => {
                     let mut each: Vec<String> = main.iter().map(|c| told(c)).collect();
                     each.sort();
@@ -332,12 +361,17 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     said = Some(ran);
                     row
                 }
-                (None, Some(next)) => format!("{GAP}: {saved}`make` starting, before \"{next}\""),
-                (Some(last), None) => format!("{GAP}: the end, after \"{last}\""),
-                (Some(last), Some(next)) => format!("{GAP}: between \"{last}\" and \"{next}\""),
+                (Some(_), Some(_)) if apart && beside.is_some() => {
+                    let (row, ran) = beside.clone().unwrap_or_default();
+                    said = Some(ran);
+                    row
+                }
+                (None, Some(next)) => format!("before \"{next}\": {saved}"),
+                (Some(last), None) => format!("after \"{last}\": its answer on the way back"),
+                (Some(last), Some(next)) => format!("between \"{last}\" and \"{next}\""),
             }
         });
-        if row.starts_with(GAP) || row.contains("logs no step") {
+        if is_gap(&row) {
             out.unnamed += secs;
         }
         if let Some(said) = said {

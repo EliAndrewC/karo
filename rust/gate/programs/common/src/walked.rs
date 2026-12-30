@@ -2,6 +2,10 @@
 // command has no second without a name, from the start of the make that ran it. The verb's own code names a step with
 // `karo_os::steps::at`, as `<command>:<step>`. The first, `<command>:start`, is what ran before this program: make's reading of its files
 // and the launcher.
+//
+// EVERY OTHER COMMAND THAT A MAKE ASKED is told by one line, `run`, from its make's start to its end (S3102): with none, `make ttt` gave a
+// command of a tenth of a second the minutes of whatever ran in the same call. A command that logs its own steps ([`OWN`]) writes none, nor
+// does a program that a test or another program started: the seconds are the starter's.
 // PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
 
 use std::ffi::OsString;
@@ -10,15 +14,34 @@ use std::time::SystemTime;
 
 use karo_event_log::guards::event_log_hooks::steps;
 use karo_gate_core::Reply;
+use karo_os::steps::Ended;
 use karo_text::env::Rooted;
 
 // The words a command line opens with, and the command it is.
-const WALKED: [(&[&str], &str); 4] = [
+const WALKED: [(&[&str], &str); 7] = [
     (&["plan", "decide"], "decide"),
+    (&["plan", "section"], "plan-section"),
+    (&["measure", "task-time"], "task-time"),
+    (&["measure", "pace", "starts"], "test-starts"),
     (&["measure", "split"], "split-count"),
     (&["task-add"], "task-add"),
     // a filing's own program asks the lane for it, and waits
     (&["lane-step", "task-add"], "task-add"),
+];
+
+// The make targets whose steps are told by their own code, and those that go on for hours beside the work.
+const OWN: [&str; 6] = [
+    "builder-checks",
+    "builder-done",
+    "crate-checks",
+    "rust-test",
+    "land",
+    "lane",
+];
+
+// What stands between a make and the program its recipe asked: a shell, or what a shell runs a command by.
+const SHELLS: [&str; 8] = [
+    "sh", "bash", "dash", "make", "gmake", "timeout", "nice", "env",
 ];
 
 fn command(args: &[OsString]) -> Option<&'static str> {
@@ -31,11 +54,49 @@ fn command(args: &[OsString]) -> Option<&'static str> {
 
 // `go`, the program's answer to `args`, its steps told where its verb is one of [`WALKED`].
 pub(super) fn by_name(args: &[OsString], go: impl FnOnce() -> Reply) -> Reply {
+    let proc = Path::new("/proc");
     let Some(name) = command(args) else {
-        return go();
+        let own = std::process::id();
+        let Some(make) = asked_by(proc, own) else {
+            return go();
+        };
+        let began = karo_base::make::outermost(proc, own).and_then(|p| steps::began(proc, p));
+        let root = Rooted::process(karo_gate_tree::top());
+        return run_of(&root, &make, began.unwrap_or_else(SystemTime::now), go);
     };
     let root = Rooted::process(karo_gate_tree::top());
-    under(&root, Path::new("/proc"), name, go)
+    under(&root, proc, name, go)
+}
+
+// The make target whose recipe asked for the process `own` of `proc` itself, where that logs no steps of its own; none where another
+// program stands between them.
+fn asked_by(proc: &Path, own: u32) -> Option<String> {
+    let make = karo_base::make::outermost(proc, own)?;
+    let mut at = own;
+    while at != make {
+        let stat = std::fs::read_to_string(proc.join(at.to_string()).join("stat")).ok()?;
+        // the fields after the command's `)`: the state, then the parent
+        let fields = stat.rsplit_once(')')?.1;
+        at = fields.split_whitespace().nth(1)?.parse().ok()?;
+        let comm = std::fs::read_to_string(proc.join(at.to_string()).join("comm")).ok()?;
+        if !SHELLS.contains(&comm.trim()) {
+            return None;
+        }
+    }
+    let goal = karo_base::make::outermost_goal(proc, own)?;
+    (!OWN.contains(&goal.as_str())).then_some(goal)
+}
+
+// `go`, the whole of the command `make`, told by one line. It is held by nothing: one that a signal ends is told by its call alone.
+fn run_of(root: &Rooted, make: &str, began: SystemTime, go: impl FnOnce() -> Reply) -> Reply {
+    let done = go();
+    steps::writer(root, "gate", make, serde_json::Map::new())(&Ended {
+        step: "run".to_owned(),
+        span: (began, SystemTime::now()),
+        code: done.code,
+        cut: false,
+    });
+    done
 }
 
 fn under(root: &Rooted, proc: &Path, name: &str, go: impl FnOnce() -> Reply) -> Reply {
@@ -65,8 +126,11 @@ mod tests {
         assert_eq!(of("measure split"), Some("split-count"));
         assert_eq!(of("task-add 477"), Some("task-add"));
         assert_eq!(of("lane-step task-add /tmp/x"), Some("task-add"));
+        assert_eq!(of("measure task-time --root ."), Some("task-time"));
+        assert_eq!(of("measure pace starts"), Some("test-starts"));
+        assert_eq!(of("measure pace report"), None);
         assert_eq!(of("plan"), None);
-        assert_eq!(of("plan section"), None);
+        assert_eq!(of("plan section"), Some("plan-section"));
         let done = by_name(&[OsString::from("find")], || Reply {
             stdout: "found".to_owned(),
             stderr: String::new(),
@@ -92,16 +156,7 @@ mod tests {
             }
         });
         assert_eq!(done.code, 2);
-        let file = std::fs::read_dir(&events)
-            .unwrap()
-            .flatten()
-            .find(|e| e.path().is_file())
-            .unwrap();
-        let text = std::fs::read_to_string(file.path()).unwrap();
-        let rows: Vec<serde_json::Value> = text
-            .lines()
-            .map(|l| serde_json::from_str(l).unwrap())
-            .collect();
+        let rows = written(&events);
         let told: Vec<_> = rows
             .iter()
             .map(|r| (r["step"].as_str().unwrap(), r["code"].as_i64().unwrap()))
@@ -110,5 +165,62 @@ mod tests {
             told,
             [("decide:start", 0), ("decide:read", 0), ("decide:lint", 2)]
         );
+    }
+
+    fn written(events: &Path) -> Vec<serde_json::Value> {
+        let mut files = std::fs::read_dir(events).unwrap().flatten();
+        let file = files.find(|e| e.path().is_file()).unwrap();
+        let text = std::fs::read_to_string(file.path()).unwrap();
+        let rows = text.lines().map(|l| serde_json::from_str(l).unwrap());
+        rows.collect()
+    }
+
+    // A process of a made-up `/proc`, under the parent `up`.
+    fn process(proc: &Path, pid: u32, up: u32, words: &str) {
+        let at = proc.join(pid.to_string());
+        std::fs::create_dir_all(&at).unwrap();
+        let comm = words.split(' ').next().unwrap();
+        std::fs::write(at.join("comm"), format!("{comm}\n")).unwrap();
+        std::fs::write(at.join("stat"), format!("{pid} ({comm}) S {up} 0 0")).unwrap();
+        std::fs::write(at.join("cmdline"), words.replace(' ', "\0") + "\0").unwrap();
+    }
+
+    // Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+    // Would catch a command told under a test that started it, one whose own code logs its steps told twice, and one with no make told.
+    #[test]
+    fn a_command_is_told_by_the_make_that_asked_it_alone() {
+        let dir = karo_os::tempdir::TempDir::new("walked-asked");
+        let of = |make: &str, between: &str| {
+            process(dir.path(), 10, 1, make);
+            process(dir.path(), 11, 10, between);
+            process(dir.path(), 12, 11, "karo-gate x");
+            asked_by(dir.path(), 12)
+        };
+        assert_eq!(of("make how-sure", "bash -c x").unwrap(), "how-sure");
+        assert_eq!(of("make how-sure", "tests-0f3a --exact"), None);
+        assert_eq!(of("make rust-test", "bash -c x"), None);
+        assert_eq!(of("bash x", "bash -c x"), None);
+    }
+
+    // Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+    // Would catch a command with no line, or one that says another command, start or exit.
+    #[test]
+    fn a_command_with_no_steps_is_told_by_one_line() {
+        let dir = karo_os::tempdir::TempDir::new("walked-run");
+        let events = dir.join("events");
+        std::fs::create_dir_all(&events).unwrap();
+        let root = Rooted::with(dir.path(), &[("KARO_EVENTS_DIR", events.to_str().unwrap())]);
+        let began = SystemTime::now() - std::time::Duration::from_secs(3);
+        let done = run_of(&root, "how-sure", began, || Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 1,
+        });
+        assert_eq!(done.code, 1);
+        let rows = written(&events);
+        let [row] = &rows[..] else { panic!("{rows:?}") };
+        let told = [&row["make"], &row["step"], &row["code"]].map(ToString::to_string);
+        assert_eq!(told, ["\"how-sure\"", "\"run\"", "1"]);
+        assert!(row["t1"].as_str() > row["t0"].as_str());
     }
 }

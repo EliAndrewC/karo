@@ -773,11 +773,13 @@ pub fn run(
 ) -> Result<(String, f64), Raised> {
     let mut g = gather(root, (since, until, back_h), projects, Asked::Calls)?;
     let flown = flown(&g)?;
+    karo_os::steps::at("task-time:ticks");
     let landed = ticked::with(
         landed(&g.got.aside, g.window, only)?,
         &ticked::ticks(root, (g.window.0 - back_h * 3600.0, g.window.1), only)?,
         g.window.0,
     );
+    karo_os::steps::at("task-time:sizes");
     // read of the transcripts' calls and tokens, which the booking lets go
     let mut x = extra(
         root,
@@ -786,9 +788,11 @@ pub fn run(
         (&landed, &g.batches, g.window.0),
         (&g.holds, &g.pools),
     );
+    karo_os::steps::at("task-time:booking");
     let (l, whole) = booked(&mut g, &flown)?;
     drop(flown);
     let waited = waited_last(&mut g);
+    karo_os::steps::at("task-time:tables");
     let (got, batches, window) = (&g.got, &g.batches, g.window);
     let runs = &g.runs;
     x.trees = models::trees(&waited, window);
@@ -807,6 +811,7 @@ pub fn run(
         &x,
     );
     let keys: Vec<book::Key> = landed.iter().map(|(_, k)| k.clone()).collect();
+    karo_os::steps::at("task-time:slower");
     text.push_str(&super::regressions::window(root, window, only, &keys)?);
     Ok((text, window.1))
 }

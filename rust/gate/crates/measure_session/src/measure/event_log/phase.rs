@@ -29,7 +29,7 @@
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
 //   by which `make tool-builds` classes such builds.
-// - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order (`scripts/gates/last-run.sh`).
+// - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order, the last ones left out where nobody measured theirs (`scripts/gates/last-run.sh`).
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
 //   stood in (`karo_gate_rustc_base::line`).
 
@@ -66,7 +66,7 @@ fn span(word: &str) -> Option<Span> {
     Some((step, t0, t1, code, name, log))
 }
 
-// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, a `--cpu` that is not one number of seconds for each span, or a missing `--root` or `--src` is
+// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, a `--cpu` that is no list of seconds or holds more than there are spans, or a missing `--root` or `--src` is
 // the usage and exit 2, with nothing written.
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
@@ -168,8 +168,8 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     reply(String::new(), String::new(), 0)
 }
 
-// The processor seconds `said` gives each of `spans` spans, to a hundredth, none where nothing is said; None where it is not one number of
-// seconds for each.
+// The processor seconds `said` gives each of `spans` spans, to a hundredth, none where nothing is said; None where it is no list of
+// seconds, or one longer than the spans: with fewer, the last spans have none.
 fn cpu_of(said: Option<&str>, spans: usize) -> Option<Vec<f64>> {
     let Some(said) = said else {
         return Some(Vec::new());
@@ -179,7 +179,7 @@ fn cpu_of(said: Option<&str>, spans: usize) -> Option<Vec<f64>> {
         (s.is_finite() && s >= 0.0).then(|| (s * 100.0).round() / 100.0)
     };
     let all: Option<Vec<f64>> = said.split(',').map(read).collect();
-    all.filter(|a| a.len() == spans)
+    all.filter(|a| a.len() <= spans)
 }
 
 // The build's own fields: `rebuilt`, `drive` and `units` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole

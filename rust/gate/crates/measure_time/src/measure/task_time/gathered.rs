@@ -51,6 +51,7 @@ pub(super) fn gather(
     projects: &Path,
     asked: Asked,
 ) -> Result<Gathered, Raised> {
+    karo_os::steps::at("task-time:logs");
     let logs = all_logs(root);
     let crossing = matches!(asked, Asked::Crossing);
     let reading = if crossing {
@@ -64,6 +65,7 @@ pub(super) fn gather(
     // a headless run-list builder's lines are retagged with its brief's task before anything is booked by them
     let features: Vec<String> = logs.iter().map(|(f, _)| f.clone()).collect();
     let briefed = headless::briefed(&written.sids, projects, &features);
+    karo_os::steps::at("task-time:pool");
     // the pool's logs are read once, for the holds, the handouts and the done rows; a pool tree's phases then get the task that
     // held the tree, before the runs are tied to them
     let pools = held::logs(&bases(root));
@@ -79,6 +81,7 @@ pub(super) fn gather(
     let window = (lo, got.window.1);
     let makefile = karo_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
+    karo_os::steps::at("task-time:transcripts");
     // an agent's calls are asked one by one only where a warm brief splits them
     let calls = matches!(asked, Asked::Calls);
     let each = columns::Each {
@@ -87,6 +90,7 @@ pub(super) fn gather(
         own: crossing,
     };
     let subs = columns::read_subagents(&sids, projects, got.window, each);
+    karo_os::steps::at("task-time:runs");
     let w = columns::Window {
         end: got.window.1,
         enqueued: &subs.enqueued,
@@ -97,6 +101,7 @@ pub(super) fn gather(
     let runs = columns::runs(&got.stream, &every, &[], &w)?;
     every.whole()?;
     drop(every);
+    karo_os::steps::at("task-time:landings");
     let takes = tiers::takes_in(&pools);
     let carried = tiers::carries(&runs, &subs.commands, (&takes, &tiers::hand_ins_in(&pools)));
     let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;

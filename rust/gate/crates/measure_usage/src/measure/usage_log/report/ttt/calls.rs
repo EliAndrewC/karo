@@ -263,6 +263,18 @@ pub fn beside_make(command: &str) -> Option<String> {
     Some(format!("running `{}`", short(ran, 60)))
 }
 
+// Whether `command` waits for something, beside its `make`, that the `make` is not: its seconds are that wait's.
+pub fn waits_beside(command: &str) -> bool {
+    let bare = bare(command);
+    let first = |p: &String| {
+        p.split_whitespace()
+            .find(|w| !w.contains('='))
+            .map(str::to_owned)
+    };
+    let sleeps = |w: String| ["sleep", "wait"].contains(&w.as_str());
+    bare.contains("tail --pid=") || parts(&bare).iter().filter_map(first).any(sleeps)
+}
+
 // What words of a command, or of the script it runs, say that it was for, the first that any holds: no command says so itself.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const FOR: [(&[&str], &str); 8] = [
@@ -399,7 +411,7 @@ pub fn told(call: &Call) -> String {
         }
         (_, _) if !made.is_empty() => {
             let each: Vec<String> = made.iter().map(|t| format!("`make {t}`")).collect();
-            format!("{}, which logs no step", each.join(" and "))
+            each.join(" and ")
         }
         (_, Kind::Read) => "reading and searching".to_owned(),
         (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),

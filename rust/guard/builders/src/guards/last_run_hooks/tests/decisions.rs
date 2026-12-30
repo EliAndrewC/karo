@@ -544,6 +544,26 @@ fn a_run_s_own_steps_are_logged_with_their_processor_time() {
     );
 }
 
+// Would catch a step of a run's own programs lost, make's start told from another than the first of them, and a start told where none ran.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_run_s_programs_steps_are_told_after_make_s_start() {
+    check(
+        "between",
+        r#"
+        between 5.0 none; : > spans; between 5.0 spans; echo "none: $?"
+        printf '%s\n' meets-staging:5.300000:5.4:0 tool-start:5.200000:5.3:0:karo-rust > spans
+        between 5.000000 spans
+        "#,
+        &[
+            "none: 0",
+            "make-start:5.000000:5.200000:0",
+            "meets-staging:5.300000:5.4:0",
+            "tool-start:5.200000:5.3:0:karo-rust",
+        ],
+    );
+}
+
 // The run's pid is waited for without a program a look, and a run that ended with none written is waited for no longer.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]

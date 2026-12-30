@@ -118,3 +118,15 @@
 - **Rejected**: `0 turns` for a command's second step: it reads as if nothing led to it.
 - **Rejected**: a purpose guessed for a program that nothing explains: the report says that its builder did not say why.
 - **Reopens**: a look's miss on any of the three figures of the S3101 trigger.
+
+## 2026-12-30: no line says "not logged" (S3102)
+
+- **Weighed**: a further attempt after S3059 and S2888, not enough because a command that wrote no line was given all the seconds of its call, a plain
+  bug, and one phrase stood for a gap between two steps, a command known by name, and what ran beside it. The GM: "it confuses me and I don't
+  know what is being communicated". Of 392 s so told over 2026-12-30T07:20Z to 07:50Z, 291 were a known command's or a script's beside one.
+- **Taken**: `ttt_told_one_way`: every command that a make asked of our programs writes one line, `run`, from its make's start; a call is told by the part
+  that ran; a gap by the steps on its two sides, and the closing line gives the gaps' share and seconds. `make rust-test` and `make crate-checks` tell
+  the start of `make`, of each tool and the ask of staging, half of the gaps of 216 runs. The looks of S3059, S3061, S3083 and S3101 read the new line.
+- **Rejected**: a new line in `make builder-checks`: every builder pays for each (S2940).
+- **Rejected**: the closing line left out once the share is small: what is not known would then be hidden.
+- **Reopens**: a look's miss on any of the three figures of the S3102 trigger.

@@ -69,7 +69,9 @@
 # of its own (`last_run_hooks/tests/decisions.rs`). A whole run of it, some 0.5 s on a loaded host, is what a test need not pay.
 # PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
 # ITS OWN TIME IS LOGGED (S2293): the event log gets a run's `run-start`, from the call to make, and its `run-keep`, from make's end to the
-# answer, each with the processor seconds it used (S2361), since its clock is mostly how busy the machine is. No step held them: 2 to 15 s a
+# answer, each with the processor seconds it used (S2361), since its clock is mostly how busy the machine is. So does what stands between them in no
+# step of a program's own (S3102): the worker holds the file (`KARO_STEP_SPANS`) that the launcher, the reading of the tree and the ask of
+# staging add their spans to, and tells make's own start from its first; `make builder-checks` holds one of its own. No step held them: 2 to 15 s a
 # call before make on 2026-12-28, 04:00Z to 06:20Z. The worker writes both once the answer is given, so no call waits for it. A hand-in logs its own steps; a run ended early logs neither.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
@@ -548,6 +550,19 @@ logged() {
   "$gate" measure event-log phase --root "$top" --src gate --make "${goals%% *}" --cpu "$cpu" "$@" \
     || "$gate" measure event-log phase --root "$top" --src gate --make "${goals%% *}" "$@"
 }
+# The spans that the file $2 holds, one a line, after that of make's own start: from $1, when it was asked, to the first of them.
+between() {
+  local line first=''
+  local -a all=()
+  { mapfile -t all < "$2"; } 2> /dev/null || :
+  [ ${#all[@]} -gt 0 ] || return 0
+  for line in "${all[@]}"; do
+    line=${line#*:}
+    line=${line%%:*}
+    if [ -z "$first" ] || [[ "$line" < "$first" ]]; then first=$line; fi
+  done
+  printf '%s\n' "make-start:$1:$first:0" "${all[@]}"
+}
 # The outputs kept in $1 past the newest KEEP, dropped: by the shell and one program, since each check ends here.
 drop_old() {
   local i oldest
@@ -565,10 +580,12 @@ drop_old() {
 # THE WORKER: make to its end. Its lock is fd 9, taken by the call that started it and closed in everything it starts.
 work() {
   local store=${worker%/live/*} printed=$worker/part watch k='' made ended answered ms start_ms from_ms
-  local -a now
+  local -a now steps
   echo $$ > "$worker/pid"
   # a hand-in's own checks write no state of it: it would read as moved; nor do a suite's, whose fixtures are not this tree
   [ -n "$hand$unkept" ] || export KARO_LAST_RUN_STATE=$worker/state KARO_LAST_RUN_BESIDE=$set_apart
+  # nor are their steps' times told by it
+  [ -n "$hand$unkept" ] || { : > "$worker/spans"; export KARO_STEP_SPANS=$worker/spans; }
   # its wait is the shell's own read of a pipe nothing writes: a `sleep` would outlive the watch
   { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; looked "$worker"; done; } 9>&- &
   watch=$!
@@ -584,6 +601,7 @@ work() {
     { { make "$@" | tee -a "$printed" > "$worker/out"; exit "${PIPESTATUS[0]}"; } 2>&1 >&3 | tee -a "$printed" > "$worker/err"; rc=${PIPESTATUS[0]}; } 3>&1 9>&-
   fi
   ended=${EPOCHREALTIME/,/.}
+  unset KARO_STEP_SPANS
   kill "$watch" 2>/dev/null
   wait "$watch" 2>/dev/null
   spent "$worker/times"  # make's own, and the watch's, are neither step's
@@ -598,7 +616,8 @@ work() {
   answered=${EPOCHREALTIME/,/.}
   spent "$worker/times"
   printf '%s\n' "$rc" > "$worker/rc"
-  [ -n "$hand" ] || (logged "$start_ms,$((ms - from_ms))" "run-start:$BEGAN:$made:0" "run-keep:$ended:$answered:0" &) < /dev/null > /dev/null 2>&1 9>&-
+  mapfile -t steps < <(between "$made" "$worker/spans")
+  [ -n "$hand" ] || (logged "$start_ms,$((ms - from_ms))" "run-start:$BEGAN:$made:0" "run-keep:$ended:$answered:0" "${steps[@]}" &) < /dev/null > /dev/null 2>&1 9>&-
   exit 0
 }
 

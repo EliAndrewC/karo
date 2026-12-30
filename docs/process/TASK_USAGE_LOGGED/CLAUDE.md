@@ -28,6 +28,8 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   its lines of code, of tests and not code. After the table each of the four tasks is told a bullet a step, in the order things happened: a time,
   the model's turns it took (`same turn` where the step before it led to it too) and one plain purpose of some dozen words, with no file's or
   script's name, a stopped check by what stopped it, and under it what it was made of where that is worth knowing. Every
-  step is told, however short, none joined to another; another builder taking over is a line of its own. Every step of the four is in the page whose path it ends with, for finding a cause. It names each task whose work the log lacks.
+  step is told, however short, none joined to another; another builder taking over is a line of its own. Every step of the four is in the page
+  whose path it ends with, for finding a cause. No line says that time was not logged: a command is told as itself, a call of several by the part that ran,
+  and what is left by the steps before and after it, its share told at the end. It names each task whose work the log lacks.
 
 Nothing here refuses a call, so there is no escape.

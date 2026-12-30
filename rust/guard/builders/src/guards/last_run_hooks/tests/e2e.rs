@@ -122,7 +122,7 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
         "last-run-cut",
         "builder-checks",
         ":",
-        "echo two >&2; exit 1",
+        "echo tool-start:9:9:0 >> $$KARO_STEP_SPANS; echo two >&2; exit 1",
     );
     let cmd = left(&w, CHECK);
     for sig in [SIGKILL, SIGTERM] {
@@ -166,8 +166,8 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
     );
     let spans: Vec<Vec<&str>> = words[9..].iter().map(|s| s.split(':').collect()).collect();
     assert_eq!(
-        [spans[0][0], spans[1][0]],
-        ["run-start", "run-keep"],
+        spans.iter().map(|s| s[0]).collect::<Vec<_>>(),
+        ["run-start", "run-keep", "make-start", "tool-start"],
         "{line}"
     );
     let at =

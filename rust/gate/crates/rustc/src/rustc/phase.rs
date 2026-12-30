@@ -62,6 +62,18 @@ use super::{shown, slot, spent, Ran, World};
 // The span under which a run's own reading or lock wait ([`stretch`]) writes no line: each check of a run reads, most in well under it.
 // PROCESS: GUESS - a fifth of a second: at a whole one, a run of S2751 left stretches of 0.2 to 2.4 s that no line named (S2893)
 pub(super) const UNSAID: Duration = Duration::from_millis(200);
+// The same for any other target than [`TIMED`], for whose lines every builder pays on every run (S2940).
+// PROCESS: GUESS - a fourth of it, since each reading under it was a gap in what the GM was told (S3102)
+const UNSAID_ELSE: Duration = Duration::from_millis(50);
+
+// The span under which a run of the make target `make` writes no line of its own reading.
+pub(super) fn unsaid(make: &str) -> Duration {
+    if make == TIMED {
+        UNSAID
+    } else {
+        UNSAID_ELSE
+    }
+}
 
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";

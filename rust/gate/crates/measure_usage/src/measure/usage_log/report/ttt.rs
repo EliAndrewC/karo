@@ -225,12 +225,9 @@ fn rows(out: &mut String, s: &Stretch) {
     }
     // a gap is told by its place where it has a row; the shortest ones, by how many they are
     let (gaps, mut rest): (Vec<String>, Vec<String>) =
-        rest.into_iter().partition(|r| r.starts_with(story::GAP));
+        rest.into_iter().partition(|r| story::is_gap(r));
     if !gaps.is_empty() {
-        rest.push(format!(
-            "{} between them that no step logs",
-            several(gaps.len(), "short gap")
-        ));
+        rest.push(format!("{} between them", several(gaps.len(), "short gap")));
     }
     if !rest.is_empty() {
         let together = if rest.len() > 1 { ", together" } else { "" };
@@ -818,7 +815,8 @@ fn run(
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
     let unnamed = format!(
-        "In no logged step: {share}% of the told tasks' time, each told by the command it ran in"
+        "Known only by what came before and after it: {share}% of the told tasks' time, {}",
+        clock(unnamed)
     );
     let _ = writeln!(out, "\n{unnamed}.");
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();

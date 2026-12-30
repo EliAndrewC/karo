@@ -107,6 +107,7 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "asking which crates' last tests still stand",
         Nothing,
     ),
+    ("make-start", "`make` starting", For(ANSWER)),
     ("tool-start", "one of our tools starting", For(ANSWER)),
     ("green-tree", "a snapshot of the files", For(TREE)),
     (
@@ -232,6 +233,9 @@ fn row(step: &str, hand_in: bool) -> Option<&'static (&'static str, &'static str
     of(step).or_else(|| of(step.split(':').next()?))
 }
 
+// The one line of a command that logs no steps of its own (`rust/gate/programs/common/src/walked.rs`).
+const RUN: &str = "run";
+
 // How a step of a tool run with no `make` opens.
 pub const BY_HAND: &str = "our own tool run by hand";
 
@@ -240,6 +244,10 @@ pub fn name(step: &str, make: &str) -> String {
     let known = row(step, make == "builder-done").map(|r| r.1.to_owned());
     known.unwrap_or_else(|| {
         let part = step.split_once(':').map_or(step, |(_, part)| part);
+        // the whole of a command that logs no steps inside it
+        if part == RUN {
+            return format!("`make {make}`");
+        }
         if make.is_empty() {
             return format!("{BY_HAND}, its step `{part}`");
         }
