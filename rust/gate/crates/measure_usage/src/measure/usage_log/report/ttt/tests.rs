@@ -9,6 +9,7 @@ use super::super::super::read::{Call, Turn};
 use super::super::super::tests::{brief_at, put, result, said, turn_at, NOW};
 use super::super::super::FILE;
 use super::super::tests::line_of;
+use super::calls::Scripts;
 use super::names::{helps, name, waits, Helps};
 use super::*;
 use crate::measure::shared::samples;
@@ -333,7 +334,7 @@ The machine: load 15 on 22 cores, memory 10.0 GB, something waiting for the proc
 * **1 min 0 s: check run** (1 turn; load 20; {machine})
   * 30.0 s: compiling
   * 8.0 s: running the tests
-  * 7.0 s: getting the shared cache ready, and its bookkeeping after
+  * 7.0 s: getting the shared cache ready
   * 5.0 s: waiting for a compile slot
   * 3.0 s: keeping its output for that
   * 2.0 s: not logged: between \"asking whether this very command was already answered on this code\" and \"waiting for a compile slot\"
@@ -440,7 +441,11 @@ fn two_builders() -> World {
         got(12, "d2", "sent"),
         got(20, "d1", "done"),
         turn(30, "b", &[bash("d3", "make task-add F=x TITLE=\"t\"")]),
-        got(32, "d3", "filed"),
+        got(
+            32,
+            "d3",
+            "filed; BLOCKED: this builder's context is 302745 tokens",
+        ),
     ];
     w.transcript("s4.jsonl", &first.join("\n"));
     let second = [
@@ -641,7 +646,12 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
         step(11.0, 13.0, "slot-wait"),
         step(14.0, 33.0, "test"),
     ];
-    let told = story::stretches(&agent, &steps.each_ref(), &[], &Helps::new());
+    let told = story::stretches(
+        &agent,
+        &steps.each_ref(),
+        &[],
+        (&Scripts::new(), &Helps::new()),
+    );
     let all: f64 = told.iter().map(Stretch::secs).sum();
     let rows: f64 = told.iter().flat_map(|s| s.rows.values()).sum();
     let whole = (all - 95.0).abs() < 1e-9 && (rows - 95.0).abs() < 1e-9;
@@ -660,17 +670,21 @@ fn a_task_is_told_in_bullets_in_the_order_things_happened() {
 ## 10th percentile, median: F494.T1 (a tool), 2m 30s, 30 lines of code, 40 of tests, 5 not code
 - **18s: reading the task and the code**
 - **27s: first version of the change**
-- **1m 27s: compiled 4 crates and ran 12 tests of x; faults to fix were found**
-  - 40s: compiling
-  - 10s: at the same time, the agent 'plan-review', 1 turn in all
-  - 8s: running the tests
+- **1m: compiling and running 12 tests**
+  - 30s: compiling
+  - 7s: getting the shared cache ready
+  - 5s: waiting for a compile slot
+- **23s: compiling the code; it found faults**
+  - 10s: compiling
+  - at the same time, 10s: the plan review
+- **4s: asking for the project's checks; already tested, so no tests**
 - **8s: handing in**
 - **10s: the report and the final message**
 
 ## 90th percentile, and the slowest: F494.T2, 9m, its commits not found
 - no transcript of its builder is found, so it cannot be told
 
-What stood out: the slowest task took 3.6 times the median; the longest step told is 1m 27s of F494.T1: compiled 4 crates and ran 12 tests of x; faults to fix were found.
+What stood out: the slowest task took 3.6 times the median; the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
 In no logged step: 8.0% of the told tasks' time, each told by the command it ran in.
 
@@ -681,9 +695,141 @@ Every step, as a page: ";
     assert!(!told.contains("other"));
     let two = two_builders().ask(&[], &no_sizes).stdout;
     let told = section(&two, "F494.T4, ");
-    let held = told.starts_with("F494.T4, 1m 52s, its commits not found\n- **20s: ");
-    assert!(held, "{told}");
-    assert!(told.contains(": builder 2, 1m 8s later: "), "{told}");
+    let want = "\
+F494.T4, 1m 52s, its commits not found
+- **20s: sending the plan to its review**
+- **12s: filing tasks for what it found and left**
+
+Second builder takes over, 1m 8s later: the first had filled its context.
+
+- **10s: writing the documents**
+- **15s: waiting for a run of its own to end**
+- **15s: waiting for the plan review**
+";
+    assert!(told.starts_with(want), "{told}");
+    let seventh = short::handover(6, 0.0, false);
+    assert_eq!(seventh, "\n7th builder takes over, 0s later.\n\n");
+}
+
+// THE GM ON THE REPORT BEFORE THIS ONE, 2026-12-30 (S3083): "It puts too much on each individual bullet point" and "I actually do want to see
+// steps under 10 seconds!" Catches a short step dropped or laid into its neighbor, two different ones in one bullet, a run asked for again
+// after it was cut off told as two, and a wait given the words of a sentence beside it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn each_step_is_a_bullet_however_short() {
+    let calls = [
+        at(0.0, 0.4, "Edit", "src/a.rs"),
+        at(0.4, 100.0, "Bash", "make quick"),
+        at(100.0, 103.0, "Bash", "make quick"),
+        at(103.0, 104.0, "Bash", "make guard-messages"),
+        at(104.0, 106.0, "Bash", "make guard-messages"),
+        at(106.0, 109.0, "Bash", "cargo build"),
+        at(106.5, 108.5, "Bash", "python3 /tmp/z.py"),
+        at(109.0, 111.0, "Edit", "/tmp/x"),
+        at(111.0, 113.0, "Edit", "docs/process/A/b.md"),
+        at(113.0, 115.0, "Bash", "P=$(pgrep -f '[c]allgrind-out'); [ -n \"$P\" ] && timeout 9 tail --pid=$P; for i in 1; do ls; done"),
+        at(115.0, 116.0, "Bash", "bash /tmp/other.sh"),
+        at(116.0, 119.0, "Bash", "bash /tmp/go.sh"),
+        at(119.0, 121.0, "Bash", "tail --pid=$(pgrep -f '[g]o.sh') -f /dev/null"),
+        at(121.0, 123.0, "Bash", "tail --pid=$(pgrep -f '[n]one.sh') -f /dev/null"),
+    ];
+    let calls: Vec<Call> = (0..)
+        .zip(calls)
+        .map(|(n, c)| Call {
+            id: format!("c{n}"),
+            said: "Restoring them comes first.".to_owned(),
+            ..c
+        })
+        .collect();
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 125.0,
+            ..Turn::default()
+        }],
+        calls,
+    };
+    let answers = Answers::from([
+        (
+            "c1".to_owned(),
+            ("it was stopped, its check goes on".to_owned(), true),
+        ),
+        ("c2".to_owned(), ("9 passed".to_owned(), false)),
+    ]);
+    let told = |handed: bool| {
+        let mut teller = parts::Teller::new(true, &answers);
+        teller.next(handed);
+        let mut out = Vec::new();
+        for s in story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new())) {
+            for step in teller.steps(&s) {
+                parts::Part::add(&mut out, step);
+            }
+        }
+        out
+    };
+    let all = told(false);
+    let said: Vec<String> = all
+        .iter()
+        .map(|p| format!("{} {}", fixed(p.secs, 1), p.words()))
+        .collect();
+    let want = [
+        "0.4 first version of the change",
+        "102.6 running 9 tests",
+        "3.0 looking which of the guards' messages need a review",
+        "3.0 compiling a trial copy of the code",
+        "2.0 writing a script of its own",
+        "2.0 updating the process records",
+        "2.0 waiting for its profiler to end",
+        "1.0 running a command whose purpose is not written down",
+        "5.0 running a command whose purpose is not written down",
+        "2.0 waiting for a run of its own to end",
+        "2.0 the report and the final message",
+    ];
+    assert_eq!(said, want);
+    assert_eq!(all[3].beside["working out figures with a script"], 2.0);
+    let last = told(true).last().unwrap().words();
+    assert_eq!(last, "its last words before the handover");
+}
+
+// THE FAULT OF 2026-12-30 (S3083): S3017's second bullet said "the report and the final message" before its first version.
+// Catches work before the change told as the final message, and an agent beside a step told by its turns.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_report_opened_before_the_change_is_no_final_message() {
+    let agent = |kind: &str, calls: Vec<Call>| Agent {
+        head: Head::Other,
+        kind: kind.to_owned(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 50.0,
+            ..Turn::default()
+        }],
+        calls,
+    };
+    let builder = agent(
+        "",
+        vec![
+            at(10.0, 20.0, "Write", "/karo/.git/karo-reports/x.md"),
+            at(30.0, 40.0, "Edit", "src/a.rs"),
+        ],
+    );
+    let helper = agent("helper", Vec::new());
+    let answers = Answers::new();
+    let mut teller = parts::Teller::new(true, &answers);
+    let words = (&Scripts::new(), &Helps::new());
+    let told = story::stretches(&builder, &[], &[&helper], words);
+    let told: Vec<parts::Part> = told.iter().flat_map(|s| teller.steps(s)).collect();
+    let said: Vec<String> = told.iter().map(parts::Part::words).collect();
+    let want = [
+        "reading more of the code",
+        "first version of the change",
+        "the report and the final message",
+    ];
+    assert_eq!(said, want);
+    let under = short::parts(&told[0]);
+    assert_eq!(under, ["at the same time, 20s: another agent, helper"]);
 }
 
 // The whole seconds of a duration as the short report says it.
@@ -725,11 +871,11 @@ fn a_long_task(n: u32) -> Vec<Call> {
     calls
 }
 
-// Catches a report that grows with the tasks it tells, bullets that do not come to the task's time, more than ten of them, and a command's
+// Catches a step left out of a long task, bullets that do not come to the task's time, and a command's
 // text on the screen.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
-fn however_long_the_tasks_the_report_fits_a_screen_or_two_and_adds_up() {
+fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
     let ids = [
         "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11",
     ];
@@ -761,9 +907,6 @@ fn however_long_the_tasks_the_report_fits_a_screen_or_two_and_adds_up() {
         w.transcript(&format!("s{n}.jsonl"), &rows.join("\n"));
     }
     let said = w.ask(&[], &some_sizes).stdout;
-    let (letters, lines) = (said.chars().count(), said.lines().count());
-    let held = letters <= LETTERS && lines <= LINES;
-    assert!(held, "{letters} {lines}\n{said}");
     assert!(!said.contains("a_long_name"), "{said}");
     let mut told = 0;
     for task in said.split("\n## ").skip(1) {
@@ -773,7 +916,8 @@ fn however_long_the_tasks_the_report_fits_a_screen_or_two_and_adds_up() {
             .collect();
         let sum: u64 = bullets
             .iter()
-            .map(|b| whole_seconds(b.split_once(": ").unwrap().0))
+            .map(|b| b.split_once(": ").unwrap().0.trim_start_matches("under "))
+            .map(whole_seconds)
             .sum();
         let head = task
             .lines()
@@ -784,7 +928,8 @@ fn however_long_the_tasks_the_report_fits_a_screen_or_two_and_adds_up() {
             .unwrap();
         let head = head.split(" (").next().unwrap();
         assert_eq!(sum, whole_seconds(head), "{task}");
-        assert!((1..=short::MOST).contains(&bullets.len()), "{task}");
+        // each of the 25 rounds has its script, its edit, its check, its wait and its odd tool
+        assert_eq!(bullets.len(), 25 * 5, "{task}");
         assert!(!task.lines().any(|l| l.contains(" other ")), "{task}");
         told += 1;
     }
@@ -843,7 +988,7 @@ fn a_command_is_told_by_what_it_was_for() {
         ("timeout 170 bash tests/hooks/x", "running tests by hand"),
         (
             "timeout 9 scripts/gates/karo-gate.sh x",
-            "running the project's tool by hand, to see what it prints",
+            "running the project's tool by hand",
         ),
         ("bash /tmp/b.sh", "profiling to find what is slow"),
         (
@@ -871,7 +1016,7 @@ fn a_command_is_told_by_what_it_was_for() {
         ("make unknown", "'make unknown'"),
         (
             "A=1 timeout 9 bash /x/go.sh",
-            "running 'go.sh', its purpose not written down",
+            "running a command whose purpose is not written down",
         ),
         ("timeout 9 patch -p1", "changing files by a command"),
         ("timeout 9 ./trial.sh cold", "trying its own change"),
@@ -917,7 +1062,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         &agent("perf stat x; make rust-test"),
         &steps.each_ref(),
         &[],
-        &Helps::new(),
+        (&Scripts::new(), &Helps::new()),
     );
     let of = |row: &str| (told[0].rows[row], told[0].plain[row].as_str());
     let between = "not logged: between \"running the tests\" and \"running the tests\"";
@@ -932,7 +1077,12 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         step: "odd".to_owned(),
         ..step(0.0, 100.0)
     };
-    let told = story::stretches(&agent("make rust-test"), &[&odd], &[], &Helps::new());
+    let told = story::stretches(
+        &agent("make rust-test"),
+        &[&odd],
+        &[],
+        (&Scripts::new(), &Helps::new()),
+    );
     assert_eq!(
         told[0].plain["`make rust-test`, its step `odd`"],
         "running tests"
@@ -941,7 +1091,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         &agent("make rust-test"),
         &steps.each_ref(),
         &[],
-        &Helps::new(),
+        (&Scripts::new(), &Helps::new()),
     );
     assert_eq!(told[0].unnamed, 85.0);
 }
@@ -1050,7 +1200,7 @@ fn a_run_beside_an_edit_is_told_as_the_run() {
             }],
             calls,
         };
-        let told = story::stretches(&agent, &[], &[], &Helps::new());
+        let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
         let each = told.iter().map(|s| (s.kind, s.rows.clone()));
         each.collect::<Vec<_>>()
     };
@@ -1109,6 +1259,7 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         of("Timing the old tool.", "I'm lost in it", "x"),
         "timing the old tool"
     );
+    let unsaid = "running a command whose purpose is not written down";
     for (said, want) in [
         (
             "It is faster. I\u{2019}m profiling again to see what remains.",
@@ -1116,51 +1267,95 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         ),
         (
             "I'll split each pattern at its `*` once, when read.",
-            "splitting each pattern at its '*' once",
+            unsaid,
         ),
         ("Now I'll time the old one, then more", "timing the old one"),
         ("Next I will read the log; see", "reading the log"),
-        ("Making the harness a member", "making the harness a member"),
+        // THE FAULT OF 2026-12-30 (S3083): this sentence named a wait of 229 s
+        ("Restoring them comes first", unsaid),
+        (
+            "I will now set out every last one of the many old figures there are here",
+            unsaid,
+        ),
         // none a reader could follow alone, or that names no work
-        (
-            "I'm fixing both and rerunning",
-            "running 'x', its purpose not written down",
-        ),
-        (
-            "Calling the logger on that copy",
-            "running 'x', its purpose not written down",
-        ),
+        ("I'm fixing both and rerunning", unsaid),
+        ("Calling the logger on that copy", unsaid),
         (
             "Nothing is red. Done. I'm waiting for a build. 7 of 9 ran",
-            "running 'x', its purpose not written down",
+            unsaid,
         ),
     ] {
         assert_eq!(of("", said, "x"), want, "{said}");
     }
     for (command, want) in [
-        ("# old and new sides, on this tree\n./x", "running a script for this: old and new sides, on this tree"),
-        ("# S1: timing the two sides. More\n./x", "timing the two sides"),
+        ("# old and new sides, on this tree\n./x", unsaid),
         (
-            "# every call of the builders since SINCE, its output, and what was edited before the next call\n./x",
-            "running a script for this: every call of the builders since SINCE, its output",
+            "# S1: timing the two sides. More\n./x",
+            "timing the two sides",
         ),
-        ("python3 - <<'E'\n# the refusals by cause\nE", "running a script for this: the refusals by cause"),
-        ("python3 /tmp/pull.py", "running a script for this: every 'make decide' call, its output"),
         (
-            "python3 - <<'E'\njson.load(open('/tmp/calls.json'))\nE",
-            "working out figures from what a script gathered: every 'make decide' call",
+            "# time both sides by turns, the old one first and then the new one after it\n./x",
+            "timing both sides by turns, the old one first",
+        ),
+        (
+            "python3 - <<'E'\n# count the refusals by cause\nE",
+            "counting the refusals by cause",
+        ),
+        (
+            "python3 /tmp/pull.py",
+            "reading figures out of files with a script",
+        ),
+        (
+            "sed s/a/b/ /tmp/old.sh > /tmp/o2.sh; bash /tmp/o2.sh",
+            "timing the old version against the new",
+        ),
+        (
+            "python3 - <<'E'\nimport time\ntime = 3\nE",
+            "working out figures with a script",
+        ),
+        (
+            "bash /tmp/a-mut.sh",
+            "putting faults in, to see the tests catch them",
+        ),
+        (
+            "time ./x.sh; make how-sure",
+            "timing how long the program takes",
+        ),
+        ("time make how-sure", "timing 'make how-sure'"),
+        (
+            "python3 - <<'E'\nresource.getrusage(before, after)\nE",
+            "timing the old version against the new",
+        ),
+        (
+            "make settled; make crate-users",
+            "looking things up in the project's records",
         ),
         ("bash /tmp/old.sh", "timing the old version against the new"),
         ("cargo test -p x", "running tests by hand"),
         // a guard's escape is no purpose, in either form (the plan review of S3061)
-        ("# NO_BRANCH_OK=\"a scratch clone's own develop\"\ncargo test", "running tests by hand"),
-        ("# SHELL_CHECK_OK: a scratch clone of mine\ncargo test", "running tests by hand"),
-        ("cargo build; time ./x", "compiling a trial copy of the code and timing how long the program takes"),
+        (
+            "# NO_BRANCH_OK=\"a scratch clone's own develop\"\ncargo test",
+            "running tests by hand",
+        ),
+        (
+            "# SHELL_CHECK_OK: a scratch clone of mine\ncargo test",
+            "running tests by hand",
+        ),
+        (
+            "cargo build; time ./x",
+            "compiling a trial copy of the code",
+        ),
         ("(time timeout 170 make ttt)", "timing 'make ttt'"),
-        ("OWN_BUILD=1 make ttt", "trying its changed 'make ttt' on the real project"),
-        ("./x > a; cmp old.txt new.txt", "comparing the old version's output with the new one's"),
+        (
+            "OWN_BUILD=1 make ttt",
+            "trying its changed 'make ttt' on the real project",
+        ),
+        (
+            "./x > a; cmp old.txt new.txt",
+            "comparing the old version's output with the new one's",
+        ),
         ("find . -name x", "searching the files"),
-        ("((n+1))", "running a command whose purpose is not written down"),
+        ("((n+1))", unsaid),
     ] {
         assert_eq!(of("", "", command), want, "{command}");
     }
@@ -1216,7 +1411,7 @@ fn steps_of(each: &[(&str, &str, bool)], logged: &[(usize, &str, i64)]) -> Vec<S
         calls,
     };
     let steps: Vec<&Step> = steps.iter().collect();
-    let told = story::stretches(&agent, &steps, &[], &Helps::new());
+    let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
     let code = told.iter().any(|s| s.kind == Kind::Write);
     let mut teller = parts::Teller::new(code, &answers);
     let all = told.iter().flat_map(|s| teller.steps(s));
@@ -1270,25 +1465,26 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
     );
     let want = [
         "first version of the change",
-        "ran 18 tests of 3 crates",
+        "running 18 tests",
         "adding tests",
-        "compiled 1 crate; the code did not compile at first",
+        "compiling the code; it did not compile",
         "fixing what did not compile",
-        "compiled 1 crate and ran the tests of plan; some tests failed",
+        "compiling and running the tests; some failed",
         "fixing what the tests found",
-        "asked for the project's checks; stopped once, with faults to fix before compiling",
+        "asking for the project's checks; stopped by a fault before compiling",
         "fixing what the checks found",
-        "compiled 1 crate and checked the form of the documents and comments; no code that a test reads had changed, so no tests",
-        "changing a.rs, b.rs and 2 more",
+        "compiling the code; no tests needed",
+        "more of the change",
         "changing files by a script",
-        "asked for the project's checks; the code was as it was when last tested, so no tests",
+        "asking for the project's checks; already tested, so no tests",
         "writing up the change",
-        "the plan review",
+        "waiting for the plan review",
         "changes after the plan review",
-        "looked which of the guards' messages need a review",
-        "looked which of the guards' messages need a review",
-        "compiled 1 crate and ran the tests of plan",
-        "running 'go.sh', its purpose not written down",
+        "looking which of the guards' messages need a review",
+        "looking which of the guards' messages need a review",
+        "running a command whose purpose is not written down",
+        "compiling and running the tests",
+        "running a command whose purpose is not written down",
     ];
     assert_eq!(got, want);
 }
@@ -1325,8 +1521,8 @@ fn a_wait_is_told_as_the_run_that_it_was_for() {
     let got = steps_of(&runs[..5], &[]);
     assert_eq!(got, want);
     let got = steps_of(&runs[5..], &[]);
-    assert_eq!(got.last().unwrap(), "waiting for the checks to end");
-    let alone = "waiting for something that its commands do not name";
+    assert_eq!(got.last().unwrap(), "waiting for a run of its own to end");
+    let alone = "waiting for a run of its own to end";
     assert_eq!(steps_of(&[(slept, "", false)], &[]), [alone]);
     // a task of documents alone, and one read, checked and read again
     let got = steps_of(&[("Edit|docs/a.md", "", false), ("ls", "", false)], &[]);

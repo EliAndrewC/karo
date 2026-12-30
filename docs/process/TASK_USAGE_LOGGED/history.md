@@ -91,3 +91,17 @@
 - **Rejected**: a sentence the builder wrote after a command: it says what was found, and mostly what comes next.
 - **Rejected**: a purpose guessed where nothing tells one: the report says that it is not written down, with the program's name.
 - **Reopens**: a look's miss on any of the three figures of the S3061 trigger.
+
+## 2026-12-30: one step a bullet, and every step told (S3083)
+
+- **Weighed**: a further attempt after S3061 and S3043, not enough because both held the report to a length (80 lines, 6,000 characters) and joined
+  steps till it fitted, so that 16 of the 20 bullets of 2026-12-30T07:20Z to 07:50Z held two to five steps. The GM: "It puts too much on each
+  individual bullet point", and of the 10 s floor: "I actually do want to see steps under 10 seconds! The length limit was to protect against
+  >100,000 character reports, and we are in no danger of reaching that from these bulleted lists".
+- **Taken**: `ttt_told_one_way`: a bullet a step, in order, however short, with no bound on their number (that window: 121 bullets, 8,112
+  characters); some dozen words each (a GUESS); what a step was made of, and what ran beside it, under it; a new builder on a line of its own.
+- **Taken**: a purpose is read from a `description`, then from what the command ran, and only then from an "I'm" or "I'll" beside it. Any "-ing"
+  sentence passed before, and "Restoring them comes first" named a wait of 229 s for a profiler. A wait that names no run is not laid to the last
+  one. This overturns S3061's order, and its telling a script by any comment and a program by its name.
+- **Rejected**: the reading on the way to an edit or a command as a bullet of its own: it is a part of that step, told under it from 5 s up.
+- **Reopens**: a look's miss on any of the three figures of the S3083 trigger.

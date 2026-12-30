@@ -13,23 +13,43 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    bare, beside_make, edits, kind, main_ones, scripts, targets, told, writes, Kind, Scripts,
+    bare, beside_make, edits, kind, main_ones, targets, told, writes, Kind, Scripts,
 };
 use super::names::{name, waits, Helps, Waits};
 use super::steps::Step;
 use super::{several, short, why};
 
-// A stretch's title is kept by what follows it: one shorter than this is told inside the one before.
-// PROCESS: GUESS (the GM's third draft of 2026-12-29 leaves nothing out above it)
-const SHORT_S: f64 = 1.0;
-
 // How the row of a gap between steps opens.
 pub const GAP: &str = "not logged";
 
-type Rows = BTreeMap<String, f64>;
+pub type Rows = BTreeMap<String, f64>;
 
-// A command of a builder's own in a stretch: what it was for, none of a wait's or of the thinking before one, its seconds, and its call.
-pub type Why = (Option<String>, f64, Option<Call>);
+// One command of a stretch, or the thinking before it: what it was for, none of a wait's or of the thinking before one, its call, and what
+// it was made of and ran beside.
+#[derive(Debug, Clone)]
+pub struct Why {
+    pub said: Option<String>,
+    pub call: Option<Call>,
+    pub span: (f64, f64),
+    pub rows: Rows,
+    pub beside: Rows,
+}
+
+impl Why {
+    fn of(s: &Stretch, said: Option<String>, call: Option<Call>) -> Self {
+        Self {
+            said,
+            call,
+            span: s.span,
+            rows: s.rows.clone(),
+            beside: s.beside.clone(),
+        }
+    }
+
+    pub fn secs(&self) -> f64 {
+        self.span.1 - self.span.0
+    }
+}
 
 // What the checks of a stretch did, by their logged steps.
 #[derive(Debug, Clone, Default)]
@@ -62,8 +82,8 @@ pub struct Stretch {
     pub whys: Vec<Why>,
     // The calls that its writing wrote, one that ran on past its edit among them.
     pub edits: Vec<Call>,
-    // What a check's command ran before its `make` or after it, and the seconds of that.
-    pub apart: Vec<(String, f64)>,
+    // What a check's command ran before its `make` or after it, the seconds of that, and whether it was before.
+    pub apart: Vec<(String, f64, bool)>,
     pub did: Did,
     ran: bool,
 }
@@ -99,11 +119,7 @@ impl Stretch {
     }
 
     fn take(&mut self, other: Self) {
-        if other.whys.is_empty() || other.kind != self.kind {
-            self.whys.push((None, other.secs(), None));
-        } else {
-            self.whys.extend(other.whys);
-        }
+        self.whys.extend(other.whys);
         self.edits.extend(other.edits);
         self.apart.extend(other.apart);
         self.did.compiled += other.did.compiled;
@@ -306,7 +322,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 }
                 (None, _) | (_, None) if beside.is_some() => {
                     let (row, ran) = beside.clone().unwrap_or_default();
-                    out.apart.push((ran.clone(), *secs));
+                    out.apart.push((ran.clone(), *secs, i == 0));
                     said = Some(ran);
                     row
                 }
@@ -326,12 +342,16 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
 }
 
 // The builder `agent` told by its `steps`; `others`, the agents under it, ran beside.
-pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Helps) -> Vec<Stretch> {
+pub fn stretches(
+    agent: &Agent,
+    steps: &[&Step],
+    others: &[&Agent],
+    (scripts, helps): (&Scripts, &Helps),
+) -> Vec<Stretch> {
     let (lo, hi) = clock(agent);
     // each piece with the kind of what it is on the way to: none for a read once the work began, till what follows says
     let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
     let (mut at, mut began) = (lo, false);
-    let scripts = scripts(&agent.calls);
     for w in windows(agent) {
         let kind = w.kind();
         began |= kind != Kind::Read;
@@ -345,18 +365,30 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Help
             let wrote = w.calls.iter().filter(|c| edits(c) || writes(&c.command));
             thought.edits.extend(wrote.cloned());
         }
-        thought.whys.push((None, thought.secs(), None));
         thought.went_on(steps);
+        thought.whys.push(Why::of(&thought, None, None));
         pieces.push((of.map(|_| on), thought));
         let mut ran = Stretch::new(kind, (w.span.0.max(at), w.span.1.max(at)));
-        run(&w, steps, (&scripts, helps), &mut ran);
+        run(&w, steps, (scripts, helps), &mut ran);
         // the longest of them is what its seconds went on
         let took = |c: &Call| c.t1.unwrap_or(c.t0) - c.t0;
         let main = main_ones(&w.calls).into_iter();
         let main = main.max_by(|a, b| took(a).total_cmp(&took(b)));
         let said = main.filter(|_| kind == Kind::Own);
-        let said = said.map(|c| why::why(c, (&scripts, helps)));
-        ran.whys.push((said, ran.secs(), main.cloned()));
+        let said = said.map(|c| why::why(c, (scripts, helps)));
+        // what else ran in the same moments, of what a reader would call work
+        for c in &w.calls {
+            let work = [Kind::Own, Kind::Check, Kind::HandIn].contains(&super::calls::kind(c));
+            if work && main.is_some_and(|m| m.id != c.id) && targets(&c.command).is_empty() {
+                let words = why::why(c, (scripts, helps));
+                if said.as_ref() != Some(&words) {
+                    *ran.beside.entry(words).or_default() += took(c);
+                }
+            }
+        }
+        // a look on the way to a command is told with that command
+        let asked = main.filter(|_| kind != Kind::Read).cloned();
+        ran.whys.push(Why::of(&ran, said, asked));
         ran.ran = true;
         at = ran.span.1;
         ran.calls = w.calls;
@@ -383,14 +415,9 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Help
             _ => out.push(piece),
         }
     }
-    let mut kept: Vec<Stretch> = Vec::new();
-    for s in out {
-        match kept.last_mut() {
-            Some(l) if s.secs() < SHORT_S => l.take(s),
-            _ => kept.push(s),
-        }
-    }
-    for s in &mut kept {
+    // however short, each is told: one with no time at all is none
+    out.retain(|s| s.secs() > 0.0);
+    for s in &mut out {
         for row in s.rows.keys().chain(s.beside.keys()) {
             let target = row.strip_prefix("`make ").and_then(|r| r.split('`').next());
             if let Some(target) = target.filter(|_| !s.plain.contains_key(row)) {
@@ -399,18 +426,21 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Help
         }
         for other in others {
             let (a, b) = clock(other);
-            let secs = b.min(s.span.1) - a.max(s.span.0);
-            if secs > 0.0 {
-                let row = format!(
-                    "the agent `{}`, {} in all",
-                    other.kind,
-                    several(other.turns.len(), "turn")
-                );
-                *s.beside.entry(row).or_default() += secs;
+            let row = format!(
+                "the agent `{}`, {} in all",
+                other.kind,
+                several(other.turns.len(), "turn")
+            );
+            let each = s.whys.iter_mut().map(|w| (w.span, &mut w.beside));
+            for (span, beside) in each.chain([(s.span, &mut s.beside)]) {
+                let secs = b.min(span.1) - a.max(span.0);
+                if secs > 0.0 {
+                    *beside.entry(row.clone()).or_default() += secs;
+                }
             }
         }
     }
-    kept
+    out
 }
 
 // What a turn's calls got back, by the call's id: the text, and whether it was an error.

@@ -1,10 +1,10 @@
-// THE REPORT AS THE SCREEN GETS IT (S3043), in the form the GM asked for on 2026-12-30: "that bulleted list format where things are broken
-// down chronologically". A told task is its heading, then bullets in the order things happened, each with its time and a plain name, and
-// indented under one the parts that explain it; each step says what it was for ([`super::parts`]). Every step is in the page beside it ([`super::page`]).
+// THE REPORT AS THE SCREEN GETS IT (S3043, S3083), in the form that the GM asked for on 2026-12-30: "that bulleted list format where things are
+// broken down chronologically". A told task is its heading, then a bullet a step in the order that they happened: a time and one plain
+// purpose of some dozen words ([`super::parts`]). What a step was made of stands under it, one thing a line, where it is worth knowing.
 //
-// NOTHING IS ADDED UP BY KIND ACROSS THE TASK: the stretches of [`super::story`] keep their order, and only neighbors are joined, the
-// shortest first, till few enough are left. A joined bullet is named by each step that is a good part of it or over 30 s, and by every check in
-// it, so the bullets come to the builders' clocks and none is an "other". No bullet shows a command's own text: [`plain`] says what it was for.
+// NO STEP IS LEFT OUT OR LAID INTO ITS NEIGHBOR, however short, and there is no bound on their number: the GM, 2026-12-30: "I actually do want to
+// see steps under 10 seconds!" and of the joined ones "It puts too much on each individual bullet point". Two in a row are one bullet only
+// where the second goes on with the first ([`super::parts::Part::add`]).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
 use std::collections::BTreeMap;
@@ -12,42 +12,26 @@ use std::fmt::Write as _;
 
 use super::super::super::super::events::fixed;
 use super::super::super::read::Call;
-use super::calls::{short, targets, told, Kind, Scripts};
+use super::calls::{self, short, targets, Kind, Scripts};
 use super::names::{Helps, BY_HAND};
 use super::parts::{Part, Teller};
-use super::story::{Answers, Stretch};
-use super::why::{cut, why};
-use super::{several, Whole, REST};
+use super::story::{Answers, Rows};
+use super::why::{both, cut, glance, why};
+use super::{several, Whole};
 
-// The bullets a task has where a shorter one can join its neighbor, and the most where none is that short: "six bullets or a few more".
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-pub const FEW: usize = 6;
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-pub const MOST: usize = 10;
-// The indented lines a task has beside its most bullets.
-// PROCESS: GUESS (the model the GM read on 2026-12-29: 7 bullets, 3 indented lines)
-const UNDER: usize = 2;
-// What a bullet or an indented line takes at the least, and an indented line's least share of its bullet.
-// PROCESS: GUESS (the same model: 6 s of a check of 1m 55s has a line)
-pub const LEAST_S: f64 = 10.0;
-// PROCESS: GUESS (the form's own bound, as above)
+// The least that a line under a bullet takes, in seconds and as a share of the bullet, and the most lines under one.
+// PROCESS: GUESS (the form the GM read on 2026-12-30: 6 s of a check of 1m 55s has a line)
 const PART_S: f64 = 5.0;
-// PROCESS: GUESS (the form's own bound, as above)
+// PROCESS: GUESS (the same form)
 const PART: f64 = 0.05;
-// PROCESS: GUESS (the form's own bound, as above)
+// PROCESS: GUESS (the same form)
 const PARTS: usize = 3;
-// The share of a bullet that a kind of work takes to be named in it.
-// PROCESS: GUESS (a bullet names three kinds at the most, and hides none of a fifth of it)
-const NAMED_AT: f64 = 0.2;
-// The seconds past which a step is named whatever its share.
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const NAMED_S: f64 = 30.0;
 // The letters of one name, and how many tasks a note names before it counts the others.
 // PROCESS: GUESS (one line each)
 const NAME: usize = 60;
 // PROCESS: GUESS (the same)
 const TITLE: usize = 90;
-// PROCESS: GUESS (the form's own bound, as above)
+// PROCESS: GUESS (one line, as above)
 const NAMED: usize = 3;
 
 // Seconds as the short report says them.
@@ -62,7 +46,11 @@ pub fn brief(secs: f64) -> String {
 }
 
 // What a make target is asked for.
-const ASKED: [(&[&str], &str); 21] = [
+const ASKED: [(&[&str], &str); 22] = [
+    (
+        &["test-starts"],
+        "counting the programs that the tests start",
+    ),
     (
         &["split-count", "split-names"],
         "counting which files a split of the project would move",
@@ -194,10 +182,10 @@ pub fn called(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> String {
     if each.len() > 1 {
         each.retain(|e| e != LOOKED_UP);
     }
-    if !each.is_empty() {
-        return each.join(" and ");
+    if let Some(said) = both(each) {
+        return said;
     }
-    let row = told(call);
+    let row = calls::told(call);
     if row.starts_with("running ") {
         return why(call, (scripts, helps));
     }
@@ -221,204 +209,123 @@ pub fn plain(row: &str) -> String {
     said.to_owned()
 }
 
-// Whether the bullet's own title says what the part `row` does, `kind` being one that it names.
-fn in_title(kind: Kind, row: &str) -> bool {
-    let thought = row == THINKING;
-    match kind {
-        Kind::Check | Kind::HandIn | Kind::Own => false,
-        Kind::Read => thought || row == READING,
-        Kind::Write | Kind::Plan | Kind::Report | Kind::File => {
-            thought || row.starts_with("writing ") || row == "filing a task"
-        }
-        Kind::Review => thought || row.contains("review"),
-        Kind::Wait => thought || row.starts_with("sleeping"),
+// What a line under a step calls the row `row`; none where it tells a reader no more than the step's own words do.
+fn under(row: &str) -> Option<String> {
+    if let Some((agent, _)) = row
+        .strip_prefix("the agent `")
+        .and_then(|r| r.split_once('`'))
+    {
+        return Some(match agent {
+            "plan-review" => "the plan review".to_owned(),
+            _ => format!("another agent, {agent}"),
+        });
     }
+    if ["reading and searching", "deciding what to read"].contains(&row) {
+        return Some("reading".to_owned());
+    }
+    let said = plain(row);
+    let none = [THINKING, EDITS].contains(&said.as_str());
+    (!none).then(|| glance(&said).unwrap_or_else(|| cut(&said, NAME)))
 }
 
-#[derive(Default)]
-struct Bullet {
-    secs: f64,
-    // Each step in it, in the order they first began.
-    steps: Vec<Part>,
-    rows: BTreeMap<String, f64>,
-    beside: BTreeMap<String, f64>,
-    // Whose it is, and what stands before its title where that builder begins here.
-    builder: usize,
-    begins: String,
-}
-
-impl Bullet {
-    fn of(s: &Stretch, steps: Vec<Part>) -> Self {
-        let mut out = Self {
-            secs: s.secs(),
-            steps,
-            ..Self::default()
-        };
-        for (into, from) in [(&mut out.rows, &s.rows), (&mut out.beside, &s.beside)] {
-            // what a command did in no logged step is told by what it was for, as its step
-            let own = [Kind::Own, Kind::Wait, Kind::Check].contains(&s.kind);
-            for (row, secs) in from
-                .iter()
-                .filter(|r| !own || !s.plain.contains_key(r.0) && !r.0.starts_with(BY_HAND))
-            {
-                let words = s.plain.get(row).cloned();
-                *into.entry(words.unwrap_or_else(|| plain(row))).or_default() += secs;
+// The lines under the step `p`: what it was made of, the longest first, then what ran beside it.
+pub fn parts(p: &Part) -> Vec<String> {
+    let title = p.words();
+    let least = f64::max(PART_S, PART * p.secs);
+    // that its tests ran a check's own title says, and how long it compiled no title does
+    let told = |said: &str| match p.kind {
+        Kind::Check => said == "running the tests",
+        _ => title.contains(said.trim_start_matches("the ")),
+    };
+    let of = |rows: &Rows| {
+        let mut each: BTreeMap<String, f64> = BTreeMap::new();
+        for (row, secs) in rows {
+            if let Some(said) = under(row).filter(|s| !told(s)) {
+                *each.entry(said).or_default() += secs;
             }
+        }
+        let mut each: Vec<(String, f64)> = each.into_iter().filter(|e| e.1 >= least).collect();
+        each.sort_by(|a, b| b.1.total_cmp(&a.1));
+        each.truncate(PARTS);
+        each
+    };
+    let mut own = of(&p.rows);
+    // of writing, only the reading for it: the rest is its title
+    if ![Kind::Check, Kind::HandIn, Kind::Own].contains(&p.kind) {
+        own.retain(|e| e.0 == "reading");
+    }
+    let own = own
+        .into_iter()
+        .map(|(said, secs)| format!("{}: {said}", brief(secs)));
+    let beside = of(&p.beside).into_iter();
+    let beside = beside.map(|(said, secs)| format!("at the same time, {}: {said}", brief(secs)));
+    own.chain(beside).collect()
+}
+
+// The steps of each builder of the task `w`, in the order that they happened.
+fn steps(w: &Whole, answers: &Answers) -> Vec<Vec<Part>> {
+    let mut teller = Teller::of(w, answers);
+    let each = w.builders.iter().enumerate().map(|(n, b)| {
+        teller.next(n + 1 < w.builders.len());
+        let mut out = Vec::new();
+        for step in b.told.iter().flat_map(|s| teller.steps(s)) {
+            Part::add(&mut out, step);
         }
         out
-    }
-
-    // Takes `next`, which followed it.
-    fn take(&mut self, next: Self) {
-        self.secs += next.secs;
-        for step in next.steps {
-            Part::add(&mut self.steps, step);
-        }
-        for (into, from) in [(&mut self.rows, next.rows), (&mut self.beside, next.beside)] {
-            for (row, secs) in from {
-                *into.entry(row).or_default() += secs;
-            }
-        }
-    }
-
-    // Whether it holds a check or the hand-in, whose time the reader looks for: it keeps a bullet of its own while there is room.
-    fn kept(&self) -> bool {
-        let of = |p: &Part| [Kind::Check, Kind::HandIn].contains(&p.kind);
-        self.steps.iter().any(of)
-    }
-
-    // The steps its title names: each that is a good part of it or a long one, the largest whatever its share, and the checks always.
-    fn named(&self) -> Vec<&Part> {
-        let most = self.steps.iter().map(|p| p.secs).fold(0.0, f64::max);
-        let least = f64::min(NAMED_AT * self.secs, NAMED_S).min(most);
-        let named = self.steps.iter();
-        named
-            .filter(|p| p.secs >= least || p.kind == Kind::Check)
-            .collect()
-    }
-
-    fn title(&self) -> String {
-        let named = self.named();
-        // the time of each, or a joined bullet would hide it
-        let each = named.iter().map(|p| {
-            if named.len() > 1 {
-                format!("{} ({})", p.words(), brief(p.secs))
-            } else {
-                p.words()
-            }
-        });
-        let each: Vec<String> = each.collect();
-        format!("{}{}", self.begins, each.join("; then "))
-    }
-
-    // The parts that explain most of it, each with its seconds, the longest first.
-    fn parts(&self) -> Vec<(f64, String)> {
-        let least = f64::max(PART_S, PART * self.secs);
-        let (named, title) = (self.named(), self.title());
-        let own = self.rows.iter().filter(|(row, _)| {
-            !named.iter().any(|p| in_title(p.kind, row)) && !title.contains(row.as_str())
-        });
-        let own = own.map(|(row, secs)| (*secs, cut(row, TITLE)));
-        let beside = self.beside.iter();
-        let beside =
-            beside.map(|(row, secs)| (*secs, format!("at the same time, {}", cut(row, TITLE))));
-        let mut all: Vec<(f64, String)> = own.chain(beside).filter(|p| p.0 >= least).collect();
-        all.sort_by(|a, b| b.0.total_cmp(&a.0));
-        all.truncate(PARTS);
-        all
-    }
+    });
+    each.collect()
 }
 
-// `all` with neighbors joined: those that open with one step, then the shortest with the one beside it, while it is too short for a bullet, or there
-// are more than [`FEW`] and it is under [`REST`] of the whole. A check and a hand-in are joined to nothing till there are more than `most`,
-// the hand-in then after the others ([`Bullet::kept`]).
-fn joined(mut all: Vec<Bullet>, most: usize) -> Vec<Bullet> {
-    let whole: f64 = all.iter().map(|b| b.secs).sum();
-    loop {
-        // the reader takes two in a row that open with one step for a fault of the report; commands of its own that were for different
-        // things are no one step, or 21 minutes of S2749 were one bullet
-        let alike = |w: &[Bullet]| {
-            let opens = [w[0].named(), w[1].named()];
-            let same = |a: &&Part, b: &&Part| a.key() == b.key();
-            let same = opens[0]
-                .first()
-                .zip(opens[1].first())
-                .is_some_and(|(a, b)| same(a, b));
-            w[0].builder == w[1].builder && same
-        };
-        let first = all.windows(2).position(alike);
-        let over = all.len() > most;
-        // the pair to join the bullet `n` in: with the shorter of its neighbors, its own builder's before another's
-        let pair = |n: usize| {
-            let near = [n.checked_sub(1), Some(n)].into_iter().flatten();
-            let near = near.filter(|at| at + 1 < all.len()).map(|at| {
-                let other = &all[if at == n { at + 1 } else { at }];
-                let rank = (other.builder != all[n].builder, other.kept() && !over);
-                (rank, other.secs, at)
-            });
-            let near = near.filter(|(rank, _, _)| over || !rank.1 && !all[n].kept());
-            near.min_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)))
-                .map(|n| n.2)
-        };
-        let least = || {
-            let short =
-                |b: &Bullet| b.secs < LEAST_S || all.len() > FEW && b.secs < REST * whole || over;
-            let each = (0..all.len()).filter(|n| short(&all[*n]));
-            let ends = |b: &Bullet| b.steps.iter().any(|p| p.kind == Kind::HandIn);
-            let each = each.filter_map(|n| Some((ends(&all[n]), all[n].secs, pair(n)?)));
-            let least = each.min_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
-            least.map(|l| l.2)
-        };
-        let Some(at) = first.or_else(least) else {
-            return all;
-        };
-        let next = all.remove(at + 1);
-        all[at].take(next);
-    }
+const ORDER: [&str; 6] = ["first", "second", "third", "fourth", "fifth", "sixth"];
+
+// The line between two builders, the later one the `n`th from 0, `gap` seconds after the one before, which had `filled` its context.
+pub fn handover(n: usize, gap: f64, filled: bool) -> String {
+    let who = |n: usize| {
+        ORDER
+            .get(n)
+            .map_or_else(|| format!("{}th", n + 1), |o| (*o).to_owned())
+    };
+    let why = if filled {
+        format!(": the {} had filled its context", who(n - 1))
+    } else {
+        String::new()
+    };
+    let line = format!("{} builder takes over, {} later{why}.", who(n), brief(gap));
+    let (first, rest) = line.split_at(1);
+    format!("\n{}{rest}\n\n", first.to_uppercase())
 }
 
-// The bullets of the task `w`, at most `most`.
-fn bullets(w: &Whole, answers: &Answers, most: usize) -> Vec<Bullet> {
-    let (mut all, mut teller, mut ended) = (Vec::new(), Teller::of(w, answers), None);
-    for (n, b) in w.builders.iter().enumerate() {
-        for (at, s) in b.told.iter().enumerate() {
-            let mut one = Bullet::of(s, teller.steps(s));
-            one.builder = n;
-            if let Some(end) = ended.filter(|_| at == 0) {
-                let gap = f64::max(b.span.0 - end, 0.0);
-                one.begins = format!("builder {}, {} later: ", n + 1, brief(gap));
-            }
-            all.push(one);
-        }
-        ended = Some(b.span.1);
-    }
-    joined(all, most)
-}
-
-// The bullets as lines, with the largest of their parts under them.
-fn lines(all: &[Bullet], most: usize) -> String {
-    let mut parts: Vec<(usize, f64, String)> = Vec::new();
-    for (n, b) in all.iter().enumerate() {
-        parts.extend(b.parts().into_iter().map(|(secs, row)| (n, secs, row)));
-    }
-    parts.sort_by(|a, b| b.1.total_cmp(&a.1));
-    parts.truncate((most + UNDER).saturating_sub(all.len()));
+// The steps as lines.
+fn lines(w: &Whole, answers: &Answers) -> String {
     let (mut out, mut at) = (String::new(), 0.0);
-    for (n, b) in all.iter().enumerate() {
-        // each ends at a whole second of the task's clock, so that what is shown adds up
-        let from = f64::round(at);
-        at += b.secs;
-        let took = brief(f64::round(at) - from);
-        let _ = writeln!(out, "- **{took}: {}**", b.title());
-        for (_, secs, row) in parts.iter().filter(|p| p.0 == n) {
-            let _ = writeln!(out, "  - {}: {row}", brief(*secs));
+    for (n, all) in steps(w, answers).iter().enumerate() {
+        if let Some(last) = n.checked_sub(1).map(|l| &w.builders[l]) {
+            let mut calls = last.agent.calls.iter().filter_map(|c| answers.get(&c.id));
+            let filled = calls.any(|a| a.0.contains("this builder's context is"));
+            let gap = f64::max(w.builders[n].span.0 - last.span.1, 0.0);
+            out.push_str(&handover(n, gap, filled));
+        }
+        for p in all {
+            // each ends at a whole second of the task's clock, so that what is shown adds up
+            let from = f64::round(at);
+            at += p.secs;
+            let took = f64::round(at) - from;
+            let took = if took < 1.0 {
+                "under 1s".to_owned()
+            } else {
+                brief(took)
+            };
+            let _ = writeln!(out, "- **{took}: {}**", p.words());
+            for line in parts(p) {
+                let _ = writeln!(out, "  - {line}");
+            }
         }
     }
     out
 }
 
-// The task `w`, the `name` one: its heading and its bullets, at most `most`.
-pub fn task((name, w): (&str, &Whole), answers: &Answers, most: usize) -> String {
+// The task `w`, the `name` one: its heading and its bullets.
+pub fn task((name, w): (&str, &Whole), answers: &Answers) -> String {
     let code = w.size.map_or_else(
         || "its commits not found".to_owned(),
         |s| {
@@ -438,7 +345,7 @@ pub fn task((name, w): (&str, &Whole), answers: &Answers, most: usize) -> String
     if w.builders.is_empty() {
         return heading + "- no transcript of its builder is found, so it cannot be told\n";
     }
-    heading + &lines(&bullets(w, answers, most), most)
+    heading + &lines(w, answers)
 }
 
 // `each`, the first few by name and the others by their number.
@@ -451,11 +358,10 @@ pub fn named(each: &[String]) -> String {
     first.join("; ") + &more
 }
 
-// What stood out: the slowest of all took `times` the middle one's time; and the longest step of the tasks `told`, each at most as many as `most` says.
-pub fn stood_out(told: &[&Whole], answers: &Answers, (times, most): (f64, &[usize])) -> String {
-    let each = told.iter().zip(most).flat_map(|(w, most)| {
-        let all = bullets(w, answers, *most).into_iter();
-        let steps = all.flat_map(|b| b.steps);
+// What stood out: the slowest of all took `times` the middle one's time; and the longest step of the tasks `told`.
+pub fn stood_out(told: &[&Whole], answers: &Answers, times: f64) -> String {
+    let each = told.iter().flat_map(|w| {
+        let steps = steps(w, answers).into_iter().flatten();
         steps.map(|p| (p.secs, p.words(), &w.name))
     });
     let longest = each.max_by(|a, b| a.0.total_cmp(&b.0));

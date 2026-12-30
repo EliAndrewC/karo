@@ -25,8 +25,8 @@ pub enum Kind {
 const EDIT_S: f64 = 5.0;
 
 // What a command does beside its run: looks, small moves of files, and the shell's own words.
-const SMALL: [&str; 46] = [
-    "tee", "read", "test", "local", "[", "wait", "cd", "echo", "printf", "cat", "sed", "awk",
+const SMALL: [&str; 47] = [
+    "tr", "tee", "read", "test", "local", "[", "wait", "cd", "echo", "printf", "cat", "sed", "awk",
     "grep", "head", "tail", "cut", "sort", "uniq", "wc", "ls", "ps", "pgrep", "fuser", "mkdir",
     "cp", "mv", "rm", "chmod", "touch", "date", "uptime", "diff", "git", "export", "set", "sleep",
     "true", "for", "done", "if", "fi", "kill", "pkill", "xargs", "time", "exit",
@@ -182,6 +182,8 @@ pub fn kind(call: &Call) -> Kind {
         Kind::Own
     } else if ["sleep", "until", "while"].iter().any(|w| runs(w))
         || program::tail_waits(&bare)
+        // `P=$(pgrep -f x); [ -n "$P" ] && timeout 110 tail --pid=$P -f /dev/null`, whatever it reads after
+        || bare.contains("tail --pid=")
         // `timeout 165 bash -c 'until grep -q x log; do sleep 3; done'`
         || bare.contains("until ") && bare.contains("; do sleep ")
     {
@@ -269,7 +271,7 @@ const FOR: [(&[&str], &str); 8] = [
     (&["trial", "-try.", "/try"], "trying its own change"),
     (
         &["karo-gate", "l7r-gate", "/release/", "/debug/"],
-        "running the project's tool by hand, to see what it prints",
+        "running the project's tool by hand",
     ),
     (
         &[
@@ -292,10 +294,7 @@ const FOR: [(&[&str], &str); 8] = [
 // What a program is for, by its own name, where no word of the command says more.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const PROGRAMS: [(&[&str], &str); 7] = [
-    (
-        &["sed", "perl", "patch", "tr"],
-        "changing files by a command",
-    ),
+    (&["sed", "perl", "patch"], "changing files by a command"),
     (&["find", "rg"], "searching the files"),
     (&["cmp", "diff", "comm"], "comparing two results"),
     (
@@ -312,6 +311,8 @@ const PROGRAMS: [(&[&str], &str); 7] = [
     ),
     (&["tail", "sleep"], "waiting for a run to end"),
 ];
+
+pub const UNSAID: &str = "running a command whose purpose is not written down";
 
 // The words that stand before the program a command runs, and are not it.
 const BEFORE: [&str; 7] = ["timeout", "nohup", "time", "exec", "bash", "sh", "cd"];
@@ -339,7 +340,7 @@ pub fn scripts(calls: &[Call]) -> Scripts<'_> {
 }
 
 // What `call`, a command of its own, was for: by what it ran, then by the text of a script it ran or that stands in it.
-// A program that no list here knows is told by its name, and that nothing says why. Asked where [`super::why`] found no better words.
+// A program that no list here knows is told as one that nothing says the purpose of: its name tells a reader nothing. Asked where [`super::why`] found no better words.
 pub fn purpose(call: &Call, scripts: &Scripts) -> String {
     let of = |text: &str| {
         let held = FOR.iter().find(|f| f.0.iter().any(|w| text.contains(w)));
@@ -365,20 +366,12 @@ pub fn purpose(call: &Call, scripts: &Scripts) -> String {
         named && !BEFORE.contains(&w) && !w.contains(['=', ')', '+'])
     });
     let Some(program) = program else {
-        return "running a command whose purpose is not written down".to_owned();
+        return UNSAID.to_owned();
     };
     let path = program.trim_matches(['\'', '"', '(']);
     let name = path.rsplit('/').next().unwrap_or(path);
     let known = PROGRAMS.iter().find(|p| p.0.contains(&name));
-    known.map_or_else(
-        || {
-            format!(
-                "running '{}', its purpose not written down",
-                short(name, 20)
-            )
-        },
-        |p| p.1.to_owned(),
-    )
+    known.map_or(UNSAID, |p| p.1).to_owned()
 }
 
 // The first `n` letters of a command's own line, on one line.

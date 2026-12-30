@@ -52,14 +52,6 @@ mod why;
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
 const REST: f64 = 0.05;
 
-// The most letters and lines the short report has, its last line, the page's path, counted as [`PATH`]: its bullets are made fewer till it fits.
-// PROCESS: GUESS (the GM, 2026-12-29: "the full version is way too big to be useful"; one screen or two)
-const LETTERS: usize = 6_000;
-// PROCESS: GUESS (the form's own bound, as above)
-const LINES: usize = 80;
-// PROCESS: GUESS (the longest path of a page is some 100 letters, with the words before it and an empty line above)
-const PATH: (usize, usize) = (200, 2);
-
 // Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
 pub type Sizes<'a> =
     &'a dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>;
@@ -634,11 +626,14 @@ fn whole<'a>(
         .filter(|a| !is_builder(a) && !a.turns.is_empty())
         .collect();
     let (mut own, mut builders) = (Vec::new(), Vec::new());
+    // a builder runs the scripts of the one before it too
+    let calls: Vec<Call> = at.iter().flat_map(|a| a.calls.clone()).collect();
+    let scripts = calls::scripts(&calls);
     for (sent, agent) in all.iter().zip(&at).filter(|(a, _)| is_builder(a)) {
         let mine = steps::of(steps, agent);
         builders.push(Builder {
             span: story::clock(agent),
-            told: story::stretches(agent, &mine, &others, helps),
+            told: story::stretches(agent, &mine, &others, (&scripts, helps)),
             agent: sent.clone(),
         });
         own.extend(mine.into_iter().map(|s| (agent.sid.as_str(), s)));
@@ -834,30 +829,10 @@ fn run(
     let _ = writeln!(out, "\n{unnamed}.");
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
     let times = all[0].secs() / all[all.len() / 2].secs();
-    let of = |most: &[usize]| {
-        let stood_out = short::stood_out(&whole, &answers, (times, most));
-        let tasks = told.iter().zip(most);
-        let tasks = tasks.map(|(t, most)| short::task(*t, &answers, *most));
-        format!(
-            "{top}{}\n{stood_out}\n\n{unnamed}.\n",
-            tasks.collect::<String>()
-        )
-    };
-    let fits =
-        |s: &String| s.chars().count() + PATH.0 <= LETTERS && s.lines().count() + PATH.1 <= LINES;
-    let mut each = (1..=short::MOST).rev();
-    let least = each.find(|n| fits(&of(&vec![*n; told.len()])));
-    // the room that is left goes to one task after another, a bullet at a time
-    let mut most = vec![least.unwrap_or(1); told.len()];
-    let mut short = of(&most);
-    for n in (0..told.len()).cycle().take(told.len() * short::MOST) {
-        most[n] += 1;
-        let more = Some(of(&most)).filter(|s| most[n] <= short::MOST && fits(s));
-        match more {
-            Some(more) => short = more,
-            None => most[n] -= 1,
-        }
-    }
+    let stood_out = short::stood_out(&whole, &answers, times);
+    let tasks = told.iter().map(|t| short::task(*t, &answers));
+    let tasks: String = tasks.collect();
+    let short = format!("{top}{tasks}\n{stood_out}\n\n{unnamed}.\n");
     Ok(Report {
         short,
         full: Some(out),

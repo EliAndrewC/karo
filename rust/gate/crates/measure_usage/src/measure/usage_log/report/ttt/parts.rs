@@ -3,17 +3,23 @@
 //
 // WHY AN EDIT WAS MADE is read from what came before it: the first is the first version; one after a check that came back red mends what
 // that found, till the next check; one after the plan review's answer is made for it; tests alone are tests. Where none of these holds it
-// is told by the builder's own words, else by the files it changed.
+// is told by the builder's own words, else as more of the change.
+//
+// EACH IS A STEP OF ITS OWN (S3083), in the order that they happened, however short: a run that its builder asked for again after it was cut off
+// at its time limit is one step with it, and nothing else is laid together here.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
 use super::super::super::read::Call;
-use super::calls::{kind, targets, Kind, CHECKS};
-use super::short::LEAST_S;
-use super::story::{Answers, Did, Stretch};
-use super::why::{changed, file, listed, of_tests, own_words};
+use super::calls::{edits, kind, targets, writes, Kind, CHECKS, UNSAID};
+use super::story::{Answers, Did, Rows, Stretch, Why};
+use super::why::{changed, of_tests, own_words};
 use super::{cut_off, several, tested, Whole};
 
-// What the checks of one bullet did, all of them together.
+// The seconds past which what a check's command ran beside its `make` is a step: under it the `make` was only starting.
+// PROCESS: GUESS (a make target's own start takes some tenths of a second)
+const APART_S: f64 = 1.0;
+
+// What a check did.
 #[derive(Debug, Clone, Default)]
 pub struct Checks {
     did: Did,
@@ -24,6 +30,8 @@ pub struct Checks {
     why: Option<&'static str>,
     // Whether they only asked about the guards' messages.
     messages: bool,
+    // Whether its last call was cut off before the run's end.
+    cut: bool,
 }
 
 impl Checks {
@@ -37,6 +45,9 @@ impl Checks {
         out.messages = checks.all(|t| t == "guard-messages");
         for call in &s.calls {
             let text = answers.get(&call.id).map_or("", |a| a.0.as_str());
+            if kind(call) == Kind::Check {
+                out.cut = cut_off(text);
+            }
             let Some(one) = tested(call, s, answers) else {
                 continue;
             };
@@ -49,9 +60,6 @@ impl Checks {
             out.why = out.why.or(one.why);
         }
         out.unsaid = out.ran == 0 && !out.did.crates.is_empty();
-        if out.did.crates.is_empty() {
-            out.did.crates = s.calls.iter().flat_map(|c| crates(&c.command)).collect();
-        }
         out
     }
 
@@ -67,93 +75,64 @@ impl Checks {
         self.refused |= next.refused;
         self.why = self.why.or(next.why);
         self.messages &= next.messages;
+        self.cut = next.cut;
     }
 
     fn words(&self) -> String {
-        let of: Vec<&str> = self.did.crates.iter().map(String::as_str).collect();
-        let of = match of.len() {
-            0 => String::new(),
-            1 | 2 => format!(" of {}", listed(&of)),
-            n => format!(" of {n} crates"),
+        let compiled = self.did.compiled > self.did.fetched;
+        let tests = match self.ran {
+            0 if self.unsaid => Some("the tests".to_owned()),
+            0 => None,
+            n => Some(several(n, "test")),
         };
-        let mut done = Vec::new();
-        let compiled = self.did.compiled.saturating_sub(self.did.fetched);
-        if compiled > 0 {
-            done.push(format!("compiled {}", several(compiled, "crate")));
-        }
-        if self.ran > 0 {
-            done.push(format!("ran {}{of}", several(self.ran, "test")));
-        } else if self.unsaid {
-            done.push(format!("ran the tests{of}"));
-        }
-        let none = self.ran == 0 && !self.unsaid;
-        if none && self.did.form {
-            done.push("checked the form of the documents and comments".to_owned());
-        }
-        if done.is_empty() {
-            done.push(if self.messages {
-                "looked which of the guards' messages need a review".to_owned()
-            } else {
-                "asked for the project's checks".to_owned()
-            });
-        }
-        let mut out = done.join(" and ");
-        let refused = if compiled > 0 {
-            "; faults to fix were found"
-        } else {
-            "; stopped once, with faults to fix before compiling"
-        };
-        for (is, words) in [
-            (self.did.broke, "; the code did not compile at first"),
-            (self.did.failed, "; some tests failed"),
-            (self.refused, refused),
-        ] {
-            if is {
-                out.push_str(words);
+        let mut out = match (compiled, tests) {
+            (true, Some(tests)) => format!("compiling and running {tests}"),
+            (true, None) => "compiling the code".to_owned(),
+            (false, Some(tests)) => format!("running {tests}"),
+            (false, None) if self.messages => {
+                return "looking which of the guards' messages need a review".to_owned()
             }
-        }
-        let red = self.did.broke || self.did.failed || self.refused;
-        let why = self.why.filter(|_| none && !red && !self.messages);
-        out + why.map_or("", |why| match why {
-            super::KEPT => "; the code was as it was when last tested, so no tests",
-            super::NONE_REACH => "; no code that a test reads had changed, so no tests",
-            _ => "; no tests ran",
-        })
+            (false, None) if self.did.form => "checking the documents' form".to_owned(),
+            (false, None) => "asking for the project's checks".to_owned(),
+        };
+        let none = self.ran == 0 && !self.unsaid;
+        out.push_str(match () {
+            () if self.did.broke => "; it did not compile",
+            () if self.did.failed => "; some failed",
+            () if self.refused && compiled => "; it found faults",
+            () if self.refused => "; stopped by a fault before compiling",
+            () if none && self.why == Some(super::KEPT) => "; already tested, so no tests",
+            () if none && self.why == Some(super::NONE_REACH) => "; no tests needed",
+            () => "",
+        });
+        out
     }
 }
 
-// The crates that `command` asks a check of, by their folders' names.
-fn crates(command: &str) -> Vec<String> {
-    let of = command.split_once("CRATE=").map_or("", |c| c.1);
-    let end = if of.starts_with('"') { '"' } else { ' ' };
-    let of = of.trim_start_matches('"');
-    let of = of.split([end, ';', '\n']).next().unwrap_or_default();
-    of.split_whitespace().map(|c| file(c).to_owned()).collect()
-}
-
-// One step of a bullet: what it was for, and its seconds.
+// One step: what it was for, its seconds, what it was made of and what ran beside it.
 #[derive(Debug, Clone)]
 pub struct Part {
     pub kind: Kind,
     said: String,
     pub secs: f64,
+    pub rows: Rows,
+    pub beside: Rows,
+    // Whether it is a wait, told as the run that it waited for.
+    waits: bool,
     checks: Checks,
 }
 
 impl Part {
     fn new(kind: Kind, said: String, secs: f64) -> Self {
-        let checks = Checks::default();
         Self {
             kind,
             said,
             secs,
-            checks,
+            rows: Rows::new(),
+            beside: Rows::new(),
+            waits: false,
+            checks: Checks::default(),
         }
-    }
-
-    // What two steps that a reader takes for one share: all checks do.
-    pub fn key(&self) -> (Kind, &str) {
-        (self.kind, &self.said)
     }
 
     pub fn words(&self) -> String {
@@ -164,14 +143,28 @@ impl Part {
         }
     }
 
-    // `all` with `next`, in the step that it goes on with where there is one.
+    // Whether `next`, which came right after, goes on with this step: a check does only where this one was cut off, or both only looked at
+    // the guards' messages. Two commands with no purpose written down may be of any two things, and stay two.
+    fn goes_on(&self, next: &Self) -> bool {
+        if self.kind == Kind::Check && next.kind == Kind::Check {
+            return self.checks.cut || self.checks.messages && next.checks.messages;
+        }
+        let same = self.kind != Kind::Check && next.kind != Kind::Check && self.said == next.said;
+        same && (self.said != UNSAID || next.waits)
+    }
+
+    // `next` after all of `all`.
     pub fn add(all: &mut Vec<Self>, next: Self) {
-        match all.iter_mut().find(|p| p.key() == next.key()) {
-            Some(one) => {
-                one.secs += next.secs;
-                one.checks.take(next.checks);
+        let Some(one) = all.last_mut().filter(|l| l.goes_on(&next)) else {
+            all.push(next);
+            return;
+        };
+        one.secs += next.secs;
+        one.checks.take(next.checks);
+        for (into, from) in [(&mut one.rows, next.rows), (&mut one.beside, next.beside)] {
+            for (row, secs) in from {
+                *into.entry(row).or_default() += secs;
             }
-            None => all.push(next),
         }
     }
 }
@@ -186,6 +179,22 @@ enum Found {
     Review,
 }
 
+// `rows` of the stretch `s`, each by its plain words where it has some.
+fn plainly(s: &Stretch, rows: &Rows) -> Rows {
+    let mut out = Rows::new();
+    for (row, secs) in rows {
+        let said = s.plain.get(row).unwrap_or(row).clone();
+        *out.entry(said).or_default() += secs;
+    }
+    out
+}
+
+// Whether `call` waited for the plan review: a later wait names the first one's process, `pgrep -f "[w]ait-reply FORM=..."`.
+fn waits_for_it(call: &Call) -> bool {
+    let named = call.command.contains("ait-reply FORM=");
+    targets(&call.command).iter().any(|t| t == "wait-reply") || named && kind(call) == Kind::Wait
+}
+
 // Tells a task's stretches in their order: what each was for hangs on those before it.
 pub struct Teller<'a> {
     answers: &'a Answers,
@@ -193,6 +202,8 @@ pub struct Teller<'a> {
     code: bool,
     read: bool,
     written: bool,
+    // Whether another builder takes over from the one told.
+    handed: bool,
     found: Found,
     // Each run a later wait may be for: its calls and what it was for.
     begun: Vec<(Vec<Call>, String)>,
@@ -210,9 +221,15 @@ impl<'a> Teller<'a> {
             code,
             read: false,
             written: false,
+            handed: false,
             found: Found::Nothing,
             begun: Vec::new(),
         }
+    }
+
+    // The next stretches are of a builder that another takes over from, or are not.
+    pub fn next(&mut self, handed: bool) {
+        self.handed = handed;
     }
 
     // Why the edits of `calls` were made.
@@ -220,13 +237,29 @@ impl<'a> Teller<'a> {
         let files = changed(&calls.iter().collect::<Vec<_>>());
         let page = |f: &&str| f.ends_with(".md") || f.ends_with(".json");
         if !files.is_empty() && files.iter().all(page) {
-            return (Kind::Plan, Kind::Plan.title().to_owned());
+            return (Kind::Plan, self.pages(&files));
         }
         (Kind::Write, self.code(calls, &files))
     }
 
+    // What the edits of the documents `files` were.
+    fn pages(&self, files: &[&str]) -> String {
+        let records = !files.is_empty() && files.iter().all(|f| f.contains("docs/process/"));
+        let said = match () {
+            () if records => "updating the process records",
+            () if self.code && !self.written => "writing down the plan",
+            () if self.code => Kind::Plan.title(),
+            () => "writing the documents",
+        };
+        said.to_owned()
+    }
+
     // The same of edits of the code, those of `files`.
     fn code(&mut self, calls: &[Call], files: &[&str]) -> String {
+        let scratch = |c: &Call| c.command.contains("/tmp/") || c.command.contains("/ext/");
+        if files.is_empty() && calls.iter().any(scratch) {
+            return "writing a script of its own".to_owned();
+        }
         let tests = !files.is_empty() && files.iter().all(|f| of_tests(f));
         let why = match self.found {
             Found::Broke => Some("fixing what did not compile"),
@@ -246,17 +279,11 @@ impl<'a> Teller<'a> {
             return why.to_owned();
         }
         let said = calls.iter().rev().find_map(own_words);
-        said.unwrap_or_else(|| {
-            let names: Vec<&str> = files.iter().map(|f| file(f)).collect();
-            match names[..] {
-                [] => "more of the change".to_owned(),
-                _ => format!("changing {}", listed(&names)),
-            }
-        })
+        said.unwrap_or_else(|| "more of the change".to_owned())
     }
 
-    // What the wait `call` was for: the run whose output it names, else the last that went on without its call, else the last run. A wait
-    // for a command of its own is that command, going on.
+    // What the wait `call` was for: the run whose output or whose script it names, else the last that went on without its call. A wait for a
+    // command of its own is that command, going on. Where it names none, no run is guessed (S3083).
     fn waited(&self, call: Option<&Call>) -> String {
         let command = call.map_or("", |c| c.command.as_str());
         if command.contains("ait-reply FORM=") {
@@ -269,11 +296,30 @@ impl<'a> Teller<'a> {
             let mut runs = self.begun.iter().rev();
             runs.find(|(calls, _)| calls.iter().any(|c| is(answer(c))))
         };
+        // `pgrep -f '[s]2431-turns.py'` finds a program by a part of its command
+        let program = command.split_once("pgrep -f ").map_or("", |p| p.1);
+        let program = program.trim_start_matches(['\'', '"']);
+        let program = program.split(['\'', '"', ')']).next().unwrap_or_default();
+        let program = program.replace(['[', ']'], "");
+        if ["callgrind", "valgrind", "perf "]
+            .iter()
+            .any(|p| program.contains(p))
+        {
+            return "waiting for its profiler to end".to_owned();
+        }
+        let by_name = || {
+            let mut runs = self.begun.iter().rev();
+            let of = |c: &Call| !program.is_empty() && c.command.contains(&program);
+            runs.find(|(calls, _)| calls.iter().any(of))
+        };
+        let went_on = || {
+            let on = ["running in background", "moved to the background"];
+            last(&|a| on.iter().any(|w| a.contains(w)) || cut_off(a)).filter(|_| program.is_empty())
+        };
         let named = last(&|a| !id.is_empty() && a.contains(id));
-        let went_on = || last(&|a| a.contains("background") || cut_off(a));
-        let run = named.or_else(went_on).or(self.begun.last());
+        let run = named.or_else(by_name).or_else(went_on);
         run.map_or_else(
-            || "waiting for something that its commands do not name".to_owned(),
+            || "waiting for a run of its own to end".to_owned(),
             |(_, what)| what.clone(),
         )
     }
@@ -284,6 +330,11 @@ impl<'a> Teller<'a> {
             return self.own(s);
         }
         let mut one = Part::new(s.kind, s.kind.title().to_owned(), s.secs());
+        one.rows.clone_from(&s.rows);
+        one.beside = plainly(s, &s.beside);
+        // what a command did in no logged step is told by what it was for, as its step
+        one.rows
+            .retain(|row, _| s.kind != Kind::Check || !s.plain.contains_key(row));
         match s.kind {
             Kind::Check => {
                 one.said.clear();
@@ -300,55 +351,76 @@ impl<'a> Teller<'a> {
             Kind::Write => (one.kind, one.said) = self.edit(&s.edits),
             Kind::Read if self.read => one.said = "reading more of the code".to_owned(),
             Kind::Read => self.read = true,
-            Kind::Plan if !self.code => one.said = "writing the documents".to_owned(),
+            Kind::Plan => {
+                let wrote = s.calls.iter().filter(|c| edits(c) || writes(&c.command));
+                one.said = self.pages(&changed(&wrote.collect::<Vec<_>>()));
+            }
+            // a builder that another takes over from writes no final message, and none is written before the work
+            Kind::Report if self.handed => {
+                one.said = "its last words before the handover".to_owned()
+            }
+            Kind::Report if self.code && !self.written => {
+                one.said = "reading more of the code".to_owned();
+            }
+            Kind::Review if !s.calls.iter().any(waits_for_it) => {
+                one.said = "sending the plan to its review".to_owned();
+            }
+            Kind::Review => one.said = "waiting for the plan review".to_owned(),
             _ => {}
         }
         self.answered(s);
-        let mut out = Vec::new();
-        for (said, secs) in s
-            .apart
-            .iter()
-            .filter(|a| s.kind == Kind::Check && a.1 >= LEAST_S)
-        {
+        // what its command ran before its `make` stands before it, and what it ran after stands after it
+        let apart = s.apart.iter();
+        let apart = apart.filter(|a| s.kind == Kind::Check && a.1 >= APART_S);
+        let (mut out, mut after) = (Vec::new(), Vec::new());
+        for (said, secs, before) in apart {
             one.secs -= secs;
-            Part::add(&mut out, Part::new(Kind::Own, said.clone(), *secs));
+            let into = if *before { &mut out } else { &mut after };
+            Part::add(into, Part::new(Kind::Own, said.clone(), *secs));
         }
-        out.insert(0, one);
+        out.push(one);
+        out.extend(after);
         out
     }
 
     // The review's answer came in the stretch `s`.
     fn answered(&mut self, s: &Stretch) {
-        // a later wait names the first one's process: `pgrep -f "[w]ait-reply FORM=..."`
-        let waited = |c: &Call| {
-            let named = c.command.contains("ait-reply FORM=");
-            targets(&c.command).iter().any(|t| t == "wait-reply") || named && kind(c) == Kind::Wait
-        };
-        if s.calls.iter().any(waited) {
+        if s.calls.iter().any(waits_for_it) {
             self.found = Found::Review;
         }
     }
 
     // The steps of a stretch of a builder's own commands, or of one that waited: each thought before a command is of that command.
     fn own(&mut self, s: &Stretch) -> Vec<Part> {
-        let (mut out, mut before) = (Vec::new(), 0.0);
-        for (why, secs, call) in &s.whys {
-            before += secs;
-            let Some(call) = call else {
-                continue;
-            };
-            let said = why.clone().unwrap_or_else(|| self.waited(Some(call)));
-            if why.is_some() {
-                self.begun.push((vec![call.clone()], said.clone()));
+        let mut out = Vec::new();
+        let part = |said: String, of: &[Why]| {
+            let mut one = Part::new(Kind::Own, said, of.iter().map(|w| w.secs()).sum());
+            for (into, from) in [(&mut one.rows, true), (&mut one.beside, false)] {
+                for w in of {
+                    let rows = if from {
+                        w.rows.clone()
+                    } else {
+                        plainly(s, &w.beside)
+                    };
+                    for (row, secs) in rows.into_iter().filter(|r| !s.plain.contains_key(&r.0)) {
+                        *into.entry(row).or_default() += secs;
+                    }
+                }
             }
-            Part::add(
-                &mut out,
-                Part::new(Kind::Own, said, std::mem::take(&mut before)),
-            );
-        }
-        match out.last_mut() {
-            Some(last) => last.secs += before,
-            None => out.push(Part::new(Kind::Own, self.waited(None), before)),
+            one
+        };
+        // each command with the thinking and the reading before it
+        for of in s.whys.split_inclusive(|w| w.call.is_some()) {
+            let call = of.last().and_then(|w| w.call.as_ref());
+            let why = of.last().and_then(|w| w.said.clone());
+            if let (Some(call), Some(why)) = (call, &why) {
+                self.begun.push((vec![call.clone()], why.clone()));
+            }
+            let waits = why.is_none();
+            let said = why.unwrap_or_else(|| self.waited(call));
+            let mut one = part(said, of);
+            one.waits = waits;
+            Part::add(&mut out, one);
         }
         self.answered(s);
         out
