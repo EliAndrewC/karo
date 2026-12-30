@@ -711,6 +711,7 @@ dependencies = [
  "karo_gate_reviews",
  "karo_gate_rustc_base",
  "karo_gate_task_base",
+ "karo_gate_task_brief",
  "karo_gate_task_tree",
  "karo_held_git",
  "karo_lane",

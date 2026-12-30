@@ -1,6 +1,6 @@
-// A repair's end kept: a batch's fix-up ([`Found::fixed_line`]), a staged setting's integrate repair ([`Found::integrated`]) and a
-// superseded batch's fix-up ([`Found::kept_for_carry`]). Each writes a `done` line with the entry it answers, releases the tree and
-// ends the tasks' starts; only the last keeps a done ref.
+// A repair's end kept: a batch's fix-up ([`Found::fixed_line`]), a staged setting's integrate repair ([`Found::integrated`]), a red
+// promotion's one repair ([`Found::promoted`]) and a superseded batch's fix-up ([`Found::kept_for_carry`]). Each writes a `done` line
+// with the entry it answers, releases the tree and ends the tasks' starts; only the last keeps a done ref.
 
 use karo_gate_core::Reply;
 use serde_json::json;
@@ -38,6 +38,20 @@ impl Found {
     pub(crate) fn integrated_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
         let said = format!("the integrate repair's commit: {at} moved onto it - no done ref, no hand-in for the lane to batch");
         self.answered_in(sha, Some("staged"), &said, env)
+    }
+
+    // A red promotion's one repair answered: `develop` stands at `sha`, and `staging` holds it. Its `done` line is an integrate repair's
+    // (`"base": "staged"`), with no done ref and no `handed_in`, since both branches hold the work and no lane batches it. A merge into
+    // `staging` whose conflict the builder resolved, `by_hand`, has a line of its own beside it, so that the batch's tier review reads
+    // that commit too.
+    #[must_use]
+    pub fn promoted(&self, sha: &str, by_hand: Option<&str>) -> Reply {
+        let env = (self.doors.env)();
+        if let Some(merge) = by_hand {
+            self.line(merge, Some("staged"), &env);
+        }
+        let said = "the fixed promotion: develop stands there and staging holds it - no done ref, no hand-in for the lane to batch";
+        self.answered_in(sha, Some("staged"), said, &env)
     }
 
     // A superseded batch's fix-up kept for a carry. The lane ended its batch as superseded, so no ref takes the commit and no lane

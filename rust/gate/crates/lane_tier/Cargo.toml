@@ -38,6 +38,7 @@ karo_gate_land_carry = { path = "../land_carry" }
 karo_gate_land_filing = { path = "../land_filing" }
 karo_gate_land_hand_in = { path = "../land_hand_in" }
 karo_gate_task_base = { path = "../task_base" }
+karo_gate_task_brief = { path = "../task_brief" }
 karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]

@@ -4,6 +4,7 @@
 
 pub mod develop_fix;
 pub mod mend;
+pub mod promotion_fix;
 pub mod snapshot;
 pub mod tier_carry;
 pub mod tiers;
