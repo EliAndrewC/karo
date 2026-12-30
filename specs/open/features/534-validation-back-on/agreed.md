@@ -28,18 +28,28 @@ The spec is written from this and from request.md; where they differ, request.md
   findings go to the GM, who decides whether an overhaul is filed as a feature of its own. It is no part of this one.
 
 ## The work, in order
-1. **Clear the easy problems from `develop`.** This has started: a full check on a scratch copy, and five Sonnet tasks for the long files. Automatic lint fixes come next.
-2. **Fix the lint fixer.** Clippy checks one build setup at a time, so it can remove an import that tests need in another. Today we undo the whole fix when that breaks the build. Instead, an import should be removed only when *every* setup says it's unused, so nothing is taken out and put back. S1108, where the fixer's own edits made the checks start over, belongs here too.
-3. **Do a practice run.** Run validation's scripted checks on a copy of `develop`, with moving `main` and every model review switched off, and time every step. This is where we look for what you expect to find:
-   - tools rebuilt when nothing in them changed
-   - slow steps that a proper cache would make fast, and caches that miss when they should hit
-   - tests or checks repeated with nothing changed
-   - steps that wait on each other for no reason
-   - anything built for validation that no longer works after the split, the drive move or 533
-4. **Fix what the practice run shows, biggest first,** then repeat it until it's clean.
-5. **Build the new way of handling a failure,** reusing 533's parts. This waits until 533 has fixed a few real failures.
-6. **Turn it on** for one real batch, with me watching, once you say so. Then leave it on.
-7. **Remove the old search and update the documents.**
+
+This order was agreed on 2026-12-30, about 6 PM ET. Nothing of it starts before the GM's go-ahead, given after 10 PM that night at the earliest.
+
+1. **The spec is written and reviewed**, and the price told: 4 to 8 points of the week, a rough guess.
+2. **The lint fixer's wrapper is mended, and the model checks are taken out.** Clippy judges one build setup at a time, so it takes out an
+   import that another setup's tests use. An import goes only where every setup says it is unused, so nothing is taken out and put back.
+   S1108, the checks beginning again because the fixer changed a file, belongs here. The model checks: the section above.
+3. **A practice run** of validation's scripted checks on a copy of `develop`, `main` not moved and no model review started, every step timed.
+   It looks for tools rebuilt with nothing in them changed; slow steps a proper cache would make fast, and caches that miss when they
+   should hit; checks repeated with nothing changed, or run whole where a part would do; steps that wait on each other for no reason;
+   and what no longer works since the split, the drive's move or 533.
+4. **The GM is shown what it found, and the rest is talked over with them then.** This is a stop: the steps below wait for it.
+5. **What it found is mended, biggest first,** and the run repeated until it is clean.
+6. **The new way of handling a failure is built** from 533's parts, which had fixed one real failure when this was written.
+7. **It is turned on for one real batch**, watched, once the GM says so. It stays off until they do.
+8. **The old search is removed and the documents updated.**
+
+## What was done by hand on 2026-12-30, around the old process
+
+At the GM's word `main` is moved once by hand, validation staying off: the automatic lint fixes, a promotion, then every tool built and every
+crate's tests and hook suite run on that one `develop` commit. It moves only if those pass. Lint the fixer cannot mend, lines no test reaches and
+the red scans do not hold it. Each step's time is kept for step 3. It says nothing of whether the old code of validation works, since it goes around it.
 
 ## Existing tasks
 - About a dozen open standalone tasks look like they belong here, such as S1033, S1075, S1108, S1663, S1664, S1820 and S2253. I'd check each one first: some fix parts that step 7 removes, so they'd be closed instead.
@@ -50,9 +60,8 @@ The spec is written from this and from request.md; where they differ, request.md
 - **Failures:** older whole-batch fixes took 24 minutes in the middle case, and all 278 landed. The new process should do no worse.
 - **Waste:** the practice run shows no tool rebuilt and no check repeated without a reason.
 
-## Cost and timing
-- My rough guess is 4 to 8 points of the week. The practice run will give a better number, and I'll tell you before going past it.
-- Steps 1 and 2 are cheap enough for tonight. The rest starts after you switch accounts at 10 PM.
-- That price has no model reviews in it.
-- Covering the 2,800 or so lines that no test reaches isn't in that price. It's the one token-heavy part. **(My pick:)** the first batch goes through with those lines listed as known, new code still needs full coverage, and we work the list down separately.
+## Cost
 
+- 4 to 8 points of the week, a rough guess with no model reviews in it; the practice run gives a better number, told to the GM.
+- The 2,800 or so lines that no test reaches are not in that price. The first batch goes through with them listed as known, new code still
+  needs full coverage, and the list is worked down apart from this feature.
