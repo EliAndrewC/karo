@@ -96,3 +96,13 @@
 - **Rejected**: the lines dropped now and watched: nothing would show what an answer lost.
 - **Reopens**: S3157's reading; or a plan review that blocks an answer for a reason a line left out would have given.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/results.md`.
+
+## 2026-12-30: no cut of reads for the sake of the second builder (S3142a, `cap`)
+
+- **Weighed**: a further attempt after S2546 and S3084, not enough because of other reasons: they weighed what a next builder reads again and what
+  a refusal should list, never whether fewer reads would have made the next builder needless. A cut of reads aimed at that, or the cap as it is.
+- **Taken**: the cap as it is. Of 428 builders 34 stopped at it with their task open. With half of their needless reads gone 8 of the 32
+  tasks would have fitted one builder, with all of them gone 17, and no cut known reaches a quarter.
+- **Rejected**: the cut, since those that stop read no more loosely than the rest (42% and 44% in no used block): their tasks are larger.
+- **Reopens**: a way to keep out half of what is read and never used, at no more turns.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md`.

@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.cap -->"
+    },
+    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
@@ -300,11 +304,19 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S3140"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S3142"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S3142a"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -3313,6 +3325,58 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142-reads-of-three-files/results.md",
       "name": "S3142"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S2167"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3105"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3110"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3116"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3142"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "S3142a"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md",
+      "name": "532 T27"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/stops.py",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/stops.py",
+      "name": "S3142"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/stops.py",
+      "name": "S3142a"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/lists.py",
