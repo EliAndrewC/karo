@@ -1,6 +1,6 @@
 // WHAT A TOOL CALL WAS FOR, for `make ttt`: read from its command by rule.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use super::super::super::super::shared::program;
 use super::super::super::read::Call;
@@ -274,6 +274,8 @@ pub fn runs(bare: &str) -> Vec<String> {
             .map_or(p, |(_, body)| body);
         let p = p.trim().trim_start_matches(['(', '{', ' ']);
         let p = p.trim_start_matches("do ").trim_start_matches("then ");
+        // what is timed is what ran: `time ./x` was told as reading (S3113)
+        let p = p.strip_prefix("time ").unwrap_or(p);
         // `B=$(ls -t x` runs `ls`
         let of_name = p.split_once("=$(").filter(|(n, _)| !n.contains(' '));
         of_name.map_or(p, |(_, asked)| asked)
@@ -394,6 +396,87 @@ pub fn scripts(calls: &[Call]) -> Scripts<'_> {
         }
     }
     out
+}
+
+// The file name of what the command `part` ran: a script's, and not that of the program which reads it. One that it only names, as
+// `tail --pid=$(pgrep -f x.sh)` does, it did not run.
+fn ran_first(part: &str) -> String {
+    let reads = ["env", "python3", "perl"];
+    let mut words = part.split_whitespace().map(|w| w.trim_matches(QUOTES));
+    let first = words.find(|w| {
+        let option = w.starts_with(|c: char| c == '-' || c.is_ascii_digit()) || w.contains('=');
+        !option && !BEFORE.contains(w) && !reads.contains(w)
+    });
+    let name = first.and_then(|w| w.rsplit('/').next());
+    name.unwrap_or_default().to_owned()
+}
+
+// The make that a launcher of our tools asks for the build that it needs.
+const BUILDS: &str = "rust-tool-cache";
+
+// WHAT MAKES A COMMAND STARTED (S3113): those its own line asks for, and those that a script it ran names, or a script that one ran. The
+// steps of such a make are the command's parts in order, and none ran beside it.
+// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
+#[derive(Debug, Default)]
+pub struct Asked {
+    targets: Vec<String>,
+    // The words of each text that its shell ran.
+    texts: Vec<BTreeSet<String>>,
+    // Whether it ran a script that no call wrote, so that nothing tells what it asked for.
+    pub unread: bool,
+}
+
+impl Asked {
+    pub fn of(command: &str, scripts: &Scripts) -> Self {
+        let mut out = Self {
+            targets: targets(command),
+            ..Self::default()
+        };
+        let (mut left, mut seen) = (vec![command], BTreeSet::new());
+        while let Some(text) = left.pop() {
+            for part in runs(&bare(text)) {
+                // a program that reads its text from the command itself
+                if part.contains("<<") {
+                    out.read(text);
+                    continue;
+                }
+                let name = ran_first(&part);
+                let held = scripts.get(name.as_str());
+                let script = [".sh", ".py", ".pl"].iter().any(|e| name.ends_with(e));
+                out.unread |= script && held.is_none();
+                if let Some(held) = held.filter(|_| seen.insert(name)) {
+                    out.read(held);
+                    left.push(held);
+                }
+            }
+        }
+        out
+    }
+
+    fn read(&mut self, text: &str) {
+        let apart = |c: char| !(c.is_ascii_alphanumeric() || c == '-');
+        let words: BTreeSet<String> = text.split(apart).map(str::to_owned).collect();
+        if words.contains("make") {
+            self.texts.push(words);
+        }
+    }
+
+    // Whether it asked for the make `target`, a step of which it was, or for a tool of ours, whose launcher builds it under no make's name or its
+    // own ([`BUILDS`]); `began`, whether that run began while this command ran, where nothing else tells.
+    pub fn started(&self, target: &str, began: bool) -> bool {
+        let named = if target.is_empty() || target == BUILDS {
+            self.any()
+        } else {
+            self.targets.iter().any(|t| t == target)
+                || self.texts.iter().any(|t| t.contains(target))
+        };
+        named || self.unread && began
+    }
+
+    // Whether it is known to have asked for a make.
+    pub fn any(&self) -> bool {
+        !self.targets.is_empty() || !self.texts.is_empty()
+    }
 }
 
 // What `call`, a command of its own, was for: by what it ran, then by the text of a script it ran or that stands in it.

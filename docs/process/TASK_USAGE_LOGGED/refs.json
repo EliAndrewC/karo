@@ -143,6 +143,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -443,6 +447,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3113"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3116"
     },
     {
@@ -708,6 +716,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3108"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3113"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
@@ -1341,6 +1353,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -1434,6 +1450,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/what_ran.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/what_ran.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/what_ran.rs",

@@ -272,8 +272,7 @@ pub fn gap(last: &str, next: &str) -> Option<&'static str> {
     ];
     let quick = last.starts_with("check:") || run.contains(&last);
     match (last, next) {
-        // two runs of one `make`
-        ("run-keep", _) | (_, "run-start") => None,
+        _ if two_runs(last, next) => None,
         ("run-start", _) => Some(STARTING),
         (_, "run-keep") => Some("ending the `make` command"),
         (_, "tool-start") => Some(TOOL),
@@ -284,6 +283,11 @@ pub fn gap(last: &str, next: &str) -> Option<&'static str> {
         (_, "green-tree") if quick => Some("ending the checks"),
         _ => None,
     }
+}
+
+// Whether the step `last` ended one run of a `make` and `next` began another.
+pub fn two_runs(last: &str, next: &str) -> bool {
+    last == "run-keep" || next == "run-start"
 }
 
 // The hand-in's step that spans all of it, and so names nothing.
@@ -299,7 +303,7 @@ fn row(step: &str, hand_in: bool) -> Option<&'static (&'static str, &'static str
 }
 
 // The one line of a command that logs no steps of its own (`rust/gate/programs/common/src/walked.rs`).
-const RUN: &str = "run";
+pub const RUN: &str = "run";
 
 // How a step of a tool run with no `make` opens.
 pub const BY_HAND: &str = "our own tool run by hand";

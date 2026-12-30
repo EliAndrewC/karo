@@ -470,3 +470,98 @@ fn a_gap_says_what_the_time_went_on_or_that_nothing_does() {
     let logged: f64 = steps.iter().map(|s| s.secs()).sum();
     assert_eq!((told[0].unnamed, told[0].unknown), (all - logged, 42.5));
 }
+
+// Catches the steps of a make that a script asked for told as running beside the script (S2457's hand-in, 22 steps so), of one that a script
+// no call wrote started, or that its own lines hand a program; the script's time between two of its makes told as a gap of the log; and a
+// run of the script before it, still going, told as a part of what came after.
+// Asserts TASK_USAGE_LOGGED.ttt_together_stands_together.
+#[test]
+fn the_steps_of_a_make_that_a_script_started_are_its_parts() {
+    let step = |a: f64, b: f64, run: u64, make: &str| Step {
+        span: (a, b),
+        step: "test".to_owned(),
+        make: make.to_owned(),
+        run: Some(run),
+        ..Step::default()
+    };
+    // of one call, the time of its steps, whether a group stands in it, and what the command itself is told by
+    let told = |wrote: &str, command: &str, steps: &[Step]| {
+        let calls = vec![at(0.0, 1.0, "Bash", wrote), at(10.0, 40.0, "Bash", command)];
+        let agent = Agent {
+            head: Head::Other,
+            kind: String::new(),
+            sid: String::new(),
+            turns: vec![Turn {
+                to: 40.0,
+                ..Turn::default()
+            }],
+            calls: calls.clone(),
+        };
+        let steps: Vec<&Step> = steps.iter().collect();
+        let scripts = calls::scripts(&calls);
+        let all = story::stretches(&agent, &steps, &[], (&scripts, &Helps::new()));
+        let last = all.iter().rfind(|s| s.secs() >= 30.0).unwrap();
+        let tests = last.rows.get("running the tests").copied();
+        let own: f64 = last
+            .rows
+            .iter()
+            .filter(|r| r.0.contains("x.sh"))
+            .map(|r| r.1)
+            .sum();
+        (tests.unwrap_or(0.0), last.sides.len(), own, last.unnamed)
+    };
+    let two = [
+        step(12.0, 20.0, 1, "rust-test"),
+        // a moment between two steps of one run is no time of the script
+        step(21.0, 25.0, 1, "rust-test"),
+        Step {
+            step: "run-start".to_owned(),
+            ..step(30.0, 30.5, 2, "rust-test")
+        },
+        step(30.5, 38.5, 2, "rust-test"),
+    ];
+    let x = "cat > /tmp/x.sh <<'E'\nm() { make rust-test CRATE=$1; }\nm a\nm b\nE\n";
+    let y = "cat > /tmp/y.sh <<'E'\nbash /tmp/x.sh\nbash /tmp/y.sh\nE\n";
+    let part = (20.0, 0, 8.5, 1.0);
+    assert_eq!(told(x, "timeout 170 bash /tmp/x.sh", &two), part);
+    // a script that it does not hold, by when the run began
+    assert_eq!(told("ls", "bash /tmp/x.sh", &two), part);
+    // one that another ran
+    let (tests, sides, _, unnamed) = told(&format!("{x}{y}"), "bash /tmp/y.sh", &two);
+    assert_eq!((tests, sides, unnamed), (20.0, 0, 1.0));
+    // a program that reads its text from the command
+    let handed = "python3 - <<'E'\nrun(['make', 'rust-test'])\nE";
+    let (tests, sides, _, _) = told("ls", handed, &two);
+    assert_eq!((tests, sides), (20.0, 0));
+    // a step that names no make is of the run that asked
+    let nameless = [step(12.0, 20.0, 1, "")];
+    assert_eq!(told(x, "bash /tmp/x.sh", &nameless).0, 8.0);
+
+    // what the script did not start ran beside it
+    let beside = (0.0, 1, 30.0, 0.0);
+    let waits = "timeout 9 perf wait --pid=$(pgrep -f /tmp/x.sh)";
+    assert_eq!(told(x, waits, &two).0, 0.0);
+    let other = [step(12.0, 20.0, 1, "decide")];
+    assert_eq!(told(x, "bash /tmp/x.sh", &other), beside);
+    let earlier = [
+        step(5.0, 6.0, 1, "rust-test"),
+        step(12.0, 20.0, 1, "rust-test"),
+    ];
+    assert_eq!(told("ls", "bash /tmp/x.sh", &earlier), beside);
+    // a tool of ours that a command ran, its build under the launcher's own make; and the line of a whole make over that build
+    let built = [
+        step(12.0, 20.0, 1, ""),
+        step(20.0, 28.0, 2, "rust-tool-cache"),
+    ];
+    let (tests, sides, _, _) = told("ls", "time ./karo-gate.sh measure", &built);
+    assert_eq!((tests, sides), (16.0, 0));
+    let whole = [
+        Step {
+            step: "run".to_owned(),
+            ..step(11.0, 39.0, 1, "ttt")
+        },
+        step(12.0, 20.0, 1, "ttt"),
+    ];
+    let (tests, sides, _, _) = told("ls", "make ttt", &whole);
+    assert_eq!((tests, sides), (8.0, 0));
+}

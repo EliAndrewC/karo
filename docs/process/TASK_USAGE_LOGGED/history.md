@@ -84,3 +84,15 @@
 - **Rejected**: a logged step for each gap: S3102 logged the starts that take longest, and what is left is 0.33 s a run of
   `make rust-test` in the middle of 57, and 0.65 s of `make builder-checks` of 36, for a line that every builder would pay for.
 - **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3124 trigger.
+
+## 2026-12-30: what a builder's script started is its part, and no longer beside it (S3113)
+
+- **Weighed**: a further attempt after S3105 and S3108, not enough because the rule fit and its program read only the `make`s in a command's own line: the steps of
+  any other `make` were told as another run's. S2457's hand-in, 6.7 s by a script, stood beside 22 steps of its own, and 2 min 1 s of trials beside 9.
+- **Taken**: `ttt_together_stands_together`: a `make` is a command's own where its line or a script that it ran names it (`calls::Asked`), scripts under scripts too; for a
+  script whose text no call wrote, where the run began while the command ran. The script's seconds between two of its `make`s are told as the script's.
+- **Taken**: of the same cause: the build of a tool of ours that a command's launcher asked, and the one line of a whole `make` over its own steps. `time ./x` is told as
+  `x` and not as reading. Of 111 groups in 2026-12-30T07:20Z to 07:50Z
+  and 17:30Z to 20:30Z, 19 held a command and its own steps, and none does now; 93 are left, one of them a true one that had stood inside a false one.
+- **Rejected**: every run that began while a command ran as its part: a trial left running in the background starts its `make`s inside the waits and reads after it.
+- **Reopens**: a look's miss on any of the three figures of the S3113 trigger.

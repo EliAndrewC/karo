@@ -17,7 +17,7 @@ use super::super::super::super::events::fixed;
 use super::super::super::read::{Agent, Call};
 use super::calls::{
     beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
-    writes, Kind, Scripts, CHANGING,
+    writes, Asked, Kind, Scripts, CHANGING,
 };
 use super::names::{self, name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
@@ -475,7 +475,10 @@ fn part_of(outer: &Step, inner: &Step) -> bool {
     let held = outer.span.0 <= inner.span.0 && outer.span.1 >= inner.span.1;
     let named = inner.step.strip_prefix(outer.step.as_str());
     let asks = inner.step.starts_with("slot-") || inner.step == "tool-start";
-    held && (IN_ORDER.contains(&outer.make.as_str())
+    // the one line of a command that has no steps of its own, over the build of the tool that it asked
+    let whole = outer.step == names::RUN && outer.run.is_some() && outer.run == inner.run;
+    held && (whole
+        || IN_ORDER.contains(&outer.make.as_str())
         || named.is_some_and(|rest| rest.starts_with(':'))
         || (asks && inner.step != outer.step))
 }
@@ -507,10 +510,22 @@ fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
 
 // The window `w` run, `steps` those of the builder.
 fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch) {
-    let asked: Vec<String> = w.calls.iter().flat_map(|c| targets(&c.command)).collect();
+    let of = |c: &Call| Asked::of(&c.command, words.0);
+    let asked: Vec<Asked> = w.calls.iter().map(of).collect();
+    // when each run began, by the first of its steps
+    let mut first: HashMap<u64, f64> = HashMap::new();
+    for s in steps {
+        if let Some(run) = s.run {
+            let at = first.entry(run).or_insert(s.span.0);
+            *at = at.min(s.span.0);
+        }
+    }
+    let ours = |s: &&Step| {
+        let from = s.run.map_or(s.span.0, |run| first[&run]);
+        asked.iter().any(|a| a.started(&s.make, from >= w.span.0))
+    };
     let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
-    let (own, others): (Vec<&Step>, Vec<&Step>) =
-        on.partition(|s| !asked.is_empty() && (s.make.is_empty() || asked.contains(&s.make)));
+    let (own, others): (Vec<&Step>, Vec<&Step>) = on.partition(ours);
     for s in others {
         out.ran_beside(name(&s.step, &s.make), overlap(s, w.span));
     }
@@ -570,7 +585,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let edited = w.calls.iter().any(|c| writes(&c.command));
     let main = main_ones(&w.calls);
     // what a command ran before its `make` or after it, and the words for it
-    let beside = main.iter().filter(|c| !targets(&c.command).is_empty());
+    let script = |c: &Call| !own.is_empty() && (of(c).any() || of(c).unread);
+    let beside = main
+        .iter()
+        .filter(|c| !targets(&c.command).is_empty() || script(c));
     let beside = beside.filter_map(|c| {
         // the row is of what stood beside alone, and not of the `make`
         let own = Call {
@@ -611,8 +629,12 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let mut gap = None;
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
         let make = |at: Option<usize>| at.and_then(|n| told_as.get(n)).map(|t| t.2);
-        // nothing of one run stands between two others' steps
-        let apart = make(i.checked_sub(1)) != make(Some(i + 1));
+        // nothing of one run stands between two others' steps, nor between two runs of one `make`
+        let apart = make(i.checked_sub(1)) != make(Some(i + 1))
+            || i > 0
+                && told_as
+                    .get(i + 1)
+                    .is_some_and(|next| names::two_runs(told_as[i - 1].3[1], next.3[0]));
         let mut said = None;
         let row = row.clone().unwrap_or_else(|| {
             let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
