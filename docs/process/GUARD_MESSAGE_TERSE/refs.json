@@ -30,6 +30,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred, GUARD_MESSAGE_TERSE.why_by_ident, GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -188,9 +192,12 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
     "rust/gate/crates/spec_files/src/stale_terms.rs",
     "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -477,6 +484,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S2981"
     },
     {
@@ -752,6 +763,14 @@
     {
       "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",

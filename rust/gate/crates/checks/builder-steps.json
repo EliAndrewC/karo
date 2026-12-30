@@ -1319,7 +1319,6 @@
         "builder-done",
         "comment-form-fix",
         "decide",
-        "guard-messages",
         "plan-section",
         "rust-test",
         "wait-reply"
@@ -1689,31 +1688,35 @@
     },
     {
       "step": "make guard-messages",
-      "until": "S2462",
       "does": "runs a changed guard's suite; a wording no review has read is named alone",
       "catches": "a guard whose suite its change broke",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 81.8,
-      "gb_min_day": 19.3,
-      "runs_day": 38,
+      "seen": "a red suite in 80 of 684 runs, 2026-12-26 to 28 (S2277, docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s2277-suite-runs/results.md)",
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 38 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 530.8 min and 78.5 GB-min over 318 runs on 2026-12-26 (S2084)",
-      "later": "The wordings' review is validation's since S2277. The suite is promotion's once S1686 puts hooks-changed back in check-tier-checks, out since 2026-12-21; till then it runs nowhere else, validation being off. Lost: a red suite is seen later.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal (S2256): S2277 took the review out, and the suite goes once S1686 lands (S2462)",
+      "measured": "0: taken out",
+      "later": "promotion runs each changed guard's suite once (make hooks-changed, in check-tier-checks since 2026-12-30), and a red takes the change back out; validation reviews the wordings (S2277). Only the repair of a red suite is told to run it",
+      "approved": "taken out by S2462, after its reader refused it (S2256)",
       "logged": [
         "make guard-messages"
       ],
-      "logged_only": true,
-      "should": 2.6,
-      "should_sum": "a start 0.1, the guard built 1.8, one suite of some 100 starts 0.6, its wordings compared 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine, of calls that ran no other command, S2425)",
-      "takes": 22,
-      "task": "S2462",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a57186d92c607c715",
-        "on": "2026-12-28",
-        "key": "4bb5b0f46df3107d"
-      }
+      "state": "out"
+    },
+    {
+      "step": "make hooks-test",
+      "does": "runs one guard's suite, by SUITE=, as make guard-messages SUITE= does",
+      "catches": "a guard whose suite its change broke",
+      "seen": "not counted: no page or brief asked a builder for it",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "as the row of make guard-messages: promotion runs the suite, by make hooks-changed",
+      "approved": "taken out by S2462 with make guard-messages, whose run it repeats: S2826 ran one suite so for 170 s on 2026-12-29, cut with no answer",
+      "logged": [
+        "make hooks-test"
+      ],
+      "state": "out"
     },
     {
       "step": "make wait-reply",

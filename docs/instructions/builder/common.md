@@ -58,7 +58,7 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (no format: the commit does that; every check that compiles nothing - page sizes, process
   citations -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests; a crate built on them is tested at the develop-to-main gate, 516 T03)
-  and a changed guard's own suite, once, its code and words final (470 T09). No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
+  and no guard's suite, by `guard-messages` or `hooks-test`: promotion runs a changed guard's (S2462), and only a red suite's repair is told to. No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate's tests that reach your change at the end (489 T80).
   The same check on the same code prints its last output, not a new run (489 T86); a flaky test: `LAST_RUN_OK="<reason>"` runs it.
@@ -73,7 +73,7 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,
-  `crate-checks`, `rust-test`, `decide`, `plan-delta` (497 T64: the last two build the tree's gate first) and `guard-messages SUITE=` as `timeout 170 make ...`
+  `crate-checks`, `rust-test`, `decide` and `plan-delta` (497 T64: the last two build the tree's gate first) as `timeout 170 make ...`
   and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line. Write your
   plan section between two asks: `specs/`, `docs/` (not `.settings/`), a crate's notes and a crate the check does not build start
   nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make

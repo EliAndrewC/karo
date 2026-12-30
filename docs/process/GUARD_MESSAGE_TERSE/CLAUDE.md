@@ -6,8 +6,8 @@ A guard message keeps its kind's length budget and is reviewed once a wording; a
 - `review_owed`: a wording (its absolute paths, ids, numbers and a line quoted from the session masked; a relative path kept)
   new or changed since its record is red in the full `make hooks-test`, at validation, until `message-check`'s PASS is recorded
   (`VERDICT=PASS`): the batch's fix-up runs `make guard-messages SUITE=<guard>` for each guard named, again with `BUNDLE=1`, and
-  sends one check over all the bundles. In a builder's `SUITE=` run it is named and is no red; a failed review
-  or a `PASS` past its budget is red there too. A FAIL is fixed and reviewed again, a second failing on brevity alone, fidelity passing, passes it (`VERDICT=BREVITY:<failed key>`). Escape,
+  sends one check over all the bundles. Promotion runs a changed guard's suite and asks no review; a builder runs it only to repair a red
+  suite, where such a wording is named and is no red, but a failed review or a `PASS` past its budget is. A FAIL is fixed and reviewed again, a second failing on brevity alone, fidelity passing, passes it (`VERDICT=BREVITY:<failed key>`). Escape,
   no verdict and within budget: `VERDICT=BASELINE BY="<its characters a session>"`, under 31,680 a key. A name or a path the
   only change: no review, no trim; the old row's `PASS` or `BASELINE` (and `OVER`) is recorded for the new key, `BY="name alone,
   from <old key>, <n> characters: <old name> -> <new name>"`. Past its budget by the name: `PASS`, `OVER="the name alone,

@@ -19,8 +19,8 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     // would catch the line sending a tree of documents alone to the hand-in, which takes them for the finished task (S1572): the two
     // ends are light.md's to tell, and it tells both
     assert!(super::super::LIGHT_LINE.ends_with("where code is needed: light.md.\n"));
-    // a light tree runs its guard's suite on develop's kept guard, so its CHECKS line names guard-messages as a Rust tree's does
-    assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
+    // its CHECKS line is a Rust tree's, with no run of a changed guard's suite, which is promotion's
+    assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
     // its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
     let shape = "\nSHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run.\n";
     let swept = super::super::hinted(&words(&["T02", "9001", "fix"]), &root, &e, "", true);
@@ -110,12 +110,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
         }
     }
     let all: Vec<String> = sent.iter().flat_map(|(_, text)| named(text)).collect();
-    for target in [
-        "builder-checks",
-        "guard-messages",
-        "builder-done",
-        "doc-checks",
-    ] {
+    for target in ["builder-checks", "builder-done", "doc-checks"] {
         assert!(all.iter().any(|t| t == target), "{target}: {all:?}");
     }
 }

@@ -1,5 +1,5 @@
 // The brief's first-tier CHECKS line: the line every kind that changes source runs - the crates, a lint repair's `BUILDER_LINT=1`,
-// a fix's coverage-repair note - and the waits for a long run or a plan review, of which a fix-up's own CHECKS line takes one for a
+// a red suite's repair its run, a fix's coverage-repair note - and the waits for a long run or a plan review, of which a fix-up's own CHECKS line takes one for a
 // long run.
 
 use karo_queue::builder_queue::repairs::Repair;
@@ -60,8 +60,14 @@ pub(super) fn first_tier(
     } else {
         CHECK_WAIT
     };
-    // A light tree's line is the same but for that: it runs `make guard-messages SUITE=` as a Rust tree does, its suite on develop's kept guard
-    // (tests/hooks/guard-shim.sh), so nothing compiles for it.
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`{landing}{repair}.{first_wait}");
+    // PROCESS: GUARD_MESSAGE_TERSE.review_owed
+    // A changed guard's suite is promotion's (`make hooks-changed`), so only the repair of a red suite names its run: its builder has that
+    // red to see gone. In a light tree the suite runs on develop's kept guard (tests/hooks/guard-shim.sh), so nothing compiles for it.
+    let suite = if fixing.is_some_and(|r| r.units.iter().any(|u| u.starts_with("hooks "))) {
+        " and `make guard-messages SUITE=<the red suite>`"
+    } else {
+        ""
+    };
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"`{suite}{landing}{repair}.{first_wait}");
     (first_tier, wait)
 }

@@ -269,7 +269,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only.\n".to_owned(),
         "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step. Review tier: builder.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
@@ -374,7 +374,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS: the closing half runs the first tier like every kind, and no coverage, the second tier's alone; the exception, a
     // batch gate's coverage repair, is a fix's alone
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // no kind but a measurement is told of the earlier scripts for its question
@@ -783,7 +783,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
     let linted = at(&["rust/x lint"]);
     assert!(!linted.contains(note), "{linted}");
     // a repair's line leaves the landing tier's checks to common.md, which says them whole
-    let short = format!("SUITE=<guard changed>`.{wait}");
+    let short = format!("CRATE=\"<the crates you changed>\"`.{wait}");
     assert!(linted.contains(&short), "{linted}");
 }
 
@@ -901,6 +901,12 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
         let off = plain.contains("first tier only: `make builder-checks CRATE=");
         assert!(off, "{plain}");
     }
+    // Asserts GUARD_MESSAGE_TERSE.review_owed.
+    // Catches a changed guard's suite, promotion's to run, asked of every builder again, and a red suite's repair not told to run it.
+    let suite = "and `make guard-messages SUITE=<the red suite>`";
+    assert!(!at(None).contains("guard-messages"));
+    assert!(!at(Some(&["rust/x test"])).contains("guard-messages"));
+    assert!(at(Some(&["rust/x test", "hooks g.sh"])).contains(suite));
     let linted = at(Some(&["rust/x lint"]));
     let on = linted.contains("first tier only: `BUILDER_LINT=1 make builder-checks CRATE=");
     assert!(on, "{linted}");

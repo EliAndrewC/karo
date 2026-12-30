@@ -100,3 +100,15 @@
 - **Rejected**: fewer words, the way out and the ranged read being what is left; one file, which hides what else fills a call of two; the Read tool's
   path shortened, since it takes a full one.
 - **Reopens**: refusals of two files or more past 520 characters at the median, or over 3% of the refusals sent again unchanged, a GUESS.
+
+## A changed guard's suite: run by its builder, or by promotion alone (2026-12-30, S2462)
+
+- **Weighed**: a further attempt after 470 T09, S2277, not enough because of other reasons: the first put the run in the builder for its wordings, the second took the wordings' review from the builder and kept the run, no
+  other stage running a suite then. The run took 496 minutes over 354 runs on 2026-12-28 and 238 over 158 on 2026-12-29
+  (`make builder-steps-cost DAY=`). Its case came: S1686 landed, and `check-tier-checks` reads `rust-changed hooks-changed` since 2026-12-30.
+- **Taken**: promotion alone, by `make hooks-changed`. The brief's CHECKS line names `make guard-messages SUITE=` only for the repair of a red suite. Both
+  that step and `make hooks-test`, its other name, are `out` in `builder-steps.json`. Lost: a red suite, 80
+  of 684 runs of 2026-12-26 to 28 (`measurements/2026-12-28/s2277-suite-runs/results.md`), is seen later, and its change comes back out.
+- **Rejected**: no run for a suite's repair either: its builder could not see the red gone, and each miss costs a promotion.
+- **Rejected**: a guard refusing the run in a builder: the fix-up and that repair need it, and nothing shows yet that builders run it unasked.
+- **Reopens**: `check-tier-checks` without `hooks-changed`; or over 5 changes a day taken back out for a red suite (a GUESS).
