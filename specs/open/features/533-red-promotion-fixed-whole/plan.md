@@ -34,7 +34,9 @@ promotion of a red that `develop` has too (`red/shared.rs`), since such a red is
 - **D1. The entry**: kind `integrate`, `why` `promotion`, `batch` `check-<n>`, no task and nothing ejected. It is read by the rule of
   `develop`'s own red (`repairs/staged.rs`, `is_main`), so no new kind of repair is made.
 - **D2. One command**: `make promotion-fix MSG="<what was mended>"` is both the builder's check run and its hand-in. It commits the tree and runs each of
-  `check-tier-checks`. A red ends it, nothing moved; the builder mends and runs it again. What passed on unchanged code is answered by the greens
+  `check-tier-checks`, and asks again what a snapshot is asked before its checks: whether a task id is doubled, and whether a feature is closed without
+  what closing owes. Both are asked of the tree as it goes onto `develop`, D3's merge in it. A red, or a hold that stands, ends it, nothing moved;
+  the builder mends and runs it again. What passed on unchanged code is answered by the greens
   already kept. `make builder-done` refuses this entry and names the command.
 - **D3. The merge onto `develop` is made in the builder's tree**: `develop`'s tip is merged in there, then `develop` is moved to the result. A
   conflict is left for the builder. Where the merge brought code or was resolved by hand, the checks run again first. `fast_track::promote` is not
@@ -62,23 +64,28 @@ T5, the measurement SC-002 asks for first, starts at once, and T1, T2 and T3 are
 - **Description**: Add the repair `why` `promotion` (D1), read as develop's own red is: open until answered, its tree handed out at staging's tip. Its brief says
   what is red, that the tree is the whole of staging, and that make promotion-fix checks and lands it. make builder-done refuses the entry and names that
   command. Write the builder's checklist, docs/instructions/builder/promotion-fix.md: it points to common.md, fix.md and what fits of fixup.md, and writes
-  out only its own steps, FR-002, FR-005 to FR-009 and FR-011 (a wrong commit is reverted in the tree, its work filed again with make task-add, both
-  named with the reason in MSG).
+  out only its own steps, FR-002, FR-003 (staging is taken once, over anything common.md or fix.md says of taking it), FR-005 to FR-009 and FR-011 (a
+  wrong commit is reverted in the tree, its work filed again with make task-add, both named with the reason in MSG).
 - **Files**: `rust/guard/shared/queue/src/builder_queue/repairs/staged.rs`; `rust/gate/crates/task_brief/src/builder_brief.rs`, `builder_brief/repair_lines.rs`;
   `rust/gate/crates/land_hand_in/src/hand_in/integrate.rs`; `docs/instructions/builder/promotion-fix.md`
 - **Waits on**: nothing. **KIND**: mechanism/tooling
 - **Proved by**: the entry open, then answered; the brief's text; the refusal of `make builder-done`.
 
+**Mended.** T1: FR-003 is among the checklist's own steps, and overrides what `common.md` or `fix.md` says of taking `staging`.
+
 ### T2 - make promotion-fix runs promotion's checks and moves develop
 
 - **Description**: Add the command make promotion-fix MSG= (D2, D3), modeled on develop_fix.rs. In the tree of a builder briefed for a promotion repair it commits
-  the work and runs each of check-tier-checks. A red ends it, nothing moved, the output's place named. All green, it merges develop's tip in: a conflict is
+  the work and runs each of check-tier-checks, and asks again the holds on a doubled task id and a closing feature. A red, or a hold that stands, ends
+  it, nothing moved, the output's place named. All green, it merges develop's tip in: a conflict is
   left in the tree, and the checks run again where the merge brought code or was resolved by hand. Then develop is moved by the swap, tried again where it was
   lost, with the lines a green promotion writes (moved, promoted), the direct route for blocking work and the tools' refresh. Refused in any other tree.
-- **Files**: `rust/gate/crates/lane_tier/src/promotion_fix.rs`, `lib.rs`; `rust/gate/crates/lane/src/lane/promotion_fix.rs`, `lane.rs`; `scripts/make/tiers.mk`;
+- **Files**: `rust/gate/crates/lane_tier/src/promotion_fix.rs`, `lib.rs`, `snapshot/questions.rs`, `snapshot/closes.rs` (to be asked from there);
+  `rust/gate/crates/lane/src/lane/promotion_fix.rs`, `lane.rs`; `scripts/make/tiers.mk`;
   `rust/gate/crates/core/src/via_make.rs`
 - **Waits on**: nothing. **KIND**: mechanism/tooling
-- **Proved by**: a red moves nothing; a green moves `develop` with no snapshot run; a passed check is not run again on unchanged code; documents
+- **Proved by**: a red moves nothing; a doubled task id, and a closing feature, each refused with every check green;
+  a green moves `develop` with no snapshot run; a passed check is not run again on unchanged code; documents
   on `develop` taken with no check; code on `develop`, and a resolved conflict, checked again; a lost swap.
 
 ### T3 - A fixed promotion is merged from develop back into staging by its builder
@@ -116,15 +123,21 @@ T5, the measurement SC-002 asks for first, starts at once, and T1, T2 and T3 are
 
 ### T6 - Take out promotion's search, its ejections and the repairs of them
 
-- **Description**: Delete the setting red-promotion and what only its search value calls: the placing, probing, bisection and ejection under lane_tier's snapshot/red, the promotion of a
+- **Description**: Delete the setting red-promotion and what only its search value calls: the placing, probing, bisection and ejection under
+  lane_tier's snapshot/red, the promotion of a
   red develop has too, and the waits, cuts and mends that serve changes ejected from promotion, with their tests. Follow the callers outward from
-  promotion's red path and list in the plan section what is kept and who uses it: validation's own search, make develop-fix, an ejection asked for
-  by hand, the review's own path. Repairs of the old kinds still open are closed or handed to the session first. The compiler's unused-code
+  promotion's red path and list in the plan section what is kept and who uses it: validation's own search, make develop-fix, the review's own path, and make
+  lane-eject, which serves validation's open batch alone. None of it takes anything out of a promotion. An open repair of the old kinds is closed only where
+  its change is already back or filed again; any other goes to the session, open. The compiler's unused-code
   warnings are the check that nothing is left.
 - **Files**: `rust/gate/crates/lane_tier/src/snapshot/red.rs`, `snapshot/red/`, `snapshot/` (waits, unreverted, mended, carry, first, reverts, with their tests);
   `rust/gate/crates/lane_flow/src/flow/tests/` (the cases of promotion's search)
 - **Waits on**: T4, on `develop`, and one red promotion mended by it. **KIND**: structural/tooling
 - **Proved by**: the crates' suites and the flow tests green; no `attribute`, `probe` or `eject` line has a writer left on promotion's path.
+
+**Mended.** T6, ejection by hand: `make lane-eject` serves validation's open batch alone, and nothing kept takes a change out of a promotion.
+
+**Mended.** T6, old repairs: one is closed only where its change is already back or filed again, and any other goes to the session, open.
 
 ### T7 - The process decisions say that a red promotion is fixed whole
 
@@ -141,4 +154,8 @@ T5, the measurement SC-002 asks for first, starts at once, and T1, T2 and T3 are
 
 At the twentieth red promotion after T4 the session runs T5's script and gives the GM both figures (SC-001, SC-002).
 
-If the usage runs short, T1 to T4 are what the GM asked for in use. T5 is small and may go beside them; T6 and T7 can wait, the old search switched off meanwhile.
+"Once we reach 94%, then we can talk about how close it is to being done" (observed 2026-12-30, method: the GM's words in `request.md`). The session then tells
+the GM what is left and whether it can be finished in the time there is, and the GM decides what goes on. For that talk: with T4 on `develop` the new path is
+in use, the old search switched off, and T6 and T7 are what is left.
+
+**Mended.** After the tasks: the plan no longer decides that T6 and T7 can wait; the GM does, in that talk.
