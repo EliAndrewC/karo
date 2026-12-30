@@ -78,8 +78,9 @@ The GM: "probably assembled from maybe a combination of other checklists", and "
 
 - **SC-001**: Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change ejected by the runner, and no second
   promotion of a fixed tree.
-- **SC-002**: Over the same 20, the middle time from a red to `develop` moving is at most 30 minutes (GUESS). Before (observed 2026-12-30, method: `prom.py` and `prom2.py` over the lane's log): from a red to the
-  next promotion of anything, 15 to 16 minutes where a change was ejected and 35 where none was. The figures go to the GM either way.
+- **SC-002**: Over the same 20, the middle time from a red to `develop` moving is at most `30 minutes` (GUESS, a target). Before, from a red to the next
+  promotion of anything: 15 to 16 minutes where a change was ejected and 35 where none was (observed 2026-12-30, method: `prom.py` and `prom2.py` over the
+  lane's log). The figures go to the GM either way.
 - **SC-003**: Tests show each of: a red then green on the newest `staging`; a builder's fix; a commit taken out; a conflict on the way back into `staging`; a
   hand-in during a fix-up, left for the next promotion.
 
