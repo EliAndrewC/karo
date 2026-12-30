@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_lane_facts::watch_filing::{waiting, Filing};
@@ -373,10 +374,11 @@ pub(super) fn landed_later(dir: &Path, more: &[Value], utc: &str) {
     git(dir, &["update-ref", DEVELOP, "HEAD"]);
     let lane = karo_text::names::lane_dir(&dir.join(".git")).join(karo_text::names::LANE_LOG);
     let mut log = std::fs::read_to_string(&lane).unwrap();
-    log.push_str(&format!(
-        "{{\"utc\":\"{utc}\",\"event\":\"promoted\",\"develop\":\"{}\"}}\n",
+    let _ = writeln!(
+        log,
+        "{{\"utc\":\"{utc}\",\"event\":\"promoted\",\"develop\":\"{}\"}}",
         tip.trim()
-    ));
+    );
     std::fs::write(lane, log).unwrap();
 }
 

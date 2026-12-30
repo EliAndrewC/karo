@@ -50,7 +50,7 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_task_of_the_tree_o
     );
     task_files(
         &wt.join("specs/open/features/468-x"),
-        &format!("- [ ] T01 a\n{}", T114.replace("f180", "f2")),
+        format!("- [ ] T01 a\n{}", T114.replace("f180", "f2")),
     );
     crate::git(&wt, &["add", "-A"]);
     crate::git(&wt, &["commit", "-qm", "carried"]);

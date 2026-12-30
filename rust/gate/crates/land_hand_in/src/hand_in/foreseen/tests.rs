@@ -1,6 +1,7 @@
 // The conflict told before a builder compiles: what refuses, what a rule resolves and so does not, whose tree is asked, and that a git
 // that fails stops nothing.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::ci::fixtures::{git, put};
@@ -341,9 +342,10 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
 fn of_a_large_move_only_what_may_conflict_is_written_and_the_moved_file_is_followed() {
     let (_dir, root, tree) = pool("foreseen-large-move");
     let text = |n: usize| {
-        (0..20)
-            .map(|l| format!("fn f{n}_{l}() {{}}\n"))
-            .collect::<String>()
+        (0..20).fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "fn f{n}_{l}() {{}}");
+            folded
+        })
     };
     let files: Vec<(String, String)> = (0..220)
         .map(|n| (format!("old/f{n}.rs"), text(n)))

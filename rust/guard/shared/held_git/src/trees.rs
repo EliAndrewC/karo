@@ -38,9 +38,10 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
         },
         "list" => {
             let ours = repos.iter().filter(|r| r.common == common);
-            let row = match w.has("--porcelain") {
-                true => Repo::listed_tree,
-                false => Repo::tree_row,
+            let row = if w.has("--porcelain") {
+                Repo::listed_tree
+            } else {
+                Repo::tree_row
             };
             said(ours.map(row).collect::<String>())
         }

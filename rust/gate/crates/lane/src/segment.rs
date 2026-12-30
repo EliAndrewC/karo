@@ -444,7 +444,7 @@ fn promotion_phrase(
                             causes.push(x);
                         }
                     }
-                    let causes: Vec<Field> = causes.into_iter().map(|h| h.value()).collect();
+                    let causes: Vec<Field> = causes.into_iter().map(stuck::Held::value).collect();
                     f.set("promoting_causes", causes);
                     "stuck"
                 }

@@ -3,6 +3,7 @@
 // opening only what changed, so the paths it names are what is added.
 
 use std::ffi::OsStr;
+use std::fmt::Write as _;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::process::Command;
@@ -138,7 +139,10 @@ pub(super) fn only(tree: &Path, index: &Path, paths: &[String]) -> Result<(), St
         .arg(tree)
         .args(["update-index", "-z", "--add", "--remove", "--stdin"])
         .env("GIT_INDEX_FILE", index);
-    let named: String = paths.iter().map(|p| format!("{p}\0")).collect();
+    let named: String = paths.iter().fold(String::new(), |mut folded, p| {
+        let _ = write!(folded, "{p}\0");
+        folded
+    });
     let out = spawn::fed_bytes(&mut cmd, named.into_bytes()).map_err(|e| format!("git: {e}"))?;
     let why = String::from_utf8_lossy(&out.stderr);
     out.status

@@ -203,9 +203,13 @@ fn header(root: &Path, path: &str) -> String {
     let lines = text
         .lines()
         .take_while(|l| l.starts_with("//") || l.starts_with('#'));
-    match path.ends_with(".md") {
-        true => String::new(),
-        false => lines.map(|l| format!("{l}\n")).collect(),
+    if path.ends_with(".md") {
+        String::new()
+    } else {
+        lines.fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        })
     }
 }
 

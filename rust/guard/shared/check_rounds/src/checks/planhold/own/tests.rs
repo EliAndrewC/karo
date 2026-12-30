@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -21,10 +22,10 @@ fn put(root: &Path, rel: &str, text: &str) -> PathBuf {
 // The state once a review on the bundle `name`, its blocks' keys `keys`, was dispatched for the tree `root` and launched.
 fn reviewed(root: &Path, name: &str, keys: &[&str]) -> Value {
     let sha = "0123abcd".repeat(8);
-    let text: String = keys
-        .iter()
-        .map(|k| format!("<!-- block \"{k}\" sha256 {sha} -->\n"))
-        .collect();
+    let text: String = keys.iter().fold(String::new(), |mut folded, k| {
+        let _ = writeln!(folded, "<!-- block \"{k}\" sha256 {sha} -->");
+        folded
+    });
     put(root, &format!("out/{name}/blocks.md"), &text);
     let mut state = json!({});
     let prompt = format!("Read {}/out/{name}/MANIFEST.md", root.display());

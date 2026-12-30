@@ -5,7 +5,6 @@ use serde_json::json;
 use super::{decide, dirty, judge};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
-use karo_os::tool::ask;
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {

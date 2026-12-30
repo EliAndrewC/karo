@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{dir, put};
 use super::py::Raised;
-use super::{cli, cli_in, feature, name, num, rows, Ctx, USAGE};
+use super::{cli, cli_in, feature, name, num, Ctx, USAGE};
 use crate::reviews::closing::ImplCheck;
 use crate::Reply;
 

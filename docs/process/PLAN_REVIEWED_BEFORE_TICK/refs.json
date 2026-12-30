@@ -402,6 +402,10 @@
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
+      "file": "scripts/gates/plan-gate.sh",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
       "file": "scripts/make/plans.mk",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
@@ -621,7 +625,8 @@
     "scripts/gates/plan-gate.sh",
     "scripts/make/plans.mk",
     "scripts/make/tasks.mk",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-plan-gate.sh"
   ],
   "names": [
     {
@@ -5220,6 +5225,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "tests/hooks/test-plan-gate.sh",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     }
   ]

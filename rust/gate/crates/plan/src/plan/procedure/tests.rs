@@ -41,7 +41,7 @@ fn reviewed(tasks: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
 
 // The close-out row `make procedure-close` writes, put into the record by hand.
 fn close_out(dir: &Path, task: &str) {
-    let path = karo_records::features::review_record::path(&dir);
+    let path = karo_records::features::review_record::path(dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["tasks"][task] = json!({"verdict": "CLEAR", "as": AS});
     std::fs::write(&path, review.to_string()).unwrap();
@@ -53,7 +53,7 @@ fn edit_t06(dir: &Path) {
         "- a well by the kitchen",
         "- two wells, one by the gate (GUESS)",
     );
-    plan_files(&dir, changed);
+    plan_files(dir, changed);
 }
 
 // A close-out task's hold names the conversion, whose record is its own.

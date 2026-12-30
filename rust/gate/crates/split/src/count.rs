@@ -114,7 +114,10 @@ const fn refused(stderr: String, code: i32) -> Reply {
 // The files on `side`, one a line.
 fn listed(lists: &Lists, paths: &[String], side: Side) -> String {
     let on = paths.iter().filter(|p| lists.side(p) == Some(side));
-    on.map(|p| format!("{p}\n")).collect()
+    on.fold(String::new(), |mut folded, p| {
+        let _ = writeln!(folded, "{p}");
+        folded
+    })
 }
 
 // The unplaced files, one a line, each after its number of map words. The number helps whoever places the file, and never places it: it

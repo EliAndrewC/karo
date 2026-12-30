@@ -297,16 +297,6 @@ fn launched_at(payload: &Value, agent_id: &str) -> String {
         })
 }
 
-// The check state of the clone the call `payload` was made in, with its path, as a dispatch made now counts it: under the feature now
-// active. It is read with no lock, for a guard of the project's own that judges a dispatch by it and changes nothing of it.
-#[must_use]
-pub fn state_now(payload: &Value) -> Option<(PathBuf, Value)> {
-    let path = state_path(&cwd_of(payload))?;
-    let mut state = load(&path);
-    switch_feature(&mut state, &current_feature(&path, payload));
-    Some((path, state))
-}
-
 // A launch's or a return's bookkeeping, the state saved by the caller.
 fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &Path, t: f64) {
     match (mode, tool) {
@@ -465,9 +455,10 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     } else {
         tid_given.to_owned()
     };
-    let subjects = match PAGE_CHECKS.contains(&check.as_str()) {
-        true => rounds::subjects_of_manifest(&body),
-        false => Vec::new(),
+    let subjects = if PAGE_CHECKS.contains(&check.as_str()) {
+        rounds::subjects_of_manifest(&body)
+    } else {
+        Vec::new()
     };
     let asked = root.as_deref().map(|r| subject_blocks(r, &subjects));
     let blocks = match asked.unwrap_or_else(|| Ok(Blocks::new())) {

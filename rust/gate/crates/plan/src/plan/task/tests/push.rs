@@ -49,8 +49,8 @@ fn base_of(t05: &str) -> (karo_os::tempdir::TempDir, PathBuf, String) {
 // T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
 fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) -> Vec<String> {
     relist(dir, "- [ ] T05", "- [x] T05");
-    let text = whole_plan(&dir);
-    plan_files(&dir, plan(&text));
+    let text = whole_plan(dir);
+    plan_files(dir, plan(&text));
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "work"]);
     push_owed(root, &format!("{base}...HEAD"), "HEAD")

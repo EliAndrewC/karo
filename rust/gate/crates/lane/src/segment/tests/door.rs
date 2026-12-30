@@ -4,7 +4,7 @@
 use karo_gate_core::ci::fixtures::{git, held_repo as repo};
 use serde_json::json;
 
-use super::{lines, pool_log, queued, AT, BATCH_AT};
+use super::{lines, pool_log, AT, BATCH_AT};
 
 #[test]
 fn a_real_clone_s_open_snapshot_and_batch_read_as_the_line_shows_them() {

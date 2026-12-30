@@ -2,6 +2,7 @@
 // fix back out of `develop` and `staging` on a red.
 
 use serde_json::json;
+use std::fmt::Write as _;
 
 use super::*;
 use crate::snapshot::skipped::{ask, owe, EVENT};
@@ -141,8 +142,10 @@ fn a_red_takes_the_fix_out_of_both_branches_and_says_so() {
         .unwrap()
         .lines()
         .filter(|l| !l.contains("\"out\""))
-        .map(|l| format!("{l}\n"))
-        .collect();
+        .fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
     std::fs::write(crate::log::path(&p.w.common), kept).unwrap();
     p.built(&p.to, true);
     let develop = p.w.tip(DEVELOP);

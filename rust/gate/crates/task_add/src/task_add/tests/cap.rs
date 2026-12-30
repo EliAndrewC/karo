@@ -35,7 +35,7 @@ fn add(root: &std::path::Path, title: &str) -> crate::Reply {
 }
 
 fn tasks(root: &std::path::Path) -> String {
-    super::listed(&root)
+    super::listed(root)
 }
 
 // Asserts FEATURE_TASK_CAP.task_cap.

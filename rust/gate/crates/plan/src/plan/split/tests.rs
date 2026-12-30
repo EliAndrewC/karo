@@ -109,7 +109,7 @@ fn a_heading_s_example_ids_hold_no_section_back() {
     let plan = "### T05 (`T=\"T1,T2\"` read as one task)\n\nfive\n";
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, "- [x] T05 five\n- [ ] T06 six\n");
-    plan_files(&dir, &plan);
+    plan_files(&dir, plan);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

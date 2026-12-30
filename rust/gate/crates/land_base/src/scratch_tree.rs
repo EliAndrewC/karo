@@ -9,6 +9,7 @@
 // (`scripts/gates/karo-gate.sh`), but anything else a command builds in it goes to the machine's build cache under the tree's name,
 // where it can hold gigabytes that no later command reads.
 
+use std::fmt::Write as _;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
@@ -92,10 +93,10 @@ fn nearest(tree: &Path, common: &Path, commit: &str) -> Vec<usize> {
         return Vec::new();
     }
     // `<commit> <other>` is compared as a commit with its parent
-    let asks: String = stand
-        .iter()
-        .map(|(_, other)| format!("{commit} {other}\n"))
-        .collect();
+    let asks: String = stand.iter().fold(String::new(), |mut folded, (_, other)| {
+        let _ = writeln!(folded, "{commit} {other}");
+        folded
+    });
     let mut git = std::process::Command::new("git");
     git.arg("-C").arg(tree).args([
         "diff-tree",

@@ -48,12 +48,11 @@ pattern!(EDIT, r"(?m)^[*`#\s]*EDIT\s");
 
 // The check that a count line names, and whether the line tells of a finding.
 fn counted(line: &str) -> Option<(String, bool)> {
-    let (name, counts) = match SUMMARY.captures(line).ok().flatten() {
-        Some(c) => (c.get(1)?.as_str(), c.get(2)?.as_str()),
-        None => {
-            let c = BARE.captures(line).ok().flatten()?;
-            (c.get(2)?.as_str(), c.get(1)?.as_str())
-        }
+    let (name, counts) = if let Some(c) = SUMMARY.captures(line).ok().flatten() {
+        (c.get(1)?.as_str(), c.get(2)?.as_str())
+    } else {
+        let c = BARE.captures(line).ok().flatten()?;
+        (c.get(2)?.as_str(), c.get(1)?.as_str())
     };
     if !found(&COUNT, counts) {
         return None;

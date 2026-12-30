@@ -2,6 +2,7 @@
 // line once past its bound.
 
 use std::cell::Cell;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_task_tree::told;
@@ -211,7 +212,10 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
         json!({"utc": briefed, "event": "brief", "tree": b1, "detail": "477 T1", "kind": "fix", "hand": true}),
     ];
     let write = |lines: &[Value]| {
-        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
         std::fs::write(common.join(karo_text::names::POOL_LOG), text).unwrap();
     };
     write(&lines);
@@ -287,10 +291,10 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
     let dir = common.join(log::DIR);
     std::fs::create_dir_all(&dir).unwrap();
     let filed = "2026-01-01T00:00:00Z";
-    let entries: String = ["r1", "r2"]
-        .iter()
-        .map(|r| format!("{}\n", json!({"utc": filed, "repair": r})))
-        .collect();
+    let entries: String = ["r1", "r2"].iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "{}", json!({"utc": filed, "repair": r}));
+        folded
+    });
     std::fs::write(dir.join(crate::repairs::FILE), entries).unwrap();
     karo_lane::pool_hold::pause(&common, "the GM's wind-down", filed).unwrap();
     let open = Cell::new("r1");

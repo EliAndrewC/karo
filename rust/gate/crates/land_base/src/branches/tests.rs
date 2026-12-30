@@ -8,7 +8,6 @@ use super::{
     advance, init, init_cli, tip, waited_ms, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS, STAGING,
 };
 use crate::testkit::held::{repo, with_origin};
-use crate::testkit::real_origin;
 
 // A commit of one file on `root`'s checked-out `main`: its sha.
 fn commit(root: &Path, file: &str, text: &str) -> String {

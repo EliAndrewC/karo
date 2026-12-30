@@ -196,7 +196,7 @@ fn ticked_feature(plan: &str, tasks: &str) -> karo_os::tempdir::Held<std::path::
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, tasks);
-    plan_files(&dir, &plan);
+    plan_files(&dir, plan);
     record(
         &dir,
         &current(&[], "CLEAR", &whole_plan(&dir)),
@@ -350,7 +350,7 @@ fn reviewed(tasks: &str, plan: &str) -> karo_os::tempdir::Held<std::path::PathBu
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "999-x");
     task_files(&dir, tasks);
-    plan_files(&dir, &plan);
+    plan_files(&dir, plan);
     record(
         &dir,
         &current(&[within()], "CLEAR", &whole_plan(&dir)),
@@ -483,7 +483,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, "- [x] T01 a\n- [x] T02 b\n- [ ] T03 c\n");
-    plan_files(&dir, &plan);
+    plan_files(&dir, plan);
     record(
         &dir,
         &current(&[], "CLEAR", &whole_plan(&dir)),

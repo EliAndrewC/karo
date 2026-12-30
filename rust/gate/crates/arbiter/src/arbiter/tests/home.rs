@@ -14,7 +14,7 @@ use super::{clone_at, owe, own, python_tools, refused, rows, rule_file, run};
 pub(super) const PLAN: &str = "# p\n\n## Shared\n\nshared\n\n## T05 the bath\n\nbody\n";
 
 pub(super) fn tasks(d: &Path, lines: &str) {
-    task_files(&d, format!("# Tasks\n\n{lines}"));
+    task_files(d, format!("# Tasks\n\n{lines}"));
 }
 
 pub(super) fn owed_at(common: &Path) -> Value {

@@ -1,7 +1,7 @@
 // The lane's log: its write, its reading of a torn line and the repairs open. The computed states are tested in
 // `karo_lane::lane_log`.
 
-use karo_gate_core::ci::fixtures::{commit, git, held_repo};
+use karo_gate_core::ci::fixtures::{git, held_repo};
 use serde_json::{json, Value};
 
 use super::{append, path, pool, pool_holding, pool_lean, read, repairs_open, written};

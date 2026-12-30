@@ -73,7 +73,10 @@ const UNSEEN: &str =
 // Names as a command prints them: a line each, or with `-z` each ended by a NUL.
 pub(super) fn listed(w: &Words, each: &[String]) -> Said {
     if w.has("-z") || w.has("-coz") {
-        return said(each.iter().map(|e| format!("{e}\0")).collect::<String>());
+        return said(each.iter().fold(String::new(), |mut folded, e| {
+            let _ = write!(folded, "{e}\0");
+            folded
+        }));
     }
     said(each.join("\n"))
 }
@@ -635,11 +638,10 @@ impl Repo {
         let each: Vec<_> = each.iter().map(named).collect();
         if w.has("--debug") {
             assert!(w.has("-z"), "ls-files --debug is known with -z alone");
-            return said(
-                each.iter()
-                    .map(|e| format!("{e}\0{UNSEEN}"))
-                    .collect::<String>(),
-            );
+            return said(each.iter().fold(String::new(), |mut folded, e| {
+                let _ = write!(folded, "{e}\0{UNSEEN}");
+                folded
+            }));
         }
         Said {
             code,
@@ -912,11 +914,10 @@ impl Repo {
         if ids.iter().any(|s| !s.ok()) {
             return fails(128);
         }
-        said(
-            ids.iter()
-                .map(|s| format!("{}\n", s.out))
-                .collect::<String>(),
-        )
+        said(ids.iter().fold(String::new(), |mut folded, s| {
+            let _ = writeln!(folded, "{}", s.out);
+            folded
+        }))
     }
 
     pub fn hash_object(&self, from: &str, path: &str) -> Said {

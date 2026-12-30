@@ -238,7 +238,7 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
     }
     out += "\nLooked at (tasks an hour; a compiled task's minutes; a task's price in thousands of tokens; the reds of a hundred handed in):\n\n| set | value | first | figures | meanwhile | word |\n|---|---|---|---|---|---|\n";
     let mut looked = record::lines(&record::kept(&place.tree));
-    looked.retain(|r| wanted(r));
+    looked.retain(&wanted);
     for l in &looked {
         let first: Vec<&str> = l["first"]
             .as_array()

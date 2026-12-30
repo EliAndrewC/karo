@@ -225,7 +225,7 @@ impl<'t> Code<'t> {
             match self.said(at) {
                 ";" | "}" | "{" | "," | "=>" | "=" => break,
                 word @ ("impl" | "trait" | "fn" | "mod" | "struct" | "match" | "macro_rules") => {
-                    first = word
+                    first = word;
                 }
                 _ => {}
             }

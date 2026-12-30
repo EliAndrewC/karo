@@ -30,7 +30,7 @@ fn plan(two: &str, three: &str, four: &str) -> String {
 }
 
 fn section(dir: &Path) -> String {
-    task_sections(&whole_plan(&dir))["T01"].clone()
+    task_sections(&whole_plan(dir))["T01"].clone()
 }
 
 fn block(id: &str, harm: &str) -> Value {
@@ -51,7 +51,7 @@ fn after(decisions: &[Value]) -> (TempDir, PathBuf) {
     std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
     plan_files(
         &dir,
-        &plan("after S3, none else", "S3: a bug", "`make x`: 1"),
+        plan("after S3, none else", "S3: a bug", "`make x`: 1"),
     );
     judged(&dir, decisions);
     (root, dir)
@@ -59,7 +59,7 @@ fn after(decisions: &[Value]) -> (TempDir, PathBuf) {
 
 // The plan with `lines` put at the end of T01's section.
 fn say(dir: &Path, lines: &str) {
-    plan_files(dir, &format!("{}\n\n{lines}\n", whole_plan(dir).trim_end()));
+    plan_files(dir, format!("{}\n\n{lines}\n", whole_plan(dir).trim_end()));
 }
 
 // The MANIFEST of the dispatch `said`, and the file opened last where there is one.
@@ -109,7 +109,7 @@ fn a_finding_with_no_harm_is_ended_by_the_line_that_says_how_it_was_mended() {
     assert_eq!(rows[1]["blocked"], json!([]));
 
     // answers changed after that are a reviewer's again, who is told how the rule was cleared
-    plan_files(&dir, &whole_plan(&dir).replace("minor", "ongoing"));
+    plan_files(&dir, whole_plan(&dir).replace("minor", "ongoing"));
     let text = section(&dir);
     assert_eq!(settle(&dir, "T01", &text), Ok(None));
     let (_, last) = bundled(&prompt(&dir, &root.join("out"), "T01", &text).unwrap());
@@ -154,7 +154,7 @@ fn another_rule_is_settled_only_where_a_finding_asked_for_it() {
     ] {
         let (_root, dir) = after(&[block(id, "")]);
         let changed = LINE.replace("changes A.one", "serves A.two");
-        task_files(&dir, &format!("# Tasks\n\n{changed}"));
+        task_files(&dir, format!("# Tasks\n\n{changed}"));
         say(&dir, &format!("**Mended.** {id}: it serves A.two"));
         assert_eq!(
             settle(&dir, "T01", &section(&dir)).unwrap().is_some(),
@@ -177,7 +177,7 @@ fn a_task_with_a_procedure_is_settled_too() {
     let (root, dir) = after(&[block("Attempts", "")]);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
-    task_files(&dir, &format!("# Tasks\n\n{line}"));
+    task_files(&dir, format!("# Tasks\n\n{line}"));
     let decide = || run(&root, &["decide", "999", "T01"]);
     let refused = decide();
     assert_eq!(refused.code, 2);
@@ -214,11 +214,11 @@ fn plan_judged(dir: &Path, by_blocks: bool, decisions: &Value) {
 fn a_plan_review_is_settled_too() {
     for by_blocks in [true, false] {
         let (_root, dir) = world();
-        plan_files(&dir, &whole("the wake goes"));
+        plan_files(&dir, whole("the wake goes"));
         assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
         plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
         assert!(settle_plan(&dir, "T01", &section(&dir)).is_err());
-        plan_files(&dir, &whole("the wake is said once"));
+        plan_files(&dir, whole("the wake is said once"));
         say(&dir, "**Mended.** D1: said once");
         let done = settle_plan(&dir, "T01", &section(&dir)).unwrap();
         assert!(done.unwrap().contains("T01 is CLEAR"));
@@ -265,7 +265,7 @@ fn both_verbs_settle_a_plan_review() {
     ] {
         let (root, dir) = world();
         std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
-        plan_files(&dir, &whole("the wake goes"));
+        plan_files(&dir, whole("the wake goes"));
         plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
         let asked = run(&root, verb);
         assert!(
@@ -285,7 +285,7 @@ fn both_verbs_settle_a_plan_review() {
 #[test]
 fn a_second_look_is_at_the_harm_alone() {
     let (_root, dir) = world();
-    plan_files(&dir, &whole("the wake goes"));
+    plan_files(&dir, whole("the wake goes"));
     let text = section(&dir);
     let all: Vec<String> = blocks(&text).into_iter().map(|b| b.0).collect();
     let keys: Vec<(String, Option<String>)> = all

@@ -17,6 +17,7 @@
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 use std::rc::Rc;
@@ -220,7 +221,10 @@ fn read_whole(root: &Path) -> Option<Small> {
             continue;
         }
         let text = read(&path);
-        let body: String = text.lines().map(|l| format!("+{l}\n")).collect();
+        let body: String = text.lines().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "+{l}");
+            folded
+        });
         let n = text.lines().count();
         diff += &format!("--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{n} @@\n{body}");
     }

@@ -1,6 +1,7 @@
 // A test that failed twice asked of `develop` while the run goes on, and run once more on the batch where `develop` passes it
 // (`snapshot/asked.rs`).
 
+use std::fmt::Write as _;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -29,7 +30,10 @@ fn red(tests: &[&str]) -> String {
             )
         })
         .collect();
-    let list: String = tests.iter().map(|n| format!("    {n}\n")).collect();
+    let list: String = tests.iter().fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "    {n}");
+        folded
+    });
     format!("rust-checks: test FAILED on rust/c\n\nfailures:\n\n{said}\nfailures:\n{list}\ntest result: FAILED. 1 passed; {} failed; 0 ignored\n\nrust-checks: 1 crate(s) failed test - fix it\n", tests.len())
 }
 

@@ -220,7 +220,7 @@ fn a_plan_review_owes_no_search_and_one_it_holds_is_kept() {
 
 // The dispatch on T01's process rule, its bundle built under `out`.
 fn rule_prompt(dir: &Path, out: &Path) -> String {
-    let section = task_sections(&whole_plan(&dir))["T01"].clone();
+    let section = task_sections(&whole_plan(dir))["T01"].clone();
     super::alone::prompt(dir, out, "T01", &section).unwrap()
 }
 

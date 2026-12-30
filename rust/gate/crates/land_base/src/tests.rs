@@ -7,7 +7,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 
 use crate::scratch_tree::standing;
 use crate::testkit::held::{self, repo};
-use crate::testkit::{coordinator, has, TASKS};
+use crate::testkit::{coordinator, has};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 

@@ -299,8 +299,8 @@ impl Repo {
         let (sub, args) = words.split_first().unwrap();
         match *sub {
             "rev-parse" => self.rev_parse(from, args),
-            "diff" => self.diff(from, &w),
-            "status" => self.status(from, &w),
+            "diff" => self.diff(from, w),
+            "status" => self.status(from, w),
             "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(w.free[0]),
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
                 self.names_of(w)
@@ -308,16 +308,16 @@ impl Repo {
             // with its files' counts, each commit named is listed as any log lists it
             "log" if w.has("--no-walk=unsorted") && w.has("--numstat") => self.log(from, args),
             "log" if w.has("--no-walk=unsorted") && w.has("--stdin") => self.each_named(w),
-            "log" if w.has("--no-walk=unsorted") && !w.has("--name-only") => self.messages(&w),
+            "log" if w.has("--no-walk=unsorted") && !w.has("--name-only") => self.messages(w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
-            "log" if w.has("-g") => self.last_moves(&w),
+            "log" if w.has("-g") => self.last_moves(w),
             "stash" => self.stash(args),
             "tag" => self.tag(args),
             "log" => self.log(from, args),
             "show" if w.has("-s") || w.has("--name-only") || w.has("--numstat") => {
                 self.log(from, &[&["-1"], args].concat())
             }
-            "show" => self.show_change(from, &w),
+            "show" => self.show_change(from, w),
             "rev-list" => self.rev_list(from, args),
             "gc" => self.pruned(),
             // no commit is reached here by a reflog entry alone, so there is none to let go
@@ -333,14 +333,14 @@ impl Repo {
             "read-tree" => self.read_tree(from, w),
             "checkout-index" => self.checkout_index(from, w),
             "update-index" if w.has("--force-remove") => self.off_index(from, w.paths[0]),
-            "update-index" if w.has("--assume-unchanged") => self.mark(from, &w, 'h'),
-            "update-index" if w.has("--skip-worktree") => self.mark(from, &w, 'S'),
+            "update-index" if w.has("--assume-unchanged") => self.mark(from, w, 'h'),
+            "update-index" if w.has("--skip-worktree") => self.mark(from, w, 'S'),
             "update-index" if w.has("--refresh") => self.refreshed(),
             "update-index" => self.put_by_id(w.free[0]),
             "for-each-ref" => self.refs_listed(args),
             "grep" => self.grep(from, args),
-            "diff-tree" => self.diff_tree(from, &w),
-            "check-attr" => self.attribute(from, &w),
+            "diff-tree" => self.diff_tree(from, w),
+            "check-attr" => self.attribute(from, w),
             "check-ignore" => self.ignores(from, w.paths[0]),
             "merge-file" => super::pick::merge_file(&self.top.join(from), args),
             "commit-tree" => self.commit_tree(from, args),
@@ -355,10 +355,10 @@ impl Repo {
             "write-tree" => self.write_tree(),
             "blame" => self.blame(from, w.paths[0]),
             "clean" => self.clean(from, w),
-            "cat-file" => self.cat_file(&w),
-            "ls-tree" => self.ls_tree(from, &w),
-            "merge-base" => self.merge_base(&w),
-            "ls-files" => self.ls_files(from, &w),
+            "cat-file" => self.cat_file(w),
+            "ls-tree" => self.ls_tree(from, w),
+            "merge-base" => self.merge_base(w),
+            "ls-files" => self.ls_files(from, w),
             "hash-object" if w.has("-t") => {
                 // the empty tree, the one asked for from a file
                 assert_eq!(w.free, ["tree", "/dev/null"]);
@@ -368,12 +368,12 @@ impl Repo {
                 self.keep_file(from, w.free.iter().chain(&w.paths).next().unwrap())
             }
             "hash-object" => self.hash_object(from, w.paths[0]),
-            "add" => self.add(from, &w),
+            "add" => self.add(from, w),
             "commit" => self.commit(from, args),
             "update-ref" => self.update_ref(&Words::of(&valued(args, "-m").1)),
             "symbolic-ref" => self.symbolic_ref(w),
             "rm" if w.has("--cached") => self.drop_staged(from, w),
-            "rm" => self.remove(from, &w),
+            "rm" => self.remove(from, w),
             "mv" => self.rename(from, w),
             "branch" if w.has("--show-current") => {
                 said(self.head.strip_prefix("refs/heads/").unwrap_or_default())
@@ -385,16 +385,19 @@ impl Repo {
             }
             "merge" if w.has("--abort") => self.merge_abort(),
             "merge" if w.has("--quit") => self.quit(),
-            "merge" if w.has("--continue") => match self.own.join("MERGE_HEAD").exists() {
-                true => self.commit(from, &["--no-edit"]),
-                false => refused(
-                    128,
-                    "fatal: There is no merge in progress (MERGE_HEAD missing).",
-                ),
-            },
+            "merge" if w.has("--continue") => {
+                if self.own.join("MERGE_HEAD").exists() {
+                    self.commit(from, &["--no-edit"])
+                } else {
+                    refused(
+                        128,
+                        "fatal: There is no merge in progress (MERGE_HEAD missing).",
+                    )
+                }
+            }
             "merge" => self.merge(args),
             "config" => self.setting(w),
-            "checkout" => self.checkout(from, &w),
+            "checkout" => self.checkout(from, w),
             "reset" if w.has("--merge") => self.reset_merge(),
             "reset" if !w.paths.is_empty() => self.restore_staged(from, &w.paths),
             "reset" => self.reset(w),

@@ -1,6 +1,9 @@
 // What a filing commits: the paths it was given, those the tick staged, and a split request's parts.
 
-use super::*;
+use super::{
+    archive, coordinator, done_rows, filed, git, md_size, moved, must, named, new_kept,
+    report_path, rolled, spec_dir, Door, Filed, Path,
+};
 
 // What step 2 came to: whether a commit was made; the uncommitted paths it left, neither the coordinator's nor named; the paths
 // `FILES=` named that were already committed, where nothing was committed now; and a line for each file split or rolled over on its way

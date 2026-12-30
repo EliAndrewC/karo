@@ -8,7 +8,7 @@ use karo_gate_cohort::push;
 use karo_gate_core::cohort;
 #[cfg(test)]
 use karo_gate_core::write_executable;
-use karo_gate_core::{codeid, plan, Reply};
+use karo_gate_core::{plan, Reply};
 #[cfg(test)]
 use karo_gate_tree::checks;
 use karo_gate_tree::stamp;

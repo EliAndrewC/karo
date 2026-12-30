@@ -2,6 +2,7 @@
 // list standing, and validation's starts none: validation can be held or switched off for days, and the trees would stand empty with it.
 // The programs are stand-ins: a brief that prints the block of the task it is asked for, and a builder that sleeps.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -122,10 +123,10 @@ impl Promoting {
         let mut text = String::new();
         for (tree, task, utc, ended) in briefs {
             let brief = json!({"utc": utc, "event": "brief", "tree": tree, "detail": format!("900 {task}"), "kind": "fix", "hand": true});
-            text.push_str(&format!("{brief}\n"));
+            let _ = writeln!(text, "{brief}");
             if *ended {
                 let end = json!({"utc": "2026-12-22T03:18:00Z", "event": "builder-ended", "tree": tree, "started": utc, "transcript": "/no/such.jsonl"});
-                text.push_str(&format!("{end}\n"));
+                let _ = writeln!(text, "{end}");
             }
         }
         std::fs::write(self.w.common.join(karo_text::names::POOL_LOG), text).unwrap();
@@ -388,7 +389,7 @@ fn a_pick_held_back_lets_the_next_be_taken() {
 fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
     let p = Promoting::new("flow-promo-lane");
     let put = |event: &str, v: Value| {
-        log::append(&p.w.common, "2026-12-23T00:00:00Z", event, &v).unwrap()
+        log::append(&p.w.common, "2026-12-23T00:00:00Z", event, &v).unwrap();
     };
     put("batch", json!({"batch": "lane-9", "changes": ["a"]}));
     let base = p.w.tip(super::STAGING);

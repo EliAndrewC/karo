@@ -4,6 +4,7 @@
 // words. Anything else stops the test with its words, so a script is never read as something it is not.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::io;
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -432,7 +433,7 @@ impl Sh {
             },
             "wc" => {
                 let bytes = std::mem::take(&mut self.input).len();
-                self.out.push_str(&format!("{bytes}\n"));
+                let _ = writeln!(self.out, "{bytes}");
             }
             "true" | ":" => {}
             "false" => self.status = 1,

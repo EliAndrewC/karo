@@ -1,5 +1,6 @@
 // A repository of the develop branch layout with a switch record and a list of knobs, for the tests of every reader of a knob.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_text::settings_file::SWITCHES;
@@ -62,7 +63,10 @@ pub fn toml(body: &str) -> String {
     };
     let lines = |of: &Map<String, Value>| -> String {
         let plain = of.iter().filter(|(_, v)| !v.is_object());
-        plain.map(|(k, v)| format!("{k} = {v}\n")).collect()
+        plain.fold(String::new(), |mut folded, (k, v)| {
+            let _ = writeln!(folded, "{k} = {v}");
+            folded
+        })
     };
     let tables = all.iter().filter_map(|(k, v)| Some((k, v.as_object()?)));
     let tables = tables.map(|(k, of)| format!("[{k}]\n{}", lines(of)));

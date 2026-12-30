@@ -10,7 +10,7 @@ use super::{landed, quick_repo, words};
 
 // The line `make task-add` wrote for `id` in `root`'s feature 9001, after its id.
 fn title_of(root: &std::path::Path, id: &str) -> String {
-    let tasks = super::listed(&root);
+    let tasks = super::listed(root);
     let head = format!("- [ ] {id} ");
     let line = tasks.lines().find(|l| l.starts_with(&head)).unwrap();
     line[head.len()..].to_owned()

@@ -427,7 +427,7 @@ fn the_literals_are_what_the_literal_pattern_found() {
         .filter(|&c| {
             let n = u32::from(c);
             let blank = |n| char::from_u32(n).is_some_and(|c| c.is_whitespace() || c.is_control());
-            n < 256 || n > 0x3100 || n % 61 == 0 || (n - 1..=n + 1).any(blank)
+            !(256..=0x3100).contains(&n) || n % 61 == 0 || (n - 1..=n + 1).any(blank)
         });
     for c in chars {
         for body in [

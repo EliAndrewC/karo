@@ -4,7 +4,6 @@
 
 use std::path::Path;
 
-use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
 
 use super::{World, DEVELOP, SPEC, STAGING};

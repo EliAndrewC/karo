@@ -493,7 +493,7 @@ fn reviewed() -> karo_os::tempdir::Held<std::path::PathBuf> {
 
 fn read_review(dir: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(dir)).unwrap(),
     )
     .unwrap()
 }

@@ -69,7 +69,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     let (_dir, clone) = world("moved", &format!("461 all{WORDS}\n"));
     answered(&clone);
     let spec = |f: &str, name: &str, text: &str| {
-        put(&clone.join("specs/open/features").join(f).join(name), text)
+        put(&clone.join("specs/open/features").join(f).join(name), text);
     };
     let tasks = |f: &str, list: &str| {
         karo_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), list);

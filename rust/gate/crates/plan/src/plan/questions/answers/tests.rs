@@ -1,5 +1,6 @@
 // What is refused of a task's answers, over the real pages' questions.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_os::tempdir::TempDir;
@@ -144,9 +145,12 @@ fn each_question_is_due_when_its_list_asks_it() {
     // before the work the later places may stand empty
     let early: String = whole
         .split_inclusive('\n')
-        .map(|l| match l.starts_with(AFTER) {
-            true => format!("{}<empty>\n", l.split_inclusive("**: ").next().unwrap()),
-            false => l.to_owned(),
+        .map(|l| {
+            if l.starts_with(AFTER) {
+                format!("{}<empty>\n", l.split_inclusive("**: ").next().unwrap())
+            } else {
+                l.to_owned()
+            }
         })
         .collect();
     assert_eq!(why(&early, false), "");
@@ -422,8 +426,9 @@ fn a_task_built_inside_a_small_change_is_asked_for_its_aims_as_a_list() {
     assert!(bare.contains(&why), "{bare}");
     assert!(!bare.contains("is no sort"), "{bare}");
     // the form the refusal gives is one it takes
-    let list: String = (1..=3)
-        .map(|n| format!("{n}. **It**\n   - **Answer**: `x.rs`\n"))
-        .collect();
+    let list: String = (1..=3).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "{n}. **It**\n   - **Answer**: `x.rs`");
+        folded
+    });
     assert_eq!(ask(&format!("{head}{list}")), None);
 }

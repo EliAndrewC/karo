@@ -233,7 +233,7 @@ fn faults(
     });
     let (mut own, mut older) = (Vec::new(), Vec::new());
     for (entry, found) in malformed {
-        let its = changed.as_ref().map_or(true, |c| c.contains(&entry.file))
+        let its = changed.as_ref().is_none_or(|c| c.contains(&entry.file))
             || items.iter().any(|i| entry.covers.contains(&i.name));
         if its { &mut own } else { &mut older }.extend(found);
     }

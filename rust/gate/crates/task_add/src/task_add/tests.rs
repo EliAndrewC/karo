@@ -546,7 +546,7 @@ fn a_red_already_there_keeps_the_line() {
     let (_dir, root) = quick_repo("task-add-quick-already");
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
+        format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
     );
     let kept = cli(&words(&["9001"]), &root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);

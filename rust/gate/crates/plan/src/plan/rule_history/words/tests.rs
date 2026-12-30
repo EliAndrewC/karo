@@ -1,5 +1,6 @@
 // The search in one's own words, on the scratch tree of `make rule-history`'s own tests.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::ci::fixtures::put;
@@ -29,9 +30,10 @@ fn each_hit_stands_under_its_entry_s_heading() {
 fn the_rarest_words_come_first_and_what_is_left_out_is_counted() {
     let dir = world("words-many");
     let root: &Path = &dir;
-    let many: String = (10..52)
-        .map(|n| format!("## Common (2026-12-27, S{n})\n\n- zebra\n\n"))
-        .collect();
+    let many: String = (10..52).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "## Common (2026-12-27, S{n})\n\n- zebra\n");
+        folded
+    });
     put(root, "docs/process/MANY/history.md", &many);
     let said = search(root, root, "zebra|watchdog down");
     let (_, entries) = said.split_once("them: 43\n").unwrap();

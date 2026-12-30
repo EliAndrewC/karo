@@ -195,7 +195,7 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
     let tagged = |name: &str| {
         karo_os::testkit::tasks::put(
             &w.tree.join("specs/open/features/451-x"),
-            &format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
+            format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
         );
     };
     let asks = std::cell::Cell::new(0);

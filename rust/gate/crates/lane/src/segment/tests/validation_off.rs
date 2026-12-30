@@ -1,7 +1,6 @@
 // The status segment with the validation switch off.
 
 use crate::asks::tests::repo;
-use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{lines, segment, AT, BATCH_AT};

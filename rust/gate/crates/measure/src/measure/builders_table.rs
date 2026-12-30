@@ -259,7 +259,7 @@ pub fn cli(args: &[String], now: f64) -> Reply {
     };
     match window().and_then(|w| report(Path::new(p.text("--root", ".")), w, now)) {
         Ok(said) => reply(said, String::new(), 0),
-        Err(why) => reply(String::new(), format!("builders-table: {}\n", why), 1),
+        Err(why) => reply(String::new(), format!("builders-table: {why}\n"), 1),
     }
 }
 

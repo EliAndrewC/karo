@@ -164,7 +164,7 @@ fn a_step_that_panics_stops_the_sweeps_beside_it() {
     let ended = std::panic::catch_unwind(|| {
         super::super::with_beside(&common, crate::supervised::Which::Check, 0.05, || {
             panic!("the step's own")
-        })
+        });
     });
     let words = ended.map(|()| "").unwrap_err();
     assert_eq!(words.downcast_ref::<&str>(), Some(&"the step's own"));

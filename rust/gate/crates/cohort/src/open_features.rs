@@ -254,11 +254,10 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
 // choose between.
 fn settled(root: &Path) -> Result<Reply, String> {
     let done = astray::settle(root)?;
-    let mut out: String = done
-        .moved
-        .iter()
-        .map(|m| format!("open-features: {m}\n"))
-        .collect();
+    let mut out: String = done.moved.iter().fold(String::new(), |mut folded, m| {
+        let _ = writeln!(folded, "open-features: {m}");
+        folded
+    });
     if done.moved.is_empty() && done.left.is_empty() {
         out += "open-features: each feature and task stands in the folder of its state\n";
     }

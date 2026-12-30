@@ -361,16 +361,15 @@ impl Mount<'_> {
 fn targets(g: &GitRun) -> Vec<String> {
     let at = g.at.as_deref().unwrap_or("/");
     let urls = |remote: &str| ask(at, &["remote", "get-url", "--push", "--all", remote]);
-    let found = match target(g) {
-        Some(name) => urls(name).unwrap_or_else(|| name.to_owned()),
-        None => {
-            let remotes = ask(at, &["remote"]).unwrap_or_default();
-            remotes
-                .lines()
-                .filter_map(urls)
-                .collect::<Vec<_>>()
-                .join("\n")
-        }
+    let found = if let Some(name) = target(g) {
+        urls(name).unwrap_or_else(|| name.to_owned())
+    } else {
+        let remotes = ask(at, &["remote"]).unwrap_or_default();
+        remotes
+            .lines()
+            .filter_map(urls)
+            .collect::<Vec<_>>()
+            .join("\n")
     };
     found
         .lines()

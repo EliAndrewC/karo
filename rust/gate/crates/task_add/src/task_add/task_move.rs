@@ -327,12 +327,12 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     stands.extend(moved.clone());
     let crossing = rewrite::crossing(&all, &closing, &stands);
     Ok(Settled {
-        crossing,
         closing,
         found,
         dirs,
         taken,
         moved,
+        crossing,
     })
 }
 

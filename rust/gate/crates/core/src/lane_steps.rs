@@ -2,6 +2,7 @@
 // (`rust/gate/programs/common/src/lane_ask.rs`): no shell is started, and what was asked is kept.
 
 use std::cell::RefCell;
+use std::fmt::Write as _;
 use std::os::unix::process::ExitStatusExt as _;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
@@ -23,7 +24,7 @@ pub fn answered(reply: Option<&'static str>) -> Asked {
         if verb != "lane-step" {
             return None;
         }
-        kept.borrow_mut().push_str(&format!("{step} {input}\n"));
+        let _ = writeln!(kept.borrow_mut(), "{step} {input}");
         let code = reply.map_or(127, |text| {
             std::fs::write(&**file, text).unwrap();
             0

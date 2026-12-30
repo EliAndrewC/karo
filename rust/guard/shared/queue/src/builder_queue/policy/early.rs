@@ -211,8 +211,7 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
 pub fn waited(common: &Path, name: &str, since: f64) -> bool {
     let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let token = format!("\"{EARLY}\"");
-    let mut lines =
-        karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).to_vec();
+    let mut lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).clone();
     lines.retain(|l| l["task"] == name);
     let clone = karo_lane_facts::knobs::clone_of(common);
     moves(&lines)

@@ -621,7 +621,7 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
         let _ = std::fs::write(dest, shown.map(|o| o.stdout).unwrap_or_default());
     }
     // check 2 reads the base's tree, so withdrawn text the change itself puts back is not counted as held at base
-    let own = format!("{}/research.md", old);
+    let own = format!("{old}/research.md");
     let found = lint_in(&dir.join(&rel), &Tree::At { root, base, own });
     let _ = std::fs::remove_dir_all(&dir);
     Some(found)

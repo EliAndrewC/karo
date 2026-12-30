@@ -51,7 +51,7 @@ impl World {
     fn of((dir, root): (TempDir, PathBuf), knob: &str) -> Self {
         // a filing runs the audit register's check in this process: its refusals of a fixture stay out of the live guard log
         quiet_census();
-        karo_os::testkit::knobs::write(&root, &knob);
+        karo_os::testkit::knobs::write(&root, knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/open/features/451-x/spec.md", FAITHFUL_SPEC);
         // its open task a file of its own

@@ -241,7 +241,7 @@ fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
         .concat();
     task_files(
         &root.join("specs/open/features/9-x"),
-        &format!("- [x] T99\n{open}"),
+        format!("- [x] T99\n{open}"),
     );
     let home = r.join("home");
     put(&home, ".claude/projects/p/s1.jsonl", &transcript(1));

@@ -23,7 +23,7 @@ fn world(root: &Path, tasks: &str) {
     );
     task_files(
         &root.join("specs/open/features/9005-y"),
-        &format!("- [ ] T21 the close-out's rule ({RULING})\n"),
+        format!("- [ ] T21 the close-out's rule ({RULING})\n"),
     );
 }
 

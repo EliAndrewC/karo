@@ -3,7 +3,6 @@
 // owed for a pass made after the first pass, and a block of a batch's second task changed since its review.
 
 use std::os::unix::process::ExitStatusExt as _;
-use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 

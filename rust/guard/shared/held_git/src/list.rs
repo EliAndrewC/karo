@@ -196,9 +196,12 @@ fn bounded(p: &str) -> Regex {
 
 // `words` as a pattern in which each character stands for itself.
 fn literal(words: &str) -> String {
-    let own = |c: char| match c.is_ascii_punctuation() {
-        true => format!("\\{c}"),
-        false => c.to_string(),
+    let own = |c: char| {
+        if c.is_ascii_punctuation() {
+            format!("\\{c}")
+        } else {
+            c.to_string()
+        }
     };
     words.chars().map(own).collect()
 }
@@ -221,9 +224,12 @@ fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bo
     // a plain pattern asked for whole that is one word is found as the names are; one of several, as a rule that reads each character as itself
     let one = move |p: &str| p.chars().all(word);
     names.extend(patterns.iter().filter(|p| by && whole && one(p)));
-    let rules = patterns.iter().filter(move |p| match by {
-        true => whole && !one(p),
-        false => names_in(p).is_none(),
+    let rules = patterns.iter().filter(move |p| {
+        if by {
+            whole && !one(p)
+        } else {
+            names_in(p).is_none()
+        }
     });
     let rules = rules.map(|p| match (whole, by) {
         (true, true) => bounded(&literal(p)),
@@ -260,9 +266,12 @@ fn second(value: &str) -> Option<u64> {
         return at.split(' ').next()?.parse().ok();
     }
     let plain = value.len() == 19;
-    of_a_day(value).then(|| match plain {
-        true => dates::seconds(value),
-        false => dates::zoned(value),
+    of_a_day(value).then(|| {
+        if plain {
+            dates::seconds(value)
+        } else {
+            dates::zoned(value)
+        }
     })
 }
 
@@ -308,10 +317,12 @@ impl Repo {
         let specs = self.specs(from, &w.paths).unwrap();
         let pattern = pattern.first().copied().or(option("-G"));
         let pattern = pattern.map(|p| Sought::Lines(extended::built(p)));
-        let counted = |words| match w.has("--pickaxe-regex") {
-            // `^` and `$` are a line's, as git builds the pattern
-            true => Sought::Times(extended::built(&format!("(?m){words}"))),
-            false => Sought::Words(words),
+        let counted = |words| {
+            if w.has("--pickaxe-regex") {
+                Sought::Times(extended::built(&format!("(?m){words}")))
+            } else {
+                Sought::Words(words)
+            }
         };
         let sought = pattern.or(option("-S").map(counted));
         let most = w.flags.iter().find_map(|f| most(f));
@@ -585,9 +596,12 @@ impl Repo {
         let lower: Vec<String> = patterns.iter().map(|p| p.to_lowercase()).collect();
         let lower: Vec<&str> = lower.iter().map(String::as_str).collect();
         let found = holding(&w, by, if any { &lower } else { &patterns });
-        let holds = |l: &str| match any {
-            true => found(&l.to_lowercase()),
-            false => found(l),
+        let holds = |l: &str| {
+            if any {
+                found(&l.to_lowercase())
+            } else {
+                found(l)
+            }
         };
         let only = alone.then(|| extended::built(patterns[0]));
         let gap = if w.has("-z") { '\0' } else { ':' };
@@ -608,9 +622,10 @@ impl Repo {
             if lines.peek().is_none() {
                 continue;
             }
-            let path = match w.has("--full-name") {
-                true => path.clone(),
-                false => relative(from, path),
+            let path = if w.has("--full-name") {
+                path.clone()
+            } else {
+                relative(from, path)
             };
             let path = printed(&w, &path);
             if count {
@@ -663,26 +678,21 @@ impl Repo {
     // `diff-tree`: the files a commit changed on its one parent, nothing of a merge, or of a first commit but with `--root`, or what
     // changed between two.
     pub fn diff_tree(&self, from: &str, w: &Words) -> Said {
-        let sides = match w.free[..] {
-            [one] => {
-                let Some(c) = self.commit_of(one) else {
-                    return fails(128);
-                };
-                match &c.parents[..] {
-                    [parent] => {
-                        let was = &self.commit_of(parent).unwrap().tree;
-                        Some((Cow::Borrowed(was), Cow::Borrowed(&c.tree)))
-                    }
-                    [] if w.has("--root") => {
-                        Some((Cow::Owned(Tree::new()), Cow::Borrowed(&c.tree)))
-                    }
-                    _ => return said(""),
+        let sides = if let [one] = w.free[..] {
+            let Some(c) = self.commit_of(one) else {
+                return fails(128);
+            };
+            match &c.parents[..] {
+                [parent] => {
+                    let was = &self.commit_of(parent).unwrap().tree;
+                    Some((Cow::Borrowed(was), Cow::Borrowed(&c.tree)))
                 }
+                [] if w.has("--root") => Some((Cow::Owned(Tree::new()), Cow::Borrowed(&c.tree))),
+                _ => return said(""),
             }
-            _ => {
-                let of = |rev: &str| self.files_at(from, rev);
-                of(w.free[0]).zip(of(w.free[1]))
-            }
+        } else {
+            let of = |rev: &str| self.files_at(from, rev);
+            of(w.free[0]).zip(of(w.free[1]))
         };
         let Some((a, b)) = sides else {
             return fails(128);

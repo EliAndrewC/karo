@@ -411,7 +411,7 @@ fn a_task_a_day_after_a_landing_is_queued_once_the_day_is_over() {
     ] {
         let line = "T14 (waits: a full day after T01 lands) a day of data";
         let dir = clone.join("specs/open/features").join(feature);
-        karo_os::testkit::tasks::put(&dir, &format!("- [{first}] T01 one\n- [ ] {line}\n"));
+        karo_os::testkit::tasks::put(&dir, format!("- [{first}] T01 one\n- [ ] {line}\n"));
         let t1 = karo_os::iso::utc(now_s - ago);
         rows += &format!("{{\"ev\":\"Phase\",\"src\":\"land\",\"step\":\"end\",\"t1\":\"{t1}\",\"task\":\"T01\",\"landed\":true}}\n");
         put(&log, &rows);

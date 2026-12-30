@@ -149,7 +149,7 @@ fn course<'a>(
             });
         }
         if percent >= level || !old_figure(read, i, level) {
-            if percent > level || percent < level {
+            if percent != level {
                 moved = at;
             }
             (level, last) = (percent, at);

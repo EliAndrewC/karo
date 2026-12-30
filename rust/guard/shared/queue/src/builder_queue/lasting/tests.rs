@@ -27,7 +27,7 @@ fn an_answer_is_kept_while_its_print_reads_the_same() {
 // Would catch: a kept answer that outlives the runner's bound, as one made on a git read that failed would.
 #[test]
 fn an_answer_lapses_whatever_its_print_says() {
-    let kept = Lasting::new();
+    let kept = Lasting::default();
     let at = std::path::Path::new("/r");
     let ask = |v: u8| kept.get((at, true), || Some("a".to_owned()), || v);
     assert_eq!((ask(1), ask(2)), (1, 1));

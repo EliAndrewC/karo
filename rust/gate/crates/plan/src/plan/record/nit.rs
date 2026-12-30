@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use karo_records::features::review_record;
-use serde_json::Value;
 
 use super::super::history::History;
 use super::super::rule_first;

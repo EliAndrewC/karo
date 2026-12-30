@@ -1,5 +1,6 @@
 // A feature held to its price: told once on course, stopped once past one and a half times it, let go once a new price stands.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{put, tasks};
@@ -43,7 +44,10 @@ fn spent(common: &Path, percent: u64) {
         task("T02"),
         week("2026-12-29T02:30:00Z", percent),
     ];
-    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    let text: String = rows.iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "{r}");
+        folded
+    });
     put(common, "karo-events/usage/usage.jsonl", &text);
 }
 

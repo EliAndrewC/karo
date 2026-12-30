@@ -1,6 +1,7 @@
 // How a task is told: its times and names, a list held to the record, and a page held to its own totals.
 
-use super::{message, names, page, times, Task};
+use super::{message, names, page, times};
+use std::fmt::Write as _;
 
 // S2457 as the page of `make ttt` has it, its first steps: what one turn did stands in a group, its parts under it.
 const RECORD: &str = "<h2>4 min 20 s: S2457 (3 crates changed; 443 lines of code)</h2>
@@ -158,10 +159,10 @@ fn the_form_the_gm_means_holds_one_step_a_bullet() {
         (14, "handing in"),
         (2, "report"),
     ];
-    let steps: String = steps
-        .iter()
-        .map(|(s, w)| format!("<li><b>{s} s: {w}</b></li>\n"))
-        .collect();
+    let steps: String = steps.iter().fold(String::new(), |mut folded, (s, w)| {
+        let _ = writeln!(folded, "<li><b>{s} s: {w}</b></li>");
+        folded
+    });
     let record = page(&format!("<h2>6 min 42 s: S2954</h2>\n<ul>\n{steps}</ul>\n"));
     let said = told[0].fault(Some(&record[0])).unwrap();
     assert!(said.starts_with("steps left out, "), "{said}");

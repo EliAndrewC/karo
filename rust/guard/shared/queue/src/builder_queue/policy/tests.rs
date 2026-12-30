@@ -591,7 +591,7 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
 fn a_wait_clause_naming_several_tasks_holds_until_the_last_lands() {
     let (_dir, clone) = world("waits-several", &format!("461 all{WORDS}\n"));
     let offered = |t37: &str, t38: &str, t39: &str| -> Vec<String> {
-        karo_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), &format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"));
+        karo_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"));
         let r = ranked(&clone, "");
         let ours = r
             .work

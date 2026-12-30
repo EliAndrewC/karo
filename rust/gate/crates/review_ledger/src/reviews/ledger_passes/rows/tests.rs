@@ -198,7 +198,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     );
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
     let record = |text: &str| {
-        karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), text)
+        karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), text);
     };
     record("{");
     assert!(!in_the_record(&p(task, None), &repo).unwrap());

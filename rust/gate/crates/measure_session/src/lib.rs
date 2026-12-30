@@ -6,7 +6,6 @@ pub mod measure;
 
 #[cfg(test)]
 use karo_gate_core::ci::layout_world;
-use karo_gate_core::cohort;
 use karo_gate_core::Reply;
 use karo_gate_tree::checks;
 

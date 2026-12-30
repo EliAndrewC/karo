@@ -10,6 +10,7 @@
 // the live runs.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use memchr::memmem;
@@ -322,7 +323,7 @@ fn dead_waiters(clone: &Path, c: &Ctx) -> Option<(String, Value)> {
         .filter(|s| !earlier.lines().any(|e| e == s.as_str()))
         .collect();
     (!new.is_empty()).then(|| {
-        let named: String = new.iter().map(|s| format!("  pid {s}\n")).collect();
+        let named: String = new.iter().fold(String::new(), |mut folded, s| { let _ = writeln!(folded, "  pid {s}"); folded });
         let pids: Vec<&str> = new.iter().filter_map(|s| s.split(' ').next()).collect();
         (
             format!(

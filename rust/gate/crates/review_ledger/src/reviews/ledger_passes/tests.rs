@@ -62,7 +62,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (karo_os::tempdir::Held<PathBu
         held(r);
     }
     put(&repo, ".tooling/logs/review-ledger.md", HEAD);
-    karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
+    karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
         "specs/open/features/449-x/implementation-check.md",

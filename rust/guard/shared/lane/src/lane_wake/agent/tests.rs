@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{stranded, LOG, MOVED, PID};
+use super::stranded;
 use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
 use karo_lane_facts::agent::ENV;
 use karo_os::tempdir::TempDir;

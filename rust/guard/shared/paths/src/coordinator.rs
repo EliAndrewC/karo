@@ -196,7 +196,7 @@ mod tests {
             std::fs::write(at, "x").unwrap();
         }
         git(&["add", "-A", "-f"]);
-        let found = git(&[&["ls-files", "--"][..], &super::PATHSPECS[..]].concat());
+        let found = git(&[&["ls-files", "--"][..], super::PATHSPECS].concat());
         let mut found: Vec<&str> = found.lines().collect();
         found.sort_unstable();
         want.sort_unstable();

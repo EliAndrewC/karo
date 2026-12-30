@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
-use super::{aged, live_paths, run, under, walk, Round, PARTS};
+use super::{aged, live_paths, run, under, walk, Round};
 use crate::guards::scratch_sweep_hooks::{with, Config};
 use karo_os::tempdir::TempDir;
 use karo_os::tool::flock_within;

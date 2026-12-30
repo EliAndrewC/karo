@@ -4,6 +4,7 @@
 // kept beside the snapshot, so a later round names those that changed, whose text the diff cannot show.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 const RECORD: &str = "unheld.json";
@@ -71,7 +72,9 @@ pub(super) fn told(changed: &BTreeMap<PathBuf, &'static str>) -> String {
     }
     let rows: String = changed
         .iter()
-        .map(|(rel, what)| format!("\n- {} ({what})", rel.display()))
-        .collect();
+        .fold(String::new(), |mut folded, (rel, what)| {
+            let _ = write!(folded, "\n- {} ({what})", rel.display());
+            folded
+        });
     format!("\n\n=== Changed files the diff cannot show ===\n\nThe snapshot holds no earlier text of these. Read one where an item or a changed passage rests on it:\n{rows}")
 }

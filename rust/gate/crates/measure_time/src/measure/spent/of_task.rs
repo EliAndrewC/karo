@@ -154,5 +154,8 @@ fn add(sum: &mut [i64; 5], cost: [i64; 5]) {
 }
 
 fn cells(cost: &[i64; 5]) -> String {
-    cost.iter().map(|n| format!(" {} |", commas(*n))).collect()
+    cost.iter().fold(String::new(), |mut folded, n| {
+        let _ = write!(folded, " {} |", commas(*n));
+        folded
+    })
 }

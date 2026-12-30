@@ -3,6 +3,7 @@
 use karo_os::iso::utc;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
+use std::fmt::Write as _;
 
 use super::super::super::tests::{put, NOW};
 use super::super::super::FILE;
@@ -23,7 +24,10 @@ fn task(ago: u64, feature: &str, id: &str, fresh: u64) -> Value {
 
 fn spent(each: &[Value]) -> Option<Spend> {
     let dir = TempDir::new("spend");
-    let text: String = each.iter().map(|r| format!("{r}\n")).collect();
+    let text: String = each.iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "{r}");
+        folded
+    });
     put(&dir.join(FILE), &text);
     since(&dir, (secs(NOW - 1000), secs(NOW)), &|n| {
         n.starts_with("532 ")

@@ -109,9 +109,12 @@ impl Land {
         // a project with no claims has no such gate, and waits for none
         // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
         let there = Path::new(&gate).is_file();
-        let ask = |env| match there {
-            true => self.run(&[&gate], env),
-            false => Ok((0, String::new())),
+        let ask = |env| {
+            if there {
+                self.run(&[&gate], env)
+            } else {
+                Ok((0, String::new()))
+            }
         };
         let env = [("KARO_LAND_TICKS", ticks.as_str())];
         let deadline = self.clock.now() + self.claims_wait;

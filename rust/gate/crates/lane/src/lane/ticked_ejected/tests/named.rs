@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
+use karo_gate_core::ci::fixtures::{git, held_repo as repo, put};
 use karo_lane::lane_log::HandIn;
 use karo_records::features::tasks::TextsAt;
 use serde_json::{json, Value};

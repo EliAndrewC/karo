@@ -290,7 +290,7 @@ fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
 
 // What the closing check says of the feature of `ask`.
 fn closes_of(ask: &Ask) -> Raise<karo_gate_reviews::reviews::closing::Closes> {
-    closes_in(&ask.root, ask.dir)
+    closes_in(ask.root, ask.dir)
 }
 
 // What the closing check says of the feature at `dir` of the repository `root`.

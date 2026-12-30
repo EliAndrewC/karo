@@ -21,7 +21,7 @@ const CHEAT: &str = "hide the words and leave the turns";
 fn clock(utc: &str) {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let secs = iso::parse(utc).unwrap() as u64;
-    karo_text::env::set("KARO_OWED_NOW", &secs.to_string());
+    karo_text::env::set("KARO_OWED_NOW", secs.to_string());
 }
 
 // A clone with one open standalone task, S7, on its branch develop.

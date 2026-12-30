@@ -887,7 +887,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     };
     let asked: Vec<(String, String)> = lines
         .iter()
-        .map(|(t, l)| (t.to_string(), l.clone()))
+        .map(|(t, l)| ((*t).to_string(), l.clone()))
         .collect();
     // what the project tells the builder of these tasks, by its list
     // PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent

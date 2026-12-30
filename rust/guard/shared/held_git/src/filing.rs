@@ -76,7 +76,10 @@ impl Repo {
         let disk = self.on_disk_with(&|p| self.index.contains_key(p));
         let other = |(path, text): &(&String, &String)| disk.get(*path) != Some(*text);
         let named = self.index.iter().filter(other);
-        let out: String = named.map(|(p, _)| format!("{p}: needs update\n")).collect();
+        let out: String = named.fold(String::new(), |mut folded, (p, _)| {
+            let _ = writeln!(folded, "{p}: needs update");
+            folded
+        });
         Said {
             code: i32::from(!out.is_empty()),
             out,

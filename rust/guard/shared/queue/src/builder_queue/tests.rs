@@ -34,7 +34,7 @@ fn world(tag: &str, open: &str, pool: &str) -> (TempDir, PathBuf) {
     git(&clone, &["init", "-q"]);
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
-        &format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
+        format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
     );
     put(&clone.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
     karo_os::testkit::tasks::put(

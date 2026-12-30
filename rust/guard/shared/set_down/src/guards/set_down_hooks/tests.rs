@@ -8,7 +8,6 @@ use serde_json::json;
 use super::{decide, judge, open_boxes, policy_pick, verdict};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
-use karo_os::tool::ask;
 use karo_queue::builder_queue::readings::{policy_departure, OpenTask};
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";

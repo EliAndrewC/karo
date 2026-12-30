@@ -265,8 +265,8 @@ fn real(p: &Path) -> PathBuf {
 pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
     let sid = text(entry, "sessionId");
     let claim = p.clones.as_ref().map_or_else(
-        || karo_text::session_claims::file(&p.mirror, &sid),
-        |d| d.join(&sid),
+        || karo_text::session_claims::file(&p.mirror, sid),
+        |d| d.join(sid),
     );
     let claimed = std::fs::read_to_string(claim).unwrap_or_default();
     let claimed = claimed.trim();

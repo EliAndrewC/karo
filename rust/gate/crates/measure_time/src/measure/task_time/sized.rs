@@ -20,6 +20,7 @@
 // `repair_of`) is left out: it repairs a whole batch, and no record says which of its lines are whose task's.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -332,7 +333,10 @@ fn diffs(root: &Path, commits: &[Commit]) -> HashMap<String, Vec<(String, u64, u
     if commits.is_empty() {
         return HashMap::new();
     }
-    let hashes = commits.iter().map(|c| format!("{}\n", c.sha)).collect();
+    let hashes = commits.iter().fold(String::new(), |mut folded, c| {
+        let _ = writeln!(folded, "{}", c.sha);
+        folded
+    });
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root);
     cmd.args(["log", "--no-walk=unsorted", "--stdin", "--numstat", FORMAT]);

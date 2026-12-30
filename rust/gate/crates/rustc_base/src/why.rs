@@ -23,6 +23,7 @@
 // PROCESS: GATE_TIME_ATTRIBUTED.units_named
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -64,7 +65,7 @@ pub fn taken(mut stdout: String, stderr: &str) -> (String, String) {
                 reason(words.trim()).and_then(|w| Some((w, of.take()?)))
             {
                 let v = json!({"reason": REASON, "package": package, "target": target, "test": test, "why": why});
-                said.push_str(&format!("{v}\n"));
+                let _ = writeln!(said, "{v}");
             }
         } else if causes && (line == "\n" || line == "Caused by:\n" || line.starts_with("    ")) {
         } else {
@@ -208,7 +209,7 @@ fn digest(top: &Path, dir: &Path, out: &mut String) {
         if !path.is_dir() {
             let id = sha256::hex(&std::fs::read(&path).unwrap_or_default());
             let name = path.strip_prefix(top).unwrap_or(&path).display();
-            out.push_str(&format!("{id} {name}\n"));
+            let _ = writeln!(out, "{id} {name}");
         } else if !path.join("Cargo.toml").exists() && !path.ends_with("target") {
             digest(top, &path, out);
         }

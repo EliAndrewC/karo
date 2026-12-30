@@ -37,6 +37,7 @@
 // Where the two copies of a task's block differ, no rule chooses between them (`carry/once.rs`), and a promotion that meets one is an
 // [`Unmoved::Conflict`].
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
@@ -163,7 +164,7 @@ impl Track {
             Self::Moved { from, to, held, .. } => {
                 let mut said = format!("file-staged: files under specs/, records or agents' models and efforts alone, so put onto develop at once, {} -> {}: a new task in it is offered now\n", short(from), short(to));
                 for why in held {
-                    said.push_str(&format!("file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"));
+                    let _ = writeln!(said, "file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)");
                 }
                 said
             }

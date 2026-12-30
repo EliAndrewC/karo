@@ -6,6 +6,7 @@
 // texts, the readings and the ended checks would make up nearly the whole of it, and calls in a few trees at once would wait many seconds on
 // each other while it is read and saved.
 
+use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -168,11 +169,13 @@ fn retire(path: &Path, state: &mut Value, now: f64) {
     let moved = texts.is_empty();
     let rows = map_mut(state, "dispatches");
     log_owed(&path.with_file_name(OWED_BY), rows);
-    let lines: String = rows
-        .iter()
-        .filter(|(_, d)| ended(d, now))
-        .map(|(tid, row)| format!("{}\n", json!({"tid": tid, "row": row})))
-        .collect();
+    let lines: String =
+        rows.iter()
+            .filter(|(_, d)| ended(d, now))
+            .fold(String::new(), |mut folded, (tid, row)| {
+                let _ = writeln!(folded, "{}", json!({"tid": tid, "row": row}));
+                folded
+            });
     if !lines.is_empty() && append(&path.with_file_name(ENDED), &lines).is_ok() {
         let counted = |d: &&Value| ended(d, now) && falsy(d.get("prewrite"));
         let times: Vec<(String, f64)> = rows
@@ -231,11 +234,13 @@ pub(crate) fn ended_times(state: &Value, tree: &str) -> Vec<f64> {
 // What each row answered for moved to the log `file`; where that cannot be written, it stays on the rows.
 fn log_owed(file: &Path, rows: &mut Map<String, Value>) {
     let some = |row: &Value| !falsy(row.get("owed"));
-    let lines: String = rows
-        .iter()
-        .filter(|(_, row)| some(row))
-        .map(|(tid, row)| format!("{}\n", json!({"tid": tid, "owed": row["owed"]})))
-        .collect();
+    let lines: String =
+        rows.iter()
+            .filter(|(_, row)| some(row))
+            .fold(String::new(), |mut folded, (tid, row)| {
+                let _ = writeln!(folded, "{}", json!({"tid": tid, "owed": row["owed"]}));
+                folded
+            });
     if lines.is_empty() || append(file, &lines).is_err() {
         return;
     }

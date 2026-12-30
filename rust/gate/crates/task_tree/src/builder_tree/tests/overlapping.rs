@@ -57,7 +57,7 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
     // five builders, since the count bounds the trees held
     (e.cap, e.builders) = (5, 5);
-    task_files(&root.join("specs/open/features/9001-x"), &format!("{TASKS}- [ ] T20 [touches: rust/guard/src/x.rs] a reader\n- [ ] T21 [touches: docs/a.md] a page\n- [ ] T22 [touches: docs/a.md, docs/c.md] two\n- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"));
+    task_files(&root.join("specs/open/features/9001-x"), format!("{TASKS}- [ ] T20 [touches: rust/guard/src/x.rs] a reader\n- [ ] T21 [touches: docs/a.md] a page\n- [ ] T22 [touches: docs/a.md, docs/c.md] two\n- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"));
     // a task whose line names a file of the crate a task in flight holds
     let took = builder_tree::run(&words(&["take", "T20", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
@@ -96,7 +96,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     e.cap = 5;
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("{TASKS}- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"),
+        format!("{TASKS}- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"),
     );
     let t24 = PathBuf::from(
         builder_tree::run(&words(&["take", "T24", "9001"]), &root, &e)

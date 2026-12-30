@@ -4,6 +4,7 @@
 
 use karo_gate_core::ci::fixtures::put;
 use karo_gate_core::ci::fixtures::task_files;
+use std::fmt::Write as _;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -55,7 +56,10 @@ fn a_feature_takes_a_task_only_where_the_filing_would_not_be_refused() {
     let (_dir, root) = quick_repo("task-add-takes");
     let takes = |f: &str| super::super::takes(&root, f);
     let feature = |status: &str, held: usize| {
-        let boxes: String = (1..=held).map(|n| format!("- [x] T{n:02} a\n")).collect();
+        let boxes: String = (1..=held).fold(String::new(), |mut folded, n| {
+            let _ = writeln!(folded, "- [x] T{n:02} a");
+            folded
+        });
         let tasks = format!("# Tasks\n{boxes}");
         put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
         let spec = format!("# X\n\n**Status**: {status}\n");

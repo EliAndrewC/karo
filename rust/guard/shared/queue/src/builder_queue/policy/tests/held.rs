@@ -397,7 +397,7 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     let cites = "[touches: rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs, rust/gate/crates/checks/src/checks/documents/regex_scans.rs] a scan";
-    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T24 [touches: rust/gate/crates/checks/src/checks/documents/item_labels.rs] slow tests\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"));
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), format!("- [ ] T24 [touches: rust/gate/crates/checks/src/checks/documents/item_labels.rs] slow tests\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"));
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
     karo_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
     let r = ranked(&clone, "");
@@ -462,7 +462,7 @@ fn offered_beside(folder: &str) -> Vec<String> {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T12 [touches: {folder}/deep/inner/src/a.rs] the work\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 [touches: {folder}/src/main.rs] the leaf\n- [ ] T15 [touches: {folder}/deep/inner/src/b.rs] the same crate\n- [ ] T16 [touches: {folder}] a search\n"));
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), format!("- [ ] T12 [touches: {folder}/deep/inner/src/a.rs] the work\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 [touches: {folder}/src/main.rs] the leaf\n- [ ] T15 [touches: {folder}/deep/inner/src/b.rs] the same crate\n- [ ] T16 [touches: {folder}] a search\n"));
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
     karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     names(&ranked(&clone, "").work)

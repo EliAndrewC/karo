@@ -17,6 +17,7 @@
 // `develop` go through the same goal.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -156,10 +157,8 @@ pub(super) fn once(
         return first;
     }
     if clean && second.code == 0 {
-        second.stderr.push_str(&format!(
-            "{PASSED}on {krate}: {} failed, then passed when run again alone, so the crate's result is not kept\n",
-            only::first_three(&held)
-        ));
+        let _ = writeln!(second.stderr, "{PASSED}on {krate}: {} failed, then passed when run again alone, so the crate's result is not kept",
+            only::first_three(&held));
     }
     second
 }

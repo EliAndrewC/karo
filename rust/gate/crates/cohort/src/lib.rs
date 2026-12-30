@@ -13,7 +13,7 @@ use karo_gate_plan::plan;
 use karo_gate_tree::{checks, stamp};
 
 #[cfg(test)]
-use karo_gate_core::{record, write_executable};
+use karo_gate_core::write_executable;
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]

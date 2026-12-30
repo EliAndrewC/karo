@@ -1,6 +1,7 @@
 // When a held tree counts as left by the run list's builder, and when it does not.
 
 use serde_json::{json, Value};
+use std::fmt::Write as _;
 
 use super::super::tests::{brief, moved, process, restart, tree};
 use super::super::{DISPATCHED, ENDED, REVIEW};
@@ -27,7 +28,12 @@ fn a_tree_is_left_by_the_run_list_once_its_builder_s_end_is_logged_and_no_other_
     let end = json!({"utc": "2026-12-17T12:25:04Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"});
     let plain = brief("2026-12-17T11:12:24Z", "/p/b2");
     let left = |lane: &[&Value], pool: &[&Value]| {
-        let text = |ls: &[&Value]| ls.iter().map(|l| format!("{l}\n")).collect::<String>();
+        let text = |ls: &[&Value]| {
+            ls.iter().fold(String::new(), |mut folded, l| {
+                let _ = writeln!(folded, "{l}");
+                folded
+            })
+        };
         let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
         std::fs::create_dir_all(log.parent().unwrap()).unwrap();
         std::fs::write(&log, text(lane)).unwrap();

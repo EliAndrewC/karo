@@ -85,7 +85,7 @@ fn a_path_after_a_very_long_comment_is_read() {
 #[test]
 fn a_token_is_read_by_one_engine_and_no_word_is_cut_for_a_raw_string() {
     assert!(karo_text::regex::whole(TOKEN_IS));
-    let text = r##"for"\" a::b"; xbr"\" a::c"; br"\"; oven::hot; 'r'r"\"; dough::flat"##;
+    let text = r#"for"\" a::b"; xbr"\" a::c"; br"\"; oven::hot; 'r'r"\"; dough::flat"#;
     assert_eq!(paths(&read(text)[0]), ["oven::hot", "dough::flat"]);
 }
 

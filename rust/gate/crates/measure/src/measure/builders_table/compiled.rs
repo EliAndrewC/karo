@@ -334,7 +334,7 @@ impl Crates {
             out.extend(
                 above
                     .find(|d| self.deps.contains_key(d.as_ref()))
-                    .map(|d| d.into_owned()),
+                    .map(std::borrow::Cow::into_owned),
             );
         }
         out

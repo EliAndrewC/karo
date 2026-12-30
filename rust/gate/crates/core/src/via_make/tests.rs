@@ -117,7 +117,7 @@ fn each_operation_runs_under_make_alone() {
     bare.0.insert(1, ("bash", "/repo", argv(&["bash"])));
     let mut made = Tree::default();
     made.0.insert(1, ("make", "/repo", argv(&["make", "x"])));
-    for (words, target) in OPERATIONS.iter().copied() {
+    for (words, target) in OPERATIONS {
         let mut args: Vec<String> = words.split(' ').map(str::to_owned).collect();
         args.push("498".to_owned());
         let said = refused(&args, &bare, repo).unwrap();
@@ -222,7 +222,7 @@ fn each_operation_names_a_target_that_stands() {
         .collect();
     // a project's own programs answer these, and its repository holds their recipes
     let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "verbs");
-    for (words, target) in OPERATIONS.iter().copied() {
+    for (words, target) in OPERATIONS {
         let verb = words.split(' ').next().unwrap();
         let its = elsewhere.iter().any(|v| v == verb);
         if its && !text.contains(&format!("\n{target}:")) {

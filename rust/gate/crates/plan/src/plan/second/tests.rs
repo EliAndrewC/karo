@@ -45,7 +45,7 @@ fn record(root: &Path, verb: &str, v: &Value, who: &str) -> (i32, String) {
 }
 
 fn hold(dir: &Path) -> Option<String> {
-    let text = whole_plan(&dir);
+    let text = whole_plan(dir);
     let section = super::super::sections::task_sections(&text)["T11"].clone();
     owed(dir, "T11", Some(&section))
 }
@@ -96,12 +96,12 @@ fn a_drawn_section_is_read_twice_and_either_block_holds_it() {
     assert!(said.contains("BLOCKED by Opus") && said.contains("(D7)"));
     let stuck = decide(&root);
     assert!(stuck.starts_with("decide: T10's plan section was judged BLOCKED by Opus"));
-    plan_files(&dir, &PLAN.replace("one pass.", "one  pass."));
+    plan_files(&dir, PLAN.replace("one pass.", "one  pass."));
     assert!(hold(&dir).is_some());
 
     plan_files(
         &dir,
-        &PLAN.replace("one pass", "the well filled from the river"),
+        PLAN.replace("one pass", "the well filled from the river"),
     );
     assert_eq!(hold(&dir), None);
     let next = decide(&root);
@@ -137,7 +137,7 @@ fn what_opus_found_is_mended_or_looked_at_again_by_its_harm() {
     let asked = run(&root, &["decide", "375", "T10,T11"]);
     assert!(asked.stderr.contains("- D7: the well is left dry"));
     let mended = "**Mended.** D7: it is filled from the river";
-    plan_files(&dir, &format!("{changed}\n{mended}\n"));
+    plan_files(&dir, format!("{changed}\n{mended}\n"));
     assert!(decide(&root).contains("T10 is CLEAR"));
     assert_eq!(hold(&dir), None);
 }

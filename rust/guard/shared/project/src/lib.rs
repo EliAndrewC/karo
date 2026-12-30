@@ -123,7 +123,7 @@ impl Names {
             .iter()
             .filter_map(|t| std::fs::read_to_string(t.join(FILE)).ok());
         let mut names = texts.filter_map(|text| Self::read(&text).ok());
-        names.find(|n| has(n)).map(|n| own(&n)).unwrap_or_default()
+        names.find(has).map(|n| own(&n)).unwrap_or_default()
     }
 }
 

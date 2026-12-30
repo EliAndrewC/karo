@@ -27,7 +27,7 @@ fn feature(root: &Path) {
         "specs/open/features/500-f/request.md",
         "the GM's words",
     );
-    karo_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
+    karo_records::features::testkit::review(&root.join("specs/open/features/500-f"), json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
     put(root, "specs/open/features/500-f/plan.md", "the plan");
     task_files(
         &root.join("specs/open/features/500-f"),

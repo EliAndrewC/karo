@@ -116,10 +116,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
-      "name": "specs/open/features/533-red-promotion-fixed-whole/measurements/2026-12-30/t05-before/results.md"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/history.md",
       "name": "S129"
     },
     {
@@ -273,10 +269,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/whole.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "specs/open/features/533-red-promotion-fixed-whole"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -449,10 +441,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "specs/open"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
-      "name": "specs/open/features/533-red-promotion-fixed-whole"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",

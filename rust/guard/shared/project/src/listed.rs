@@ -51,9 +51,10 @@ impl Listed {
     pub fn program(&self) -> (String, Vec<&str>) {
         let mut words = self.command.split_whitespace();
         let program = words.next().unwrap_or_default();
-        let path = match program.contains('/') {
-            true => self.top.join(program),
-            false => PathBuf::from(program),
+        let path = if program.contains('/') {
+            self.top.join(program)
+        } else {
+            PathBuf::from(program)
         };
         (path.to_string_lossy().into_owned(), words.collect())
     }

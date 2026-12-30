@@ -59,7 +59,7 @@ fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
 }
 
 fn owed_now(dir: &Path) -> Vec<String> {
-    let plan = whole_plan(&dir);
+    let plan = whole_plan(dir);
     let (owed, blocked) = block_status(&read(dir), &plan, &BTreeSet::new(), None, "");
     owed.into_iter().chain(blocked).collect()
 }

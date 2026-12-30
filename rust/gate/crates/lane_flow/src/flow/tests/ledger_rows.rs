@@ -1,6 +1,7 @@
 // The review ledger through a filing and its promotion: no row lost, none twice, no part past the size bar.
 
 use karo_gate_core::ci::fixtures::{git, put};
+use std::fmt::Write as _;
 
 use super::World;
 
@@ -14,8 +15,7 @@ fn a_ledger_part_a_tree_s_merges_took_past_twice_the_bar_is_filed_and_promoted_w
     let c = &w.coordinator;
     let wide = "w".repeat(900);
     let rows: String = (0..45)
-        .map(|i| format!("| 2020-01-02 | glyph-check | r{i} {wide} | CLEAR | - | none | - | r{i} | 5 s | {i}k in (0k cached) / 1k out |\n"))
-        .collect();
+        .fold(String::new(), |mut folded, i| { let _ = writeln!(folded, "| 2020-01-02 | glyph-check | r{i} {wide} | CLEAR | - | none | - | r{i} | 5 s | {i}k in (0k cached) / 1k out |"); folded });
     let text = head("2020-01", 1) + &rows;
     assert!(text.len() > 2 * CAP);
     put(c, &format!("{DIR}/{}", name("2020-01", 1)), &text);

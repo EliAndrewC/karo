@@ -44,7 +44,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &row.to_string(),
+        row.to_string(),
     );
     for tier in ["develop-to-main", "builder"] {
         crate::tests::at_tier(&root, tier);
@@ -137,7 +137,7 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &row.to_string(),
+        row.to_string(),
     );
     let through = asked(Section::Owed);
     assert!(through.iter().all(String::is_empty), "{through:?}");
@@ -159,7 +159,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let filled = "### T09 (its own)\n\n- **Approach**: decided apart.\n\n";
     plan_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("# plan\n\n{stub}{filled}"),
+        format!("# plan\n\n{stub}{filled}"),
     );
     let done = [
         r#"{"event":"done","detail":"9001 T06","commit":"a","also":["T07","T10"]}"#,
@@ -184,7 +184,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &row.to_string(),
+        row.to_string(),
     );
     let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -201,7 +201,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let rows = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}, "T08": {"verdict": "CLEAR", "as": "procedure"}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &rows.to_string(),
+        rows.to_string(),
     );
     let refused = super::super::cli_with(&words(&["9001", "T08", "n"]), &root, &env);
     assert_eq!(refused.code, 2, "{}", refused.stdout);
@@ -222,13 +222,13 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
     let own = karo_records::procedure::close_out::title("9001", "T06", "X_Y");
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("- [ ] T06 [procedure: conv] b\n- [ ] T07 {own}\n- [ ] T08 d\n"),
+        format!("- [ ] T06 [procedure: conv] b\n- [ ] T07 {own}\n- [ ] T08 d\n"),
     );
     let row = json!({"verdict": "CLEAR", "as": "procedure"});
     let rows = json!({"tasks": {"T06": row, "T07": row}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &rows.to_string(),
+        rows.to_string(),
     );
     crate::tests::at_tier(&root, "builder");
     let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);

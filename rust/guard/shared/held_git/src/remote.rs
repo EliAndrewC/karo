@@ -189,9 +189,12 @@ fn sought(there: &Repo, spec: &str) -> Vec<(String, String, Option<String>)> {
     let (from, to) = spec
         .split_once(':')
         .map_or((spec, None), |(f, t)| (f, Some(t)));
-    let whole = |n: &str| match n.starts_with("refs/") || n == "HEAD" {
-        true => n.to_owned(),
-        false => format!("{HEADS}{n}"),
+    let whole = |n: &str| {
+        if n.starts_with("refs/") || n == "HEAD" {
+            n.to_owned()
+        } else {
+            format!("{HEADS}{n}")
+        }
     };
     if let (Some(under), Some(to)) = (from.strip_suffix('*'), to.map(|t| t.trim_end_matches('*'))) {
         let each = there.refs.iter();

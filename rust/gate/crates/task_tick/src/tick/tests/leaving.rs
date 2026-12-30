@@ -55,7 +55,7 @@ fn world(tag: &str, more: &str, reported: bool) -> (TempDir, PathBuf, PathBuf) {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let lookup = "---\nid: F9001.T08\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
-    task_files(&d, &format!("- [x] T01 a\n- [ ] T02 b\n{more}"));
+    task_files(&d, format!("- [x] T01 a\n- [ ] T02 b\n{more}"));
     put(&d, LOOKUP, lookup);
     if reported {
         put(&d, "report.md", "# r\n");

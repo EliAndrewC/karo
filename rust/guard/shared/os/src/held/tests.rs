@@ -50,7 +50,7 @@ fn a_thing_is_made_once_a_directory_in_a_hold_and_each_time_outside_it() {
         held(|| {
             let _ = made("length", std::path::Path::new("a"), || 8_usize);
             panic!("inside")
-        })
+        });
     });
     assert!(unwound.is_err());
     assert_eq!(len(a, 9), 9);

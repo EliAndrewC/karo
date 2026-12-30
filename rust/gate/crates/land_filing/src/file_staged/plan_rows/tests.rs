@@ -1,6 +1,6 @@
 // The session's plan reviews' rows written by `make file-staged` before its commit.
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::put;
 use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
@@ -36,7 +36,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
     karo_records::features::testkit::review(
         &dir.join("specs/open/features/900-flow"),
-        &format!("{record}\n"),
+        format!("{record}\n"),
     );
     assert_eq!(written(&dir, &home_of(&dir, "flow-t01")), "");
     let rows =

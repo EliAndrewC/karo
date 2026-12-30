@@ -12,7 +12,7 @@ fn printed(at: &TempDir, (mark, field): (&str, &str), said: [&str; 6]) -> String
     let dir = at.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     let line = format!("- [{mark}] T07 [kind: local/tooling] [rule: {field}] a\n");
-    task_files(&dir, &format!("# Tasks\n\n{line}"));
+    task_files(&dir, format!("# Tasks\n\n{line}"));
     plan_files(&dir, format!("# Plan\n{}", block(said)));
     show(&dir, "T07", false, false)
 }

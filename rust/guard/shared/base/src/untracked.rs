@@ -20,6 +20,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_os::tool::command;
@@ -248,7 +249,10 @@ pub fn under(root: &Path, specs: &[&str]) -> Vec<String> {
 #[must_use]
 pub fn lines(root: &Path) -> String {
     let found = files(root).unwrap_or_default();
-    found.iter().map(|p| format!("{p}\n")).collect()
+    found.iter().fold(String::new(), |mut folded, p| {
+        let _ = writeln!(folded, "{p}");
+        folded
+    })
 }
 
 // Every file under `specs` ([`taken`]), tracked, which the index names with no look at the disk, or untracked: sorted, each once; None

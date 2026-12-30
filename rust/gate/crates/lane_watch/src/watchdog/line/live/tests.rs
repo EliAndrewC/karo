@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::git;
 use karo_gate_task_tree::told::{repo, Told};
 use karo_lane::pool_hold;
 use karo_text::builder_pool::Tree as Held;

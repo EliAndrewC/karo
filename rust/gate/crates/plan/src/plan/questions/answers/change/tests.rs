@@ -18,8 +18,8 @@ fn asked(dir: &Path, line: &str, plan: &str, host: Option<&str>) -> Option<Strin
     let at = dir;
     let dir = &dir.join("specs/open/features/999-x");
     std::fs::create_dir_all(dir).unwrap();
-    task_files(dir, &format!("# Tasks\n\n{line}\n"));
-    plan_files(&dir, format!("# Plan\n{plan}"));
+    task_files(dir, format!("# Tasks\n\n{line}\n"));
+    plan_files(dir, format!("# Plan\n{plan}"));
     change_refusal(at, dir, "T07", host)
 }
 

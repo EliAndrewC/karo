@@ -11,6 +11,7 @@
 // close-out took out.
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::{format, judge_for, named, settings, Outcome, Reach, DIR};
@@ -53,10 +54,13 @@ pub(super) fn run(root: &Path, name: &str, whole: bool) -> Outcome {
         .problems
         .iter()
         .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
-    let passed: String = rest
-        .iter()
-        .map(|p| format!("check-process-idents: passed over, another task's: {p}\n"))
-        .collect();
+    let passed: String = rest.iter().fold(String::new(), |mut folded, p| {
+        let _ = writeln!(
+            folded,
+            "check-process-idents: passed over, another task's: {p}"
+        );
+        folded
+    });
     let counts = format!(
         "of {name} or in a file changed here; {} passed over",
         rest.len()
@@ -66,10 +70,10 @@ pub(super) fn run(root: &Path, name: &str, whole: bool) -> Outcome {
             "{passed}check-process-idents: no problem {counts}\n"
         ));
     }
-    let refused: String = mine
-        .iter()
-        .map(|p| format!("check-process-idents: {p}\n"))
-        .collect();
+    let refused: String = mine.iter().fold(String::new(), |mut folded, p| {
+        let _ = writeln!(folded, "check-process-idents: {p}");
+        folded
+    });
     Outcome {
         stdout: passed,
         stderr: format!(

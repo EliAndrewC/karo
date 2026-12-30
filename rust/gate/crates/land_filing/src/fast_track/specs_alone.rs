@@ -23,7 +23,6 @@ use karo_records::features::task_file;
 use karo_records::features::tasks::{all_text_at, ticked_ids};
 use karo_text::work_record;
 
-use super::super::branches::STAGING;
 use super::super::carry::tasks_md;
 use super::super::taken_ids::{features, number};
 use super::super::unfinished::merge_tree;

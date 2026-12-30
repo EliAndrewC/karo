@@ -26,7 +26,7 @@ fn a_filing_kept_on_a_quick_already_red_says_so_last() {
     let (_dir, root) = quick_repo("in-flight-already");
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
+        format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
     );
     let kept = cli(&root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);

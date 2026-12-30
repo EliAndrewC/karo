@@ -2,6 +2,7 @@
 
 use karo_lane_facts::watch_filing::waiting;
 use serde_json::{json, Value};
+use std::fmt::Write as _;
 
 use super::super::restart::At;
 use super::super::trials::{sweep, LOOKED, TOLD};
@@ -37,7 +38,10 @@ impl World {
     fn rows(&self, rows: &[Value]) {
         let lane = self.common.join("karo-lane");
         std::fs::create_dir_all(&lane).unwrap();
-        let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+        let text: String = rows.iter().fold(String::new(), |mut folded, r| {
+            let _ = writeln!(folded, "{r}");
+            folded
+        });
         std::fs::write(lane.join("trials.jsonl"), text).unwrap();
     }
 }

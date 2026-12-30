@@ -37,9 +37,9 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         format!("{HOST}{stub}\n### T20 (other)\n\ntext\n"),
         format!("### T20 (other)\n\ntext\n\n{HOST}{stub}"),
     ] {
-        plan_files(&d, &plan);
+        plan_files(d, &plan);
         assert_eq!(built_inside(d, "T11").map(|h| h.clear), Some(false));
-        karo_records::features::testkit::review(&d, review_of(&plan, "T10").to_string());
+        karo_records::features::testkit::review(d, review_of(&plan, "T10").to_string());
         let want = Host {
             task: "T10".to_owned(),
             what: "the half it absorbed".to_owned(),
@@ -50,19 +50,19 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         assert_eq!(built_inside(d, "T11"), Some(want.clone()));
         // ...and still current once the stub is gone
         let left = without_stub(&plan, "T11").unwrap().unwrap();
-        plan_files(&d, &left);
+        plan_files(d, &left);
         assert_eq!(built_inside(d, "T11"), Some(want));
-        std::fs::remove_file(karo_records::features::review_record::path(&d)).unwrap();
+        std::fs::remove_file(karo_records::features::review_record::path(d)).unwrap();
     }
     // a task no section names, and a section naming its own task
     assert_eq!(built_inside(d, "T14"), None);
-    plan_files(&d, "### T14 (self)\n\nBuilt here: T14 - itself\n");
+    plan_files(d, "### T14 (self)\n\nBuilt here: T14 - itself\n");
     assert_eq!(built_inside(d, "T14"), None);
     // the host archived to plan-done.md at its tick, before this task's
     let done = format!("## archived\n\n{HOST}");
-    plan_files(&d, &stub);
+    plan_files(d, &stub);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    karo_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
+    karo_records::features::testkit::review(d, review_of(&done, "T10").to_string());
     let host = built_inside(d, "T12").unwrap();
     assert!(host.clear && host.archived && host.task == "T10");
     assert_eq!(host.section, task_sections(&done)["T10"]);
@@ -75,7 +75,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let parts = json!(["plan-review/001-T10-T10.json"]);
     let index = json!({"parts": {"plan-review.json": parts}, "tasks": {"plan-review.json": {"T10": parts}}});
     std::fs::write(at.join("index.json"), index.to_string()).unwrap();
-    karo_records::features::testkit::review(&d, "{\"blocks\": {}, \"tasks\": {}}");
+    karo_records::features::testkit::review(d, "{\"blocks\": {}, \"tasks\": {}}");
     assert!(built_inside(d, "T12").unwrap().clear);
 }
 
@@ -113,10 +113,10 @@ fn a_host_builds_what_its_clear_open_section_names() {
     let dir = scratch("builds");
     let d = dir.path();
     let plan = format!("{HOST}Built here: T10 - itself\n");
-    plan_files(&d, &plan);
+    plan_files(d, &plan);
     assert!(builds(d, "T10").is_empty());
     let review = review_of(&plan, "T10").to_string();
-    karo_records::features::testkit::review(&d, review);
+    karo_records::features::testkit::review(d, review);
     assert_eq!(builds(d, "T10"), ["T11", "T12"]);
     // the archive, a pile of every closed task, is not read for it
     let _ = karo_os::held::makes();
@@ -142,13 +142,13 @@ fn a_host_whose_section_owes_no_review_builds_as_a_clear_one_does() {
         "#### T10 Decisions\n\n**Wording only.** the words\n\n",
     ] {
         let plan = format!("{HOST}{owes_none}");
-        plan_files(&d, &plan);
+        plan_files(d, &plan);
         assert!(built_inside(d, "T11").unwrap().clear, "{owes_none}");
         assert_eq!(builds(d, "T10"), ["T11", "T12"], "{owes_none}");
     }
     // a checklist with an item unanswered still owes its review
     let half = format!("{HOST}{}", checklist.replace("Nothing left.", ""));
-    plan_files(&d, half);
+    plan_files(d, half);
     assert!(!built_inside(d, "T11").unwrap().clear);
     assert!(builds(d, "T10").is_empty());
 }
@@ -184,7 +184,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     std::fs::create_dir_all(d).unwrap();
     let section = "### T10 (host)\n\nBuilt here: T11 - one\nBuilt here: T12 - two\nBuilt here: T13 - three\nBuilt here: T14 - four\nBuilt here: T10 - self\nBuilt here: T15 - five\n";
     let tasks = "- [ ] T10 host\n- [ ] T11 open, stub\n- [ ] T12 open, filled\n- [x] T13 ticked by a landing\n";
-    task_files(&d, tasks);
+    task_files(d, tasks);
     std::fs::write(
         d.join("tasks-done.md"),
         format!("- [x] T15 five{}\n", box_suffix("T10")),
@@ -194,7 +194,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
         "{section}\n{}\n### T12 (filled)\n\nthe wells drawn\n",
         stubs("T11")[2]
     );
-    plan_files(&d, plan);
+    plan_files(d, plan);
     let members = ["T10".to_owned()];
     let found = super::decide_findings(d, section, &members);
     let said: Vec<&str> = found.iter().map(|(_, w)| w.as_str()).collect();
@@ -317,13 +317,13 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let d = &dir.path().join("specs/open/features/1-x");
     std::fs::create_dir_all(d).unwrap();
     let done = format!("## archived\n\n{host}");
-    plan_files(&d, &stubs("T17")[1]);
+    plan_files(d, &stubs("T17")[1]);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    karo_records::features::testkit::review(&d, review_of(&done, "T15").to_string());
+    karo_records::features::testkit::review(d, review_of(&done, "T15").to_string());
     let got = built_inside(d, "T17").unwrap();
     assert!(got.clear && got.archived && got.task == "T15");
     // make decide: the finding spans the line as written, bold and all
-    task_files(&d, "- [ ] T15 host\n");
+    task_files(d, "- [ ] T15 host\n");
     let found = super::decide_findings(d, host, &["T15".to_owned()]);
     assert_eq!(found.len(), 2);
     assert!(found[0].1.starts_with("T17 is no filed task"));
@@ -384,9 +384,9 @@ fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");
     let d = &dir.path().join("specs/open/features/1-x");
     std::fs::create_dir_all(d).unwrap();
-    task_files(&d, "- [ ] T10 host\n- [ ] T11 open\n");
+    task_files(d, "- [ ] T10 host\n- [ ] T11 open\n");
     let section = "### T10 (host)\n\nthe count is asked of a name. Built here: T11 - the left count, filed by T10\n  Built here: T12 - indented\nwritten `Built here: T13 - quoted` in a span\nBuilt here: T11 - own line\n- **Built here**: T11 - bold field\n";
-    plan_files(&d, format!("{section}\n{}\n", stubs("T11")[2]));
+    plan_files(d, format!("{section}\n{}\n", stubs("T11")[2]));
     let whole = whole_plan(d);
     let members = ["T10".to_owned()];
     let found = crate::plan::lint::decide_findings(d, section, &members);
@@ -460,7 +460,7 @@ fn a_standalone_host_is_asked_of_its_own_file_alone() {
 fn a_task_no_line_names_has_no_host_in_either_text() {
     let dir = scratch("built-inside-none");
     let d = dir.path();
-    plan_files(&d, HOST);
+    plan_files(d, HOST);
     std::fs::write(d.join("plan-done.md"), HOST.replace("T1", "T3")).unwrap();
     assert_eq!(built_inside(d, "T99"), None);
     // named mid-line alone, in no form a tick reads

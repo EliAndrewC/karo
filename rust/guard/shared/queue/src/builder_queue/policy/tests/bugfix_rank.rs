@@ -16,11 +16,11 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     answered(&clone);
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/462-efficiency-backlog"),
-        &format!("- [ ] T533 disk\n{T614}"),
+        format!("- [ ] T533 disk\n{T614}"),
     );
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/464-develop-to-main-tier"),
-        &format!("- [x] T01 landed\n{T143}"),
+        format!("- [x] T01 landed\n{T143}"),
     );
     put(
         &clone.join("specs/open/features/464-develop-to-main-tier/spec.md"),
@@ -134,7 +134,7 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     );
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/464-develop-to-main-tier"),
-        &format!("- [x] T01 landed\n- [ ] T150 {stalled}\n"),
+        format!("- [x] T01 landed\n- [ ] T150 {stalled}\n"),
     );
     put(
         &clone.join("specs/open/features/464-develop-to-main-tier/spec.md"),

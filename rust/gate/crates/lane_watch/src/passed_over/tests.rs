@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_os::tempdir::TempDir;
@@ -39,12 +40,10 @@ impl Asks for Repo {
         let last = *args.last().unwrap();
         match args[0] {
             "rev-list" => Some("c1\n".to_owned()),
-            "ls-tree" => Some(
-                self.first
-                    .iter()
-                    .map(|(p, t)| format!("100644 blob {}\t{p}\n", self.id(t)))
-                    .collect(),
-            ),
+            "ls-tree" => Some(self.first.iter().fold(String::new(), |mut folded, (p, t)| {
+                let _ = writeln!(folded, "100644 blob {}\t{p}", self.id(t));
+                folded
+            })),
             "log" if args.contains(&"--raw") => Some(
                 self.later
                     .iter()

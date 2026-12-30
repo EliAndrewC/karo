@@ -12,7 +12,7 @@ const KEY: &str = "ff8983905809d86d";
 // The world's 9001 with T22 and T07a as filed, the repair's and the fix-up's done lines, the key reviewed, `staging` at HEAD.
 fn filed(tag: &str) -> (crate::told::Told, std::path::PathBuf, String) {
     let (dir, root) = world(tag);
-    task_files(&root.join("specs/open/features/9001-x"), &format!("- [ ] T01 the plain work, its repair r9 never handed in\n- [ ] T22 a refusal renders unreviewed in its suite: red on key {KEY}; bundle it for message-check\n      research: rendering\n- [ ] T07a T07's rebuild (repair r341) extends the ident, never creates it\n- [ ] T30 red on key 0123456789abcdef, a baseline\n"));
+    task_files(&root.join("specs/open/features/9001-x"), format!("- [ ] T01 the plain work, its repair r9 never handed in\n- [ ] T22 a refusal renders unreviewed in its suite: red on key {KEY}; bundle it for message-check\n      research: rendering\n- [ ] T07a T07's rebuild (repair r341) extends the ident, never creates it\n- [ ] T30 red on key 0123456789abcdef, a baseline\n"));
     put(
         &root,
         ".tooling/logs/guard-messages.tsv",
@@ -245,7 +245,7 @@ fn the_2026_12_19_case_a_repair_named_as_the_incident_behind_a_line_is_no_eviden
     let common = common_of(&root);
     let t29 = "- [ ] T29 [bugfix] [kind: mechanism/tooling] an ident says once why a whole test file cites no rule of it, not once a test (trial 6, 495 T23, and repair r643, 2026-12-19): citing one function put 75 entries into one file";
     let fix = "- [ ] T31 the take, broken: fix r643 so main lands";
-    task_files(&root.join("specs/open/features/9001-x"), &format!("- [ ] T07 the ident\n      folded in: T07's rebuild (repair r341) extends it, never creates it [late: b1 held T07]\n{t29}\n{fix}\n"));
+    task_files(&root.join("specs/open/features/9001-x"), format!("- [ ] T07 the ident\n      folded in: T07's rebuild (repair r341) extends it, never creates it [late: b1 held T07]\n{t29}\n{fix}\n"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the hand-ins"]);
     let done = git(&root, &["rev-parse", "HEAD"]);

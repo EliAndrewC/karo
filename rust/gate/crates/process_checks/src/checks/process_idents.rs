@@ -315,14 +315,14 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
     let near = change.zip(moves);
-    let mut cited = match near.and_then(|(files, m)| refs::citers(root, files, &m.inside)) {
-        Some(files) => cite::in_files(root, &files),
-        None => {
+    let mut cited =
+        if let Some(files) = near.and_then(|(files, m)| refs::citers(root, files, &m.inside)) {
+            cite::in_files(root, &files)
+        } else {
             #[cfg(test)]
             asked("citations");
             cite::read(root)
-        }
-    };
+        };
     let idents = ident::read(root, &cited, reach, &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);

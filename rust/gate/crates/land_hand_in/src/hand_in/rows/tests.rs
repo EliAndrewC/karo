@@ -32,7 +32,7 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
     karo_records::features::testkit::review(
         &dir.join("specs/open/features/900-flow"),
-        &format!("{record}\n"),
+        format!("{record}\n"),
     );
     // a tree without the ledger, as a build from before the ledger's move finds it: said, no row written, so no mark either
     let said = written(&dir, "900", &tasks, "", None);

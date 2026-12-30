@@ -26,7 +26,7 @@ use karo_records::features::archive::merge::flat;
 
 use super::super::carry::{keyed, plan_file, sections};
 use super::super::tree_edit::Edits;
-use super::super::unfinished::{git, lines, merge_tree};
+use super::super::unfinished::{git, merge_tree};
 
 // A path's merged text, with what is still to be written into parts: a plan's sections that one side archived and the other edited.
 type Ruled = (String, Vec<sections::Carried>);

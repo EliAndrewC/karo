@@ -78,7 +78,7 @@ fn a_blocked_verdict_is_not_passed_by_the_line() {
     let d = root.join("specs/open/features/9001-x");
     let ruled = |verdict: &str| {
         let row = json!({"blocks": {"## T01 x": {"verdict": verdict, "sha256": "0"}}});
-        karo_records::features::testkit::review(&d, &row.to_string());
+        karo_records::features::testkit::review(&d, row.to_string());
         handed_in(&root)
     };
     let said = ruled("BLOCKED");

@@ -3,6 +3,7 @@
 // narrowed or lost a rule, since the new files read well on their own. So the bundle always says which it is: the old text, or that no
 // commit holds one. Where git cannot tell, the bundle is refused, since silence read as "nothing was replaced".
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -101,10 +102,11 @@ pub(super) fn history(root: &Path, name: &str) -> Result<String, String> {
             continue;
         }
         let text = git(root, &["show", &format!("{commit}:{file}")]).unwrap_or_default();
-        md.push_str(&format!(
+        let _ = write!(
+            md,
             "- {file}:\n\n{}",
             super::review::fenced(text.trim_end())
-        ));
+        );
         held = true;
     }
     if !held {

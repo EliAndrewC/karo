@@ -4,7 +4,7 @@ use std::path::Path;
 
 use karo_os::tempdir::TempDir;
 
-use super::{file, line, read, Listed, COMMANDS, REVIEWS};
+use super::{file, line, read, Listed};
 
 fn put(top: &Path, rel: &str, text: &str) {
     let at = top.join(rel);

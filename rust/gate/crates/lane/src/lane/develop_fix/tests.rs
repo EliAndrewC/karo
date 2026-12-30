@@ -1,7 +1,6 @@
 // `make develop-fix`'s words and promotion's runner around it; the command's own rules are `lane_tier/src/develop_fix/tests.rs`, its
 // whole walk the flow test's `develop_fix.rs`.
 
-use karo_gate_core::ci::fixtures::put;
 use karo_gate_lane_base::check_lock;
 
 use super::pause;

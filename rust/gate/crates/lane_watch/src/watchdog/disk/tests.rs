@@ -2,6 +2,7 @@
 
 use karo_os::tempdir::TempDir;
 use serde_json::json;
+use std::fmt::Write as _;
 
 use super::{found, KIND, STALE_S};
 
@@ -33,7 +34,10 @@ fn a_sweep_that_started_and_never_ended_is_said_once_its_time_is_up() {
     let common = TempDir::new("watchdog-disk-died");
     let at = |t: &str| karo_os::iso::parse(&format!("2026-12-24T{t}Z")).unwrap();
     let write = |lines: &[serde_json::Value]| {
-        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
         std::fs::create_dir_all(common.join("karo-lane")).unwrap();
         std::fs::write(common.join("karo-lane/disk-sweep.jsonl"), text).unwrap();
     };

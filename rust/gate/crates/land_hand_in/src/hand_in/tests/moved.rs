@@ -70,7 +70,7 @@ fn a_resume_makes_a_second_commit_only_where_a_rule_still_had_a_path_to_resolve(
             ("rust/lib.rs", "fn main_s() {}\n"),
             (LOG, "first\ntheirs\n"),
         ];
-        pushed(&root, "main's", &theirs[..1 + usize::from(ruled)]);
+        pushed(&root, "main's", &theirs[..=usize::from(ruled)]);
         put(&tree, "rust/lib.rs", "fn builder() {}\n");
         put(&tree, LOG, "first\nours\n");
         let said = handed_at_head(&tree, &clear);

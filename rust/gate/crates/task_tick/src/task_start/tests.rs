@@ -236,7 +236,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     // the mark that PERF=1 leaves: the checklist heading in the task's plan section
     plan_files(
         &root.join("specs/open/features/9001-x"),
-        &format!(
+        format!(
             "{}### T03 Performance checklist (prompts)\n",
             crate::tests::plan(&["T01", "T02", "T03"])
         ),
@@ -250,7 +250,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     );
     plan_files(
         &root.join("specs/open/features/9001-x"),
-        &crate::tests::plan(&["T01", "T02", "T03"]),
+        crate::tests::plan(&["T01", "T02", "T03"]),
     );
     // a feature started in this clone, not set down since, holding one: named, of its own feature
     put(

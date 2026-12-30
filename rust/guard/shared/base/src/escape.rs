@@ -5,6 +5,7 @@
 // escape names a reason of two words and eight characters, read where the token is used. So each place a command names the token
 // is marked before its mentions are dropped, and the marks left say which places are uses.
 
+use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -135,7 +136,7 @@ pub fn reasons_used(cmd: &str, token: &str) -> Vec<String> {
     let (mut marked, mut from) = (String::new(), 0);
     for (n, &at) in places.iter().enumerate() {
         marked.push_str(&cmd[from..at]);
-        marked.push_str(&format!("{stem}{n}_"));
+        let _ = write!(marked, "{stem}{n}_");
         from = at + token.len();
     }
     marked.push_str(&cmd[from..]);

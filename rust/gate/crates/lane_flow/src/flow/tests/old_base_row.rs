@@ -1,7 +1,7 @@
 // WHERE A HAND-IN GOES IS NO SETTING: a record that still holds the row of the setting that once named the base
 // moves nothing by it (S1776).
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::git;
 
 use super::{handed, World, DEVELOP, STAGING};
 
@@ -12,7 +12,7 @@ use super::{handed, World, DEVELOP, STAGING};
 fn a_hand_in_goes_onto_staging_whatever_the_old_setting_s_row_names() {
     let w = World::new("flow-old-base-row");
     let record = r#"{"hand-in-base": {"state": "origin", "why": "w", "who": "t", "utc": "2026-11-28T00:00:00Z"}}"#;
-    karo_os::testkit::knobs::write(&w.coordinator, &record);
+    karo_os::testkit::knobs::write(&w.coordinator, record);
     let before = (w.tip(STAGING), w.tip("refs/remotes/origin/main"));
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);

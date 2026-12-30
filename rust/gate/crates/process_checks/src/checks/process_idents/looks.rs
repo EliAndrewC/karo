@@ -161,12 +161,11 @@ pub fn without(text: &str, task: &str, rule: &str) -> Option<String> {
     })?;
     let (before, after) = (text[..from].trim_end(), &text[to..]);
     // the comma that set it apart goes with it: the one before it, or the one after where it stood first
-    Some(match before.strip_suffix(',') {
-        Some(kept) => format!("{kept}{after}"),
-        None => {
-            let rest = after.trim_start().strip_prefix(',').unwrap_or(after);
-            format!("{}{}", &text[..from], rest.trim_start())
-        }
+    Some(if let Some(kept) = before.strip_suffix(',') {
+        format!("{kept}{after}")
+    } else {
+        let rest = after.trim_start().strip_prefix(',').unwrap_or(after);
+        format!("{}{}", &text[..from], rest.trim_start())
     })
 }
 

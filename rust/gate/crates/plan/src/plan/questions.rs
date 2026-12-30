@@ -625,7 +625,7 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
         if line.starts_with('#') {
             let of = |l: &&List| headed(line) && line.contains(&format!("({})", l.page));
             let mut all = every(root).chain([&CHANGE]);
-            page = all.find(|l| of(l)).and_then(|l| l.read(root).ok());
+            page = all.find(of).and_then(|l| l.read(root).ok());
         }
         let asked = page.as_ref().zip(titled(line));
         if let Some(q) = asked.and_then(|(p, n)| p.questions.iter().find(|q| q.n == n)) {

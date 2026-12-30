@@ -229,7 +229,7 @@ fn pairs(spec_dir: &Path, map: &str) -> usize {
     let kept = |t: String| {
         serde_json::from_str::<Value>(&t).ok()?[map]
             .as_object()
-            .map(|o| o.len())
+            .map(serde_json::Map::len)
     };
     texts.filter_map(kept).sum()
 }

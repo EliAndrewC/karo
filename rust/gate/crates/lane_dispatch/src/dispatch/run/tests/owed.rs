@@ -5,6 +5,7 @@
 
 use karo_lane::lane_wake::take_unread_split;
 use serde_json::json;
+use std::fmt::Write as _;
 
 use super::super::{ended, next, notes, owes, DISPATCHED, ENDED};
 use super::{moves_named, repo, run_list, PROGRAM};
@@ -143,7 +144,7 @@ fn a_task_the_pool_s_log_has_closed_owes_nothing_where_its_report_asks_nothing()
     let mut pool = String::new();
     for (n, ((utc, event, tree), state, field, _)) in (1..).zip(cases) {
         let line = json!({"utc": utc, "event": event, "tree": tree});
-        pool.push_str(&format!("{line}\n"));
+        let _ = writeln!(pool, "{line}");
         let report = reports.join(format!("477-T{n}.md"));
         std::fs::write(&report, format!("{state}\n{field}\n")).unwrap();
         let mv = json!({"move": DISPATCHED, "task": format!("477 T{n}"), "run": "u", "pid": 4242, "agent_log": format!("/a/{n}.log"), FIELD: format!("/b{n}"), "marker": "run-x", "report": report.to_string_lossy()});

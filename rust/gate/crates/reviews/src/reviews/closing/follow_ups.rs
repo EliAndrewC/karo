@@ -18,6 +18,7 @@
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
@@ -257,10 +258,10 @@ fn written(
     ];
     fields.extend(kind.fields());
     let one_line = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
-    let held: String = items
-        .iter()
-        .map(|i| format!("- Holds: `{}` - {}\n", i.key, one_line(&i.said)))
-        .collect();
+    let held: String = items.iter().fold(String::new(), |mut folded, i| {
+        let _ = writeln!(folded, "- Holds: `{}` - {}", i.key, one_line(&i.said));
+        folded
+    });
     task_file::written(&fields, &format!("{call}\n\n{held}"))
 }
 

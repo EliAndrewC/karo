@@ -4,7 +4,7 @@ use super::{Code, TOKEN_IS};
 #[test]
 fn a_token_is_read_by_one_engine_and_no_word_is_cut_for_a_string() {
     assert!(karo_text::regex::whole(TOKEN_IS));
-    let code = Code::of(r###"for"\"" ab"c" b"d" br"\" r#"e"f"#"###);
+    let code = Code::of(r##"for"\"" ab"c" b"d" br"\" r#"e"f"#"##);
     let texts: Vec<&str> = code.tokens.iter().map(|t| t.text).collect();
     let wanted = [
         "for",
@@ -13,7 +13,7 @@ fn a_token_is_read_by_one_engine_and_no_word_is_cut_for_a_string() {
         r#""c""#,
         r#"b"d""#,
         r#"br"\""#,
-        r###"r#"e"f"#"###,
+        r##"r#"e"f"#"##,
     ];
     assert_eq!(texts, wanted);
 }

@@ -3,6 +3,7 @@
 use karo_os::iso::utc;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
+use std::fmt::Write as _;
 
 use super::super::super::secs;
 use super::super::super::tests::{put, NOW};
@@ -58,7 +59,10 @@ impl World {
     }
 
     fn transcript(&self, path: &str, lines: &[Value]) {
-        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
         put(&self.dir.join("home/.claude/projects").join(path), &text);
     }
 

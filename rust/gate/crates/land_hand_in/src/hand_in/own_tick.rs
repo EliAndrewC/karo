@@ -142,7 +142,7 @@ pub(super) fn unresearched(hand: &Hand, staged: &[String]) -> String {
     match karo_os::listed::told(&hand.tree, listed, &work) {
         Ok(said) => {
             let said = said.unwrap_or_default();
-            said.lines().map(|s| format!("hand-in: {s}\n")).collect()
+            said.lines().fold(String::new(), |mut folded, s| { let _ = writeln!(folded, "hand-in: {s}"); folded })
         }
         Err(why) => format!("hand-in: the UNRESEARCHED decisions have no task yet, make research-backlog FILE=1 files them - {}\n", why.trim_end()),
     }
@@ -157,7 +157,10 @@ fn settled(hand: &Hand, message: &str, staged: &[String]) -> Result<String, Stri
         .collect();
     let changed = staged.iter().chain(&homes).map(String::as_str);
     let moved = shelf::settle(&hand.tree, changed)?;
-    Ok(moved.iter().map(|m| format!("hand-in: {m}\n")).collect())
+    Ok(moved.iter().fold(String::new(), |mut folded, m| {
+        let _ = writeln!(folded, "hand-in: {m}");
+        folded
+    }))
 }
 
 // The tasks the hand-in `f` of commit message `message` ticks ([`tasks_of`]), none for a build half.

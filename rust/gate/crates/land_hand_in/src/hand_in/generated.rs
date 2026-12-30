@@ -73,9 +73,10 @@ fn write(tree: &Path, base: &str, at: &str, cache: Option<&Path>) -> Result<Gene
         Some(land) => by_own(land, base, &root)?,
         None => refresh_changed(tree, base, &work)?,
     };
-    let rekey = match owed.rows {
-        true => rekeyed(own.as_ref(), base, tree, &work),
-        false => None,
+    let rekey = if owed.rows {
+        rekeyed(own.as_ref(), base, tree, &work)
+    } else {
+        None
     };
     let ruled = refs
         .iter()
@@ -96,21 +97,18 @@ fn write(tree: &Path, base: &str, at: &str, cache: Option<&Path>) -> Result<Gene
 // left behind; None where the project lists no claims to carry. The project's own program is told what the work changes, and asks the rekey
 // only where that can move a row, since it reads every claimed unit.
 fn rekeyed(own: Option<&Land>, base: &str, tree: &Path, work: &Change) -> Option<String> {
-    let (code, said) = match own {
-        Some(land) => {
-            let gate = land.gate();
-            let (root, delta) = (tree.to_string_lossy(), format!("--delta-base={base}"));
-            let args = ["--root", &root, &delta, "rekey"];
-            // the checks' own program answers it
-            let cmd = [&[gate.as_str(), "check", "claims-rekey"], &args[..]].concat();
-            land.run(&cmd, &[]).unwrap_or_else(|why| (1, why))
-        }
-        None => {
-            let named = (LANDING, "claims-rekey");
-            match by_name((tree, tree), named, &[base], &work.0.join("\n")) {
-                Ok(said) => said.map(|said| (said.code, said.out + &said.err))?,
-                Err(why) => (1, why),
-            }
+    let (code, said) = if let Some(land) = own {
+        let gate = land.gate();
+        let (root, delta) = (tree.to_string_lossy(), format!("--delta-base={base}"));
+        let args = ["--root", &root, &delta, "rekey"];
+        // the checks' own program answers it
+        let cmd = [&[gate.as_str(), "check", "claims-rekey"], &args[..]].concat();
+        land.run(&cmd, &[]).unwrap_or_else(|why| (1, why))
+    } else {
+        let named = (LANDING, "claims-rekey");
+        match by_name((tree, tree), named, &[base], &work.0.join("\n")) {
+            Ok(said) => said.map(|said| (said.code, said.out + &said.err))?,
+            Err(why) => (1, why),
         }
     };
     if code == 0 {

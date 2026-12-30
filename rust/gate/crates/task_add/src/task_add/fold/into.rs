@@ -163,7 +163,7 @@ impl Note<'_> {
 }
 
 impl Put for Note<'_> {
-    fn tid(&self) -> &str {
+    fn tid(&self) -> &'static str {
         "the note"
     }
 

@@ -19,7 +19,7 @@ fn a_resume_stays_on_the_account_its_first_start_was_given() {
         &json!({"account": "eli"}),
     );
     let _ = swept(&h);
-    let said = moves_named(&h.common, "run-ended").to_vec();
+    let said = moves_named(&h.common, "run-ended").clone();
     let all = serde_json::to_string(&(said, woke(&h.common))).unwrap();
     assert!(all.contains("builder-account is eli"), "{all}");
     let made = moves_named(&h.common, DISPATCHED);

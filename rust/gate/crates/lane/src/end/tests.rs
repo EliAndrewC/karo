@@ -5,7 +5,6 @@
 // log reading the batch ended and its hand-ins waiting; the fix-up's repair entry closed. Each refusal writes nothing.
 
 use std::collections::BTreeSet;
-use std::path::Path;
 
 use karo_gate_core::ci::fixtures::put;
 use karo_os::tempdir::TempDir;

@@ -76,9 +76,7 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
     let bundle = m.get(1).map_or("", |g| g.as_str()).to_owned();
     let feature = m.get(2).map_or("", |g| g.as_str()).to_owned();
     let task = m.get(3).map_or("", |g| g.as_str());
-    let keys: Vec<String> = if !task.is_empty() {
-        Vec::new()
-    } else {
+    let keys: Vec<String> = if task.is_empty() {
         let text =
             std::fs::read_to_string(Path::new(&bundle).join("blocks.md")).unwrap_or_default();
         BLOCK_KEY
@@ -86,6 +84,8 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
             .map_while(Result::ok)
             .map(|c| c[1].to_owned())
             .collect()
+    } else {
+        Vec::new()
     };
     let mut h =
         json!({"feature": feature, "task": task, "blocks": keys, "t": now, "state": "pending"});

@@ -81,7 +81,7 @@ pub fn median(values: &[f64]) -> Option<f64> {
     let mut v = values.to_vec();
     v.sort_by(f64::total_cmp);
     let n = v.len();
-    (n > 0).then(|| (v[(n - 1) / 2] + v[n / 2]) / 2.0)
+    (n > 0).then(|| f64::midpoint(v[(n - 1) / 2], v[n / 2]))
 }
 
 fn middle_of<'a>(blocks: impl Iterator<Item = &'a Block>, middle: Middle) -> Option<f64> {

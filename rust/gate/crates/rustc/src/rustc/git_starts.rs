@@ -21,6 +21,7 @@
 // PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::json;
@@ -194,7 +195,7 @@ pub(super) fn rows(world: &World, named: &[String]) -> Reply {
             (built, String::new())
         };
         for (module, n, _) in over(&any, &krate, &told) {
-            stdout.push_str(&format!("{krate} {module} {n}\n"));
+            let _ = writeln!(stdout, "{krate} {module} {n}");
         }
         if ran.code != 0 {
             let said = format!(

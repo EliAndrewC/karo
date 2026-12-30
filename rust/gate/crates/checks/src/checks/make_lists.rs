@@ -7,6 +7,7 @@
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_base::diff::{rows, Row};
@@ -118,8 +119,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         Ok(found) => Outcome::refuse(
             found
                 .iter()
-                .map(|f| format!("check-make-lists: {f}\n"))
-                .collect(),
+                .fold(String::new(), |mut folded, f| { let _ = writeln!(folded, "check-make-lists: {f}"); folded }),
         ),
         Err(why) => Outcome::refuse(format!("check-make-lists: {why}\n")),
     }

@@ -368,7 +368,10 @@ fn asked(args: &[String], projects: &Path, now: f64) -> Result<Reply, String> {
         .and_then(|read| Ok((read, search(index, &pattern, since, until)?)))
         .map_err(|e| format!("the index at {}: {e}", index.display()))?;
     if p.has("--out") {
-        let rows: String = found.iter().map(|f| format!("{}\n", json!(f))).collect();
+        let rows: String = found.iter().fold(String::new(), |mut folded, f| {
+            let _ = writeln!(folded, "{}", json!(f));
+            folded
+        });
         std::fs::write(p.text("--out", ""), rows).map_err(|e| format!("OUT: {e}"))?;
     }
     let said = format!("{read} transcripts read on\n");

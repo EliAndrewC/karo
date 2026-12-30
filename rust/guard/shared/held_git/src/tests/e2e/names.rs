@@ -47,9 +47,10 @@ fn answers(real: bool, options: &[&str], given: Option<&str>) -> Vec<String> {
         if let Some(given) = given {
             cmd.env("GIT_CONFIG_PARAMETERS", given);
         }
-        let done = match real {
-            true => cmd.output().unwrap(),
-            false => output(&cmd, "").unwrap(),
+        let done = if real {
+            cmd.output().unwrap()
+        } else {
+            output(&cmd, "").unwrap()
         };
         assert!(done.status.success(), "{words:?}: {done:?}");
         String::from_utf8(done.stdout).unwrap()
@@ -119,9 +120,10 @@ fn a_stop_and_a_rename_are_named_in_quotes_too() {
             cmd.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
             cmd.args(words.split(' '))
                 .env_remove("GIT_CONFIG_PARAMETERS");
-            let done = match real {
-                true => cmd.output().unwrap(),
-                false => output(&cmd, "").unwrap(),
+            let done = if real {
+                cmd.output().unwrap()
+            } else {
+                output(&cmd, "").unwrap()
             };
             String::from_utf8(done.stdout).unwrap()
         };

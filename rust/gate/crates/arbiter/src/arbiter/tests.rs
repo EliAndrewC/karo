@@ -889,21 +889,21 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     }
     // a question for the GM gives it his box alone, which plans nothing (523 T56)
     let boxed = "# Tasks\n\n- [ ] GM review (make gm-reviewed F=1) [lands-open]\n";
-    task_files(&d, boxed);
+    task_files(d, boxed);
     assert!(!spec_owes(d));
-    task_files(&d, "# Tasks\n");
+    task_files(d, "# Tasks\n");
     assert!(spec_owes(d));
     // filed on the GM's approval alone, as 533 was on 2026-12-30 (S3125): its spec is owed once a task or a status stands in it
     let stub = "# 533: t\n\n**Approved**: the GM, 2026-12-30, \"I would indeed like this filed as a feature\"\n\nFiled and not started.\n";
     std::fs::write(d.join("spec.md"), stub).unwrap();
     assert!(spec_owes(d));
-    task_files(&d, boxed);
+    task_files(d, boxed);
     assert!(!spec_owes(d));
     std::fs::write(d.join("spec.md"), format!("{stub}**Status**: Draft\n")).unwrap();
     assert!(spec_owes(d));
     std::fs::write(d.join("spec.md"), "# 533: t\n\nFiled and not started.\n").unwrap();
     assert!(spec_owes(d));
-    task_files(&d, "# Tasks\n");
+    task_files(d, "# Tasks\n");
     // a brief of the dropped trial form (502 T20) owes it as any spec does, still running
     std::fs::write(
         d.join("spec.md"),

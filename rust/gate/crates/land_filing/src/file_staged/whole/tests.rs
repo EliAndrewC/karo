@@ -168,9 +168,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
         write_executable(&launcher, &format!("#!/bin/sh\n{script}\n"));
         brought(&root, &start, &missing)
     };
-    let owed = ask(&format!(
-        "grep -rq '3 mon' specs/open/features/413-amounts || {{ echo 'no year 0001-a | 3 mon | no year'; exit 1; }}"
-    ));
+    let owed = ask("grep -rq '3 mon' specs/open/features/413-amounts || { echo 'no year 0001-a | 3 mon | no year'; exit 1; }");
     let owed = owed.unwrap();
     let ok = owed.len() == 1 && owed[0].starts_with("money-candidates: no year 0001-a | 3 mon");
     assert!(ok, "{owed:?}");

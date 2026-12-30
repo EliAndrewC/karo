@@ -16,6 +16,7 @@
 // The prompts, `miss/corrected.txt` and `miss/again.txt`, and their model are the measured ones, so a change is measured again the same way
 // (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-26T00-50-00Z/`).
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_base::escape::enough;
@@ -350,7 +351,10 @@ fn named(clone: &Path, id: &str, given: &Given) -> Reply {
 fn given_of(row: &Value) -> String {
     let keys = ["list", "q", "task", "to", "sent", "why"];
     let given = keys.iter().filter(|k| !field(row, k).is_empty());
-    given.map(|k| format!(" {k}={}", field(row, k))).collect()
+    given.fold(String::new(), |mut folded, k| {
+        let _ = write!(folded, " {k}={}", field(row, k));
+        folded
+    })
 }
 
 // `make question-misses`: every row, what was answered, and how many were no correction.

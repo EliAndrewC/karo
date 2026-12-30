@@ -185,13 +185,12 @@ pub(super) fn check(root: &Path, delta: Option<&[String]>, problems: &mut Vec<St
     let delta = delta.filter(|d| !unnamed(root, d));
     let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
-        let files: Box<dyn Iterator<Item = (String, String)>> = match delta {
-            Some(delta) => Box::new(changed_files(root, &dir, delta).into_iter()),
-            None => {
-                #[cfg(test)]
-                super::asked("task lines");
-                Box::new(task_files(root, &dir))
-            }
+        let files: Box<dyn Iterator<Item = (String, String)>> = if let Some(delta) = delta {
+            Box::new(changed_files(root, &dir, delta).into_iter())
+        } else {
+            #[cfg(test)]
+            super::asked("task lines");
+            Box::new(task_files(root, &dir))
         };
         for (file, text) in files {
             if !text.contains("changes ") && !text.contains("[rule: ") {

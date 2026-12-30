@@ -10,6 +10,7 @@
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_records::features::review_record::{self, RULES};
@@ -300,10 +301,10 @@ pub(in crate::plan) fn second_look(spec_dir: &Path, keys: &[(String, Option<Stri
     if open.is_empty() {
         return String::new();
     }
-    let asked: String = open
-        .iter()
-        .map(|(id, harm)| format!("- {id}: {}\n", harm.as_str().unwrap_or_default()))
-        .collect();
+    let asked: String = open.iter().fold(String::new(), |mut folded, (id, harm)| {
+        let _ = writeln!(folded, "- {id}: {}", harm.as_str().unwrap_or_default());
+        folded
+    });
     let rest = if new.is_empty() {
         "Rule on nothing else: no aim, no other decision, no other answer.".to_owned()
     } else {

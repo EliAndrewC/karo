@@ -190,7 +190,7 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     let all = all.map(|n| format!("- [ ] {n} [touches: docs/f1.md] one\n"));
     let home = t.path().join("specs/open/features/451-x");
     std::fs::remove_dir_all(home.join("tasks")).unwrap();
-    karo_os::testkit::tasks::put(&home, &all.concat());
+    karo_os::testkit::tasks::put(&home, all.concat());
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "one file"]);
     git(t.path(), &["branch", "-f", "staging"]);

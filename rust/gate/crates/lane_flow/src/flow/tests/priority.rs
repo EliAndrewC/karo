@@ -2,7 +2,7 @@
 // list waits for `develop` to take its line. One whose line `develop` holds starts there, first or not. A hand-in that ticks a task gives
 // its place on the list to the next.
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::git;
 use karo_gate_task_brief::pool_hold::run::prioritize;
 use karo_lane::pool_hold::first;
 use karo_queue::builder_queue::staging_start::staging_start;

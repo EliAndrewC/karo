@@ -43,7 +43,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         assert!(named(held), "{held}");
         // catches a guard file moved to where the look after a script does not go
         let within = |place: &&str| Path::new(&held[1..]).starts_with(place);
-        let held_2 = places().iter().any(|p| within(&p));
+        let held_2 = places().iter().any(within);
         assert!(held_2, "{held}: under no place");
     }
     // by the settings' link, and below the root: held by name, where git is not asked

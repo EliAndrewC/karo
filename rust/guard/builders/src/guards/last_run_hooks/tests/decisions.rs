@@ -146,12 +146,12 @@ fn crates_in_another_order_or_named_twice_are_the_same_ask() {
 fn the_launcher_s_own_variables_are_no_knob_of_a_check() {
     check(
         "knobs",
-        r#"
+        r"
         export KARO_GATE_BUILD=x KARO_GATE_FRESH=/b KARO_GATE_STARTED=/b KARO_GATE_TREE=t KARO_GATE_KEPT=k KARO_RUST_FRESH='' OTHER=1
         knobs
         export KARO_GATE_OWN_BUILD=1 KARO_RUST_FRESH=1 KARO_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r
         echo $(knobs)
-        "#,
+        ",
         &["BUILDER_COVER CRATE DEFER_FORM_OK KARO_GATE_OWN_BUILD KARO_RUST_FRESH KARO_TESTS_X ONLY RUST_OWN"],
     );
 }
@@ -182,13 +182,13 @@ fn the_command_is_told_as_it_can_be_asked_again() {
 fn a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check() {
     check(
         "hand-words",
-        r#"
+        r"
         hand=1
         export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 KARO_GATE_STARTED=1
         PWD=/t
         asked_as builder-done T=T06
         printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\n' | hand_words
-        "#,
+        ",
         &[
             "/t",
             "builder-done",

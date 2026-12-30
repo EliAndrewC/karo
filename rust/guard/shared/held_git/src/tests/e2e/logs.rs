@@ -2,6 +2,7 @@
 // of them, how many, a merge's change of its first parent, commits and files named on stdin -, asked of the real git and of the one in
 // memory. The ids of commits differ between the two, so each is read by its place in the history.
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -49,9 +50,10 @@ fn told(held: bool) -> Vec<(i32, String)> {
             .args(words)
             .env("GIT_COMMITTER_DATE", date)
             .env("GIT_AUTHOR_DATE", date);
-        let done = match held {
-            true => output(&cmd, input).unwrap(),
-            false => karo_os::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+        let done = if held {
+            output(&cmd, input).unwrap()
+        } else {
+            karo_os::spawn::fed(&mut cmd, input.to_owned()).unwrap()
         };
         let out = String::from_utf8(done.stdout).unwrap();
         (done.status.code().unwrap(), out.trim_end().to_owned())
@@ -197,9 +199,10 @@ fn it_counts_a_moved_file_as_the_real_git_does() {
         };
         // each file's lines are its own, so that no other is taken for it
         let text = |n: usize| {
-            (0..9)
-                .map(|l| format!("file {n} line {l}\n"))
-                .collect::<String>()
+            (0..9).fold(String::new(), |mut folded, l| {
+                let _ = writeln!(folded, "file {n} line {l}");
+                folded
+            })
         };
         for (n, (old, _, _)) in moves.iter().enumerate() {
             put(old, &text(n));

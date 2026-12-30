@@ -1,8 +1,6 @@
 // `make lane-stop`'s closing line, printed last and naming both runners, so that the one line `| tail -1` shows does not hide the lane's
 // runner behind the correctness tier's.
 
-use std::path::Path;
-
 use crate::asks::tests::repo;
 use karo_gate_lane_base::check_lock;
 use serde_json::json;

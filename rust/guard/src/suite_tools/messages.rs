@@ -593,7 +593,7 @@ pub fn cli(args: &[String]) -> Reply {
             for (k, m) in &found {
                 rows.insert(
                     k.clone(),
-                    row(&masks, m, "BASELINE", &format!("unreviewed - {why}"), ""),
+                    row(masks, m, "BASELINE", &format!("unreviewed - {why}"), ""),
                 );
             }
             written(

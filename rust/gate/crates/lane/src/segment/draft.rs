@@ -3,6 +3,7 @@
 // each name that no field has, and each error it would meet in a state the lane is not in now ([`format::faults`]). With no draft
 // it reads the switch home's own file.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::Reply;
@@ -30,10 +31,10 @@ pub(crate) fn cli(cwd: &Path, draft: Option<&str>, asks: &dyn Asks) -> Reply {
     let line = format::fill(&text, &super::fields(&common, cwd, asks));
     Reply {
         stdout: line.map(|l| l + "\n").unwrap_or_default(),
-        stderr: faults
-            .iter()
-            .map(|f| format!("status-line: {}: {f}\n", file.display()))
-            .collect(),
+        stderr: faults.iter().fold(String::new(), |mut folded, f| {
+            let _ = writeln!(folded, "status-line: {}: {f}", file.display());
+            folded
+        }),
         code: i32::from(!faults.is_empty()),
     }
 }

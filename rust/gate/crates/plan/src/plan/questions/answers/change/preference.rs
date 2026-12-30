@@ -69,9 +69,10 @@ fn kept(said: Option<&str>) -> Result<Option<Kept>, String> {
     }
     if low.starts_with("rule: ") {
         let named = !rule::cited(open).is_empty();
-        return match PLACED.iter().any(|p| low.contains(p)) {
-            true if named => Ok(Some(Kept::Rule)),
-            _ => told("names no rule, or not how it was placed"),
+        return if PLACED.iter().any(|p| low.contains(p)) && named {
+            Ok(Some(Kept::Rule))
+        } else {
+            told("names no rule, or not how it was placed")
         };
     }
     if low.starts_with("detail: ") && WORDS.is_match(open).unwrap_or(false) {

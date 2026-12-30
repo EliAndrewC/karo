@@ -10,7 +10,6 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -18,7 +17,6 @@ use karo_gate_checks::checks::introduced;
 use karo_gate_core::{delta_base, spec_dir, Reply};
 use karo_records::features::numbered::{numbered, Reader};
 use karo_text::measurements;
-use serde_json::Value;
 
 use super::super::fast_track::agent_tier;
 use super::super::scratch_tree::standing;

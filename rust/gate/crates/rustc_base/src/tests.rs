@@ -74,8 +74,8 @@ fn blanked_text_is_the_code_alone_on_its_own_lines() {
         (r#"f("x\"y") + 1"#, "f(      ) + 1"),
         ("f(\"x", "f(  "),
         (r##"f(r#"x"y"#) + 1"##, "f(        ) + 1"),
-        (r##"f(br"x") + 1"##, "f(b    ) + 1"),
-        (r##"r#"x"##, "    "),
+        (r#"f(br"x") + 1"#, "f(b    ) + 1"),
+        (r#"r#"x"#, "    "),
         // a raw identifier, and an `r` ending a name, open no string
         ("r#type + 1", "r#type + 1"),
         (r#"var"x""#, "var   "),

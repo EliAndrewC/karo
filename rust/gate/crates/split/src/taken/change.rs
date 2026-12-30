@@ -313,7 +313,7 @@ fn imported(code: &Code, first: usize) -> bool {
         }
         match code.tokens[at].within {
             Some(open) if code.said(open) == "{" && code.said(open.wrapping_sub(1)) == "::" => {
-                at = open
+                at = open;
             }
             _ => return false,
         }

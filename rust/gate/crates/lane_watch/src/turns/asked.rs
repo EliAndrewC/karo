@@ -424,8 +424,10 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
     }
     let complained = |k: usize| {
         let of = complaints.iter().filter(move |c| c.0 == k);
-        of.map(|(_, n, s)| format!("  COMPLAINT {}: \"{}\"\n", lines[*n].at, opening(s)))
-            .collect::<String>()
+        of.fold(String::new(), |mut folded, (_, n, s)| {
+            let _ = writeln!(folded, "  COMPLAINT {}: \"{}\"", lines[*n].at, opening(s));
+            folded
+        })
     };
     for (n, ask) in &asks {
         let l = &lines[*n];

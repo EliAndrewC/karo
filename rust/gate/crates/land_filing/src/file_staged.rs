@@ -323,7 +323,10 @@ fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, St
     if !said.refused.is_empty() {
         return Ok(Err(Stop::Register(said.refused)));
     }
-    Ok(Ok(said.told.iter().map(|l| format!("{l}\n")).collect()))
+    Ok(Ok(said.told.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    })))
 }
 
 // What the landing's first pass would refuse of a move of `develop`.

@@ -415,13 +415,14 @@ fn unanswered(
     let archived;
     let section = match host {
         None => own,
-        Some(h) => match open.get(h) {
-            Some(section) => section,
-            None => {
+        Some(h) => {
+            if let Some(section) = open.get(h) {
+                section
+            } else {
                 archived = task_sections(&once::plan_done(dir));
                 archived.get(h).map_or("", String::as_str)
             }
-        },
+        }
     };
     if only.is_some() && !super::super::checklist::says_small_change(section) {
         return Vec::new();

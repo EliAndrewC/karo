@@ -199,7 +199,7 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
         "# X\n\n**Successors**: 450\n",
     );
     let tasks = |home: &str, list: &str| {
-        karo_gate_core::ci::fixtures::task_files(&dir.path().join(home), list)
+        karo_gate_core::ci::fixtures::task_files(&dir.path().join(home), list);
     };
     tasks("specs/open/features/449-x", "- [ ] T1 one\n");
     tasks("specs/open/features/450-y", "- [ ] T1 its own\n");

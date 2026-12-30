@@ -59,7 +59,7 @@ fn ident(root: &Path, name: &str) {
     );
     task_files(
         &root.join("specs/open/features/461-x"),
-        &format!("- [x] T129 {name} built\n"),
+        format!("- [x] T129 {name} built\n"),
     );
     put(
         root,

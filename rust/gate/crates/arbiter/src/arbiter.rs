@@ -263,9 +263,10 @@ fn unit_content_key(root: &Path, unit: &str) -> Result<String, String> {
     let clone = root.to_string_lossy();
     let more = ["content-key", "--clone", &clone, "--map", bare_unit(unit)];
     let said = karo_os::listed::asked(root, one, &more, "")?;
-    match said.ok() {
-        true => Ok(said.out.trim().to_owned()),
-        false => Err(one.failed(&format!("exit {}: {}", said.code, said.err.trim_end()))),
+    if said.ok() {
+        Ok(said.out.trim().to_owned())
+    } else {
+        Err(one.failed(&format!("exit {}: {}", said.code, said.err.trim_end())))
     }
 }
 

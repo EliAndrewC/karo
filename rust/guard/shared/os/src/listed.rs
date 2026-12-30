@@ -292,9 +292,10 @@ fn ended_after(asked: &Command, limit: u32) -> Command {
 // What `listed` printed, given its answer; any exit but 0 is a failure.
 fn printed(listed: &Listed, said: Result<Said, String>) -> Result<String, String> {
     let said = said?;
-    match said.ok() {
-        true => Ok(said.out),
-        false => Err(listed.failed(said.err.trim())),
+    if said.ok() {
+        Ok(said.out)
+    } else {
+        Err(listed.failed(said.err.trim()))
     }
 }
 

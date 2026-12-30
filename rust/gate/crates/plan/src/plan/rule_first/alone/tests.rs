@@ -36,7 +36,7 @@ fn answers() -> String {
 
 fn small() -> (TempDir, PathBuf) {
     let (root, dir) = world();
-    plan_files(&dir, &format!("# Plan\n\n{SMALL}"));
+    plan_files(&dir, format!("# Plan\n\n{SMALL}"));
     (root, dir)
 }
 
@@ -57,7 +57,7 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
     assert!(said.contains("is not judged yet") && said.contains("make decide F=999 T=T01"),);
     let reviewed = is_owed(&dir, "### T01 Quieter\n\n**D1 - x.** y\n", &[]);
     assert!(reviewed.unwrap().contains("apart from any plan review"));
-    let lines = |line: &str| task_files(&dir, &format!("# Tasks\n\n{line}"));
+    let lines = |line: &str| task_files(&dir, format!("# Tasks\n\n{line}"));
     lines("- [ ] T01 [kind: local/map] a roof\n");
     assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]), None);
     lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
@@ -113,13 +113,13 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
 fn past_the_builder_s_tier_nothing_is_asked() {
     let root = repo_at("develop-to-main");
     let dir = root.join("specs/open/features/999-x");
-    task_files(&dir, &format!("# Tasks\n\n{LINE}"));
+    task_files(&dir, format!("# Tasks\n\n{LINE}"));
     plan_files(&dir, SMALL);
     assert_eq!(is_owed(&dir, SMALL, &[]), None);
 }
 
 fn verdict(dir: &Path, ruling: &str) -> Value {
-    let section = super::super::super::sections::task_sections(&whole_plan(&dir));
+    let section = super::super::super::sections::task_sections(&whole_plan(dir));
     let sha = super::answers_sha(
         LINE.trim_end(),
         section.get("T01").map_or("", String::as_str),
@@ -153,7 +153,7 @@ fn a_clear_verdict_on_these_answers_settles_it() {
     of(&clear, who).unwrap();
     assert_eq!(is_owed(&dir, SMALL, &[]), None);
     let changed = LINE.replace("changes A.one", "serves A.two");
-    task_files(&dir, &format!("# Tasks\n\n{changed}"));
+    task_files(&dir, format!("# Tasks\n\n{changed}"));
     assert!(is_owed(&dir, SMALL, &[])
         .unwrap()
         .contains("is not judged yet"));
@@ -201,7 +201,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
                 .stderr
                 .contains("holds none of the questions on a process change")
     );
-    plan_files(&dir, &format!("# Plan\n\n{SMALL}{}", answers()));
+    plan_files(&dir, format!("# Plan\n\n{SMALL}{}", answers()));
     let said = run(&root, &["decide", "999", "T01"]);
     assert!(said.stdout.contains("(its process rule alone, 529 FR-010)"),);
     let file = root.join("v.json");
@@ -226,21 +226,21 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     // a task whose procedure replaces the review: its verdict stands for the same answers, and is asked for on others
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
-    task_files(&dir, &format!("# Tasks\n\n{line}"));
+    task_files(&dir, format!("# Tasks\n\n{line}"));
     let plan = format!("# Plan\n\n### T01 Quieter\n\nx\n{}", answers());
     plan_files(&dir, &plan);
     let stands = run(&root, &["decide", "999", "T01"]);
     assert!(stands.stdout.contains("replaces the plan review"),);
     task_files(
         &dir,
-        &format!(
+        format!(
             "# Tasks\n\n{}",
             line.replace("changes A.one", "serves A.two")
         ),
     );
     let asked = run(&root, &["decide", "999", "T01"]);
     assert!(asked.stdout.contains("(its process rule alone"),);
-    plan_files(&dir, &plan.replace("6. **q**", "6. q"));
+    plan_files(&dir, plan.replace("6. **q**", "6. q"));
     let open = run(&root, &["decide", "999", "T01"]);
     assert!(open.code == 2 && open.stderr.contains("6 taken out of the list"));
     plan_files(&dir, &plan);
@@ -276,7 +276,7 @@ fn a_later_round_judges_the_answers_to_the_verdict_before() {
     assert!(first.contains("\"process_rule\": [...]"));
     let blocked = verdict(&dir, "NOT LEGITIMATE");
     record(&dir, "T01", &blocked, "spec-fidelity").unwrap();
-    plan_files(&dir, &format!("# Plan\n\n{SMALL}{}", answers()));
+    plan_files(&dir, format!("# Plan\n\n{SMALL}{}", answers()));
     let (again, last) = asked();
     assert!(again.contains("OF T01 WAS JUDGED BEFORE") && !again.contains("COMES FIRST"));
     assert!(!again.contains("\"process_rule\": [...]"));
@@ -295,7 +295,7 @@ fn a_later_round_judges_the_answers_to_the_verdict_before() {
     record(&dir, "T01", &said, "spec-fidelity").unwrap();
     // a rule the verdict before never met is searched for
     let changed = LINE.replace("changes A.one", "serves A.two");
-    task_files(&dir, &format!("# Tasks\n\n{changed}"));
+    task_files(&dir, format!("# Tasks\n\n{changed}"));
     let (new, last) = asked();
     assert!(new.contains("COMES FIRST") && last.contains("The verdict: CLEAR."));
     // and so is any where the verdict before kept no search
@@ -321,7 +321,7 @@ fn waits_for_answers_alone(quick: &str) {
     assert!(said.contains("are not answered: make decide"), "{said}");
     let whole = format!("{quick}{}", answers());
     assert_eq!(is_owed(&dir, &whole, &["scripts/x.mk"]), None);
-    let lines = |line: &str| task_files(&dir, &format!("# Tasks\n\n{line}"));
+    let lines = |line: &str| task_files(&dir, format!("# Tasks\n\n{line}"));
     lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
     assert_eq!(is_owed(&dir, quick, &["scripts/x.mk"]), None);
     lines("- [ ] T01 [kind: local/tooling] x\n");
@@ -374,7 +374,7 @@ fn the_arbiter_s_accept_is_the_verdict_the_hand_in_reads() {
         // CLEAR already on these answers: nothing to write
         assert!(accept().rules.is_empty());
         let changed = LINE.replace("changes A.one", "serves A.two");
-        task_files(&dir, &format!("# Tasks\n\n{changed}"));
+        task_files(&dir, format!("# Tasks\n\n{changed}"));
         assert!(is_owed(&dir, SMALL, &[]).is_some());
     }
 }
@@ -406,8 +406,8 @@ fn reviewed(task: &str) -> (TempDir, PathBuf, String) {
         answers()
     );
     let (tmp, dir) = world();
-    plan_files(&dir, &plan.replace("T01", task));
-    task_files(&dir, &format!("# Tasks\n\n{}", LINE.replace("T01", task)));
+    plan_files(&dir, plan.replace("T01", task));
+    task_files(&dir, format!("# Tasks\n\n{}", LINE.replace("T01", task)));
     let section = super::super::super::sections::task_sections(&whole_plan(&dir))[task].clone();
     (tmp, dir, section)
 }
@@ -520,7 +520,7 @@ fn one_change_in_five_is_read_twice_and_either_block_holds_it() {
     // the next round is the first agent's alone, told of what Opus blocked on
     let mended = section.replace("400 T10", "400 T20");
     assert_ne!(mended, section);
-    plan_files(&dir, &format!("# Plan\n\n{mended}"));
+    plan_files(&dir, format!("# Plan\n\n{mended}"));
     let next = prompt(&dir, &dir, "T10", &mended).unwrap();
     assert!(!next.contains("MODEL"), "{next}");
     let at = next.split_whitespace().find(|w| w.ends_with("MANIFEST.md"));
@@ -549,7 +549,7 @@ fn a_second_read_holds_answers_that_make_decide_cleared() {
         "{}\n\n**Mended.** Reasons: it is right now\n",
         section.trim_end()
     );
-    plan_files(&dir, &format!("# Plan\n\n{mended}"));
+    plan_files(&dir, format!("# Plan\n\n{mended}"));
     let mended = super::super::super::sections::task_sections(&whole_plan(&dir))["T10"].clone();
     assert!(mended::settle(&dir, "T10", &mended).unwrap().is_some());
     let asked = prompt(&dir, &dir, "T10", &mended).unwrap();
@@ -601,7 +601,7 @@ fn a_moved_task_is_drawn_by_the_number_it_was_judged_under() {
 fn a_task_built_inside_another_is_judged_by_its_host_s_section() {
     let (_tmp, dir, _) = reviewed("T01");
     let inner = LINE.replace("T01", "T02");
-    task_files(&dir, &format!("# Tasks\n\n{LINE}{inner}"));
+    task_files(&dir, format!("# Tasks\n\n{LINE}{inner}"));
     let built = "Built here: T02 - the same wake";
     let plan =
         whole_plan(&dir).replace("The wake goes.\n", &format!("The wake goes.\n\n{built}\n"));
@@ -626,7 +626,7 @@ fn a_task_built_inside_another_is_judged_by_its_host_s_section() {
     assert_eq!(owes(), None);
 
     let small = plan.replace("The wake goes.\n", "**Small change.** the wake goes.\n\n");
-    plan_files(&dir, &small.replace("400 T01", "400 T07"));
+    plan_files(&dir, small.replace("400 T01", "400 T07"));
     assert_eq!(owes(), None);
 }
 
@@ -642,10 +642,10 @@ fn decide_dispatches_the_rule_of_each_task_built_inside_the_section() {
     let built = "Built here: T02 - the same wake";
     plan_files(
         &dir,
-        &format!("# Plan\n\n{SMALL}\n{built}\n{}{inner}", answers()),
+        format!("# Plan\n\n{SMALL}\n{built}\n{}{inner}", answers()),
     );
     let asks = |second: &str| {
-        task_files(&dir, &format!("# Tasks\n\n{LINE}{second}"));
+        task_files(&dir, format!("# Tasks\n\n{LINE}{second}"));
         let said = run(&root, &["decide", "999", "T01"]);
         assert_eq!(said.code, 0, "{}", said.stderr);
         let of = |t: &str| {

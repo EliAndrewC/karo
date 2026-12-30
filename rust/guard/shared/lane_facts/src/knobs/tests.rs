@@ -194,7 +194,7 @@ fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
     for name in knobs.names() {
         let k = knobs.knob(name).unwrap();
         assert_eq!(k.takes(&k.default), Ok(()));
-        let projects = its(&name) && file.get(&name).is_none();
+        let projects = its(name) && file.get(name).is_none();
         let held = !k.sets.is_empty() || projects;
         assert!(held, "{name} says nothing of what it sets");
     }
@@ -205,7 +205,7 @@ fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
         .contains("483 T55"));
     let built: Value = serde_json::from_str(BUILT_IN).unwrap();
     for (name, row) in built.as_object().unwrap() {
-        if its(&name) && file.get(name).is_none() {
+        if its(name) && file.get(name).is_none() {
             continue;
         }
         for part in ["takes", "default"] {
@@ -416,7 +416,7 @@ fn misplaced(tree: &Path) -> Vec<String> {
         let k = knobs.knob(name).unwrap();
         let page = tree.join(SHEETS).join(format!("{name}.md")).exists();
         // a setting of a project's own, which this tree's list leaves to it
-        if its(&name) && k.sets.is_empty() {
+        if its(name) && k.sets.is_empty() {
             continue;
         }
         match k.place {

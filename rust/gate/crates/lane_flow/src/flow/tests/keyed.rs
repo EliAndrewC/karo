@@ -4,7 +4,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_land_filing::file_staged::file_committed;
 
 use super::hand_in::filed;
-use super::{handed, World, DEVELOP, SPEC, STAGING};
+use super::{handed, World, DEVELOP, STAGING};
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 // A builder's work and a filing on `staging` meanwhile each add a row to the guard messages' verdicts and an entry to a queue, at one place

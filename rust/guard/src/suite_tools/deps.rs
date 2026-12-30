@@ -16,6 +16,7 @@
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::LazyLock;
@@ -540,7 +541,7 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
         ("--check", 1) => {
             let bad = check::problems(tree);
             let n = bad.len();
-            let stderr: String = bad.iter().map(|b| format!("deps --check: {b}\n")).collect();
+            let stderr: String = bad.iter().fold(String::new(), |mut folded, b| { let _ = writeln!(folded, "deps --check: {b}"); folded });
             if n > 0 {
                 return Reply { stdout: String::new(), stderr, code: 1 };
             }

@@ -61,7 +61,7 @@ fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
             "tasks/F476.T05.md",
             "once R0 lands:",
             "(waits: R0 lands)",
-        )
+        );
     };
     assert_eq!(pushed(reworded), quiet);
     // a plan's roll-over: the finished section and its box to the archive, then both folded into parts
@@ -87,8 +87,8 @@ fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
     // a task filed, its section the unfilled stub
     let filed = |d: &Path| {
         karo_os::testkit::tasks::add(d, "- [ ] T06 the well\n");
-        let plan = whole_plan(&d);
-        plan_files(&d, format!("{plan}\n{}", stubs("T06")[0]));
+        let plan = whole_plan(d);
+        plan_files(d, format!("{plan}\n{}", stubs("T06")[0]));
     };
     assert_eq!(pushed(filed), quiet);
 }
@@ -123,7 +123,7 @@ fn a_tick_or_a_changed_section_of_an_unreviewed_feature_still_asks_its_review() 
 #[test]
 fn a_checked_in_record_is_no_review_of_a_pushed_feature() {
     let ticked = |d: &Path| {
-        let plan = whole_plan(&d);
+        let plan = whole_plan(d);
         let review = current(&[], "CLEAR", &plan).to_string();
         std::fs::write(d.join("plan-review.json"), review).unwrap();
         relist(d, "- [ ] T05", "- [x] T05");

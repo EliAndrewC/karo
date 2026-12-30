@@ -15,6 +15,7 @@
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -411,7 +412,7 @@ fn without(whole: &str, is: &dyn Fn(&str, &str) -> bool) -> (String, Vec<String>
         }
         let (text, some) = cut(&part, &|name| is(dir, name));
         if some {
-            out.push_str(&format!("{l}\n{text}"));
+            let _ = write!(out, "{l}\n{text}");
         } else {
             gone.push(dir.to_owned());
         }
@@ -452,7 +453,7 @@ fn cut(part: &[&str], is: &dyn Fn(&str) -> bool) -> (String, bool) {
             (going, went) = (false, 0);
             if now > 0 {
                 let (was, is) = (format!("; {count} failed"), format!("; {now} failed"));
-                out.push_str(&format!("{}\n", l.replacen(&was, &is, 1)));
+                let _ = writeln!(out, "{}", l.replacen(&was, &is, 1));
             }
             continue;
         } else if l.strip_prefix("    ").is_some_and(|n| !going && is(n)) {

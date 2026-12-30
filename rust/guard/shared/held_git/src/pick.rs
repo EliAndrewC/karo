@@ -173,9 +173,10 @@ impl Repo {
         let path = std::iter::once(first)
             .chain(dirty)
             .find(|p| work.contains_key(*p))?;
-        let whose = match self.index.contains_key(path) {
-            true => "Your local changes to the following files",
-            false => "The following untracked working tree files",
+        let whose = if self.index.contains_key(path) {
+            "Your local changes to the following files"
+        } else {
+            "The following untracked working tree files"
         };
         Some((path.clone(), whose))
     }
@@ -227,7 +228,7 @@ impl Repo {
         let subject = c.message.lines().next().unwrap_or_default();
         refused(
             1,
-            &format!("error: could not apply {}... {subject}", &c.id[..7]),
+            format!("error: could not apply {}... {subject}", &c.id[..7]),
         )
     }
 

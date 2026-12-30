@@ -18,6 +18,7 @@
 // task, and a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
 
 use std::collections::HashSet;
+use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -256,7 +257,10 @@ fn stands(top: &Path, path: &str) -> bool {
 
 fn refusal(met: &Met) -> String {
     let shown = met.files.iter().take(SHOWN);
-    let mut list: String = shown.map(|f| format!("  {f}\n")).collect();
+    let mut list: String = shown.fold(String::new(), |mut folded, f| {
+        let _ = writeln!(folded, "  {f}");
+        folded
+    });
     if met.files.len() > SHOWN {
         list += &format!("  and {} more\n", met.files.len() - SHOWN);
     }

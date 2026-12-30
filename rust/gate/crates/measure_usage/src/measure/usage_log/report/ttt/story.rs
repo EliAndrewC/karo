@@ -606,15 +606,12 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             moments.push((secs, on.collect()));
         }
         let row = main.map(|m| name(&m.step, &m.make));
-        match told_as.last_mut().filter(|l| l.0 == row) {
-            Some(last) => {
-                last.1 += secs;
-                last.3[1] = main.map_or("", |m| m.step.as_str());
-            }
-            None => {
-                let (make, step) = main.map_or(("", ""), |m| (&m.make, &m.step));
-                told_as.push((row, secs, make, [step; 2]));
-            }
+        if let Some(last) = told_as.last_mut().filter(|l| l.0 == row) {
+            last.1 += secs;
+            last.3[1] = main.map_or("", |m| m.step.as_str());
+        } else {
+            let (make, step) = main.map_or(("", ""), |m| (&m.make, &m.step));
+            told_as.push((row, secs, make, [step; 2]));
         }
     }
     out.sides = side_by_side(&moments);

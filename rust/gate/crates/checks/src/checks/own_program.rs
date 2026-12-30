@@ -1,6 +1,7 @@
 // The checks of the project's own work, each a program it lists by name in `.settings/project/checks.toml`: `karo-gate check <name>` starts it.
 // The gate is built on none of them.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_os::listed::named;
@@ -30,7 +31,10 @@ pub(super) fn answered(
     let said = named(root, (CHECKS, name), rest).map_err(|why| refused(&why))?;
     let Some(said) = said else {
         let all = read(root, CHECKS).unwrap_or_default();
-        let names: String = all.iter().map(|l| format!(" | {}", l.name)).collect();
+        let names: String = all.iter().fold(String::new(), |mut folded, l| {
+            let _ = write!(folded, " | {}", l.name);
+            folded
+        });
         return Err(refused(&format!(
             "usage: karo-gate check {OWN}{names} [args]"
         )));

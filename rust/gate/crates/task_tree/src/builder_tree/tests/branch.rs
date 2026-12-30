@@ -3,8 +3,6 @@
 // said where git cannot make it, and a batch's fix-up named by its repair or its batch. The hand-ins that read the branch are
 // `task_brief`'s `builder_done/tests/e2e.rs`.
 
-use std::path::Path;
-
 use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, layout_world};

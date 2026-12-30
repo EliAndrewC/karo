@@ -196,19 +196,16 @@ fn looped<'a>(p: &Program<'a>, i: usize, open: Option<usize>) -> Option<Loop<'a>
         .filter(|t| name(t))
         .collect();
     let from = within + 2;
-    let (over, scope) = match scope {
-        Some(scope) => {
-            let until = ["for", "if"]
-                .iter()
-                .filter_map(|w| next(mask, (from, end), w))
-                .min();
-            ((from, until.unwrap_or(end)), scope)
-        }
-        None => {
-            let colon = split(mask, (from, end), b":")[0].1;
-            (colon < end).then_some(())?;
-            ((from, colon), p.body_of(i, colon))
-        }
+    let (over, scope) = if let Some(scope) = scope {
+        let until = ["for", "if"]
+            .iter()
+            .filter_map(|w| next(mask, (from, end), w))
+            .min();
+        ((from, until.unwrap_or(end)), scope)
+    } else {
+        let colon = split(mask, (from, end), b":")[0].1;
+        (colon < end).then_some(())?;
+        ((from, colon), p.body_of(i, colon))
     };
     Some(Loop {
         at: i,

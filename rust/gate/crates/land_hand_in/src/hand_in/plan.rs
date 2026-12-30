@@ -81,7 +81,10 @@ fn histories_rolled(tree: &Path) -> Result<String, String> {
     let args = ["diff", "--cached", "--name-only", "HEAD", "--", under];
     let changed = super::must(tree, &args)?;
     let said = history_parts::rolled(tree, changed.lines())?;
-    Ok(said.iter().map(|l| format!("hand-in: {l}\n")).collect())
+    Ok(said.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "hand-in: {l}");
+        folded
+    }))
 }
 
 // The crates' row indexes rolled over by topic: for each `rust/gate/crates/<crate>/CLAUDE.md` or `guide/` part the work changed

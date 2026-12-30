@@ -156,7 +156,7 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
     let mut words: Vec<&str> = line.split_whitespace().collect();
     // the processor seconds of each, more than none since each read the tree by git
     assert_eq!(words.remove(9), "--cpu", "{line}");
-    let cpu = words.remove(9).split(',').map(|s| s.parse::<f64>());
+    let cpu = words.remove(9).split(',').map(str::parse::<f64>);
     assert!(cpu.map(Result::unwrap).all(|s| s > 0.0), "{line}");
     let whose = ["--src", "gate", "--make", "builder-checks"];
     assert_eq!(

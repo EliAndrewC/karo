@@ -16,6 +16,12 @@ type Made<T> = (Instant, String, T);
 // The answers of one question, by the place each was asked of.
 pub struct Lasting<T>(Mutex<BTreeMap<PathBuf, Made<T>>>);
 
+impl<T: Clone> Default for Lasting<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl<T: Clone> Lasting<T> {
     // None kept yet.
     #[must_use]

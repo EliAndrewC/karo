@@ -18,6 +18,7 @@ use karo_gate_core::record::repo::utc_now;
 use karo_gate_task_brief::pool_hold::run::prioritize;
 use karo_queue::builder_queue::called_out;
 use karo_text::py_text::strip;
+use std::fmt::Write as _;
 
 use crate::tick::Env;
 use crate::{reply, Reply};
@@ -117,10 +118,9 @@ pub(super) fn put(
     let number = karo_text::names::key_of(&dir);
     let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
     if put.code == 0 {
-        said.stdout
-            .push_str(&format!("task-add: its place{why} - {}", put.stdout));
+        let _ = write!(said.stdout, "task-add: its place{why} - {}", put.stdout);
     } else {
-        said.stderr.push_str(&format!("task-add: {tid} filed, but given no place on the priority's list - {}make prioritize T={tid} F={number} puts it first\n", put.stderr));
+        let _ = writeln!(said.stderr, "task-add: {tid} filed, but given no place on the priority's list - {}make prioritize T={tid} F={number} puts it first", put.stderr);
     }
     said
 }

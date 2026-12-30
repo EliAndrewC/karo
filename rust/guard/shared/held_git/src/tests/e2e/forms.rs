@@ -255,9 +255,10 @@ fn a_tree_made_by_hand_answers_as_the_real_one_does() {
             cmd.arg("-C").arg(dir);
             cmd.args(["-c", "user.name=t", "-c", "user.email=t@t"])
                 .args(words);
-            let done = match held {
-                true => output(&cmd, input).unwrap(),
-                false => karo_os::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+            let done = if held {
+                output(&cmd, input).unwrap()
+            } else {
+                karo_os::spawn::fed(&mut cmd, input.to_owned()).unwrap()
             };
             let out = String::from_utf8(done.stdout).unwrap();
             (done.status.code().unwrap(), out.trim_end().to_owned())
@@ -334,9 +335,10 @@ fn an_index_file_given_is_the_one_read_and_written() {
             if own {
                 cmd.env("GIT_INDEX_FILE", &index);
             }
-            let done = match real {
-                true => cmd.output().unwrap(),
-                false => output(&cmd, "").unwrap(),
+            let done = if real {
+                cmd.output().unwrap()
+            } else {
+                output(&cmd, "").unwrap()
             };
             let said = String::from_utf8(done.stdout).unwrap();
             (done.status.success(), said.trim_end().to_owned())

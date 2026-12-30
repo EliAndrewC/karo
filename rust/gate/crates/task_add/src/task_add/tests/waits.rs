@@ -100,7 +100,7 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
     );
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     let tasks = super::listed(&root);
-    let line = format!("- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] the cap (waits: 2999-01-01T00:00Z)\n");
+    let line = "- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] the cap (waits: 2999-01-01T00:00Z)\n".to_string();
     assert!(tasks.contains(&line), "{tasks}");
 }
 

@@ -1,6 +1,7 @@
 // The prompt's readings are made beside the session and kept: what a prompt takes from them, what it reads itself, and what is done
 // where none come.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -20,7 +21,10 @@ fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
         row("dated", "1970-01-01T00:00"),
         row("in hand", "1970-01-01T00:00"),
     ];
-    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    let text: String = rows.iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "{r}");
+        folded
+    });
     std::fs::write(d.join(".git/karo-owed.jsonl"), text).unwrap();
     let owed = json!({"ask:x": {"kind": "ask", "t": 1.0}});
     std::fs::write(d.join(".git/arbiter-owed.json"), owed.to_string()).unwrap();
@@ -140,7 +144,10 @@ fn the_stop_goes_by_the_kept_reading_of_a_condition_and_reads_a_date_itself() {
         ),
         row("dated", "1970-01-01T00:00"),
     ];
-    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    let text: String = rows.iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "{r}");
+        folded
+    });
     std::fs::write(d.join(".git/karo-owed.jsonl"), text).unwrap();
     let late = remind(&d, 1_000_000, "", &latest(&d, ""));
     assert_eq!(late.len(), 1);

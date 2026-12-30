@@ -13,6 +13,7 @@
 //
 // A report that cannot be written is said, and refuses the hand-in, or for a moot repair the tick alone.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_records::features::archive::stage_paths;
@@ -126,7 +127,10 @@ pub fn finish(root: &Path, dir: &Path, write: Writer) -> Result<String, String> 
         [format!("{}/tasks.md", place_of(dir).1).as_str()],
     )?);
     said.push(format!("{name} closed: its last open task moved away"));
-    Ok(said.iter().map(|s| format!("task-move: {s}\n")).collect())
+    Ok(said.iter().fold(String::new(), |mut folded, s| {
+        let _ = writeln!(folded, "task-move: {s}");
+        folded
+    }))
 }
 
 #[cfg(test)]

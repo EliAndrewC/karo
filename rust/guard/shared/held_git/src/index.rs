@@ -80,12 +80,12 @@ impl Repo {
         if text != OWN {
             let held = self.aside.get(&text).cloned();
             (self.index, self.stages) = held.unwrap_or_else(|| {
-                let tree = match text.is_empty() {
-                    true => Tree::new(),
-                    false => self
-                        .files_of(&text)
+                let tree = if text.is_empty() {
+                    Tree::new()
+                } else {
+                    self.files_of(&text)
                         .expect("an index written here")
-                        .into_owned(),
+                        .into_owned()
                 };
                 (tree, BTreeMap::new())
             });

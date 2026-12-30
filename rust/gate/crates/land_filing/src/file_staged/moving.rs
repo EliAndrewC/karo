@@ -2,7 +2,7 @@
 
 use karo_gate_core::blobs;
 
-use super::*;
+use super::{carried, git, lines, must, must_raw, own_merge, replay, short, Path, Stop, STAGING};
 
 // What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
 pub(super) const UNDER: &str = "moved under the filing";
@@ -157,7 +157,7 @@ pub(super) fn brought(
         ))),
         Err(stop) => {
             onto(tree, tip, head)?;
-            Ok(own_merge::merged(tree, head, tip, &subject)?.map_or(Err(stop), Ok))
+            Ok(own_merge::merged(tree, head, tip, &subject)?.ok_or(stop))
         }
     }
 }

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::super::{run, Settings};
-use super::{read, world};
+use super::world;
 use crate::held::unborn;
 
 // Why the move of 9001 into 9002 stopped, 9002 filled to `fill` and each further successor claimed by `claim`, from the features'

@@ -2,6 +2,7 @@
 
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
+use std::fmt::Write as _;
 
 use super::super::{stamp, Finding};
 use super::{found, log_dir, named, stall, tally, Places, KIND, OUTSIDE, QUIET_S, SLOW_S};
@@ -49,7 +50,10 @@ fn samples(d: &TempDir, all: &[(f64, f64, f64)]) {
 fn check(d: &TempDir, rows: &str, lines: &[Value], now: f64) -> Option<Finding> {
     std::fs::create_dir_all(d.join("karo-lane")).unwrap();
     std::fs::write(d.join("stop-timing.tsv"), rows).unwrap();
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
     std::fs::write(d.join("t.jsonl"), text).unwrap();
     let transcript = d.join("t.jsonl");
     let p = Places {

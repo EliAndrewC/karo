@@ -259,7 +259,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         (&shut, "- [ ] T5 left open, never read\n"),
     ] {
         std::fs::create_dir_all(dir).unwrap();
-        karo_gate_core::ci::fixtures::task_files(&dir, tasks);
+        karo_gate_core::ci::fixtures::task_files(dir, tasks);
     }
     std::fs::write(
         shut.join("spec.md"),

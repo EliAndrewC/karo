@@ -155,16 +155,13 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // an unfilled stub with more under the task's headings is filled in; a stub alone, reviewed, carries a verdict
     plan_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("{}### T02 Notes\n\nmore\n", stub("T02", false)),
+        format!("{}### T02 Notes\n\nmore\n", stub("T02", false)),
     );
     let more = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(more
         .stderr
         .contains("T02's plan section has been filled in"));
-    plan_files(
-        &root.join("specs/open/features/9001-x"),
-        &stub("T02", false),
-    );
+    plan_files(&root.join("specs/open/features/9001-x"), stub("T02", false));
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
@@ -272,10 +269,7 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
 fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
     let root = root_of(&dir);
-    plan_files(
-        &root.join("specs/open/features/9001-x"),
-        &stub("T02", false),
-    );
+    plan_files(&root.join("specs/open/features/9001-x"), stub("T02", false));
     let held = karo_text::builder_pool::Tree {
         tree: root.clone(),
         feature: "9001".to_owned(),
@@ -323,10 +317,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         git(&root, &["commit", "-qm", message]);
         git(&root, &["rev-parse", "HEAD"])
     };
-    plan_files(
-        &root.join("specs/open/features/9001-x"),
-        &stub("T02", false),
-    );
+    plan_files(&root.join("specs/open/features/9001-x"), stub("T02", false));
     let first = build("scripts/c.py", "9001 T02 and a deadlock: built by hand");
     let landing = "  T02's code is carried in the clone (the commit \"9001 T02 and a deadlock: built by hand\", since origin/main): a task with code closes by a landing - make land F=9001 T=T02\n";
     // no staging, then a staging without the commit
@@ -531,7 +522,7 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_refus
     let tasks = karo_records::features::tasks::open_text(&d).unwrap();
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
+        format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
     );
     let plan = format!("# plan\n\n{MARK}\n- `plan/01-t10.md`\n{END}\n\n## T99 - the close\n");
     // a task's filled section is in its own file; the stub stands as a plan from before the task was a file holds it

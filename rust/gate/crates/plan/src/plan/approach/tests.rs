@@ -10,8 +10,8 @@ use serde_json::json;
 use super::super::tests::{git, repo};
 use super::{
     apart, best, future_refusal, future_stamps, heading, in_flight, in_lines, owe, owe_all,
-    owed_entries, parse_utc, part_items, re, refusal, refusal_of, ruled, ruled_for, split_items,
-    unanswered, written_in, Whose,
+    owed_entries, parse_utc, part_items, re, refusal, refusal_of, ruled, ruled_for, written_in,
+    Whose,
 };
 
 const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. Repeated failure to achieve a goal\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";

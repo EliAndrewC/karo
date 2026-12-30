@@ -86,7 +86,10 @@ fn each_builders_waits_are_summed_on_the_side_they_began_in() {
         scratch,
         unnamed,
     ];
-    let text: String = all.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = all.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
     write(
         &w,
         "karo-events/a.jsonl",

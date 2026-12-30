@@ -24,7 +24,7 @@ pub(super) fn world(tag: &str, rule: &str) -> TempDir {
     std::fs::create_dir_all(root.join(HOME)).unwrap();
     task_files(
         &root.join(HOME),
-        &format!("# Tasks\n\n- [ ] T01 [rule: {rule}] a\n- [ ] T02 [questions: Aim] b\n"),
+        format!("# Tasks\n\n- [ ] T01 [rule: {rule}] a\n- [ ] T02 [questions: Aim] b\n"),
     );
     commit(&root);
     based(&root);
@@ -364,7 +364,7 @@ fn the_trigger_a_refusal_gives_is_taken_whole_by_the_next_run() {
     assert!(why.contains("`\"ongoing\": true` in its trigger"), "{why}");
     // the form as it is printed, its third figure and its mark filled in, on figures that read as times
     let form = &why[why.find("{\"kind\"").unwrap()..];
-    let form = &form[..form.find("}; ").unwrap() + 1];
+    let form = &form[..=form.find("}; ").unwrap()];
     let form = form.replace("<either form>", "\"by_hand\": \"x\", \"no_command\": \"y\"");
     let form = form.replace(
         "<true for a time in seconds or minutes, else false>",

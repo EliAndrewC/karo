@@ -163,7 +163,7 @@ fn with_perf(tag: &str) -> (crate::told::Told, PathBuf, Env) {
     let (dir, root, e, _tree) = queued(tag);
     task_files(
         &root.join("specs/open/features/9001-x"),
-        &format!(
+        format!(
             "{}- [ ] T06 [perf] the faster gate\n",
             TASKS.replace("[measurement] ", "")
         ),

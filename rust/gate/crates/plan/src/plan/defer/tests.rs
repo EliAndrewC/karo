@@ -26,11 +26,11 @@ fn at(root: &Path, name: &str, found: &str) -> PathBuf {
 
 // The plan recorded CLEAR, then its block changed, so `make plan-delta` lints it.
 fn cleared_then_changed(root: &Path, dir: &Path, number: &str) {
-    let text = whole_plan(&dir);
+    let text = whole_plan(dir);
     let src = write_json(root, "w.json", &current(&[], "CLEAR", &text));
     let got = run(root, &["record", number, &src, "--as", "spec-fidelity"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    plan_files(&dir, text.replace("by the kitchen", "by the kitchen door"));
+    plan_files(dir, text.replace("by the kitchen", "by the kitchen door"));
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.

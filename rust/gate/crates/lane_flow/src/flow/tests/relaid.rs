@@ -8,7 +8,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_records::features::lookup::{self, At};
 use karo_records::features::task_turned;
 
-use super::{handed, World, SPEC, STAGING, WORK};
+use super::{handed, World, STAGING, WORK};
 
 const OLD: &str = "specs/498-a";
 const HOME: &str = "specs/open/features/498-a";

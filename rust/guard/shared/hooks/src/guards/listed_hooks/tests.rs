@@ -1,6 +1,5 @@
 // Tests of the guards a project hands over: each project is a scratch repository whose list names a shell script.
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -9,11 +8,12 @@ use super::{asked_at, decide, dropped, judge, GUARD};
 use crate::protocol::{run, Answer, Event, Guard};
 use karo_os::session::Session;
 use karo_os::tempdir::TempDir;
+use karo_os::testkit::write_executable;
 
 fn put(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, text).unwrap();
-    std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // never written by this process: a script it holds open is "Text file busy" when another test's child starts
+    write_executable(at, text);
 }
 
 // A repository whose `guards.toml` is `list` and whose program `tools/guard` is the shell script `does`.

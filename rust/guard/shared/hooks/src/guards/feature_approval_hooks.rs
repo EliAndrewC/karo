@@ -116,7 +116,7 @@ pub fn approved_alone(d: &Path) -> bool {
 // Whether the feature at `d` has a task: the GM's review box alone is none.
 #[must_use]
 pub fn planned(d: &Path) -> bool {
-    karo_records::features::spec_dir::has_tasks(&d)
+    karo_records::features::spec_dir::has_tasks(d)
         && !karo_records::features::tasks::all_text(d).is_ok_and(|t| gm_box_alone(&t))
 }
 

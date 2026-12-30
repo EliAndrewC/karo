@@ -12,7 +12,7 @@ pub mod ledger;
 pub mod ledger_passes;
 pub mod note_marks;
 
-use karo_gate_reviews::reviews::*;
+use karo_gate_reviews::reviews::{clone_kept, clone_lock, git, gitdir, gm_review, py_path, reply};
 
 #[cfg(test)]
 use karo_gate_review_worlds as tests;

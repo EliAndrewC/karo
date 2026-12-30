@@ -5,6 +5,7 @@
 // cannot stand yet. A section nobody has begun is passed over: its builder knows it is owed. A build half is not known here, as the pool's
 // log alone says it and is too long to read at every check; the line says so.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_plan::plan::questions::{aims_refusal, refusal};
@@ -123,8 +124,7 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
         whys.extend(section_owes(root, &dir, task));
     }
     let told: String = whys.iter()
-        .map(|why| format!("check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}\n"))
-        .collect();
+        .fold(String::new(), |mut folded, why| { let _ = writeln!(folded, "check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}"); folded });
     // past the builder's review tier no section is written
     let planned = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());

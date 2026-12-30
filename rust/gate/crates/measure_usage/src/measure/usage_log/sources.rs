@@ -221,7 +221,7 @@ pub fn again(
     hours: &[f64],
     now: u64,
 ) -> Result<Vec<String>, String> {
-    let whole = |h: &&f64| hour_of(**h).total_cmp(*h).is_eq() && over(**h, secs(now));
+    let whole = |h: &&f64| hour_of(**h).total_cmp(h).is_eq() && over(**h, secs(now));
     if let Some(bad) = hours.iter().find(|h| !whole(h)) {
         let at = utc_of(*bad);
         return Err(format!(

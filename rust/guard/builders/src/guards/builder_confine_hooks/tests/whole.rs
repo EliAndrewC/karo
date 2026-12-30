@@ -3,6 +3,7 @@
 // orders read, a read piped on or written away, the escapes, the main session and a bar of 0 pass.
 
 use serde_json::json;
+use std::fmt::Write as _;
 
 use super::super::whole::{globbed, read as read_of, FILES};
 use super::{put, refusal, World};
@@ -370,9 +371,10 @@ fn the_refusal_lists_a_rust_files_functions_with_their_lines() {
     );
     // many functions of long names, in the two most read of three files
     let long = "a_test_whose_name_is_a_sentence_of_the_kind_we_write_here_always";
-    let many: String = (0..90)
-        .map(|n| format!("fn t{n}_{long}() {{\n    x();\n}}\n"))
-        .collect();
+    let many: String = (0..90).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "fn t{n}_{long}() {{\n    x();\n}}");
+        folded
+    });
     for name in ["m.rs", "n.rs", "o.rs"] {
         put(&w.tree.join("src").join(name), &many);
     }

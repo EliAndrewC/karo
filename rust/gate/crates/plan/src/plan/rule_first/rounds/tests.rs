@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::super::super::record::{record, record_blocks, record_task};
 use super::super::super::sections::{block_digest, blocks, digest, task_sections};
-use super::super::tests::{put, row, world};
+use super::super::tests::{row, world};
 use super::accepted;
 
 const WHO: &str = "spec-fidelity";
@@ -49,7 +49,7 @@ fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
     // the answers mended, and the verdict on the blocks of the plan
     plan_files(
         &dir,
-        &plan().replace("Answer**: changes", "Answer**: serves"),
+        plan().replace("Answer**: changes", "Answer**: serves"),
     );
     let named: serde_json::Map<String, Value> = blocks(&plan())
         .into_iter()

@@ -10,6 +10,8 @@
 // The wrappers a command can stand behind, which a reader of its command word reads past (`tree::HEAD_WRAPPERS`). `xargs` runs the
 // program after its own options with words from its input appended, which no reader here can know. `flock` runs it after its
 // options and its lock file; `flock <fd>` and `flock <file> -c <string>` run no command word.
+use std::fmt::Write as _;
+
 pub const WRAPPERS: &[&str] = &[
     "sudo", "nohup", "setsid", "env", "command", "exec", "time", "nice", "builtin", "timeout",
     "xargs", "flock", "stdbuf", "ionice",
@@ -43,7 +45,12 @@ pub fn wrapper_text(wrapper: &str) -> String {
     let mut options = String::new();
     if let Some((_, short, attached, long)) = VALUED.iter().find(|v| v.0 == wrapper) {
         // a word's letters up to the first that takes a value, or a long option's name
-        let long: String = long.split_whitespace().map(|l| format!("|-{l}")).collect();
+        let long: String = long
+            .split_whitespace()
+            .fold(String::new(), |mut folded, l| {
+                let _ = write!(folded, "|-{l}");
+                folded
+            });
         options = format!(r"-(?:[^{short}{attached}\s-]*[{short}]{long})\s+\S+\s+|");
     }
     let word = if POSITIONAL.contains(&wrapper) {

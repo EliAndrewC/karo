@@ -348,12 +348,11 @@ fn refused(common: &Path, s: &Stopped) -> bool {
 
 // Whether the session holds `s` (`make pool-hold`): its repair by its id, else one of its tasks.
 fn kept_back(on_hold: &[karo_lane::pool_hold::Held], s: &Stopped) -> bool {
-    let names: Vec<String> = match s.brief["repair"].as_str() {
-        Some(r) => vec![r.to_owned()],
-        None => {
-            let named = |t: &String| format!("{} {t}", s.tree.feature);
-            s.tree.tasks.iter().map(named).collect()
-        }
+    let names: Vec<String> = if let Some(r) = s.brief["repair"].as_str() {
+        vec![r.to_owned()]
+    } else {
+        let named = |t: &String| format!("{} {t}", s.tree.feature);
+        s.tree.tasks.iter().map(named).collect()
     };
     names
         .iter()

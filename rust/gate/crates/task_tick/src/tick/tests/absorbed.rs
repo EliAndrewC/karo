@@ -105,7 +105,7 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
     // a task no section names is asked as before: its own Approach block
     plan_files(
         &root.join("specs/open/features/9001-x"),
-        &plan.replace("Built here: T05 - the half it absorbed\n\n", ""),
+        plan.replace("Built here: T05 - the half it absorbed\n\n", ""),
     );
     assert!(!first(&["T05"])[0].refusal.contains("built inside"));
 }
@@ -129,7 +129,7 @@ fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
         serde_json::json!({"tasks": {"T01": {"verdict": "CLEAR", "section_sha256": digest}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
-        &review.to_string(),
+        review.to_string(),
     );
     let refusal = || first_of(&root, &["T01", "T05"]).remove(1).refusal;
     let said = refusal();
@@ -179,7 +179,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
             .remove("T01")
             .unwrap();
     let digest = karo_base::sha256::hex(sec.as_bytes());
-    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
     );
     let mut ro = std::fs::metadata(d.join("plan.md")).unwrap().permissions();
     ro.set_readonly(true);
@@ -217,7 +217,7 @@ fn a_task_built_inside_a_host_that_owes_no_review_is_not_refused_for_its_verdict
         let list = format!("{line}### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** {last}\n\n");
         plan_files(
             &root.join("specs/open/features/9001-x"),
-            &plan.replace(line, &list),
+            plan.replace(line, &list),
         );
         first_of(&root, &["T01", "T05"]).remove(1).refusal
     };

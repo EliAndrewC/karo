@@ -3,6 +3,7 @@
 
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_records::ledger::folder::{head, CAP, DIR};
+use std::fmt::Write as _;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
@@ -18,8 +19,7 @@ fn at(n: u32) -> String {
 fn rows(tag: &str, n: usize) -> String {
     let wide = "w".repeat(900);
     (0..n)
-        .map(|i| format!("| 2026-12-22 | glyph-check | {tag}{i} {wide} | CLEAR | - | nothing | - | {tag}{i} | 5 s | {i}k in (0k cached) / 0.{tag}k out |\n"))
-        .collect()
+        .fold(String::new(), |mut folded, i| { let _ = writeln!(folded, "| 2026-12-22 | glyph-check | {tag}{i} {wide} | CLEAR | - | nothing | - | {tag}{i} | 5 s | {i}k in (0k cached) / 0.{tag}k out |"); folded })
 }
 
 // Every row of the parts at `rev`, each part within the bar, and none twice.

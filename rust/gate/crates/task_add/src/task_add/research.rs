@@ -40,11 +40,7 @@ pub(super) fn asked(
         words = format!("{words} {FLAGGED}").trim_start().to_owned();
     }
     let none = |v: &&str| var(v).is_empty();
-    let asked = need
-        && !own
-        && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"]
-            .iter()
-            .all(|v| none(&v));
+    let asked = need && !own && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"].iter().all(none);
     let input = json!({"words": words, "asked": asked});
     let broken = |why: &str| raised("task-add", String::new(), "", why);
     match told(root, "filed", &input).map_err(|why| broken(&why))? {

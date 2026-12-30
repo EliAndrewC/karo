@@ -169,11 +169,11 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     let kept = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
     let mut files = vec![(path.clone(), kept)];
     for (id, note) in &boxes {
-        let (short, more) = task_words::parted(&note.finding);
+        let (short, more) = task_words::parted(note.finding);
         let short = titled(short);
         let whole = format!(
             "{} (folded into {task} late, {}: kept open at its tick, 477 T37)",
-            format!("{} {more}", task_words::parted(&note.finding).0).trim_end(),
+            format!("{} {more}", task_words::parted(note.finding).0).trim_end(),
             note.who
         );
         let about = described(&whole);

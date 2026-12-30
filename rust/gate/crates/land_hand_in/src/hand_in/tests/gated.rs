@@ -124,7 +124,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let stub = karo_gate_plan::plan::template::stubs("T1")[1].clone();
     plan_files(
         &tree.join("specs/open/features/449-x"),
-        &format!("# Plan\n\n{stub}"),
+        format!("# Plan\n\n{stub}"),
     );
     put(
         &tree,

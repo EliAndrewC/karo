@@ -1,8 +1,6 @@
 // The command line reaches each tool. Catches a verb whose arm is lost or answers with another tool's words, and one the usage line
 // forgets.
 
-use std::path::Path;
-
 use super::{cli, the_projects};
 
 fn run(a: &[&str]) -> karo_gate_core::Reply {

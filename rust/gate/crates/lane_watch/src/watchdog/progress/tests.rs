@@ -49,7 +49,7 @@ fn woke(f: &super::Finding) -> Vec<Value> {
 }
 
 // A run read by `attempt` alone, no build slots' log beside it.
-fn reads<'a>(attempt: &'a dyn Fn(&str) -> Option<(String, String)>) -> Reads<'a> {
+fn reads(attempt: &dyn Fn(&str) -> Option<(String, String)>) -> Reads<'_> {
     Reads {
         attempt,
         built: &|_, _| None,
@@ -438,8 +438,8 @@ fn a_run_its_change_explains_is_said_once_as_a_one_off() {
 fn any_other_cause_denies_a_one_off() {
     let whole = |again, first_s, should| Whole {
         count: Count {
-            again,
             first_s,
+            again,
             ..Count::default()
         },
         should,

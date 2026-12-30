@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use super::super::tests::{dir, put, sh};
+use super::super::tests::{dir, put};
 use super::{carries, fix_hold, open_fixes, reasons};
 
 // Each directory owes one item, named after it.
@@ -38,9 +38,12 @@ fn ask(
     impl_check: super::ImplCheck,
     dirs: &[&str],
 ) -> Result<Vec<Vec<String>>, String> {
-    let at = |d: &&str| match d.contains('/') {
-        true => root.join("specs").join(d),
-        false => root.join("specs/open/features").join(d),
+    let at = |d: &&str| {
+        if d.contains('/') {
+            root.join("specs").join(d)
+        } else {
+            root.join("specs/open/features").join(d)
+        }
     };
     let dirs: Vec<PathBuf> = dirs.iter().map(at).collect();
     reasons(impl_check, &root.join("specs"), &dirs).map(|found| found.each)

@@ -8,6 +8,7 @@
 // A line that does not read is said and left out, the others kept: one bad line must not put every feature back to `share`.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::Form;
@@ -88,7 +89,10 @@ pub fn set(common: &Path, key: &str, said: Option<(&str, &str)>) -> Result<bool,
         let words = words.split_whitespace().collect::<Vec<_>>().join(" ");
         format!("{key} {form} note={words}")
     }));
-    let text: String = new.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = new.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
     let path = common.join(FILE);
     // through a scratch file and a rename, so no reader meets a torn file
     let scratch = common.join(format!("{FILE}.{}.tmp", std::process::id()));

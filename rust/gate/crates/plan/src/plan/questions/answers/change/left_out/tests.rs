@@ -1,5 +1,6 @@
 // What `make decide` tells a builder that its reviewer would find left out.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::ci::fixtures::{plan_files, put, task_files};
@@ -18,7 +19,7 @@ fn filed(at: &Path, field: &str) -> std::path::PathBuf {
     std::fs::create_dir_all(&dir).unwrap();
     task_files(
         &dir,
-        &format!(
+        format!(
             "# Tasks\n\n- [ ] T07 [kind: local/tooling] [rule: {field}] [touches: src/a.rs] a\n"
         ),
     );
@@ -58,7 +59,10 @@ fn an_attempt_no_answer_names_is_told_before_the_review() {
     assert_eq!(why, None);
     assert!(said.contains("run make decide again.\n- A: Beside (S6) "),);
     assert!(said.ends_with(same) && said.matches("Beside (S6)").count() == 1);
-    let many: String = (0..SHOWN + 2).map(|n| format!("## e{n}\n")).collect();
+    let many: String = (0..SHOWN + 2).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "## e{n}");
+        folded
+    });
     let said = ask("A", &many).1;
     assert!(
         said.contains("- A: e11 docs/process/A/history.md:12\n(2 older: in the same history)\n"),
@@ -158,7 +162,10 @@ fn no_rule_is_weighed_against_one_that_the_files_cite() {
     assert_eq!(ask("none: A.two does not speak of it, a clock alone"), None);
     assert!(ask("none: A.gone does not speak of it").is_some());
     let many: Vec<String> = (0..SHOWN + 1).map(|n| format!("r{n}")).collect();
-    let card: String = many.iter().map(|r| format!("- `{r}`: a.\n")).collect();
+    let card: String = many.iter().fold(String::new(), |mut folded, r| {
+        let _ = writeln!(folded, "- `{r}`: a.");
+        folded
+    });
     put(&tree, "docs/process/B/CLAUDE.md", &card);
     cites(&format!("B.{}", many.join(", B.")));
     assert!(ask(plain).unwrap().contains(" and 1 more. A bug"));

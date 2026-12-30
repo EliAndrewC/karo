@@ -493,7 +493,7 @@ fn scratch_repo(dir: &Path) -> String {
         .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    karo_gate_core::ci::fixtures::held(&dir, &["-b", "develop"]);
+    karo_gate_core::ci::fixtures::held(dir, &["-b", "develop"]);
     std::fs::create_dir_all(dir.join(format!("{B}/src"))).unwrap();
     std::fs::create_dir_all(dir.join(format!("{A}/src"))).unwrap();
     std::fs::write(dir.join(format!("{B}/Cargo.toml")), B_TEXT).unwrap();

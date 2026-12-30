@@ -8,6 +8,7 @@
 // was turned to another folder leads out of the project, and is judged by where it leads.
 // PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 
+use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
@@ -110,7 +111,7 @@ impl Projects {
         }
         let (factory, other) = (word(&file, "factory")?, word(&file, "other")?);
         let mut worked = Vec::new();
-        for name in [&factory, &other].into_iter().filter(|n| *n != "") {
+        for name in [&factory, &other].into_iter().filter(|n| !n.is_empty()) {
             let at = all.iter().position(|p| p.name == *name);
             worked.push(at.ok_or_else(|| format!("no project `{name}` is listed"))?);
         }
@@ -218,9 +219,10 @@ pub fn add(root: &Path, [name, path, folder]: [&str; 3], link: &[&str]) -> Resul
         return Err(format!("`{name}`, `{path}` and `{folder}` are to be letters, digits, `-` and `_`, the last two with `.` and `/`"));
     }
     if !listed {
-        text.push_str(&format!(
-            "\n[projects.{name}]\npath = \"{path}\"\nfolder = \"{folder}\"\n"
-        ));
+        let _ = writeln!(
+            text,
+            "\n[projects.{name}]\npath = \"{path}\"\nfolder = \"{folder}\""
+        );
     }
     let after = Projects::read(&text)?;
     let project = after.all.iter().find(|p| p.name == name);

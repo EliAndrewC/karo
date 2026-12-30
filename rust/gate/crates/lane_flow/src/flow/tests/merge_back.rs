@@ -3,8 +3,6 @@
 // (`taken_ids::introduced`) asks of the result. T01 is archived on main, and a filing onto `staging` meanwhile amends T02's line, the next
 // one, so the merge of main back meets the tick's removal of T01's open line beside the filing's change.
 
-use std::fmt::Write as _;
-
 use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, DEVELOP, STAGING};

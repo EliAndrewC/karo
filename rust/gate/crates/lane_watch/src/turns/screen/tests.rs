@@ -1,5 +1,6 @@
 // The turns that drew a line on the GM's screen: which count, which are the GM's or marked news, and the stretch of time that is read.
 
+use std::fmt::Write as _;
 use std::io::Write as _;
 
 use karo_os::tempdir::TempDir;
@@ -230,7 +231,10 @@ pub(in crate::turns) fn copied(tag: &str, old: &[Value], new: &[Value]) -> TempD
     for (folder, records) in [("old", old), ("new", new)] {
         let at = d.join(folder).join("s.jsonl");
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-        let lines: String = records.iter().map(|r| format!("{r}\n")).collect();
+        let lines: String = records.iter().fold(String::new(), |mut folded, r| {
+            let _ = writeln!(folded, "{r}");
+            folded
+        });
         std::fs::write(&at, lines).unwrap();
         files[at.display().to_string()] = json!({"at": 0});
     }

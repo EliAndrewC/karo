@@ -1,6 +1,7 @@
 // What a small change is, and what its plan section owes and is still asked.
 
 use karo_gate_core::ci::fixtures::{plan_files, task_files};
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_text::builder_pool::{write as write_pool, Tree};
@@ -13,7 +14,10 @@ use super::{
 
 // `n` lines of code.
 fn code(n: usize) -> String {
-    (0..n).map(|i| format!("fn f{i}() {{}}\n")).collect()
+    (0..n).fold(String::new(), |mut folded, i| {
+        let _ = writeln!(folded, "fn f{i}() {{}}");
+        folded
+    })
 }
 
 fn put(root: &Path, rel: &str, text: &str) {
@@ -75,7 +79,10 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
         assert_eq!(of(free, "@@ -0,0 +1 @@\n+a();\n"), 0, "{free}");
     }
     // a new file whole in one hunk: its code counts and its test block does not
-    let whole: String = text.lines().map(|l| format!("+{l}\n")).collect();
+    let whole: String = text.lines().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "+{l}");
+        folded
+    });
     assert_eq!(of("rust/a.rs", &format!("@@ -0,0 +1,8 @@\n{whole}")), 4);
     let gone = "--- a/rust/b.rs\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a();\n-b();\n";
     assert_eq!(counted(gone, &|_| String::new()), 2);

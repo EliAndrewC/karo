@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::measure::tool_inventory::{
-    check_paths, ending, hook_guards, makefile, read_lossy, read_text, recipe, registry, targets,
+    check_paths, ending, hook_guards, makefile, read_lossy, recipe, registry, targets,
 };
 use karo_gate_core::record::args::{parse_with, Spec};
 use karo_os::log::civil;
