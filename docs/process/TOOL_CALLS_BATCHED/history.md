@@ -186,10 +186,21 @@
   before the first edit, and a line of advice joins nothing where the reader lacks what the next lookup needs. **The cause**: the builder's prompt
   held no word of what its task is, and `common.md` told it to list a file's functions first and read them after.
 - **Taken**: the runner's prompt says each task's title and description (`handed.rs`), and `builder.md` has the first message look for the code
-  with them. 74 of 95 builders had a second turn that used no name the first had shown.
+  with them. None of 104 builders told the task by its id alone looked for the code in the first turn (put right by S3156).
 - **Taken**: `git grep -nW` in place of the two steps, with git's Rust driver in `.gitattributes`: 67 turns of 48 builders only read what the search before had found.
 - **Rejected**: a command of ours that prints functions: git has one. The title in the block of `make builder-brief`, which is near its 2,000
   characters: a builder briefed by hand reads the title first, as before.
 - **Rejected**: a stricter guard, S2167's reason standing.
-- **Reopens**: half of the builders still taking a second turn that uses nothing the first showed.
+- **Reopens**: under half of the builders told the title looking for the code in their first turn.
 - **Measurements**: `measurements/2026-12-30/s3141-joined-turns/results.md`.
+
+## The gain of the title in the prompt is counted by the first turn, not the second (2026-12-30, S3156, `lookups_together`)
+
+- **Weighed**: a further attempt after S3141, not enough because a plain bug: its `pairs.py` took the answer before for text already seen, so
+  no name was ever new. **The cause**: a script's figure was believed with no case of known answer tried on it.
+- **Taken**: the line mended: 0 of 106 second turns joinable, not 74 of 95. The trigger of S3141 now reads `first.py`: first turns that look for
+  the code, 0 of 104 before the title and 4 of 4 after. The change S3141 made stands on that.
+- **Rejected**: the second turn kept as the figure: it uses what the first showed whatever the prompt says, so it could show no miss.
+- **Rejected**: S3141's change taken back: its reason was sound, its count was not.
+- **Measurements**: `measurements/2026-12-30/s3156-first-turn/results.md`.
+- **Reopens**: `pairs.py` and `make ttt` telling different turns of one builder as joinable.

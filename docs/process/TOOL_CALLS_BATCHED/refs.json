@@ -222,6 +222,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S3156"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "470 T60"
     },
     {
@@ -301,6 +305,14 @@
       "name": "S3141"
     },
     {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S3151"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S3156"
+    },
+    {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/found.py",
       "name": "S3141"
     },
@@ -323,6 +335,34 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/results.md",
       "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/results.md",
+      "name": "S3151"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/results.md",
+      "name": "S3156"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3156-first-turn/first.py",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3156-first-turn/first.py",
+      "name": "S3156"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3156-first-turn/results.md",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3156-first-turn/results.md",
+      "name": "S3151"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3156-first-turn/results.md",
+      "name": "S3156"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",

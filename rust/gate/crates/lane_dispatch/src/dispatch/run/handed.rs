@@ -1,6 +1,6 @@
 // WHAT THE TASK IS, IN THE BUILDER'S PROMPT: the title and the description of each task its brief holds. With its name alone, a builder read
-// what it was to do in its first turn and looked for the code in its second: of 95 builders of 2026-12-30, 74 had a second turn that used
-// no name the first had shown (S3141). Its own instructions (`.claude/agents/builder.md`) have it look in the first.
+// what it was to do in its first turn and looked for the code in its second: of 104 builders of 2026-12-30 told so, none looked for it in the first
+// (S3141, its figure put right by S3156). Its own instructions (`.claude/agents/builder.md`) have it look in the first.
 // PROCESS: TOOL_CALLS_BATCHED.lookups_together
 
 use std::fmt::Write as _;

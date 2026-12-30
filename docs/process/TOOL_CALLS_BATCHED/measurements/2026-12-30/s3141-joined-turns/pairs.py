@@ -53,7 +53,7 @@ for f in glob.glob(os.path.expanduser('~/.claude/projects/-karo--worktrees-b[0-9
             ok= not pred and ((was=='read' and now=='read' and not new) or was in('edit','plan','report','edit+plan','read+edit','edit+read','plan+read'))
             if ok:
                 n+=1; cnt[(was,now)]+=1; ex[(was,now)].append((m[2],k+1,pc[-1500:],asked[:1500],ptxt[-300:]))
-        said+=txt+asked; prev=(now,txt,red,asked)
+        said+=prev[1]+prev[3] if prev else ''; prev=(now,txt,red,asked)
     per.append((m[2],m[3],n,len(turns)))
 print(tasks,'builders',allturns,'turns',sum(p[2] for p in per),'joinable')
 for (a,b),n in cnt.most_common(30): print(n,len({e[0] for e in ex[(a,b)]}),a,'->',b)
