@@ -122,6 +122,7 @@ pub(super) fn handed(tree: &Path, first: FirstPass) -> Reply {
     handed_saying(tree, first, "9001 T01: the work")
 }
 
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 // The hand-in of T01 with `msg` as [`run`] finds it, nothing of it done yet: what a function that decides one thing is given.
 pub(super) fn found_saying(tree: &Path, msg: &str) -> Found {
     let args = ["T01".to_owned(), "9001".to_owned()];

@@ -28,7 +28,9 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::SystemTime;
 
-use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps};
+use karo_event_log::guards::event_log_hooks::{
+    append_row_with, append_rows_with, phase_row, steps,
+};
 use karo_text::env::Rooted;
 use serde_json::{json, Value};
 
@@ -166,22 +168,44 @@ impl Land {
 // 'select(.src=="hand-in")'` over `karo-events/*.jsonl` in the git common directory, which every tree shares.
 pub(super) const HAND_IN: &str = "hand-in";
 
-// One line of a hand-in's, filed in `feature`'s log from `root`, the builder's tree.
+// One line of a hand-in's: its step's name or its part's (`<step>:<part>`), its span, the processor seconds the span took, its
+// children's among them, none where its start was not read for them, and its code.
+pub struct Line {
+    pub name: String,
+    pub span: (SystemTime, SystemTime),
+    pub cpu: Option<f64>,
+    pub code: i32,
+}
+
+// The line of a hand-in's step that ends now, filed in `feature`'s log from `root`, the builder's tree.
 pub fn hand_in_line(
     root: &Rooted,
-    (feature, tasks): (&str, &[String]),
+    of: (&str, &[String]),
     step: &str,
     began: SystemTime,
     code: i32,
 ) {
-    hand_in_span(
-        root,
-        (feature, tasks),
-        step,
-        (began, SystemTime::now()),
-        karo_os::cpu::since(began),
+    hand_in_step(root, of, Vec::new(), step, began, code);
+}
+
+// [`hand_in_line`] of a step whose `parts` ended before it, their lines just before its own. All of them are filed at once: where a line
+// goes is asked of the disk, and one answer holds for the lines of one moment.
+pub fn hand_in_step(
+    root: &Rooted,
+    (feature, tasks): (&str, &[String]),
+    parts: Vec<Line>,
+    step: &str,
+    began: SystemTime,
+    code: i32,
+) {
+    let mut lines = parts;
+    lines.push(Line {
+        name: step.to_owned(),
+        span: (began, SystemTime::now()),
+        cpu: karo_os::cpu::since(began),
         code,
-    );
+    });
+    hand_in_spans(root, (feature, tasks), lines);
     rest(step, || {
         let fields = serde_json::Map::from_iter([
             ("task".to_owned(), json!(tasks.first())),
@@ -192,22 +216,18 @@ pub fn hand_in_line(
     });
 }
 
-// [`hand_in_line`] of a span already ended: a step's part, timed where it ran. `cpu` is the processor seconds the span took, its
-// children's among them; none where its start was not read for them.
-pub fn hand_in_span(
-    root: &Rooted,
-    (feature, tasks): (&str, &[String]),
-    step: &str,
-    span: (SystemTime, SystemTime),
-    cpu: Option<f64>,
-    code: i32,
-) {
+// The lines of spans already ended.
+pub fn hand_in_spans(root: &Rooted, (feature, tasks): (&str, &[String]), lines: Vec<Line>) {
     let make = run_target(Path::new("/proc"), std::process::id());
-    let mut row = phase_row(HAND_IN, step, span, code, &make, root);
-    row.insert("task".into(), json!(tasks.first()));
-    row.insert("feature".into(), Value::from(feature));
-    row.extend(cpu.map(|s| ("cpu".to_owned(), Value::from(s))));
-    let _ = append_row_with(root, Some(feature), row, root.reader());
+    let row = |line: Line| {
+        let mut row = phase_row(HAND_IN, &line.name, line.span, line.code, &make, root);
+        row.insert("task".into(), json!(tasks.first()));
+        row.insert("feature".into(), Value::from(feature));
+        row.extend(line.cpu.map(|s| ("cpu".to_owned(), Value::from(s))));
+        row
+    };
+    let rows = lines.into_iter().map(row).collect();
+    let _ = append_rows_with(root, Some(feature), rows, root.reader());
 }
 
 thread_local! {

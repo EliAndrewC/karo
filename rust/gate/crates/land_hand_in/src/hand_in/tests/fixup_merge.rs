@@ -58,12 +58,34 @@ fn merged(root: &Path, was: &str, fix: &str) {
     assert_eq!(parents, format!("{was} {fix}"));
 }
 
-// The fix-up stopped in conflict on [`LIB`]: the batch moved on, its entry answered, the tree held with the conflict in it.
+// [`stopped_by`] what a hand-in does with its fix-up once that is on the batch's ref ([`fixup::kept`]); [`handed`] shows it whole.
 fn stopped(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
+    stopped_by(tag, |tree| {
+        let args = ["T01".to_owned(), "9001".to_owned()];
+        let words = super::Words {
+            msg: "9001 T01: the fix-up",
+            guard: "",
+            model: "",
+        };
+        let f = super::super::builder_done::found(&args, tree, words).unwrap();
+        let open = repairs::open(f.common());
+        let r = open.iter().find(|r| r.id == "r1").unwrap();
+        commit(tree, "9001 T01: the fix-up", &[]);
+        let fix = git(tree, &["rev-parse", "HEAD"]);
+        git(tree, &["update-ref", AT, &fix]);
+        super::super::fixup::kept(&f, r, &fix).unwrap()
+    })
+}
+
+// The fix-up stopped in conflict on [`LIB`] by `run`: the batch moved on, its entry answered, the tree held with the conflict in it.
+fn stopped_by(
+    tag: &str,
+    run: impl Fn(&Path) -> Reply,
+) -> (TempDir, PathBuf, PathBuf, String, String) {
     let (dir, root, tree, was) = world(tag, &[(LIB, "fn staging() {}\n")]);
     let base = tip(&root, AT);
     put(&tree, LIB, "fn fix() {}\n");
-    let said = handed(&tree);
+    let said = run(&tree);
     assert_eq!((said.code, said.stdout.as_str()), (OWED, ""));
     has(&said.stderr, "HANDED IN");
     has(&said.stderr, LIB);
@@ -98,7 +120,7 @@ fn a_fix_up_s_hand_in_merges_it_into_staging_and_the_batch_s_ref_moves_as_before
 // Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_fix_up_that_conflicts_with_staging_moves_the_batch_on_and_is_finished_by_the_same_command() {
-    let (_dir, root, tree, was, fix) = stopped("fixup-merge-conflict");
+    let (_dir, root, tree, was, fix) = stopped_by("fixup-merge-conflict", handed);
     // run again unresolved: refused, nothing moved
     let early = handed(&tree);
     assert_eq!(early.code, 2);

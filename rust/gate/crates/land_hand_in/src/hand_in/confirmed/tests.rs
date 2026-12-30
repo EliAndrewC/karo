@@ -9,8 +9,8 @@ use karo_os::tempdir::TempDir;
 use super::super::super::tests::has;
 use super::super::tests::printing;
 use super::super::tests::staged::{second, two};
-use super::super::tests::{handed, landed, nothing_done};
-use super::super::{kept_work, none as clear, Named};
+use super::super::tests::{found_saying, handed, landed, nothing_done};
+use super::super::{hand_of, kept_work, none as clear, Named};
 use super::{git_dir, named, shown, GREENS, KEEPER, WRITER};
 
 mod e2e;

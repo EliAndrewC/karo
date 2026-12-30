@@ -125,7 +125,7 @@ pub(super) fn unfiled_rest(tree: &Path, feature: &str, message: &str) -> Option<
 // backlog that cannot be read is said and refuses nothing: the claims gate judges the claims, and `make research-backlog FILE=1` files
 // them later.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed
-fn unresearched(hand: &Hand, staged: &[String]) -> String {
+pub(super) fn unresearched(hand: &Hand, staged: &[String]) -> String {
     let labeled = |p: &&String| {
         let text = std::fs::read(hand.tree.join(p)).unwrap_or_default();
         (p.starts_with("rust/")

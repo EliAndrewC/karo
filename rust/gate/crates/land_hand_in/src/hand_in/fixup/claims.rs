@@ -5,7 +5,7 @@
 
 // The `close`, `closes` or `closed` words of `message` followed by a task (`T<n>`, a feature before it or not), each as written
 // up to the task's id, the verb trimmed of the punctuation around it, in order.
-pub(super) fn claimed(message: &str) -> Vec<String> {
+pub fn claimed(message: &str) -> Vec<String> {
     let words: Vec<&str> = message.split_whitespace().collect();
     let mut out = Vec::new();
     for (i, raw) in words.iter().enumerate() {

@@ -4,7 +4,11 @@
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_plan::plan::folded::{FOLDED, LATE};
 
-use super::{clear, commit, filed, handed, handed_at_head, handed_out, landed, pool, DONE};
+use super::super::{late, Named};
+use super::{
+    clear, commit, filed, files, found_saying, handed, handed_at_head, handed_out, landed, pool,
+    DONE, SCRATCH,
+};
 
 const AT: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 
@@ -97,25 +101,25 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
     kept_open(&root, "a slip");
 }
 
-// A stop that kept no held file: its resume reads the scratch commit it stands at as the first one.
+// A stop that kept no held file: its resume reads the scratch commit it stands at as the first one, and one that kept it reads that.
 #[test]
 fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
-    let (_dir, root, tree) = pool("hand-in-late-unheld");
-    let seen = one(&format!("{FOLDED}a quote{LATE}b2 held T01]\n"));
-    commit(
-        &root,
-        "a note",
-        &[(AT, &seen), ("rust/lib.rs", "fn base() {}\n")],
-    );
-    put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    let files = git(&tree, &["rev-parse", "--absolute-git-dir"]);
-    std::fs::remove_file(std::path::Path::new(&files).join("karo-hand-in/9001-T01.held")).unwrap();
-    put(&tree, "rust/lib.rs", "fn both() {}\n");
-    git(&tree, &["add", "--", "rust/lib.rs"]);
-    landed(&handed_at_head(&tree, &clear));
-    kept_open(&root, "a quote");
+    let (_dir, _root, tree) = pool("hand-in-late-unheld");
+    let base = git(&tree, &["rev-parse", "HEAD"]);
+    commit(&tree, "the work", &[("rust/held.rs", "fn held() {}\n")]);
+    let work = git(&tree, &["rev-parse", "HEAD"]);
+    git(&tree, &["reset", "-q", &base]);
+    git(&tree, &["update-ref", SCRATCH, &work]);
+    put(&files(&tree), "9001-T01.base", &base);
+    let f = found_saying(&tree, "9001 T01: the work");
+    for (kept, read) in [(None, &work), (Some(""), &work), (Some(&base[..]), &base)] {
+        if let Some(kept) = kept {
+            put(&files(&tree), "9001-T01.held", kept);
+        }
+        let mut hand = super::super::hand_of(&f, Named::default()).unwrap();
+        super::super::resumed(&mut hand, SCRATCH, None).unwrap();
+        assert_eq!(&hand.held, read);
+    }
 }
 
 // The note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.
@@ -180,17 +184,22 @@ fn a_late_note_on_a_standalone_task_is_unmarked_where_the_tree_held_it() {
         },
     );
     handed_out(&root, &tree);
-    let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held S1]\n");
-    commit(&root, "a later note", &[(own, &unseen)]);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
     let args = ["S1".to_owned(), "standalone".to_owned()];
-    super::at_head(&tree);
-    let said = super::super::run(&args, &tree, ("S1: the work", "", ""), &clear);
-    assert!(
-        said.stdout.contains("S1's late note(s)"),
-        "{}{}",
-        said.stdout,
-        said.stderr
-    );
-    assert!(said.stdout.contains("a quote") && !said.stdout.contains("tick: a slip"));
+    let words = super::Words {
+        msg: "S1: the work",
+        guard: "",
+        model: "",
+    };
+    let f = super::super::builder_done::found(&args, &tree, words).unwrap();
+    let mut hand = super::super::hand_of(&f, Named::default()).unwrap();
+    hand.held = git(&tree, &["rev-parse", "HEAD"]);
+    // the work stands on a base that has gained a note since
+    let unseen = format!("{FOLDED}a slip{LATE}t01 held S1]\n");
+    put(&tree, own, &format!("{seen}{unseen}"));
+    let said = late::seen(&hand).unwrap();
+    assert!(said.contains("S1's late note(s)"), "{said}");
+    assert!(said.contains("a quote") && !said.contains("a slip"));
+    let now = std::fs::read_to_string(tree.join(own)).unwrap();
+    let want = note(&format!("{FOLDED}a quote\n{unseen}"));
+    assert_eq!(now, want);
 }

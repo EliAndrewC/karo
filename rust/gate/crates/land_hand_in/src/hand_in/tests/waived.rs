@@ -8,9 +8,9 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
 
 use super::super::super::tests::has;
-use super::super::waived::{into_msg, names_file};
+use super::super::waived::{homes, into_msg, named, names_file};
 use super::super::{none as clear, run_named, Named};
-use super::{commit, done, handed_out, landed, nothing_done, pool};
+use super::{commit, done, found_saying, handed_out, landed, nothing_done, pool};
 
 // 9001 T01's hand-in onto `staging` at the clone's HEAD, `RULED` given as `ruled`.
 fn handed(tree: &Path, ruled: &str) -> Reply {
@@ -82,13 +82,16 @@ fn a_file_the_ruling_names_dropped_is_held_and_the_rest_handed_in() {
         "the working tree does not hold the applied commit's rust/check/plan_twice.rs",
     );
     has(&said.stderr, "RULED=\"<the ruling's trigger>\"");
+    // a ruling that does not hold is refused with the stop standing, which the next run resumes
+    let none = "RULED=ask:none: no ruling of that trigger in ";
+    nothing_done(&root, &handed(&tree, "ask:none"), 2, none);
     landed(&handed(&tree, "ask:t-hand-in"));
     assert_eq!(done(&root).1, "rust/own.rs");
 }
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
-fn a_ruling_that_does_not_hold_is_refused_with_the_stop_standing() {
+fn a_ruling_that_does_not_hold_is_refused_and_one_that_does_holds_the_file() {
     let rows = [
         row("ask:fault", "process-fault", "rust/check/plan_twice.rs"),
         row("ask:other", "accept", "waives rust/other.rs alone"),
@@ -96,7 +99,13 @@ fn a_ruling_that_does_not_hold_is_refused_with_the_stop_standing() {
         row("ask:good", "accept", "check/plan_twice.rs"),
     ]
     .concat();
-    let (_dir, root, tree) = dropped_world("waived-refused", &rows);
+    let (_dir, root, tree) = pool("waived-refused");
+    // the rulings stand in the coordinator's tree alone
+    put(&root, "specs/open/features/9001-x/arbiter.jsonl", &rows);
+    let file = "rust/check/plan_twice.rs";
+    commit(&tree, "the work", &[(file, "fn twice() {}\n")]);
+    let work = git(&tree, &["rev-parse", "HEAD"]);
+    let homes = homes(&found_saying(&tree, "9001 T01: the work"));
     for (ruled, why) in [
         ("ask:none", "RULED=ask:none: no ruling of that trigger in "),
         (
@@ -112,10 +121,11 @@ fn a_ruling_that_does_not_hold_is_refused_with_the_stop_standing() {
             "RULED=ask:bare: its ruling's `what` names no file of the work",
         ),
     ] {
-        nothing_done(&root, &handed(&tree, ruled), 2, why);
+        has(&named(&tree, &work, &homes, ruled).unwrap_err(), why);
     }
     // a tail of two components names it
-    landed(&handed(&tree, "ask:good"));
+    let held = format!("{file} (dropped under the round arbiter's ask:good)");
+    assert_eq!(named(&tree, &work, &homes, "ask:good"), Ok(vec![held]));
 }
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.

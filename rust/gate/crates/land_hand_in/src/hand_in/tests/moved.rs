@@ -11,10 +11,10 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
-use super::super::{none as clear, Asked};
+use super::super::{hand_of, none as clear, resumed, Asked, Named, Resumed};
 use super::{
-    commit, done, files, handed_at_head, handed_out, holds, landed, nothing_done, pool, pushed,
-    DONE, SCRATCH,
+    commit, done, files, found_saying, handed_at_head, handed_out, holds, landed, nothing_done,
+    pool, pushed, DONE, SCRATCH,
 };
 
 // A hand-in onto `staging` stopped on a conflict in rust/lib.rs, `staging` then moved by a commit of `later`, and the conflict resolved
@@ -136,22 +136,6 @@ fn a_re_applied_hand_in_stops_on_what_is_new_alone_and_resumes_from_there() {
 }
 
 #[test]
-fn a_resume_follows_staging_s_tip() {
-    // `staging` moved between the stop and the resume: the base is its tip as it is now
-    let (_dir, root, tree) = pool("hand-in-moved-clone");
-    commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
-    put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
-    commit(&root, "later", &[("rust/later.rs", "fn later() {}\n")]);
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    put(&tree, "rust/lib.rs", "fn both() {}\n");
-    git(&tree, &["add", "--", "rust/lib.rs"]);
-    landed(&handed_at_head(&tree, &clear));
-    assert_eq!(done(&root), (head, "rust/lib.rs".to_owned()));
-}
-
-#[test]
 fn a_resume_holding_nothing_the_base_lacks_is_not_re_applied() {
     // refused by its first pass with nothing the base lacks, then the base moves: no scratch commit of nothing is tried
     let (_dir, root, tree) = pool("hand-in-moved-empty");
@@ -169,18 +153,17 @@ fn a_resume_holding_nothing_the_base_lacks_is_not_re_applied() {
 #[test]
 fn a_tree_moved_off_its_recorded_base_is_still_refused_never_resumed() {
     // a base file is there, but the tree's HEAD is not the base the stop left it on
-    let (_dir, root, tree) = pool("hand-in-off-base");
-    commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
-    put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
-    git(&tree, &["checkout", "-q", "-f", "--detach", "HEAD^"]);
-    let again = handed_at_head(&tree, &clear);
-    nothing_done(
-        &root,
-        &again,
-        2,
-        "hand-in: refused - nothing done: refs/karo/hand-in/9001-T01 stands",
-    );
-    assert!(holds(&root, SCRATCH));
+    let (_dir, _root, tree) = pool("hand-in-off-base");
+    let base = git(&tree, &["rev-parse", "HEAD"]);
+    git(&tree, &["update-ref", SCRATCH, &base]);
+    put(&files(&tree), "9001-T01.base", &base);
+    commit(&tree, "by hand", &[("rust/lib.rs", "fn builder() {}\n")]);
+    let f = found_saying(&tree, "9001 T01: the work");
+    let mut hand = hand_of(&f, Named::default()).unwrap();
+    let Resumed::Refused(said) = resumed(&mut hand, SCRATCH, None).unwrap() else {
+        panic!("resumed");
+    };
+    assert_eq!(said.code, 2);
+    let why = "hand-in: refused - nothing done: refs/karo/hand-in/9001-T01 stands";
+    has(&said.stderr, why);
 }

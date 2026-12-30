@@ -104,3 +104,36 @@ gain is shown by the counts, not by the seconds.
 **What is left**, each test in a process of its own (`cpu.py`), 73.6 s in all, 0.012 s of each a start: `staged` 6.5, `gated` 5.4, `ticks` 4.0,
 `confirmed::tests::whole` 4.0, `integrate` 3.6, `staged::once` 3.5 on the real git. A hand-in's log lines (`hand_in_line`) take 164,329 system calls, 9.6%
 of those before.
+
+## The modules S2412 left, and a step's log lines filed at once (S2431, 2026-12-30)
+
+The program before the change and after, its tests outside `e2e` and without `staged::once` (on the real git before, in memory after), one at a
+time, by `valgrind --tool=callgrind --collect-systime=nsec`:
+
+| what | before | after |
+|---|---|---|
+| tests | 325 | 324 |
+| whole hand-ins (`run_named`), those inside another's too | 294 | 232 |
+| instructions | 13.2 billion | 11.7 billion |
+| system calls | 1.68 million | 1.41 million |
+| under the whole hand-ins | 1.19 million | 0.89 million |
+| filings of a hand-in's log lines (`hand_in_span`, now `hand_in_spans`) | 5,142 | 2,541 |
+| their system calls | 265,672 | 133,005 |
+| questions of the git in memory (`karo_held_git::output`) | 34,232 | 31,140 |
+
+The same four tests fail on both sides under callgrind, which start programs or time them. The one test fewer is `moved`'s
+`a_resume_follows_staging_s_tip`; the test that holds its decision is
+`a_resumed_hand_in_whose_base_moved_is_re_applied_onto_the_base_as_it_is_now`.
+
+`staged::once`, a process of its own: 1.56 processor seconds on the real git, 0.15 in memory.
+
+**What the tests still catch.** Nine faults put in at once, one in each of `relocated::named`, `waived::named`, `late::seen`,
+`scratch::set_aside`, `confirmed::edited`, `fixup::claimed`, `own_tick::unresearched`, `resumed` and `integrate`'s count of carries: 15 of the
+344 tests red, each fault in its own module. Six more, in `fixup::ready`, `integrate::ready` and the check known red of `confirmed::edited`: 6
+tests red. `gated` and `fixup_merge` were not tried so.
+
+**The whole run**, processor seconds by turns on a quiet machine (load 3 to 4): before 8.1, 8.9, 10.5, 8.5, 7.7, 9.8, 7.8, 8.3; after 6.4, 6.8, 6.6,
+6.6, 6.8, 6.3, 8.5, 9.0. In the middle 8.4 and 6.7; `make how-sure MATTERS=10% LESS=1` says CANNOT TELL, and would need about 37 blocks a side.
+Under a load of 19 to 37 the program before took 12.7 to 45.3 s, and a middle state of the change 16.1 to 46.1: no gain could be seen there.
+
+**What is left.** 113 whole hand-ins in the modules this task names: 87 races, stops and resumes, 26 different ends. 119 in the crate's others.

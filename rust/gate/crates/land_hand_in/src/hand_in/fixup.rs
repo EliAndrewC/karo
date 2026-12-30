@@ -45,6 +45,8 @@ use super::{confirmed, io, lined, must, pass, said, staging, stepped, Asked, Fir
 use crate::Land;
 
 mod claims;
+#[cfg(test)]
+pub(super) use claims::claimed;
 mod later;
 mod merge;
 
@@ -86,6 +88,39 @@ fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
     staging::all(f.tree()).map(|()| message)
 }
 
+// The open entry `id` that the fix-up in `f`'s tree answers, where it may be handed in as it stands, nothing of it done yet; else the refusal.
+pub(super) fn ready(f: &Found, id: &str) -> Result<Result<Repair, Reply>, String> {
+    let tree = f.tree();
+    let (at, again) = (tree.display(), f.command());
+    let open = repairs::open(f.common());
+    let Some(r) = open
+        .into_iter()
+        .find(|r| r.kind == repairs::FIXUP && r.id == id)
+    else {
+        return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed as a batch's fix-up (repair {id}), and that entry is no longer open: answered already, its batch no longer awaiting its fix-up, or the batch's ref moved off its base (make lane says where the batch stands). The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
+    };
+    let head = must(tree, &["rev-parse", "HEAD"])?;
+    if head != r.base {
+        return Ok(Err(said(format!("hand-in: refused - nothing done: a fix-up is ONE commit on the batch as carried ({} at {}), made by this command, and {at}'s HEAD is {} - a commit made by hand stands there. Put its work back uncommitted on the base (git -C {at} reset -q --soft {}), then run it again: {again}\n", r.at, Hand::short(&r.base), Hand::short(&head), r.base), 2)));
+    }
+    if let Some(why) = f.unfit() {
+        return Ok(Err(said(why, 2)));
+    }
+    // a fix-up ticks no task, so its message may claim none closed
+    if let Some(why) = claims::refusal(&f.message(), &at.to_string(), &again) {
+        return Ok(Err(said(why, 2)));
+    }
+    // its crates' own tests are confirmed, never run here
+    if let Some(why) = confirmed::repair_refused(tree, None)? {
+        return Ok(Err(said(why, 2)));
+    }
+    // a fix-up owed while its gate runs takes every red of that gate first
+    let briefed = f.briefed();
+    Ok(later::held(f.common(), &git_dir(tree)?, &r, briefed.as_deref())?.map_or(Ok(r), |why| {
+        Err(said(format!("hand-in: refused - nothing done, the work left in {at} uncommitted: {why}: {again}\n"), 2))
+    }))
+}
+
 // The fix-up handed in (the module's doc), each step its own Phase line, named as a queue hand-in's are.
 pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree();
@@ -99,35 +134,7 @@ pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     if let Some(batch) = ended::superseded(f.common(), &id) {
         return ended::handed(f, &id, &batch);
     }
-    let ready = lined(f, "ready", || {
-        let open = repairs::open(f.common());
-        let Some(r) = open
-            .into_iter()
-            .find(|r| r.kind == repairs::FIXUP && r.id == id)
-        else {
-            return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed as a batch's fix-up (repair {id}), and that entry is no longer open: answered already, its batch no longer awaiting its fix-up, or the batch's ref moved off its base (make lane says where the batch stands). The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
-        };
-        let head = must(tree, &["rev-parse", "HEAD"])?;
-        if head != r.base {
-            return Ok(Err(said(format!("hand-in: refused - nothing done: a fix-up is ONE commit on the batch as carried ({} at {}), made by this command, and {at}'s HEAD is {} - a commit made by hand stands there. Put its work back uncommitted on the base (git -C {at} reset -q --soft {}), then run it again: {again}\n", r.at, Hand::short(&r.base), Hand::short(&head), r.base), 2)));
-        }
-        if let Some(why) = f.unfit() {
-            return Ok(Err(said(why, 2)));
-        }
-        // a fix-up ticks no task, so its message may claim none closed
-        if let Some(why) = claims::refusal(&f.message(), &at.to_string(), &again) {
-            return Ok(Err(said(why, 2)));
-        }
-        // its crates' own tests are confirmed, never run here
-        if let Some(why) = confirmed::repair_refused(tree, None)? {
-            return Ok(Err(said(why, 2)));
-        }
-        // a fix-up owed while its gate runs takes every red of that gate first
-        let briefed = f.briefed();
-        Ok(later::held(f.common(), &git_dir(tree)?, &r, briefed.as_deref())?.map_or(Ok(r), |why| {
-            Err(said(format!("hand-in: refused - nothing done, the work left in {at} uncommitted: {why}: {again}\n"), 2))
-        }))
-    })?;
+    let ready = lined(f, "ready", || ready(f, &id))?;
     let r = match ready {
         Ok(r) => r,
         Err(refusal) => return Ok(refusal),
@@ -190,7 +197,7 @@ pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
 }
 
 // The fix-up `sha`, the batch's already, kept (the module's doc, 6): its line, its merge into `staging`.
-fn kept(f: &Found, r: &Repair, sha: &str) -> Result<Reply, String> {
+pub(super) fn kept(f: &Found, r: &Repair, sha: &str) -> Result<Reply, String> {
     let owed = Owed {
         repair: r.id.clone(),
         batch: r.batch.clone(),

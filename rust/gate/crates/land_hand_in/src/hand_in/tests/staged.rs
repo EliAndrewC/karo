@@ -496,19 +496,22 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() 
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_hand_in_goes_on_where_no_follow_up_can_be_filed() {
-    for (script, said) in [
-        ("exit 1\n", "the UNRESEARCHED decisions have no task yet"),
-        ("echo S1 filed\n", "hand-in: S1 filed\n"),
-    ] {
-        let (_dir, root, t01, _t02) = two("staged-follow-ups");
-        let line = "follow-ups = \"sh follow.sh\"\n";
-        let list = ".settings/project/landing.toml";
-        super::commit(&root, "a list", &[(list, line), ("follow.sh", script)]);
-        git(&root, &["update-ref", STAGING, "HEAD"]);
-        git(&t01, &["checkout", "-q", "--detach", STAGING]);
-        put(&t01, "rust/a.rs", "// UNRESEARCHED\nfn a() {}\n");
-        let got = handed(&t01, &clear);
-        landed(&got);
-        has(&got.stdout, said);
-    }
+    let (_dir, root, t01, _t02) = two("staged-follow-ups");
+    let line = "follow-ups = \"sh follow.sh\"\n";
+    let list = ".settings/project/landing.toml";
+    super::commit(&root, "a list", &[(list, line), ("follow.sh", "exit 1\n")]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&t01, &["checkout", "-q", "--detach", STAGING]);
+    put(&t01, "rust/a.rs", "// UNRESEARCHED\nfn a() {}\n");
+    // one that files is said as it said it
+    put(&t01, "follow.sh", "echo S1 filed\n");
+    let f = super::found_saying(&t01, "9001 T01: the work");
+    let hand = super::super::hand_of(&f, super::super::Named::default()).unwrap();
+    let staged = ["rust/a.rs".to_owned()];
+    let filed = super::super::own_tick::unresearched(&hand, &staged);
+    assert_eq!(filed, "hand-in: S1 filed\n");
+    put(&t01, "follow.sh", "exit 1\n");
+    let got = handed(&t01, &clear);
+    landed(&got);
+    has(&got.stdout, "the UNRESEARCHED decisions have no task yet");
 }

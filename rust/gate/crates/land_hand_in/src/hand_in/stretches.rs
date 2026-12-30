@@ -12,14 +12,13 @@ use super::log_feature;
 pub(super) fn part(f: &Found, name: &str, span: (SystemTime, SystemTime)) {
     let root = karo_text::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
-    crate::phase::hand_in_span(
-        &root,
-        (&feature, f.tasks()),
-        name,
+    let line = crate::phase::Line {
+        name: name.to_owned(),
         span,
-        karo_os::cpu::since(span.0),
-        0,
-    );
+        cpu: karo_os::cpu::since(span.0),
+        code: 0,
+    };
+    crate::phase::hand_in_spans(&root, (&feature, f.tasks()), vec![line]);
 }
 
 // `found:make`: from the start of the make that asked the hand-in to `began`, when this program read its arguments.

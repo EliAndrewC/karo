@@ -59,7 +59,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use karo_gate_core::Reply;
-use karo_gate_task_brief::builder_done::{self, Found, Words};
+use karo_gate_task_brief::builder_done::{self, Found, Part, Words};
 use karo_gate_task_tree::builder_tree::built_times;
 use karo_lane::lane_log::ref_name;
 use karo_queue::builder_queue::repairs;
@@ -349,12 +349,14 @@ fn log_feature(tree: &Path, feature: &str) -> String {
 fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
     let root = karo_text::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
-    for part in f.parts() {
-        let name = format!("{step}:{}", part.name);
-        let span = (part.began, part.ended);
-        super::phase::hand_in_span(&root, (&feature, f.tasks()), &name, span, part.cpu, 0);
-    }
-    super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
+    let part = |part: Part| super::phase::Line {
+        name: format!("{step}:{}", part.name),
+        span: (part.began, part.ended),
+        cpu: part.cpu,
+        code: 0,
+    };
+    let parts = f.parts().into_iter().map(part).collect();
+    super::phase::hand_in_step(&root, (&feature, f.tasks()), parts, step, began, code);
 }
 
 // One step timed whose end may be a refusal to say: its line's code is 0, the refusal's own, or 1 where the step failed with an
@@ -605,24 +607,21 @@ pub(super) fn run_named(
     done
 }
 
-// The hand-in of a task's work, `kept` its commit where this run made one ([`kept_work::keep`]).
-fn handed(
-    f: &Found,
-    first: FirstPass,
-    (named, kept): (Named, Option<&str>),
-) -> Result<Reply, String> {
-    let began = karo_os::cpu::began();
+// The hand-in of `f`'s work as it finds it: `sha` the commit at its scratch ref where a stop left one, else "". A test of one decision calls its function on
+// this, with no hand-in run.
+fn hand_of<'a>(f: &'a Found, named: Named<'a>) -> Result<Hand<'a>, String> {
     let tree = f.tree().to_path_buf();
     let key = ref_name(f.feature(), &f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
     let scratch = format!("{REFS}{key}");
     let (rc, standing) = git(&tree, &["rev-parse", "-q", "--verify", &scratch])?;
-    let mut hand = Hand {
+    let standing = if rc == 0 { standing.trim() } else { "" };
+    Ok(Hand {
         f,
         tree,
         files,
         key,
-        sha: standing.trim().to_owned(),
+        sha: standing.to_owned(),
         held: String::new(),
         base: String::new(),
         listed: String::new(),
@@ -632,9 +631,20 @@ fn handed(
         tries: 0,
         carried: false,
         named,
-    };
-    if rc == 0 {
+    })
+}
+
+// The hand-in of a task's work, `kept` its commit where this run made one ([`kept_work::keep`]).
+fn handed(
+    f: &Found,
+    first: FirstPass,
+    (named, kept): (Named, Option<&str>),
+) -> Result<Reply, String> {
+    let began = karo_os::cpu::began();
+    let mut hand = hand_of(f, named)?;
+    if !hand.sha.is_empty() {
         stepped(f, "ready", began, 0);
+        let scratch = format!("{REFS}{}", hand.key);
         return resume(&mut hand, &scratch, first, kept);
     }
     // the commits since the tree's base (a carry by hand) are the hand-in's too, put back on a refusal

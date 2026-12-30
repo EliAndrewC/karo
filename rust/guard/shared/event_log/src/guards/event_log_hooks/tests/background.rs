@@ -299,6 +299,30 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     assert!(row["t"].as_str().unwrap().ends_with('Z'), "{row}");
 }
 
+// Lines written together are filed by the first, each kept whole and in order, one with no `ev` left out. Would catch a step's parts put
+// in another log than the step, or a line that lost its stamp or its task.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
+#[test]
+fn a_gate_tools_rows_of_one_moment_are_filed_together() {
+    let b = Builders::new("bg-append-rows");
+    let row = |step: &str| json!({"ev": "Phase", "task": "T03", "step": step});
+    let rows = [row("keep:log"), json!({"step": "none"}), row("keep")];
+    let rows = rows.iter().filter_map(|r| r.as_object().cloned());
+    let log = super::super::append_rows_with(&b.d, Some("450-c"), rows.collect(), &none).unwrap();
+    assert!(log.ends_with("450-c.jsonl"), "{}", log.display());
+    let text = std::fs::read_to_string(&log).unwrap();
+    let told: Vec<serde_json::Value> = text
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let steps: Vec<_> = told.iter().map(|l| l["step"].clone()).collect();
+    assert_eq!(steps, ["keep:log", "keep"]);
+    assert!(told
+        .iter()
+        .all(|l| l["task"] == "T03" && l["t"].is_string()));
+    assert!(super::super::append_rows_with(&b.d, None, Vec::new(), &none).is_none());
+}
+
 // A row whose feature the tool names, as a landing does by its `F=`, is filed in that feature's log whatever its task's starts say,
 // since the task may never have been started in this clone; its task is kept and it is not marked. A word that names no one feature
 // leaves the row to be filed as any other.

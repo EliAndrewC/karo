@@ -711,9 +711,14 @@ fn bg_end(
 
 // One line appended to a log, its directory made.
 fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
+    write_lines(path, vec![row])
+}
+
+// [`write_line`] of several, in one write.
+fn write_lines(path: &Path, rows: Vec<Map<String, Value>>) -> Option<PathBuf> {
     std::fs::create_dir_all(path.parent()?).ok()?;
-    let mut text = Value::Object(row).to_string();
-    text.push('\n');
+    let line = |row| format!("{}\n", Value::Object(row));
+    let text: String = rows.into_iter().map(line).collect();
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -795,31 +800,57 @@ pub fn phase_row(
     row
 }
 
+// Several lines of one task and one feature, filed by the first and written together: what a tool ends at one moment, such as a step and
+// its parts, asks once where its lines go. A row that names no `ev` is left out.
+#[must_use]
+pub fn append_rows_with(
+    root: &Path,
+    feature: Option<&str>,
+    rows: Vec<Map<String, Value>>,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Option<PathBuf> {
+    append_rows_in(root, feature, rows, &now_stamp(SystemTime::now()), env)
+}
+
 pub(crate) fn append_row_in(
     root: &Path,
     feature: Option<&str>,
-    mut row: Map<String, Value>,
+    row: Map<String, Value>,
     t: &str,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Option<PathBuf> {
+    append_rows_in(root, feature, vec![row], t, env)
+}
+
+fn append_rows_in(
+    root: &Path,
+    feature: Option<&str>,
+    mut rows: Vec<Map<String, Value>>,
+    t: &str,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Option<PathBuf> {
+    rows.retain(|row| !text_of(row.get("ev")).is_empty());
     // a process that a signal is ending says what it was stopped in, and no other of its threads a word after it (`steps`)
-    if text_of(row.get("ev")).is_empty() || karo_os::steps::silenced() {
+    if rows.is_empty() || karo_os::steps::silenced() {
         return None;
     }
-    row.entry("t").or_insert_with(|| Value::from(t));
-    if !row.get("sid").is_some_and(truthy) {
-        let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
-        row.insert("sid".into(), Value::from(sid));
-    }
-    let carried = row.get("task").and_then(Value::as_str).map(str::to_owned);
+    let carried = rows[0].get("task").and_then(Value::as_str);
+    let carried = carried.map(str::to_owned);
     let to = filed::filed(&Value::Null, carried.as_deref(), feature, root, t, env);
-    if let Some(task) = to.task {
-        row.insert("task".into(), Value::from(task));
+    for row in &mut rows {
+        row.entry("t").or_insert_with(|| Value::from(t));
+        if !row.get("sid").is_some_and(truthy) {
+            let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
+            row.insert("sid".into(), Value::from(sid));
+        }
+        if let Some(task) = &to.task {
+            row.insert("task".into(), Value::from(task.as_str()));
+        }
+        if to.fallback {
+            row.insert("fallback".into(), Value::Bool(true));
+        }
     }
-    if to.fallback {
-        row.insert("fallback".into(), Value::Bool(true));
-    }
-    write_line(&to.log, row)
+    write_lines(&to.log, rows)
 }
 
 // The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object.

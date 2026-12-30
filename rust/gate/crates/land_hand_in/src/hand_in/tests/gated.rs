@@ -188,7 +188,33 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
         .unwrap()
         .join("\n");
     has(&stops, CLOSE);
-    landed(&handed_in(&fx, &tree));
+    // its first pass asks nothing of the close, and it has no tick to ask it
+    assert_eq!(passed(&fx, &tree, "build-half", "449 T1: the work"), "");
+    let args = ["T1".to_owned(), "449".to_owned()];
+    let words = super::Words {
+        msg: "449 T1: the work",
+        guard: "",
+        model: "",
+    };
+    let f = super::super::builder_done::found(&args, &tree, words).unwrap();
+    assert!(super::super::own_tick::closed(&f, "449 T1: the work").is_empty());
+}
+
+// The first pass's reasons over the work in `tree`, staged as the hand-in stages it, of a builder briefed as `kind` with `message`.
+fn passed(fx: &Fx, tree: &Path, kind: &str, message: &str) -> String {
+    git(tree, &["add", "-A"]);
+    let asked = Asked {
+        tree,
+        base: "HEAD",
+        feature: "449",
+        tasks: &["T1".to_owned()],
+        note: "449 T1: the work",
+        message,
+        kind,
+    };
+    let reasons = pass(&fx.land, &asked).join("\n");
+    git(tree, &["reset", "-q"]);
+    reasons
 }
 
 // A measurement's record written in `tree`, and the message that says what it completes.
@@ -276,12 +302,12 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
 #[test]
 fn a_measurement_hands_in_its_record_beside_its_section() {
     let (fx, tree) = briefed_as("hand-in-measurement", "measurement");
-    let said = hand(&fx, &tree, COMPLETED);
     let none = "a measurement hands in its record beside its plan section, and the work holds none in docs/process/<IDENT>/measurements/ or its feature's measurements/";
-    refused_by_the_first_pass(&fx, &said, none);
+    has(&passed(&fx, &tree, "measurement", COMPLETED), none);
     measured(&tree);
     // the record written, the stub section is still refused, by the tick
-    refused_by_the_tick(&fx, &hand(&fx, &tree, COMPLETED), UNREVIEWED);
+    assert_eq!(passed(&fx, &tree, "measurement", COMPLETED), "");
+    has(&tick_refuses(&tree, COMPLETED), UNREVIEWED);
 }
 
 #[test]
@@ -325,24 +351,24 @@ fn a_decisions_only_hand_in_is_refused_at_builder() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_hand_in_with_or_without_a_list_is_accepted_at_develop_to_main() {
-    for (tag, msg) in [("list", LISTED), ("none", "449 T1: the work")] {
-        accepted_past_builder(tag, msg);
-    }
-}
-
-// The work of a fix briefed at develop-to-main handed in under `msg` and landed with its message whole.
-fn accepted_past_builder(tag: &str, msg: &str) {
-    let (fx, tree) = briefed_as(&format!("hand-in-tier-main-{tag}"), "fix");
+    let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
     karo_os::testkit::knobs::write(
         &fx.root,
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     // briefed at develop-to-main: the tier its hand-in is judged by
     brief(&fx, &tree, "fix");
-    landed(&hand(&fx, &tree, msg));
+    // with no list: neither the first pass nor the tick refuses, the tick's writes then put back
+    let bare = "449 T1: the work";
+    assert_eq!(passed(&fx, &tree, "fix", bare), "");
+    assert_eq!(tick_refuses(&tree, bare), "");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["reset", "-q", "--hard"]);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    landed(&hand(&fx, &tree, LISTED));
     let body = git(
         &fx.root,
         &["log", "-1", "--format=%B", &format!("{REFS_DONE}449-T1")],
     );
-    has(&body, msg.trim());
+    has(&body, LISTED.trim());
 }

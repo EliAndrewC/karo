@@ -9,6 +9,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
 
 use super::super::super::tests::has;
+use super::super::relocated::named;
 use super::super::{none as clear, run};
 use super::{commit, handed_out, landed, nothing_done, pool, DONE};
 
@@ -70,6 +71,8 @@ fn a_change_its_resolver_moved_and_named_is_held() {
         "the working tree does not hold the applied commit's rust/lib.rs",
     );
     has(&said.stderr, "MOVED=\"<file>=<the file it moved to>\"");
+    // a name that does not hold is refused with the stop standing, which the next run resumes
+    nothing_done(&root, &handed(&tree, "rust/lib.rs"), 2, "no `=`");
     landed(&handed(&tree, "rust/lib.rs=rust/verbs.rs"));
     let verbs = git(&root, &["show", &format!("{DONE}:rust/verbs.rs")]);
     assert!(verbs.contains(ARM.trim()), "{verbs}");
@@ -77,8 +80,11 @@ fn a_change_its_resolver_moved_and_named_is_held() {
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
-fn a_name_that_does_not_hold_is_refused_with_the_stop_standing() {
-    let (_dir, root, tree) = moved_world("relocated-refused");
+fn a_name_that_does_not_hold_is_refused_and_one_that_does_is_held() {
+    let (_dir, _root, tree) = pool("relocated-refused");
+    commit(&tree, "the work", &[("rust/lib.rs", DISPATCH)]);
+    let work = git(&tree, &["rev-parse", "HEAD"]);
+    put(&tree, "rust/verbs.rs", DISPATCH);
     for (moved, why) in [
         ("rust/lib.rs", "MOVED=rust/lib.rs: no `=`"),
         (
@@ -94,7 +100,9 @@ fn a_name_that_does_not_hold_is_refused_with_the_stop_standing() {
             "rust/lib.rs stands unchanged in the working tree",
         ),
     ] {
-        nothing_done(&root, &handed(&tree, moved), 2, why);
+        has(&named(&tree, &work, moved).unwrap_err(), why);
     }
-    landed(&handed(&tree, "rust/lib.rs=rust/verbs.rs"));
+    let held = "rust/lib.rs (moved by its resolver to rust/verbs.rs)".to_owned();
+    let moved = named(&tree, &work, "rust/lib.rs=rust/verbs.rs");
+    assert_eq!(moved, Ok(vec![held]));
 }

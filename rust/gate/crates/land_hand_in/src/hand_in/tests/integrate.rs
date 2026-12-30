@@ -16,7 +16,7 @@ use serde_json::Value;
 
 use super::super::super::carry::apply::Applied;
 use super::super::super::tests::has;
-use super::super::integrate::{of, Carry};
+use super::super::integrate::{entry, is, of, ready, swapped, Carry};
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
 use super::phases::{named, steps};
@@ -102,6 +102,22 @@ fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
 // [`said_as`] with a Decisions list.
 fn handed(tree: &Path, task: &str, feature: &str) -> Reply {
     said_as(tree, task, feature, "the repair\n\nDecisions: none")
+}
+
+// Why the repair r1 in `tree` may not be handed in as it stands, "" where it may; nothing of it is done either way.
+fn unready(tree: &Path) -> String {
+    let args = ["r1".to_owned(), "main".to_owned()];
+    let words = super::Words {
+        msg: "the repair",
+        guard: "",
+        model: "",
+    };
+    let f = super::super::builder_done::found(&args, tree, words).unwrap();
+    let Err(said) = ready(&f).unwrap() else {
+        return String::new();
+    };
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    said.stderr
 }
 
 // A world with a taking's conflict filed as r1: `staging` and main each changed `rust/lib.rs` from the clone's HEAD, the tree held
@@ -224,8 +240,35 @@ fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
+// The work in `tree` made the entry's one plain commit on `was`, `staging`'s tip, by what the hand-in makes and moves it with once it has
+// found the entry; the reply. [`a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip`] shows the whole hand-in.
+fn plain(root: &Path, tree: &Path, (task, feature): (&str, &str), was: &str) -> Reply {
+    let args = [task.to_owned(), feature.to_owned()];
+    let words = super::Words {
+        msg: "the repair",
+        guard: "",
+        model: "",
+    };
+    let f = super::super::builder_done::found(&args, tree, words).unwrap();
+    assert!(is(&f));
+    let served = entry(&f).unwrap();
+    git(tree, &["add", "-A"]);
+    let work = git(tree, &["diff", "--cached", "--name-only"]);
+    let message = root.join(".git/message");
+    std::fs::write(&message, "the repair\n").unwrap();
+    let said = swapped(&f, &served, was.to_owned(), &message).unwrap();
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let now = tip(root);
+    assert_eq!(parents(root, &now), [was]);
+    let names = git(root, &["show", "--name-only", "--format=", &now]);
+    assert_eq!((names.lines().count(), names), (1, work));
+    answered(root, &served.id);
+    said
+}
+
 // The repair of a batch that was red alone, `develop`'s own commits with no hand-in among them, is held under `main` and handed in as a
 // red merge's is: one plain commit on `staging`'s tip, the entry answered.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-alone", false);
@@ -234,24 +277,12 @@ fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let formed = format!("{{\"event\": \"batch\", \"batch\": \"lane-48\", \"mode\": \"snapshot\", \"snapshot\": \"{staging}\", \"changes\": [], \"alone\": true}}\n");
     put(&root, ".git/karo-lane/lane.jsonl", &formed);
     put(&tree, "rust/fix.rs", "fn fix() {}\n");
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(
-        (said.code, said.stderr.as_str()),
-        (0, ""),
-        "{}",
-        said.stdout
-    );
-    let now = tip(&root);
-    assert_eq!(parents(&root, &now), [staging]);
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &now]),
-        "rust/fix.rs"
-    );
-    answered(&root, "r1");
+    plain(&root, &tree, ("r1", "main"), &staging);
 }
 
 // A fix repair with no task, its ejected change a session's hand carry, is held under `main` as a red merge's is (by the queue's
 // reader) and handed in the same way: the change and its fix one plain commit on `staging`'s tip, the entry answered.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-taskless", false);
@@ -261,20 +292,7 @@ fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
     let eject = format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"event\": \"eject\", \"batch\": \"check-589\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n");
     put(&root, ".git/karo-lane/lane.jsonl", &eject);
     put(&tree, "rust/fix.rs", "fn fix() {}\n");
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(
-        (said.code, said.stderr.as_str()),
-        (0, ""),
-        "{}",
-        said.stdout
-    );
-    let now = tip(&root);
-    assert_eq!(parents(&root, &now), [staging]);
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &now]),
-        "rust/fix.rs"
-    );
-    answered(&root, "r1");
+    plain(&root, &tree, ("r1", "main"), &staging);
 }
 
 #[test]
@@ -480,6 +498,7 @@ fn a_lost_swap_of_another_feature_s_task_is_kept_under_its_own_feature() {
     answered(&root, "r2");
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn an_integrate_hand_in_refuses_with_nothing_done() {
     let (_dir, root, tree, staging, main) = main_world("integrate-refused", true);
@@ -492,20 +511,15 @@ fn an_integrate_hand_in_refuses_with_nothing_done() {
     // a commit made by hand off staging's chain
     let away = on(&root, &main, "away", &[("rust/away.rs", "fn a() {}\n")]);
     git(&tree, &["update-ref", "--no-deref", "HEAD", &away]);
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(said.code, 2);
-    has(&said.stderr, "a commit made by hand stands there");
+    has(&unready(&tree), "a commit made by hand stands there");
     git(&tree, &["update-ref", "--no-deref", "HEAD", &staging]);
     // no staging at all
     git(&root, &["update-ref", "-d", STAGING]);
-    let said = handed(&tree, "r1", "main");
-    has(&said.stderr, "refs/heads/staging does not exist");
+    has(&unready(&tree), "refs/heads/staging does not exist");
     git(&root, &["update-ref", STAGING, &staging]);
     // the entry no longer open: staging holds that tip of main
     git(&root, &["update-ref", STAGING, &main]);
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(said.code, 2);
-    has(&said.stderr, "and that entry is no longer open");
+    has(&unready(&tree), "and that entry is no longer open");
     assert!(held(&root));
 }
 
@@ -756,20 +770,11 @@ fn one_plain_commit(why: &str) {
     hold(&root, &tree, "9001", "T01", "r2");
     git(&tree, &["checkout", "-q", "-f", "--detach", &c]);
     put(&tree, "rust/lib.rs", "fn c_fixed() {}\n");
-    let said = handed(&tree, "T01", "9001");
-    assert_eq!(
-        (said.code, said.stderr.as_str()),
-        (0, ""),
-        "{}",
-        said.stdout
-    );
+    let said = plain(&root, &tree, ("T01", "9001"), &c);
     has(
         &said.stdout,
         &format!("hand-in: repair r2 ({why}) committed as the commit "),
     );
-    let now = tip(&root);
-    assert_eq!(parents(&root, &now), [c]);
-    assert!(repairs::open(&root.join(".git")).is_empty());
 }
 
 // `staging`'s lock held past the wait puts the repair's work back uncommitted on the HEAD it stood on, so that the next run commits it.
@@ -825,13 +830,14 @@ fn a_repair_that_changes_a_refusal_answers_for_its_decision() {
 }
 
 // Would catch a merge's resolution handed in untested, or one that asks for a green over what `main` alone changed.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
 fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
     for (tag, text, own) in [
         ("integrate-green", "fn s() {}\nfn m() {}\n", true),
         ("integrate-green-theirs", "fn m() {}\n", false),
     ] {
-        let (_dir, root, tree, _staging, _main) = main_world(tag, true);
+        let (_dir, root, tree, staging, _main) = main_world(tag, true);
         // the crate's manifest and the script stand in the tree and are no part of the work
         let beside = "/rust/Cargo.toml\n/scripts/\n";
         std::fs::create_dir_all(root.join(".git/info")).unwrap();
@@ -841,13 +847,9 @@ fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
         put(&tree, "rust/lib.rs", text);
         git(&tree, &["add", "-A"]);
         if own {
-            let said = handed(&tree, "r1", "main");
-            assert_eq!(said.code, 2);
-            has(&said.stderr, "CRATE=\"rust\"");
+            has(&unready(&tree), "CRATE=\"rust\"");
             super::super::confirmed::tests::green(&tree, &["rust"]);
         }
-        let said = handed(&tree, "r1", "main");
-        assert_eq!(said.code, 0, "{}", said.stderr);
-        answered(&root, "r1");
+        assert_eq!((unready(&tree), tip(&root)), (String::new(), staging));
     }
 }

@@ -62,6 +62,14 @@ fn refused(root: &Path, tree: &Path, base: &str, said: &Reply, code: i32, why: &
     assert!(!git(tree, &["status", "--porcelain"]).is_empty());
 }
 
+const MSG: &str = "9001 T01: the work";
+
+// The refusal of the fix-up in `tree` as it stands, its message `msg`; none where it may be handed in.
+fn unready(tree: &Path, msg: &str) -> Option<Reply> {
+    let f = super::found_saying(tree, msg);
+    super::super::fixup::ready(&f, "r1").unwrap().err()
+}
+
 #[test]
 fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-hand-in");
@@ -426,7 +434,7 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
     // fix-up already spent
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-runs", &["rust/y lint"]);
     put(&tree, REACH, "fn reach() {}\n");
-    let running = handed(&tree, &clear);
+    let running = unready(&tree, MSG).unwrap();
     refused(&root, &tree, &base, &running, 2, "its gate still runs");
     has(&running.stderr, "rust/x lint, rust/y lint");
     // the gate ends: its `ended` line, but a cover red was appended at its last reading - shown, and nothing handed in
@@ -440,13 +448,11 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
             r#"{{"event": "fixup", "batch": "9001-1", "n": 1, "repair": "r1", "base": "{base}", "ref": "{AT}", "carried": ["aaa"], "attempt": "/a.log", "ended": true}}"#
         ),
     );
-    let late = handed(&tree, &clear);
+    let late = unready(&tree, MSG).unwrap();
     refused(&root, &tree, &base, &late, 2, "rust/x/src/a.rs cover-run");
     assert!(!late.stderr.contains("rust/y lint"), "{}", late.stderr);
-    // every red shown: handed in
-    let said = handed(&tree, &clear);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+    // every red shown: it may go in
+    assert!(unready(&tree, MSG).is_none());
     karo_os::tool::flock_released(&lock);
 }
 
@@ -467,28 +473,23 @@ fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
 fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     let (_dir, root, tree, base) = awaiting("fixup-closes");
     put(&tree, REACH, "fn reach() {}\n");
-    let args = ["T01".to_owned(), "9001".to_owned()];
+    let whole = "lane-125 fix-up r1: lint; closes 472 T36's warning";
+    let said = unready(&tree, whole).unwrap();
+    let why = "a fix-up ticks no task, and its message says `closes 472 T36`";
+    refused(&root, &tree, &base, &said, 2, why);
+    has(&said.stderr, "name it in the report's FOR THE SESSION");
     for (msg, claim) in [
-        (
-            "lane-125 fix-up r1: lint; closes 472 T36's warning",
-            "closes 472 T36",
-        ),
         ("lane fix-up r1\n\nCloses T7.", "Closes T7"),
         ("lane fix-up r1: lint (closes 472 T36)", "closes 472 T36"),
         ("lane fix-up r1\n\nCloses: T7", "Closes T7"),
         ("lane fix-up r1: closes, T7", "closes T7"),
         ("lane fix-up r1: closes S7a.", "closes S7a"),
     ] {
-        let said = super::run(&args, &tree, (msg, "", ""), &clear);
-        let why = format!("a fix-up ticks no task, and its message says `{claim}`");
-        refused(&root, &tree, &base, &said, 2, &why);
-        has(&said.stderr, "name it in the report's FOR THE SESSION");
+        assert_eq!(super::super::fixup::claimed(msg), [claim], "{msg}");
     }
     // a word that only starts like it, or `closes` naming no task, is no claim
     let msg = "lane fix-up r1: the closest T36 case; closes the gap in T2x";
-    let said = super::run(&args, &tree, (msg, "", ""), &clear);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+    assert!(unready(&tree, msg).is_none());
 }
 
 // The lane's own head start is asked the landing's first pass, by the tree's own tools; a tree with no spec
@@ -510,9 +511,8 @@ fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
     put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
     put(&tree, "rust/x/Cargo.toml", "[package]\n");
     put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
-    let said = handed(&tree, &clear);
+    let said = unready(&tree, MSG).unwrap();
     refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
     super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
-    let said = handed(&tree, &clear);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(unready(&tree, MSG).is_none());
 }

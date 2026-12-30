@@ -165,3 +165,17 @@
 - **Measurements**: `measurements/2026-12-30/lane-tier-values/results.md` - 1.85 to 1.61 million calls to the C library a run; the time by turns
   CANNOT TELL. The tests stand 12.7 times above what they need, which goes on in S3073.
 - **Reopens**: a charge that is right over values and wrong in a step, or a tree of the git in memory that lacks what another one wrote.
+
+## The modules left on whole hand-ins, and a step's log lines filed at once (2026-12-30, S2431)
+
+- **Weighed**: a further attempt after S2412, not enough because it took the modules whose deciding function could be called as it stood and
+  left eleven. The cause: a function that takes the hand-in's own state could not be called without a hand-in. And each log line of a hand-in
+  asked the disk where it goes, 16% of the run's system calls. The state made by a function of its own, or the deciding functions rewritten
+  to take values one by one.
+- **Taken**: `slow_test_rewritten`, unchanged, by the first: `hand_of` gives a test the state that a hand-in starts from, and
+  the refusals before a repair or a fix-up is begun are a function each (`ready`). Races, resumes and each different end stay whole. `staged::once` left the real git: it counts the commits made with the formatting hook. A step and its parts are filed together.
+- **Rejected**: the deciding functions rewritten to take values: it changes the hand-in itself for its tests' sake, where one function more does.
+- **Rejected**: the races for `staging`'s tip rewritten: S2412's reason stands.
+- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its fifth part - 294 to 232 whole hand-ins, 13.2 to 11.7 billion
+  instructions, 1.68 to 1.41 million system calls; fifteen faults put in, each caught in its own module.
+- **Reopens**: a refusal that holds alone and is lost in a hand-in, or over 250 whole hand-ins in the crate's tests outside `e2e`.

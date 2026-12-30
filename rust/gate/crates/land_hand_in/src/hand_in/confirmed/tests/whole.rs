@@ -39,6 +39,15 @@ fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
     landed(&handed(&t01, &clear));
 }
 
+// Why the stop standing in `tree` may not be resumed, "" where it may.
+fn still(tree: &Path) -> String {
+    let f = found_saying(tree, "9001 T01: the work");
+    let hand = hand_of(&f, Named::default()).unwrap();
+    super::super::edited(&hand, None)
+        .unwrap()
+        .unwrap_or_default()
+}
+
 // A conflict resolved by hand in code is code nobody tested: asked again until its green, and then not of the whole tree.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
@@ -53,10 +62,10 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     nothing_done(&root, &handed(&t01, &clear), 2, "STOPPED");
     put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
     git(&t01, &["add", "--", file]);
-    for _ in 0..2 {
-        let said = handed(&t01, &clear);
-        nothing_done(&root, &said, 2, "CRATE=\"rust/one\"");
-    }
+    let said = handed(&t01, &clear);
+    nothing_done(&root, &said, 2, "CRATE=\"rust/one\"");
+    // the refused run is not taken for the stop: what was edited since it is asked for again
+    has(&still(&t01), "CRATE=\"rust/one\"");
     green(&t01, &["one"]);
     put(&t01, "docs/since.md", "a\n");
     let said = handed(&t01, &clear);
@@ -85,7 +94,9 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
         if !resumed {
             assert_eq!(bring().code, 0);
         }
-        let refused = |why: &str| nothing_done(&root, &handed(&t01, &clear), 2, why);
+        // what the hand-in asks of a stop it resumes, and of a tree that none stopped in
+        let asked = || if resumed { still(&t01) } else { why(&t01) };
+        let refused = |reason: &str| has(&asked(), reason);
         refused("CRATE=\"rust/one rust/two\"");
         green(&t01, &["one"]);
         refused("CRATE=\"rust/two\"");
@@ -93,7 +104,10 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
         put(&t01, "docs/since.md", "a\n");
         refused("since the last one these moved: docs/since.md)");
         green(&t01, &[]);
-        landed(&handed(&t01, &clear));
+        assert_eq!(asked(), "");
+        if resumed {
+            landed(&handed(&t01, &clear));
+        }
     }
 }
 
@@ -156,7 +170,7 @@ fn a_resume_over_a_red_of_what_the_tree_holds_is_refused() {
     };
     printing("bash", &last("stands"));
     let why = "last check, `make builder-checks`, is red over exactly what it holds";
-    nothing_done(&root, &handed(&t01, &clear), 2, why);
+    has(&still(&t01), why);
     printing("bash", &last("moved"));
-    landed(&handed(&t01, &clear));
+    assert_eq!(still(&t01), "");
 }

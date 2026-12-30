@@ -31,7 +31,7 @@
 // 6. It is kept (`Found::integrated`): a `done` line naming the entry it answers, with no done ref and no `handed_in`, since the
 //    commit already stands on `staging`, where the correctness tier reads it. The tree is released.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
 use karo_gate_task_brief::builder_done::Found;
@@ -77,7 +77,7 @@ pub(super) fn is(f: &Found) -> bool {
 }
 
 // The open entry the tree's brief names, where this module serves it.
-fn entry(f: &Found) -> Option<Repair> {
+pub(super) fn entry(f: &Found) -> Option<Repair> {
     let id = f.repair()?;
     repairs::open(f.common())
         .into_iter()
@@ -89,42 +89,51 @@ fn scratch(f: &Found) -> String {
     scratch_ref(f.feature(), &f.tasks()[0])
 }
 
+// What an integrate repair is made from: its entry, the tree's git directory, the HEAD its commit stands on, and `staging`'s tip where the
+// work is first carried onto it.
+type Ready = (Repair, PathBuf, String, Option<String>);
+
+// Whether the repair in `f`'s tree may be handed in as it stands, nothing of it done yet; else the refusal.
+pub(super) fn ready(f: &Found) -> Result<Result<Ready, Reply>, String> {
+    let (tree, again) = (f.tree(), f.command());
+    let at = tree.display();
+    let Some(r) = entry(f) else {
+        let id = f.repair().unwrap_or_default();
+        return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed for an integrate repair ({id}), and that entry is no longer open: answered already, or (a taking's conflict) staging holds that tip of main now. The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
+    };
+    let dir = git_dir(tree)?;
+    for (marker, op) in OPS {
+        if dir.join(marker).exists() {
+            must(tree, &[op, "--quit"])?;
+        }
+    }
+    if let Some(why) = f.unfit() {
+        return Ok(Err(said(why, 2)));
+    }
+    let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
+    if let Some(why) = confirmed::repair_refused(tree, main)? {
+        return Ok(Err(said(why, 2)));
+    }
+    let head = must(tree, &["rev-parse", "HEAD"])?;
+    let Some(tip) = branches::tip(tree, STAGING)? else {
+        return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
+    };
+    if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
+        // the tree's own base as the lane made it, no hand's commit: its work is carried onto the tip
+        if handout_base(f, &head)? {
+            return Ok(Ok((r, dir, head, Some(tip))));
+        }
+        return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2)));
+    }
+    Ok(Ok((r, dir, head, None)))
+}
+
 // The integrate repair handed in by the steps at the top of this file, each with its own Phase line in the event log: `ready`,
 // `settle`, then a `commit` and a `swap` for each try, a lost swap's `carry` between them, and `keep`.
 pub fn handed(f: &Found) -> Result<Reply, String> {
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
-    let ready = lined(f, "ready", || {
-        let Some(r) = entry(f) else {
-            let id = f.repair().unwrap_or_default();
-            return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed for an integrate repair ({id}), and that entry is no longer open: answered already, or (a taking's conflict) staging holds that tip of main now. The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
-        };
-        let dir = git_dir(tree)?;
-        for (marker, op) in OPS {
-            if dir.join(marker).exists() {
-                must(tree, &[op, "--quit"])?;
-            }
-        }
-        if let Some(why) = f.unfit() {
-            return Ok(Err(said(why, 2)));
-        }
-        let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
-        if let Some(why) = confirmed::repair_refused(tree, main)? {
-            return Ok(Err(said(why, 2)));
-        }
-        let head = must(tree, &["rev-parse", "HEAD"])?;
-        let Some(tip) = branches::tip(tree, STAGING)? else {
-            return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
-        };
-        if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
-            // the tree's own base as the lane made it, no hand's commit: its work is carried onto the tip
-            if handout_base(f, &head)? {
-                return Ok(Ok((r, dir, head, Some(tip))));
-            }
-            return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2)));
-        }
-        Ok(Ok((r, dir, head, None)))
-    })?;
+    let ready = lined(f, "ready", || ready(f))?;
     let (r, dir, head) = match ready {
         Ok((r, dir, head, None)) => (r, dir, head),
         Ok((r, dir, base, Some(tip))) => match based(f, !r.main.is_empty(), &base, &tip)? {
