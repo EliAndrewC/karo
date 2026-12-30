@@ -920,6 +920,8 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/history/06.md",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",

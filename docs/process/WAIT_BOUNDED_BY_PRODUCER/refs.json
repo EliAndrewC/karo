@@ -111,6 +111,8 @@
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/ident.json",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
