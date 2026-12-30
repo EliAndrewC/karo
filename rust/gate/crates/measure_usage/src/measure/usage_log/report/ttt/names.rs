@@ -1,6 +1,36 @@
 // WHAT EACH LOGGED STEP IS CALLED in `make ttt`, in words that say what it does, and what it must wait for: the names the GM asked for on
 // 2026-12-29. A step not here is told by its own name, and is `not known` to wait for anything.
 
+use std::collections::HashMap;
+use std::path::Path;
+
+// What each make target is for, by the first words of its own line in `scripts/make/`.
+pub type Helps = HashMap<String, String>;
+
+pub fn helps(root: &Path) -> Helps {
+    let files = std::fs::read_dir(root.join("scripts/make"));
+    let files = files.into_iter().flatten().flatten().map(|f| f.path());
+    let texts = files.filter_map(|f| std::fs::read_to_string(f).ok());
+    let mut out = Helps::new();
+    for text in texts {
+        for line in text.lines().filter(|l| !l.starts_with(['#', '\t', ' '])) {
+            let Some((target, help)) = line.split_once(':') else {
+                continue;
+            };
+            let Some((_, help)) = help.split_once("## [") else {
+                continue;
+            };
+            let help = help.split_once("] ").map_or(help, |h| h.1);
+            let help = help.trim_start_matches("{internal}").trim();
+            let ends = [" (", ": ", ", ", "; ", " - ", "   "];
+            let end = ends.iter().filter_map(|e| help.find(e)).min();
+            let first = &help[..end.unwrap_or(help.len())];
+            out.insert(target.to_owned(), first.to_lowercase());
+        }
+    }
+    out
+}
+
 // What a step waits for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Waits {
@@ -202,11 +232,17 @@ fn row(step: &str, hand_in: bool) -> Option<&'static (&'static str, &'static str
     of(step).or_else(|| of(step.split(':').next()?))
 }
 
+// How a step of a tool run with no `make` opens.
+pub const BY_HAND: &str = "our own tool run by hand";
+
 // What `step` is called.
 pub fn name(step: &str, make: &str) -> String {
     let known = row(step, make == "builder-done").map(|r| r.1.to_owned());
     known.unwrap_or_else(|| {
         let part = step.split_once(':').map_or(step, |(_, part)| part);
+        if make.is_empty() {
+            return format!("{BY_HAND}, its step `{part}`");
+        }
         format!("`make {make}`, its step `{part}`")
     })
 }

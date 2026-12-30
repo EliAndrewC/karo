@@ -1,9 +1,9 @@
 // `make ttt SINCE=<utc> [UNTIL=<utc>]`: THE report of what the tasks finished in a stretch took in time, turns and tokens, laid out the same
 // way each time (S2888), as the GM approved it on 2026-12-29.
 //
-// THE TABLE: the 10th percentile, the middle, the 90th and the greatest, each row ranked by itself. Time, turns and tokens are the usage
-// log's, by the same [`super::read`] that `make task-time-turns-and-tokens` prints, so the two never differ. The rest comes from the
-// builders' transcripts, their logged steps ([`steps`]) and the tasks' commits.
+// THE TABLE: the 10th percentile, the middle, the 90th and the greatest, each row ranked by itself. Turns and tokens are the usage
+// log's, by the same [`super::read`] that `make task-time-turns-and-tokens` prints; so is the time of a task whose transcripts are gone. The
+// time of every other, and the rest, come from the builders' transcripts, their logged steps ([`steps`]) and the tasks' commits.
 //
 // FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]).
 //
@@ -28,7 +28,9 @@ use super::super::phases::{each, Logged, TAIL};
 use super::super::read::{agents, Agent, Call, Head, Index};
 use super::super::{log, secs};
 use super::token_spend::of_a_point;
-use super::{common_of, float, head, line, millions, percentiles, read, weigh, Known, Task};
+use super::{
+    common_of, float, head, line, millions, percentiles, read, weigh, Known, Task, BACK_S,
+};
 use crate::Reply;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
@@ -44,9 +46,6 @@ mod short;
 mod steps;
 mod story;
 
-// How long before the stretch a task's transcripts, steps and commits are looked for.
-// PROCESS: GUESS (a task that began earlier is told from there on)
-const BACK_S: f64 = 2.0 * 86_400.0;
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
 const REST: f64 = 0.05;
@@ -119,6 +118,16 @@ impl Whole<'_> {
         self.builders.iter().map(|b| b.span.1 - b.span.0).sum()
     }
 
+    // THE time the report tells, ranks and lists it by: its builders' clocks, which its bullets come to, the usage log's where no transcript
+    // of theirs is found. One task told with two times was the fault of S3059.
+    fn secs(&self) -> f64 {
+        if self.builders.is_empty() {
+            self.task.sum.at_work() * 60.0
+        } else {
+            self.clocks()
+        }
+    }
+
     // The seconds its builders worked that the usage log lacks: none where they fit in what it holds, the time between two builders aside.
     fn lost(&self) -> Option<f64> {
         let logged = self.task.sum.minutes * 60.0 - self.minutes(super::super::parts::BETWEEN);
@@ -158,7 +167,7 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
     let (fetched, tests) = (built(|b| b.fetched), built(|b| b.tests));
     let (again, missed) = (built(|b| b.again), built(|b| b.missed));
     let columns: [Column; 18] = [
-        ("time", clock, &|w| Some(w.task.sum.at_work() * 60.0)),
+        ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(float(w.task.sum.turns))),
         ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
         ("points of the week", hundredth, &|w| w.points),
@@ -458,7 +467,7 @@ fn tell(
     let _ = writeln!(
         out,
         "\n## {}: {name}, {} ({})\n\n{}, {} million tokens{points}{built}.",
-        clock(sum.at_work() * 60.0),
+        clock(w.secs()),
         w.task.name,
         w.sized(),
         several(sum.turns, "turn"),
@@ -473,12 +482,10 @@ fn tell(
         let _ = writeln!(
             out,
             "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
-             work, so the time, turns, tokens and points above are too low.",
+             work, so the turns, tokens and points above are too low.",
             clock(own),
             clock(lost)
         );
-    } else if (own - sum.at_work() * 60.0).abs() > REST * own {
-        let _ = writeln!(out, "Its builders' own clocks, told below, come to {}: the usage log leaves out the time it lay idle.", clock(own));
     }
     let _ = writeln!(
         out,
@@ -576,7 +583,7 @@ fn whole<'a>(
     task: &'a Task,
     index: &Index,
     (steps, calls): &(Steps, Logged),
-    first: &steps::First,
+    (first, helps): (&steps::First, &names::Helps),
 ) -> Whole<'a> {
     let (feature, ids) = key(task);
     let found = index.of(&feature, &ids);
@@ -592,7 +599,7 @@ fn whole<'a>(
         let mine = steps::of(steps, agent);
         builders.push(Builder {
             span: story::clock(agent),
-            told: story::stretches(agent, &mine, &others),
+            told: story::stretches(agent, &mine, &others, helps),
             agent: sent.clone(),
         });
         own.extend(mine.into_iter().map(|s| (agent.sid.as_str(), s)));
@@ -639,7 +646,7 @@ fn run(
     }
     let done = ticked::on_develop(root, (lo, hi))?;
     let done: Vec<(String, String)> = done.into_iter().map(|(_, k)| k).collect();
-    let got = read(&lines, &done, &mut |_, _| None);
+    let got = read(&lines, &done, lo - BACK_S, &mut |_, _| None);
     let known: Vec<&Task> = got
         .tasks
         .iter()
@@ -692,9 +699,10 @@ fn run(
     let first = steps::first(&logs.0);
     let of_size = sizes(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);
+    let helps = names::helps(root);
     let mut all: Vec<Whole> = known
         .iter()
-        .map(|t| whole(t, &index, &logs, &first))
+        .map(|t| whole(t, &index, &logs, (&first, &helps)))
         .collect();
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
@@ -728,12 +736,12 @@ fn run(
         .collect();
     if !lost.is_empty() {
         notes.push(format!(
-            "The usage log lacks work of these, so they count too low: {}.",
+            "The usage log lacks work of these, so their turns and tokens count too low: {}.",
             short::named(&lost)
         ));
         let _ = write!(
             out,
-            "\n\nThe usage log lacks work of these, so their time, turns, tokens and points are too low by it: {}.",
+            "\n\nThe usage log lacks work of these, so their turns, tokens and points are too low by it: {}.",
             lost.join("; ")
         );
     }
@@ -748,11 +756,13 @@ fn run(
         "\nThe machine over it all: {}.",
         machine.told((lo, hi))
     );
-    // longest first, as the usage report has them
-    let mut told = percentiles(&known);
-    match told.last_mut().filter(|t| t.1.key == known[0].key) {
+    // longest first, by the time told
+    all.sort_by(|a, b| b.secs().total_cmp(&a.secs()));
+    let ranked: Vec<&Task> = all.iter().map(|w| w.task).collect();
+    let mut told = percentiles(&ranked);
+    match told.last_mut().filter(|t| t.1.key == ranked[0].key) {
         Some(last) => last.0.push_str(", and the slowest"),
-        None => told.push(("the slowest".to_owned(), known[0])),
+        None => told.push(("the slowest".to_owned(), ranked[0])),
     }
     let told: Vec<(&str, &Whole)> = told
         .iter()
@@ -771,14 +781,16 @@ fn run(
         }
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
-    let unnamed = format!("In no logged step: {share}% of the told tasks' time");
-    let _ = writeln!(out, "\n{unnamed}, each told above by where it lies.");
+    let unnamed = format!(
+        "In no logged step: {share}% of the told tasks' time, each told by the command it ran in"
+    );
+    let _ = writeln!(out, "\n{unnamed}.");
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
-    // `known` is longest first
-    let times = known[0].sum.at_work() / known[known.len() / 2].sum.at_work();
-    let of = |most: usize| {
+    let times = all[0].secs() / all[all.len() / 2].secs();
+    let of = |most: &[usize]| {
         let stood_out = short::stood_out(&whole, &answers, (times, most));
-        let tasks = told.iter().map(|t| short::task(*t, &answers, most));
+        let tasks = told.iter().zip(most);
+        let tasks = tasks.map(|(t, most)| short::task(*t, &answers, *most));
         format!(
             "{top}{}\n{stood_out}\n\n{unnamed}.\n",
             tasks.collect::<String>()
@@ -786,8 +798,19 @@ fn run(
     };
     let fits =
         |s: &String| s.chars().count() + PATH.0 <= LETTERS && s.lines().count() + PATH.1 <= LINES;
-    let mut each = (1..=short::MOST).rev().map(of);
-    let short = each.find(fits).unwrap_or_else(|| of(1));
+    let mut each = (1..=short::MOST).rev();
+    let least = each.find(|n| fits(&of(&vec![*n; told.len()])));
+    // the room that is left goes to one task after another, a bullet at a time
+    let mut most = vec![least.unwrap_or(1); told.len()];
+    let mut short = of(&most);
+    for n in (0..told.len()).cycle().take(told.len() * short::MOST) {
+        most[n] += 1;
+        let more = Some(of(&most)).filter(|s| most[n] <= short::MOST && fits(s));
+        match more {
+            Some(more) => short = more,
+            None => most[n] -= 1,
+        }
+    }
     Ok(Report {
         short,
         full: Some(out),

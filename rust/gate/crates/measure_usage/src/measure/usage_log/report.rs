@@ -62,6 +62,11 @@ const IDLE: [&str; 2] = [UNATTRIBUTED, super::parts::BETWEEN];
 // What fills in what the log lacks.
 const FILL: &str = "`make usage-fill` fills in those whose transcripts still stand";
 
+// How long before a report's stretch a hand-in of a task is work of its own: a task opened again later is told by what came since, for its
+// last line holds all that was ever done under its id.
+// PROCESS: GUESS (of 93 tasks handed in twice to 2026-12-30, the second time came after 28 h at the least or within 12 h; S3059)
+const BACK_S: f64 = 2.0 * 86_400.0;
+
 // A sum of one line or several.
 #[derive(Debug, Clone, Default)]
 struct Sum {
@@ -190,6 +195,56 @@ impl Sum {
     }
 }
 
+impl Sum {
+    // Takes away `o`, the part of it that an earlier hand-in had already.
+    fn less(&mut self, o: &Self) {
+        self.minutes -= o.minutes;
+        self.turns -= o.turns;
+        self.tokens -= o.tokens;
+        self.builds -= o.builds;
+        for (k, v) in &o.by {
+            self.by.entry(k.clone()).and_modify(|e| *e -= v);
+        }
+        // an older line has its builders' pauses under the other of the two idle names
+        let over = self.by.get(UNATTRIBUTED).map_or(0.0, |m| m.min(0.0));
+        for (name, more) in [(UNATTRIBUTED, -over), (super::parts::BETWEEN, over)] {
+            *self.by.entry(name.to_owned()).or_default() += more;
+        }
+        for (k, v) in &o.activity {
+            let e = self.activity.entry(k.clone());
+            e.and_modify(|e| *e = (e.0 - v.0, e.1 - v.1));
+        }
+        for (k, v) in &o.held {
+            let e = self.held.entry(k.clone());
+            e.and_modify(|e| *e = (e.0 - v.0, e.1 - v.1));
+        }
+        for (k, v) in &o.agents {
+            if let Some(e) = self.agents.get_mut(k) {
+                e.0 -= v.0;
+                for (s, n) in e.1.iter_mut().zip(v.1) {
+                    *s -= n;
+                }
+            }
+        }
+    }
+}
+
+// The whole of the task whose rows of the log are `own`, and what it took since `since`: without the work of a hand-in before that, where a
+// later one holds it again (S1839 was told with 37 min of four days earlier, S3059).
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+fn whole_since(own: &[&Row], since: f64) -> Option<(Vec<String>, Known, Sum)> {
+    let (mends, known, mut sum) = whole(own.to_vec())?;
+    let before = |r: &&Row| ts(text(r, "utc")).is_ok_and(|t| t < since);
+    let (old, new): (Vec<&Row>, Vec<&Row>) = own.iter().copied().partition(before);
+    let again = new.iter().any(|r| !r.contains_key("after"));
+    let earlier = whole(old).filter(|(_, k, _)| again && *k == known);
+    // a line whose first transcripts were gone when it was written holds no more than its own work
+    if let Some((_, _, old)) = earlier.filter(|e| e.2.turns < sum.turns) {
+        sum.less(&old);
+    }
+    Some((mends, known, sum))
+}
+
 // The whole of the task whose rows of the log are `own`.
 fn whole(mut own: Vec<&Row>) -> Option<(Vec<String>, Known, Sum)> {
     // stable: of two lines at one moment the later written stands, a `filled` one in place of the line it was filled in for
@@ -282,10 +337,12 @@ fn once(mut lines: Vec<(Vec<(String, String)>, Task)>) -> Vec<Task> {
     rows
 }
 
-// The tasks `done` (feature and id) as the log's `rows` have them, `kind` a task's change kind by its feature's number and id.
+// The tasks `done` (feature and id) as the log's `rows` have them, with what each took since `since`, `kind` a task's change kind by its
+// feature's number and id.
 fn read(
     rows: &[Row],
     done: &[(String, String)],
+    since: f64,
     kind: &mut dyn FnMut(&str, &str) -> Option<String>,
 ) -> Read {
     // each task's rows found in one pass: the log holds thousands of tasks, and a pass for each took a minute (S2888)
@@ -300,7 +357,7 @@ fn read(
     let (mut tasks, mut rest) = (Vec::new(), Vec::new());
     let mut logged = BTreeSet::new();
     for (key, own) in &keys {
-        let Some((mends, known, sum)) = whole(own.clone()) else {
+        let Some((mends, known, sum)) = whole_since(own, since) else {
             continue;
         };
         let ids = tasks_of(key);
@@ -874,7 +931,12 @@ fn run(
     };
     if let Some(of) = task {
         return held::of_task(
-            &read(&held::rows_of(rows, &of), &[of.clone()], &mut kind),
+            &read(
+                &held::rows_of(rows, &of),
+                &[of.clone()],
+                f64::MIN,
+                &mut kind,
+            ),
             &of,
         );
     }
@@ -895,7 +957,7 @@ fn run(
         .into_iter()
         .map(|(_, k)| k)
         .collect();
-    let mut got = read(&rows, &done, &mut kind);
+    let mut got = read(&rows, &done, lo - BACK_S, &mut kind);
     let mem = memory::read(&common);
     let all = got.tasks.iter_mut().chain(&mut got.mends);
     all.for_each(|t| t.mem = mem.get(&t.key).copied());

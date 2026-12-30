@@ -188,3 +188,20 @@
 - **Rejected**: `FULL=1` kept: it printed 115,000 characters and more to the screen.
 - **Rejected**: 60 lines as the bound: the table is 20 of them, so each task had six lines and its order was lost in joined bullets.
 - **Reopens**: a look's miss on any of the three figures of the S3043 trigger.
+
+## 2026-12-30: one time a task, and no time without a name (S3059)
+
+- **Weighed**: a further attempt after S3043, S3017 and S2888, not enough because the names knew a row's words and not its command, and because a
+  line of the log that holds too much was never thought of. S1839, 6m 41s, was told as the slowest with 43m 33s, two rounds of four days before
+  in its sum; 9 lines of the report said "in steps that no log names", "running the project's" or "running a script of its own"; and 3m 13s were told
+  as `make target`, read out of a comment.
+- **Taken**: `ttt_told_one_way`: both reports leave out a hand-in over two days older than the stretch (a GUESS) that a later line holds again; `make ttt`
+  tells and ranks a task by its builders' clocks alone; a gap is told by what its command ran, a script by its text, else a program by its
+  name and a target by its help line; a check and a hand-in keep
+  their own bullet while there is room, and a joined bullet says each part's time. This overturns S3017's refusal of the report's own figure in place
+  of the log's, which kept the two reports alike and gave the GM two times for one task.
+- **Rejected**: the builders' own words for a command (its `description`): 8,602 of 80,292 commands of two days have one.
+- **Rejected**: the `make` target's help line as the name of every target: written for who runs it, some begin with a verb and some with a thing. It
+  stands only where the list in `short.rs` has no row.
+- **Rejected**: a name for what no rule knows, "a program of its own": the plan review found it the same fault reworded.
+- **Reopens**: a look's miss on any of the three figures of the S3059 trigger.

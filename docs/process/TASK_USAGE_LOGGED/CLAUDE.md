@@ -22,7 +22,8 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   and names the tasks briefed with no finished hand-in.
 - `reported_from_log_alone`: `make task-time-turns-and-tokens` reads this log and no transcript, and names each task or hour it lacks.
 - `ttt_told_one_way`: whoever tells the GM of the tasks' time, turns and tokens shows what `make ttt SINCE=<utc> [UNTIL=<utc>]` prints, as it prints
-  it. Its time, turns and tokens are that report's own; the steps it tells four tasks by come from the event logs and the transcripts.
+  it. Its turns and tokens are that report's own; a task has one time, its builders' clocks, and its steps come from the event logs and the
+  transcripts. Work of a hand-in over two days older than the stretch is in neither report. Every stretch says what its commands were for.
   It is at most some 5,000 characters: the table, then each of the four tasks in bullets in the order things happened, neighbors joined and nothing
   added up by kind. Every step of the four is in the page whose path it ends with, for finding a cause. It names each task whose work the log lacks.
 

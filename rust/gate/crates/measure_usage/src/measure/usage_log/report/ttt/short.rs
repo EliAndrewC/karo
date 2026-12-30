@@ -11,8 +11,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use super::super::super::super::events::fixed;
-use super::calls::{self, short, Kind};
-use super::story::{Answers, Stretch, GAP};
+use super::super::super::read::Call;
+use super::calls::{purpose, short, targets, told, Kind, Scripts};
+use super::names::{Helps, BY_HAND};
+use super::story::{Answers, Stretch};
 use super::{several, tested, Tested, Whole, REST};
 
 // The bullets a task has where a shorter one can join its neighbor, and the most where none is that short: "six bullets or a few more".
@@ -53,75 +55,145 @@ pub fn brief(secs: f64) -> String {
 }
 
 // What a make target is asked for.
-const ASKED: [(&[&str], &str); 12] = [
+const ASKED: [(&[&str], &str); 21] = [
     (
         &["split-count", "split-names"],
         "counting how the crates could be split",
     ),
     (
-        &["task-time", "where-time", "ttt", "tasks-landed", "how-sure"],
-        "measuring where the time goes",
+        &[
+            "task-time",
+            "where-time",
+            "ttt",
+            "tasks-landed",
+            "how-sure",
+            "pace",
+            "pace-report",
+            "tiers",
+            "tier-counts",
+            "token-spend",
+            "week-usage",
+            "task-time-turns-and-tokens",
+            "builder-turns",
+            "builder-steps-cost",
+            "throttle-spend",
+            "high-effort",
+            "busy-spend",
+            "test-times",
+            "trials",
+            "sampler-report",
+            "process-looks",
+            "callgrind",
+            "figures",
+            "screen-turns",
+            "question-misses",
+        ],
+        "measuring how the work goes",
     ),
     (&["plan-section"], "reading the plan"),
     (&["task-add"], "filing a task"),
     (
-        &["decide", "plan-delta"],
+        &["decide", "plan-delta", "plan-verdict"],
         "getting the plan ready for its review",
     ),
-    (&["help", "target"], "looking up a command"),
+    (&["wait-reply"], "waiting for the plan review"),
+    (&["help", "targets", "make-help"], LOOKED_UP),
     (
-        &["rule-history", "settled", "process-refs"],
+        &[
+            "rule-history",
+            "settled",
+            "process-refs",
+            "process-changes",
+            "past-cases",
+        ],
         "looking up what was decided before",
     ),
+    (
+        &["guard-log", "bash-calls", "complaints", "passed-over"],
+        "looking up what was run and refused before",
+    ),
+    (&["owed", "claims-owed"], "looking up what is still owed"),
+    (&["owe", "owed-done"], "noting what is still owed"),
+    (
+        &[
+            "task-files",
+            "queue",
+            "pool",
+            "pool-status",
+            "builder-trees",
+            "builder-steps",
+            "lane",
+        ],
+        "looking over the tasks and who works them",
+    ),
     (&["crate-users"], "looking up what uses the changed code"),
+    (&["docs", "switches"], "looking up the project's pages"),
+    (&["running-build", "tool-builds"], "looking up the builds"),
+    (
+        &["split-rename", "format", "guard-edit"],
+        "changing files by the project's tools",
+    ),
     (&["rust-test", "hooks-test", "quick"], "running tests"),
     (
-        &["builder-checks", "crate-checks", "static"],
+        &[
+            "builder-checks",
+            "crate-checks",
+            "static",
+            "doc-checks",
+            "coverage",
+        ],
         "running the checks",
     ),
     (&["builder-done"], "handing in"),
     (&["guard-messages"], "having the guards' messages judged"),
+    (
+        &["builder-brief", "builder-next"],
+        "asking for the next task",
+    ),
 ];
 
+const LOOKED_UP: &str = "looking up a command";
 const THINKING: &str = "thinking, and writing the commands";
-const NO_STEP: &str = "in steps that no log names";
-const SCRIPT: &str = "running a script of its own";
 const EDITS: &str = "writing and saving the edits";
 const READING: &str = "reading and searching";
 
-// A row of the full telling in words that hold no command.
+// What the make target `target` is asked for; one that no row here names, by its own help line.
+pub fn asked(target: &str, helps: &Helps) -> String {
+    let known = ASKED.iter().find(|a| a.0.contains(&target));
+    known.map_or_else(
+        || {
+            let help = helps.get(target).map(|h| format!(" ({})", short(h, NAME)));
+            format!("`make {target}`{}", help.unwrap_or_default()).replace('`', "'")
+        },
+        |a| a.1.to_owned(),
+    )
+}
+
+// What `call` was for.
+pub fn called(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> String {
+    let made = targets(&call.command);
+    let mut each: Vec<String> = made.iter().map(|t| asked(t, helps)).collect();
+    each.sort();
+    each.dedup();
+    if each.len() > 1 {
+        each.retain(|e| e != LOOKED_UP);
+    }
+    if !each.is_empty() {
+        return each.join(" and ");
+    }
+    let row = told(call);
+    if row.starts_with("running ") {
+        return purpose(call, scripts);
+    }
+    plain(&row)
+}
+
+// A row of the full telling in words that hold no command, where a stretch has none of its own for it ([`Stretch::plain`]).
 pub fn plain(row: &str) -> String {
-    if let Some((one, other)) = row.split_once(" beside ") {
-        let (one, other) = (plain(one), plain(other));
-        return if one == other {
-            one
-        } else {
-            format!("{one}, and {other}")
-        };
-    }
-    if row.starts_with(GAP) {
-        return NO_STEP.to_owned();
-    }
-    if let Some(target) = row.strip_prefix("`make ").and_then(|r| r.split('`').next()) {
-        let target = target.split(' ').next().unwrap_or_default();
-        let known = ASKED.iter().find(|a| a.0.contains(&target));
-        return known.map_or_else(
-            || format!("running the project's {}", target.replace('-', " ")),
-            |a| a.1.to_owned(),
-        );
-    }
-    if let Some(command) = row.strip_prefix("running `") {
-        let has = |words: &[&str]| words.iter().any(|w| command.contains(w));
-        let said = match () {
-            () if has(&["cargo ", "rustc "]) => "its own trial builds",
-            () if has(&["tests/", "test.sh"]) => "running tests by hand",
-            () if has(&["karo-gate", "l7r-gate"]) => "trying the tool out",
-            () => SCRIPT,
-        };
-        return said.to_owned();
+    if row.starts_with(BY_HAND) {
+        return "trying the tool out".to_owned();
     }
     let said = match row {
-        "running a program written out in the command" => SCRIPT,
         "deciding what to read"
         | "deciding to wait"
         | "writing the check's command"
@@ -164,10 +236,6 @@ struct Bullet {
     begins: String,
 }
 
-fn largest(of: &BTreeMap<String, f64>) -> Option<&String> {
-    of.iter().max_by(|a, b| a.1.total_cmp(b.1)).map(|m| m.0)
-}
-
 impl Bullet {
     fn of(s: &Stretch, check: usize, answers: &Answers) -> Self {
         let mut out = Self {
@@ -177,12 +245,13 @@ impl Bullet {
         };
         for (into, from) in [(&mut out.rows, &s.rows), (&mut out.beside, &s.beside)] {
             for (row, secs) in from {
-                *into.entry(plain(row)).or_default() += secs;
+                let words = s.plain.get(row).cloned();
+                *into.entry(words.unwrap_or_else(|| plain(row))).or_default() += secs;
             }
         }
         if s.kind == Kind::Own {
             out.own = out.rows.clone();
-            out.own.retain(|row, _| row != THINKING && row != NO_STEP);
+            out.own.retain(|row, _| row != THINKING);
         }
         if s.kind == Kind::Check {
             out.checks = Some((check, check));
@@ -225,6 +294,12 @@ impl Bullet {
         self.tested.extend(next.tested);
     }
 
+    // Whether it holds a check or the hand-in, whose time the reader looks for: it keeps a bullet of its own while there is room.
+    fn kept(&self) -> bool {
+        let of = |k: &(Kind, f64)| [Kind::Check, Kind::HandIn].contains(&k.0);
+        self.kinds.iter().any(of)
+    }
+
     // The kinds its title names: each that is a good part of it, the largest whatever its share, and the checks always.
     fn named(&self) -> Vec<Kind> {
         let main = self.main();
@@ -234,19 +309,44 @@ impl Bullet {
         kinds.map(|k| k.0).collect()
     }
 
+    // What its own commands were for: the largest, and the next where it is a good part of them.
+    fn at(&self) -> String {
+        let all: f64 = self.own.values().sum();
+        let mut each: Vec<(&String, &f64)> = self.own.iter().collect();
+        each.sort_by(|a, b| b.1.total_cmp(a.1));
+        let good = each.iter().filter(|e| *e.1 >= NAMED_AT * all).take(2);
+        let good: Vec<&str> = good.map(|e| e.0.as_str()).collect();
+        if good.is_empty() {
+            THINKING.to_owned()
+        } else {
+            good.join(", and ")
+        }
+    }
+
     fn title(&self) -> String {
         let said = |kind: Kind| match (kind, self.checks) {
             (Kind::Check, Some((a, b))) if a == b => format!("check {a}"),
             (Kind::Check, Some((a, b))) if a + 1 == b => format!("checks {a} and {b}"),
             (Kind::Check, Some((a, b))) => format!("checks {a} to {b}"),
-            (Kind::Own, _) => largest(&self.own).map_or_else(|| THINKING.to_owned(), Clone::clone),
+            (Kind::Own, _) => self.at(),
             (Kind::Read, _) => "reading the task and code".to_owned(),
             (Kind::Plan, _) => "writing it up".to_owned(),
             (Kind::Review, _) => "the plan review".to_owned(),
             (Kind::Wait, _) => "waiting for a run to end".to_owned(),
             _ => kind.title().to_owned(),
         };
-        let each: Vec<String> = self.named().into_iter().map(said).collect();
+        let named = self.named();
+        // the time of each, or a joined bullet would hide it
+        let took = |kind: Kind| {
+            let secs = self.kinds.iter().find(|k| k.0 == kind).map_or(0.0, |k| k.1);
+            let more = format!(" ({})", brief(secs));
+            if named.len() > 1 {
+                more
+            } else {
+                String::new()
+            }
+        };
+        let each: Vec<String> = named.iter().map(|k| said(*k) + &took(*k)).collect();
         format!("{}{}", self.begins, each.join("; then "))
     }
 
@@ -289,31 +389,40 @@ impl Bullet {
 }
 
 // `all` with neighbors joined: those of one kind, then the shortest with the one beside it, while it is too short for a bullet, or there
-// are more than [`FEW`] and it is under [`REST`] of the whole, or there are more than `most`.
+// are more than [`FEW`] and it is under [`REST`] of the whole. A check and a hand-in are joined to nothing till there are more than `most`,
+// the hand-in then after the others ([`Bullet::kept`]).
 fn joined(mut all: Vec<Bullet>, most: usize) -> Vec<Bullet> {
     let whole: f64 = all.iter().map(|b| b.secs).sum();
     loop {
         // two of several kinds each stay apart, or one bullet would take in most of the task
         let alike = |w: &[Bullet]| {
             let named = w[0].named();
-            w[0].builder == w[1].builder && named.len() == 1 && named == w[1].named()
+            let one = w[0].builder == w[1].builder && !w[0].kept() && !w[1].kept();
+            // commands of its own that were for different things stay apart, or 21 minutes of S2749 were one bullet
+            one && named.len() == 1 && named == w[1].named() && w[0].title() == w[1].title()
         };
         let first = all.windows(2).position(alike);
+        let over = all.len() > most;
+        // the pair to join the bullet `n` in: with the shorter of its neighbors, its own builder's before another's
+        let pair = |n: usize| {
+            let near = [n.checked_sub(1), Some(n)].into_iter().flatten();
+            let near = near.filter(|at| at + 1 < all.len()).map(|at| {
+                let other = &all[if at == n { at + 1 } else { at }];
+                let rank = (other.builder != all[n].builder, other.kept() && !over);
+                (rank, other.secs, at)
+            });
+            let near = near.filter(|(rank, _, _)| over || !rank.1 && !all[n].kept());
+            near.min_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)))
+                .map(|n| n.2)
+        };
         let least = || {
-            let least = (0..all.len()).min_by(|a, b| all[*a].secs.total_cmp(&all[*b].secs))?;
-            let secs = all[least].secs;
-            let go = secs < LEAST_S || all.len() > FEW && secs < REST * whole || all.len() > most;
-            // into the shorter of its neighbors, its own builder's before another's
-            let near = [least.checked_sub(1), Some(least)].into_iter().flatten();
-            let near = near.filter(|at| go && at + 1 < all.len());
-            near.min_by(|a, b| {
-                let of = |at: usize| {
-                    let other = &all[if at == least { at + 1 } else { at }];
-                    (other.builder != all[least].builder, other.secs)
-                };
-                let (a, b) = (of(*a), of(*b));
-                a.0.cmp(&b.0).then(a.1.total_cmp(&b.1))
-            })
+            let short =
+                |b: &Bullet| b.secs < LEAST_S || all.len() > FEW && b.secs < REST * whole || over;
+            let each = (0..all.len()).filter(|n| short(&all[*n]));
+            let ends = |b: &Bullet| b.kinds.iter().any(|k| k.0 == Kind::HandIn);
+            let each = each.filter_map(|n| Some((ends(&all[n]), all[n].secs, pair(n)?)));
+            let least = each.min_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            least.map(|l| l.2)
         };
         let Some(at) = first.or_else(least) else {
             return all;
@@ -366,24 +475,16 @@ fn lines(all: &[Bullet], most: usize) -> String {
 
 // The task `w`, the `name` one: its heading and its bullets, at most `most`.
 pub fn task((name, w): (&str, &Whole), answers: &Answers, most: usize) -> String {
-    let logged = w.task.sum.at_work() * 60.0;
     let code = w.size.map_or_else(
         || "its commits not found".to_owned(),
         |s| several(s[1], "line") + " of code",
     );
-    let heading = |took: f64, more: &str| {
-        let task = short(&w.task.name, NAME);
-        format!("\n## {name}: {task}, {}{more}, {code}\n", brief(took))
-    };
+    let task = short(&w.task.name, NAME);
+    let heading = format!("\n## {name}: {task}, {}, {code}\n", brief(w.secs()));
     if w.builders.is_empty() {
-        return heading(logged, "")
-            + "- no transcript of its builder is found, so it cannot be told\n";
+        return heading + "- no transcript of its builder is found, so it cannot be told\n";
     }
-    // the bullets come to the builders' clocks, so the heading says those
-    let clocks = w.clocks();
-    let differs = (clocks - logged).abs() > REST * clocks;
-    let more = format!(" (the usage log has {})", brief(logged));
-    heading(clocks, if differs { &more } else { "" }) + &lines(&bullets(w, answers, most), most)
+    heading + &lines(&bullets(w, answers, most), most)
 }
 
 // `each`, the first few by name and the others by their number.
@@ -396,10 +497,10 @@ pub fn named(each: &[String]) -> String {
     first.join("; ") + &more
 }
 
-// What stood out: the slowest of all took `times` the middle one's time; and the longest bullet of the tasks `told`, at most `most` each.
-pub fn stood_out(told: &[&Whole], answers: &Answers, (times, most): (f64, usize)) -> String {
-    let each = told.iter().flat_map(|w| {
-        let all = bullets(w, answers, most).into_iter();
+// What stood out: the slowest of all took `times` the middle one's time; and the longest bullet of the tasks `told`, each at most as many as `most` says.
+pub fn stood_out(told: &[&Whole], answers: &Answers, (times, most): (f64, &[usize])) -> String {
+    let each = told.iter().zip(most).flat_map(|(w, most)| {
+        let all = bullets(w, answers, *most).into_iter();
         all.map(|b| (b.secs, b.title(), &w.task.name))
     });
     let longest = each.max_by(|a, b| a.0.total_cmp(&b.0));

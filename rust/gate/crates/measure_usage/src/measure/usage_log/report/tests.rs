@@ -42,7 +42,7 @@ fn done(tasks: &[&str]) -> Vec<(String, String)> {
 
 fn read_of(rows: &[Row], tasks: &[&str]) -> Read {
     let mut kind = |f: &str, t: &str| (f == "494" && t == "T1").then(|| "local/tooling".to_owned());
-    read(rows, &done(tasks), &mut kind)
+    read(rows, &done(tasks), f64::MIN, &mut kind)
 }
 
 // Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
@@ -87,6 +87,46 @@ fn a_task_is_its_last_line_and_what_came_after_it() {
         out,
         "| 494 T1 | local/tooling | 12.0 | 2.0 | 4.00 | 10 | 6 | 4.0 | - | - |\n"
     );
+}
+
+// THE FAULT OF 2026-12-30 (S3059): S1839, done in 6m 41s, was told as 43m 33s, its two rounds of four days before in its last line again.
+// Catches work that an earlier hand-in had counted with a task opened again, and a lone early hand-in, or one its last line holds
+// nothing of, taken away.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_task_opened_again_is_told_by_what_it_took_since() {
+    let old = NOW - 400_000;
+    let mut log = vec![
+        line_of(old, "494", &["T1"], 30.0, 2),
+        with(
+            line_of(old + 900, "494", &["T1"], 4.0, 1),
+            "after",
+            json!(utc(old)),
+        ),
+    ];
+    let told = |log: &[Value]| {
+        let since = secs(NOW) - BACK_S;
+        let got = read(&rows(log), &done(&["T1"]), since, &mut |_, _| None);
+        got.tasks[0].sum.clone()
+    };
+    let alone = told(&log);
+    assert_eq!((alone.minutes, alone.turns, alone.tokens), (34.0, 10, 6));
+    let mut last = line_of(NOW, "494", &["T1"], 41.0, 10);
+    last["turns"] = json!(17);
+    last["held"] = json!({"git": [9.0, 1.0]});
+    log[0]["held"] = json!({"git": [6.0, 1.0]});
+    log.push(last.clone());
+    let sum = told(&log);
+    assert_eq!((sum.minutes, sum.turns, sum.tokens), (7.0, 7, 14));
+    assert_eq!((sum.at_work(), sum.builds), (8.0, -3));
+    assert_eq!((sum.by[UNATTRIBUTED], sum.idle()), (0.0, -1.0));
+    assert_eq!((sum.by["git"], sum.held["git"]), (10.0, (3.0, 0.0)));
+    assert_eq!(sum.activity["reading"], (-4, 7));
+    let builder = sum.agents.values().next().unwrap();
+    assert_eq!((builder.0, builder.1[1]), (8.0, 7));
+    last["turns"] = json!(6);
+    log[2] = last;
+    assert_eq!(told(&log).minutes, 41.0);
 }
 
 #[test]
@@ -148,7 +188,7 @@ fn work_under_two_lines_is_counted_once() {
     ]);
     let mut all = done(&["T1", "T2", "T3", "T4"]);
     all.push(("489-lane".to_owned(), "T80".to_owned()));
-    let got = read(&log, &all, &mut |f, t| Some(format!("{f}/{t}")));
+    let got = read(&log, &all, f64::MIN, &mut |f, t| Some(format!("{f}/{t}")));
     let names = |l: &[Task]| -> Vec<String> {
         l.iter().map(|t| format!("{} {}", t.name, t.kind)).collect()
     };

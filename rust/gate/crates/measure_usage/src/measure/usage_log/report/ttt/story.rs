@@ -5,16 +5,20 @@
 // before a command that both edits and runs something is of the edit; its seconds are of what it ran. Reading on the way to an edit or a check is told inside that; before a wait it stands alone.
 //
 // INSIDE A COMMAND each second goes to the innermost logged step of its own `make` ([`super::names`]). A second that no step covers is told
-// by the steps on its two sides. A step of another run, one that went on without its call, ran beside and is never added.
+// by the steps on its two sides, or, before the first of them and after the last, by what the command ran beside its `make`. A step of
+// another run, one that went on without its call, ran beside and is never added.
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 
 use super::super::super::read::{Agent, Call};
-use super::calls::{bare, edits, kind, main_ones, targets, told, writes, Kind};
-use super::names::{name, waits, Waits};
-use super::several;
+use super::calls::{
+    bare, beside_make, edits, kind, main_ones, purpose, scripts, targets, told, writes, Kind,
+    Scripts,
+};
+use super::names::{name, waits, Helps, Waits};
 use super::steps::Step;
+use super::{several, short};
 
 // A stretch's title is kept by what follows it: one shorter than this is told inside the one before.
 // PROCESS: GUESS (the GM's third draft of 2026-12-29 leaves nothing out above it)
@@ -30,6 +34,8 @@ pub struct Stretch {
     pub kind: Kind,
     pub span: (f64, f64),
     pub rows: Rows,
+    // What the short report calls a row whose own words do not say what it was for, by the row.
+    pub plain: BTreeMap<String, String>,
     // What ran at the same time, never added to the rows.
     pub beside: Rows,
     // The calls it holds, by their id.
@@ -47,6 +53,7 @@ impl Stretch {
             kind,
             span,
             rows: Rows::new(),
+            plain: BTreeMap::new(),
             beside: Rows::new(),
             calls: Vec::new(),
             unnamed: 0.0,
@@ -79,6 +86,7 @@ impl Stretch {
         for (step, (secs, waits)) in other.alone {
             self.alone.entry(step).or_insert((0.0, waits)).0 += secs;
         }
+        self.plain.extend(other.plain);
         self.calls.extend(other.calls);
         self.unnamed += other.unnamed;
         self.ran |= other.ran;
@@ -183,7 +191,7 @@ fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
 }
 
 // The window `w` run, `steps` those of the builder.
-fn run(w: &Window, steps: &[&Step], out: &mut Stretch) {
+fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch) {
     let asked: Vec<String> = w.calls.iter().flat_map(|c| targets(&c.command)).collect();
     let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
     let (own, others): (Vec<&Step>, Vec<&Step>) =
@@ -224,16 +232,31 @@ fn run(w: &Window, steps: &[&Step], out: &mut Stretch) {
         }
     }
     let edited = w.calls.iter().any(|c| writes(&c.command));
+    let main = main_ones(&w.calls);
+    // what a command ran before its `make` or after it, and the words for it
+    let beside = main.iter().filter(|c| !targets(&c.command).is_empty());
+    let beside = beside.filter_map(|c| Some((beside_make(&c.command)?, purpose(c, words.0))));
+    let beside = beside.last();
     for (i, (row, secs)) in told_as.iter().enumerate() {
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
+        let mut said = None;
         let row = row.clone().unwrap_or_else(|| {
+            let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
+            each.sort();
+            each.dedup();
+            said = Some(each.join(", and "));
             let saved = if edited { "the edits saved and " } else { "" };
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) => {
-                    let mut each: Vec<String> = main_ones(&w.calls).into_iter().map(told).collect();
+                    let mut each: Vec<String> = main.iter().map(|c| told(c)).collect();
                     each.sort();
                     each.dedup();
                     each.join(" beside ")
+                }
+                (None, _) | (_, None) if beside.is_some() => {
+                    let (row, ran) = beside.clone().unwrap_or_default();
+                    said = Some(ran);
+                    row
                 }
                 (None, Some(next)) => format!("{GAP}: {saved}`make` starting, before \"{next}\""),
                 (Some(last), None) => format!("{GAP}: the end, after \"{last}\""),
@@ -243,16 +266,20 @@ fn run(w: &Window, steps: &[&Step], out: &mut Stretch) {
         if row.starts_with(GAP) || row.contains("logs no step") {
             out.unnamed += secs;
         }
+        if let Some(said) = said {
+            out.plain.insert(row.clone(), said);
+        }
         *out.rows.entry(row).or_default() += secs;
     }
 }
 
 // The builder `agent` told by its `steps`; `others`, the agents under it, ran beside.
-pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stretch> {
+pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Helps) -> Vec<Stretch> {
     let (lo, hi) = clock(agent);
     // each piece with the kind of what it is on the way to: none for a read once the work began, till what follows says
     let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
     let (mut at, mut began) = (lo, false);
+    let scripts = scripts(&agent.calls);
     for w in windows(agent) {
         let kind = w.kind();
         began |= kind != Kind::Read;
@@ -265,7 +292,7 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stret
         thought.went_on(steps);
         pieces.push((of.map(|_| on), thought));
         let mut ran = Stretch::new(kind, (w.span.0.max(at), w.span.1.max(at)));
-        run(&w, steps, &mut ran);
+        run(&w, steps, (&scripts, helps), &mut ran);
         ran.ran = true;
         at = ran.span.1;
         ran.calls = w.calls;
@@ -300,6 +327,12 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stret
         }
     }
     for s in &mut kept {
+        for row in s.rows.keys().chain(s.beside.keys()) {
+            let target = row.strip_prefix("`make ").and_then(|r| r.split('`').next());
+            if let Some(target) = target.filter(|_| !s.plain.contains_key(row)) {
+                s.plain.insert(row.clone(), short::asked(target, helps));
+            }
+        }
         for other in others {
             let (a, b) = clock(other);
             let secs = b.min(s.span.1) - a.max(s.span.0);
