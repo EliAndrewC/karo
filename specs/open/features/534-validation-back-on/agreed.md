@@ -1,7 +1,6 @@
 # What the session proposed to the GM, 2026-12-30
 
-The spec is written from this and from request.md; where they differ, request.md holds. The reviews by a model are not agreed:
-they are settled with the GM before the first real run.
+The spec is written from this and from request.md; where they differ, request.md holds.
 
 **Goal:** validation (the full check that moves `develop` to `main`) is back on, does no work it doesn't need to, and fixes a failed batch the way 533 does for promotion.
 
@@ -15,12 +14,19 @@ they are settled with the GM before the first real run.
 5. After a fix, only the checks it could have affected run again, and only on the parts it affected (one crate's tests, not all 88) wherever that saves a significant amount.
 6. Once everything passes, the batch goes straight to `main`, and the fixes are merged back into `develop`.
 
-## Reviews by a model: none until we've agreed on them
-- **Neither the practice run nor the first real run starts a review.** Today validation stays on hold, so nothing can start one by accident.
-- **As built, the old process would stop on a large backlog:** 5,907 places where our code or documents cite a rule and need a check that they still match it, and 154 guard messages nobody has reviewed. My rough guess for the first is 3 to 5 points of the week.
-- **A third kind reads a whole batch's changes.** Each builder's own review replaces it now, and the practice run has to confirm it can't start. About 2,480 finished pieces of work are waiting for validation.
-- **What I'd do (my pick):** write the backlog off as a starting point instead of reviewing it, then check only what changes afterward, and only if a small trial meets your bars (something serious in 5% of reviews, or edge cases in 20%).
-- **We settle this together before the first real run.**
+## Reviews by a model: none at validation
+
+- The whole-batch review is taken out, its code with it (the GM, 2026-12-30: "should simply eliminate"): the builders' own reviews replace it.
+- The rule checks (`process-drift`) and the guard message review (`message-check`) leave validation: it neither runs them nor stops for
+  them. What stands owed, 5,907 places and 154 messages, is written off as the starting point. The script that holds a guard message to
+  its length stays.
+- What they found before, read from the ledger and the transcripts kept, 2026-12-30: 218 rule checks ruled on 2,963 places, 555 of
+  them (19%) DRIFTED; of 615 findings read, 465 asked for a fix of code and 150 of a document, and 70 named no effect. The places were not
+  drawn at random (decisions being rewritten, guards among them) and some were checked twice, and nobody sorted them by how serious
+  they were. Cost: about 5,800 weighted tokens a place, so about 34 M for all that is owed. Of 528 message reviews, 232 failed the message.
+- After the switch of accounts, a trial: 100 of the places drawn at random, about 0.6 M weighted tokens, each finding sorted as serious, edge case
+  or wording only. The GM's bars (serious in 5%, edge cases in 20%) say whether an audit now and then is worth it. If not, a place is checked
+  only when its rule is itself reviewed and measured. Neither way is it done at validation or by each builder.
 
 ## The work, in order
 1. **Clear the easy problems from `develop`.** This has started: a full check on a scratch copy, and five Sonnet tasks for the long files. Automatic lint fixes come next.
@@ -33,7 +39,7 @@ they are settled with the GM before the first real run.
    - anything built for validation that no longer works after the split, the drive move or 533
 4. **Fix what the practice run shows, biggest first,** then repeat it until it's clean.
 5. **Build the new way of handling a failure,** reusing 533's parts. This waits until 533 has fixed a few real failures.
-6. **Turn it on** for one real batch, with me watching, once we've settled the reviews and you say so. Then leave it on.
+6. **Turn it on** for one real batch, with me watching, once you say so. Then leave it on.
 7. **Remove the old search and update the documents.**
 
 ## Existing tasks

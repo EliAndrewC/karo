@@ -48,3 +48,11 @@ When steps are slow, I think our performance related checklists already mention 
 In addition to "Only checks that a fix could have affected run again" we should ensure that checks which **do** need to be run again are run only on the parts where they need to be run (at least, in cases where that comes with significant savings).
 
 Other than what, what you said sounds good, with one additional concern: what kinds of reviews do we run at validation time?  If we do a trial run tonight, will that run some kind of adversarial subagent checks on thousands of commits and features, thus blowing through our remaining usage?  I don't want that!  If that is a possibility we need to discuss it before we do a real validation, i.e. our first real validation needs to be deliberate.
+
+## The GM, 2026-12-30, after the feature was filed (verbatim)
+
+Okay yeah, running through all of the mechanical stuff seems good.  And then it sounds like the "whole-batch review" is something we already moved to the builders and should simply eliminate.
+
+Please explain the guard message review you mentioned.
+
+I'mn curious whether you think validation is the correct place for those rule checks. Using 5% of our weekly usage for such a thing sounds questionable unless we think there are a **lot** of serious non-edge case issues. To meet our threshold, that would imply like over a thousand edge cases and literally hundreds of serious bugs.  Which... seems unlikely?  So should that even be done here?  Should that be part of our builders?  Our process reviews when they perform measurements?  Somewhere else?  An independent audit performed once every few months but not on an ongoing basis?  What do you think?
