@@ -128,3 +128,11 @@
   205 hours they were finished in, 202 would be named at 5% of the tokens, 171 at 15%, 17 at 50%.
 - **Reopens**: a way found to lower the figure with the week used up as fast, an honest task under the bar, or the GM raising it again while it stands
   within its bar.
+
+## S3136, the second look's follow-up to S2918, withdrawn with nothing changed (2026-12-30, standalone S3136)
+
+- **Weighed**: a further attempt at `complaint_proved`, filed because look 2 got no number from `make token-spend` since S2918 landed.
+- **Taken**: withdrawn as no defect of S2918: one unknown hour (2026-12-30T20:00Z) voided the stretch; up to that hour it prints `NUMBER 4.24 WORK 74`,
+  on the good side of the 12.01 before the change.
+- **Rejected**: changing the rule or the number for it: how a look reads a command's empty answer is S2743's.
+- **Reopens**: the same command over whole known hours printing a number on the bad side of 12.01.
