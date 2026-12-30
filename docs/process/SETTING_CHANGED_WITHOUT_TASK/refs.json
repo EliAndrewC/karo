@@ -826,6 +826,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
+      "name": ".settings/sheets"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
     {
