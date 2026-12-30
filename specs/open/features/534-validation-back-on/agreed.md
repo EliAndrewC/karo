@@ -24,9 +24,8 @@ The spec is written from this and from request.md; where they differ, request.md
   them (19%) DRIFTED; of 615 findings read, 465 asked for a fix of code and 150 of a document, and 70 named no effect. The places were not
   drawn at random (decisions being rewritten, guards among them) and some were checked twice, and nobody sorted them by how serious
   they were. Cost: about 5,800 weighted tokens a place, so about 34 M for all that is owed. Of 528 message reviews, 232 failed the message.
-- After the switch of accounts, a trial: 100 of the places drawn at random, about 0.6 M weighted tokens, each finding sorted as serious, edge case
-  or wording only. The GM's bars (serious in 5%, edge cases in 20%) say whether an audit now and then is worth it. If not, a place is checked
-  only when its rule is itself reviewed and measured. Neither way is it done at validation or by each builder.
+- After the switch of accounts, an audit by a random sample (S3160; the GM, 2026-12-30): 10 places, and if any is wrong 20 more. Its
+  findings go to the GM, who decides whether an overhaul is filed as a feature of its own. It is no part of this one.
 
 ## The work, in order
 1. **Clear the easy problems from `develop`.** This has started: a full check on a scratch copy, and five Sonnet tasks for the long files. Automatic lint fixes come next.
