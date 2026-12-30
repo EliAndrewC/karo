@@ -5,9 +5,9 @@ Load this file when: you write the spec or the plan of 533. The GM's words are i
 ## The process, as the GM and the session have it
 
 1. Promotion takes what stands on `staging` and checks it. Green: those commits go onto `develop`, as today.
-2. Red: nothing is searched for. The whole of `staging` as it now stands is taken ONCE, commits never tested among it, and the checks run on that. Later
+2. Red: nothing is searched for. One fix-up builder starts at once and takes the whole of `staging` as it now stands, ONCE, commits never tested among it. Later
    arrivals wait for the next promotion, so that a fix-up is never starved by new work.
-3. Still red: one fix-up builder works in that tree on the whole of it. (GUESS, the session's: where step 2 is green, no builder is started.)
+3. It runs the checks on that tree itself and works on the whole of it. (Amended 2026-12-30: see the last section.)
 4. The builder runs promotion's own checks as part of its work, each once, and again only where the code it rests on has changed since it passed, by the memory of
    greens that stands.
 5. All green: the result is merged straight onto `develop`, with no second promotion. Then `develop` is merged into `staging`, and conflicts are resolved there.

@@ -105,4 +105,6 @@ Ours, not the GM's words, each the simpler route:
 
 ## Review history
 
-- 2026-12-30, round 1: FAITHFUL, 2 mended (today's middle over all reds; the list of process decisions).
+- 2026-12-30, round 1: FAITHFUL, 2 mended (today's middle over all reds, since replaced in SC-002 by a "before" to be measured from the red to the whole batch on
+  `develop`; the list of process decisions).
+- 2026-12-30, the amendment at the work's start, round 1: FAITHFUL, 2 mended (`agreed.md`'s withdrawn guess; round 1's replaced mend).
