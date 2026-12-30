@@ -1,11 +1,14 @@
-// `make ttt SINCE=<utc> [UNTIL=<utc>]`: THE report of what the tasks finished in a stretch took in time, turns and tokens, laid out the same
+// `make ttt SINCE=<utc> [UNTIL=<utc>] [FULL=1]`: THE report of what the tasks finished in a stretch took in time, turns and tokens, laid out the same
 // way each time (S2888), as the GM approved it on 2026-12-29.
 //
 // THE TABLE: the 10th percentile, the middle, the 90th and the greatest, each row ranked by itself. Time, turns and tokens are the usage
 // log's, by the same [`super::read`] that `make task-time-turns-and-tokens` prints, so the two never differ. The rest comes from the
 // builders' transcripts, their logged steps ([`steps`]) and the tasks' commits.
 //
-// FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]). No row
+// FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]), in lines
+// that one message can show ([`short`]).
+//
+// `FULL=1` TELLS EACH STEP: every stretch's rows, what ran beside it, the machine and what its commands answered. No row
 // is an "other": what is left past the last row, under [`REST`] of its stretch, is named in one line. Under each, the answers to question 13
 // of `docs/process/question-lists/speed-ups.md`.
 //
@@ -36,6 +39,7 @@ use story::{Answers, Stretch};
 mod calls;
 mod machine;
 mod names;
+mod short;
 mod steps;
 mod story;
 
@@ -99,6 +103,18 @@ impl Whole<'_> {
 
     fn minutes(&self, category: &str) -> f64 {
         self.task.sum.by.get(category).copied().unwrap_or(0.0) * 60.0
+    }
+
+    // Its builders' own clocks, added up.
+    fn clocks(&self) -> f64 {
+        self.builders.iter().map(|b| b.span.1 - b.span.0).sum()
+    }
+
+    // The seconds its builders worked that the usage log lacks: none where they fit in what it holds, the time between two builders aside.
+    fn lost(&self) -> Option<f64> {
+        let logged = self.task.sum.minutes * 60.0 - self.minutes(super::super::parts::BETWEEN);
+        let lost = self.clocks() - logged;
+        Some(lost).filter(|l| *l > REST * self.clocks())
     }
 
     fn sized(&self) -> String {
@@ -366,7 +382,7 @@ fn answers(files: &[PathBuf]) -> Answers {
     out
 }
 
-fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine) {
+fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine, full: bool) {
     let sum = &w.task.sum;
     let points = w
         .points
@@ -397,8 +413,16 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine)
         out.push_str("\nNo transcript of its builder is found, so it cannot be told.\n");
         return;
     };
-    let own: f64 = w.builders.iter().map(|b| b.span.1 - b.span.0).sum();
-    if (own - sum.at_work() * 60.0).abs() > REST * own {
+    let own = w.clocks();
+    if let Some(lost) = w.lost() {
+        let _ = writeln!(
+            out,
+            "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
+             work, so the time, turns, tokens and points above are too low.",
+            clock(own),
+            clock(lost)
+        );
+    } else if (own - sum.at_work() * 60.0).abs() > REST * own {
         let _ = writeln!(out, "Its builders' own clocks, told below, come to {}: the usage log leaves out the time it lay idle.", clock(own));
     }
     let _ = writeln!(
@@ -406,7 +430,11 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine)
         "The machine: {}.",
         machine.told((first.span.0, last.span.1))
     );
-    let answers = answers(&w.files);
+    let answers = if full {
+        answers(&w.files)
+    } else {
+        Answers::new()
+    };
     let mut end = None;
     for (n, b) in w.builders.iter().enumerate() {
         if w.builders.len() > 1 {
@@ -425,6 +453,10 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine)
         }
         out.push('\n');
         end = Some(b.span.1);
+        if !full {
+            out.push_str(&short::lines(&b.told));
+            continue;
+        }
         let mut checks = 0;
         for s in &b.told {
             let turns = b
@@ -534,7 +566,7 @@ fn run(
     (since, until): (&str, &str),
     homes: (&Path, &Path),
     sizes: Sizes,
-    now: u64,
+    (now, full): (u64, bool),
 ) -> Result<String, String> {
     let common = common_of(root)?;
     let lines = log(&common);
@@ -616,6 +648,17 @@ fn run(
             all.len()
         );
     }
+    let lost: Vec<String> = all
+        .iter()
+        .filter_map(|w| Some(format!("{} ({})", w.task.name, clock(w.lost()?))))
+        .collect();
+    if !lost.is_empty() {
+        let _ = write!(
+            out,
+            "\n\nThe usage log lacks work of these, so their time, turns, tokens and points are too low by it: {}.",
+            lost.join("; ")
+        );
+    }
     out.push_str("\n\n");
     table(&mut out, &all);
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
@@ -631,32 +674,41 @@ fn run(
         Some(last) => last.0.push_str(", and the slowest"),
         None => told.push(("the slowest".to_owned(), known[0])),
     }
+    if !full {
+        out.push_str("\nFour tasks from start to end. What took under 10 s is in the time of the step it stands beside; `make ttt FULL=1`, asked with the same SINCE and UNTIL, tells every step.\n");
+    }
     let (mut unnamed, mut told_s) = (0.0, 0.0);
     for (name, task) in &told {
         for w in all.iter().filter(|w| w.task.key == task.key) {
-            tell(&mut out, (name, w), &machine);
+            tell(&mut out, (name, w), &machine, full);
             for s in w.builders.iter().flat_map(|b| &b.told) {
                 unnamed += s.unnamed;
                 told_s += s.secs();
             }
         }
     }
+    let place = if full {
+        "each told above by where it lies"
+    } else {
+        "each told by where it lies with `FULL=1`"
+    };
     let _ = writeln!(
         out,
-        "\nIn no logged step: {}% of the told tasks' time, each told above by where it lies.",
+        "\nIn no logged step: {}% of the told tasks' time, {place}.",
         fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1)
     );
     Ok(out)
 }
 
-// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `sizes` finding what the tasks changed.
+// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>] [--full]`, `sizes` finding what the tasks changed.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
-    let specs = ["--since", "--until", "--root"].map(Spec::value);
+    let mut specs = ["--since", "--until", "--root"].map(Spec::value).to_vec();
+    specs.push(Spec::flag("--full"));
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--full]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
@@ -667,7 +719,7 @@ pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
         window,
         (&homes.0, &homes.1),
         sizes,
-        now,
+        (now, p.on("--full")),
     ) {
         Ok(said) => reply(said, String::new(), 0),
         Err(why) => reply(String::new(), format!("ttt: {why}\n"), 1),

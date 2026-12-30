@@ -18,6 +18,18 @@ pub enum Kind {
     Read,
 }
 
+// The seconds past which a command that writes files is told by what else it ran: no edit takes them.
+// PROCESS: GUESS (48 Edit and Write calls of 2026-12-29 took 0.2 s at the middle, one more than 30 s; S3017)
+const EDIT_S: f64 = 5.0;
+
+// What a command does beside its run: looks, small moves of files, and the shell's own words.
+const SMALL: [&str; 40] = [
+    "cd", "echo", "printf", "cat", "sed", "awk", "grep", "head", "tail", "cut", "sort", "uniq",
+    "wc", "ls", "ps", "pgrep", "fuser", "mkdir", "cp", "mv", "rm", "chmod", "touch", "date",
+    "uptime", "diff", "git", "export", "set", "sleep", "true", "for", "done", "if", "fi", "kill",
+    "pkill", "xargs", "time", "exit",
+];
+
 const CHECKS: [&str; 8] = [
     "builder-checks",
     "crate-checks",
@@ -98,6 +110,23 @@ pub fn writes(command: &str) -> bool {
         || command.contains("<<") && bare.split("cat >").skip(1).any(to_file)
 }
 
+// Whether `call` is one of the edit tools.
+pub fn edits(call: &Call) -> bool {
+    ["Edit", "Write", "NotebookEdit"].contains(&call.tool.as_str())
+}
+
+// Whether `call`, a command that writes files, took longer than an edit does, and so was at something else.
+fn ran_on(call: &Call) -> bool {
+    call.t1.is_some_and(|end| end - call.t0 > EDIT_S)
+}
+
+// The calls that the seconds of `calls`, made side by side, went on: an edit beside a longer one is none of them.
+pub fn main_ones(calls: &[Call]) -> Vec<&Call> {
+    let longer = |c: &&Call| !edits(c) && ran_on(c);
+    let any = calls.iter().any(|c| longer(&c));
+    calls.iter().filter(|c| !any || !edits(c)).collect()
+}
+
 pub fn kind(call: &Call) -> Kind {
     let on_paper = |s: &str| (s.contains("specs/") || s.contains("docs/")) && !s.contains(".rs");
     let said = call.command.as_str();
@@ -107,7 +136,7 @@ pub fn kind(call: &Call) -> Kind {
         _ => Kind::Write,
     };
     match call.tool.as_str() {
-        "Edit" | "Write" | "NotebookEdit" => return written(),
+        _ if edits(call) => return written(),
         "Agent" | "Task" | "SendMessage" => return Kind::Review,
         "Bash" => {}
         _ => return Kind::Read,
@@ -120,6 +149,7 @@ pub fn kind(call: &Call) -> Kind {
         let mut first = parts.filter_map(|p| p.split_whitespace().find(|w| !w.contains('=')));
         first.any(|w| w == word)
     };
+    let wrote = writes(said) || said.contains("<<") && said.contains("karo-reports");
     if asks(&["builder-done"]) {
         Kind::HandIn
     } else if asks(&CHECKS) {
@@ -130,19 +160,66 @@ pub fn kind(call: &Call) -> Kind {
         Kind::Plan
     } else if asks(&["wait-reply"]) {
         Kind::Review
-    } else if writes(said) || said.contains("<<") && said.contains("karo-reports") {
+    } else if wrote && !ran_on(call) {
         written()
+    } else if waits_on_its_own(&bare) {
+        Kind::Own
     } else if ["sleep", "until", "while"].iter().any(|w| runs(w)) || program::tail_waits(&bare) {
         Kind::Wait
     } else if ["python3", "bash", "cargo", "timeout"]
         .iter()
         .any(|w| runs(w))
         || targets.iter().any(|t| t != "plan-section")
+        || wrote
     {
         Kind::Own
     } else {
         Kind::Read
     }
+}
+
+// Whether a command waits for what it started itself, so that its seconds are that run's.
+fn waits_on_its_own(bare: &str) -> bool {
+    bare.contains("--pid=$!") || bare.contains("wait $!")
+}
+
+// The commands of `bare`, apart where the shell parts them: nothing inside quotes does.
+fn parts(bare: &str) -> Vec<String> {
+    let (mut out, mut quote) = (vec![String::new()], None);
+    for c in bare.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if "\n;&|".contains(c) => {
+                out.push(String::new());
+                continue;
+            }
+            _ => {}
+        }
+        if let Some(last) = out.last_mut() {
+            last.push(c);
+        }
+    }
+    out
+}
+
+// The part of the command `bare` that its seconds went on: the first that is more than a look or a small move of files, one that reads
+// its program from the command itself (an edit, mostly) only where there is no other; else its last line.
+fn main_part(bare: &str) -> String {
+    let whole = bare.replace("2>&1", "").replace("&>", ">");
+    let parts = parts(&whole);
+    let parts = parts.iter().map(|p| {
+        let p = p.trim().trim_start_matches(['(', '{', ' ']);
+        p.trim_start_matches("do ").trim_start_matches("then ")
+    });
+    let runs = parts.filter(|p| {
+        let first = p.split_whitespace().find(|w| !w.contains('='));
+        first.is_some_and(|w| !SMALL.contains(&w) && !w.starts_with(['#', ')', '}']))
+    });
+    let runs: Vec<&str> = runs.collect();
+    let main = runs.iter().find(|p| !p.contains("<<")).or(runs.first());
+    let last = || bare.lines().rfind(|l| !l.trim().is_empty());
+    main.copied().or_else(last).unwrap_or_default().to_owned()
 }
 
 // The first `n` letters of a command's own line, on one line.
@@ -172,9 +249,12 @@ pub fn told(call: &Call) -> String {
         (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),
         (_, Kind::Wait) => "sleeping till something else ended".to_owned(),
         _ => {
-            let own = bare(&call.command);
-            let line = own.lines().rfind(|l| !l.trim().is_empty());
-            format!("running `{}`", short(line.unwrap_or_default(), 60))
+            let main = main_part(&bare(&call.command));
+            if main.contains("<<") {
+                "running a program written out in the command".to_owned()
+            } else {
+                format!("running `{}`", short(&main, 60))
+            }
         }
     }
 }

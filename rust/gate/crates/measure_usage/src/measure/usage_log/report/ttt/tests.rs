@@ -301,7 +301,7 @@ fn section<'a>(text: &'a str, name: &str) -> &'a str {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
-    let got = known().ask(&[], &some_sizes);
+    let got = known().ask(&["--full"], &some_sizes);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     let machine = "processor wait 30%; memory 10.0 GB; disk wait 0.5%; 1.5 GHz";
     let want = format!(
@@ -471,11 +471,11 @@ fn two_builders() -> World {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
-    let got = two_builders().ask(&[], &no_sizes).stdout;
+    let got = two_builders().ask(&["--full"], &no_sizes).stdout;
     let told = section(&got, "494 T4 (its commits not found)");
     for want in [
         "Its builders' own clocks, told below, come to 1 min 52 s: the usage log leaves out the time it lay idle.\nThe machine: no sample of it was kept.\n",
-        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: the plan review** (1 turn)\n  * 10.0 s: running `python3 /tmp/x.py`; starting the reviewer\n  * 10.0 s: writing to the reviewer, and reading its answer\n",
+        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: the plan review** (1 turn)\n  * 10.0 s: running `python3 /tmp/x.py` beside starting the reviewer\n  * 10.0 s: writing to the reviewer, and reading its answer\n",
         "* **12.0 s: filing other tasks** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: `make task-add`, which logs no step\n",
         "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing up the change** (0 turns)\n  * 10.0 s: writing a.md\n",
         "* **15.0 s: only waiting** (3 turns)\n  * 10.0 s: deciding to wait\n  * 5.0 s: sleeping till something else ended\n",
@@ -636,4 +636,176 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
     assert!(whole, "{told:?}");
     assert!(steps::of(&steps::Steps::new(), &agent).is_empty());
     assert_eq!([59.96, 3700.0].map(clock), ["1 min 0 s", "1 h 1 min"]);
+}
+
+// Catches a short telling whose lines do not come to the builder's clock, a step under 10 s given a line, check runs told one by one, and a
+// report that no longer fits a message.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_short_telling_joins_what_is_alike_and_leaves_no_second_out() {
+    let got = known().ask(&[], &some_sizes).stdout;
+    let told = section(&got, "494 T1 (2");
+    let want = "1.5 GHz.\n\n\
+* **18.0 s: reading the task and the code**\n\
+* **27.0 s: writing the change**: 22.0 s writing a.rs\n\
+* **1 min 35 s: check runs 1 to 3**: 40.0 s compiling; 12.0 s in no logged step\n\
+* **10.0 s: the report and the final message**: 10.0 s writing the report and the final message\n";
+    assert!(told.ends_with(want), "{told}");
+    assert!(got.contains("`make ttt FULL=1`"));
+    let got = two_builders().ask(&[], &no_sizes).stdout;
+    let told = section(&got, "494 T4 (its commits not found)");
+    assert!(told.contains("\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **"));
+    assert!(told.contains("check runs 2 and 3**"), "{told}");
+}
+
+// Catches a first stretch too short for a line lost with its seconds, and a short check run that its neighbor's line does not name.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_short_stretch_is_told_with_its_neighbor() {
+    let agent = |calls: &[(f64, f64, &str)], to: f64| Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to,
+            ..Turn::default()
+        }],
+        calls: calls.iter().map(|c| at(c.0, c.1, "Bash", c.2)).collect(),
+    };
+    let of = |calls, to| short::lines(&story::stretches(&agent(calls, to), &[], &[]));
+    let first = of(&[(1.0, 4.0, "ls"), (5.0, 45.0, "python3 /tmp/a.py")], 46.0);
+    assert_eq!(
+        first,
+        "* **46.0 s: commands of its own**: 40.0 s running `python3 /tmp/a.py`\n"
+    );
+    let calls = [
+        (1.0, 41.0, "python3 a.py"),
+        (42.0, 44.0, "make quick"),
+        (45.0, 85.0, "python3 a.py"),
+        (86.0, 88.0, "make quick"),
+        (89.0, 90.0, "sleep 1"),
+    ];
+    let folded = of(&calls, 90.0);
+    // reading before a wait is no part of the wait
+    let read = of(
+        &[
+            (1.0, 21.0, "python3 a.py"),
+            (22.0, 52.0, "ls"),
+            (53.0, 93.0, "sleep 40"),
+        ],
+        94.0,
+    );
+    let alone = "\n* **31.0 s: reading the task and the code**: 30.0 s reading and searching\n* **42.0 s: only waiting**: ";
+    assert!(read.contains(alone), "{read}");
+    let want = "* **1 min 30 s: commands of its own, with check runs 1 and 2**: ";
+    assert!(folded.starts_with(want), "{folded}");
+}
+
+fn at(t0: f64, t1: f64, tool: &str, command: &str) -> Call {
+    Call {
+        t0,
+        t1: Some(t1),
+        ..call(tool, command)
+    }
+}
+
+// THE FAULT OF 2026-12-29 (S3017): `saving the edits` told of S2715's trial builds for 2 min 8 s and of F532.T48's waits for 4 min 32 s.
+// Catches a run or a wait told as the edit that stands before it in the command, and an edit told as a run.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
+    let trial = "cat > $K/t.sh <<'E'\nx; y\nE\nps aux | grep \"a; b\"; (cd $K; ./t.sh cold 3 2>&1; echo x) &\ntimeout 110 tail --pid=$! -f /dev/null; cat out";
+    let edit = "python3 - <<'E'\nopen(p,'w').write(s)\nE\n";
+    let wait = format!("{edit}tail --pid=$(fuser log) -f /dev/null");
+    let slept = "sleeping till something else ended";
+    for (command, took, kind, told) in [
+        (trial, 128.0, Kind::Own, "running `./t.sh cold 3`"),
+        (&wait, 153.0, Kind::Wait, slept),
+        (
+            "sed -i s/a/b/ a.rs; sleep 95; tail -1 log",
+            95.0,
+            Kind::Wait,
+            slept,
+        ),
+        ("timeout 100 tail -f /dev/null", 100.0, Kind::Wait, slept),
+        (
+            "sed -i s/a/b/ a.rs; ./trial 'x|y'",
+            60.0,
+            Kind::Own,
+            "running `./trial 'x|y'`",
+        ),
+        (
+            edit,
+            21.0,
+            Kind::Own,
+            "running a program written out in the command",
+        ),
+        (
+            "sed -i s/a/b/ a.rs; git diff",
+            9.0,
+            Kind::Own,
+            "running `sed -i s/a/b/ a.rs; git diff`",
+        ),
+        (
+            "sed -i s/a/b/ a.rs; sleep 1",
+            1.0,
+            Kind::Write,
+            "saving the edits",
+        ),
+        (edit, 0.2, Kind::Write, "saving the edits"),
+    ] {
+        let call = at(0.0, took, "Bash", command);
+        let got = (calls::kind(&call), calls::told(&call));
+        assert_eq!(got, (kind, told.to_owned()), "{command}");
+    }
+}
+
+// Catches the minutes of a call told as those of the edit made beside it, and an edit alone that lost its name.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_run_beside_an_edit_is_told_as_the_run() {
+    let edit = |to: f64| at(10.0, to, "Edit", "src/a.rs");
+    let of = |calls: Vec<Call>| {
+        let agent = Agent {
+            head: Head::Other,
+            kind: String::new(),
+            sid: String::new(),
+            turns: vec![Turn {
+                to: 100.0,
+                ..Turn::default()
+            }],
+            calls,
+        };
+        let told = story::stretches(&agent, &[], &[]);
+        let each = told.iter().map(|s| (s.kind, s.rows.clone()));
+        each.collect::<Vec<_>>()
+    };
+    let got = of(vec![edit(100.0), at(10.0, 100.0, "Bash", "python3 a.py")]);
+    assert_eq!((got[0].0, got[1].0), (Kind::Write, Kind::Own));
+    assert_eq!(got[0].1["writing a.rs"], 10.0);
+    assert_eq!(got[1].1["running `python3 a.py`"], 90.0);
+    let got = of(vec![edit(100.0), at(10.0, 11.0, "Bash", "ls")]);
+    assert_eq!(
+        got[0].1["reading and searching beside saving the edits"],
+        90.0
+    );
+}
+
+// THE FAULT OF 2026-12-29 (S3017): the log's line of F532.T48 lacked its first builder, 1 h 6 min, and the report laid that to idle time.
+// Catches a task whose line in the log lacks a builder ranked and told with no word of it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn work_that_the_usage_log_lacks_is_said() {
+    let w = World::new(&["T1"], &[line_of(NOW - 700, "494", &["T1"], 1.0, 1)]);
+    w.transcript("s1.jsonl", &known_case());
+    let got = w.ask(&[], &no_sizes).stdout;
+    for want in [
+        "too low by it: 494 T1 (1 min 30 s).\n",
+        "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to 2 min 30 s, 1 min 30 s more than",
+    ] {
+        assert!(got.contains(want), "{want}\n{got}");
+    }
+    assert!(!got.contains("lay idle"));
+    let whole = known().ask(&[], &no_sizes).stdout;
+    assert!(!whole.contains("lacks work") && !whole.contains("NOT ALL"));
 }

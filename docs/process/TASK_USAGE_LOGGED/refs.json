@@ -318,6 +318,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3017"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "494 T84"
     },
     {
@@ -339,6 +343,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "528 T100"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "532 T48"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
@@ -387,6 +395,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2888"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3017"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",

@@ -162,3 +162,16 @@
 - **Rejected**: a row for the rest. The GM: "I don't like seeing other as a category". The shortest rows are named in one line, under 5% of their stretch
   (a GUESS), and time in no logged step is told by the steps on its two sides.
 - **Reopens**: the trigger's case, a report told to the GM otherwise than `make ttt` prints it.
+
+## 2026-12-30: the tasks' report fits a message and tells a run as the run (S3017)
+
+- **Weighed**: a further attempt after S2888, not enough because its length was never weighed and a command was named by its first act alone. The
+  report took 115,000 characters, so the session could not show the GM the breakdown he asked for;
+  a command that wrote files and then ran something was told whole as "saving the edits", 4 min 32 s once; and a task whose line in the log lacked its
+  first builder was told as one that "lay idle" (532 T48, 1 h 39 min for 2 h 45 min).
+- **Taken**: `ttt_told_one_way`: `make ttt` tells the four tasks in one line a stretch, steps under 10 s left in their stretch's time (a GUESS), the
+  whole report 15,000 to 18,000 characters; `FULL=1` tells every step. A command that writes and takes over 5 s (a GUESS; an edit takes 0.2 s) is told as
+  what else it ran, and an edit made beside a longer call as that call. A task whose builders' clocks pass the log's is named with what is missing.
+- **Rejected**: the long form kept as the default with the short one asked for: it was the default that nobody could show.
+- **Rejected**: the report's own figure put in place of the log's: it would then differ from `make task-time-turns-and-tokens`.
+- **Reopens**: a look's miss on any of the three figures of the S3017 trigger.

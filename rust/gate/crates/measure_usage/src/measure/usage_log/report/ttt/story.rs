@@ -2,7 +2,7 @@
 // they add up to its clock.
 //
 // A STRETCH is what one command, or the thinking before it, was for ([`super::calls::kind`]); each check run is one of its own. Thinking
-// before a command that both edits and checks is of the edit. Reading on the way to an edit or a check is told inside that.
+// before a command that both edits and runs something is of the edit; its seconds are of what it ran. Reading on the way to an edit or a check is told inside that; before a wait it stands alone.
 //
 // INSIDE A COMMAND each second goes to the innermost logged step of its own `make` ([`super::names`]). A second that no step covers is told
 // by the steps on its two sides. A step of another run, one that went on without its call, ran beside and is never added.
@@ -11,7 +11,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 
 use super::super::super::read::{Agent, Call};
-use super::calls::{bare, kind, targets, told, writes, Kind};
+use super::calls::{bare, edits, kind, main_ones, targets, told, writes, Kind};
 use super::names::{name, waits, Waits};
 use super::several;
 use super::steps::Step;
@@ -102,7 +102,7 @@ struct Window {
 
 impl Window {
     fn kind(&self) -> Kind {
-        let least = self.calls.iter().map(kind).min();
+        let least = main_ones(&self.calls).into_iter().map(kind).min();
         least.unwrap_or(Kind::Read)
     }
 }
@@ -223,17 +223,17 @@ fn run(w: &Window, steps: &[&Step], out: &mut Stretch) {
             None => told_as.push((row, secs)),
         }
     }
-    let edits = w.calls.iter().any(|c| writes(&c.command));
+    let edited = w.calls.iter().any(|c| writes(&c.command));
     for (i, (row, secs)) in told_as.iter().enumerate() {
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
         let row = row.clone().unwrap_or_else(|| {
-            let saved = if edits { "the edits saved and " } else { "" };
+            let saved = if edited { "the edits saved and " } else { "" };
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) => {
-                    let mut each: Vec<String> = w.calls.iter().map(told).collect();
+                    let mut each: Vec<String> = main_ones(&w.calls).into_iter().map(told).collect();
                     each.sort();
                     each.dedup();
-                    each.join("; ")
+                    each.join(" beside ")
                 }
                 (None, Some(next)) => format!("{GAP}: {saved}`make` starting, before \"{next}\""),
                 (Some(last), None) => format!("{GAP}: the end, after \"{last}\""),
@@ -258,8 +258,9 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stret
         began |= kind != Kind::Read;
         let of = Some(kind).filter(|k| *k != Kind::Read || !began);
         let mut thought = Stretch::new(kind, (at, w.span.0.max(at)));
-        let edits = kind == Kind::Check && w.calls.iter().any(|c| writes(&c.command));
-        let on = if edits { Kind::Write } else { kind };
+        let ran_too = [Kind::Check, Kind::Own, Kind::Wait].contains(&kind);
+        let edited = ran_too && w.calls.iter().any(|c| edits(c) || writes(&c.command));
+        let on = if edited { Kind::Write } else { kind };
         thought.rows.insert(wrote(on, &w.calls), thought.secs());
         thought.went_on(steps);
         pieces.push((of.map(|_| on), thought));
@@ -276,7 +277,9 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent]) -> Vec<Stret
     pieces.push((Some(Kind::Report), last));
     let mut next = Kind::Report;
     for (kind, piece) in pieces.iter_mut().rev() {
-        next = kind.unwrap_or(next);
+        // nothing is read for a wait: what stands before one is reading of its own
+        let on_the_way = if next == Kind::Wait { Kind::Read } else { next };
+        next = kind.unwrap_or(on_the_way);
         piece.kind = next;
     }
     let mut out: Vec<Stretch> = Vec::new();

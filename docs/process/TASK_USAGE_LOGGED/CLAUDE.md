@@ -23,5 +23,6 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
 - `reported_from_log_alone`: `make task-time-turns-and-tokens` reads this log and no transcript, and names each task or hour it lacks.
 - `ttt_told_one_way`: whoever tells the GM of the tasks' time, turns and tokens shows what `make ttt SINCE=<utc> [UNTIL=<utc>]` prints, as it prints
   it. Its time, turns and tokens are that report's own; the steps it tells four tasks by come from the event logs and the transcripts.
+  It is short enough for one message; `FULL=1`, every step of the four, is for finding a cause. It names each task whose work the log lacks.
 
 Nothing here refuses a call, so there is no escape.
