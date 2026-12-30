@@ -46,13 +46,15 @@ record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/nu
 # the steps, in make static's old order: a label (the words the gate log is searched by) and its command
 LABELS=(); CMDS=()
 step() { LABELS+=("$1"); shift; CMDS+=("$(printf '%q ' "$@")"); }
+# is the step one the tree's project has? No only where its list says so: a list that cannot be read leaves the step in, which then refuses
+listed() { ( cd "$ROOT" && "$G" check listed "$1" "$2" ) >/dev/null 2>&1; [ $? != 1 ]; }
 # PROCESS: FILE_LINE_CAP.over_bar_refused
 step "check file-scale --selftest"    "$G" check file-scale --selftest
 step "check file-scale"               "$G" check file-scale .
-step "check question-size --all"      "$G" check question-size --all
+if listed checks question-size; then step "check question-size --all" "$G" check question-size --all; fi
 step "check md-size --all"            "$G" check md-size --all
 # PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
-step "claims coverage --rust"         "$G" claims --root "$ROOT" coverage --rust
+if listed commands claims; then step "claims coverage --rust" "$G" claims --root "$ROOT" coverage --rust; fi
 if [ -n "${LINT_OWN:-}" ]; then
   step "rust lint --own $LINT_OWN"    "$G" rust lint --own "$LINT_OWN" --wide
 else

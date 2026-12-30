@@ -48,3 +48,24 @@ fn a_check_the_project_lists_is_its_program_s_to_answer() {
     let held_4 = broken.code == 2 && broken.stderr.contains("cannot be read");
     assert!(held_4, "{broken:?}");
 }
+
+// Catches a step left out where the project lists it, or where its list cannot be read, and one still asked where it is not listed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_name_is_told_listed_unlisted_or_unreadable() {
+    let dir = repo("cli-is-listed");
+    let ask = |words: &[&str]| cli(&owned(&[&["listed"], words].concat()), &dir);
+    let list = karo_project::listed::file("commands");
+    put(&dir, &list, "weigh = \"sh\"\n");
+    assert_eq!(ask(&["commands", "weigh"]).code, 0);
+    assert_eq!(ask(&["commands", "tell"]).code, 1);
+    put(&dir, &list, "weigh = 3\n");
+    let broken = ask(&["commands", "weigh"]);
+    assert_eq!(broken.code, 2);
+    assert!(broken.stderr.contains("cannot be read"), "{broken:?}");
+    let short = ask(&["commands"]);
+    assert_eq!(short.code, 2);
+    assert!(short.stderr.starts_with("usage: "), "{short:?}");
+    // a question, not a check: none is recorded
+    assert!(!dir.join(".git/tool-usage.jsonl").exists());
+}

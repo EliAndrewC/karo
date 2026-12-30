@@ -43,6 +43,31 @@ pub(super) fn answered(
     Ok((recorded_as(name), outcome))
 }
 
+// `karo-gate check listed <kind> <name>`: does the project of the tree at `root` list `name` in its list of `kind`? Exit 0 where it does, 1
+// where it does not, and 2 with the reason where that cannot be told. The recipes that several projects share ask it before a step that is
+// one project's own, and leave the step out on a 1 alone, so that a list that cannot be read ends in the step's own refusal.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+pub(super) fn listed(root: &Path, rest: &[String]) -> Reply {
+    let (code, stderr) = match rest {
+        [kind, name] => match read(root, kind) {
+            Ok(all) => (
+                i32::from(!all.iter().any(|l| l.name == *name)),
+                String::new(),
+            ),
+            Err(why) => (2, format!("{why}\n")),
+        },
+        _ => (
+            2,
+            "usage: karo-gate check listed <kind> <name>\n".to_owned(),
+        ),
+    };
+    Reply {
+        stdout: String::new(),
+        stderr,
+        code,
+    }
+}
+
 // The name in the usage log of the project's own check `name`.
 pub(super) fn recorded_as(name: &str) -> String {
     format!("check-{name}")

@@ -163,7 +163,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped
 _quick:
 	@$(MAKE) --no-print-directory _doc-checks
-	@g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; "$$g" switches map-skip "make quick's building-maps building-programs --check" || "$$g" building-maps building-programs --check
+	@$(if $(HAS_PROGRAMS),,exit 0; )g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; "$$g" switches map-skip "make quick's building-maps building-programs --check" || "$$g" building-maps building-programs --check
 
 # EVERY LINE OF QUICK BUT ITS ENGINE BUILD (500 T35): the conversion checklist sent a light tree, where nothing compiles, to make quick,
 # which is refused there, so its text, size, ident and tree checks ran on no hand-in (500 T58, T61). quick runs this and then the build,
@@ -174,12 +174,16 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 	$(call TIMED,doc-checks,doc-checks,$(MAKE) --no-print-directory _doc-checks)
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 
+# Put before a step that is one project's own: $(call WHERE_LISTED,<kind>,<name>) ends the line green where the project's list of that kind has
+# no such name (S3131). A list that cannot be read answers 2, so the step runs and refuses by itself.
+WHERE_LISTED = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check listed $(1) $(2) 2>/dev/null; [ $$? != 1 ] || exit 0;
+
 # PROCESS: FILE_LINE_CAP.over_bar_refused
 # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 _doc-checks:
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check house-style-delta .
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check question-size
+	@$(call WHERE_LISTED,checks,question-size) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check question-size
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check md-size
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check procedures .
@@ -189,8 +193,8 @@ _doc-checks:
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check spec-lint --delta .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check file-scale .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" make-docs . --check
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" record check glossary
-	@if "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check needs partial-citations; then "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check partial-citations .; fi
+	@$(call WHERE_LISTED,commands,record) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record check glossary
+	@$(call WHERE_LISTED,checks,partial-citations) if "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check needs partial-citations; then "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check partial-citations .; fi
 
 # PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered
 bypass-audit:    ## [project] every escape token taken, with the reason its user gave   (the FULL prompt reads this)
@@ -233,6 +237,8 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 _reference:
 	@:
 
+# quick's check of the building programs, where the project has the target that writes them (S3131)
+HAS_PROGRAMS = $(shell grep -qsE '^building-programs[ ]*:' $(MAKEFILE_LIST) && echo yes)
 # the seed roll of `make done`, where the project has the target (S2936)
 SEEDS_PHASE = $(shell grep -qsE '^seeds[ ]*:' $(MAKEFILE_LIST) && echo seeds)
 

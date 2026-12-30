@@ -31,6 +31,8 @@ d=$(dirname "$0"); [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
 # the main-tree guard's layout ask (463 T069; since 476 T96 make static's `| guard` asks `layout main-checkout` alone in every tree), not a step:
 # unlogged, exit 2 as a binary built before T076 answers (red before r111: 18 calls where the 17 steps ran)
 [ "$1" = layout ] && exit 2
+# whether the project lists a step: STUB_UNLISTED holds the names it does not, STUB_LIST_CODE any other answer; a question, not a step
+if [ "$1 $2" = "check listed" ]; then case " ${STUB_UNLISTED:-} " in *" $3/$4 "*) exit 1 ;; esac; exit "${STUB_LIST_CODE:-0}"; fi
 echo "$*" >> "$d/calls"
 case "$*" in "rust lint"*) touch "$d/lint.started" ;; "rust cover"*) touch "$d/cover.started" ;; esac
 if [ -n "${STUB_PAIR:-}" ]; then
@@ -133,6 +135,37 @@ kill -TERM "$pid"
 for _ in $(seq 1 100); do kill -0 "$pid" 2>/dev/null || break; sleep 0.05; done
 kill -KILL "$pid" 2>/dev/null; wait "$pid"; rc=$?
 [ "$rc" = 143 ] && ok "the stopped run ends" || no "the stopped run ends" "(exit $rc) $(head -5 "$T/g/out")"
+
+echo "== 8. a step the project does not list is left out; one whose list cannot be read stays in =="
+fixture "$T/h"
+out=$(cd "$T/h" && STUB_UNLISTED="checks/question-size commands/claims" make --no-print-directory static 2>&1); rc=$?
+[ "$rc" = 0 ] && seen out -q 'static: all 19 steps green' && ok "the two unlisted are left out" || no "the two unlisted are left out" "$(tail -2 <<< "$out")"
+grep -qE '^(check question-size|claims )' "$T/h/scripts/gates/calls" && no "neither is asked" || ok "neither is asked"
+fixture "$T/i"
+out=$(cd "$T/i" && STUB_LIST_CODE=2 STUB_RED='check question-size' make --no-print-directory static 2>&1); rc=$?
+seen out -q 'static FAILED: 1 of 21 steps red - check question-size --all' && ok "an unreadable list hides no step" || no "an unreadable list hides no step" "$(tail -2 <<< "$out")"
+
+echo "== 9. quick's document checks: a step the project does not list ends green unasked, one it lists or cannot tell is asked =="
+# only the project's own steps are asked about here, each line run as make lists it
+lines() { make -n --no-print-directory _doc-checks | grep 'check listed'; }
+fixture "$T/j"
+C="$T/j/scripts/gates/calls"
+own='check question-size|record check glossary|check partial-citations'
+each() { ( cd "$T/j" && : > "$C" && lines | while IFS= read -r l; do sh -c "$l" >/dev/null 2>&1 || echo "red: $l"; done ); }
+red=$(STUB_UNLISTED="checks/question-size commands/record checks/partial-citations" each)
+[ -z "$red" ] && [ ! -s "$C" ] && ok "none asked, all green" || no "none asked, all green" "$red $(cat "$C")"
+red=$(each)
+[ -z "$red" ] && [ "$(grep -cE "^($own)" "$C")" = 3 ] && ok "all three asked where listed" || no "all three asked where listed" "$red $(cat "$C")"
+red=$(STUB_LIST_CODE=2 STUB_RED='record check glossary' each)
+[ "$(grep -c '^red: ' <<< "$red")" = 1 ] && [ "$(grep -cE "^($own)" "$C")" = 3 ] && ok "an unreadable list hides no refusal" || no "an unreadable list hides no refusal" "$red"
+
+echo "== 10. quick's engine line runs only where the project has the building-programs target =="
+fixture "$T/k"
+programs() { ( cd "$T/k" && : > scripts/gates/calls && sh -c "$(make -n --no-print-directory _quick | grep 'switches map-skip')" >/dev/null 2>&1; cat scripts/gates/calls ); }
+sed -i '/^building-programs[ ]*:/,/^$/d' "$T/k/Makefile" "$T/k"/scripts/make/*.mk
+[ -z "$(programs)" ] && ok "no target, not asked" || no "no target, not asked" "$(programs)"
+printf '\nbuilding-programs:\n\t@true\n' >> "$T/k/Makefile"
+grep -q '^switches map-skip' <<< "$(programs)" && ok "asked where the target is" || no "asked where the target is" "$(programs)"
 
 echo
 echo "static-run: $PASS passed, $FAIL failed"

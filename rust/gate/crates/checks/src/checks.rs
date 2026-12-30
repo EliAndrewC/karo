@@ -1,5 +1,5 @@
-// The checks the gate runs over text: `karo-gate check <name> ...`. Each check is one module and its run is recorded; `needs`
-// and `agent-models` are no checks of their own, and record none here.
+// The checks the gate runs over text: `karo-gate check <name> ...`. Each check is one module and its run is recorded; `needs`,
+// `listed` and `agent-models` are no checks of their own, and record none here.
 //
 // A name that is none of these is the project's own, by its line in `.settings/project/checks.toml`: its program is started with the words
 // given, its run is recorded as any other, and its answer is handed on whole (`own_program.rs`).
@@ -132,6 +132,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
+        Some("listed") => return own_program::listed(root, rest),
         name => match own_program::answered(root, name, rest) {
             Ok((recorded, outcome)) => {
                 own = recorded;
