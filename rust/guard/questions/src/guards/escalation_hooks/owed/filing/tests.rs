@@ -105,23 +105,29 @@ fn what_truly_waits_is_owed() {
         assert_eq!(code, 0, "{what}: {said}");
     }
     let tick = "make tick F=490 T=T53";
-    let (said, code) = owe(&d, tick, "", "landed:490 T51", "");
+    // the condition is read against a develop
+    let git = |args: &[&str]| karo_os::testkit::git::run(&d.to_string_lossy(), args).out;
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "a"]);
+    let sha = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/develop", sha.trim()]);
+    let (said, code) = owe(&d, tick, "", "on-develop:490 T51", "");
     assert_eq!(code, 0, "{said}");
     let owed = format!("owed #5: {tick} (when:");
     assert!(said.starts_with(&owed), "{said}");
     // a landing in words is sent to its condition, which the tick then takes
     let (said, code) = owe(&d, tick, "built in it", "490 T51 landed", "");
     assert_eq!(code, 2, "{said}");
-    let again = format!("NOTE=\"{tick} - built in it\" WHEN=\"landed:490 T51\"");
+    let again = format!("NOTE=\"{tick} - built in it\" WHEN=\"on-develop:490 T51\"");
     assert!(said.contains(&again), "{said}");
     // a filing beside the tick waits on no landing
     let both = format!("{tick}, then make task-add F=490");
-    let (said, code) = owe(&d, &both, "", "landed:490 T51", "");
+    let (said, code) = owe(&d, &both, "", "on-develop:490 T51", "");
     assert_eq!(code, 2, "{said}");
     assert!(said.contains("\n  make task-add F=490\n"), "{said}");
     // a dated tick is told the condition that would hold it
     let (said, _) = owe(&d, tick, "", "2026-12-20", "");
-    assert!(said.contains("WHEN=\"landed:<F> T<n>\""), "{said}");
+    assert!(said.contains("WHEN=\"on-develop:<F> T<n>\""), "{said}");
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.

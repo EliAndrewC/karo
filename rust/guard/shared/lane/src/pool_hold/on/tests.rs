@@ -115,3 +115,19 @@ fn a_filing_s_hold_ends_with_what_it_was_filed_under() {
     let on: Vec<_> = recorded(c).iter().map(|h| h.on.join(" ")).collect();
     assert_eq!(on, ["filings", "pause", "run", "run F417"]);
 }
+
+// Would catch a hold that waits for a batch to land on main with nothing said of why.
+// Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
+#[test]
+fn a_hold_on_a_lane_batch_needs_its_reason_which_joins_the_hold_s() {
+    let off = |on: &str, ok: &str| super::off_main(&super::parse(on).unwrap(), "it waits", ok);
+    let free = off("F417 session tools:1f4f7bdfe5", "").unwrap();
+    assert_eq!(free, "it waits");
+    for ok in ["", "because", "<why this one must>"] {
+        let why = off("F417 lane:r1", ok).unwrap_err();
+        assert!(why.starts_with("ON=lane:r1 waits on main"), "{why}");
+        assert!(why.find("waits-on:") < why.find("MAIN_OK="), "{why}");
+    }
+    let kept = off("lane:r1", "the push is awaited").unwrap();
+    assert_eq!(kept, "it waits (waits on main: the push is awaited)");
+}
