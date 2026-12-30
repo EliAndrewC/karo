@@ -1190,6 +1190,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2582"
     },
     {
@@ -1210,7 +1214,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2897"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2988"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "532 T26"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",

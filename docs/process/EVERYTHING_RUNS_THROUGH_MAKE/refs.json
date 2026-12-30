@@ -425,6 +425,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
       "name": "scripts/make"
     },
     {
