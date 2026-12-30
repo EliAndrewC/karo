@@ -6,9 +6,9 @@
 # session's hook does: the process's cwd and the payload's `cwd` both the tree.
 #
 # The guards are step 2's units whose answer turns on where a tree stands: main-tree (H1, T011: the mirror is the main checkout, never
-# the tree's own top cut at `/.clones/`), no-branch's push to main (H1, T011: the switch record is the coordinator's, read from any
-# tree) and new-file's ledger (H11, T021: the main checkout's `.tooling/prefixes.jsonl`). Before step 2 (d654dac278, L0's parent) the
-# guards took each tree for its own mirror and clone, so section 1's rewrites, section 2's refusals and section 3's ledger reads fail.
+# the tree's own top cut at `/.clones/`) and no-branch's push to main (H1, T011: the switch record is the coordinator's, read from any
+# tree). Before step 2 (d654dac278, L0's parent) the guards took each tree for its own mirror and clone, so section 1's rewrites and
+# section 2's refusals fail. The third, new-file's ledger (H11, T021), went to the map project with its guard.
 # Run: tests/hooks/test-layout-world.sh   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 463 T113 - a new suite: the guards in the new layout's trees.
 set -uo pipefail
@@ -23,10 +23,6 @@ layout_world "$T" || { echo "FAIL  the scratch world could not be built"; exit 1
 js() { jq -nc '$ARGS.positional[0]' --args -- "$1"; }
 bash_in() { # bash_in <guard> <tree> <command> -> RC, OUT
   OUT=$(cd "$2" && printf '{"session_id":"t","cwd":"%s","tool_name":"Bash","transcript_path":"%s/none.jsonl","tool_input":{"command":%s}}' \
-        "$2" "$T" "$(js "$3")" | "$HERE/$1.sh" pretool 2>&1); RC=$?
-}
-write_in() { # write_in <guard> <tree> <file> -> RC, OUT
-  OUT=$(cd "$2" && printf '{"session_id":"t","cwd":"%s","tool_name":"Write","transcript_path":"%s/none.jsonl","tool_input":{"file_path":%s,"content":"x"}}' \
         "$2" "$T" "$(js "$3")" | "$HERE/$1.sh" pretool 2>&1); RC=$?
 }
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; PASS=$((PASS+1));
@@ -61,18 +57,6 @@ for t in $LW_TREES $LW_MAIN; do
   bash_in no-branch-hooks "$t" "git push origin HEAD:main"
   check "$(name "$t"): git push origin HEAD:main -> refused" 2 "$RC"
   says "  ...naming the staged route" "make file-staged MSG="
-done
-
-echo "--- 3. new-file: a tree reads the main checkout's prefix ledger (H11) ---"
-mkdir -p "$LW_MAIN/.tooling"
-echo '{"kind": "question", "prefix": 244, "key": "new"}' > "$LW_MAIN/.tooling/prefixes.jsonl"
-for t in $LW_COORD $LW_B1; do
-  mkdir -p "$t/research/questions"
-  write_in new-file-hooks "$t" "$t/research/questions/0244-new.html"
-  check "$(name "$t"): a question on the prefix the ledger reserved for it -> allowed" 0 "$RC"
-  write_in new-file-hooks "$t" "$t/research/questions/0245-other.html"
-  check "$(name "$t"): a question on a prefix the ledger never reserved -> refused" 2 "$RC"
-  says "  ...naming make reserve" "make reserve KIND=question"
 done
 
 echo
