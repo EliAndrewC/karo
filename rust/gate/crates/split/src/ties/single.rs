@@ -86,12 +86,14 @@ impl Single {
             }
         }
         // these patterns are slow, and few lines hold what they look for
-        let near = |w: &[u8]| {
-            b"TS".contains(&w[0]) && (w[1].is_ascii_digit() || b"\\[]()'\"".contains(&w[1]))
-        };
-        let ids = line.as_bytes().windows(2).any(near);
+        let pairs = || line.as_bytes().windows(2);
+        let id = pairs().any(|w| b"TS".contains(&w[0]) && w[1].is_ascii_digit());
+        let reads = ["\\d", "[0-9", "starts_with(", "strip_prefix("];
+        let pattern = pairs().any(|w| b"TS".contains(&w[0]) && b"\\[]()'\"".contains(&w[1]))
+            && reads.iter().any(|r| line.contains(r));
         let named = self.names.iter().any(|n| line.contains(n.as_str()));
-        let ids = self.ids.iter().filter(|_| ids);
+        let ids = self.ids.iter().zip([id, pattern]);
+        let ids = ids.filter_map(|(told, holds)| holds.then_some(told));
         for (sort, pattern) in ids.chain(self.branches.iter().filter(|_| named)) {
             let all = pattern.find_iter(line).map_while(Result::ok);
             out.extend(all.map(|m| (m.start(), format!("{sort} {}", m.as_str()))));

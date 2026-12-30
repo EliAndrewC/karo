@@ -77,7 +77,8 @@ impl Matter {
 #[derive(Debug, Clone)]
 struct Patterns<T = Side> {
     plain: BTreeMap<String, T>,
-    starred: BTreeMap<String, T>,
+    // each with what stands between its `*`s: some hundreds are held to each of tens of thousands of paths, several times over
+    starred: BTreeMap<String, (Vec<String>, T)>,
 }
 
 impl<T> Default for Patterns<T> {
@@ -229,15 +230,17 @@ impl<T: Copy + PartialEq> Patterns<T> {
 
     // A pattern added; refused where `file` lists it already.
     fn add(&mut self, file: &str, pattern: &str, says: T) -> Result<(), String> {
-        let list = if pattern.contains('*') {
-            &mut self.starred
-        } else {
-            &mut self.plain
-        };
-        match list.insert(pattern.to_owned(), says) {
-            Some(_) => Err(format!("{DIR}/{file}: `{pattern}` is listed twice")),
-            None => Ok(()),
+        if self.names(pattern) {
+            return Err(format!("{DIR}/{file}: `{pattern}` is listed twice"));
         }
+        let own = pattern.to_owned();
+        if pattern.contains('*') {
+            let parts = pattern.split('*').map(str::to_owned).collect();
+            self.starred.insert(own, (parts, says));
+        } else {
+            self.plain.insert(own, says);
+        }
+        Ok(())
     }
 
     // Every pattern that fits `path`: the path itself, each folder above it, and the starred ones.
@@ -246,8 +249,10 @@ impl<T: Copy + PartialEq> Patterns<T> {
         let plain = folders
             .chain([path])
             .filter_map(|name| self.plain.get_key_value(name));
-        let starred = self.starred.iter().filter(|(p, _)| fits(p, path));
-        plain.chain(starred).map(|(p, side)| (p.as_str(), *side))
+        let starred = self.starred.iter();
+        let starred = starred.filter(|(_, (parts, _))| fits(parts, path));
+        let plain = plain.map(|(p, says)| (p.as_str(), *says));
+        plain.chain(starred.map(|(p, (_, says))| (p.as_str(), *says)))
     }
 
     // What the longest patterns that fit `path` say: none where none fits, `Some(None)` where they disagree.
@@ -266,14 +271,16 @@ impl<T: Copy + PartialEq> Patterns<T> {
     }
 }
 
-fn fits(pattern: &str, path: &str) -> bool {
-    let Some((head, rest)) = pattern.split_once('*') else {
-        return path == pattern || (pattern.ends_with('/') && path.starts_with(pattern));
+// Whether `path` fits the pattern that `parts` are, a `*` standing between each two.
+fn fits(parts: &[String], path: &str) -> bool {
+    let (head, rest) = (&parts[0], &parts[1..]);
+    let Some(next) = rest.first() else {
+        return path == head || (head.ends_with('/') && path.starts_with(head.as_str()));
     };
-    path.strip_prefix(head).is_some_and(|left| {
+    path.strip_prefix(head.as_str()).is_some_and(|left| {
         let name_ends = left.find('/').unwrap_or(left.len());
         // a `*` that ends its name can stop at the name's end alone
-        let from = if rest.starts_with('/') { name_ends } else { 0 };
+        let from = if next.starts_with('/') { name_ends } else { 0 };
         (from..=name_ends).any(|at| left.get(at..).is_some_and(|after| fits(rest, after)))
     })
 }

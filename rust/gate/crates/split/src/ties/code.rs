@@ -8,13 +8,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 // A comment, a string or a character is one token, so that nothing is read inside it; then a word, `::`, and
-// the marks that this reading asks for: there are over ten million others.
-static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    karo_text::regex::build(
-        r###"(?s)//[^\n]*|/\*.*?\*/|\bb?r"[^"]*"|\bb?r#".*?"#|\bb?r##".*?"##|"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|\w+|::|[{}(\[;,*=<>]"###,
-    )
-    .expect("a fixed pattern")
-});
+// the marks that this reading asks for: there are over ten million others. It asks for no word's beginning before a raw string's `r`, since
+// a word is taken whole and so none is ever left half read; with `\b` the library runs its slow engine over every file.
+const TOKEN_IS: &str = r###"(?s)//[^\n]*|/\*.*?\*/|b?r"[^"]*"|b?r#".*?"#|b?r##".*?"##|"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|\w+|::|[{}(\[;,*=<>]"###;
+static TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| karo_text::regex::build(TOKEN_IS).expect("a fixed pattern"));
 
 // One part of a path as written: its place is that in its line.
 #[derive(Debug, Clone, PartialEq, Eq)]

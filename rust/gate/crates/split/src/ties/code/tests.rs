@@ -1,4 +1,4 @@
-use super::{names, read, Module};
+use super::{names, read, Module, TOKEN_IS};
 
 fn paths(module: &Module) -> Vec<String> {
     module.paths.iter().map(|p| names(p).join("::")).collect()
@@ -80,7 +80,16 @@ fn a_path_after_a_very_long_comment_is_read() {
     assert_eq!(paths(&read(&text)[0]), ["oven::hot"]);
 }
 
-// Would catch a scan that asks again after an error of the engine, here its stack's limit, and so never ends.
+// Would catch the pattern run by the library's slow engine again, which made it a third of the whole count, and a word that ends in `r` or
+// `br` cut there, its string then taken for a raw one.
+#[test]
+fn a_token_is_read_by_one_engine_and_no_word_is_cut_for_a_raw_string() {
+    assert!(karo_text::regex::whole(TOKEN_IS));
+    let text = r##"for"\" a::b"; xbr"\" a::c"; br"\"; oven::hot; 'r'r"\"; dough::flat"##;
+    assert_eq!(paths(&read(text)[0]), ["oven::hot", "dough::flat"]);
+}
+
+// Would catch a scan that never ends at a literal longer than an engine's stack holds.
 #[test]
 fn a_reading_ends_at_a_literal_too_long_for_the_engine() {
     let text = format!("oven::hot(); \"{}\"", "a".repeat(1_100_000));

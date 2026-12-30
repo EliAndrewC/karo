@@ -6,12 +6,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 // A comment, a string, a character, a lifetime, a word, then the marks of more than one sign that this reading asks for, then any other.
-static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    karo_text::regex::build(
-        r###"(?s)//[^\n]*|/\*.*?\*/|\bb?r"[^"]*"|\bb?r#".*?"#|\bb?r##".*?"##|\bb?"(?:\\.|[^"\\])*"|"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|'\w+|\w+|::|=>|->|\.\.|\|\||&&|==|\S"###,
-    )
-    .expect("a fixed pattern")
-});
+// It asks for no word's beginning, for the reason that [`crate::ties::code`]'s gives.
+const TOKEN_IS: &str = r###"(?s)//[^\n]*|/\*.*?\*/|b?r"[^"]*"|b?r#".*?"#|b?r##".*?"##|b?"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|'\w+|\w+|::|=>|->|\.\.|\|\||&&|==|\S"###;
+static TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| karo_text::regex::build(TOKEN_IS).expect("a fixed pattern"));
 
 #[derive(Debug, Clone, Copy)]
 pub struct Token<'t> {
