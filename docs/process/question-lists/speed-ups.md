@@ -10,7 +10,7 @@ It was tried on five past cases: [speed-ups-tried.md](speed-ups-tried.md).
 
 A speed-up is work that leaves the outcome as it was and changes only the time or the memory it takes
 ([types.md](types.md)); fewer tokens are [token-efficiency.md](token-efficiency.md)'s. There are eleven questions,
-and two more for map work. The first five, 12 and 13 are asked before the work starts, because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
+and two more for map work. The first five, 12 and 13 are asked before the work starts: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
 Questions 12 (S1546) and 13 (S2907) came last, and the others kept their numbers, since tasks already filed hold them.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
@@ -72,9 +72,11 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 ## 3. Has the slow step been taken apart before a cause is named?
 
 - **SETTLED BY**: the step run once alone, its time beside its time in ordinary use, and its parts: how much is work, how much is
-  waiting for a turn, and how many times it runs. The largest part is the cause you name.
+  waiting for a turn, and how many times it runs. The largest part is the cause you name. If it is work, would a proper
+  cache make it fast? Does one hit?
 - **DEEPER WHEN**: most of it is waiting, or it runs more often than its input changes. If it waits, find what it waits behind, and
-  whether quick jobs stand behind slow ones. If it runs too often, find what sets it off. Look no further than that one part.
+  whether quick jobs stand behind slow ones. If it runs too often, find what sets it off. If a cache misses, find why. Look
+  no further than that one part.
 - **What happened**: tests were blamed for being slow. Alone they took one to three seconds. The rest was mostly a build waiting up
   to 57 seconds for its turn.
 - **It would have caught**: the wrong cause, with one run.
