@@ -108,7 +108,7 @@ fn the_task_filed_holds_its_items_and_its_id_is_given_once() {
         key: "k".to_owned(),
         said: "over\n two lines".to_owned(),
     };
-    let id = file(&r, Kind::Research, ("t", "about"), "why", &[one]).unwrap();
+    let id = file(&r, Kind::Research, "t", "why", &[one]).unwrap();
     let text = std::fs::read_to_string(r.join(format!("specs/open/standalone-tasks/{id}.md")));
     let text = text.unwrap();
     let fields = "\ntype: Research\nkind: docs/map\nresearch: sources\n";

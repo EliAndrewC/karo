@@ -5,7 +5,6 @@
 
 use std::path::{Path, PathBuf};
 
-use karo_text::task_parts::described;
 use serde_json::{json, Value};
 
 fn file(common: &Path) -> PathBuf {
@@ -38,8 +37,7 @@ pub fn done(common: &Path) {
 // The answers `make task-add` is given, as its recipe hands them on.
 #[must_use]
 pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
-    let title = format!("the coordinating session's day was past its line on {day}");
-    let about = format!("The session {said}. Whether that is too many for the work done is settled first, then the largest cause is taken away or handed to a helper.");
+    let title = format!("on {day} the coordinating session {said}: whether that is too many for the work done is settled first, then the largest cause is taken away or handed to a helper");
     let rest = [
         ("TASK_KIND", "local/tooling"),
         ("TASK_RULE", "unsettled"),
@@ -58,10 +56,7 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
         // PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked
         ("TASK_PURPOSE", "no: a count of the session's own day"),
     ];
-    let mut all = vec![
-        ("TASK_TITLE", title),
-        ("TASK_DESCRIPTION", described(&about)),
-    ];
+    let mut all = vec![("TASK_TITLE", title)];
     all.extend(rest.map(|(k, v)| (k, v.to_owned())));
     all
 }

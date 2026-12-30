@@ -275,7 +275,8 @@ fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
     );
     let benefit = "3.3 min/day, the seconds its slow runs took in the day to ";
     assert!(one.benefit.starts_with(benefit), "{}", one.benefit);
-    assert_eq!(one.title, "b-hooks x ends in under 3 s");
+    let title = "b-hooks x ends in under 3 s: PreToolUse of Read b-hooks x is slow in 4 of 1000 run(s) of the last day";
+    assert!(one.title.starts_with(title), "{}", one.title);
     assert!(
         one.note.ends_with(", 200 s of slow runs together"),
         "{}",

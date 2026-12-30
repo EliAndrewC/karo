@@ -90,11 +90,11 @@ are only ours: `PURPOSE="<what they want>; GUESS: <each number they did not give
 title or the benefit speaks of tokens or context and the types lack it, the same is asked: the type, or `TOKENS=no:"<why>"`. A feature whose
 aim it is names the tag `token-efficiency` in its spec's `**Affects**:` line.
 
-**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. With `SORT=`, the sort of work, the questions of its types' lists go into the file, to be answered there before `make decide` and the hand-in (`docs/process/question-lists/answering.md`). Never write one by hand.
+**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. It is filed with `SORT=`, the sort of work, and the questions of its types' lists go into the file, to be answered there before `make decide` and the hand-in (`docs/process/question-lists/answering.md`). Never write one by hand.
 
 | | a feature's task | a standalone task |
 |---|---|---|
-| filed by | `make task-add F=498 KIND= RESEARCH= TITLE= DESCRIPTION=` | `make task-add FORM=file KIND= RESEARCH= TITLE= DESCRIPTION=`, with no `F=` |
+| filed by | `make task-add F=498 KIND= RESEARCH= TITLE=` | `make task-add FORM=file KIND= RESEARCH= TITLE=`, with no `F=` |
 | its id | `F498.T06` | `S118` |
 | its file | in the feature's `tasks/` | in `specs/open/standalone-tasks/` |
 

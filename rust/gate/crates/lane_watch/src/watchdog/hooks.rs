@@ -472,7 +472,7 @@ fn to_file(due: &Due, now: f64, bound: f64) -> Filing {
     Filing {
         key: format!("{KIND} {name} {}", super::stamp(c.since)),
         mark: format!("{KIND} {hook}"),
-        title: format!("{hook} ends in under {bound} s"),
+        title: format!("{hook} ends in under {bound} s: {said}; what it waits for is found first"),
         note: format!(
             "to {}, past {bound} s: {said}, {:.0} s of slow runs together",
             super::stamp(now),

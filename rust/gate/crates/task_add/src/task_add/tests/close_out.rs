@@ -4,7 +4,7 @@
 use super::*;
 use karo_gate_core::ci::fixtures::task_files;
 
-const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05, /c/v.md, the findings set aside";
+const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md, the findings set aside";
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]

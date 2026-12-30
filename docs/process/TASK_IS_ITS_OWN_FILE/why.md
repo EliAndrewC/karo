@@ -59,9 +59,6 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   work. The fastest step is the one not run, so it is asked where the wish to make it faster is written down.
 - `no_list_in_open`: a list beside the files looks like the place where the tasks stand, as the GM read it, and it held a line on archiving
   that was no longer so. What it still held has a place of its own: the GM's review in the rows that wait on him, the occasions in the plan.
-- `form_refused`: 770 of 776 titles were long because nothing said so as they were filed. A colon in a header's value makes GitHub head the page with
-  "Error in user YAML", which the GM asked on 2026-12-30 to be made less common, "since it's annoying for me to see it". A program has nobody to read a
-  refusal, so its words are put in form before they are filed, or what it found would be lost.
 - `three_parts`: the GM, 2026-12-30: "title is for 'what is this', title + description is for 'enough to understand the task and know whether another
   task would duplicate it'", and the details for what "anyone searching/listing tasks for high-level reviews will not" need. Every list and every
   message that named a task carried its whole title, so all who listed tasks read what only a builder needs. A task's one line has title and

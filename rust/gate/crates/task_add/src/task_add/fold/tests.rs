@@ -164,7 +164,7 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     );
     landed(&root);
     let fold = |title: &str, into: &str, more: &[(&str, &str)]| {
-        let env = [&[("TASK_FOLD_INTO", into), ("TASK_DESCRIPTION", "")], more].concat();
+        let env = [&[("TASK_FOLD_INTO", into)], more].concat();
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
     };
     let read = |name: &str| {
@@ -230,7 +230,7 @@ fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
     task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     landed(&root);
     let fold = |of: &[&str], into: &str| {
-        let env = [("TASK_FOLD_INTO", into), ("TASK_DESCRIPTION", "")];
+        let env = [("TASK_FOLD_INTO", into)];
         super::super::cli_wrote_with(&words(of), &root, "a quote", &env_of(&env))
     };
     let mut had = own.to_owned();

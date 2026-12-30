@@ -242,21 +242,16 @@ fn answer(clone: &Path, all: &[Value], at: usize, given: &Given) -> Result<Value
 // Files the task that rewords question `q` of `list`; its id, or what the filing said.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 fn send(clone: &Path, list: &str, q: &str) -> Result<String, String> {
-    let title = format!("question {q} of the list {list} is reworded, for it let through {TWICE} things then corrected");
-    let about = format!("Question {q} of {LISTS}/{list}.md let through {TWICE} things the GM then had to correct. It is reworded so that it would have caught both, by the rows of it that make question-misses prints, his words and why it missed each.");
+    let title = format!("question {q} of {LISTS}/{list}.md let through {TWICE} things the GM then had to correct: reword it so that it would have caught both, by the rows of it that make question-misses prints, his words and why it missed each");
     file_task(
         clone,
-        (&title, &about),
+        &title,
         "the misses of the one question, all of them read",
     )
 }
 
 // Files a task on the text of the lists, from the rows that `population` says; its id, or what the filing said.
-fn file_task(
-    clone: &Path,
-    (title, about): (&str, &str),
-    population: &str,
-) -> Result<String, String> {
+fn file_task(clone: &Path, title: &str, population: &str) -> Result<String, String> {
     let args = [
         "task-add",
         "FORM=file",
@@ -268,9 +263,6 @@ fn file_task(
         "FIGURES=none: the rows are read, not counted",
         &format!("POPULATION={population}"),
         "BEFORE=nothing waits for it",
-        "RULE=serves GM_ESCALATIONS_FILTERED.correction_names_question",
-        "PURPOSE=no: a question reworded by its own count of misses",
-        &format!("DESCRIPTION={about}"),
         &format!("TITLE={title}"),
     ];
     let said = tool::ask(clone, "make", &args, "");

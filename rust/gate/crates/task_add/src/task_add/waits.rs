@@ -95,17 +95,3 @@ pub(super) fn read(title: String, performance: bool) -> Result<String, Reply> {
     }
     Ok(title)
 }
-
-// `title` without the wait it has a tool read, and that clause, "" for none: a clause holds a colon, which no title may, so it stands at the
-// description's end, where a line is read for it as well.
-// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
-pub(super) fn apart(title: &str) -> (String, &str) {
-    let read = until(title).is_some() || landing(title).is_some();
-    let from = title.find("(waits: ").filter(|_| read);
-    let whole = from.and_then(|from| Some((from, from + title[from..].find(')')? + 1)));
-    let Some((from, to)) = whole else {
-        return (title.to_owned(), "");
-    };
-    let left = format!("{} {}", title[..from].trim_end(), title[to..].trim_start());
-    (left.trim().to_owned(), &title[from..to])
-}

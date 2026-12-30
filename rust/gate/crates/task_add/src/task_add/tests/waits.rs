@@ -100,7 +100,7 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
     );
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     let tasks = super::listed(&root);
-    let line = format!("- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] the cap (waits: 2999-01-01T00:00Z)\n");
+    let line = format!("- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] {far}\n");
     assert!(tasks.contains(&line), "{tasks}");
 }
 
@@ -153,9 +153,7 @@ fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_ta
     let (said, wrote) = file(&root, &[], day, &of("2999-01-01T05:00Z"));
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = wrote.moved[0].after.clone().unwrap();
-    let about = "why (waits: 2999-01-01T05:00Z)";
-    let head = format!("\ntitle: {day}\ndescription: {about}\n");
-    assert!(text.contains(&head), "{text}");
-    let line = format!("{day} [description] {about}");
-    assert!(karo_queue::builder_queue::readings::until_waits(&line).is_some());
+    let title = format!("{day} (waits: 2999-01-01T05:00Z)");
+    assert!(text.contains(&format!("\ntitle: {title}\n")), "{text}");
+    assert!(karo_queue::builder_queue::readings::until_waits(&title).is_some());
 }

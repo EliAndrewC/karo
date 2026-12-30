@@ -2,14 +2,13 @@
 // and to know a duplicate, the field `description` of its file; and `DETAILS=`, what only its builder needs, the first of the file's text. The
 // questions that go by a filing's words read title and description both, and those of what is quoted or named the details too.
 //
-// A title or a description out of form is refused ([`held`]). A SECTION= file's own header may give the description.
+// None is refused yet for want of a description or for its length. A SECTION= file's own header may give the description.
 // PROCESS: TASK_IS_ITS_OWN_FILE.three_parts
 
 use std::path::Path;
 
 use karo_records::features::task_file::{self, DESCRIPTION};
 use karo_records::features::task_words;
-use karo_text::task_parts;
 
 use super::{one_line, own_file::refusal};
 use crate::tick::Env;
@@ -43,17 +42,6 @@ pub(super) fn described(
         _ if title.trim().is_empty() => Ok(title.to_owned()),
         drafted => Ok(task_words::joined(title, drafted.unwrap_or(&given))),
     }
-}
-
-// Refuses the filing whose `title`, without its tags and its wait, or whose `description` is not in form, every fault in one refusal.
-// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
-pub(super) fn held(title: &str, description: &str) -> Result<(), Reply> {
-    let faults = task_parts::faults(title, description);
-    if faults.is_empty() {
-        return Ok(());
-    }
-    super::record("refused", title, "title-form");
-    Err(refusal(&faults.join("; ")))
 }
 
 // The filing's details, "" for none.

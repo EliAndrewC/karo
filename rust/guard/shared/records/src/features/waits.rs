@@ -23,19 +23,12 @@ use fancy_regex::Regex;
 
 use super::re;
 
-// The clause after the tags (group 1) or ending the line (group 2). The title ends where a description follows it
-// ([`super::task_words::ABOUT`]).
-static WAITS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(?:\[[^\]\n]*\] +)*\(waits: ([^)\n]+)\)|\(waits: ([^)\n]+)\)\s*(?:$|(?= \[description\] ))",
-    )
-});
+// The clause after the tags (group 1) or ending the line (group 2).
+static WAITS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*\(waits: ([^)\n]+)\)|\(waits: ([^)\n]+)\)\s*$"));
 // A clause as it opens, whatever follows, or one ending the line ([`unread`]).
-static OPENS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(?:\[[^\]\n]*\] +)*(\(waits:[^)\n]*\)?)|(\(waits:[^)\n]*\))\s*(?:$|(?= \[description\] ))",
-    )
-});
+static OPENS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits:[^)\n]*\)?)|(\(waits:[^)\n]*\))\s*$"));
 // A `<when>` that is a landing: one task (`T88`), a range of them (`T02-T21`, every task numbered in it) or a list of either, by
 // commas, `and` or both (`T38, T39`, `T01-T04 and T07`), a day after it or not.
 static LANDS: LazyLock<Regex> = LazyLock::new(|| {
@@ -233,13 +226,5 @@ mod tests {
         // the clause after the tags is the one read where a line holds both
         let (_, first) = landing("(waits: T1 lands) x (waits: T2 lands)").unwrap();
         assert!(first("T1") && !first("T2"));
-        // a clause ends its title where a description follows, and one no tool reads is told there too
-        let (_, named) = landing("x (waits: T32 lands) [description] why").unwrap();
-        assert!(named("T32"));
-        assert!(until("x (waits: 2026-12-25T06:30Z) [description] why").is_some());
-        assert_eq!(
-            unread("x (waits: T26) [description] y"),
-            Some("(waits: T26)")
-        );
     }
 }

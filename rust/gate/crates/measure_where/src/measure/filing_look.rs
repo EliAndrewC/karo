@@ -104,8 +104,7 @@ look: filing-labels
 // The answers `make task-add` is given for a look at `new` tasks, as its recipe hands them on.
 #[must_use]
 pub fn answers(new: usize) -> Vec<(&'static str, String)> {
-    let title = format!("the types of the {new} tasks filed since the last look are read again");
-    let about = "A reader who does not see the types gives each task its own (make filing-labels), and what goes wrong twice changes what a filing is asked.";
+    let title = format!("the types of the {new} tasks filed since the last look are read again by a reader who does not see them (make filing-labels), and what goes wrong twice changes what a filing is asked");
     let rest = [
         ("TASK_KIND", "docs/tooling"),
         ("TASK_RULE", "unsettled"),
@@ -115,14 +114,7 @@ pub fn answers(new: usize) -> Vec<(&'static str, String)> {
         ("TASK_SORT", "one figure"),
     ];
     let rest = rest.map(|(k, v)| (k, v.to_owned()));
-    [
-        vec![
-            ("TASK_TITLE", title),
-            ("TASK_DESCRIPTION", about.to_owned()),
-        ],
-        rest.to_vec(),
-    ]
-    .concat()
+    [vec![("TASK_TITLE", title)], rest.to_vec()].concat()
 }
 
 #[cfg(test)]

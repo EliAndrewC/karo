@@ -151,7 +151,10 @@ fn looks_that_long_leave_no_row_are_filed() {
     let made = w.at("2026-12-26T17:00:00Z");
     assert!(made[0]["unfiled"].is_null());
     let title = waiting(&w.common)[0].title.clone();
-    assert!(title.ends_with("writes no row"), "{title}");
+    assert!(
+        title.contains("no row since 2026-12-26T01:00:00Z"),
+        "{title}"
+    );
 }
 
 // Catches a look started where no task was ever finished, which every clone and every test's world is.

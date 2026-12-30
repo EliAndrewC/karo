@@ -699,7 +699,7 @@ fn an_input_gone_for_three_looks_is_filed_though_nothing_is_past() {
     w.line(("S1", "b2"), "test", 1, &json!({}));
     assert_eq!(filed(T0), (2, 1));
     let title = watch_filing::waiting(&w.place.common)[0].title.clone();
-    assert!(title.ends_with(", 3 times in a row") && title.contains("screen-turns"));
+    assert!(title.starts_with("3 looks") && title.contains("screen-turns"));
     assert!(line(rows(&w.place.common).last().unwrap()).contains("without the session's turns"));
     // a finished task with no commit, and the log of builds empty when it should not be
     std::fs::write(
@@ -904,7 +904,9 @@ fn a_task_with_no_answer_is_filed_and_one_answered_is_kept() {
     assert!(code == 0 && kept, "{said}");
     let filed = watch_filing::waiting(&w.place.common);
     assert_eq!(filed.len(), 1);
-    assert!(filed[0].title.starts_with("no look shows S20 lower"));
+    assert!(filed[0]
+        .title
+        .starts_with("S20 was to lower turns and is closed"));
     assert_eq!(
         filed[0].mark,
         "the look at finished tasks, S20 and what it was to lower"

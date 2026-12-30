@@ -83,7 +83,7 @@ const KINDS: [Kind; 4] = [
         rule: LAPSE,
         told: [
             "NO FIX NAMED: your last message to the GM states this and says nothing that mends it",
-            "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\" DESCRIPTION=\"<to know a duplicate>\"`.\nNext time: the fix stands beside the fault.",
+            "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nNext time: the fix stands beside the fault.",
         ],
     },
     Kind {
@@ -93,7 +93,7 @@ const KINDS: [Kind; 4] = [
         rule: REPEAT,
         told: [
             "IT CAN HAPPEN AGAIN: your last message to the GM owns this, and names nothing that will do it for you next time",
-            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\" DESCRIPTION=\"<to know a duplicate>\"`.\nNext time: name it beside the lapse.",
+            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\"`.\nNext time: name it beside the lapse.",
         ],
     },
 ];

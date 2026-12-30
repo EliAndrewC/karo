@@ -407,7 +407,7 @@ impl World<'_> {
         let filing = Filing {
             key: format!("{mark} {n}"),
             mark: mark.clone(),
-            title: format!("{task} did not do all it was for, by its figure `{name}`"),
+            title: format!("{task} did not do all it was for, by the figures it named ({rule}): {note}"),
             note: note.clone(),
             asks: format!("A further attempt at `{rule}`. The change stands and nothing was undone. Say first why it was not enough: read the figure's command, then what landed since."),
             rule: format!("changes {rule}"),

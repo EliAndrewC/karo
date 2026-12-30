@@ -294,8 +294,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let (_dir, root) = laid("questions-carried");
     let nine = words(&["9002"]);
-    let (said, _) =
-        super::super::cli_wrote_with(&nine, &root, "a slow hook [description] why", &env_of(&[]));
+    let (said, _) = super::super::cli_wrote_with(&nine, &root, "a slow hook", &env_of(&[]));
     assert_eq!(said.code, 0, "{}", said.stderr);
     let own = root.join("specs/open/features/9002-y/tasks/F9002.T02.md");
     let filed = std::fs::read_to_string(own).unwrap();
@@ -375,13 +374,7 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
         .unwrap();
     assert!(bug.1.starts_with('<') && bug.1.ends_with('>'), "{}", bug.1);
     bug.1 = "major 2026-12-25".to_owned();
-    for (name, value) in &mut env {
-        if ["TASK_DESCRIPTION", "TASK_DETAILS"].contains(&name.as_str()) {
-            assert!(value.starts_with('<'), "{value}");
-            *value = "seen in lane.jsonl; not the memory".to_owned();
-        }
-    }
-    let title = "the runner starts no builder for 10 minutes";
+    let title = "the runner starts no builder for 10 minutes, seen in lane.jsonl; not the memory";
     let handed: Vec<(&str, &str)> = env
         .iter()
         .filter(|(k, _)| k != "TASK_TITLE")

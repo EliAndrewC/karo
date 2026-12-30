@@ -6,7 +6,6 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use karo_text::task_parts::{described, titled};
 use serde_json::{json, Value};
 
 // One filing. `key` names what was found and when it began, so that the same thing kept again replaces its older figures and two things
@@ -17,7 +16,6 @@ pub struct Filing {
     pub key: String,
     pub mark: String,
     pub hook: String,
-    // What its task is. The task's description is `note` and `asks` ([`Filing::answers`]).
     pub title: String,
     // The figures, as a note in an open task says them: one line.
     pub note: String,
@@ -141,13 +139,7 @@ impl Filing {
             ("TASK_PURPOSE", "no: the watchdog's own filing"),
             ("TASK_DOCS_MINUTES", "0"),
         ];
-        // one kept before a title was held to a length has a long one, whose words its note and its asks have too
-        // PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
-        let about = format!("{}. {}", self.note.trim_end_matches('.'), self.asks);
-        let mut out = vec![
-            ("TASK_TITLE", titled(&self.title)),
-            ("TASK_DESCRIPTION", described(&about)),
-        ];
+        let mut out = vec![("TASK_TITLE", self.title.clone())];
         let fixed = own.into_iter().chain(all);
         out.extend(fixed.map(|(k, v)| (k, v.to_owned())));
         if !self.benefit.is_empty() {

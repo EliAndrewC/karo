@@ -206,9 +206,9 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
             key: format!("figure unread {task} {rule} {name} {n}"),
             // one open task for all of them, so that one builder mends what they share
             mark: "figures left to a person that could not be read".to_owned(),
-            title: format!("a process change's figure could not be read, `{name}` of {task}"),
+            title: format!("a process change's figure could not be read, so nobody knows whether the change works: {note}"),
             note,
-            asks: "Nobody knows whether such a change works. Read each figure named here by hand once, file what is past its line, and give its trigger in ident.json a command that prints it, or words that can be followed. Where many fail for one cause, mend that.".to_owned(),
+            asks: "Read each figure named here by hand once, file what is past its line, and give its trigger in ident.json a command that prints it, or words that can be followed. Where many fail for one cause, mend that.".to_owned(),
             rule: "serves DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at".to_owned(),
             ..Filing::default()
         })?;

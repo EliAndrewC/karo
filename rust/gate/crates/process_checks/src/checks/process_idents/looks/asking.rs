@@ -99,7 +99,7 @@ fn failing(key: &str, mark: &str, note: &str) -> Filing {
     Filing {
         key: key.to_owned(),
         mark: mark.to_owned(),
-        title: mark.to_owned(),
+        title: format!("{mark}: {note}"),
         note: note.to_owned(),
         asks: "Read the agent's output file and the file of the asking in karo-lane/, and mend what stops it. It is done when `make process-looks COUNT=1` shows FAILED no higher after the next asking.".to_owned(),
         ..Filing::default()
@@ -249,7 +249,7 @@ fn answered(w: &World, day: &str, c: &Value, a: Option<&Value>) -> Result<Value,
         keep(w, &Filing {
             key: format!("unmeasured {day} {task} {rule}"),
             mark: format!("unmeasured {task} {rule}"),
-            title: format!("what no figure of {task} could show, asked the day after a look at it"),
+            title: format!("what no figure of {task} could show, asked the day after a look at it: {note}"),
             note,
             asks: format!("A further attempt at `{rule}`. An agent named this and a tool ran the command: run it again and say first whether the change caused it. The change stands and nothing was undone."),
             rule: format!("changes {rule}"),

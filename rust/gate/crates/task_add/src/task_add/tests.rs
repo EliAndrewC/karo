@@ -26,10 +26,6 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
             if k == "TASK_RULE" {
                 return ruled.then(|| "none: a test's own task".to_owned());
             }
-            // a test of the description itself gives one, "" for none
-            if k == "TASK_DESCRIPTION" {
-                return Some("why".to_owned());
-            }
             if k == "TASK_PURPOSE" {
                 return Some("no: a test's own filing".to_owned());
             }
@@ -103,7 +99,6 @@ pub(super) fn listed(root: &std::path::Path) -> String {
     lines
         .replace("[touches: none] ", "")
         .replace("[questions: Aim, Lane] ", "")
-        .replace(" [description] why", "")
 }
 
 // Feature 9001's plan.md in the tree `root` with the text of each open task's own file after it.
@@ -186,11 +181,11 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     let joined = cli(
         &words(&["9001"]),
         &root,
-        "rows in\n- 06.5 a.rs;\n\n  - 06.7 b.rs.\n",
+        "rows in:\n- 06:5 a.rs;\n\n  - 06:7 b.rs.\n",
     );
     assert_eq!(joined.code, 0, "{}", joined.stderr);
     assert!(listed(&root)
-        .contains("- [ ] T10 [rule: unsettled] rows in - 06.5 a.rs; - 06.7 b.rs.\n      research: rendering\n"));
+        .contains("- [ ] T10 [rule: unsettled] rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
 }
 
 // The id takes the feature's own width: the widest of its zero-padded ids, or two digits where it has none. In a feature numbered

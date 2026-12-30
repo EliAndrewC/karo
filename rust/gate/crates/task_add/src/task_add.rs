@@ -140,8 +140,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     }
     // a title's own field is read as the policy reads it, so that a malformed one is refused here and not filed to rank last;
     // `unknown, GUESS` is the one value that is no number and stands
-    let (own, _) = karo_records::features::task_words::parted(title);
-    if let Some((_, rest)) = own.split_once(OPEN) {
+    if let Some((_, rest)) = title.split_once(OPEN) {
         let Some((inside, _)) = rest.split_once(']') else {
             return refuse(format!(
                 "the title's {OPEN}...] field has no closing `]`; the form is {FORM}"
