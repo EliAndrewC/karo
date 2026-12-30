@@ -2,7 +2,7 @@
 // back, files the rest, and the clone keeps the drafts. On `staging` the landing's first pass would refuse them (the review gate, the
 // Affects check) and stop every lane batch.
 
-use karo_gate_core::ci::fixtures::{git, put, task_file, tasks_done};
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done};
 
 use super::super::super::branches::STAGING;
 use super::super::kept_ref::REF;
@@ -140,16 +140,44 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
         "specs/open/features/471-d/spec.md",
         &FAITHFUL_SPEC.replace("**Affects**: tooling\n", ""),
     );
+    // 533 as it was filed on 2026-12-30, its request and the GM's approval alone (S3125)
+    put(
+        &w.root,
+        "specs/open/features/533-e/spec.md",
+        "# 533: a red promotion is fixed whole, and nothing searches for the commit\n\n**Approved**: the GM, 2026-12-30, \"I would indeed like this filed as a feature\"\n\nFiled and not started: the GM talks through whether it is pulled in first. The full spec is written then, from `request.md`; what was agreed and measured so far\nis in `agreed.md`.\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/533-e/request.md",
+        "# Request\n",
+    );
     put(&w.root, "karo/x.py", "x = 1\n");
     git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "470, 471"]);
+    git(&w.root, &["commit", "-qm", "470, 471, 533"]);
     w.answered();
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(on_staging(&w, "specs/open/features/470-c/spec.md"));
+    assert!(on_staging(&w, "specs/open/features/533-e/spec.md"));
+    assert!(on_staging(&w, "specs/open/features/533-e/request.md"));
     assert!(on_staging(&w, "karo/x.py"));
     assert!(!on_staging(&w, "specs/open/features/471-d/spec.md"));
     assert!(said.stdout.contains("specs/open/features/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line: dispatch it)"), "{}", said.stdout);
+    // its first task before its reviewed spec is held back, so that nobody is handed it
+    let home = "specs/open/features/533-e";
+    tasks(&w.root, home, &["T01 one"]);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "533 T01"]);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains(
+            "specs/open/features/533-e (its spec.md's Review history records no FAITHFUL"
+        ),
+        "{}",
+        said.stdout
+    );
+    assert!(!on_staging(&w, &task_file(home, "T01")));
 }
 
 // The clone's spec-cycle commits filed from a held tree at a handout: the same directories are held back.

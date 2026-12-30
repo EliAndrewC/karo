@@ -358,7 +358,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     // said at the claim, before the spec is written, because the commit guard takes no feature without the GM's approval
     let _ = writeln!(
         err,
-        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (the hook {}); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
+        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (the hook {}); a successor of a feature at its task cap carries {} instead. A title and that line alone, with request.md, are filed at once (make file-staged); the reviewed spec is owed before its first task. Not approved yet? Propose it in your final message instead.",
         karo_gate_core::record::bundle::today(),
         karo_hooks::guards::feature_approval_hooks::GUARD.name,
         karo_hooks::guards::feature_approval_hooks::overflow::FORM

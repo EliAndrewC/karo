@@ -138,3 +138,14 @@
   the mends; an item whose harm the reviewer cannot tell counts as one with a harm.
 - **Rejected**: the reply sent on by the program: code, where the reply is already kept in a file the drafter can open.
 - **Reopens**: a listed item left unapplied with no word why, or one that turned out to have mattered.
+
+## A feature filed on the GM's approval alone (2026-12-30, S3125)
+
+- **Weighed**: a further attempt after 330, not enough because other: it passes a word, `Filed`, that nothing told the session to write. The GM, 2026-12-30: "make it possible to file new features when the cap is already reached in
+  situations like this, when I ask for it directly". Feature 533, filed that day with its request and the `**Approved**` line, was held back
+  for a review, which takes an agent the cap refuses.
+- **Taken**: `unbuilt_exempt` takes in a spec with the approval and no `**Status**` line, while the feature has no task. The Affects check asks nothing
+  of it either. `make claim` and the filing's two held-back lines say how to file at once.
+- **Rejected**: every approved spec with no task, a `Draft` too: a spec in its cycle is filed by that cycle, reviewed. The session told of `Filed` alone:
+  the feature as it was written that day would still be held.
+- **Reopens**: a feature filed so whose task is handed out with no FAITHFUL, or one the GM asked for that a filing still holds back.

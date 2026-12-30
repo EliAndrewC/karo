@@ -17,6 +17,7 @@ A feature's spec is independently reviewed before it is built, and its work does
 - `number_claim_passes`: a push that adds one new feature's directory, `spec.md` in it, and changes nothing outside `specs/` nor in
   another feature's directory.
 - `unbuilt_exempt`: a spec whose `**Status**` line opens `Filed`, `Withdrawn` or `Superseded by`, while it has no task; the
-  GM's review box in an older `tasks.md` is none.
+  GM's review box in an older `tasks.md` is none. So passes a feature filed on the GM's `**Approved**` line alone, with no `**Status**`
+  line yet: it is filed at once, and its reviewed spec and `**Affects**` line are owed before its first task is handed out.
 
 What counts as a verdict is `SPEC_VERDICT_READ_ONCE`'s; a map's review is `REVIEW_OWED_ON_OCCASION`'s.

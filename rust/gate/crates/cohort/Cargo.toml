@@ -20,6 +20,7 @@ karo_text = { path = "../../../guard/shared/text" }
 karo_project = { path = "../../../guard/shared/project" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_base = { path = "../../../guard/shared/base" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
 karo_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
 karo_check_rounds = { path = "../../../guard/shared/check_rounds" }

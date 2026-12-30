@@ -5,7 +5,8 @@
 //
 // The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
 // [`karo_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `karo-gate arbiter spec-owes`) and the Affects check's
-// [`karo_gate_cohort::open_features::affects_problem`] (`open-features --check`'s per-feature test). A directory with no spec.md at all
+// [`karo_gate_cohort::open_features::affects_problem`] (`open-features --check`'s per-feature test). A feature filed on the GM's
+// approval alone, its spec still to be written, owes neither until it has a task or a status. A directory with no spec.md at all
 // is asked for here, since the Affects check names it only where the repository has a vocabulary. Every feature directory the filing's
 // delta touches (`staging`'s tip to what it would move to) is judged, as the review gate judges it, and read from that commit's own
 // files, so the clone's untracked drafts never count. A request.md or tasks.md in a directory whose spec is FAITHFUL is filed; in one
@@ -245,9 +246,9 @@ fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<H
         let number = number_of(dir);
         let f = feature(&d, &vocab)?;
         let why = if f.no_spec {
-            Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict: dispatch it"))
+            Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict: dispatch it. To file it at once, before that: a spec.md of a title and the GM's **Approved** line"))
         } else if spec_owes(&d) {
-            Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict: dispatch it"))
+            Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict: dispatch it. A feature with no task yet is filed before that: its **Status** line opens `Filed`"))
         } else {
             affects_problem(root, &f).map(|p| {
                 format!("the Affects check: {p} - feature {number}'s spec-cycle owes the line: dispatch it")

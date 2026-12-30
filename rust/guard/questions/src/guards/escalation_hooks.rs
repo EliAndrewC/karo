@@ -521,6 +521,23 @@ fn gm_last_at(path: &str) -> String {
     at
 }
 
+// When the GM last wrote in the transcript at `path`: a prompt, a message sent while the session worked, or an answer to a question
+// (`transcript::gm_wrote`); "" where none is found.
+fn gm_wrote_at(path: &str) -> String {
+    let mut at = String::new();
+    let may = |raw: &[u8]| {
+        may_be_gm(raw) || names(raw, r#""queued_command""#) || names(raw, r#""answers""#)
+    };
+    let _ = backward_where(path, &may, &mut |rec| {
+        let wrote = karo_os::transcript::gm_wrote(rec);
+        if wrote {
+            field(rec, "timestamp").clone_into(&mut at);
+        }
+        wrote
+    });
+    at
+}
+
 // The ids of the questions `escalation-check` kept, or that are urgent, open in the GM's list.
 fn kept_ids(input: &Value, clone: &Path) -> Vec<String> {
     let cwd_given = field(input, "cwd");

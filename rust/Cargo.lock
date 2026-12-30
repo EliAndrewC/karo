@@ -262,6 +262,7 @@ dependencies = [
  "karo_gate_reviews",
  "karo_gate_tree",
  "karo_held_git",
+ "karo_hooks",
  "karo_os",
  "karo_project",
  "karo_records",

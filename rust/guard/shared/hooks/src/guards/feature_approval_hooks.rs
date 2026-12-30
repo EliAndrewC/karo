@@ -101,6 +101,25 @@ pub fn form_problem(text: &str) -> &'static str {
     }
 }
 
+// Whether the feature at `d` is filed on the GM's approval alone, its spec still to be written: its spec.md holds a well-formed approval
+// line and no **Status** line yet, and it has no task, the GM's review box in an older tasks.md being none. It is filed so at once,
+// with no agent: at the usage cap none can run (S3125). Its reviewed spec and its **Affects** line are owed once it has a task or
+// a status, and `karo_queue`'s `unqueued::held_back` hands out no task of a spec with no FAITHFUL.
+// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt
+#[must_use]
+pub fn approved_alone(d: &Path) -> bool {
+    std::fs::read_to_string(d.join("spec.md"))
+        .is_ok_and(|text| form_problem(&text).is_empty() && !STATUS.is_match(&text).unwrap_or(true))
+        && !planned(d)
+}
+
+// Whether the feature at `d` has a task: the GM's review box alone is none.
+#[must_use]
+pub fn planned(d: &Path) -> bool {
+    karo_records::features::spec_dir::has_tasks(&d)
+        && !karo_records::features::tasks::all_text(d).is_ok_and(|t| gm_box_alone(&t))
+}
+
 // Nothing when the spec's approval stands, else `no-line`, `short` or `not-found`.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 #[must_use]

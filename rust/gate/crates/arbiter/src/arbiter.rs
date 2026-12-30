@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use karo_base::sha256;
 use karo_check_rounds::checks::arbiter as core;
+use karo_hooks::guards::feature_approval_hooks::{approved_alone, planned};
 use karo_hooks::guards::house_style_hooks::americanize_json;
 use karo_os::log::civil;
 use karo_project::listed;
@@ -201,6 +202,7 @@ static STATUS_UNBUILT: LazyLock<Regex> =
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
 // - A spec filed, withdrawn or superseded, with no task, the GM's review box in an older tasks.md being none: it implements nothing.
+// - A feature filed on the GM's approval alone, its spec still to be written ([`approved_alone`]).
 //
 // A spec.md that is there but cannot be read (not UTF-8, no permission) owes it: what cannot be told is refused (519 T81).
 // PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
@@ -212,10 +214,8 @@ pub fn spec_owes(d: &Path) -> bool {
         Err(e) => return e.kind() != std::io::ErrorKind::NotFound,
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
-    let planned = karo_records::features::spec_dir::has_tasks(&d)
-        && !karo_records::features::tasks::all_text(d)
-            .is_ok_and(|t| karo_records::features::gm_box_alone(&t));
-    if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
+    let unbuilt = says(&STATUS_FILED) || says(&STATUS_UNBUILT);
+    if approved_alone(d) || (unbuilt && !planned(d)) {
         return false;
     }
     // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader

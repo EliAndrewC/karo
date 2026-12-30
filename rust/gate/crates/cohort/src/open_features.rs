@@ -30,7 +30,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::record::args::{given_root, parse, Spec};
-use karo_gate_core::spec_dir::rel;
+use karo_gate_core::spec_dir::{dir, rel};
+use karo_hooks::guards::feature_approval_hooks::approved_alone;
 use karo_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path,
     shelf::astray::{self, Stray},
@@ -320,13 +321,16 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
 // What the push's `--check` says of the one feature `f` in the repository at `root`: it has no spec.md, no **Affects** line, or a
 // tag that is not known. None where it passes, it is closed, or the repository has no vocabulary.
 //
+// None too for a feature filed on the GM's approval alone ([`approved_alone`]): the line comes with its spec.
+//
 // `make file-staged` asks this too before it files a feature's directory, so that a filing never puts on `staging` what the check
 // refuses there.
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
     let owes = karo_os::tooling_home::path(root, karo_records::features::AFFECTS).is_file()
         && f.state != "closed"
-        && (f.affects.is_empty() || !f.unknown.is_empty());
+        && (f.affects.is_empty() || !f.unknown.is_empty())
+        && !(f.unknown.is_empty() && approved_alone(&dir(root, &f.name)));
     owes.then(|| problem(f))
 }
 

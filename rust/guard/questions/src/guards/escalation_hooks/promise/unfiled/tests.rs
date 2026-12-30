@@ -63,8 +63,14 @@ fn commit(d: &Path, text: &str, subject: &str) {
     git(d, &["commit", "-q", "-am", subject]);
 }
 
-// What the Stop on `last` refuses, the harness listing `tasks` as running.
+// What the Stop on `last` refuses, the harness listing `tasks` as running, no hold said before it.
 fn stop(d: &Path, last: &str, tasks: &Value) -> String {
+    crate::guards::escalation_hooks::write_fields(d, &[(super::SAID, String::new())]);
+    again(d, last, tasks)
+}
+
+// [`stop`], the holds said before it kept in mind.
+fn again(d: &Path, last: &str, tasks: &Value) -> String {
     let e = Event {
         name: "Stop".to_owned(),
         input: json!({"session_id": "t", "transcript_path": d.join("none.jsonl"),
@@ -228,6 +234,45 @@ fn a_pass_stands_for_the_commits_it_named() {
     assert_eq!(idle(&d), "");
     commit(&d, "- [ ] T02 two\n- [ ] T03 three\n", "a later one");
     assert!(idle(&d).contains("a later one"));
+}
+
+// 2026-12-30: at the usage cap, where neither the filing nor `make stop-pass` could run, the same hold was said 21 times. It is said
+// once, and again where the commits change or the GM writes: a prompt, or a message sent while the session works.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_hold_is_said_once_until_the_commits_change_or_the_gm_writes() {
+    let d = world("once");
+    let next = || again(&d, "Waiting on the cap.", &json!([]));
+    let wrote = |rec: Value| {
+        let at = d.join("none.jsonl");
+        let old = std::fs::read_to_string(&at).unwrap_or_default();
+        std::fs::write(at, format!("{old}{rec}\n")).unwrap();
+    };
+    commit(&d, "- [ ] T02 two\n", "533 filed");
+    assert!(next().contains("533 filed"));
+    assert_eq!([next(), next()].concat(), "");
+    // the hook's own echo, a task's end and a tool's result are no words of the GM's
+    for rec in [
+        json!({"type": "user", "isMeta": true, "timestamp": "2026-12-30T20:26:56Z", "message": {"content": [{"type": "text", "text": "Stop hook feedback"}]}}),
+        json!({"type": "user", "origin": {"kind": "task-notification"}, "timestamp": "2026-12-30T20:27:00Z", "message": {"content": "<task-notification>"}}),
+        json!({"type": "user", "timestamp": "2026-12-30T20:27:01Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}),
+    ] {
+        wrote(rec);
+        assert_eq!(next(), "");
+    }
+    wrote(
+        json!({"type": "user", "origin": {"kind": "human"}, "timestamp": "2026-12-30T20:29:13Z", "message": {"content": "file it"}}),
+    );
+    assert!(next().contains("533 filed"));
+    assert_eq!(next(), "");
+    wrote(
+        json!({"type": "attachment", "timestamp": "2026-12-30T20:29:50Z", "attachment": {"type": "queued_command", "origin": {"kind": "human"}, "prompt": "go on"}}),
+    );
+    assert!(next().contains("533 filed"));
+    assert_eq!(next(), "");
+    commit(&d, "- [ ] T02 two\n- [ ] T03 three\n", "a later one");
+    assert!(next().contains("a later one"));
+    assert_eq!(next(), "");
 }
 
 // Only the coordinator's tree.

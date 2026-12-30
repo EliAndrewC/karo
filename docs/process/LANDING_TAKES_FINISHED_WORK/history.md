@@ -193,3 +193,11 @@
 - **Rejected**: `make standard-change RUNS=5`, on the GM's words above. `trial_code_kept_off` stands for a trial that is asked for, unused so far.
 - **Rejected**: a task for the model's turns and its reading, a third of the time and more: no needless part that recurs was found.
 - **Reopens**: S2391, S2373, S2349 and S2403 closed, and `work-min-to-10` of `make pace` still past its limit of 6.
+
+## 2026-12-30: a feature filed on the GM's approval alone is not held back (S3125)
+
+- **Weighed**: a first attempt at this trouble: feature 533 was held back until an agent had reviewed its spec, at a usage cap that refuses agents.
+- **Taken**: `filing_holds_back` still asks the review gate's own reading, which now passes it (`SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt`). Its first task
+  filed before the reviewed spec is held back.
+- **Rejected**: an exemption in the filing alone: the landing's first pass would refuse on `staging` what the filing let through.
+- **Reopens**: a batch refused over a feature filed so.

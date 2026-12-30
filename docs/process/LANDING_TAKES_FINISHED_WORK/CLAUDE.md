@@ -19,7 +19,8 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
   Its code is kept at `refs/karo/trial/<task>` and no branch takes it. The field is read as `staging` holds it: one a builder writes into
   its own task's file sets nothing aside. A trial handed in with a task that is none is refused, with no escape: hand the other in alone.
 - `filing_holds_back`: `make file-staged` puts on `staging` no feature directory the landing's first pass would refuse: no spec.md, a spec
-  owing its FAITHFUL verdict, an Affects problem, a closing that still owes what `FEATURE_CLOSES_WITH_REPORT` asks, or, brought by the
+  owing its FAITHFUL verdict (one filed on the GM's approval alone owes none before its first task,
+  `SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt`), an Affects problem, a closing that still owes what `FEATURE_CLOSES_WITH_REPORT` asks, or, brought by the
   filing itself, a refusal of the plan gate, spec-lint, the research pointers or the conflict markers, or a GM question owed
   escalation-check. It stays in the filing tree, with any reviewer note pointing into it: do the step its line names, and a later filing
   takes it. A filing that would turn red a check of the whole tree (process idents, process coverage, GM attributions, money, the audit

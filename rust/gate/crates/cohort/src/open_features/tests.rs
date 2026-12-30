@@ -100,7 +100,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
     let by = run(&bare, &["--root", &bare.to_string_lossy(), "--by-affects"]);
     assert!(by
         .stdout
-        .contains("  affects NOTHING NAMED (make open-features CHECK=1 says how to set it) (1)\n"));
+        .contains("  affects NOTHING NAMED (its spec.md's **Affects** line sets it) (1)\n"));
 }
 
 #[test]
@@ -150,6 +150,12 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
         "# W\n**Owed at**: village\n**Affects**: hamlet\n",
     );
     put(&dir, "specs/open/features/11-v/spec.md", "# V\n");
+    // filed on the GM's approval alone, its spec and its tag still to come (S3125)
+    put(
+        &dir,
+        "specs/open/features/533-u/spec.md",
+        "# U\n\n**Approved**: the GM, 2026-12-30, \"I would indeed like this filed as a feature\"\n",
+    );
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
     assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\nAdd this line"));

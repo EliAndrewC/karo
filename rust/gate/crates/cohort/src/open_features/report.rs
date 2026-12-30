@@ -76,7 +76,7 @@ fn by_stage(group: &[&Feature], out: &mut Vec<String>) {
             continue;
         }
         let named = if stage.is_empty() {
-            "NO STAGE (make open-features CHECK=1 says how to set it)"
+            "NO STAGE (its spec.md's **Affects** line sets it)"
         } else {
             stage
         };
@@ -101,7 +101,7 @@ fn by_affects(group: &[&Feature], tags: &[String], out: &mut Vec<String>) {
             continue;
         }
         let named = if tag.is_empty() {
-            "NOTHING NAMED (make open-features CHECK=1 says how to set it)"
+            "NOTHING NAMED (its spec.md's **Affects** line sets it)"
         } else {
             tag
         };

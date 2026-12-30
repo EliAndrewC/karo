@@ -8,6 +8,8 @@
 // coordinator's, a new one by its `FILES=` ([`new_files`]). Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
 // those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is held
 // too where uncommitted files stop its checkout (`karo_paths::behind`), naming them and the `make file-staged FILES=` that files them.
+// SAID ONCE ([`said_already`]): the hold over the same lines is not said again in the session until the GM writes. A session that can
+// run neither the filing nor `make stop-pass`, as at the usage cap, was told the same 21 times in 3 minutes (2026-12-30).
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
@@ -23,7 +25,8 @@ use std::path::Path;
 use karo_text::regex::Lazy;
 use serde_json::Value;
 
-use super::{carried, holds, re, short, Hit, Turn};
+use super::super::gm_wrote_at;
+use super::{carried, get, holds, re, read_state, short, write_fields, Hit, Turn};
 use karo_base::listed;
 use karo_base::make;
 use karo_base::state::field;
@@ -32,12 +35,15 @@ use karo_hooks::protocol::Event;
 use karo_lane_facts::builder_brief::live::prompt;
 use karo_os::log;
 use karo_os::session::Session;
+use karo_os::sha1;
 use karo_os::tool;
 use karo_paths::behind;
 use karo_paths::coordinator;
 use karo_records::features::spec_dir;
 use karo_text::layout::{Layout, Shape};
 
+// The escalation state's field of the hold last said ([`said_already`]).
+const SAID: &str = "unfiled_said";
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 // The agents that edit and commit in the coordinator's tree, each filing at its end.
@@ -195,6 +201,20 @@ fn left_behind(tree: &Path, agents: &[Agent]) -> Option<(String, String)> {
     Some((line, behind::command(&stopping)))
 }
 
+// Whether the hold over `line` was said already in this session since the GM last wrote; where it was not, it is marked as said now.
+// Whatever stops the session from filing, the words tell it nothing new until the lines change or the GM writes.
+// PROCESS: COORDINATOR_KEPT_AWAKE.wait_for_conditions
+fn said_already(line: &str, event: &Event, clone: &Path) -> bool {
+    let of = |k: &str| field(&event.input, k);
+    let gm = gm_wrote_at(of("transcript_path"));
+    let key = sha1::hex(format!("{}\n{gm}\n{line}", of("session_id")).as_bytes());
+    let said = get(&read_state(clone), SAID) == key;
+    if !said {
+        write_fields(clone, &[(SAID, key)]);
+    }
+    said
+}
+
 // The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and under-way rules).
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(crate) fn rule(
@@ -258,6 +278,17 @@ pub(crate) fn rule(
         said: shown.clone(),
     };
     if !holds("unfiled", &[&hit], event, session, clone) {
+        return None;
+    }
+    if said_already(&hit.line, event, clone) {
+        log::fire(
+            "unfiled",
+            "permitted",
+            &hit.line,
+            "said-once",
+            input,
+            session,
+        );
         return None;
     }
     log::fire("unfiled", "blocked", &hit.line, "unfiled", input, session);

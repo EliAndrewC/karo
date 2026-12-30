@@ -126,3 +126,12 @@
 - **Rejected**: a helper told to look first whether the session is at it: S3084 was filed by the session while the helper worked.
 - **Rejected**: told before a call: a refusal of the call would drop the line.
 - **Reopens**: a filing said to be made that was refused, or one failure mended by both.
+
+## The hold over unfiled work is said once (2026-12-30, S3125; the GM)
+
+- **Weighed**: a first attempt at this trouble: S2047 and the others at this rule made the hold see more. On 2026-12-30 the same hold was said 22 times
+  in 4 minutes to a session at the usage cap, which refused it both the filing and `make stop-pass`.
+- **Taken**: `wait_for_conditions` has it said once a session for the same work, and again once that work changes or the GM writes. The cause does not matter.
+- **Rejected**: the usage cap read by the hook: the next cause would repeat it the same way. The holds on owed and under-way work, changed likewise:
+  each reads the words of a message, not a standing state, and neither was seen to repeat so.
+- **Reopens**: work left unfiled for an hour after a hold said once, that the session could have filed.
