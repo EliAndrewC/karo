@@ -83,7 +83,13 @@ pub fn html(text: &str, look: &Look) -> String {
             let cells = cells.map(|c| format!("<{cell}>{c}</{cell}>"));
             format!("{open}<tr>{}</tr>\n", cells.collect::<String>())
         } else if now > 0 {
-            format!("<li>{}</li>\n", inline(item))
+            format!(
+                "<li>{}</li>\n",
+                inline(&whole::fitted(
+                    item,
+                    look::line(now, item.starts_with("**"))
+                ))
+            )
         } else if let Some(title) = line.strip_prefix("## ") {
             format!("<h2>{}</h2>\n", inline(title))
         } else if let Some(title) = line.strip_prefix("# ") {

@@ -114,7 +114,7 @@ No transcript of its builder is found, so its steps cannot be told.
 
 What stood out: the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
-Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.
+Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s, of which 1.0 s is unaccounted for.
 
 For a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z
 
@@ -481,12 +481,7 @@ fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
     let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
     assert_eq!(told.len(), 1);
     let mut out = String::new();
-    rows(
-        &mut out,
-        1,
-        (&told[0].rows, &told[0].sides),
-        (told[0].secs(), &told[0]),
-    );
+    rows(&mut out, 1, (&told[0].rows, &told[0].sides), &told[0]);
     let want = "  * 18.0 s: compiling
   * 10.0 s, side by side:
     * 10.0 s: running the tests of lane
@@ -506,16 +501,15 @@ fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
   * 3.0 s, side by side:
     * 2.5 s: running the tests of lane (2 of 2)
     * 1.0 s: running the tests of lane (1 of 2)
+  * 2.0 s: unaccounted for, in 2 places
   * 1.0 s: looking for Rust files that nothing uses
-  * 1.0 s: between \"formatting\" and \"formatting\"
-  * 1.0 s: between \"working out which tests the change affects\" and \"formatting\"
-  * 1.0 s: between \"working out which tests the change affects\" and \"running the tests\"
   * 1.0 s: checking that no document is too long
   * 1.0 s: formatting
+  * 1.0 s: starting the tests
   * 1.0 s: waiting for a turn to compile (only so many compiles run at once)
+  * 0.5 s: starting the `make` command
   * 0.5 s: checking for a saved result of this same command on unchanged code
   * under 0.1 s: finding the commit to compare the change against
-  * 0.5 s: 1 short gap between them
 ";
     assert_eq!(out, want);
 }
@@ -546,7 +540,7 @@ fn a_run_beside_a_step_stands_at_its_level() {
         let told = story::stretches(&builder, &[], others, (&Scripts::new(), &Helps::new()));
         let mut out = String::new();
         for s in &told {
-            rows(&mut out, 0, (&s.rows, &s.sides), (s.secs(), s));
+            rows(&mut out, 0, (&s.rows, &s.sides), s);
         }
         whole::shown(&out)
     };

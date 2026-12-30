@@ -16,14 +16,10 @@ pub(super) fn short_clock(s: f64) -> String {
     }
 }
 
-// What a piece of work of `all` seconds was made of, `deep` in the list and longest first: a bullet for each of its `rows`, however short, and
-// for each group of what ran side by side, whose own part of the rows stands in it alone. Its shortest gaps are told by how many they are.
-pub(super) fn rows(
-    out: &mut String,
-    deep: usize,
-    (own, sides): (&Rows, &[Side]),
-    (all, s): (f64, &Stretch),
-) {
+// What the piece of work `s` was made of, `deep` in the list and longest first: a bullet for each of its `rows`, however short, and
+// for each group of what ran side by side, whose own part of the rows stands in it alone. The seconds
+// unaccounted for are one bullet, those of a gap over [`GAP`] a bullet of their own.
+pub(super) fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side]), s: &Stretch) {
     let mut alone = own.clone();
     for (row, secs) in sides.iter().flat_map(|s| &s.rows) {
         *alone.entry(row.clone()).or_default() -= secs;
@@ -33,27 +29,24 @@ pub(super) fn rows(
     let mut each: Vec<(f64, Result<&String, &Side>)> = of_row.chain(of_side).collect();
     // what a subtraction of the same seconds leaves is none
     each.retain(|e| e.0 > 1e-6);
+    let short = |e: &(f64, Result<&String, &Side>)| {
+        e.0 <= GAP && matches!(e.1, Ok(row) if story::is_gap(row))
+    };
+    let gaps: Vec<f64> = each.iter().filter(|e| short(e)).map(|e| e.0).collect();
+    let gaps_told = format!("{}, in {} places", story::UNKNOWN, gaps.len());
+    if gaps.len() > 1 {
+        each.retain(|e| !short(e));
+        each.push((gaps.iter().sum(), Ok(&gaps_told)));
+    }
     each.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let mut left = all;
-    let (mut gaps, mut in_gaps) = (0_usize, 0.0);
     for (secs, one) in each {
         match one {
-            Ok(row) if left <= REST * all && story::is_gap(row) => {
-                gaps += 1;
-                in_gaps += secs;
-            }
             Ok(row) => {
                 let line = format!("{}: {}", short_clock(secs), s.shown(row));
                 bullet(out, deep, &line);
             }
             Err(side) => group(out, deep, side, s),
         }
-        left -= secs;
-    }
-    if gaps > 0 {
-        let gaps = several(gaps, "short gap");
-        let line = format!("{}: {gaps} between them", short_clock(in_gaps));
-        bullet(out, deep, &line);
     }
 }
 
@@ -73,7 +66,7 @@ pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
             deep + 1,
             &format!("{took}: the builder's own work, one thing after another:"),
         );
-        rows(out, deep + 2, (&side.rows, &side.sides), (side.secs, s));
+        rows(out, deep + 2, (&side.rows, &side.sides), s);
     } else if side.outside {
         // the one row, or what it was a group of
         let own = side.sides.first().map_or(&side.rows, |s| &s.each);
@@ -392,7 +385,7 @@ pub(super) fn tell(
                 if step.len() > 1 {
                     bullet(out, 1, &format!("{}: {title}", short_clock(s.secs())));
                 }
-                rows(out, deep, (&s.rows, &s.sides), (s.secs(), s));
+                rows(out, deep, (&s.rows, &s.sides), s);
                 notes(out, deep, s, answers);
             }
         }

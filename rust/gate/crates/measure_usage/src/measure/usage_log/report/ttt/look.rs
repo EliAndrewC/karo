@@ -44,6 +44,16 @@ pub const STYLE: &str = "\
     .t5 { font-weight: 800; color: light-dark(#a01414, #ffaca6); background: light-dark(#ffe3df, #571d1a); padding: 0 4px; border-radius: 4px; }\n\
     .t6 { font-weight: 800; color: #fff; background: #a01414; padding: 0 4px; border-radius: 4px; }\n";
 
+// The letters that fit on one line of the page, in a list `deep` levels down, `bold` where the line is, by the widths in [`STYLE`]: a line of
+// 1060 pixels, each level 40 less.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+pub fn line(deep: usize, bold: bool) -> usize {
+    1060_usize.saturating_sub(40 * deep) * 10 / LETTER[usize::from(bold)]
+}
+// Tenths of a pixel that a letter takes, plain and bold.
+// PROCESS: GUESS (measured in the browser on 2026-12-30: 8.1 and 8.7 at most, over the 2,656 bullets of two pages, in DejaVu Sans, a wide font)
+const LETTER: [usize; 2] = [82, 88];
+
 // What the page says of itself at its head.
 pub fn key() -> String {
     let bands = [

@@ -52,6 +52,62 @@ pub fn pieces(text: &str) -> Vec<Piece<'_>> {
     out
 }
 
+// The line `text` in at most `n` letters as the page shows it: cut at a word where it is longer, the whole of it kept beside, with the
+// commands that it held after the cut. What opens it, a time and its colon, stays uncut, and so do the counts in brackets after a bold title.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+pub fn fitted(text: &str, n: usize) -> String {
+    let letters = |t: &str| shown(t).chars().filter(|c| !"*`".contains(*c)).count();
+    if letters(text) <= n {
+        return text.to_owned();
+    }
+    let all = shown(text).replace("**", "").replace('`', "");
+    let (body, end) = match text.rsplit_once("** (") {
+        Some((body, _)) if text.starts_with("**") => text.split_at(body.len()),
+        _ => (text, ""),
+    };
+    let head = body
+        .find(": ")
+        .filter(|at| *at < 24 && !body[..*at].contains(OPENS));
+    let head = head.map_or(0, |at| at + 2);
+    let (head, body) = body.split_at(head);
+    let mut left = n.saturating_sub(letters(head) + letters(end) + 3);
+    let mut out = head.to_owned();
+    let of: Vec<(&str, Option<String>)> = pieces(body)
+        .into_iter()
+        .map(|p| match p {
+            Piece::Said(said) => (said, None),
+            Piece::Cut(said, whole) => (said, Some(whole)),
+        })
+        .collect();
+    for (at, (said, whole)) in of.iter().enumerate() {
+        let long = letters(said);
+        if long <= left {
+            left -= long;
+            out += &whole
+                .as_ref()
+                .map_or_else(|| (*said).to_owned(), |w| kept(said, w));
+            continue;
+        }
+        let mut cut: String = said.chars().take(left).collect();
+        if let Some((words, _)) = cut.rsplit_once(' ') {
+            cut = words.to_owned();
+        }
+        if cut.matches('`').count() % 2 == 1 {
+            cut.push('`');
+        }
+        let cut = cut.trim_end_matches([',', ';', ':']);
+        // what a last command stands for says it all; else the line, and each command it still held
+        let commands: Vec<&str> = of[at..].iter().filter_map(|p| p.1.as_deref()).collect();
+        let mut whole = commands.join("\n\n");
+        if at + 1 < of.len() || commands.is_empty() {
+            whole = format!("{all}\n\n{whole}");
+        }
+        out += &kept(&format!("{cut}..."), &whole);
+        break;
+    }
+    out + end
+}
+
 // `text` as it is shown, with nothing kept beside it.
 pub fn shown(text: &str) -> String {
     let each = pieces(text).into_iter().map(|p| match p {

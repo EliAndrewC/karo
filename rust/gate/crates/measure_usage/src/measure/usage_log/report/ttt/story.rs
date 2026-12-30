@@ -6,33 +6,37 @@
 //
 // INSIDE A COMMAND each second goes to the innermost logged step of its own `make` ([`super::names`]). A second that no step covers is told
 // by what the command ran beside its `make`: before the first step, after the last, and between two commands. Where it ran nothing else, a
-// `make` that writes no step is told as itself, and what is left by the steps on its two sides ([`GAPS`]), the one time counted as not known. A step of
-// another run, one that went on without its call, ran beside and is never added.
+// `make` that writes no step is told as itself. What is left is a gap, told by what the program does between those two steps
+// ([`super::names::gap`]), else as unaccounted for ([`is_gap`]); the end of the report counts both. A step of another run, one that went on without its call, ran beside and is never added.
 // What ran side by side is a group of its own ([`Side`]).
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use super::super::super::super::events::fixed;
 use super::super::super::read::{Agent, Call};
 use super::calls::{
     beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
     writes, Kind, Scripts, CHANGING,
 };
-use super::names::{name, waits, Helps, Waits};
+use super::names::{self, name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
 use super::{several, short, whole, why, REST};
 
-// How the row of a gap opens, one that nothing but the steps on its two sides tells: the GM read "not logged" as a log that had failed
-// (S3102).
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const GAPS: [&str; 3] = ["before \"", "after \"", "between \""];
+// What a second that nothing tells is called, with no word of the steps beside it: some 40 lines that quoted both were the hardest on the page to
+// read (the GM, 2026-12-30, S3124: "can you make the long lines easier to read"). Its row is this and, past [`AT`], when it began, so that each
+// gap can be counted; [`Stretch::shown`] drops that.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+pub const UNKNOWN: &str = "unaccounted for";
+const AT: char = '@';
 
 // What stands between the names of two commands that one call ran at once.
 const BESIDE: &str = " beside ";
 
-// Whether `row` is told by nothing but the steps beside it.
+// Whether `row` is a gap that nothing tells.
 pub fn is_gap(row: &str) -> bool {
-    GAPS.iter().any(|g| row.starts_with(g))
+    row.strip_prefix(UNKNOWN)
+        .is_some_and(|rest| rest.starts_with(AT))
 }
 
 pub type Rows = BTreeMap<String, f64>;
@@ -221,6 +225,8 @@ pub struct Stretch {
     pub calls: Vec<Call>,
     // The seconds known only by the steps beside them.
     pub unnamed: f64,
+    // Those of them that are unaccounted for.
+    pub unknown: f64,
     // The steps that ran alone in a run, with what each waits for.
     pub alone: BTreeMap<String, (f64, Waits)>,
     pub whys: Vec<Why>,
@@ -248,6 +254,7 @@ impl Stretch {
             sides: Vec::new(),
             calls: Vec::new(),
             unnamed: 0.0,
+            unknown: 0.0,
             alone: BTreeMap::new(),
             whys: Vec::new(),
             edits: Vec::new(),
@@ -283,6 +290,9 @@ impl Stretch {
     // commands at once has each one's.
     // PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes
     pub fn shown(&self, row: &str) -> String {
+        if is_gap(row) {
+            return UNKNOWN.to_owned();
+        }
         let Some(all) = self.wholes.get(row) else {
             let mut each: Vec<String> = row.split(BESIDE).map(str::to_owned).collect();
             if each.len() > 1 {
@@ -371,6 +381,7 @@ impl Stretch {
         }
         self.calls.extend(other.calls);
         self.unnamed += other.unnamed;
+        self.unknown += other.unknown;
         self.ran |= other.ran;
     }
 }
@@ -520,8 +531,8 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let edges = own.iter().flat_map(|s| [s.span.0, s.span.1]);
     cuts.extend(edges.filter(|t| *t > w.span.0 && *t < w.span.1));
     cuts.sort_by(f64::total_cmp);
-    // each piece by its row, none for a gap, with the make it is of
-    let mut told_as: Vec<(Option<String>, f64, &str)> = Vec::new();
+    // each piece by its row, none for a gap, with the make it is of and its first and last step
+    let mut told_as: Vec<(Option<String>, f64, &str, [&str; 2])> = Vec::new();
     let mut moments: Vec<(f64, Vec<&Step>)> = Vec::new();
     for at in cuts.windows(2).filter(|c| c[1] > c[0]) {
         let secs = at[1] - at[0];
@@ -545,8 +556,14 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         }
         let row = main.map(|m| name(&m.step, &m.make));
         match told_as.last_mut().filter(|l| l.0 == row) {
-            Some(last) => last.1 += secs,
-            None => told_as.push((row, secs, main.map_or("", |m| m.make.as_str()))),
+            Some(last) => {
+                last.1 += secs;
+                last.3[1] = main.map_or("", |m| m.step.as_str());
+            }
+            None => {
+                let (make, step) = main.map_or(("", ""), |m| (&m.make, &m.step));
+                told_as.push((row, secs, make, [step; 2]));
+            }
         }
     }
     out.sides = side_by_side(&moments);
@@ -587,7 +604,11 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let words = "waiting for something else to end".to_owned();
         waited.then(|| (words.clone(), words))
     });
-    for (i, (row, secs, _)) in told_as.iter().enumerate() {
+    let mut began = w.span.0;
+    for (i, (row, secs, ..)) in told_as.iter().enumerate() {
+        let from = began;
+        began += secs;
+        let mut gap = None;
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
         let make = |at: Option<usize>| at.and_then(|n| told_as.get(n)).map(|t| t.2);
         // nothing of one run stands between two others' steps
@@ -599,9 +620,9 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             each.dedup();
             said = Some(each.join(", and "));
             let saved = if edited {
-                "the edits saved and starting the `make` command"
+                "saving the edits and starting the `make` command"
             } else {
-                "starting the `make` command"
+                names::STARTING
             };
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) if beside.is_some() => {
@@ -644,15 +665,25 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     said = Some(ran);
                     row
                 }
-                (None, Some(next)) => format!("before \"{next}\": {saved}"),
-                (Some(last), None) => {
-                    format!("after \"{last}\": the command's answer returning to the builder")
+                (last, next) => {
+                    let what = match (last, next) {
+                        (None, _) => Some(saved),
+                        (_, None) => Some("the command's answer returning to the builder"),
+                        // no step of one run leads to another's
+                        _ if apart => None,
+                        _ => names::gap(told_as[i - 1].3[1], told_as[i + 1].3[0]),
+                    };
+                    let what = what.filter(|_| *secs <= names::GAP_S);
+                    gap = Some(what.is_none());
+                    // to the thousandth of a second, as the log's own times are
+                    let unknown = || format!("{UNKNOWN}{AT}{}", fixed(from, 3));
+                    what.map_or_else(unknown, str::to_owned)
                 }
-                (Some(last), Some(next)) => format!("between \"{last}\" and \"{next}\""),
             }
         });
-        if is_gap(&row) {
+        if let Some(unknown) = gap {
             out.unnamed += secs;
+            out.unknown += if unknown { *secs } else { 0.0 };
         }
         if let Some(said) = said {
             out.plain.insert(row.clone(), said);

@@ -51,6 +51,8 @@ const CACHE: &str = "starting or stopping the shared compile cache";
 const ONTO: &str = "applying the change to the newest staging code";
 const TICK: &str = "ticking off the task";
 const COMMIT: &str = "committing";
+pub const STARTING: &str = "starting the `make` command";
+const TOOL: &str = "starting the project's checking tool";
 
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const STEPS: &[(&str, &str, Waits)] = &[
@@ -79,7 +81,7 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ("tool-build", "building our own tools", For(TREE)),
     ("shared-build", CACHE, For("the compile that it serves")),
     ("shared-began", "clearing libraries that an earlier build made outside the shared cache", For("a turn to compile")),
-    ("shared-back", "putting the shared cache's copies back in place of the builder's own, for libraries that the task no longer changes", For("the compile to end")),
+    ("shared-back", "putting back the shared cache's copies of libraries that the task no longer changes", For("the compile to end")),
     ("shared-fill", "compiling libraries into the shared cache, ready for later builds", Nothing),
     ("cache-stop", CACHE, For("the compile to end")),
     (
@@ -107,8 +109,8 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "checking which crates' tests passed before and need no new run",
         Nothing,
     ),
-    ("make-start", "starting the `make` command", For(ANSWER)),
-    ("tool-start", "starting the project's checking tool", For(ANSWER)),
+    ("make-start", STARTING, For(ANSWER)),
+    ("tool-start", TOOL, For(ANSWER)),
     ("green-tree", "recording which version of the files is being checked", For(TREE)),
     (
         "base",
@@ -125,12 +127,12 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ),
     (
         "slot-tell",
-        "working out whether this is a small or a large compile, which decides the queue it waits in",
+        "working out how large the compile is, which decides its queue",
         For("the choice of the tests"),
     ),
     (
         "slot-small",
-        "working out whether this is a small compile, which waits in a shorter queue",
+        "checking whether the compile is small, which gives it a shorter queue",
         For("the choice of the tests"),
     ),
     (
@@ -157,7 +159,7 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "checking that code comments are in the right form",
         Nothing,
     ),
-    ("found:make", "starting the `make` command", For("the command to begin")),
+    ("found:make", STARTING, For("the command to begin")),
     (
         "found",
         "finding which builder's folder holds the task",
@@ -247,6 +249,42 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ("task-time", "making the report of where the tasks' time went", For("the command to begin")),
     ("lane-start", "starting the program that promotes staging to develop", For(IN)),
 ];
+
+// The longest gap that [`gap`] names, in seconds: one longer held something else too.
+// PROCESS: GUESS (the longest that its steps stood apart in builders' runs was 5.4 s, 2026-12-30)
+pub const GAP_S: f64 = 10.0;
+
+// What a run of one `make` does between its step `last` and its step `next`, where no step of its own is logged, read from the code that stands
+// between them: `last-run.sh` and the recipe start the launcher, the launcher the program, and the program finds the crates and what they owe
+// a compile (`rustc.rs`). None where that code does no one thing. They are named here and not logged: each is a start of a program or
+// a reading under the bound from which one is logged, and a line more is one that every builder pays for.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+pub fn gap(last: &str, next: &str) -> Option<&'static str> {
+    let started = ["make-start", "tool-start"];
+    let looked = ["times-back", "shared-began", "shared-back", "lock-wait"];
+    let run = [
+        "build",
+        "check",
+        "test",
+        "shared-build",
+        "cache-stop",
+        "times-kept",
+    ];
+    let quick = last.starts_with("check:") || run.contains(&last);
+    match (last, next) {
+        // two runs of one `make`
+        ("run-keep", _) | (_, "run-start") => None,
+        ("run-start", _) => Some(STARTING),
+        (_, "run-keep") => Some("ending the `make` command"),
+        (_, "tool-start") => Some(TOOL),
+        (last, _) if started.contains(&last) => Some(TOOL),
+        (_, "slot-tell") => Some("working out what must be compiled"),
+        (_, next) if next.starts_with("test") => Some("starting the tests"),
+        (last, _) if looked.contains(&last) => Some("finding the crates to check"),
+        (_, "green-tree") if quick => Some("ending the checks"),
+        _ => None,
+    }
+}
 
 // The hand-in's step that spans all of it, and so names nothing.
 pub const WHOLE: &str = "end";

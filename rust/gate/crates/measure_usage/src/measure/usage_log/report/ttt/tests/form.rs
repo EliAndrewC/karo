@@ -330,3 +330,53 @@ fn the_page_links_where_the_project_says_it_is_read() {
         );
     }
 }
+
+// THE GM, 2026-12-30 (S3124): "can you make the long lines easier to read".
+// Catches a bullet that takes two lines of the page, one whose cut part cannot be read whole, a time or the counts of a step cut off with it, and
+// a command's own whole lost where its line is cut again.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_bullet_of_the_page_is_one_line_with_the_rest_behind_it() {
+    let short = "**1.0 s: `make x`** (1 turn)";
+    assert_eq!(whole::fitted(short, 24), short);
+    let step = "**18.0 s: reading the task, then `make static` and more** (3 turns)";
+    let all = "18.0 s: reading the task, then make static and more (3 turns)";
+    let cut = |shown: &str| format!("**18.0 s: {}** (3 turns)", whole::kept(shown, all));
+    assert_eq!(whole::fitted(step, 48), cut("reading the task, then..."));
+    assert_eq!(whole::fitted(step, 39), cut("reading the task..."));
+    // a mark that the cut leaves open is closed
+    assert_eq!(
+        whole::fitted(step, 56),
+        cut("reading the task, then `make`...")
+    );
+    let command = whole::kept("one two three", "one two three four");
+    let held = |all: &str| format!("0.8 s: by `perl`: {}", whole::kept("one two...", all));
+    let row = format!("0.8 s: by `perl`: {command}");
+    assert_eq!(whole::fitted(&row, 27), held("one two three four"));
+    // what stood after the cut, a command among it, is behind it too
+    let row = format!("{row} beside {}", whole::kept("`b`", "b 1\nb 2"));
+    let all = "0.8 s: by perl: one two three beside b\n\none two three four\n\nb 1\nb 2";
+    assert_eq!(whole::fitted(&row, 27), held(all));
+    let kept = format!(
+        "0.8 s: {} and all the others",
+        whole::kept("one", "one two")
+    );
+    let rest = whole::kept(" and all...", "0.8 s: one and all the others");
+    assert_eq!(
+        whole::fitted(&kept, 24),
+        format!("0.8 s: {}{rest}", whole::kept("one", "one two"))
+    );
+    // the page asks it of each bullet, by its depth
+    let long = "word ".repeat(60);
+    for deep in 1..=6 {
+        let line = format!("{}* 9.0 s: {long}", "  ".repeat(deep - 1));
+        let page = page::html(&line, &Look::default());
+        let li = page.split("<li>").nth(1).unwrap();
+        let shown = li.split("<span class=\"all\">").next().unwrap();
+        let words = shown.matches("word").count();
+        assert!(
+            words * 5 + 10 <= look::line(deep, false) && words > 15,
+            "{deep}: {words}"
+        );
+    }
+}

@@ -46,10 +46,10 @@ What happened, in order:
         * 7.0 s: starting or stopping the shared compile cache
         * 5.0 s: waiting for a turn to compile (only so many compiles run at once)
         * 3.0 s: saving this command's result, to reuse if it is run again on unchanged code
-        * 2.0 s: after \"saving this command's result, to reuse if it is run again on unchanged code\": the command's answer returning to the builder
-        * 2.0 s: before \"checking for a saved result of this same command on unchanged code\": the edits saved and starting the `make` command
+        * 2.0 s: saving the edits and starting the `make` command
+        * 2.0 s: starting the `make` command
+        * 2.0 s: the command's answer returning to the builder
         * 1.0 s: checking for a saved result of this same command on unchanged code
-        * 2.0 s: 1 short gap between them
       * 2.0 s: formatting
     * `make rust-test`: 12 tests ran
 * **23.0 s: compiling the code (it found faults)** (1 turn, 1 compile)
@@ -59,9 +59,9 @@ What happened, in order:
       * 4.0 s, side by side:
         * 3.0 s: looking for Rust files that nothing uses
         * 2.0 s: formatting
-      * 3.0 s: after \"compiling\": the command's answer returning to the builder
-      * 2.0 s: before \"formatting\": starting the `make` command
-      * 1.0 s: 1 short gap between them
+      * 3.0 s: the command's answer returning to the builder
+      * 2.0 s: starting the `make` command
+      * 1.0 s: unaccounted for
     * 10.0 s: the agent `plan-review`, 1 turn in all
   * 3.0 s: writing the command that starts the tests or checks
   * `make builder-checks` came back red after 20.0 s: FAILED: one test
@@ -105,7 +105,7 @@ Small steps of a command that ran alone, and could have run beside others:
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
     assert!(got.ends_with(
-        "\nKnown only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.\n"
+        "\nKnown only by what came before and after it: 8.0% of the told tasks' time, 12.0 s, of which 1.0 s is unaccounted for.\n"
     ));
 }
 

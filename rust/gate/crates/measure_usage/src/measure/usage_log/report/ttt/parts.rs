@@ -165,7 +165,7 @@ const STOPS: [(&str, &str, &str); 11] = [
     (
         "check-process-idents: ",
         " problem(s) in",
-        "a comment or a test names a process rule wrongly, or not at all",
+        "a process rule is named wrongly or not at all",
     ),
     ("md-size: ", ", over the ", "a page is too long"),
     (

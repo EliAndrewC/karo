@@ -43,6 +43,7 @@ for and what spent the tokens could not be read back later. The log keeps it, an
 - `ttt_shows_where_time_goes`: of a report cut to reach a length: "a metric being pursued at the expense of the thing we are trying to accomplish".
   Twenty steps of 5 seconds are what a reader looks for. Of a command cut short: "if I move my mouse over the command, I can see the full command".
 - `ttt_line_clear_alone`: "would the meaning of this item be clear to someone" who does not know our processes.
+  "Can you make the long lines easier to read": a line that told 0.8 s by quoting two steps cost more to read than the second was worth.
 - `ttt_nothing_reads_wrong`: "wait, what?! ... that seems wrong". One figure that does not add up costs the trust in the others.
 - `ttt_together_stands_together`: "I want another level of indentation for parallelized things": told in a row, they read as one after another.
 - `ttt_page_for_the_gm`: "a text-only version in a format you'd find more token-efficient", read "in an enforced way". Two readers with unlike needs had shared

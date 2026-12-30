@@ -1,6 +1,6 @@
 // A command of several parts, a wait, a stopped check or a hand-in told as what ran in it, with the seconds that it took.
 
-use super::super::told::heading;
+use super::super::told::{heading, rows};
 use super::*;
 
 // THE FAULT OF 2026-12-30 (S3059): 2 min 22 s of S2749 told as "in steps that no log names", its own timing before and after a `make`.
@@ -32,7 +32,7 @@ fn what_ran_beside_a_make_is_told_as_that_run() {
         (&Scripts::new(), &Helps::new()),
     );
     let of = |row: &str| (told[0].rows[row], told[0].plain[row].as_str());
-    let between = "between \"running the tests\" and \"running the tests\"";
+    let between = "starting the tests";
     assert_eq!(
         of("timing how long the program takes (`perf`)"),
         (80.0, "timing how long the program takes")
@@ -209,14 +209,17 @@ fn a_stopped_check_says_what_stopped_it() {
     let form = "check-comment-form: 2 line(s) this change wrote open with `///`";
     let green = "check-process-idents: no problem in the delta's 3 file(s)\ncheck-make-lists: 1 make file(s) changed, each target added stands in its list";
     for (lines, want) in [
-        (vec![idents], "stopped: a comment or a test names a process rule wrongly, or not at all"),
+        (
+            vec![idents],
+            "stopped: a process rule is named wrongly or not at all",
+        ),
         (
             vec![size, idents],
-            "stopped: a comment or a test names a process rule wrongly, or not at all and a page is too long",
+            "stopped: a process rule is named wrongly or not at all and a page is too long",
         ),
         (
             vec![size, idents, form],
-            "stopped: a comment or a test names a process rule wrongly, or not at all and 2 more faults",
+            "stopped: a process rule is named wrongly or not at all and 2 more faults",
         ),
         (
             vec![green],
@@ -313,8 +316,8 @@ fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
     let got = told("make settled; python3 t.py; make how-sure", &two);
     assert_eq!(got, ([&made[..], &[row(script, 80.0)]].concat(), 0.0));
     let got = told("make settled; make how-sure", &two);
-    let gap = row("between \"looking up what was decided before (`make settled`)\" and \"asking how sure the comparison of two measurements is (`make how-sure`)\"", 80.0);
-    assert_eq!(got, (vec![made[0].clone(), gap, made[1].clone()], 80.0));
+    let gap = row("unaccounted for@10.000", 80.0);
+    assert_eq!(got, ([&made[..], &[gap]].concat(), 80.0));
 }
 
 // THE GM, 2026-12-30, of "40.1 s: only waiting" and "sleeping till something else ended": "I have no idea what any of this means, but it sounds bad".
@@ -397,4 +400,73 @@ fn a_hand_in_by_a_script_is_told_as_one() {
             (Kind::Report, 10.0)
         ]
     );
+}
+
+// THE GM, 2026-12-30 (S3124): "can you make the long lines easier to read", of some 40 lines that told a short gap by quoting the steps on its two
+// sides.
+// Catches a gap told by its neighbors, one that comes back with no name, a long one given the name of what takes a moment, and one over a
+// second lost among the short.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_gap_says_what_the_time_went_on_or_that_nothing_does() {
+    let step = |a: f64, b: f64, step: &str| Step {
+        span: (a, b),
+        step: step.to_owned(),
+        make: "rust-test".to_owned(),
+        ..Step::default()
+    };
+    let steps = [
+        step(1.0, 2.0, "run-start"),
+        step(3.0, 4.0, "times-back"),
+        step(5.0, 6.0, "kept-read"),
+        step(7.0, 8.0, "unwired"),
+        step(8.5, 9.0, "format"),
+        step(11.0, 12.0, "green-tree"),
+        step(30.0, 31.0, "tool-start"),
+        step(33.0, 34.0, "times-back"),
+        step(34.5, 35.0, "slot-tell"),
+        step(35.5, 36.0, "build"),
+        step(36.5, 37.0, "test"),
+        step(37.5, 38.0, "green-tree"),
+        step(38.5, 39.0, "run-keep"),
+        // another run in the same command
+        step(39.5, 40.0, "run-start"),
+    ];
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 60.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(0.0, 60.0, "Bash", "make rust-test; make rust-test")],
+    };
+    let steps: Vec<&Step> = steps.iter().collect();
+    let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
+    let mut out = String::new();
+    rows(&mut out, 0, (&told[0].rows, &told[0].sides), &told[0]);
+    for line in [
+        // before the first step, and after `run-start`
+        "2.0 s: starting the `make` command",
+        // before the first look at the crates
+        "1.0 s: finding the crates to check",
+        // the start of the tool, a second of it logged
+        "3.0 s: starting the project's checking tool",
+        "0.5 s: working out what must be compiled",
+        "0.5 s: starting the tests",
+        "0.5 s: ending the checks",
+        "0.5 s: ending the `make` command",
+        // 18 s before the tool's start and 20 s after the last step are longer than either takes
+        "20.0 s: unaccounted for",
+        "18.0 s: unaccounted for",
+        "2.0 s: unaccounted for",
+        "2.5 s: unaccounted for, in 4 places",
+    ] {
+        assert!(out.contains(&format!("* {line}\n")), "{line}: {out}");
+    }
+    assert!(!out.contains(['"', '@']), "{out}");
+    let all = told[0].secs();
+    let logged: f64 = steps.iter().map(|s| s.secs()).sum();
+    assert_eq!((told[0].unnamed, told[0].unknown), (all - logged, 42.5));
 }

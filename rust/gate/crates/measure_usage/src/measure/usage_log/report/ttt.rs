@@ -59,6 +59,10 @@ mod why;
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
 const REST: f64 = 0.05;
 
+// The seconds from which a gap that nothing tells has a bullet of its own.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+const GAP: f64 = 1.0;
+
 // From how many tasks on they are told by rank. Of fewer each is told, by its number (the GM, 2026-12-30, S3105: "in cases where we have fewer than
 // 4 things, the TTT report ... shouldn't show the same data in multiple columns").
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
@@ -625,7 +629,7 @@ fn run(
             .collect()
     };
     let answers = answers(told.iter().flat_map(|t| &t.1.files));
-    let (mut unnamed, mut told_s) = (0.0, 0.0);
+    let (mut unnamed, mut unknown, mut told_s) = (0.0, 0.0, 0.0);
     let mut tasks = String::new();
     for (name, w) in &told {
         let totals = totals(w, &machine);
@@ -633,13 +637,15 @@ fn run(
         tasks.push_str(&short::task((name, w), &totals, &answers));
         for s in w.builders.iter().flat_map(|b| &b.told) {
             unnamed += s.unnamed;
+            unknown += s.unknown;
             told_s += s.secs();
         }
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
     let unnamed = format!(
-        "Known only by what came before and after it: {share}% of the told tasks' time, {}",
-        clock(unnamed)
+        "Known only by what came before and after it: {share}% of the told tasks' time, {}, of which {} is unaccounted for",
+        clock(unnamed),
+        clock(unknown)
     );
     let _ = writeln!(out, "\n{unnamed}.");
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
