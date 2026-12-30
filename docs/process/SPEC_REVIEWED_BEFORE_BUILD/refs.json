@@ -240,6 +240,10 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
       "name": "S2668"
     },
     {
