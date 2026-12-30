@@ -111,3 +111,12 @@
 - **Rejected**: the words mended here. S2990 has just mended them for one of the two edge cases.
 - **Reopens**: S3050's figures: a serious fault, or edge cases in 20% or more of the twenty.
 - **Measurements**: `measurements/2026-12-30/s2782-session-desk-read/results.md`.
+
+## `session-desk` at low, settled on twenty runs (2026-12-30, S3050, `downgrade_after_trial`)
+
+- **Weighed**: a further step after S2782, whose ten runs of each effort left low's edge cases at the bar itself: low kept, or medium put back.
+- **Taken**: low kept. Of twenty runs of each, no serious fault at either; edge cases 3 at low (15%, the bar 20%) and 2 at medium.
+- **Rejected**: medium put back on the price. The middle is 54 k at both, and `make how-sure` could not tell them apart (S2782).
+- **Rejected**: the words mended here. All 3 edge cases at low are a line sent up that need not have gone, and S2990 has narrowed that line since: none of the first 14 reports after it woke the session.
+- **Reopens**: a serious fault at a look, or more than 18 of a hundred runs that wake the session.
+- **Measurements**: `measurements/2026-12-30/s3050-session-desk-second-ten/results.md`.

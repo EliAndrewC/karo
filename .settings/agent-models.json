@@ -194,10 +194,10 @@
   "session-desk": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low, still ahead of its verdict: ten live runs of each effort read, no serious fault at either, edge cases 2 at low and 1 at medium, price no lower (S2782); ten more settle it",
-    "tried": "no",
-    "when": "",
-    "where": "S3050"
+    "why": "twenty live runs of each effort read: no serious fault at either, edge cases 3 of 20 at low (15%, under the 20% bar) and 2 of 20 at medium; the price cannot be told apart (S2782, S3050)",
+    "tried": "live",
+    "when": "2026-12-30",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s3050-session-desk-second-ten/results.md"
   },
   "spec-amend": {
     "model": "opus",
