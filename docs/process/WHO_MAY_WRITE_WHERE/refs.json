@@ -616,6 +616,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",
       "name": "S2632"
     },
     {
