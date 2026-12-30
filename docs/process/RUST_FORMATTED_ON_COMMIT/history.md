@@ -67,3 +67,15 @@
   only 281 of the 7,283 files had been in an earlier commit of that day.
 - **Reopens**: the gate's `rust format --check` red on a text the hook passed as known, once.
 - **Measurements**: `docs/process/audits/format-known-texts-at-commit.md`.
+
+## 2026-12-30: nothing of the format is asked before the hand-in (S3103)
+
+- **Weighed**: a further attempt after S2904, whose step wrote nothing and still stood in every run. The GM, 2026-12-30: "It seems to have run ~10
+  times for a single task instead of only 1 time when the task is handed in." 20 of the day's 376 runs were red at it, 16 of those 20 over messages of a
+  kind the tool mends. The choices: the question red only for what no mend reaches; a check of its own for those; nothing before the hand-in.
+- **Taken**: the last (`once_at_commit`). The hand-in runs `make format FILE=`'s program over its commit's files, mends the messages, refuses what
+  is left, and commits without the hook.
+- **Rejected**: the first is still a format in every run. The second would start in some 400 runs a day to spare about 4 builders a second
+  check. The mend made in the commit hook: a commit made by hand would wait for a gate program or have its code changed unsaid.
+- **Measurements**: `docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md`.
+- **Reopens**: a mend at the hand-in breaks a build or a test, once; or more than 10 hand-ins a day are refused by the format (a GUESS).

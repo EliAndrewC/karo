@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
@@ -96,6 +100,7 @@
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/history.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
@@ -106,8 +111,10 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/format-check-kept.md",
     "docs/process/claims-index.json",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs",
     "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
@@ -158,6 +165,10 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S3103"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "462 T586"
     },
     {
@@ -179,6 +190,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "495 T65"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
@@ -206,7 +221,7 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
-      "name": "S2904"
+      "name": "S3103"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
@@ -219,6 +234,22 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
       "name": "477 T658"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/count.py",
+      "name": "451 T114"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md",
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md",
+      "name": "S3103"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/looks.jsonl",
@@ -284,10 +315,18 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/integrate.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {

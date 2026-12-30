@@ -117,3 +117,12 @@
 - **Rejected**: the message formatted ahead - a passing run would pay for it, and a value that panics unless the assert failed would
   break a passing test. `assert_eq!` - a `let` could move its values or drop what they borrow, for 15 of 255 messages.
 - **Reopens**: a bound condition is found that does not compile, or that changed what its test asserts.
+
+## 2026-12-30: the hand-in finds the messages, not the checks before it (S3103)
+
+- **Weighed**: a further attempt after S2700 and S2734, not enough because S2904 left their mend to a command the builder ran, a run of the checks
+  each: 20 of a day's 376 runs. Where the message is found: in every `make builder-checks`, or once, by the hand-in's format.
+- **Taken**: the hand-in (`unrun_message_named`), which mends what it can and refuses the rest. The rule's `RUST_FORMATTED_ON_COMMIT` entry of this
+  day says why.
+- **Rejected**: leaving the rest to the landing's coverage - one builder's line would hold up a whole batch.
+- **Reopens**: a coverage red at promotion for an assert's message that a hand-in passed, once.

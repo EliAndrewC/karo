@@ -4,7 +4,7 @@
 // rustfmt splits an `assert!` or `assert_eq!` too long for one line into one argument a line (there is no `rustfmt.toml`, so `max_width`
 // is 100 and `fn_call_width` 60). Its message then stands on a line of its own, which runs only when the assert fails, and the coverage
 // floor names it. A builder's checks measure no coverage, so without this the landing would be the first to refuse the line. So
-// `make format` mends each one it can (`mend.rs`): a message of words alone, and an `assert!`'s that fits one line once its condition is
+// `make format`, which the hand-in runs over its commit's files, mends each one it can (`mend.rs`): a message of words alone, and an `assert!`'s that fits one line once its condition is
 // bound. It names any other with the rewrite, where the format pass writes it.
 //
 // Which shapes, as `cargo llvm-cov` counts them (measured on a fixture crate): a message argument that starts on a line no earlier

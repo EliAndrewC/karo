@@ -42,6 +42,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
@@ -197,6 +201,8 @@
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
@@ -296,6 +302,14 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S2734"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3103"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1070,6 +1084,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
+      "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
+      "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",

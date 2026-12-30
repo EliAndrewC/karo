@@ -1,11 +1,11 @@
-// The commit hook (`scripts/git-hooks/pre-commit`) run on what the gate's check kept, both on real processes: the kept line is made in
+// The commit hook (`scripts/git-hooks/pre-commit`) run on what the gate's format kept, both on real processes: the kept line is made in
 // two languages, and nothing but a run of both can hold them together.
 
 use std::path::Path;
 use std::process::Command;
 
 use super::super::{dispatch, two_crates, world_with};
-use super::{read, words};
+use super::{naming, read};
 
 // The commit hook, a shell script, makes the kept line of a text as the gate makes it: of three staged files the gate has formatted one
 // and the hook gives rustfmt the other two, one new to it and one whose edition moved. A change to either side's line alone is red here.
@@ -36,8 +36,8 @@ fn the_commit_hook_knows_the_texts_the_gate_kept() {
     write("rust/rustfmt.toml", "max_width = 90\n\n");
     write("rust/a/src/known.rs", "// caf\u{e9}, known\n\n\n");
     write("rust/b/src/moved.rs", "// moved\n");
-    let words = words(&["format", "--changed", "--check", "--crate", "rust/a rust/b"]);
-    assert_eq!(dispatch(&world, &words).code, 0);
+    let files = ["rust/a/src/known.rs", "rust/b/src/moved.rs"];
+    assert_eq!(dispatch(&world, &naming(&files.map(str::to_owned))).code, 0);
     write("rust/a/src/new.rs", "// new\n");
     let manifest = "[package]\nname = \"b\"\nedition = \"2018\"\n";
     write("rust/b/Cargo.toml", manifest);

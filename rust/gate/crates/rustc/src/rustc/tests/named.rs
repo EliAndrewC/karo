@@ -67,8 +67,8 @@ fn a_name_no_crate_bears_is_refused_with_the_form_to_pass() {
         "{}",
         done.stderr
     );
-    // the format of the changed files reads the same names
-    let done = dispatch(&world, &words(&["format", "--changed", "--crate", "nope"]));
+    // the format reads the same names
+    let done = dispatch(&world, &words(&["format", "--crate", "nope"]));
     assert_eq!(done.code, 2);
 }
 

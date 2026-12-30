@@ -2,9 +2,9 @@ Every commit's staged Rust files are formatted as it is made, by a git pre-commi
 
 - `staged_formatted`: `git commit` runs `scripts/git-hooks/pre-commit`, which puts each staged `.rs` file that a crate owns through
   rustfmt with that crate's edition, stages the result and names the file. A file no crate owns is left, nothing said.
-- `once_at_commit`: a task's code is formatted once, as it is committed. `make builder-checks` formats no file and is not red for one out of
-  format; it asks, writing nothing, whether each changed file parses. Instead, for a file wanted formatted sooner: `make format FILE=<path>`.
-- `known_text_skipped`: a staged text that `make builder-checks` keeps as one rustfmt left unchanged is committed as it is, with no
+- `once_at_commit`: a task's code is formatted once, by its hand-in as it commits, which then skips the hook. The hand-in mends an assert's
+  message too, and refuses one it cannot mend. `make builder-checks` has no format step, neither a write nor a question. Instead, for a file wanted formatted sooner: `make format FILE=<path>`.
+- `known_text_skipped`: a staged text that `make format FILE=`, a hand-in's too, keeps as one rustfmt left unchanged is committed as it is, with no
   rustfmt started. The text, the edition, the rustfmt configuration and rustfmt's version must all be the kept one's.
 - `staged_text_only`: what is formatted is the staged text, alone: an unstaged edit stays unstaged, and a file's `mod` children
   are untouched. The working file is formatted too.
@@ -16,4 +16,4 @@ Every commit's staged Rust files are formatted as it is made, by a git pre-commi
   instead `make format CRATE=<dir>`.
 
 The hook takes no escape token. Git's `git commit --no-verify` skips it: only a hand-in passes it, for its
-scratch commit, which it throws away, and for a redone commit whose files it has already formatted. The gate still judges the commit.
+scratch commit, which it throws away, and for a commit whose files it has already formatted. The gate still judges the commit.

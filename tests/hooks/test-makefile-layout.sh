@@ -302,7 +302,7 @@ cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 [ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
 [ ! -e "$T/together" ] || . "$T/together"
 [ "\$1" != check ] || echo "\${KARO_GATE_AS_BUILT:-}" >> "$T/handed"
-case "\$1 \${2:-}" in "check "* | "rust format") echo "\${KARO_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${KARO_TREE_READ:-none} \${KARO_PICK_TREE:-}" > "$T/picked"; echo "\${KARO_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
+case "\$1 \${2:-}" in "check "*) echo "\${KARO_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${KARO_TREE_READ:-none} \${KARO_PICK_TREE:-}" > "$T/picked"; echo "\${KARO_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$KARO_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$KARO_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -310,7 +310,6 @@ step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; 
 # a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
 case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; cat "\$KARO_CHECKS_WROTE" > "$T/wrote" 2>/dev/null; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
-[ "\$step" != "rust format" ] || echo "\$*" > "$T/formatted"
 echo "\$step" >> "$T/steps"
 [ ! -e "$T/during" ] || . "$T/during"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
@@ -322,7 +321,7 @@ asked() {
   local l b=
   put() { [ -z "$b" ] || sort <<< "${b%$'\n'}"; b=; }
   { while read -r l; do
-    case $l in "check "* | "rust format") case $'\n'$b in *$'\n'"$l"$'\n'*) put ;; esac; b+=$l$'\n' ;; *) put; echo "$l" ;; esac
+    case $l in "check "*) case $'\n'$b in *$'\n'"$l"$'\n'*) put ;; esac; b+=$l$'\n' ;; *) put; echo "$l" ;; esac
   done < "$T/steps"; put; } 2>/dev/null | paste -sd,
 }
 steps() { # <the exits> [a knob]
@@ -331,7 +330,7 @@ steps() { # <the exits> [a knob]
   ASKED=$(asked)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,check md-size,check process-idents,rust format"
+QUICK="rust base,check md-size,check process-idents"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps ''
@@ -339,7 +338,7 @@ ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] 
 steps $'1 check md-size\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
    '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check md-size red"*"the check process-idents red"*) true ;; *) false ;; esac'
-for red in "rust format" "check md-size"; do
+for red in "check process-idents" "check md-size"; do
   steps "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
@@ -371,16 +370,14 @@ ok "the steps between them are logged in one call" \
 rm -f "$T/told"; steps '1 check md-size'
 ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told")" = 1 ]'
 # S2320: what the tree holds is read once and handed to each step, and read again where one wrote a file. Would catch a step that is handed
-# nothing, one handed what stood before the format, and a test run whose tests are handed what is the pick's alone.
+# nothing, one handed what stood before that, and a test run whose tests are handed what is the pick's alone.
 now() { echo "$(cd "$Q" && scripts/gates/builder-green.sh tree) $Q"; }
 rm -f "$T/read"; steps ''
 ok "one reading is handed to every step that asks what changed, and to the test run for its pick alone" \
-   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 3 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
-# S2904: would catch the format put back before the tests, and a build that knows no such question, whose exit would stop every builder
+   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 2 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
+# S3103: would catch the format put back into every run, as a write or as a question
 # Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
-ok "the format is only asked, and writes nothing" '[ "$(cat "$T/formatted")" = "rust format --changed --check --crate rust/gate" ]'
-steps '2 rust format'
-ok "...a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops && case $OUT in *"--check skipped"*) true ;; *) false ;; esac'
+ok "nothing is asked of the format" '[ "$RC" = 0 ] && ! grep -q format "$T/steps"'
 # S156: the test run reads the tree beside those checks, and afresh where they wrote a list
 steps ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'
@@ -471,8 +468,8 @@ rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T
 ok "code that moved: red, nothing asked again and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ ! -e "$GREEN" ]'
 rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
 rm -f "$T/steps" "$T/read"; run "$Q" builder-checks; ASKED=$(asked)
-ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
-   '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/,rust format/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
+ok "no crate named: the quick checks, nothing compiled, said, and a green naming none" \
+   '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
 ok "...the two checks alone reading the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
 # S2230: a green that still stands is said and nothing runs. Would catch a run of every check for a task's own section, or one left out.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.

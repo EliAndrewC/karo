@@ -1,11 +1,11 @@
-// The texts a builder's checks keep as formatted (`fmtfile/known.rs`): one is not given to rustfmt again, and whatever decides
+// The texts `make format FILE=` keeps as formatted (`fmtfile/known.rs`): one is not given to rustfmt again, and whatever decides
 // rustfmt's answer, changed, has it given again.
 
 use std::path::{Path, PathBuf};
 
 use super::super::fakes::{commit, errs, give, held, noted, says};
 use super::super::{dispatch, two_crates, world_with};
-use super::{read, words, World};
+use super::{naming, read, World};
 use crate::rustc::fmtfile::known::{FILE, LEFT, MOST};
 use crate::Reply;
 
@@ -36,11 +36,21 @@ fn count(world: &World, log: &str) -> usize {
     text.lines().count()
 }
 
+// The files a test wrote beside the crates' own, each checked, none written.
 fn format(world: &World) -> Reply {
-    dispatch(
-        world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a rust/b"]),
-    )
+    let mut files = Vec::new();
+    for dir in ["rust/a/src", "rust/a/src/deep", "rust/b/src"] {
+        let all = std::fs::read_dir(world.root.join(dir))
+            .into_iter()
+            .flatten();
+        let names = all.map(|f| f.unwrap().file_name().into_string().unwrap());
+        let new = names.filter(|n| n.ends_with(".rs") && n != "lib.rs");
+        files.extend(new.map(|n| format!("{dir}/{n}")));
+    }
+    files.sort();
+    let mut words = naming(&files);
+    words.push("--check".to_owned());
+    dispatch(world, &words)
 }
 
 fn write(root: &Path, rel: &str, text: &str) {
@@ -71,19 +81,11 @@ fn a_text_left_as_it_was_is_not_formatted_again() {
     write(&root, "rust/a/src/x.rs", "BROKEN\n");
     let first = format(&world);
     assert_eq!((first.code, count(&world, "formats")), (1, 3));
-    assert_eq!(
-        first.stdout,
-        "rust-checks: format --changed --check over rust/a rust/b: 3 changed Rust file(s), 0 known as formatted, 1 left for the commit to format\n"
-    );
     assert_eq!(std::fs::read_to_string(&kept).unwrap().lines().count(), 1);
     // `t.rs` is known, under a second name too; `u.rs` stands as it was, and rustfmt would still write it anew
     write(&root, "rust/a/src/same.rs", TIDY);
     let second = format(&world);
     assert_eq!((second.code, count(&world, "formats")), (1, 5));
-    assert_eq!(
-        second.stdout,
-        "rust-checks: format --changed --check over rust/a rust/b: 4 changed Rust file(s), 2 known as formatted, 1 left for the commit to format\n"
-    );
     assert!(second.stderr.contains("unclosed delimiter"));
     // as the commit's hook leaves it, it is given once more and then known
     write(&root, "rust/a/src/u.rs", "fn u() {}\n");
@@ -168,9 +170,9 @@ fn a_known_text_is_still_red_by_its_assert_message() {
     tree!(root, world, _kept);
     let text = "fn k() {\nassert_eq!(\ngot,\nwant,\n\"a message {got}\"\n);\n}\n";
     write(&root, "rust/a/src/k.rs", text);
-    let (first, second) = (format(&world), format(&world));
+    let one = naming(&["rust/a/src/k.rs".to_owned()]);
+    let (first, second) = (dispatch(&world, &one), dispatch(&world, &one));
     assert_eq!((first.code, second.code), (1, 1));
-    assert!(second.stdout.contains("1 known as formatted"));
     assert_eq!(first.stderr, second.stderr);
     assert!(second.stderr.contains("a message"), "{}", second.stderr);
     assert_eq!(count(&world, "formats"), 1);
@@ -192,5 +194,6 @@ fn the_kept_file_is_cut_to_its_newest_lines() {
     assert_eq!(lines[0], first);
     assert_eq!(lines[LEFT - 1].len(), 32);
     // the text is known from the cut file
-    assert!(format(&world).stdout.contains("1 known as formatted"));
+    assert_eq!(format(&world).code, 0);
+    assert_eq!(count(&world, "formats"), 1);
 }

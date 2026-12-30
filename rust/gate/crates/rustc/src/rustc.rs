@@ -827,10 +827,6 @@ fn dispatch(world: &World, args: &[String]) -> Reply {
 }
 
 fn routed(world: &World, args: &[String]) -> Reply {
-    // what a builder's checks ask of the changed files of the crates named, which writes none
-    if args.iter().any(|a| a == fmtfile::CHANGED) {
-        return fmtfile::check_changed(world, args);
-    }
     // `make format FILE=<path>` (`fmtfile.rs`): the files named, alone
     if args.iter().any(|a| a == "--file") {
         return fmtfile::format_files(world, args);

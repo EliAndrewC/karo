@@ -2,14 +2,14 @@
 
 # PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
 # THE FIRST TIER (feature 451 T308, the GM 2026-11-26: the full rigor belongs where work reaches main, not where a builder's tree
-# hands in). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
+# hands in). A builder's tree runs this and nothing heavier: the changed crates' tests - no coverage
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
 # runs 19.8 against lint 33.2 and test builds 6.2, and every memory and compiler peak fell where three trees were in a coverage build
 # at once. The second tier is the landing's gate (make land), once over the batch carried into the lane's tree.
-# IT FORMATS NOTHING (S2904; the GM, 2026-12-29: "formatting should not be run every time we make a change. It should be run once at the
-# end"): the commit's hook formats a task's code, once, and a file only out of format is no red here. What no format mends is asked with the
-# checks that compile nothing, no file written (format --changed --check): a file that does not parse, and an assert's message that the
-# format will leave on a line of its own. `--check` is a usage exit to a build made when this step rewrote the files: said and skipped.
+# IT FORMATS NOTHING AND ASKS NOTHING OF THE FORMAT (S2904, S3103; the GM, 2026-12-29: "formatting should not be run every time we make a
+# change. It should be run once at the end"; 2026-12-30, of a question that wrote no file: "instead of only 1 time when the task is handed
+# in"): the hand-in formats a task's code, once, mends an assert's message and refuses the one it cannot mend. A file that does not parse
+# is the compile's red.
 # PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
 # LINT IS NOT OFFERED (462 T613; F462/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
 # 2026-11-29 57 of 111 tasks in the pool trees turned lint back on with BUILDER_LINT=1, which this notice offered - 212 lint lines,
@@ -55,7 +55,7 @@
 # THEY RUN TOGETHER, AND WHAT FOLLOWS ANOTHER SAYS WHY (S2905; the GM, 2026-12-29: "what else could be parallelized and isn't"):
 # - which build answers (`there`, asked of the two programs) and the reading of the tree start at once (S2900), then the base, which such a
 #   build tells: they come first, since every check is handed them all;
-# - the ask of staging, the format's question, md-size, process-idents, feature-sets and make-lists then start at once. The one that
+# - the ask of staging, md-size, process-idents, feature-sets and make-lists then start at once. The one that
 #   writes is process-idents, a decision's refs.json, which none of the others judges. The words of each are held and printed in this order;
 # - where process-idents wrote, the tree is read once more, and the test run told which file;
 # - the test run's pick, and its look for a file no `mod` line names, go beside them all, and its first lock or slot waits for them.
@@ -119,7 +119,7 @@ FEATURE_SETS =rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
 # PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 SPANS_TOLD = s=$$KARO_STEP_SPANS; unset KARO_STEP_SPANS; [ ! -s "$$s" ] || q measure event-log phase --root "$$top" --src gate --make builder-checks $$(cat "$$s") > /dev/null 2>&1; rm -f "$$s"
 # ESCAPE RECORDED ELSEWHERE: LAST_RUN_OK
-builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - in a held tree, where CRATE= is given, refused at once where the work conflicts with staging's tip in a file of code as its hand-in would (scripts/gates/meets-staging.sh; STAGING_CONFLICT_OK="<reason>" goes on), then, unless the whole change is comments and documents (485 T58), each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -; a crate built on one of them is neither compiled nor tested here, the develop-to-main gate building and testing every crate (516 T03, T19; one you doubt: make rust-test CRATE= ONLY=), all reported, red if any is - before any of those every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): the changed Rust files that do not parse or hold an assert's message coverage would refuse, no file formatted (S2904), process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292), the lists of the touched idents written, and md-size, each asked of a karo-gate there is, none built or waited for (516 T21), the test run reading the tree beside them and compiling only once they are green; each green is kept for exactly the files it read, which make builder-done confirms, and with no CRATE= the checks that compile nothing run alone (516 T01) - the function length and the 1,000-line bar are lint, promotion's - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   [CRATE="<dir> ..."]
+builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - in a held tree, where CRATE= is given, refused at once where the work conflicts with staging's tip in a file of code as its hand-in would (scripts/gates/meets-staging.sh; STAGING_CONFLICT_OK="<reason>" goes on), then, unless the whole change is comments and documents (485 T58), each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -; a crate built on one of them is neither compiled nor tested here, the develop-to-main gate building and testing every crate (516 T03, T19; one you doubt: make rust-test CRATE= ONLY=), all reported, red if any is - before any of those every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292), the lists of the touched idents written, and md-size, each asked of a karo-gate there is, none built or waited for (516 T21), the test run reading the tree beside them and compiling only once they are green; each green is kept for exactly the files it read, which make builder-done confirms, and with no CRATE= the checks that compile nothing run alone (516 T01) - the function length and the 1,000-line bar are lint, promotion's - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   [CRATE="<dir> ..."]
 	@top="$$(git rev-parse --show-toplevel)"; g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; rc=0; b=; held=; r=; h=; \
 	q() { case $$1 in rust) a=$$r ;; *) a=$$h ;; esac; KARO_TREE_READ="$$held $$top" KARO_DELTA_BASE="$$b" KARO_GATE_AS_BUILT="$${a:-1}" "$$g" "$$@"; }; \
 	KARO_STEP_SPANS=$$(mktemp) && export KARO_STEP_SPANS; trap '$(SPANS_TOLD)' EXIT; \
@@ -130,7 +130,6 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	ran() { p=$$(cat "$${1%/*}/commit" 2>/dev/null); git -C "$$top" rev-parse -q --verify "$${p:-HEAD}^{commit}" || echo HEAD; }; \
 	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; export KARO_GATE_KEPT_SAID=1; \
 	asks_meets() { "$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ]; }; \
-	asks_format() { q rust format --changed --check $(foreach c,$(CRATE),--crate "$(c)") || { [ $$? -eq 2 ] && printf 'builder-checks: format --changed --check skipped - the karo-rust that ran predates it (S2904)\n'; }; }; \
 	asks_size() { q check md-size --base "$${b:-HEAD}"; }; \
 	asks_idents() { q check process-idents --delta "$$top"; c=$$?; \
 	  if [ $$c -eq 2 ]; then printf 'builder-checks: process-idents --delta skipped - the karo-gate that ran predates it (a usage exit); the landing runs the whole check (477 T292)\n'; \
@@ -148,7 +147,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	o=$$(cat "$$d/idents.out"); rm -rf "$$d"; \
 	case "$$o" in *"written: "*) held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1 ;; esac; }; \
 	told() { [ $$rc -eq 0 ] || { printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
-	once='$(if $(strip $(CRATE)),meets format,)'; case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
+	once='$(if $(strip $(CRATE)),meets,)'; case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
 	*) exec 3>&1; $(if $(filter 1,$(BUILDER_COVER)),quick; told;) for step in $(if $(filter 1,$(BUILDER_COVER)),"test --cover-next","test --reaching") $(if $(filter 1,$(BUILDER_LINT)),lint,); do case "$$step" in \
 	*--reaching) a=$${r:-1}; [ -z "$${KARO_GATE_OWN_BUILD:-}" ] || a=; v=$$(mktemp) || exit 1; export KARO_CHECKS_WROTE="$$v.wrote"; { quick >&3; echo "$$rc $$held" > "$$v"; case "$$rc$$o" in 0*"written: "*) printf '%s\n' "$$o" | sed -n 's/^check-process-idents: written: \([^ ]*\).*/\1/p' > "$$v.wrote"; echo go again ;; 0*) echo go ;; esac; } \
 	  | KARO_GATE_RUN_AS_BUILT="$$a" KARO_PICK_TREE="$$held $$top" "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") --after /dev/fd/4 4<&0 < /dev/null; t=$$?; read -r rc held < "$$v" || rc=1; rm -f "$$v" "$$v.wrote"; told; \

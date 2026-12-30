@@ -95,7 +95,7 @@ survey() {
 }
 
 # PROCESS: RUST_FORMATTED_ON_COMMIT.known_text_skipped
-# Each staged text of `todo` that `make builder-checks` keeps as one rustfmt left as it was (its line in `karo-cache/formatted-texts`,
+# Each staged text of `todo` that `make format FILE=` keeps as one rustfmt left as it was (its line in `karo-cache/formatted-texts`,
 # made by rust/gate/crates/rustc/src/rustc/fmtfile/known.rs) marked in `known`. The line is the first 32 digits of the SHA-256 of
 # what decides rustfmt's answer, with a NUL between each: what `rustfmt --version` says where the file stands, the configuration's text,
 # the edition and the text. The hook must make the same line: a test there runs the hook on what the gate kept. A file whose line

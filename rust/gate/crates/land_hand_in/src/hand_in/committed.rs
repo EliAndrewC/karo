@@ -11,9 +11,9 @@ use karo_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    by_reading, claims_owed, copied, formatted::formatted, generated, git, io, late, must, others,
-    own_tick, page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging,
-    stepped, trial, unclosed, unreviewed, Asked, FirstPass, Hand,
+    by_reading, claims_owed, copied, formatted, generated, git, io, late, must, others, own_tick,
+    page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped,
+    trial, unclosed, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -37,7 +37,7 @@ struct Written {
     read: String,
 }
 
-// What the commit came to: its sha and the tick's lines.
+// What the commit came to: its sha, and the lines of the format's mends and the tick.
 struct Made {
     sha: String,
     ticked: String,
@@ -213,8 +213,8 @@ fn first_asked(hand: &Hand, first: FirstPass, w: &Written) -> Option<Reply> {
     (!reasons.is_empty()).then(|| said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2))
 }
 
-// Everything staged, the tick carried and the one commit made on the base; the reply where there is nothing to commit, the tick refuses
-// or git's commit fails.
+// Everything staged and formatted, the tick carried and the one commit made on the base; the reply where there is nothing to commit, the format
+// or the tick refuses or git's commit fails.
 fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     // the records a clear first pass wrote into the tree go into the commit with the work
@@ -230,6 +230,10 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     }
     // the staging is a part of the tick's step, timed as its own
     hand.f.part("stage", began);
+    let format = match formatted::format(hand)? {
+        Ok(format) => format,
+        Err(refused) => return Ok(Err(refused)),
+    };
     // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
     // the hand-in carries its tick - box, note and archive move - in its one commit
     let ticked = match own_tick::in_commit(hand, message, &staged, began)? {
@@ -237,7 +241,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         Err(refused) => return Ok(Err(refused)),
     };
     let began = karo_os::cpu::began();
-    let (rc, out) = commit(hand, message)?;
+    let (rc, out) = commit(hand, message, format.whole)?;
     stepped(hand.f, "commit", began, rc);
     if rc != 0 {
         return Ok(Err(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1)));
@@ -245,7 +249,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     Ok(Ok(Made {
         sha,
-        ticked,
+        ticked: format.mended + &ticked,
         done: own_tick::closed(hand.f, message),
     }))
 }
@@ -308,10 +312,10 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
 // The hand-in's commit, with the message the first pass was asked of. Where that is the scratch commit's own it is taken with its
 // author and time (`git commit -C`), which the carried rule keys on; else `message` is written under the same author and time. A
 // resume keeps the scratch commit the first run made, so a builder who ran again with a corrected `MSG=` would otherwise have the
-// new message judged and the old one committed.
-fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
+// new message judged and the old one committed. `whole`: its Rust files are formatted, and the hook is skipped.
+fn commit(hand: &Hand, message: &str, whole: bool) -> Result<(i32, String), String> {
     let mut args = vec!["commit", "-q"];
-    if formatted(hand)? {
+    if whole {
         args.push("--no-verify");
     }
     let scratch = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;

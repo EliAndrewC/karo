@@ -1,5 +1,5 @@
-// The texts rustfmt has given back unchanged, kept so that a builder's checks start no rustfmt for one of them again: a tree of 2,380
-// changed files had them all formatted anew at each of its checks, about 46 ms of processor time a file.
+// The texts rustfmt has given back unchanged, kept so that neither `make format FILE=`, which a hand-in asks, nor the
+// commit's hook starts a rustfmt for one of them again, about 46 ms of processor time a file.
 //
 // A kept line is a hash over all that decides rustfmt's answer: the text, the crate's edition, the configuration rustfmt finds from the
 // file's directory, and the version it says there. It names no path and no tree, so one file serves every tree. rustup chooses the
@@ -11,7 +11,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use karo_base::sha256;
@@ -42,7 +41,6 @@ pub(super) struct Known {
     stood: HashSet<String>,
     places: Mutex<Places>,
     new: Mutex<Vec<String>>,
-    met: AtomicUsize,
 }
 
 // The nearest file of `names` in `dir` or above it.
@@ -83,7 +81,6 @@ impl Known {
             at,
             places: Mutex::default(),
             new: Mutex::default(),
-            met: AtomicUsize::new(0),
         })
     }
 
@@ -122,11 +119,9 @@ impl Known {
         Some(line)
     }
 
-    // Whether `line` was kept before this run, counted where it was.
+    // Whether `line` was kept before this run.
     pub(super) fn has(&self, line: &str) -> bool {
-        let has = self.stood.contains(line);
-        self.met.fetch_add(usize::from(has), Ordering::Relaxed);
-        has
+        self.stood.contains(line)
     }
 
     pub(super) fn keep(&self, line: String) {
@@ -137,8 +132,8 @@ impl Known {
     }
 
     // The run's end: its new lines written, in one write since another tree's run may be at its own end, and the file cut to its newest
-    // lines where it has grown past [`MOST`]. How many texts were known.
-    pub(super) fn close(self) -> usize {
+    // lines where it has grown past [`MOST`].
+    pub(super) fn close(self) {
         let new = self
             .new
             .into_inner()
@@ -154,7 +149,6 @@ impl Known {
         if self.stood.len() + new.len() > MOST {
             cut(&self.at);
         }
-        self.met.into_inner()
     }
 }
 

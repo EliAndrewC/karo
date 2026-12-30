@@ -59,7 +59,7 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->
 <!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
-  builder-checks CRATE="<the crates it changed>"` (no format: the commit does that; every check that compiles nothing - page sizes, process
+  builder-checks CRATE="<the crates it changed>"` (no format: the hand-in does that, once; every check that compiles nothing - page sizes, process
   citations -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests; a crate built on them is tested at the develop-to-main gate, 516 T03)
   and no guard's suite, by `guard-messages` or `hooks-test`: promotion runs a changed guard's (S2462), and only a red suite's repair is told to. No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only

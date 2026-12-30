@@ -96,40 +96,19 @@
     },
     {
       "step": "builder-checks: rust format",
-      "until": "for good",
-      "does": "asks whether each changed Rust file parses, and names an assert's message that the commit's format will leave on a line of its own; writes no file",
-      "catches": "a file that does not parse, one that a mod line names and nobody wrote, or an assert's message on a line of its own, which the landing's coverage refuses, before the run waits for a build slot",
-      "seen": "68 red runs of 953 on 2026-12-28 to 20:20Z (the event log, S2501); 97 on 2026-12-26 (S2274)",
-      "faults": {
-        "what": "a run red at the format, before it waits for a slot",
-        "count": 68,
-        "days": 1,
-        "when": "caught",
-        "min_each": 0.43,
-        "from": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/results.md"
-      },
-      "minutes_day": 8,
-      "gb_min_day": 16.1,
-      "runs_day": 950,
+      "does": "asked whether each changed Rust file parses, and named an assert's message that the commit's format will leave on a line of its own",
+      "catches": "a file that does not parse, or an assert's message the landing's coverage refuses, before the run waits for a build slot",
+      "seen": "68 red runs of 953 on 2026-12-28 to 20:20Z (the event log, S2501); 20 of 376 in the day to 2026-12-30T18:24Z (S3103)",
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "2026-12-28 to 20:20Z, from the program's start to its answer: 0.27, 0.31 and 0.38 s in three runs of S2501's build at a load of 41 to 45, put down as 0.5 s a run for a cold start. Before it, from 16:00Z, the whole was 1.11 s in the mean, 0.38 of it before the first file, and until 15:00Z some 4 s (S2501). gb_min_day is 2026-12-22's. Since S2904 it runs beside the test run's reading of the tree and not ahead of it",
-      "later": "The format itself went to the commit hook (S2904, on the GM's words of 2026-12-29: \"It should be run once at the end\"). For what is left, the 68 red runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red (S2274): about 29 minutes against 8. The hook skips the texts this found formatted.",
-      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28), over the 2.0 s a run before it formats; S2501 cut that and counts it, for a reader to judge anew",
+      "measured": "0: taken out",
+      "later": "The hand-in formats once and mends the messages; the compile finds a file that does not parse.",
+      "approved": "taken out by S3103 on the GM's words of 2026-12-30: \"It seems to have run ~10 times for a single task instead of only 1 time when the task is handed in. Please fix that now.\"",
       "logged": [
         "builder-checks:format"
       ],
-      "should": 0.15,
-      "should_sum": {
-        "1 start of a kept build": 0.05,
-        "rustfmt over the few changed files, some 1,500 lines (GUESS from measured parts, S2311, 2026-12-28)": 0.1
-      },
-      "takes": 0.31,
-      "judged": {
-        "verdict": "adopt",
-        "by": "a825d3bf4e4c19cd3",
-        "on": "2026-12-28",
-        "key": "b962692dfa568066"
-      }
+      "state": "out"
     },
     {
       "step": "builder-checks: check md-size",
@@ -1062,6 +1041,37 @@
       }
     },
     {
+      "step": "builder-done: format",
+      "until": "for good",
+      "does": "formats the commit's Rust files, once for the task, and mends an assert's message that stands on a line of its own; the commit's hook is then skipped",
+      "catches": "a new assert's message on a line no passing test runs, which the landing's coverage refuses with every other task of its batch waiting",
+      "seen": "20 listings of such messages in the day from 2026-12-29T19:42Z, 4 of them with one that no mend reaches (docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md)",
+      "faults": {
+        "what": "a listing of such messages in a builder's work",
+        "count": 20,
+        "days": 1,
+        "when": "caught",
+        "min_each": 0.43,
+        "from": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md"
+      },
+      "minutes_day": 0.7,
+      "gb_min_day": 0.1,
+      "runs_day": 140,
+      "waited": "blocking",
+      "measured": "GUESS: 0.3 s a run, as the same program took as a question of the checks (S2501), over the 140 commits of the day to 2026-12-30T18:24Z; the hook's format, which it takes the place of, is in the commit's row",
+      "later": "Promotion's coverage would find the line, with the whole batch waiting on its repair; and an unformatted commit turns the gate's format check red for the others.",
+      "approved": "the GM, 2026-12-30: \"only 1 time when the task is handed in\"",
+      "logged": [
+        "builder-done:format"
+      ],
+      "should": 0.15,
+      "should_sum": {
+        "1 start of a kept build": 0.05,
+        "rustfmt over the few changed files, some 1,500 lines (GUESS from measured parts, S2311, 2026-12-28)": 0.1
+      },
+      "takes": 0.31
+    },
+    {
       "step": "builder-done: commit",
       "until": "for good",
       "does": "commits the work",
@@ -1247,7 +1257,6 @@
         "builder-done:tool-build",
         "builder-done:build",
         "builder-done:test",
-        "builder-done:format",
         "builder-done:tool-wait"
       ],
       "logged_only": true,

@@ -27,6 +27,7 @@ mod copied;
 mod fix;
 mod fixup;
 mod fixup_merge;
+mod formatted;
 mod gated;
 mod integrate;
 mod late;

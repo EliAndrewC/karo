@@ -122,7 +122,7 @@ const TREE: &str = "fn t() {\nassert!(\nok,\n\"the words\"\n);\n}\n";
 const MENDED: &str = "fn t() {\n// fails with: the words\nassert!(\nok\n);\n}\n";
 const SAID: &str = "rust-checks: rust/a/src/lib.rs: 1 assert message(s) of words alone moved into a `// fails with:` comment above the assert\n";
 
-// Catches the command a builder's checks print for a message leaving it where it stands, or moving it unsaid.
+// Catches the one-file format, a hand-in's, leaving a message where it stands, or moving it unsaid.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_file_run_moves_the_words_says_so_and_is_green() {
@@ -161,7 +161,7 @@ fn a_file_run_moves_the_words_says_so_and_is_green() {
 }
 
 // Catches a message rustfmt itself puts on its own line left there, and a run cut short before its second format leaving a tree that the
-// builder's checks end red on.
+// next ends red on.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_file_format_moves_the_words_and_a_run_after_one_cut_short_is_green() {
@@ -184,8 +184,7 @@ fn a_file_format_moves_the_words_and_a_run_after_one_cut_short_is_green() {
     // as a cut run leaves it: the words moved, the text not formatted since
     std::fs::write(&lib, MENDED.replace("fn t()", "fn  t()")).unwrap();
     rustfmt(&world);
-    let changed = words(&["format", "--changed", "--check", "--crate", "rust/a"]);
-    let done = dispatch(&world, &changed);
+    let done = dispatch(&world, &one_file);
     assert_eq!(done.code, 0, "{}", done.stderr);
 }
 

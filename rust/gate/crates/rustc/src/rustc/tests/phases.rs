@@ -367,15 +367,24 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
     assert_eq!(whole[..4], first, "{whole:?}");
 }
 
-// The builder's format writes one line a run, the crates it was given in it and its span from the program's start, whether a
-// file is out of format, every text is known or none changed; a line a file would leave out what is done before the first.
+// The one-file format writes one line a run, the crates of its files in it and its span from the program's start, whether a file is out of
+// format or every text is known; a line a file would make rows of one step, and leave out what is done before the first.
 // Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
-fn the_builder_s_format_writes_one_line_a_run_from_the_program_s_start() {
+fn a_file_format_writes_one_line_a_run_from_the_program_s_start() {
     let (root, ..) = two_crates();
     fakes::held(&root);
     fakes::commit(&root, "base");
-    let words = ["format", "--changed", "--check", "--crate", "rust/a rust/b"].map(str::to_owned);
+    let files = [
+        "rust/a/src/lib.rs",
+        "rust/a/src/new.rs",
+        "rust/b/src/lib.rs",
+    ];
+    let named = files.iter().flat_map(|f| ["--file", *f]);
+    let words: Vec<String> = std::iter::once("format")
+        .chain(named)
+        .map(str::to_owned)
+        .collect();
     let run = |before: usize| {
         let (began, lines) = during(&root, before, || {
             let world = world_with(&root, "exit 0");
@@ -396,10 +405,10 @@ fn the_builder_s_format_writes_one_line_a_run_from_the_program_s_start() {
         vec!["rust/a".to_owned(), "rust/b".to_owned()],
         0,
     )];
-    assert_eq!(run(0), one);
-    for file in ["rust/a/src/lib.rs", "rust/a/src/new.rs"] {
+    for file in files {
         std::fs::write(root.join(file), "fn  f( ) {}\n").unwrap();
     }
+    assert_eq!(run(0), one);
     assert_eq!(run(1), one);
     assert_eq!(run(2), one);
 }

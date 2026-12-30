@@ -16,7 +16,7 @@ Main takes a batch only when each Rust crate's own tests run 100% of its lines
 - `landing_tier_only`: only the landing gate asks coverage; a builder's checks and the promotion to develop do not. A builder
   sent to mend a red coverage there runs `make crate-checks`.
 - `direct_route_unasked`: a `[blocking]` change taken straight to main runs none; the next batch's gate does.
-- `unrun_message_named`: a builder's checks go red on a new assert message that its format leaves on a line of its own. `make format FILE=<path>`
-  mends it: words alone go into a comment above the assert, and an `assert!`'s condition is bound to a local so that a value fits beside it.
-  It is red on any other.
+- `unrun_message_named`: the hand-in's format mends a new assert message that it leaves on a line of its own: words alone go into a comment above
+  the assert, and an `assert!`'s condition is bound to a local so that a value fits beside it. It refuses the hand-in on any other, naming it.
+  `make format FILE=<path>` does both sooner.
 - `documents_tell_floor`: a test fails where a document a session acts on tells of a floor the gate does not have.

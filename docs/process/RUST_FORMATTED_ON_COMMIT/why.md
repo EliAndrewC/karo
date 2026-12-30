@@ -15,17 +15,19 @@ no make target formats; it is not for lane time.
   which the lane's tools make some of their commits. The hand-in of a repair to `main` or of a revert is one, and runs the hook itself,
   since no check formats its code before. For the rest the limit is git's, and `gate_check_kept` is what stands behind it.
 - **`once_at_commit`: a format before each check is work that the next edit undoes.** The GM, 2026-12-29: "formatting should not be run every time
-  we make a change. It should be run once at the end". It stood ahead of every test, and a file it rewrote had moved under the builder's next
-  edit. What it also caught no commit can mend, so that is still asked, beside the test run's own reading: a file that does not parse, and an
-  assert's message on a line of its own (`COVERAGE_FLOOR_FULL.unrun_message_named`). What read the formatted text before:
-  - The bars on a file's and a function's length: promotion asks both, of the commit, which is formatted.
-  - The kept test results: their key reads each run of blanks as one, so a line only broken elsewhere keeps its result. Where rustfmt adds or
-    drops a comma or reorders a `use`, the key moves and those tests run once more at promotion.
-  - The hand-in's green: it is confirmed before the commit, over the text the checks read. A builder who commits by hand between the two may
-    owe the checks again.
-- **`known_text_skipped`: rustfmt's answer for that text is already known.** `make builder-checks` keeps a hash of each text that rustfmt
-  left unchanged, in `karo-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in follows those
-  checks, so each text the builder wrote in format is there, and the rest are formatted. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
+  we make a change. It should be run once at the end". A question that writes nothing, asked in every run in its place, was no answer to that. The GM,
+  2026-12-30: "It seems to have run ~10 times for a single task instead of only 1 time when the task is handed in." So nothing of the format is asked
+  before the hand-in:
+  - A file that does not parse is the compile's red.
+  - An assert's message on a line of its own (`COVERAGE_FLOOR_FULL.unrun_message_named`) is mended by the hand-in, in code whose tests are
+    already green: words go into a comment, or a condition is bound to a local at the same place, and promotion tests each changed crate whole.
+    One it cannot mend refuses the hand-in, and that builder checks the crate again: 4 of 20 red runs held one (measured 2026-12-30).
+  - The hand-in asks the tree's own launcher for the build there is. Where that cannot answer, the hook formats, and nothing is mended.
+  - The hand-in's green is confirmed before the format. A refusal after it asks again only for the crates edited since.
+  - A repair's hand-in formats by the hook alone: its builder's `make crate-checks` has formatted, mended and measured coverage.
+- **`known_text_skipped`: rustfmt's answer for that text is already known.** `make format FILE=` keeps a hash of each text that rustfmt
+  left unchanged, in `karo-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in asks it of
+  each file of its commit, so a later commit of the same text, the lane's say, finds it there. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
   be built; a test in `rust/gate/crates/rustc` runs the hook on what the gate kept, so the two cannot part unnoticed. A text whose
   hash cannot be made is only formatted.
 - **`staged_text_only`: rustfmt given a path rewrites more than that file.** It follows the file's `mod` declarations into files the

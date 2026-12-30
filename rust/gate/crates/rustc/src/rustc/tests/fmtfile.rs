@@ -26,6 +26,15 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|w| (*w).to_owned()).collect()
 }
 
+// The words of a format naming each of `files`.
+fn naming(files: &[String]) -> Vec<String> {
+    let mut all = words(&["format"]);
+    for file in files {
+        all.extend(["--file".to_owned(), file.clone()]);
+    }
+    all
+}
+
 fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
@@ -251,91 +260,26 @@ fn the_toolchains_rustfmt_is_the_one_run_and_the_paths_where_there_is_none() {
     );
 }
 
-// The builder tier asks the changed files of the crates named - edited and untracked - and no other, writes none of them, is not red
-// for one only out of format, and says how many the commit will format.
+// A build that knows no question of the changed files answers a tree's older recipe with its usage, which that recipe says and skips. Would
+// catch the words taken for another check's, whose red would stop every builder of an older tree.
 // Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
 #[test]
-fn a_changed_run_writes_no_file_and_counts_those_the_commit_will_format() {
+fn the_older_question_of_the_changed_files_is_the_usage_and_formats_nothing() {
     let (root, ..) = two_crates();
     unformatted(&root);
-    std::fs::write(root.join("rust/a/src/gone.rs"), "fn  gone( ) {}\n").unwrap();
-    std::fs::write(root.join("rust/a/notes.md"), "a  note\n").unwrap();
-    held(&root);
-    commit(&root, "base");
-    // the delta: `a`'s lib edited, a new file untracked, one deleted, a file that is no Rust, and `b`'s lib edited too
-    std::fs::write(root.join("rust/a/src/lib.rs"), "mod k;\nfn  f2( ) {}\n").unwrap();
-    std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
-    std::fs::write(root.join("rust/a/src/tidy.rs"), "fn t() {}\n").unwrap();
-    std::fs::write(root.join("rust/a/notes.md"), "a  second  note\n").unwrap();
-    std::fs::remove_file(root.join("rust/a/src/gone.rs")).unwrap();
-    std::fs::write(root.join("rust/b/src/lib.rs"), "fn  h2( ) {}\n").unwrap();
     let world = world_with(&root, "exit 0");
     rustfmt(&world);
-    let done = dispatch(
-        &world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a"]),
-    );
-    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
-    assert_eq!(
-        done.stdout,
-        "rust-checks: format --changed --check over rust/a: 3 changed Rust file(s), 0 known as formatted, 2 left for the commit to format\n"
-    );
-    assert_eq!(read(&root, "rust/a/src/lib.rs"), "mod k;\nfn  f2( ) {}\n");
-    assert_eq!(read(&root, "rust/a/src/new.rs"), "fn  n( ) {}\n");
-    // both crates in one value
-    let both = ["format", "--changed", "--check", "--crate", "rust/a rust/b"];
-    let done = dispatch(&world, &words(&both));
-    assert_eq!(
-        (done.code, done.stdout.as_str()),
-        (0, "rust-checks: format --changed --check over rust/a rust/b: 4 changed Rust file(s), 0 known as formatted, 3 left for the commit to format\n")
-    );
+    let old = ["format", "--changed", "--check", "--crate", "rust/a"];
+    assert_eq!(dispatch(&world, &words(&old)).code, 2);
+    assert!(rustfmt_calls(&world).is_empty());
 }
 
-// What a format cannot mend stays red, each file said; and the words it does not take are refused.
-// Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
-#[test]
-fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() {
-    let (root, ..) = two_crates();
-    unformatted(&root);
-    held(&root);
-    commit(&root, "base");
-    std::fs::write(root.join("rust/a/src/lib.rs"), "fn  BROKEN( {\n").unwrap();
-    std::fs::write(root.join("rust/a/src/bin.rs"), [0xff, 0xfe]).unwrap();
-    std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
-    let world = world_with(&root, "exit 0");
-    rustfmt(&world);
-    let done = dispatch(
-        &world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a"]),
-    );
-    assert_eq!(done.code, 1);
-    assert!(done
-        .stderr
-        .contains("rust-checks: format FAILED on rust/a/src/lib.rs\nerror: this file"));
-    assert!(done
-        .stderr
-        .contains("rust-checks: format FAILED on rust/a/src/bin.rs: "));
-    assert!(done.stdout.ends_with(" 1 left for the commit to format\n"));
-    for args in [
-        &["format", "--changed", "--check"][..],
-        &["format", "--changed", "--check", "--crate"][..],
-        &["format", "--changed", "--crate", "rust/a"][..],
-        &["format", "--changed", "--check", "--own", "rust/a"][..],
-        &["lint", "--changed", "--check", "--crate", "rust/a"][..],
-    ] {
-        let done = dispatch(&world, &words(args));
-        assert_eq!(done.code, 2, "{args:?}");
-        assert!(done.stderr.contains("--changed"));
-    }
-}
-
-// The first tier names an assert's message a builder WROTE on a line of its own, though the file was already formatted: such a line
-// is never reached while the assert holds, so the batch gate's coverage would refuse it, and a check that asked only what the
-// format pass made would let it through. A message the tree's HEAD already had, and a file under a `tests/` directory (which the
-// coverage report leaves out), are not named.
+// The one-file format names an assert's message a builder WROTE on a line of its own, though the file was already formatted: such a line
+// is never reached while the assert holds, so the batch gate's coverage would refuse it. A message the tree's HEAD already had, and a file
+// under a `tests/` directory (which the coverage report leaves out), are not named.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
-fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_already_formatted() {
+fn a_file_run_names_a_message_no_mend_reaches_though_the_file_is_formatted() {
     let (root, ..) = two_crates();
     unformatted(&root);
     let old = "#[test]\nfn old() {\nassert_eq!(\ngot,\nwant,\n\"old message\"\n);\n}\n";
@@ -350,7 +294,13 @@ fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_alr
     rustfmt(&world);
     let done = dispatch(
         &world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a"]),
+        &words(&[
+            "format",
+            "--file",
+            "rust/a/src/k.rs",
+            "--file",
+            "rust/a/tests/it.rs",
+        ]),
     );
     let want = format!(
         "rust-checks: an assert's message stands on a line of its own, a line that runs only when the assert fails, so cover would name it (451 T114, 468 T04):\n  rust/a/src/k.rs:14: assert_eq! message \"new message {{got}}\"\n  fix: {}\n",
@@ -360,12 +310,12 @@ fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_alr
     assert_eq!(read(&root, "rust/a/src/k.rs"), new);
 }
 
-// The changed files as HEAD holds them are read by one git however many they are, each file set against its own text: one git a file
+// The files as HEAD holds them are read by one git however many they are, each file set against its own text: one git a file
 // would be thousands of starts where a tree has merged, and an answer read out of turn would name a message HEAD already had, or
 // miss a new one. The file HEAD does not hold stands between the two it does, since its answer has no text to step over.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
-fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its_own() {
+fn a_file_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its_own() {
     let (root, ..) = two_crates();
     unformatted(&root);
     let with =
@@ -381,17 +331,11 @@ fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its
     let world = world_with(&root, "exit 0");
     rustfmt(&world);
     let reads = reads();
-    let done = dispatch(
-        &world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a"]),
-    );
+    let files = ["k", "l", "m"].map(|f| format!("rust/a/src/{f}.rs"));
+    let done = dispatch(&world, &naming(&files));
     assert_eq!(done.code, 1);
-    assert!(
-        done.stderr
-            .contains("rust/a/src/m.rs:5: assert_eq! message \"new message {got}\""),
-        "{}",
-        done.stderr
-    );
+    let named = "rust/a/src/m.rs:5: assert_eq! message \"new message {got}\"";
+    assert!(done.stderr.contains(named), "{}", done.stderr);
     assert!(!done.stderr.contains("rust/a/src/k.rs"), "{}", done.stderr);
     assert_eq!(
         *reads.borrow(),
@@ -431,19 +375,12 @@ fn many_files_are_formatted_side_by_side_eight_at_most_and_answered_in_order() {
         now.0 -= 1;
         says(0, "fn f() {}\n")
     });
-    let done = dispatch(
-        &world,
-        &words(&["format", "--changed", "--check", "--crate", "rust/a"]),
-    );
+    let done = dispatch(&world, &naming(&names));
     let most = running.0.lock().unwrap().1;
     assert!((2..=8).contains(&most), "{most}");
     assert_eq!((done.code, done.stderr.as_str()), (0, ""));
-    assert_eq!(
-        done.stdout,
-        format!(
-            "rust-checks: format --changed --check over rust/a: 20 changed Rust file(s), 0 known as formatted, 20 left for the commit to format\n"
-        )
-    );
+    let line = |name: &String| format!("rust-checks: format on {name}: formatted\n");
+    assert_eq!(done.stdout, names.iter().map(line).collect::<String>());
 }
 
 // A file named twice, by two spellings, is formatted once: two formats of it side by side could read what the other had half written.
@@ -463,33 +400,6 @@ fn a_file_named_twice_is_formatted_once() {
         (0, "rust-checks: format on rust/a/src/k.rs: formatted\n")
     );
     assert_eq!(rustfmt_calls(&world).len(), 1);
-}
-
-// The check names a message that will stand on a line of its own once formatted, writes nothing, and prints the one command that mends it;
-// that command does, though rustfmt itself would leave the file as it is. A command that mended only what its own pass made would leave
-// the builder red for good.
-// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
-#[test]
-fn a_message_the_check_names_is_mended_by_the_command_it_prints() {
-    let (root, ..) = two_crates();
-    unformatted(&root);
-    held(&root);
-    commit(&root, "base");
-    let text = "fn k() {\nassert!(\ngot,\n\"only words\"\n);\n}\n";
-    std::fs::write(root.join("rust/a/src/k.rs"), text).unwrap();
-    let world = world_with(&root, "exit 0");
-    rustfmt(&world);
-    let check = words(&["format", "--changed", "--check", "--crate", "rust/a"]);
-    let done = dispatch(&world, &check);
-    let mends = "rust-checks: `make format FILE=\"rust/a/src/k.rs\"` rewrites each of those messages it can\n";
-    assert_eq!(done.code, 1);
-    assert!(done.stderr.ends_with(mends), "{}", done.stderr);
-    assert_eq!(read(&root, "rust/a/src/k.rs"), text);
-    let absolute = root.join("rust/a/src/k.rs").display().to_string();
-    let done = dispatch(&world, &words(&["format", "--file", &absolute]));
-    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
-    assert!(read(&root, "rust/a/src/k.rs").contains("// fails with: only words"));
-    assert_eq!(dispatch(&world, &check).code, 0);
 }
 
 // An edit made between the file's reading and its writing is never written over.
