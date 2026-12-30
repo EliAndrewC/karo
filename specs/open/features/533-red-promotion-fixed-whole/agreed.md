@@ -36,3 +36,11 @@ while a fix-up works; validation's own search, off since 2026-12-22; what of the
 `docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md`, section 3: Gas Town and GitHub's queue put the failing change
 out; Gas Town's author later dropped the queue for another project; OpenAI keeps few gates and mends after. None has a fixer at hand in seconds, which is the
 session's reading of why it does not carry over (GUESS).
+
+## The red of 2026-12-30 afternoon, and what it changes (the session, 3:50 PM ET)
+
+Read from the lane's log, times UTC. check-5045 red 20:11:39 (three hook suites); those suites run on `develop` to 20:17:08, red there too; run again on `staging`'s tip to 20:22:35; builder r782 at work 20:22:38, handed in 20:24:45. check-5046, begun without that fix, red 20:34:16 with a second fault; builder r783 at work 20:35:35, handed in by 20:39:42. check-5047, begun without that one, red 20:42:02, its search running until 20:47:33, when r782's fix was put on `develop` directly. check-5048 began 20:47:39.
+
+- In those 36 minutes the two builders worked about 6. Both faults stood on `develop` already, so no change of the batch was there to be found.
+- The builder is to start at the red, on the newest `staging`, and run the checks itself: not after a run of the whole that nobody works beside. This takes the place of the session's own guess that a green rerun needs no builder (FR-002's order and FR-004), to be amended in the spec before the work starts.
+- SC-002's 30 minutes is too loose, and its "before" (a red to the next promotion of ANYTHING) is no like comparison: today's figure is to be measured from the red to the whole batch on `develop`, and the target set below it.
