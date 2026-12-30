@@ -482,7 +482,7 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.compiled_twice_said`"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
     {
@@ -1006,6 +1006,7 @@
     "docs/process/audits/status-segment-kept.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/container.md",
     "docs/process/hand-edit-checklist.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-11.md",
@@ -1104,8 +1105,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/twice.rs",
     "rust/gate/crates/lane_watch/src/watchdog/twice/live/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/twice/tests.rs",
-    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
-    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
@@ -1252,6 +1253,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1929"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1976"
     },
     {
@@ -1269,6 +1274,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2199"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2206"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1361,6 +1370,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T546"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2257,6 +2270,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2199"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2206"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -3181,6 +3198,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
+      "file": "docs/process/container.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "COORDINATOR_KEPT_AWAKE.mend_owed_till_passed"
     },
@@ -3681,11 +3702,11 @@
       "rule": "COORDINATOR_KEPT_AWAKE.compiled_twice_said"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily/tests.rs",
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {

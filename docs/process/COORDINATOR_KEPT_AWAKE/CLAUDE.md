@@ -5,7 +5,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `lane_wait_running`: a Stop is held over an open batch, a waiting hand-in or lane work an hour (GUESS) short of `develop`, with no
   lane-wait or watchdog running.
 - `woken_only_to_act`: the lane's wait ends only on a line that asks something of the session, or one of an unknown kind. A line marked
-  `info`, as the memory limit's change of each night and morning is, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
+  `info`, as a change of the memory limit is, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
   of a priority that waits on a task still open, goes in no
   wake and no prompt: it stands in the lane's log. Held till it asks something: claims owed while validation is stopped, and a red
   whose cause a live runner still searches. No escape.

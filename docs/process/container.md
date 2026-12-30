@@ -88,10 +88,9 @@ to time; the queued count's waits"). The host's meeting mode lowers the cap of t
 the container shows; the memory sampler reads it through `host-diag`, beside the container's own `memory.max`, and the lower of the
 two counts.
 
-**What the coordinating session does.** `make lane-wait` ends with a line opening `lane: the memory limit changed`, with the old limit,
-the new one and what was stepped. Tell the GM what it says. Nothing else: stop no builder, set no count by hand, hold nothing. The same
-line comes when the limit is raised. The change the host makes each day, 10 to 12 GiB at 1 AM ET and back at 6, is no news: its line is recorded
-and wakes nobody.
+**What the coordinating session does.** Nothing, and it tells the GM nothing: whoever changed the limit, the GM or the host's timer,
+knows. Each change writes a line of the lane's log opening `lane: the memory limit changed`, with the old limit, the new one and what
+was stepped, marked `info`: it wakes nobody (`COORDINATOR_KEPT_AWAKE.woken_only_to_act`).
 
 **What steps by itself** (489 T76, `rust/gate/crates/memory/src/mem_limit.rs`):
 
@@ -103,4 +102,4 @@ and wakes nobody.
 
 A builder at work keeps its tree and a build under way its place, so memory falls as they end. If no sampler runs (`make sampler`),
 only a change to the container's own `memory.max` is seen: `make sampler-start`. Under about 7 GiB the figures leave one slot and one
-token, and the kernel may still end a compile at the cap: say so to the GM.
+token, and the kernel may still end a compile at the cap.

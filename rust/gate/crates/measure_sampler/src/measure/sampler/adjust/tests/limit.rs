@@ -29,8 +29,10 @@ fn owed_lines(common: &std::path::Path) -> Vec<Value> {
         .collect()
 }
 
+// Would catch a change the GM or the host's timer made told as news, as at 19:01Z and 23:46Z on 2026-12-27.
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once() {
     let dir = karo_os::tempdir::TempDir::new("adjust-limit");
@@ -69,8 +71,9 @@ fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once
         (&owed[0]["why"], &owed[0]["to"], &owed[0]["builders"]),
         (&json!(WHY), &json!(8 * GIB), &json!([6, 5]))
     );
-    // the wait wakes on it and the prompt shows it
-    assert!(karo_lane::lane_wake::owes(&common));
+    // recorded alone: neither change, lowered or raised, wakes the session or is shown in a prompt
+    assert!(owed.iter().all(|l| l["info"] == json!(true)), "{owed:?}");
+    assert!(!karo_lane::lane_wake::owes(&common));
 }
 
 // A sample at `at` under a `limit` with `used` in use, GiB.

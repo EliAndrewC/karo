@@ -165,3 +165,15 @@
 - **Rejected**: a `WHEN=` in other words: `owed_due.rs` never finds it due, so the job would be lost.
 - **Rejected**: a program that turns such a line into an owed item: whether work can wait is told by reading it.
 - **Reopens**: an owed item of a helper's that should not have waited, or over one `SESSION:` line a day for work that could.
+
+## Every change of the memory limit is recorded alone (2026-12-30, S2206)
+
+- **Measurements**: 3 of the 5 needless wakes of 2026-12-27 (S1929) and 5 of 12 turns in the 3.5 hours looked at on 2026-12-28T01:47Z came of the memory
+  limit's change: three from our line, two from the host's own notice. Nothing was decided or done in any.
+- **Weighed**: a further attempt after 468 T129, 477 T546, S1509, 526 T20, S1793 and S1925, not enough because other: S1925 took the daily change by its hours and figures, and every other
+  change still said 'Tell the GM this', though the GM or the host's timer had made it.
+- **Taken**: every change's line is `info`, under `woken_only_to_act`. The GM asked that the session know what to do on such a message (489's
+  request.md, "2026-12-18: the container's memory limit lowered from time to time"), not to be told of his own change; there is nothing to do.
+  The host's own notice stays: no file of this repository sends it.
+- **Rejected**: telling a change under 7 GiB alone: a compile the kernel ends there shows as a red.
+- **Reopens**: the GM asks to be told of a change, or work lost to a lowered limit that a word to the session would have saved.
