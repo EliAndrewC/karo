@@ -248,3 +248,23 @@ fn a_reference_to_a_card_naming_no_rule_says_so() {
         "docs/elsewhere.md:1 names NEW_RULE.carries, no rule of NEW_RULE - it names none",
     );
 }
+
+// Would catch: a review-ledger row refused for a rule's name its writer cut short, which stops every later builder whose task touches
+// that decision (S3115); or a file only named like the ledger's folder let through with it.
+#[test]
+fn a_rule_s_name_cut_short_in_a_review_ledger_row_is_not_asked() {
+    let root = repo("pi-rules-ledger");
+    card(&root, CARD);
+    let row = format!("{}/2026-12-193.md", karo_text::logs_dir::LEDGER);
+    let beside = format!("{}.md", karo_text::logs_dir::LEDGER);
+    for at in [&row, &beside] {
+        put(&root, at, "| BLOCKED: it names `NEW_RULE.carr_` |\n");
+    }
+    refs(&root);
+    let out = run(&root, &[]);
+    refused(
+        &out,
+        &format!("{beside}:1 names NEW_RULE.carr_, no rule of"),
+    );
+    assert!(!out.stderr.contains(&row), "{}", out.stderr);
+}
