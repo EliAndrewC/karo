@@ -177,3 +177,13 @@
   The host's own notice stays: no file of this repository sends it.
 - **Rejected**: telling a change under 7 GiB alone: a compile the kernel ends there shows as a red.
 - **Reopens**: the GM asks to be told of a change, or work lost to a lowered limit that a word to the session would have saved.
+
+## A desk helper removes the scratch worktrees it made (2026-12-30, S2207)
+
+- **Measurements**: on 2026-12-27 17:53Z a helper's two scratch trees of 425 MB each woke the session, a guard refusing to remove them
+  (`docs/process/audits/session-desk.md`).
+- **Taken**: `git worktree remove` of a tree in the helper's own folder, by its full path, passes.
+- **Rejected**: the sweep takes them: they would stand for days, and the registration with them.
+- **Rejected**: a relative name: git takes it for any worktree whose path ends in it.
+- **Rejected**: `git worktree prune`: it acts on every worktree's record.
+- **Reopens**: a helper's removal that reached outside its folder, or a helper's own tree sent to the session again.

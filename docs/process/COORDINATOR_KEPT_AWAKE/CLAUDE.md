@@ -102,7 +102,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   wakes an hour nobody acted on. No escape.
 - `desk_deletes_nothing`: a helper's command that deletes what cannot be brought back is refused: a file, folder, branch, stash or worktree, or a disk
   sweep at ages it set. Its own scratch passes, a folder made for it at its start
-  (`/tmp/desk-<number>`), by a path written out: a pattern, a variable or another helper's is refused. No escape: the helper says it in a `SESSION:` line.
+  (`/tmp/desk-<number>`), by a path written out, and a worktree there by
+  `git worktree remove` with its full path: a pattern, a variable or another helper's is refused. No escape: the helper says it in a `SESSION:` line.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). One made while the GM has the scheduler off, their words in `WORDS=`, stays quiet past it until the scheduler is on, an

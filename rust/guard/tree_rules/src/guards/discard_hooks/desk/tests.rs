@@ -79,6 +79,8 @@ fn a_helper_with_a_folder_of_its_own_deletes_there_alone_and_is_told_the_form() 
         "rm -rf /tmp/desk-1798295320",
         "rm -f /tmp/desk-1798295320/a.py /tmp/desk-1798295320/b/c",
         "cd /tmp/desk-1798295320 && rm a.py",
+        "git worktree remove /tmp/desk-1798295320/tree",
+        "git -C /karo worktree remove --force '/tmp/desk-1798295320/old'",
     ] {
         assert_eq!(deletes(cmd, "/karo"), None, "{cmd}");
     }
@@ -88,6 +90,13 @@ fn a_helper_with_a_folder_of_its_own_deletes_there_alone_and_is_told_the_form() 
         "rm -f /tmp/desk-ledger.py",
         "rm -f /tmp/desk-1798295320/*",
         "rm -f /tmp/desk-1798295320/a /tmp/desk-1798295321/a",
+        "git worktree remove /tmp/desk-1798295321/tree",
+        "git worktree remove /karo/.worktrees/b1",
+        "cd /tmp/desk-1798295320 && git worktree remove tree",
+        "t=/tmp/desk-1798295320/tree; git worktree remove $t",
+        "git worktree remove /tmp/desk-1798295320/*",
+        "git worktree remove /tmp/desk-1798295320/a /karo/.worktrees/b1",
+        "git worktree prune",
     ] {
         assert!(deletes(cmd, "/karo").is_some(), "{cmd}");
     }

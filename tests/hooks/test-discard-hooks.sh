@@ -151,6 +151,8 @@ expect_allow 'git worktree list'
 export KARO_LANE_AGENT=session-desk
 expect_block 'rm -r /karo/.git/karo-tmp-kept/top   # DISCARD_OK it frees the disk'
 expect_allow 'rm -r /tmp/desk-look'
+expect_allow 'git worktree remove /tmp/desk-look/tree'
+expect_block 'git worktree remove /karo/.worktrees/b1'
 expect_block 'rm -rf /tmp/desk-*'
 unset KARO_LANE_AGENT
 expect_allow 'rm -r /karo/.git/karo-tmp-kept/top'

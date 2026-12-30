@@ -1,6 +1,7 @@
 // What a helper of the coordinating session's desk may not run: a command that deletes what nothing brings back. Nobody watches a helper, and
 // on 2026-12-26 one lowered the disk sweep's age by a day and 28 GB of kept scratch was gone, and another's `rm -rf /tmp/desk-*` took the
-// scratch of the rest. It may delete what is in the folder made for it alone ([`SCRATCH`]), each path written out ([`own`]). A discard of a tree's changes is the guard's own to judge, for a helper as for any session.
+// scratch of the rest. It may delete what is in the folder made for it alone ([`SCRATCH`]), each path written out ([`own`]), and `git worktree remove`
+// a worktree there, named by its full path. A discard of a tree's changes is the guard's own to judge, for a helper as for any session.
 //
 // NOT READ: a file written over, a process ended, and a program that deletes by another name than those here.
 //
@@ -29,7 +30,7 @@ pub(super) fn deletes(cmd: &str, base: &str) -> Option<String> {
     let mut what = None;
     each_command(cmd, base, |words, here| {
         if what.is_none() {
-            what = by_git(words, here).or_else(|| by_program(cmd, words, here));
+            what = by_git(cmd, words, here).or_else(|| by_program(cmd, words, here));
         }
     });
     what
@@ -92,7 +93,7 @@ fn own(p: &str, here: &str) -> bool {
 }
 
 // The git command that deletes a branch, a ref, a worktree, a stash, untracked files, a tree's changes or the log that would find them.
-fn by_git(words: &[String], here: &str) -> Option<String> {
+fn by_git(cmd: &str, words: &[String], here: &str) -> Option<String> {
     let call = git_call(&words[git_at(words)? + 1..], here)?;
     let args = read(call.args, &[], &[]);
     let first = args.free.first().copied().unwrap_or_default();
@@ -103,7 +104,11 @@ fn by_git(words: &[String], here: &str) -> Option<String> {
             args.has(&["-d", "--delete", "--mirror", "--prune"])
                 || args.free.iter().any(|a| a.starts_with(':'))
         }
-        "worktree" => ["remove", "prune"].contains(&first),
+        // git takes a relative name for any worktree whose path ends in it, so only a full path is known to be the helper's own
+        "worktree" => match args.free[..] {
+            ["remove", p] => !(p.starts_with('/') && written(cmd, p) && own(p, here)),
+            _ => ["remove", "prune"].contains(&first),
+        },
         "stash" => ["drop", "clear"].contains(&first),
         "clean" => !args.has(&["-n", "--dry-run"]),
         "reset" => args.has(&["--hard"]),
@@ -121,7 +126,7 @@ pub(super) fn refusal(what: &str) -> String {
     format!(
         "BLOCKED (discard): a helper of the desk deletes nothing that cannot be brought back: {what}\n\n\
 Say it in a `SESSION:` line: what it would free or mend, and what is in it. A file in the way: `mv` it into {KEPT}/ and leave it there.\n\
-Your own scratch passes, each path written out (no `*`, `?`, `[`, `{{` or variable): `rm -r {folder}`, or a path in it."
+Your own scratch passes, each path written out (no `*`, `?`, `[`, `{{` or variable): `rm -r {folder}`, or a path in it, and `git worktree remove` of a worktree there by its full path."
     )
 }
 
