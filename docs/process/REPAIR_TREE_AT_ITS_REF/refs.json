@@ -265,6 +265,14 @@
       "name": "S2638"
     },
     {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "533 T01"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "533 T04"
+    },
+    {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/results/2026-12-25T07-21-08Z/counts.tsv",
       "name": "477 T522"
     },
