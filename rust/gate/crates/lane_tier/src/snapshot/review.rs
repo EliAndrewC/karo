@@ -12,7 +12,10 @@
 //   Where it is green, `develop` is moved to the held snapshot as a green run moves it (`super::moved_to`). A red check run is
 //   read as any other (placed, bisected, ejected) and its review left: the run again is a new snapshot, whose own bundle shows
 //   each change's earlier verdict.
-// - Red: each open finding on a change of the held chain ejects that change as a placed red does (`red.rs`'s `one`, its units
+// - Red: the open findings are one builder's, as a red run is (`whole.rs`): [`given_whole`] files the promotion's one repair, their texts
+//   written at the end of the run's output its brief names, and one [`RELEASED`] line says `spent`. Nothing is ejected. The two ends
+//   below hold only where the setting `red-promotion` is `search`.
+// - Red, searched: each open finding on a change of the held chain ejects that change as a placed red does (`red.rs`'s `one`, its units
 //   `review <id> <class>`). One [`RELEASED`] line is written, and the next step runs the snapshot again over `staging` as the
 //   ejection left it. The ejected change's repair stands in place of a fix-up check: a fresh builder hands it in onto `staging`,
 //   and the next snapshot's review reads it.
@@ -32,7 +35,7 @@ use karo_lane_facts::knobs::ReviewTier;
 use serde_json::{json, Value};
 
 use super::red::Snap;
-use super::{Tier, RED};
+use super::{whole, Tier, RED};
 use crate::log;
 use crate::tier::{line, lines};
 
@@ -156,6 +159,9 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
             reported.extend(strings(&run["reported"]));
             super::moved_to(t, &tree, (id, s, d), (minutes, &reported), true).map(|_| Poll::Ended)
         }
+        State::Red(open) if whole::on(t.common) => {
+            given_whole(t, (id, s, d), &run, &open).map(|()| Poll::Ended)
+        }
         State::Red(open) => {
             // the review's own line: `develop`'s repair may have been owed after it
             let asked = |l: &&Value| l["id"] == id && l[FIELD].is_string();
@@ -195,7 +201,37 @@ pub(super) fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// A red review, and a spent one (the module's doc): the `open` findings of the held snapshot `snap` whose review read `reviewed`.
+// A red review given to one builder (the module's doc): the `open` findings of snapshot `id` (`s`, over `develop` `d`), its run's line
+// `run`. The repair is filed before the hold ends: a runner killed between the two leaves the repair holding promotion, and the
+// `moved` line that `make promotion-fix` writes under this id ends the hold.
+// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
+fn given_whole(
+    t: &Tier,
+    (id, s, d): (&str, &str, &str),
+    run: &Value,
+    open: &[(String, tier_review::Class)],
+) -> Result<(), String> {
+    let attempt = Path::new(run["attempt"].as_str().unwrap_or_default());
+    let found = tier_review::open_findings(&tier_review::read(t.common), id);
+    let told = found.iter().map(|(fid, commit, text)| {
+        format!("tier review finding {fid} on {}: {text}\n", short(commit))
+    });
+    super::append_to(attempt, &told.collect::<String>())?;
+    let units: Vec<String> = open.iter().map(|(fid, class)| unit(fid, *class)).collect();
+    whole::owe(t, (id, s, d), attempt, &units)?;
+    line(
+        t.common,
+        RELEASED,
+        &json!({"id": id, "snapshot": s, "spent": true}),
+    )
+}
+
+// What a repair names the finding `fid` of `class` by.
+fn unit(fid: &str, class: tier_review::Class) -> String {
+    format!("review {fid} {}", class.word())
+}
+
+// A red review searched, and a spent one (the module's doc): the `open` findings of the held snapshot `snap` whose review read `reviewed`.
 fn red(
     t: &Tier,
     snap: &Snap,
@@ -206,7 +242,7 @@ fn red(
     let mut on: Vec<(String, Vec<String>)> = Vec::new();
     let mut stuck = Vec::new();
     for (fid, class) in open {
-        let unit = format!("review {fid} {}", class.word());
+        let unit = unit(fid, *class);
         let commit = log
             .iter()
             .find(|x| x["event"] == "finding" && x["batch"] == snap.id && x["id"] == fid.as_str())

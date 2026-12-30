@@ -336,3 +336,56 @@ fn a_held_green_that_cannot_merge_with_a_filing_ends_its_hold_and_is_kept() {
     assert_eq!(of(&w, "moved")[0]["review"], "check-1");
     assert_eq!(of(&w, "snapshot").len(), 1);
 }
+
+// Would catch a finding that ejects its change where a red is one builder's, a repair whose builder cannot read what was found, and a
+// snapshot run again beside that builder. One finding is on a change of the chain, the other on a commit no ejection takes out.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
+#[test]
+fn a_red_review_is_one_builder_s_and_ejects_nothing() {
+    let w = World::new("check-review-whole");
+    let home = karo_lane_facts::knobs::clone_of(&w.common);
+    let staged = r#"{"review-tier": {"state": "staged-to-develop"}}"#;
+    karo_os::testkit::knobs::write(&home, staged);
+    let m = green();
+    let before = w.tip(DEVELOP);
+    w.hand_in("a.txt");
+    let b = w.hand_in("b.txt");
+    one_step(&w, &m, 0.0, 100.0, &mut None);
+    let on = |c: &str, what: &str| {
+        let c = &c[..10];
+        format!("FINDING {c} | {what} | dependent: no | occurred: yes | {what} is wrong\n")
+    };
+    let reply = w.common.join("whole.reply");
+    let text = format!(
+        "{}{}VERDICT: FINDINGS\n",
+        on(&b, "redo"),
+        on(&before, "scope")
+    );
+    std::fs::write(&reply, text).unwrap();
+    let args = ["record", "check-1", reply.to_str().unwrap(), &b, &before];
+    let r = crate::review::cli(&args, &w.common, &home, "2026-12-30T10:00:00Z");
+    assert_eq!(r.code, 0, "{} {}", r.stdout, r.stderr);
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut None));
+    super::whole::unsearched(&w);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
+    assert_eq!(open.len(), 1);
+    assert!(open[0].promotion());
+    assert_eq!(open[0].batch, "check-1");
+    assert_eq!(open[0].units, ["review f1 redo", "review f2 scope"]);
+    let entry = &crate::repairs::read(&w.common)[0];
+    let output = std::fs::read_to_string(entry["attempt"].as_str().unwrap()).unwrap();
+    for (id, commit, what) in [("f1", &b, "redo"), ("f2", &before, "scope")] {
+        let told = format!(
+            "tier review finding {id} on {}: {what} is wrong\n",
+            &commit[..10]
+        );
+        assert!(output.contains(&told), "{output}");
+    }
+    assert_eq!(of(&w, "review-released")[0]["spent"], true);
+    // nothing runs while the repair is open
+    let ran = m.calls.borrow().len();
+    w.hand_in("c.txt");
+    assert!(!one_step(&w, &m, 0.0, 100.0, &mut None));
+    assert_eq!(m.calls.borrow().len(), ran);
+    assert_eq!(w.tip(DEVELOP), before);
+}

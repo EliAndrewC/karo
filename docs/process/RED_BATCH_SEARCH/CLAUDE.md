@@ -19,8 +19,8 @@ parts until one change is left. These rules say what is split, where, and which 
   manifests, and what their tests declare they read or compile in. Only where failing Rust tests are all that run was red in.
 - `red_promotion_given_whole`: a red promotion is not searched, and no change is ejected for it. One repair is filed, and one builder gets the
   whole of `staging` as it stands when they start. No snapshot is taken until that repair is answered; once it has been open for 45 minutes (a
-  GUESS), the session is told, once. A failed quick check ends the run at once. A snapshot held by the runner's own questions is such a red; a
-  test that passed when run again alone is none. What this card and others say of promotion's search and ejections holds only where the setting
-  `red-promotion` is `search`.
+  GUESS), the session is told, once. A failed quick check ends the run at once. A snapshot held by the runner's own questions is such a red, and so is
+  one whose tier review has findings (review-tier `staged-to-develop`); a test that passed when run again alone is none. What this card and others
+  say of promotion's search and ejections holds only where the setting `red-promotion` is `search`.
 
 Nothing is refused, so there is no escape.

@@ -97,3 +97,13 @@
 - **Measurements**: `specs/open/features/533-red-promotion-fixed-whole/measurements/2026-12-30/t05-before/results.md` - 258 reds, a median of 40.4
   minutes to the whole batch on `develop`, 196.8 at the 90th percentile.
 - **Reopens**: the first 20 reds under it take no less than those 40.4 minutes in the middle.
+
+## A finding of promotion's tier review ejects nothing either (2026-12-30, 533 T11)
+
+- **Weighed**: a further attempt after 533 T04, not enough because other: at review-tier `staged-to-develop` a finding still ejected its change, or filed a
+  repair of its own kind. The cause: T04 put the one builder where a run ends red, and a review's findings are read elsewhere (`snapshot/review.rs`).
+- **Weighed**: the finding given to the one builder as a red is, or the value `staged-to-develop` taken out of the setting.
+- **Rejected**: the value taken out. The setting's audit (`docs/process/audits/review-tier.md`) names it as the one to try if the live setting reopens, and
+  the fault is in what follows a finding, not in where the review is asked.
+- **Taken**: `red_promotion_given_whole`, which now names such findings. The old ends stay under `red-promotion` `search` until 533 T06.
+- **Reopens**: an `eject` line of promotion written while `red-promotion` is `builder`.
