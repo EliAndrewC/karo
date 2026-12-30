@@ -635,6 +635,35 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
     out
 }
 
+// Is `task` in the half of the tasks whose `LISTS=1` print leaves the DEEPER WHEN lines out? Those of an even number are: the number says
+// nothing of the work, so the two halves' answers can be compared over the same days (S3154, read by its follow-up, which ends the trial).
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
+fn in_trial(task: &str) -> bool {
+    let last = task.chars().rev().find_map(|c| c.to_digit(10));
+    last.is_some_and(|d| d % 2 == 0)
+}
+
+// What the head of `task`'s print says of the lines left out, "" where none is: by these words the comparison knows the halves apart.
+pub(super) fn trial_told(task: &str) -> &'static str {
+    if in_trial(task) {
+        "; its DEEPER WHEN lines left out, a trial (S3154): where the cheap look does not settle a question, read that one's on the list's page"
+    } else {
+        ""
+    }
+}
+
+// `seen`, a print of lists alone, without the DEEPER WHEN lines of the tasks in the trial.
+pub(super) fn trialed(seen: &str) -> String {
+    let mut out_of_it = false;
+    let lines = seen.split_inclusive('\n').filter(|line| {
+        if headed(line) {
+            out_of_it = line.split(' ').nth(1).is_some_and(in_trial);
+        }
+        !(out_of_it && line.starts_with("   - **DEEPER WHEN**"))
+    });
+    lines.collect()
+}
+
 // Does `section` hold a list's block, the process change's among them?
 pub(super) fn holds_any(section: &str) -> bool {
     section.lines().any(headed)

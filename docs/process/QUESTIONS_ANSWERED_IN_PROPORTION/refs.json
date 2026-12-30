@@ -248,6 +248,7 @@
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder/fix.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -311,6 +312,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
       "name": "S3153"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "name": "S3154"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/criteria.md",

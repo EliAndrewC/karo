@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    alone, every, held, lists, shown, List, AFTER, AFTER_PROMPT, AIM, ANSWER, CHANGE, COST,
-    COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
+    alone, every, held, lists, shown, trial_told, trialed, List, AFTER, AFTER_PROMPT, AIM, ANSWER,
+    CHANGE, COST, COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -444,4 +444,25 @@ fn a_place_of_the_trial_is_shown_only_where_it_is_filled() {
     let seen = shown(&root(), &filled);
     assert_eq!(seen.matches(TRIAL).count(), 1);
     assert!(seen.contains(&format!("{COST}6 minutes")));
+}
+
+// Would catch: the trial's print leaving the lines out of the other half of the tasks, or a task's half taken from the one printed before it.
+#[test]
+fn the_trial_leaves_deeper_when_out_of_the_even_tasks_alone() {
+    // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+    let odd = block("Hook", &["new"]);
+    let text = odd.replace("T07", "F533.T10") + &odd;
+    let seen = trialed(&shown(&root(), &text));
+    let (even, rest) = seen.split_at(seen.find("### T07 ").unwrap());
+    let count = |s: &str, w: &str| s.matches(&format!("   - **{w}**: ")).count();
+    assert_eq!(
+        (count(even, "SETTLED BY"), count(even, "DEEPER WHEN")),
+        (9, 0)
+    );
+    assert_eq!(
+        (count(rest, "SETTLED BY"), count(rest, "DEEPER WHEN")),
+        (9, 9)
+    );
+    assert!(trial_told("F533.T10").contains("DEEPER WHEN lines left out"));
+    assert_eq!((trial_told("T07"), trial_told("none")), ("", ""));
 }

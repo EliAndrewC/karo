@@ -245,12 +245,23 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
             assert!(whole.contains(count) && whole.contains(process), "{whole}");
             assert_eq!(whole.matches("**SETTLED BY**").count(), 10, "{whole}");
             let alone = more.len() == 1;
+            assert!(whole.contains("**DEEPER WHEN**") && !whole.contains("a trial (S3154)"));
             assert_eq!(whole.contains("its question lists alone"), alone);
             assert_eq!(
                 whole.contains("the bath by the door"),
                 !alone && stub == written
             );
         }
+    }
+    // a task of an even number is in the trial: the lists alone leave the lines out and say so, and beside its section they stand
+    let own = std::fs::read_to_string(dir.join("S7.md")).unwrap();
+    std::fs::write(dir.join("S8.md"), own.replace("S7", "S8")).unwrap();
+    for (more, left_out) in [(&["--lists"][..], true), (&["--cited", "--lists"], false)] {
+        let words = [&["section", "standalone-tasks", "S8"], more].concat();
+        let seen = run(&root, &words).stdout;
+        assert_eq!(seen.matches("**SETTLED BY**").count(), 10, "{seen}");
+        assert_eq!(seen.contains("**DEEPER WHEN**"), !left_out, "{seen}");
+        assert_eq!(seen.contains("a trial (S3154)"), left_out, "{seen}");
     }
     // the form of an answer, beside the lists named and the lists printed
     let form = "Each answer names what was seen, as code or a test's name in backquotes, ";

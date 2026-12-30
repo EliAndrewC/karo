@@ -40,7 +40,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   Token-efficiency, whose list is the same for any work. `make plan-section` names a
   list nobody has begun to answer, the questions on a process change among them, and prints one begun, with what settles each question.
   `LISTS=1` prints the task's lists alone, each question so, the form of the empty places said once at the top (S3153), a long print
-  in parts (`LISTS=2` the second).
+  in parts (`LISTS=2` the second); for a task of an even number without its `DEEPER WHEN`, saying where it stands, while S3154's trial
+  runs (`BUILDER_CONTEXT_CAP/history.md`).
 - `aim_asked_first`: every task that is given a list is given first, once and whatever its types, the four questions of `aim.md`: is the
   complaint right, is the thing counted itself right, and does the change take the cause away or hide it, and what is it for (`purpose_above_numbers`). They are answered before the
   work and cannot be taken out. The plan review rules on each by name, on every task, and blocks an aim that hides a fault.

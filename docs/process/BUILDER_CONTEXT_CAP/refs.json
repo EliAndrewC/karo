@@ -34,6 +34,10 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/wide.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wide_task_told"
     },
@@ -200,6 +204,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-30/s3147-entry-form/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
@@ -222,6 +228,7 @@
     "rust/gate/crates/plan/src/plan/list_parts.rs",
     "rust/gate/crates/plan/src/plan/list_parts/tests.rs",
     "rust/gate/crates/plan/src/plan/questions.rs",
+    "rust/gate/crates/plan/src/plan/questions/tests.rs",
     "rust/gate/crates/task_add/src/task_add/wide.rs",
     "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
@@ -261,10 +268,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": ".claude/agents/builder.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "docs/process/tooling-checklist.md"
     },
     {
@@ -273,47 +276,7 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S1083"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S1506"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S1907"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S1919"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2002"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2167"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2211"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2225"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2246"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2538"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S2542"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -334,10 +297,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2957"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "S3084"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -373,23 +332,11 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S3157"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "461 T43"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "499 T16"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "501 T80"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "503 T62"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "503 T65"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -562,6 +509,86 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history/02.md",
       "name": "528 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S1048"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S1083"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S1506"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S1907"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2167"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S2954"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "499 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "501 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "503 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
+      "name": "503 T65"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -3356,6 +3383,30 @@
       "name": "S3152"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/compare.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/compare.py",
+      "name": "S3152"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/compare.py",
+      "name": "S3154"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/results.md",
+      "name": "S3143"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/results.md",
+      "name": "S3154"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/results.md",
+      "name": "S3157"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
       "name": "S1907"
     },
@@ -3531,6 +3582,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {

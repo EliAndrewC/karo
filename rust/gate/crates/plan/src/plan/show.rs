@@ -367,8 +367,9 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
             // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
             let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
             if let Some((held, left_out)) = held.filter(|(h, _)| !h.is_empty()) {
+                let told = super::questions::trial_told(task);
                 let label = format!(
-                    "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}"
+                    "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}{told}"
                 );
                 out += &section(&label, &held, &mut printed);
                 continue;
@@ -458,7 +459,11 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
         );
     }
     out += &super::questions::form_told(&out);
-    super::questions::shown(&root, &out)
+    let seen = super::questions::shown(&root, &out);
+    if lists && !cite {
+        return super::questions::trialed(&seen);
+    }
+    seen
 }
 
 // `task`'s unfilled stub as it stands in the task's own file, or in plan.md or a part of it where it has no open one, each run of its blocks under
