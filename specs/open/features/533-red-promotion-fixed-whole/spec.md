@@ -39,7 +39,7 @@ just had a builder get it working".
   runs promotion's checks on it itself. No run of the whole that nobody works beside comes before it.
 - **FR-003**: `staging` is taken once for each red. What lands on it later waits for the next promotion, a merge conflict included, and no other promotion
   starts until this one ends. Hand-ins to `staging` go on meanwhile.
-- **FR-004**: Withdrawn 2026-12-30 (a green rerun with no builder, the session's guess).
+- FR-004: Withdrawn 2026-12-30 (a green rerun with no builder, the session's guess).
 
 ## Point 2: one builder gets the whole of it working
 
@@ -78,13 +78,13 @@ The GM: "probably assembled from maybe a combination of other checklists", and "
 
 ## Success Criteria
 
-- **SC-001**: Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change ejected by the runner, and no second
-  promotion of a fixed tree.
-- **SC-002**: Over the same 20, the middle time from a red to the whole failed batch on `develop` is at most `30 minutes` (GUESS, a target, to be set below the
-  "before" once that is measured). The "before" is the same time under today's process, from the lane's log, and measuring it is the first task: the figure
+- **SC-001** (FR-001, FR-007, FR-012): Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change
+  ejected by the runner, and no second promotion of a fixed tree.
+- **SC-002** (FR-005, FR-006, FR-008, FR-013): Over the same 20, the middle time from a red to the whole failed batch on `develop` is at
+  most half an hour (GUESS, a target, to be set below the "before" once that is measured). The "before" is the same time under today's process, from the lane's log, and measuring it is the first task: the figure
   in `agreed.md` runs only to the next promotion of anything, so it is no like comparison. Both figures go to the GM either way.
-- **SC-003**: Tests show each of: a builder started at the red, on the newest `staging`; its fix; a commit taken out; a conflict on the way back into `staging`; a
-  hand-in during a fix-up, left for the next promotion.
+- **SC-003** (FR-002, FR-003, FR-005, FR-009, FR-010, FR-011): Tests show each of: a builder started at the red, on the newest `staging`; its fix;
+  a commit taken out; a conflict on the way back into `staging`; a hand-in during a fix-up, left for the next promotion.
 
 ## Choices
 
