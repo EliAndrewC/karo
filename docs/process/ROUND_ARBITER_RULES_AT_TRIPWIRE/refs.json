@@ -1728,6 +1728,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "532 T78"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "532 T81"
     }
   ],
   "rules": [
