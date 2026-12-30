@@ -50,10 +50,6 @@ fn phase(sid: &str, (t0, t1): (u64, u64), (make, step): (&str, &str), more: Valu
     row.to_string()
 }
 
-fn unit(name: &str) -> Value {
-    json!({"crate": name, "kind": "lib", "unit": "u", "content": name})
-}
-
 // THE KNOWN CASE, 150 s: what each second was is said beside it.
 fn known_case() -> String {
     let edit = json!({"file_path": "/karo/b/rust/gate/src/a.rs"});
@@ -125,22 +121,21 @@ fn steps_of_it() -> String {
     let one = |span, make: &str, step: &str, run: u64| {
         phase("s1", span, (make, step), json!({"run": run}))
     };
-    let build = |span, make: &str, run: u64, compiled: u64, units: &[&str]| {
-        let units: Vec<Value> = units.iter().map(|u| unit(u)).collect();
+    let build = |span, make: &str, run: u64, compiled: u64| {
         phase(
             "s1",
             span,
             (make, "build"),
-            json!({"run": run, "compiled": compiled, "units": units}),
+            json!({"run": run, "compiled": compiled}),
         )
     };
     [
-        // another builder compiled `far` before
+        // another builder's build
         phase(
             "s9",
             (1, 2),
             (test, "build"),
-            json!({"run": 90, "compiled": 1, "units": [unit("far")]}),
+            json!({"run": 90, "compiled": 1}),
         ),
         // 45-47 no step, 47-48, 48-50 no step, 50-55 a slot, 55-60 the cache, 60-90 compiling, 90-92 the cache, 92-100 tests, 100-103, 103-105 none
         one((47, 48), test, "run-start", 1),
@@ -151,16 +146,18 @@ fn steps_of_it() -> String {
             (test, "shared-build"),
             json!({"run": 1, "hits": 1}),
         ),
-        build((60, 90), test, 1, 3, &["near", "mid"]),
+        build((60, 90), test, 1, 3),
         one((92, 100), test, "test", 1),
         one((100, 103), test, "run-keep", 1),
         // another run's, beside; its end names no step
         one((60, 62), checks, "format", 2),
         one((40, 100), test, "end", 1),
-        // 110-112 formatting, with 111-114 a second step beside it; 115-125 compiling again, and what another had made
+        // 110-112 formatting, with 111-114 a second step beside it; 115-125 compiling
         one((110, 112), checks, "format", 3),
         one((111, 114), checks, "unwired", 3),
-        build((115, 125), checks, 3, 2, &["near", "far"]),
+        // the cache's step begins as the build does, and is no second build
+        one((115, 125), checks, "shared-build", 3),
+        build((115, 125), checks, 3, 2),
         // a step no list names
         one((130, 132), checks, "odd:part", 4),
         one((134, 137), done, "base", 5),
@@ -218,24 +215,36 @@ impl World {
         );
     }
 
-    fn ask(&self, args: &[&str], sizes: Sizes) -> Reply {
+    fn ask(&self, args: &[&str], sizes: Sizes<'_>) -> Reply {
         let root = self.dir.join("root").display().to_string();
         let args: Vec<String> = [&["--root", &root], args]
             .concat()
             .iter()
             .map(|a| (*a).to_owned())
             .collect();
-        cli(&args, NOW, &self.dir.join("home"), sizes)
+        let again = &recompiled;
+        cli(&args, NOW, &self.dir.join("home"), Asked { sizes, again })
     }
 
     // The full report, as the page is made from it.
-    fn full(&self, sizes: Sizes) -> String {
+    fn full(&self, sizes: Sizes<'_>) -> String {
         let home = self.dir.join("home");
         let homes = (home.join(".claude/projects"), home.as_path());
         let root = self.dir.join("root");
-        let got = run(&root, ("24h", ""), (&homes.0, homes.1), sizes, NOW).unwrap();
+        let again = &recompiled;
+        let asked = Asked { sizes, again };
+        let got = run(&root, ("24h", ""), (&homes.0, homes.1), asked, NOW).unwrap();
         got.full.unwrap()
     }
+}
+
+// What the known case's second build compiled again, of the two days and more before NOW; no other build has any.
+fn recompiled(common: &Path, (since, until): (f64, f64)) -> Result<Again, String> {
+    assert!(common.join("karo-events").is_dir() && until - since > 200_000.0);
+    let one = |sid: &str, at: u64, kinds| ((sid.to_owned(), utc(T0 + at)), kinds);
+    let its = [(1, 35.0), (2, 0.5), (3, 9.0)];
+    let another = one("s9", 1, [(50, 500.0); 3]);
+    Ok(Again::from([one("s1", 115, its), another]))
 }
 
 fn no_sizes(
@@ -420,7 +429,9 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
         "| crates compiled, a crate twice counted twice | 4 | - |\n| crates fetched ready-made from the shared cache | 1 | - |\n",
         "| handing in | 8.0 s | - |\n| reading and writing code | 45.0 s | - |\n",
         "| lines of code | 30 | - |\n| lines of tests | 40 | - |\n| lines not code | 5 | - |\n",
-        "| NEEDLESS: crates compiled again by the same task, unchanged | 1 | - |\n| NEEDLESS: crates another builder had",
+        "| CHANGED UNDER: crates compiled again, a library under them having changed | 3 | - |\n| CHANGED UNDER: time compiling them, each crate's own added up | 9.0 s |",
+        "| NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged | 1 | - |\n| NEEDLESS: time compiling them again, each crate's own added up | 35.0 s |",
+        "the shared cache not serving them (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder's tree had, each crate's own added up | 0.5 s |",
         "## F494.T1 (a tool), 2 min 30 s (",
         "## F494.T2, 9 min 0 s (its commits not found)\n\nWhat it took:\n\n* 5 turns\n* 6.00 million tokens\n* 2.00 points of the week\n\n\
          No transcript of its builder is found, so it cannot be told.\n",
@@ -431,6 +442,7 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
     put(&w.common().join("karo-events/494.jsonl"), "");
     let got = w.full(&some_sizes);
     assert!(got.contains("| compiles | 0 | - |\n| compiling") && !got.contains("NEEDLESS"));
+    assert!(!got.contains("CHANGED UNDER"));
 }
 
 // Two builders of one task, the second 68 s after the first, over commands of every kind.

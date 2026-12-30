@@ -2,6 +2,7 @@
 // a category; and what a build compiled and what it fetched ready-made.
 
 use std::collections::{BTreeSet, HashMap};
+use std::ops::AddAssign;
 
 use serde_json::Value;
 
@@ -22,8 +23,8 @@ pub struct Step {
     // The crates it was asked of, and its exit code.
     pub crates: Vec<String>,
     pub code: i64,
-    // Each crate compiled, by its unit and its content.
-    pub units: Vec<(String, String)>,
+    // When it began, as its line writes it.
+    pub began: String,
 }
 
 impl Step {
@@ -50,11 +51,6 @@ pub fn step(line: &str) -> Option<(String, Step)> {
     if row["ev"] != "Phase" || name == WHOLE {
         return None;
     }
-    let units = row["units"].as_array().into_iter().flatten();
-    let units = units.filter(|u| u["content"].is_string()).map(|u| {
-        let key = [text(u, "kind"), text(u, "unit"), text(u, "content")];
-        (key.join(" "), text(u, "crate"))
-    });
     let step = Step {
         span: (at("t0")?, at("t1")?),
         step: name,
@@ -70,7 +66,7 @@ pub fn step(line: &str) -> Option<(String, Step)> {
             .filter_map(|c| Some(c.as_str()?.to_owned()))
             .collect(),
         code: row["code"].as_i64().unwrap_or(0),
-        units: units.collect(),
+        began: text(&row, "t0"),
     };
     Some((text(&row, "sid"), step))
 }
@@ -92,67 +88,61 @@ pub fn of<'a>(all: &'a Steps, agent: &Agent) -> Vec<&'a Step> {
     own
 }
 
+// Crates, and the seconds they took to compile.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Took(pub u64, pub f64);
+
+impl AddAssign<(u64, f64)> for Took {
+    fn add_assign(&mut self, (crates, secs): (u64, f64)) {
+        *self = Self(self.0 + crates, self.1 + secs);
+    }
+}
+
+// What each build compiled again, by the session that ran it and when it began: needlessly, its own tree having had it, then another; and
+// since a library under it had changed (`karo_gate_pace`'s `recompiled`).
+pub type Again = HashMap<(String, String), [(u64, f64); 3]>;
+
 // What a task's builds came to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct Built {
     pub compiles: u64,
     pub crates: u64,
     // Crates the shared cache had ready.
     pub fetched: u64,
-    // Crates compiled again, the unit and its content the same.
-    pub again: u64,
-    // Crates compiled that another builder had made before, the shared cache not having served them; at least so many.
-    pub missed: u64,
+    // Crates compiled needlessly, their own tree having made them from all the same.
+    pub again: Took,
+    // Libraries compiled that another tree had made from all the same, the shared cache not having served them; at least so many.
+    pub missed: Took,
+    // Crates compiled again since a library under them had changed.
+    pub under: Took,
     pub tests: u64,
 }
 
-// Who compiled each unit first, and when it was done.
-pub type First<'a> = HashMap<&'a str, (f64, &'a str)>;
-
-pub fn first(all: &Steps) -> First<'_> {
-    let mut out: First = HashMap::new();
-    for (sid, step) in all
-        .iter()
-        .flat_map(|(sid, of)| of.iter().map(move |s| (sid, s)))
-    {
-        for (unit, _) in &step.units {
-            let one = out.entry(unit).or_insert((step.span.1, sid));
-            if step.span.1 < one.0 {
-                *one = (step.span.1, sid);
-            }
-        }
-    }
-    out
-}
-
 // `steps`, each with the session that ran it.
-pub fn built(steps: &[(&str, &Step)], first: &First) -> Built {
+pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
     let mut out = Built::default();
-    let (mut seen, mut tests) = (BTreeSet::new(), BTreeSet::new());
-    let mut runs: HashMap<Option<u64>, [u64; 3]> = HashMap::new();
+    let mut tests = BTreeSet::new();
+    let mut runs: HashMap<Option<u64>, [u64; 2]> = HashMap::new();
     for (sid, s) in steps {
-        let others = s.units.iter().filter(|(unit, _)| {
-            let made = first.get(unit.as_str());
-            made.is_some_and(|(at, by)| *at <= s.span.0 && by != sid)
-        });
         let of = runs.entry(s.run).or_default();
-        *of = [
-            of[0] + s.compiled,
-            of[1] + s.hits,
-            of[2] + others.map(|_| 1).sum::<u64>(),
-        ];
+        *of = [of[0] + s.compiled, of[1] + s.hits];
         if s.is_build() && s.compiled > 0 {
             out.compiles += 1;
         }
-        let known = |u: &&(String, String)| !seen.insert(u.0.clone());
-        out.again += s.units.iter().filter(known).map(|_| 1).sum::<u64>();
+        // the shared cache's step may begin as its build does
+        let build = s.is_build() || s.step == "tool-build";
+        let key = build.then(|| ((*sid).to_owned(), s.began.clone()));
+        if let Some([own, others, under]) = key.and_then(|k| again.get(&k)) {
+            out.again += *own;
+            out.missed += *others;
+            out.under += *under;
+        }
         if s.step.starts_with("test") {
             // a run of several crates' tests is one
             tests.insert(s.run.map_or(s.span.0.to_bits(), |r| r));
         }
     }
-    for [compiled, hits, others] in runs.into_values() {
-        out.missed += others.saturating_sub(hits);
+    for [compiled, hits] in runs.into_values() {
         out.fetched += hits.min(compiled);
         out.crates += compiled.saturating_sub(hits);
     }

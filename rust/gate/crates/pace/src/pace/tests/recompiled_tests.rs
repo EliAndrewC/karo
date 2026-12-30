@@ -1,0 +1,159 @@
+// What was compiled again, needlessly or since a library under it had changed: a low crate, a top one on it, whose tests stand on a kit too.
+
+use serde_json::{json, Value};
+
+use super::super::recompiled::{recompiled, Kinds};
+use super::{time, unit, World, T0};
+
+// A build of a session: the task, the tree, the step and the crates made.
+type Built<'a> = (&'a str, &'a str, &'a str, Vec<Value>);
+
+const NONE: Kinds = [(0, 0.0); 3];
+
+fn lib(name: &str, text: &str, secs: f64) -> Value {
+    unit(name, text, "opt 0", secs, "none")
+}
+
+fn tests(name: &str, text: &str, secs: f64) -> Value {
+    let mut u = lib(name, text, secs);
+    u["kind"] = json!(format!("test-lib-{name}"));
+    u
+}
+
+fn served(mut u: Value) -> Value {
+    u["served"] = json!(true);
+    u
+}
+
+// What the last of `builds`, two minutes apart, compiled again.
+fn last(tag: &str, builds: &[Built]) -> Kinds {
+    last_after(tag, builds, 2)
+}
+
+// The same where each began `apart` minutes after the one before, a build taking one.
+fn last_after(tag: &str, builds: &[Built], apart: u32) -> Kinds {
+    let w = World::new(tag);
+    let kit = "[package]\nname = \"karo_kit\"\n";
+    w.file("rust/shared/kit/Cargo.toml", kit);
+    let top = "[package]\nname = \"karo_over\"\n\n[dependencies]\nkaro_under = { path = \"../under\" }\nserde = \"1\"\n\n[dev-dependencies]\nkaro_kit = { path = \"../kit\" }\n";
+    w.file("rust/shared/over/Cargo.toml", top);
+    let under = "[package]\nname = \"karo_under\"\n";
+    w.file("rust/shared/under/Cargo.toml", under);
+    w.commit("the crates");
+    for (n, (task, tree, step, units)) in (1..).zip(builds) {
+        let more = json!({"units": units, "sid": format!("s{n}")});
+        w.line((task, tree), step, apart * n, &more);
+    }
+    let span = (time("2026-12-25T00:00:00Z"), time(T0));
+    let got = recompiled(&w.place.common, span).unwrap();
+    let sid = format!("s{}", builds.len());
+    let mut of = got.iter().filter(|((s, _), _)| *s == sid);
+    of.next().map_or(NONE, |(_, kinds)| *kinds)
+}
+
+fn over(low: &str) -> Vec<Value> {
+    vec![lib("karo_under", low, 5.0), lib("karo_over", "o", 40.0)]
+}
+
+// THE FAULT OF 2026-12-30 (S3106): S2431's crates called needless since their own text was the old one, though a library under them had
+// changed. Catches that, one compiled again over all the same passed as due, and one that the cache served counted.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_crate_over_a_changed_library_is_not_needless_and_is_told_apart() {
+    let first = ("S1", "b2", "build", over("a"));
+    let of = |tag, then| last(tag, &[first.clone(), ("S1", "b2", "build", then)]);
+    assert_eq!(
+        of("again-under", over("b")),
+        [(0, 0.0), (0, 0.0), (1, 40.0)]
+    );
+    assert_eq!(of("again-same", over("a")), [(2, 45.0), (0, 0.0), (0, 0.0)]);
+    let all = over("a").into_iter().map(served).collect();
+    assert_eq!(of("again-served", all), NONE);
+    // another task's in the same tree is no crate of this one's compiled again, but it is there
+    let another = ("S9", "b2", "build", over("a"));
+    let then = |low| [another.clone(), ("S1", "b2", "build", over(low))];
+    assert_eq!(last("again-other", &then("b")), NONE);
+    assert_eq!(last("again-stood", &then("a"))[0], (2, 45.0));
+}
+
+// Catches the text of a library under a crate read from its tests, whose change makes no library again, and one that a tool's build made
+// again not seen: two of the four crates left on 2026-12-30 were of that kind.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_libraries_under_a_crate_are_those_its_tree_last_made() {
+    let first = ("S1", "b2", "build", over("a"));
+    let top = || ("S1", "b2", "build", vec![lib("karo_over", "o", 40.0)]);
+    let its_tests = ("S1", "b2", "build", vec![tests("karo_under", "b", 9.0)]);
+    let got = last("again-tests", &[first.clone(), its_tests, top()]);
+    assert_eq!(got, [(1, 40.0), (0, 0.0), (0, 0.0)]);
+    let tool = ("S1", "b2", "tool-build", vec![lib("karo_under", "b", 9.0)]);
+    let got = last("again-tool", &[first, tool, top()]);
+    assert_eq!(got, [(0, 0.0), (0, 0.0), (1, 40.0)]);
+}
+
+// Catches a program or tests whose text went to another and back called needless, which no cache keeps, where a library's is; and tests held
+// by what the crate alone stands on.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn tests_are_needless_only_where_the_tree_still_held_them() {
+    let go = |of: fn(&str, &str, f64) -> Value, texts: &[&str]| -> Vec<Built<'static>> {
+        let one = |t: &&str| ("S1", "b2", "build", vec![of("karo_over", t, 7.0)]);
+        texts.iter().map(one).collect()
+    };
+    assert_eq!(last("again-back", &go(tests, &["a", "b", "a"])), NONE);
+    assert_eq!(last("again-held", &go(tests, &["a", "a"]))[0], (1, 7.0));
+    assert_eq!(last("again-lib", &go(lib, &["a", "b", "a"]))[0], (1, 7.0));
+    let kit = |text| vec![lib("karo_kit", text, 1.0), tests("karo_over", "a", 7.0)];
+    let both = [
+        ("S1", "b2", "build", kit("k")),
+        ("S1", "b2", "build", kit("l")),
+    ];
+    assert_eq!(last("again-kit", &both), [(0, 0.0), (0, 0.0), (1, 7.0)]);
+}
+
+// Catches a library that another tree had, the cache not serving it, left out; one counted whose tree tells nothing of a library under it,
+// so that nobody can say; and another's tests, which no cache keeps.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_library_another_tree_had_is_told_where_it_was_surely_the_same() {
+    let there = || ("S9", "b1", "build", over("a"));
+    let here = |units| ("S1", "b2", "build", units);
+    let got = last("again-there", &[there(), here(over("a"))]);
+    assert_eq!(got, [(0, 0.0), (2, 45.0), (0, 0.0)]);
+    // promotion's lines name a library's kind by one word, and no seconds
+    let mut bare = over("a");
+    for u in &mut bare {
+        u["kind"] = json!("lib");
+        u["secs"] = json!(null);
+    }
+    let promoted = [("", "check", "build", bare), here(over("a"))];
+    assert_eq!(last("again-bare", &promoted)[1], (2, 45.0));
+    let alone = here(vec![lib("karo_over", "o", 40.0)]);
+    assert_eq!(last("again-untold", &[there(), alone]), NONE);
+    // one whose build there had not ended is no kept result yet
+    let w = [there(), here(over("a"))];
+    assert_eq!(last_after("again-beside", &w, 0), NONE);
+    let its = |tree| ("S1", tree, "build", vec![tests("karo_under", "a", 9.0)]);
+    assert_eq!(last("again-its", &[its("b1"), its("b2")]), NONE);
+}
+
+// Catches a crate made again for a file from outside it called needless, and one over it too: `lane_flow`'s tests on 2026-12-30, which
+// compile in a gate's script; and a file of its own, though it is written by a longer way, taken for one from outside.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_file_from_outside_a_crate_is_a_new_text() {
+    let for_file = |file: &str| {
+        let mut all = over("a");
+        all[0]["why"] = json!(format!(
+            "file /x/.worktrees/b2/rust/shared/under/src/{file}"
+        ));
+        all
+    };
+    let of = |tag, file| {
+        let then = ("S1", "b2", "build", for_file(file));
+        last(tag, &[("S1", "b2", "build", over("a")), then])
+    };
+    let outside = of("again-out", "../../../../scripts/x.sh");
+    assert_eq!(outside, [(0, 0.0), (0, 0.0), (1, 40.0)]);
+    assert_eq!(of("again-in", "../src/lib.rs")[0], (2, 45.0));
+}

@@ -186,6 +186,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
     },
@@ -214,6 +218,7 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
@@ -270,7 +275,9 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
+    "rust/gate/crates/pace/src/pace/recompiled.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
     "rust/guard/shared/lane_facts/src/short_reads.rs",
     "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
     "scripts/make/measure.mk"
@@ -294,11 +301,19 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2120"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2351"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2421"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2431"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -371,6 +386,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3105"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3106"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -490,6 +509,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2431"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2619"
     },
     {
@@ -535,6 +558,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3105"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3106"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -960,7 +987,7 @@
   "rules": [
     {
       "file": ".tooling/logs/review-ledger/2026-12-193.md",
-      "rule": "TASK_USAGE_LOGGED.ttt_"
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "docs/instructions/builder/common.md",
@@ -1203,7 +1230,15 @@
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {

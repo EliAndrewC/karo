@@ -42,6 +42,7 @@ pub mod mends;
 pub mod minutes;
 pub mod page;
 pub mod promotion;
+pub mod recompiled;
 pub mod refused;
 pub mod settings;
 pub mod slower;

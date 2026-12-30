@@ -27,6 +27,7 @@ mod before_tests;
 mod changed_tests;
 mod held_off_tests;
 mod minutes_tests;
+mod recompiled_tests;
 mod slower_tests;
 mod small_tests;
 mod starts_tests;

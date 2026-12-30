@@ -31,6 +31,21 @@ fn same(a: &Below<'_>, b: &Below<'_>) -> bool {
     a.iter().all(|(c, text)| b.get(c).is_none_or(|t| t == text))
 }
 
+// The crates as they stood in each task's tree, by the tree and the task: only those whose builds told of more than `tree` does.
+pub(super) fn as_they_stood<'a>(
+    lines: &'a [Line],
+    tree: &Crates,
+) -> HashMap<(&'a str, &'a Option<String>), Crates> {
+    let mut works: HashMap<_, Vec<&Line>> = HashMap::new();
+    for l in lines {
+        works.entry((l.tree(), &l.task)).or_default().push(l);
+    }
+    let built = works
+        .into_iter()
+        .filter_map(|(work, of)| Some((work, tree.as_built(of.into_iter())?)));
+    built.collect()
+}
+
 impl<'a> Before<'a> {
     // Of all that `lines`, the oldest first, compiled.
     #[must_use]
@@ -38,14 +53,7 @@ impl<'a> Before<'a> {
         let mut done: HashMap<_, Vec<_>> = HashMap::new();
         let mut below = HashMap::new();
         let mut trees: HashMap<&str, BTreeMap<&str, &str>> = HashMap::new();
-        let mut works: HashMap<_, Vec<&Line>> = HashMap::new();
-        for l in lines {
-            works.entry((l.tree(), &l.task)).or_default().push(l);
-        }
-        let built = works
-            .into_iter()
-            .filter_map(|(work, of)| Some((work, tree.as_built(of.into_iter())?)));
-        let built: HashMap<_, Crates> = built.collect();
+        let built = as_they_stood(lines, tree);
         let mut under = HashMap::new();
         for l in lines.iter().filter(|l| l.is("build")) {
             let its = built.get(&(l.tree(), &l.task));

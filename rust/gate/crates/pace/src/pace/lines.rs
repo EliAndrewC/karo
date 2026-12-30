@@ -106,6 +106,12 @@ impl Unit {
         self.content.as_deref()
     }
 
+    // The seconds it was compiled in: none where the shared cache served it.
+    #[must_use]
+    pub fn compiled(&self) -> Option<f64> {
+        self.secs().filter(|_| !self.served)
+    }
+
     fn secs(&self) -> Option<f64> {
         self.secs.filter(|s| *s > 0.0)
     }
@@ -183,6 +189,17 @@ impl Line {
     #[must_use]
     pub fn asked(&self) -> Vec<String> {
         self.crates.iter().map(|c| format!("{c}/")).collect()
+    }
+
+    // When it began, as it is written.
+    #[must_use]
+    pub fn began(&self) -> &str {
+        &self.t0
+    }
+
+    // Every crate it names, those with no seconds too.
+    pub fn every(&self) -> impl Iterator<Item = &Unit> {
+        self.units.iter()
     }
 
     // The tree it ran in.

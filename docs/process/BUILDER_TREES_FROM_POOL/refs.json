@@ -205,6 +205,8 @@
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -1895,6 +1897,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use karo_gate_core::Reply;
 use karo_gate_measure::measure::usage_log::report::{busy_spend, rate, ttt};
 use karo_gate_measure::{measure, preflight};
-use karo_gate_pace::pace::{self, changed};
+use karo_gate_pace::pace::{self, changed, recompiled};
 use karo_gate_split::{count, rename, taken};
 use karo_gate_tree::top;
 
@@ -48,10 +48,14 @@ pub fn arm(verb: &str) -> Option<Arm> {
             Some((word, rest)) if word == "busy-spend" => {
                 busy_spend::cli(rest, measure::now_secs(), &changed::changed)
             }
-            // the report of the finished tasks' time, turns and tokens, whose sizes `pace` reads
+            // the report of the finished tasks' time, turns and tokens, whose sizes and needless compiles `pace` reads
             Some((word, rest)) if word == "ttt" => {
                 let home = PathBuf::from(karo_text::env::var("HOME"));
-                ttt::cli(rest, measure::now_secs(), &home, &changed::sizes)
+                let asked = ttt::Asked {
+                    sizes: &changed::sizes,
+                    again: &recompiled::recompiled,
+                };
+                ttt::cli(rest, measure::now_secs(), &home, asked)
             }
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),

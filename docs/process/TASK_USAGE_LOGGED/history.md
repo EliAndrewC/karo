@@ -149,3 +149,17 @@
 - **Rejected**: whatever lies inside a longer step's time told as its part: 21,745 test runs of 2026-12-28 to 30 stood so inside another's,
   each of another crate.
 - **Reopens**: a look's miss on any of the three figures of the S3105 trigger.
+
+## 2026-12-30: a compile that was needed is not called needless (S3106)
+
+- **Weighed**: a further attempt after S2888, not enough because a plain bug: its two NEEDLESS rows held a crate by its own text alone, so one compiled
+  since a library under it had changed counted, and one the shared cache served. The GM, of 41 at the greatest: "these numbers look REALLY bad". S2120
+  had mended the same fault in `make pace` on 2026-12-27, and `make ttt` was written after it without that.
+- **Taken**: `ttt_told_one_way`: a crate is held by its own text and those of every library under it, as its tree last made them, a tool's build
+  among them and a change of tests alone left out. S2431's 41: 16 compiled over a changed `event_log`, 8 served, 1 whose text went and came
+  back, 16 needless (11.6 s). Seconds stand beside crates, and what a changed library cost has a row of its own.
+- **Taken**: those 16 are left. One run asked with `FRESH=1`, for a profiler, made them, and `BUILDER_TREES_FROM_POOL.comments_compile_nothing` has it compile
+  every file whose comments moved. Of 14 tasks it is the one with a needless compile that has any seconds.
+- **Rejected**: `FRESH=1` held to the crates it is asked of: a red run sends a builder to it for the true line numbers of the crates below too.
+- **Rejected**: tests that another builder's tree had counted as missed: no cache keeps a test program.
+- **Reopens**: a needless row at 10 s or more a task in the middle, or a look's miss on any of the three figures of the S3106 trigger.

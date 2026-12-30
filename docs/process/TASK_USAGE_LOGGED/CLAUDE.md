@@ -34,5 +34,7 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   taking over is a line of its own. Every step of the told tasks is in the page whose path it ends with, for finding a cause, in the same form and words, each
   small one a bullet with its own time. No line says that time was not logged: a command is told as itself, a call of several by the part that ran, and what is
   left by the steps before and after it, its share told at the end. It names each task whose work the log lacks.
+  A compile is called needless only where the crate, and every library under it, was the same as one its tree or another builder's had; one
+  compiled again since a library under it changed is told on a row of its own, and one the shared cache served on neither. Each row has its seconds.
 
 Nothing here refuses a call, so there is no escape.

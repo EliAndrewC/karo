@@ -12,7 +12,8 @@
 // is an "other": what is left past the last row, under [`REST`] of its stretch, is named in one line. Under each, the answers to question 13
 // of `docs/process/question-lists/speed-ups.md`.
 //
-// NEEDLESS COMPILES have rows of their own only where there is one.
+// NEEDLESS COMPILES have rows of their own only where there is one, and so have those of a crate again since a library under it had changed,
+// which are none (S3106).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -35,6 +36,7 @@ use crate::Reply;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
+pub use steps::Again;
 use steps::{Built, Steps};
 use story::{Answers, Rows, Side, Stretch};
 
@@ -60,6 +62,16 @@ const FEW: usize = 4;
 // Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
 pub type Sizes<'a> =
     &'a dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>;
+
+// What each build since the first time and until the second compiled again (`karo_gate_pace`'s `recompiled`).
+pub type Recompiled<'a> = &'a dyn Fn(&Path, (f64, f64)) -> Result<Again, String>;
+
+// What this report asks of `karo_gate_pace`, which it is not built on: a change there would compile seventeen crates more.
+#[derive(Clone, Copy)]
+pub struct Asked<'a> {
+    pub sizes: Sizes<'a>,
+    pub again: Recompiled<'a>,
+}
 
 // One of a task's builders, told.
 struct Builder {
@@ -168,8 +180,12 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
     let built = |f: fn(&Built) -> u64| move |w: &Whole| told(w, count(f(&w.built)));
     let (compiles, crates) = (built(|b| b.compiles), built(|b| b.crates));
     let (fetched, tests) = (built(|b| b.fetched), built(|b| b.tests));
-    let (again, missed) = (built(|b| b.again), built(|b| b.missed));
-    let columns: [Column; 18] = [
+    let (again, missed) = (built(|b| b.again.0), built(|b| b.missed.0));
+    let under = built(|b| b.under.0);
+    let took = |f: fn(&Built) -> f64| move |w: &Whole| told(w, f(&w.built));
+    let (again_s, missed_s) = (took(|b| b.again.1), took(|b| b.missed.1));
+    let under_s = took(|b| b.under.1);
+    let columns: [Column; 22] = [
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(float(w.task.sum.turns))),
         ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
@@ -186,8 +202,12 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         ("lines of code", plain, &|w| size(w, 1)),
         ("lines of tests", plain, &|w| size(w, 2)),
         ("lines not code", plain, &|w| size(w, 3)),
-        (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again by the same task, unchanged"), plain, &again),
-        (of("NEEDLESS: crates another builder had", "NEEDLESS: crates another builder had compiled already, the shared cache not serving them (at least)"), plain, &missed),
+        (of("CHANGED UNDER: crates compiled again", "CHANGED UNDER: crates compiled again, a library under them having changed"), plain, &under),
+        (of("CHANGED UNDER: time compiling them", "CHANGED UNDER: time compiling them, each crate's own added up"), clock, &under_s),
+        (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged"), plain, &again),
+        (of("NEEDLESS: time compiling them again", "NEEDLESS: time compiling them again, each crate's own added up"), clock, &again_s),
+        (of("NEEDLESS: crates another builder had", "NEEDLESS: libraries another builder's tree had, every library under them the same, the shared cache not serving them (at least)"), plain, &missed),
+        (of("NEEDLESS: time compiling what another had", "NEEDLESS: time compiling what another builder's tree had, each crate's own added up"), clock, &missed_s),
     ];
     let named: Vec<String> = all.iter().map(|w| calls::short(&w.name, 60)).collect();
     let mut heads = vec!["each task"];
@@ -201,7 +221,10 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         let mut each: Vec<f64> = all.iter().filter_map(of).collect();
         each.sort_by(f64::total_cmp);
         let none = each.last().is_none_or(|most| *most <= 0.0);
-        if name.starts_with("NEEDLESS") && none {
+        let only_where_any = ["NEEDLESS", "CHANGED UNDER"]
+            .iter()
+            .any(|w| name.starts_with(w));
+        if only_where_any && none {
             continue;
         }
         if all.len() < FEW {
@@ -603,8 +626,8 @@ fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
     rest.trim_start().strip_prefix('"')?.split('"').next()
 }
 
-// The steps the event logs under `common` hold since `since` of the sessions `sids`, and every build that says what it compiled, whoever's;
-// and when each call of theirs began. The other lines, nine in ten, are never parsed.
+// The steps the event logs under `common` hold since `since` of the sessions `sids`, and when each call of
+// theirs began. The other lines, nine in ten, are never parsed.
 fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> (Steps, Logged) {
     let (mut by, mut calls) = (Steps::new(), Logged::default());
     each(common, since, TAIL, &mut |text| {
@@ -615,7 +638,7 @@ fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> (Steps, Logged)
                 own.push_str(l);
                 own.push('\n');
             }
-            let phase = held(l, "\"ev\":") == Some("Phase") && (ours || l.contains("\"content\""));
+            let phase = ours && held(l, "\"ev\":") == Some("Phase");
             if let Some((sid, step)) = phase.then(|| steps::step(l)).flatten() {
                 if step.span.1 >= since {
                     by.entry(sid).or_default().push(step);
@@ -681,7 +704,7 @@ fn whole<'a>(
     task: &'a Task,
     index: &Index,
     (steps, calls): &(Steps, Logged),
-    (first, helps): (&steps::First, &names::Helps),
+    (again, helps): (&Again, &names::Helps),
 ) -> Whole<'a> {
     let (feature, ids) = key(task);
     let found = index.of(&feature, &ids);
@@ -711,7 +734,7 @@ fn whole<'a>(
         title: String::new(),
         points: None,
         size: None,
-        built: steps::built(&own, first),
+        built: steps::built(&own, again),
         builders,
         files: found.iter().map(|f| f.0.clone()).collect(),
     }
@@ -729,7 +752,7 @@ fn run(
     root: &Path,
     (since, until): (&str, &str),
     homes: (&Path, &Path),
-    sizes: Sizes,
+    asked: Asked,
     now: u64,
 ) -> Result<Report, String> {
     let common = common_of(root)?;
@@ -799,13 +822,13 @@ fn run(
     let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
     let sids: BTreeSet<String> = found.map(|(p, _)| super::super::read::session(p)).collect();
     let logs = logged(&common, lo - BACK_S, &sids);
-    let first = steps::first(&logs.0);
-    let of_size = sizes(&common, &iso_of(lo - BACK_S), &keys)?;
+    let again = (asked.again)(&common, (lo - BACK_S, hi))?;
+    let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);
     let mut all: Vec<Whole> = known
         .iter()
-        .map(|t| whole(t, &index, &logs, (&first, &helps)))
+        .map(|t| whole(t, &index, &logs, (&again, &helps)))
         .collect();
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
@@ -921,9 +944,9 @@ fn run(
     })
 }
 
-// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `sizes` finding what the tasks changed.
+// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `asked` finding what the tasks changed and compiled again.
 #[must_use]
-pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
+pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
     let specs = ["--since", "--until", "--root"].map(Spec::value);
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
@@ -938,7 +961,7 @@ pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
         Path::new(p.text("--root", ".")),
         window,
         (&homes.0, &homes.1),
-        sizes,
+        asked,
         now,
     ) {
         Ok(got) => {
