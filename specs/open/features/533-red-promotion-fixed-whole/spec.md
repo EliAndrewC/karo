@@ -2,13 +2,14 @@
 
 **Approved**: the GM, 2026-12-30, "I would indeed like this filed as a feature"
 
-**Status**: Filed, NOT STARTED. No task is built until the GM says the work starts: "file the feature first, and then we will talk about whether to pull it in or not".
+**Status**: Started. The GM, 2026-12-30: "I think it is worth working now, so please start it." At 94% they are to be told how close it is to done, and whether
+it can be completed in the time there is.
 
 **Created**: 2026-12-30
 
 **Affects**: tooling
 
-**Input**: `request.md`, both sections, which rule; `agreed.md`, the process as agreed and the measurements.
+**Input**: `request.md`, every section, which rule; `agreed.md`, the process as agreed and the measurements.
 
 ## Why
 
@@ -30,20 +31,22 @@ Out:
 ## Point 1: a red takes the whole of `staging`, once
 
 The GM: "the fixer should always pull in the latest staging as the first thing it does"; and, against pulling as it goes, "more tasks arrive faster than we
-can compile and iterate on fixing them, which would starve our promotion".
+can compile and iterate on fixing them, which would starve our promotion". On the red of 2026-12-30: better "if we had failed fast, spun up a fix-it task, and then
+just had a builder get it working".
 
 - **FR-001**: When a promotion is red, no part of its set is run to find which change caused it, and no change is ejected by the runner.
-- **FR-002**: The whole of `staging` as it then stands, commits never tested among it, is taken into one tree, and promotion's checks run on it.
+- **FR-002**: One fix-up builder starts at the red. It first takes the whole of `staging` as it then stands, commits never tested among it, into one tree, and
+  runs promotion's checks on it itself. No run of the whole that nobody works beside comes before it.
 - **FR-003**: `staging` is taken once for each red. What lands on it later waits for the next promotion, a merge conflict included, and no other promotion
   starts until this one ends. Hand-ins to `staging` go on meanwhile.
-- **FR-004**: Where the checks on that tree are green, it goes onto `develop` by Point 3 and no builder is started. (GUESS, the session's.)
+- **FR-004**: Withdrawn 2026-12-30 (a green rerun with no builder, the session's guess).
 
 ## Point 2: one builder gets the whole of it working
 
 The GM: the fix-up "should, as part of its work, just run whatever checks in an efficient way where we're not rerunning things that already passed, unless the
 underlying code changed that is relevant to that check".
 
-- **FR-005**: Where that tree is red, one fix-up builder works in it and mends every red, whichever change brought it.
+- **FR-005**: The builder works in that tree and mends every red, whichever change brought it.
 - **FR-006**: The builder runs promotion's own checks there. One that has passed runs again only where the code it rests on has changed since, by the memory of
   greens promotion already keeps. None is skipped for any other reason.
 
@@ -54,8 +57,7 @@ merge conflicts there, and then those resolved merge conflicts will get tested i
 
 - **FR-007**: Nothing reaches `develop` until every check promotion asks is green on the tree. It is then merged onto `develop` with no second promotion.
 - **FR-008**: A conflict in that merge, which the GM expects never to see ("should always be a clean merge"), is resolved there by the builder.
-- **FR-009**: `develop` is then merged into `staging`, and the builder resolves the conflicts there. Where no builder was started (FR-004), one is started for a
-  conflict alone.
+- **FR-009**: `develop` is then merged into `staging`, and the builder resolves the conflicts there.
 - **FR-010**: Where `staging` then holds anything `develop` lacks, new work or a resolved conflict, the next promotion begins.
 
 ## Point 4: a commit that is wrong is taken out by the builder
@@ -72,17 +74,16 @@ fix-up builder's checklist".
 The GM: "probably assembled from maybe a combination of other checklists", and "some of it is probably specific to what it is doing".
 
 - **FR-013**: This builder has a checklist of its own. It points to what already stands (`docs/instructions/builder/common.md`, `fix.md`, and what fits of
-  validation's `fixup.md`) and writes out only what is its own: FR-005 to FR-009 and FR-011.
+  validation's `fixup.md`) and writes out only what is its own: FR-002, FR-005 to FR-009 and FR-011.
 
 ## Success Criteria
 
 - **SC-001**: Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change ejected by the runner, and no second
   promotion of a fixed tree.
-- **SC-002**: Over the same 20, the middle time from a red to `develop` moving is at most `30 minutes` (GUESS, a target). Before, from a red to the next
-  promotion of anything: 24.3 minutes in the middle over all reds, 130.1 at the 90th percentile, 15 to 16 where a change was ejected and 35 where none was
-  (observed 2026-12-30, method: `prom.py` and `prom2.py` over the lane's log). The target is therefore no faster than today's middle, and the report to the
-  GM says so beside the result. The figures go to the GM either way.
-- **SC-003**: Tests show each of: a red then green on the newest `staging`; a builder's fix; a commit taken out; a conflict on the way back into `staging`; a
+- **SC-002**: Over the same 20, the middle time from a red to the whole failed batch on `develop` is at most `30 minutes` (GUESS, a target, to be set below the
+  "before" once that is measured). The "before" is the same time under today's process, from the lane's log, and measuring it is the first task: the figure
+  in `agreed.md` runs only to the next promotion of anything, so it is no like comparison. Both figures go to the GM either way.
+- **SC-003**: Tests show each of: a builder started at the red, on the newest `staging`; its fix; a commit taken out; a conflict on the way back into `staging`; a
   hand-in during a fix-up, left for the next promotion.
 
 ## Choices
@@ -101,8 +102,6 @@ Ours, not the GM's words, each the simpler route:
   `EJECTED_COMMITS_ONE_REPAIR`, `RED_CHANGE_TAKEN_OFF_STAGING`, `RED_CHARGED_TO_ITS_CAUSE`, `LANE_CARRIED_PAST_A_STICK` and `DEPENDENT_WAITS_FOR_REPAIR`, with
   `DEVELOP_KEEPS_TICKED_WORK` to be weighed. This is a first list, from `grep -niE "eject" docs/process/*/CLAUDE.md`; the plan makes the full census, outward
   from promotion's red path in the code.
-
-Open, for the GM: whether and when the work starts.
 
 ## Review history
 
