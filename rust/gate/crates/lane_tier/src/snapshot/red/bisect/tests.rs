@@ -5,7 +5,10 @@ use karo_gate_core::ci::fixtures::commit;
 use super::*;
 
 // A repository whose checkout is its first commit, and the commits after it, one a pair of `files`: each a file and its text.
-fn at_first(tag: &str, files: &[(&str, &str)]) -> (karo_gate_task_tree::told::Told, Vec<String>) {
+pub(super) fn at_first(
+    tag: &str,
+    files: &[(&str, &str)],
+) -> (karo_gate_task_tree::told::Told, Vec<String>) {
     let dir = karo_os::tempdir::TempDir::new(tag);
     let root = dir.path().to_path_buf();
     let dir = karo_gate_task_tree::told::empty(dir, &root);

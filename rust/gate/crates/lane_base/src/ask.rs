@@ -1,11 +1,13 @@
 // A `make` run in a tree for the lane: the environment taken off it, its outcome, and the round arbiter's ask, which both the
 // lane's batches and the correctness tier make.
 
+use std::ffi::OsString;
 use std::fs::File;
 use std::io::{Seek as _, SeekFrom, Write as _};
 use std::os::fd::AsRawFd as _;
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::{Mutex, PoisonError};
 
 use karo_gate_land_base::branches;
 
@@ -105,17 +107,28 @@ fn needed(k: &str) -> bool {
 
 // `c` with none of what its caller's `make` took: [`STRIPPED`], and what of this process's environment is not [`needed`]. Asked of
 // a runner's start and its own replacement, and of each `make`, brief and builder it starts. What the command sets for itself is
-// set after it.
+// set after it. The names to take off are worked out once for each environment met: the tier asks for them at every `make -n` of a step, and a
+// process's environment seldom changes.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 pub fn no_caller_words(c: &mut Command) {
-    no_words_of(c, std::env::vars_os().map(|(k, _)| k));
+    static LAST: Mutex<(Vec<OsString>, Vec<OsString>)> = Mutex::new((Vec::new(), Vec::new()));
+    let names: Vec<OsString> = std::env::vars_os().map(|(k, _)| k).collect();
+    let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
+    if last.0 != names {
+        *last = (names.clone(), taken_off(names));
+    }
+    without(c, &last.1);
 }
 
-// [`no_caller_words`] of a caller whose environment holds `names`.
-pub fn no_words_of(c: &mut Command, names: impl Iterator<Item = std::ffi::OsString>) {
-    for &k in STRIPPED {
-        c.env_remove(k);
-    }
-    for k in names.filter(|k| !needed(&k.to_string_lossy())) {
+// The variables taken off a caller's environment that holds `names`.
+fn taken_off(names: Vec<OsString>) -> Vec<OsString> {
+    let mut off: Vec<OsString> = STRIPPED.iter().map(Into::into).collect();
+    off.extend(names.into_iter().filter(|k| !needed(&k.to_string_lossy())));
+    off
+}
+
+fn without(c: &mut Command, off: &[OsString]) {
+    for k in off {
         c.env_remove(k);
     }
 }

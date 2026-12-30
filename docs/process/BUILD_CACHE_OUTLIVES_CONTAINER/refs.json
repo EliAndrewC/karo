@@ -185,6 +185,10 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "rust/gate/crates/lane_base/src/ask/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines/tests.rs"
     },
     {

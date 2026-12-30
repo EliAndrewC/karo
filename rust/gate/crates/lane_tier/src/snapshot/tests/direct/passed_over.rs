@@ -27,19 +27,14 @@ fn a_blocking_change_that_does_not_apply_keeps_back_no_later_one() {
     handed_in_to(&w, "78-y", "T02", "T02 an ordinary task", "both.txt");
     put(&hand(&w), "both.txt", "x\ny\n");
     let built_on = handed_in_to(&w, "78-y", "T01", BLOCKING, "");
+    handed_in(&w, "T05", "T05 [blocking] again", "fix.txt");
     let l = promoted(&w);
-    assert_eq!(l["pushed"], false, "{l}");
+    assert_eq!(l["pushed"], true, "{l}");
+    assert_eq!(l["picked"], bare_main(&origin));
+    // named, so that the next move knows it
     assert_eq!(l["stuck"], json!([built_on]));
-    for (task, file) in [("T05", "fix.txt"), ("T06", "more.txt")] {
-        handed_in(&w, task, &format!("{task} [blocking] again"), file);
-        let l = promoted(&w);
-        assert_eq!(l["pushed"], true, "{l}");
-        assert_eq!(l["picked"], bare_main(&origin));
-        // still named, so that the next move knows it
-        assert_eq!(l["stuck"], json!([built_on]));
-        let files = main_files(&origin);
-        assert!(files.contains(file) && !files.contains("both.txt"));
-    }
+    let files = main_files(&origin);
+    assert!(files.contains("fix.txt") && !files.contains("both.txt"));
 }
 
 // It would catch a change already found not to apply being tried at each promotion, 356 s for 74 of them, or never again once main moved.
@@ -83,19 +78,21 @@ fn a_blocking_change_the_register_refuses_keeps_back_no_other() {
     handed_in(&w, "T01", BLOCKING, "");
     put(&hand(&w), AGENT, "---\nname: new-check\n---\nmore\n");
     handed_in(&w, "T05", "T05 [blocking] built on it", "");
-    // neither passes: nothing is pushed, and each is named
-    let l = promoted(&w);
-    assert_eq!(l["pushed"], false, "{l}");
-    let why = l["why"].as_str().unwrap();
+    // neither passes: nothing is left to push, and each is named
+    let hand_ins = log::hand_ins(&log::pool(&w.common));
+    let picks: Vec<&log::HandIn> = hand_ins.iter().filter(|h| h.feature != "78").collect();
+    let tree = brought(&w.common, "").unwrap();
+    let made = direct::pick(&tree, &before, &picks, &[]);
+    assert_eq!(made.took.len(), 2);
+    let why = direct::vouched(&tree, &before, &made).unwrap_err();
     for part in [
         "77 T01: audit-register: REFUSED",
         AGENT,
-        "; 77 T05: built on a refused change - left to the batch",
+        "; 77 T05: built on a refused change",
     ] {
         assert!(why.contains(part), "{part}: {why}");
     }
-    assert_eq!(bare_main(&origin), before);
-    // one that passes goes, and the two are named again
+    // one that passes goes, and the two are named
     handed_in(&w, "T06", "T06 [blocking] another", "fix.txt");
     let l = promoted(&w);
     assert_eq!(l["pushed"], true, "{l}");

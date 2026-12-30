@@ -65,7 +65,10 @@ fn a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept() {
         "no_proxy",
     ];
     let mut c = Command::new("make");
-    no_words_of(&mut c, words.iter().chain(&kept).map(Into::into));
+    without(
+        &mut c,
+        &taken_off(words.iter().chain(&kept).map(Into::into).collect()),
+    );
     let removed = |k: &str| c.get_envs().any(|(n, v)| n == k && v.is_none());
     for k in words {
         assert!(removed(k), "{k}");

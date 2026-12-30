@@ -8,10 +8,11 @@ use serde_json::json;
 use super::*;
 use crate::tier::DEVELOP_RED;
 
-// Would catch a red passed over as mended since where git could not say whether its snapshot holds the mend.
+// A mend the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, reaches no next snapshot: the red joins none.
+// Would catch one passed over as mended by such a repair, or where git could not say whether its snapshot holds the mend.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
-fn a_red_joins_a_repair_only_where_git_says_its_snapshot_lacks_it() {
+fn a_red_joins_a_repair_only_where_staging_holds_it_and_git_says_its_snapshot_lacks_it() {
     let dir = karo_os::tempdir::TempDir::new("stands-lacks");
     let root = dir.path().to_path_buf();
     let _dir = karo_gate_task_tree::told::empty(dir, &root);
@@ -40,4 +41,11 @@ fn a_red_joins_a_repair_only_where_git_says_its_snapshot_lacks_it() {
     assert_eq!(joined(&cut), Some(id));
     assert_eq!(joined(&mend), None);
     assert_eq!(joined(&"f".repeat(40)), None);
+    git(&root, &["update-ref", STAGING, &cut]);
+    assert_eq!(joined(&cut), None, "not on staging");
+    git(&root, &["update-ref", STAGING, &mend]);
+    assert!(joined(&cut).is_some());
+    let fields = json!({"batch": "check-2", "change": mend, "repair": "r9", "why": "red"});
+    crate::log::append(&common, &utc_now(), "eject", &fields).unwrap();
+    assert_eq!(joined(&cut), None, "ejected since");
 }

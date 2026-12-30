@@ -1,27 +1,23 @@
-// Whether a run with one change left out shows less red than the whole one: only where each red unit names a case, since a unit with
-// none may hide the case that is missing.
+// One change taken out of a prefix, or none where a later one edits what it adds.
 
-use super::{cases, fewer};
-
-const UNIT: &str = "rust/gate/crates/checks test";
+use super::super::tests::at_first;
+use super::*;
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
-fn a_run_shows_less_red_only_where_it_names_some_of_the_whole_s_cases_and_hides_none() {
-    let said = |tests: &[&str]| {
-        let lines = tests
-            .iter()
-            .map(|t| format!("thread '{t}' panicked at gate/crates/checks/src/x.rs:1:5:\n"));
-        cases(&lines.collect::<String>())
-    };
-    let units = |of: &[&str]| -> Vec<String> { of.iter().map(|u| (*u).to_owned()).collect() };
-    let whole = said(&["x::one", "x::two"]);
-    let one = said(&["x::one"]);
-    assert!(fewer(&whole, &one, &units(&[UNIT])));
-    assert!(!fewer(&whole, &whole, &units(&[UNIT])), "none is missing");
-    let new = said(&["x::new"]);
-    assert!(!fewer(&whole, &new, &units(&[UNIT])), "another red");
-    assert!(!fewer(&whole, &[], &[]), "no case named");
-    let hidden = units(&[UNIT, "rust/gate/crates/lane test"]);
-    assert!(!fewer(&whole, &one, &hidden), "a crate that does not build");
+fn a_change_comes_out_of_a_prefix_unless_a_later_one_edits_its_file() {
+    let (dir, c) = at_first(
+        "brought-without",
+        &[("bad.txt", "b\n"), ("two.txt", "2\n"), ("bad.txt", "c\n")],
+    );
+    let at = |k: usize| git(dir.path(), &["checkout", "-q", "--detach", &c[k - 1]]).unwrap();
+    at(2);
+    let (i, of, base, revert) = without(dir.path(), &c, &[], (0, 2)).unwrap().unwrap();
+    assert_eq!((i, &of, base), (0, &c[0], 2));
+    let names = git(dir.path(), &["ls-tree", "--name-only", &revert]).unwrap();
+    assert_eq!(names.lines().collect::<Vec<_>>(), ["a.txt", "two.txt"]);
+    at(3);
+    assert!(without(dir.path(), &c, &[], (0, 3)).unwrap().is_none());
+    let left = git(dir.path(), &["status", "--porcelain"]).unwrap();
+    assert_eq!(left, "", "the tree is left as it was");
 }

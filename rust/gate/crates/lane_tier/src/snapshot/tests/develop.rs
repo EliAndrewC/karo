@@ -215,53 +215,6 @@ fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
     assert_eq!(crate::repairs::read(&w.common).len(), 1);
 }
 
-// A repair whose hand-in the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, will reach no
-// next snapshot: each leaves the red a repair of its own.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
-#[test]
-fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
-    let held = world(
-        "check-develop-held",
-        &["crate_b/lib.rs", "crate_b/broken.rs"],
-    );
-    held.hand_in("crate_b/t1.rs");
-    assert!(stepped(&held));
-    answered(&held, "r1", &held.hand_in("crate_b/t2.rs"));
-    assert!(stepped(&held));
-    assert_eq!(crate::repairs::read(&held.common).len(), 2);
-
-    let lacks = world(
-        "check-develop-lacks",
-        &["crate_b/lib.rs", "crate_b/broken.rs"],
-    );
-    lacks.hand_in("crate_b/t1.rs");
-    assert!(stepped(&lacks));
-    unasked(&lacks);
-    lacks.hand_in("crate_b/t2.rs");
-    let gone = || answered(&lacks, "r1", &"f".repeat(40));
-    assert!(stepped_while(&lacks, "test", &["crate_b"], &gone));
-    assert_eq!(crate::repairs::read(&lacks.common).len(), 2);
-
-    let out = world(
-        "check-develop-ejected",
-        &["crate_b/lib.rs", "crate_b/broken.rs"],
-    );
-    out.hand_in("crate_b/t1.rs");
-    assert!(stepped(&out));
-    unasked(&out);
-    out.hand_in("crate_b/t2.rs");
-    let ejected = || {
-        let sha = out.hand_in("crate_b/t3.rs");
-        answered(&out, "r1", &sha);
-        let fields =
-            serde_json::json!({"batch": "check-2", "change": sha, "repair": "r9", "why": "red"});
-        let now = karo_gate_core::record::repo::utc_now();
-        crate::log::append(&out.common, &now, "eject", &fields).unwrap();
-    };
-    assert!(stepped_while(&out, "test", &["crate_b"], &ejected));
-    assert_eq!(crate::repairs::read(&out.common).len(), 2);
-}
-
 // A red no change's files place, which is bisected otherwise, is probed on develop first: red there, nothing is bisected.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]

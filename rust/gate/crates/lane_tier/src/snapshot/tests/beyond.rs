@@ -31,8 +31,12 @@ fn ended(w: &World, id: &str) -> Vec<String> {
 }
 
 // A sound change, a red one and the cure built on it. The red one ejected, the cure waits for its repair, and the snapshot is cut to the
-// sound change alone: red there for what the cure mends.
-fn waiting(tag: &str, sound: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>) {
+// sound change alone: red there for what the cure mends. The world and the red change.
+fn waiting(
+    tag: &str,
+    sound: &str,
+    red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>,
+) -> (World, String) {
     let w = broken(tag);
     // what the cure reads, so that a run with it is red for the red change alone
     hand(&w, "T06", &[("mod.txt", "m\n")], &[]);
@@ -59,21 +63,22 @@ fn waiting(tag: &str, sound: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option
     assert!(of(&w, "spared").is_empty());
     assert_eq!(crate::repairs::read(&w.common).len(), 1);
     assert_eq!(w.tip(DEVELOP), start);
-    // it is not run again as it is
-    let runs = of(&w, "snapshot").len();
-    said_step(&w, &["hooks-changed"], red);
-    assert_eq!(of(&w, "snapshot").len(), runs);
-    // the red change's repair lifts the wait, and the snapshot that holds the cure is green
-    let r = hand(&w, "T04", &[("good.txt", "g\n")], &[]);
-    said_step(&w, &["hooks-changed"], red);
-    assert_eq!(w.tip(DEVELOP), r);
-    assert_eq!(ejected(&w), [x]);
+    (w, x)
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_snapshot_cut_before_a_waiting_cure_ejects_no_change_for_the_red_the_cure_mends() {
-    waiting("beyond-waits", "one.txt", &silent);
+    let (w, x) = waiting("beyond-waits", "one.txt", &silent);
+    // it is not run again as it is
+    let runs = of(&w, "snapshot").len();
+    said_step(&w, &["hooks-changed"], &silent);
+    assert_eq!(of(&w, "snapshot").len(), runs);
+    // the red change's repair lifts the wait, and the snapshot that holds the cure is green
+    let r = hand(&w, "T04", &[("good.txt", "g\n")], &[]);
+    said_step(&w, &["hooks-changed"], &silent);
+    assert_eq!(w.tip(DEVELOP), r);
+    assert_eq!(ejected(&w), [x]);
 }
 
 // The red names the suite of the sound change's own file, so the record places it there.

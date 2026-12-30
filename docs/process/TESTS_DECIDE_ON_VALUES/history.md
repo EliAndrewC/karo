@@ -148,3 +148,20 @@
 - **Rejected**: an ident of its own: a cheaper form is how a slow test is rewritten, so changing either would weigh the other again.
 - **Taken**: `cheaper_form_sought` and `property_still_proved`, weighed together with `slow_test_rewritten`; the summary widened to cover them.
 - **Reopens**: a test made smaller that no longer catches what it was written for.
+
+## The rules of the tier's search tried on values (2026-12-30, S2457)
+
+- **Weighed**: a further attempt after S2348 and S2421, not enough because both mended what a question costs and left the tests asking them: a
+  test of one decision ran whole steps of the tier. The cause: the rule and the runs it judges stood in one function, so nothing smaller
+  than a step could call it. The other slow modules at once, or first those whose rule comes apart from its runs.
+- **Taken**: `slow_test_rewritten`, unchanged, by the second. Whom a red is charged to where a cure lacks its base is `red/bisect/judged.rs`, over
+  runs its caller makes, and its cases are lists of words. In `cures`, `another`, `develop`, `direct`, `beyond`, `ahead` and `waits` each world that
+  tried a case of a rule tried elsewhere is gone, and each module keeps whole steps that show the rule used.
+- **Taken**: under every test, the variables taken off a `make` are worked out once an environment, the git in memory gives a repository's other
+  trees only what differs, and a question of commits alone opens no index.
+- **Taken**: each test gone is mapped: seven of `cures` and one of `another` to `red/bisect/judged/tests.rs` and `red/bisect/brought/tests.rs`, one of `develop` to
+  `red/stands/tests.rs`, a world of `ahead` to `red/bisect/ahead/tests.rs`. Six faults put in by hand were each caught.
+- **Rejected**: every step of the tier on values: what a step wires together would be tried by nothing.
+- **Measurements**: `measurements/2026-12-30/lane-tier-values/results.md` - 1.85 to 1.61 million calls to the C library a run; the time by turns
+  CANNOT TELL. The tests stand 12.7 times above what they need, which goes on in S3073.
+- **Reopens**: a charge that is right over values and wrong in a step, or a tree of the git in memory that lacks what another one wrote.

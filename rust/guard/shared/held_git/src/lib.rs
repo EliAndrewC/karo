@@ -389,30 +389,48 @@ fn outside() -> Said {
     refused(128, why)
 }
 
-// What every tree of a repository holds in common, given by the tree `at` stands in to each other one.
+// What every tree of a repository holds in common, given by the tree `at` stands in to each other one. Only what differs is copied: a
+// commit changes a few of these and a step of the tier makes hundreds, so whole copies were a tenth of the git in memory's time (S2457).
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 fn shared(repos: &mut [Repo], at: &Path) {
-    let from = innermost(repos, at).unwrap();
-    let (own, common) = (from.own.clone(), from.common.clone());
-    let (commits, refs) = (from.commits.clone(), from.refs.clone());
-    let (written, config) = (from.written.clone(), from.config.clone());
-    let files = from.files.clone();
-    let (moved, tagged) = (from.moved.clone(), from.tagged.clone());
-    let stashed = from.stashed.clone();
-    // but for the refs each tree has of its own
-    let own_ref = |name: &str| name.starts_with(state::OF_ONE_TREE);
-    let others = repos.iter_mut();
-    for tree in others.filter(|r| r.common == common && r.own != own) {
-        tree.commits.clone_from(&commits);
-        let mut kept = refs.clone();
-        kept.retain(|name, _| !own_ref(name));
-        tree.refs.retain(|name, _| own_ref(name));
-        tree.refs.append(&mut kept);
-        tree.moved.clone_from(&moved);
-        tree.tagged.clone_from(&tagged);
-        tree.stashed.clone_from(&stashed);
-        tree.written.clone_from(&written);
-        tree.files.clone_from(&files);
-        tree.config.clone_from(&config);
+    let own = innermost(repos, at).unwrap().own.clone();
+    let at = repos.iter().position(|r| r.own == own).unwrap();
+    // the giver first, so that it and the others are borrowed apart; back in its place below
+    repos.swap(0, at);
+    let (from, others) = repos.split_first_mut().unwrap();
+    for tree in others.iter_mut().filter(|r| r.common == from.common) {
+        let alike = tree.commits.len() == from.commits.len()
+            && (tree.commits.iter().zip(&from.commits)).all(|(a, b)| Arc::ptr_eq(a, b));
+        if !alike {
+            tree.commits.clone_from(&from.commits);
+        }
+        // but for the refs each tree has of its own
+        let common = |(name, _): &(&String, &String)| !name.starts_with(state::OF_ONE_TREE);
+        if !(tree.refs.iter().filter(common)).eq(from.refs.iter().filter(common)) {
+            tree.refs
+                .retain(|name, _| name.starts_with(state::OF_ONE_TREE));
+            let given = from.refs.iter().filter(common);
+            tree.refs.extend(given.map(|(k, v)| (k.clone(), v.clone())));
+        }
+        given_to(&mut tree.moved, &from.moved);
+        given_to(&mut tree.tagged, &from.tagged);
+        given_to(&mut tree.stashed, &from.stashed);
+        // a tree or a file kept is known by its id, so the ids alone tell two of these apart
+        if !tree.written.keys().eq(from.written.keys()) {
+            tree.written.clone_from(&from.written);
+        }
+        if !tree.files.keys().eq(from.files.keys()) {
+            tree.files.clone_from(&from.files);
+        }
+        given_to(&mut tree.config, &from.config);
+    }
+    repos.swap(0, at);
+}
+
+// `to` made what `from` is, where it is not that already.
+fn given_to<T: PartialEq + Clone>(to: &mut T, from: &T) {
+    if to != from {
+        to.clone_from(from);
     }
 }
 

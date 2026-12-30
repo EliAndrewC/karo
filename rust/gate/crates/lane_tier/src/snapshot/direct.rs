@@ -358,7 +358,11 @@ fn none_applies(main: &str, picks: &[&log::HandIn], known: &[String]) -> String 
 // What of `made` the audit register passes: its commit, and why each change left out of it was refused. The whole is asked first.
 // Where it is refused and holds several changes, each is picked and asked in turn, and a refused one is left out, so that it
 // does not keep back the rest. `Err` where no change passes.
-fn vouched(tree: &Path, main: &str, made: &Picked) -> Result<(String, Vec<String>), String> {
+pub(super) fn vouched(
+    tree: &Path,
+    main: &str,
+    made: &Picked,
+) -> Result<(String, Vec<String>), String> {
     let Err(whole) = audited(tree, main, &made.head) else {
         return Ok((made.head.clone(), Vec::new()));
     };

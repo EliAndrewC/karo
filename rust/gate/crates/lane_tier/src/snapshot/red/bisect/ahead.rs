@@ -246,3 +246,6 @@ fn dirs<'a>(reds: &'a [Red], crates: &[&'a Red]) -> Vec<&'a String> {
     }
     dirs
 }
+
+#[cfg(test)]
+mod tests;

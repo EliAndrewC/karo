@@ -25,7 +25,7 @@ use karo_gate_land_filing::fast_track::{promote, Unmoved};
 use karo_gate_rustc_base::built::rests_on;
 use serde_json::{json, Value};
 
-use super::cures::{self, apart, lacking, rooted, rootless, Cure};
+use super::cures::{self, lacking, rooted, rootless, Cure};
 use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
@@ -41,6 +41,8 @@ use crate::log;
 use crate::place::Place;
 use crate::snapshot::{closes, order, untested};
 use crate::tier::line;
+
+use judged::{before, charged, judged};
 
 // Why a search stopped short of its first red change: the red mended on `staging`, or an error.
 enum End {
@@ -244,8 +246,7 @@ fn search(
         };
         repaired_at.insert(k, repaired);
         if ran == Ran::Red {
-            let here =
-                cases(&std::fs::read_to_string(attempt_of(snap, k, judged)).unwrap_or_default());
+            let here = cases(&said_by(snap, k, judged));
             if let Some(s) = stray::strayed(with.units, &first, &here, k) {
                 strayed = Some(s);
                 return Err(String::new());
@@ -284,19 +285,13 @@ fn search(
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
         return Ok(Found::Red(found, Some(repair.clone())));
     }
-    // step 2a: the first red prefix lacks what a cure was built on, and was run alone already, red ([`asked`])
-    let among = found..rooted(with.cures, found + 1);
-    if among.end > found + 1 {
-        let by = brought::by(t, snap, with, found)?;
-        return Ok(by.map_or_else(|| Found::Untold(among), |i| Found::Red(i, None)));
-    }
-    // or it ran with a cure - run alone, green, the red is the cure's own with it
-    if let Some(cure) = lacking(with.cures, found + 1).first() {
-        if prefix(t, snap, &uncured(with), found + 1, Run::Alone)?.0 != Ran::Red {
-            return Ok(Found::Red(found, Some(cure.commit.clone())));
-        }
-    }
-    Ok(Found::Red(found, None))
+    // step 2a
+    charged(
+        with.cures,
+        found,
+        &mut |k, run| ran_as(t, snap, with, k, run).map(|p| p.0),
+        &mut || brought::by(t, snap, with, found),
+    )
 }
 
 // The changes past the prefix the search starts from (`Snap::from`), by their index, that touch what a red crate's tests rest on: asked first,
@@ -324,46 +319,37 @@ fn uncured<'a>(with: &With<'a>) -> With<'a> {
     }
 }
 
-// The prefix of length `k` as the search asks it, and the run it is judged by. One red with a cure whose base it lacks (step 2a,
-// `cures.rs`) is run once more without its cures: not red then, the red is no change's of the prefix, and the search goes on past it. A
-// cure that is red itself is found at its own place in the chain.
-//
-// Red then too, it may be red for two reasons, neither a change's of the prefix: the absent base with the cures, and without them the
-// red they mend. The shortest prefix that holds the cures' base has neither. So this one is passed over as well where that one is not
-// red, or where two of the three runs share no failing case ([`two_reds`]). Else it is red for the search, and which change brought the
-// red is asked before the charge (`bisect/brought.rs`).
+// The prefix of length `k` as the search asks it, and the run it is judged by ([`judged`]).
 fn asked(t: &Tier, snap: &Snap, with: &With, k: usize) -> Result<(Prefixed, Run), End> {
-    let cured = prefix(t, snap, with, k, Run::Search)?;
-    if cured.0 != Ran::Red || !rootless(with.cures, k) {
-        return Ok((cured, Run::Search));
-    }
-    let alone = prefix(t, snap, &uncured(with), k, Run::Alone)?;
-    if alone.0 != Ran::Red {
-        return Ok((alone, Run::Alone));
-    }
-    let cured = attempt_of(snap, k, Run::Search);
-    let bare = attempt_of(snap, k, Run::Alone);
-    let (_, tree, repaired, at) = alone;
-    let passed = |ran| Ok(((ran, tree, repaired, at), Run::Alone));
-    if two_reds(&cured, &bare, with.units) {
-        return passed(Ran::Another);
-    }
-    let base = rooted(with.cures, k);
-    let rooted = attempt_of(snap, base, Run::Search);
-    if prefix(t, snap, with, base, Run::Search)?.0 != Ran::Red
-        || two_reds(&cured, &rooted, with.units)
-        || two_reds(&bare, &rooted, with.units)
-    {
-        return passed(Ran::Another);
-    }
-    passed(Ran::Red)
+    // the tree, the repairs and the commit of the last run of this prefix, which is the one it is judged by
+    let mut of = None;
+    let (came, judged) = judged(
+        with.cures,
+        (k, with.units),
+        &mut |at, run| {
+            let (came, tree, repaired, commit) = ran_as(t, snap, with, at, run)?;
+            if at == k {
+                of = Some((tree, repaired, commit));
+            }
+            Ok::<_, End>(came)
+        },
+        &|at, run| said_by(snap, at, run),
+    )?;
+    let (tree, repaired, commit) = of.unwrap_or_default();
+    Ok(((came, tree, repaired, commit), judged))
 }
 
-// Whether the runs of the attempt files `one` and `other` are red for two reasons in each of `units` ([`apart`]).
-fn two_reds(one: &Path, other: &Path, units: &[String]) -> bool {
-    let read = |p| std::fs::read_to_string(p).unwrap_or_default();
-    let (one, other) = (read(one), read(other));
-    !units.is_empty() && units.iter().all(|u| apart(&one, &other, u))
+// The prefix of length `k` run with `with`'s cures, or without them for [`Run::Alone`].
+fn ran_as(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Prefixed, End> {
+    if run == Run::Alone {
+        return prefix(t, snap, &uncured(with), k, run);
+    }
+    prefix(t, snap, with, k, run)
+}
+
+// What the `run` of the prefix of length `k` printed; empty where it was not made.
+fn said_by(snap: &Snap, k: usize, run: Run) -> String {
+    std::fs::read_to_string(attempt_of(snap, k, run)).unwrap_or_default()
 }
 
 // `develop` moved to the green prefix of length `k`, whose tree was run at the commit `at`, in `tree`; kept where it stands over a
@@ -611,7 +597,7 @@ fn units_of(t: &Tier, tree: &Path, span: (&str, &str), now: &str) -> Vec<String>
 // `-alone`); the one before a change the record placed a suite's red on ([`stands_before`]; `-before`); or the one with the change at a
 // chain index reverted (`bisect/brought.rs`; `-without-<index>`); or one before a placed change for its other units, the snapshot's red
 // checks (0) or a crate's probe (from 1), and whether without its cures (`bisect/ahead.rs`; `-ask<n>`, `-ask<n>-alone`).
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Run {
     Search,
     Alone,
@@ -832,24 +818,15 @@ pub(super) fn stands_before(
         known: &Runs::default(),
         watch: None,
     };
-    let red_of = |with: &With, run: Run, asked: Vec<String>| -> Result<Vec<String>, String> {
-        match prefix(t, snap, with, k, run) {
-            Ok(_) => {}
-            Err(End::Fixed(_)) => return Ok(Vec::new()),
-            Err(End::Failed(e)) => return Err(e),
-        }
-        let output = std::fs::read_to_string(attempt_of(snap, k, run)).unwrap_or_default();
-        let red = crate::attribute::suites(&output);
-        Ok(asked.into_iter().filter(|u| red.contains(u)).collect())
-    };
-    let red = red_of(&with, Run::Before, suites.clone())?;
-    if red.is_empty() || !rootless(&cures, k) {
-        return Ok(red);
-    }
-    let mut red = red_of(&uncured(&with), Run::Alone, red)?;
-    let (before, bare) = (before_attempt(snap, k), attempt_of(snap, k, Run::Alone));
-    red.retain(|u| !two_reds(&before, &bare, std::slice::from_ref(u)));
-    Ok(red)
+    before(
+        &suites,
+        rootless(&cures, k),
+        &mut |run| match ran_as(t, snap, &with, k, run) {
+            Ok(_) => Ok(Some(said_by(snap, k, run))),
+            Err(End::Fixed(_)) => Ok(None),
+            Err(End::Failed(e)) => Err(e),
+        },
+    )
 }
 
 // The repair `r` applied uncommitted in `tree`, at the prefix of length `k`, behind each red change it is fixed on top of that the prefix
@@ -917,6 +894,7 @@ pub(super) mod ahead;
 mod base;
 pub(super) mod beyond;
 mod brought;
+mod judged;
 pub(super) mod placed;
 mod sooner;
 

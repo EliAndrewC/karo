@@ -327,6 +327,22 @@ pub(super) const READS: &[&str] = &[
     "status",
 ];
 
+// Whether the command `words` reads no index, so that the index's file is not opened for it: what code moved there is taken by the next
+// command that does. Most questions are of commits and refs alone. A name of one that opens with `:` is a path in the index.
+fn past_index(words: &[&str]) -> bool {
+    let of_commits = [
+        "commit-tree",
+        "for-each-ref",
+        "log",
+        "merge-base",
+        "rev-list",
+        "symbolic-ref",
+        "update-ref",
+    ];
+    let named = ["cat-file", "ls-tree", "rev-parse", "show"].contains(&words[0]);
+    of_commits.contains(&words[0]) || named && !words.iter().any(|w| w.starts_with(':'))
+}
+
 // The options of `sub` answered here as git answers them. Any other stops the test, so a guard's new question is never answered as an
 // older one.
 pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
@@ -721,7 +737,10 @@ impl Repo {
         if (writes.contains(sub) || *sub == "status") && self.index_corrupt() {
             return refused(128, "error: bad signature\nfatal: index file corrupt");
         }
-        self.moved_in();
+        // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+        if !past_index(words) {
+            self.moved_in();
+        }
         self.answered(from, words, &w)
     }
 

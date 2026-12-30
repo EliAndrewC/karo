@@ -87,19 +87,19 @@ fn based(tag: &str, files: &[&str]) -> World {
     w
 }
 
-// By the crate's own unit, and by the failing test's file.
+// By the failing test's file; a crate's own unit is tried in `red/bisect/ahead/tests.rs`.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
 #[test]
 fn a_crate_s_red_an_earlier_change_brought_is_charged_to_it() {
-    for (tag, edits) in [("crate", "rust/crate_b/other.rs"), ("test", TEST)] {
-        let w = based(&format!("ahead-{tag}"), &["rust/crate_b/lib.rs"]);
-        let core = hand(&w, "T02", &[("rust/core/lib.rs", "1\n")], &[]);
-        let edit = hand(&w, "T03", &[(edits, "1\n")], &[]);
-        crate_step(&w, &|has| has("rust/core/lib.rs"));
-        assert_eq!(of(&w, "attribute")[0]["how"], "record", "{tag}");
-        assert_eq!(ejected(&w), [core], "{tag}");
-        assert_eq!(of(&w, "spared")[0]["change"], edit.as_str(), "{tag}");
-    }
+    let w = based("ahead-test", &["rust/crate_b/lib.rs"]);
+    let core = hand(&w, "T02", &[("rust/core/lib.rs", "1\n")], &[]);
+    let edit = hand(&w, "T03", &[(TEST, "1\n")], &[]);
+    crate_step(&w, &|has| has("rust/core/lib.rs"));
+    assert_eq!(of(&w, "attribute")[0]["how"], "record");
+    assert_eq!(ejected(&w), [core]);
+    assert_eq!(of(&w, "spared")[0]["change"], edit.as_str());
+    let units = [format!("{TEST} test")];
+    assert_eq!(of(&w, "spared")[0]["units"], serde_json::json!(units));
 }
 
 // The runs made before a placed change: each one's prefix length, exit, and whether without cures.

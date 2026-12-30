@@ -797,3 +797,63 @@ fn a_question_reads_the_files_it_compares_and_no_other() {
     assert_eq!(asked(&["clean", "-fdq"]).1, 0);
     assert!(!Path::new(at).join("gone.md").exists());
 }
+
+// An index that code moved into place is taken by the first command that reads the index, in a question of a path in it too, and is left
+// where it stands by those that ask of commits and refs alone. Would catch such a question answered from the index before.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn an_index_moved_into_place_waits_for_the_command_that_reads_it() {
+    let held = top("moved-index");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    std::fs::write(format!("{at}/f.md"), "one\n").unwrap();
+    run(at, &["add", "."]);
+    run(at, &["commit", "-q", "-m", "one"]);
+    let one = run(at, &["write-tree"]).out;
+    let index = format!("{at}/.git/index");
+    for asks in [&["show", ":f.md"][..], &["cat-file", "-p", ":f.md"]] {
+        std::fs::write(format!("{at}/f.md"), "two\n").unwrap();
+        run(at, &["add", "."]);
+        assert_eq!(run(at, asks).out, "two");
+        std::fs::write(&index, &one).unwrap();
+        assert!(
+            run(at, &["log", "-1", "--format=%s"]).ok() && run(at, &["show", "HEAD:f.md"]).ok()
+        );
+        assert_eq!(std::fs::read_to_string(&index).unwrap(), one);
+        assert_eq!(run(at, asks).out, "one", "{asks:?}");
+        assert_ne!(std::fs::read_to_string(&index).unwrap(), one);
+    }
+}
+
+// What one tree of a repository changes, each other one has: a ref made, moved and deleted, a tag, a setting, a commit. A ref of one tree
+// alone is no other's, and stays that tree's own.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_change_in_one_tree_is_every_other_tree_s_but_for_its_own_refs() {
+    let held = top("in-common");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    for text in ["one\n", "two\n"] {
+        std::fs::write(format!("{at}/f.md"), text).unwrap();
+        run(at, &["add", "f.md"]);
+        run(at, &["commit", "-q", "-m", "a commit"]);
+    }
+    let trees = ["a", "b"].map(|t| format!("{at}/.git/{t}"));
+    for t in &trees {
+        run(at, &["worktree", "add", "-q", "--detach", t]);
+    }
+    let [a, b] = &trees;
+    run(a, &["update-ref", "refs/worktree/own", "HEAD"]);
+    let tip = |of: &str, name: &str| run(of, &["rev-parse", "-q", "--verify", name]).out;
+    for to in ["HEAD", "HEAD~1"] {
+        run(b, &["update-ref", "refs/heads/new", to]);
+        assert_eq!(tip(a, "refs/heads/new"), tip(b, to));
+        assert_eq!(tip(at, "refs/heads/new"), tip(b, to));
+    }
+    run(b, &["update-ref", "-d", "refs/heads/new"]);
+    run(b, &["config", "user.name", "b"]);
+    assert_eq!(tip(a, "refs/heads/new"), "");
+    assert_eq!(run(a, &["config", "user.name"]).out, "b");
+    assert_eq!(tip(a, "refs/worktree/own"), tip(a, "HEAD"));
+    assert_eq!(tip(b, "refs/worktree/own"), "");
+}

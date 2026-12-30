@@ -142,6 +142,22 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
@@ -321,10 +337,13 @@
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/ahead.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/ahead/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/base.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/beyond.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/sooner.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
@@ -1338,6 +1357,10 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/ahead/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/base.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
@@ -1352,6 +1375,18 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",

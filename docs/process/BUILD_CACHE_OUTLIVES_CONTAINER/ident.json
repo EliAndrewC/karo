@@ -30,6 +30,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/lane_base/src/ask/tests.rs::a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept",
+      "why": "which variables a make of the lane never inherits, which no rule of the card states"
+    },
+    {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines/tests.rs::only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs",
       "why": "which lines of the event log are a run's red ones, which no rule of the card states"
     }

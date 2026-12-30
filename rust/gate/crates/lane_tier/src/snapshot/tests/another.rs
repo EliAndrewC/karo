@@ -35,8 +35,8 @@ fn failing(tree: &Path) -> Vec<(&'static str, &'static str)> {
     out
 }
 
-// One step of the tier, its `rust-test` failing as [`failing`] says; `silent`, a prefix lacking `mend.txt` names no test it fails.
-fn stepped(w: &World, silent: bool) -> bool {
+// One step of the tier, its `rust-test` failing as [`failing`] says.
+fn stepped(w: &World) -> bool {
     let checks = checks();
     let make = |tree: &Path, target: &str, attempt: &Path| {
         if target != "rust-test" {
@@ -45,9 +45,7 @@ fn stepped(w: &World, silent: bool) -> bool {
         let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
         let red = failing(tree);
         for (test, file) in &red {
-            if !silent || tree.join("mend.txt").exists() {
-                let _ = writeln!(text, "thread '{test}' panicked at {file}:158:5:");
-            }
+            let _ = writeln!(text, "thread '{test}' panicked at {file}:158:5:");
         }
         std::fs::write(attempt, text).unwrap();
         i32::from(!red.is_empty()) * 2
@@ -97,7 +95,7 @@ fn a_change_whose_own_red_the_batch_cures_is_passed_and_the_snapshot_s_two_reds_
     let (w, shas) = batch("check-another");
     let before = develop_at(&w);
     for _ in 0..4 {
-        stepped(&w, false);
+        stepped(&w);
     }
     assert_eq!(ejected(&w), [shas[2].as_str(), shas[5].as_str()]);
     // the prefixes of the notes edit alone and of the change after it: red, in another test, `develop` moved to neither
@@ -115,16 +113,4 @@ fn a_change_whose_own_red_the_batch_cures_is_passed_and_the_snapshot_s_two_reds_
     assert_eq!(develop_at(&w), staging_at(&w));
     assert!(holds(&w, DEVELOP, "notes.txt"));
     assert!(!holds(&w, DEVELOP, "stall.txt"));
-}
-
-// A prefix red with no test named may hide the snapshot's red (a crate that did not build): it is read as red, and the search
-// ends on it.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
-#[test]
-fn a_prefix_red_in_no_named_test_is_read_as_the_snapshot_s_red() {
-    let (w, shas) = batch("check-another-silent");
-    stepped(&w, true);
-    assert_eq!(ejected(&w)[0], shas[0]);
-    let runs = prefix_runs(&w, "check-1");
-    assert!(runs.iter().all(|r| r["another"] == false), "{runs:?}");
 }

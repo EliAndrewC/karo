@@ -700,23 +700,27 @@ pub(super) fn lists_apart(w: &World, apart: &[&String]) {
 
 // The same dependents of an ejected change wait whether each one's list stands in its `done` line, in the lists' own file, or one in each:
 // the logs hold both forms while builds that write either run side by side, and a list missed would promote its dependent.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base.
 #[test]
 fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_mixed() {
+    let w = world("waits-form");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let revert = w.tip(DEVELOP);
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    let e = hand(&w, "T63", &[("e.txt", "e\n")], &[x.clone(), d.clone()]);
+    let both = [&d, &e];
+    let chain = [d.clone(), e.clone()];
+    let log = w.common.join(karo_text::names::POOL_LOG);
+    let in_line = std::fs::read_to_string(&log).unwrap();
     for (form, apart) in [
         ("in-line", 0..0),
         ("apart", 0..2),
         ("mixed-second", 1..2),
         ("mixed-first", 0..1),
     ] {
-        let w = world(&format!("waits-form-{form}"));
-        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
-        assert!(step_once(&w));
-        let revert = w.tip(DEVELOP);
-        let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
-        let e = hand(&w, "T63", &[("e.txt", "e\n")], &[x.clone(), d.clone()]);
-        let both = [&d, &e];
+        std::fs::write(&log, &in_line).unwrap();
         lists_apart(&w, &both[apart]);
-        let chain = [d.clone(), e.clone()];
         let (pool, lane) = (crate::log::pool(&w.common), crate::log::read(&w.common));
         let waits = crate::snapshot::waits::all(&w.common, &w.root, &e, &chain, &pool, &lane);
         let on: Vec<_> = waits
@@ -724,12 +728,13 @@ fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_m
             .into_iter()
             .map(|l| (l.change, l.repair))
             .collect();
-        assert_eq!(on, [(d, "r1".to_owned()), (e, "r1".to_owned())], "{form}");
-        // and the tier's own step promotes neither
-        assert!(!step_once(&w), "{form}");
-        assert_eq!(w.tip(DEVELOP), revert, "{form}: nothing promoted");
-        assert_eq!(ejected(&w), [x], "{form}");
+        let both = [(d.clone(), "r1".to_owned()), (e.clone(), "r1".to_owned())];
+        assert_eq!(on, both, "{form}");
     }
+    // and the tier's own step promotes neither, over the log that holds both forms
+    assert!(!step_once(&w));
+    assert_eq!(w.tip(DEVELOP), revert, "nothing promoted");
+    assert_eq!(ejected(&w), [x]);
 }
 
 // Catches the later hand-ins of one ejected change sought again for every change of the chain built on it: with many of each, promotion

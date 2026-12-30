@@ -230,7 +230,7 @@ fn a_move_is_read_against_its_own_snapshots_runs_before_it() {
 #[test]
 fn a_long_log_is_read_in_one_pass() {
     let check = json!({"target": "rust-changed"});
-    let own: Vec<Value> = (0..20_000)
+    let own: Vec<Value> = (0..5_000)
         .flat_map(|n| {
             let id = format!("check-{n}");
             [
@@ -241,5 +241,5 @@ fn a_long_log_is_read_in_one_pass() {
         .collect();
     let began = std::time::Instant::now();
     assert_eq!(since(&own), None);
-    assert!(began.elapsed().as_secs() < 20);
+    assert!(began.elapsed().as_secs_f64() < 4.0);
 }
