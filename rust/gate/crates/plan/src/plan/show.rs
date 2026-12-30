@@ -6,7 +6,8 @@
 // the parts of a plan that no task heads, printing each heading so opening to the next heading of its level or above. A question list
 // nobody has begun to answer is named and not printed: most tasks turn out a small change, which answers
 // few, and the lists were the largest thing its builder read (S2536). `--lists` (`LISTS=1`) prints the lists and nothing else, the rest having
-// been read already (S2957); beside `--cited` it adds them to the sections.
+// been read already (S2957); beside `--cited` it adds them to the sections. A print too long for one result comes in parts ([`super::list_parts`]),
+// `--lists=2` the second.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -237,7 +238,7 @@ pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
     named
 }
 
-// `section <feature> <task[,task]> [--cited] [--lists]`: the feature's plan must exist; any other word after the tasks is refused with the
+// `section <feature> <task[,task]> [--cited] [--lists[=<part>]]`: the feature's plan must exist; any other word after the tasks is refused with the
 // usage.
 pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     let Some(dir) =
@@ -249,21 +250,31 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
         );
     };
     let asked = &words[3..];
-    if asked.iter().any(|w| w != "--cited" && w != "--lists") {
-        return super::fail(super::USAGE, 2);
+    let mut part = None;
+    for word in asked.iter().filter(|w| *w != "--cited") {
+        let n = word.strip_prefix("--lists=").map(str::parse);
+        match n {
+            Some(Ok(n)) => part = Some(n),
+            None if word == "--lists" => part = Some(1),
+            _ => return super::fail(super::USAGE, 2),
+        }
     }
-    let lists = asked.iter().any(|w| w == "--lists");
-    if asked.iter().any(|w| w == "--cited") {
-        super::said(show(&dir, &words[2], true, lists))
+    let lists = part.is_some();
+    let whole = if asked.iter().any(|w| w == "--cited") {
+        show(&dir, &words[2], true, lists)
     } else {
-        super::said(super::once::held(|| {
+        super::once::held(|| {
             // a standalone task's section is its own file's, so none of the hundreds beside it is read; `--cited` reads them all, for the
             // sections it follows
             let named = ids(&words[2]);
             let named: Vec<&str> = named.iter().map(String::as_str).collect();
             karo_records::features::task_view::hold_own(&dir, &named);
             show(&dir, &words[2], false, lists)
-        }))
+        })
+    };
+    match part.map_or_else(|| Ok(whole.clone()), |n| super::list_parts::part(&whole, n)) {
+        Ok(text) => super::said(text),
+        Err(why) => super::fail(why, 2),
     }
 }
 

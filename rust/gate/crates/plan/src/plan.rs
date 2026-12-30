@@ -32,6 +32,7 @@ pub use inside::{
     box_suffix, builds, built_inside, built_inside_box, carried, standalone_builds, Host,
 };
 mod lint;
+mod list_parts;
 pub use lint::red_exit_unrouted;
 mod members;
 mod once;
@@ -312,7 +313,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take, the three verbs `karo_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
+pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists[=<part>]] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,

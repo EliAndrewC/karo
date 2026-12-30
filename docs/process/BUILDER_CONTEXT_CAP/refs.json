@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/list_parts.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -215,6 +219,8 @@
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
+    "rust/gate/crates/plan/src/plan/list_parts.rs",
+    "rust/gate/crates/plan/src/plan/list_parts/tests.rs",
     "rust/gate/crates/plan/src/plan/questions.rs",
     "rust/gate/crates/task_add/src/task_add/wide.rs",
     "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
@@ -3338,6 +3344,18 @@
       "name": "S3147"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3152-lists-saved/results.md",
+      "name": "S3143"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3152-lists-saved/results.md",
+      "name": "S3152"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3152-lists-saved/saved.py",
+      "name": "S3152"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
       "name": "S1907"
     },
@@ -3502,6 +3520,14 @@
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/list_parts.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/list_parts/tests.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",

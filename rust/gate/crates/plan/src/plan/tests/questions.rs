@@ -263,6 +263,14 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
     assert_eq!(alone.matches(empty).count(), 1, "{alone}");
     assert!(alone.lines().all(|l| !l.starts_with(empty)), "{alone}");
     assert!(shown(&["--cited", "--lists"]).matches(empty).count() > 1);
+    // a part by its number: a short print has the first alone
+    assert_eq!(shown(&["--lists=1"]), shown(&["--lists"]));
+    for (word, why) in [("--lists=2", "is no part"), ("--lists=x", "usage: ")] {
+        let got = run(&root, &["section", "standalone-tasks", "S7", word]);
+        assert_eq!(got.code, 2);
+        assert!(got.stderr.contains(why), "{}", got.stderr);
+    }
+    assert!(shown(&[]).contains("in a call of its own"));
     // one answer written: its builder is at work on the list
     let begun = list.replacen(
         "<one or two sentences naming what you saw>",

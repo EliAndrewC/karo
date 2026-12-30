@@ -577,7 +577,7 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
         ""
     };
     let line = format!(
-        "{task}: {NOT_BEGUN}{}.{owed} Of the others a small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks. `make plan-section T={task} LISTS=1` prints them alone, with what settles each: ask it once, when you write the answers\n",
+        "{task}: {NOT_BEGUN}{}.{owed} Of the others a small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks. `make plan-section T={task} LISTS=1` prints them alone, with what settles each: ask it once, when you write the answers, in a call of its own: a result past 30,000 characters is saved to a file, to be read again\n",
         names.join(", ")
     );
     (kept, line)

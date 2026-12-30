@@ -193,3 +193,15 @@
   of the reviewer's bundle too: a reviewer must see an empty one.
 - **Reopens**: empty places above 2% of the print, or answers written in another form than the first line gives.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/results.md`.
+
+## A long `LISTS=1` print comes in parts, and its asker is told to give it a call of its own (2026-12-30, S3152, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S3143 and S3153, not enough because of other reasons: S3143 measured the saved prints and left them to
+  this task, and S3153 cut 6% of the print. **The cause**: the harness saves a result past 30,000 characters, the print knew no limit, and 17 of
+  the 21 saved results went over by what other commands of the call printed.
+- **Taken**: parts of at most 28,000 characters, cut before a list or a question, the first naming `LISTS=2`; and the line that names `LISTS=1`
+  asks for a call of its own.
+- **Rejected**: parts alone, which mend 4 of the 21; parts of 16,000, which would ask a second call of most builders to leave room for commands
+  that need not stand beside the print.
+- **Reopens**: over 10 in 100 of the `LISTS=` results saved to a file (21 of 91 before).
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3152-lists-saved/results.md`.
