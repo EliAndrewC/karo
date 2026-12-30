@@ -142,7 +142,7 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
 }
 
 // The wind-down: a hold written with it reads it back, and `winding` says it; a plain hold is no wind-down unless the pool is paused beside
-// it; a pause with no hold winds nothing down; a hold's file without the field is a plain hold.
+// it, and not for the weekly soft cap; a pause with no hold winds nothing down; a hold's file without the field is a plain hold.
 // Asserts LANE_HOLD_RELEASED.wind_down_parks.
 #[test]
 fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
@@ -158,6 +158,28 @@ fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
         super::winding(common).as_deref(),
         Some("the lane is held (by the tree karo-backlog: the hand landing of T101) under the pool's pause (the GM's cutover)")
     );
+    // the weekly soft cap's pause under the same hold stops new work alone: no wind-down (S3075)
+    let soft = crate::pool_hold::Pause {
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: "2026-12-30T16:00:00Z".to_owned(),
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
+            account: "s3075-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        }),
+        start: Vec::new(),
+    };
+    crate::pool_hold::pause_as(common, &soft).unwrap();
+    assert!(crate::pool_hold::paused(common).is_some());
+    assert_eq!(super::winding(common), None);
+    let asked = Hold {
+        wind_down: true,
+        ..hold()
+    };
+    write(common, &asked).unwrap();
+    assert!(super::winding(common).is_some());
+    write(common, &hold()).unwrap();
     crate::pool_hold::resume(common).unwrap();
     // a plain hold with no pause: the batch in flight finishes
     assert_eq!(super::winding(common), None);

@@ -1,5 +1,5 @@
 // Parks the batch in flight when a hold winds the lane down: `make lane-hold WIND_DOWN=1`, or any hold that stands while the pool
-// is paused (`karo_lane::lane_hold::winding`). A runner that ended only between batches would go on starting gates and builders
+// is paused for any reason but the weekly soft cap (`karo_lane::lane_hold::winding`). A runner that ended only between batches would go on starting gates and builders
 // long after the hold, and the machine would not be quiet. A plain hold, such as one for a landing by hand, still lets the batch
 // finish: it waits for the tree and not for quiet.
 //

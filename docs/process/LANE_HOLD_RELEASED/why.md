@@ -13,7 +13,8 @@ the one session that can lift it, at the moments it reads, and no more often tha
 - **`wind_down_parks`: a wind-down wants quiet, which a finished batch does not give.** A batch finishing under a hold goes on
   dispatching builders and compiling the workspace, as it did under a filesystem cutover on 2026-12-17, about 10 minutes after the
   hold. A hold for a landing by hand waits only for the tree, so it still lets the batch finish; under the pool's pause the run is
-  stopped, so any hold winds down.
+  stopped, so any hold winds down. The weekly soft cap's pause stops no run: it keeps new work off the account while repairs and the tasks
+  the GM names go on, so a plain hold beside it stays a plain hold.
 - **`release_starts_runner`: the hand-ins queued under a hold started nothing.** Without a start at the release they lie unserved
   until the next hand-in, and the lane's wait reads the unserved hand-ins as a dead runner 30 seconds on.
 - **`hand_landing_holds`: a landing by hand needs the lane quiet for its whole run, and a hold placed by hand can be forgotten

@@ -130,7 +130,7 @@ pub fn hold_as(
         "lane: held by {}: {} - a hand-in commits and queues and starts no runner, make lane-start starts only the correctness tier's runner; make lane-release lifts it\n",
         h.who, h.reason
     );
-    // a wind-down (this hold's, or any hold under the pool's pause) parks the batch in flight rather than finishing it
+    // a wind-down (this hold's, or any hold under a pool's pause that is not the soft cap's) parks the batch in flight rather than finishing it
     let winding = lane_hold::winding(common);
     if let Some(why) = &winding {
         let _ = writeln!(out, "lane: winding down ({why}): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped");

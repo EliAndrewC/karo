@@ -74,3 +74,13 @@
   hand landing's hold is one effect of the hold among five.
 - **Reopens**: the hold's effects on the lane and its reminder changed apart, by different tasks, twice in the last 50 landed
   tasks that changed either (a GUESS), which would make them two decisions.
+
+## A soft cap's pause read as a wind-down (2026-12-30, S3075, `wind_down_parks`)
+
+- **Weighed**: with validation switched off the lane was held for days, and the weekly soft cap's pause beside that hold read as a wind-down:
+  the runner briefed neither the repairs r778 and r779, `develop` red behind them, nor S3101, which the GM had named with `make pool-start`.
+- **Taken**: a soft cap's pause under a plain hold winds nothing down, for every reader of `lane_hold::winding`. A pause for any other reason
+  still does, and so does `WIND_DOWN=1`.
+- **Rejected**: the exception in the runner's sweep alone: a batch's fix-up, a repair kept for want of room and the batch's park ask the same
+  function and would have stayed stopped.
+- **Reopens**: a lane that had to be quiet under a hold and the soft cap's pause alone, with no `WIND_DOWN=1`.

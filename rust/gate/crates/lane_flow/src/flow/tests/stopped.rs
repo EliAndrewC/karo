@@ -15,6 +15,7 @@ use crate::dispatch::PROGRAM;
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let w = World::new("flow-stopped");
@@ -76,11 +77,19 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let listed = [("900 T02".to_owned(), None)];
     karo_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10))
         .unwrap();
+    // the lane held beside each pause, as it is with validation switched off
+    let hold = karo_lane::lane_hold::Hold {
+        utc: since.to_owned(),
+        reason: "validation is off".to_owned(),
+        who: "the session".to_owned(),
+        wind_down: false,
+    };
+    karo_lane::lane_hold::write(&w.common, &hold).unwrap();
     // the pool paused: nothing briefed, nothing named
     karo_lane::pool_hold::pause(&w.common, "the GM's pause", now).unwrap();
     assert!(sent().is_empty());
     assert!(!next().contains("FIRST"));
-    // the weekly soft cap's pause holds it too, until the GM starts it under the pause
+    // the weekly soft cap's pause holds it too, until the GM starts it under the pause, the lane's hold standing or not (S3075)
     let soft = karo_lane::pool_hold::Pause {
         start: vec!["900 T02".to_owned()],
         reason: "the weekly soft cap (100%) is reached".to_owned(),
@@ -122,7 +131,9 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
 
 // Catches a repair left with no builder because the runner that briefed it was killed before the builder's start (r690, 2026-12-22, 56
 // minutes): the brief took its tree and no line of the lane's log names it, so the queue read it as in flight.
+// Catches too a repair left standing under the soft cap's pause because the lane was held beside it (r778 and r779, 2026-12-30).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
     let w = World::new("flow-stopped-repair");
@@ -174,6 +185,26 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
+    // validation switched off and the weekly soft cap reached: neither the hold nor its pause keeps a repair back (S3075)
+    let hold = karo_lane::lane_hold::Hold {
+        utc: briefed.to_owned(),
+        reason: "validation is off".to_owned(),
+        who: "the session".to_owned(),
+        wind_down: false,
+    };
+    karo_lane::lane_hold::write(&w.common, &hold).unwrap();
+    let soft = karo_lane::pool_hold::Pause {
+        start: Vec::new(),
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: briefed.to_owned(),
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
+            account: "s3075-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        }),
+    };
+    karo_lane::pool_hold::pause_as(&w.common, &soft).unwrap();
     let sent = |now: &str| {
         let mut made = handouts(&w.common, &env, now);
         made.retain(|l| l["move"] == DISPATCHED && l["builder"] == json!(b9));
@@ -184,6 +215,10 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
     assert!(karo_os::tool::flock(&holds, "-n"));
     assert!(sent("2026-12-22T00:46:50Z").is_empty());
     assert!(karo_os::tool::flock(&holds, "-u"));
+    // the GM's own pause holds the repair too; the soft cap's does not
+    karo_lane::pool_hold::pause(&w.common, "the GM's stop", briefed).unwrap();
+    assert!(sent("2026-12-22T00:46:50Z").is_empty());
+    karo_lane::pool_hold::pause_as(&w.common, &soft).unwrap();
     let made = sent("2026-12-22T00:46:50Z");
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], format!("main {repair} (repair {repair})"));
