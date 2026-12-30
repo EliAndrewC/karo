@@ -12,6 +12,12 @@ const MARKS: [&str; 4] = ["ANSWER:", "CHANGED:", "FAULT:", "QUESTION:"];
 // The words of the prompt's line, in those days, by which a transcript shows that the turn's texts were held.
 pub const HELD_WORDS: &str = "nothing you write in it is shown to them";
 
+// How a check speaks, in its first line, of a message the session has sent already: every text that wakes the session about one says the first
+// (the tests of `lapse.rs` and `setting.rs` hold them to it), and a Stop held says the second. `make messages-held` tells by them a wake
+// about a message from any other (S2926).
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub const OF_A_MESSAGE: [&str; 2] = ["your last message", "your final message"];
+
 // How the session's one line on a wake opens: whether it was needed.
 // PROCESS: GM_ESCALATIONS_FILTERED.wake_said
 pub const VERDICTS: [&str; 2] = ["NEEDED:", "NOT NEEDED:"];

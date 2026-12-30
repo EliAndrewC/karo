@@ -393,6 +393,8 @@ fn each_size_of_reader_is_the_model_its_setting_names() {
 fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
     assert!(READ.contains("IN DOUBT, IT PASSES"));
     for kind in &KINDS {
+        // `make messages-held` tells its wake by these words
+        assert!(kind.told[0].contains(karo_lane_facts::shown::OF_A_MESSAGE[0]));
         let opens = format!("\n{}. The rule: ", kind.list.to_uppercase());
         let part = READ.split(&opens).nth(1).unwrap();
         let part = part.split("\n\n").next().unwrap();

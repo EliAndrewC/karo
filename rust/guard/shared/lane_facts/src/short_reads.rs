@@ -17,6 +17,9 @@ use serde_json::{json, Map, Value};
 // The record, under the git common directory, beside the usage log.
 pub const FILE: &str = "karo-events/usage/short-reads.jsonl";
 
+// The reader of the session's messages to the GM (`escalation_hooks/lapse.rs`).
+pub const OF_MESSAGES: &str = "message-read";
+
 // Who asks and how: its name in the record, the model, the effort where it sets one, and the longest it waits.
 #[derive(Debug, Clone, Copy)]
 pub struct Asker<'a> {
@@ -100,6 +103,18 @@ pub fn kept(common: &Path) -> Vec<(f64, Map<String, Value>)> {
         Some((at, row["models"].as_object()?.clone()))
     };
     text.lines().filter_map(read).collect()
+}
+
+// When each reply to the reader `name` came.
+#[must_use]
+pub fn times(common: &Path, name: &str) -> Vec<f64> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let rows = text
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok());
+    rows.filter(|r| r["reader"] == name)
+        .filter_map(|r| iso::parse(r["utc"].as_str()?))
+        .collect()
 }
 
 #[cfg(test)]

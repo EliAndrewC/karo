@@ -33,4 +33,5 @@
 |  | `turns/waits.rs`: how long the GM's messages stood queued; `turns/bought.rs` that and the tokens read a closed task, `make session-turns` |  |
 |  | `turns/screen.rs`: the turns that drew a line on the GM's screen, `make screen-turns` |  |
 |  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn` |  |
+|  | `turns/objected.rs`: the hooks that fired at a message to the GM, `make messages-held` |  |
 |  | `passed_over.rs`: the tasks started before a weightier one, `make passed-over`; `worth.rs` a task's worth, `past.rs` the queue as it stood, `starts.rs` the pool's log, `free.rs` what kept a task |  |

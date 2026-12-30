@@ -28,10 +28,10 @@ use super::screen::{read, Reads};
 use super::{cause, commands, holds, notified, text};
 use crate::watchdog::reply;
 
-const WATCHDOG: &str = "watchdog";
-const NEWS: &str = "news";
-const HOOK: &str = "hook";
-const HOLD: &str = "hold";
+pub(super) const WATCHDOG: &str = "watchdog";
+pub(super) const NEWS: &str = "news";
+pub(super) const HOOK: &str = "hook";
+pub(super) const HOLD: &str = "hold";
 const TEXT: &str = "text";
 const CALL: &str = "call";
 const LINE: &str = "line";
@@ -152,7 +152,7 @@ fn lines(said: &str) -> u64 {
 }
 
 // What `r` brings, and whether it opens a turn; none where it brings nothing.
-fn arrival(r: &Value) -> Option<(&'static str, bool)> {
+pub(super) fn arrival(r: &Value) -> Option<(&'static str, bool)> {
     if r["type"] == "user" {
         let by = cause(r)?;
         let hold = by == HOOK && r["origin"]["kind"].is_null();

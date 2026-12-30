@@ -78,6 +78,8 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog screen-turns"),
     // everything drawn on the GM's screen that they did not ask for
     Entry::Subcommand("lane watchdog screen-drawn"),
+    // the hooks that fired at a message to the GM
+    Entry::Subcommand("lane watchdog messages-held"),
     // the share of the starts that passed over a weightier free task
     Entry::Subcommand("lane watchdog passed-over"),
     // a slow run's figures, one for each question asked of it

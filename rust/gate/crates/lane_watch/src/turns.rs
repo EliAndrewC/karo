@@ -42,6 +42,7 @@ use crate::watchdog::reply;
 
 mod bought;
 pub mod drawn;
+pub mod objected;
 mod once;
 pub mod screen;
 mod waits;

@@ -192,7 +192,7 @@ fn object(reply: &str) -> Option<Value> {
 // One read by `model`, its tokens kept for the clone holding `tree` ([`short_reads`]).
 fn claude(tree: &Path, size: &str, system: &str, prompt: &str) -> Option<Value> {
     let by = Asker {
-        name: "message-read",
+        name: short_reads::OF_MESSAGES,
         model: &model_of(tree, size),
         // no setting: the effort is the measured one of each size's readings, with their prompts, and no one moves it alone
         effort: Some(if size == SMALL { "low" } else { "medium" }),

@@ -1,0 +1,349 @@
+// The hooks that fired at a message the session had sent the GM, by the hour (`make messages-held`, S2926): the number of their complaint
+// that a message is sent, a hook fires, another message is sent and another hook fires.
+//
+// A firing is one of these, in the GM's own turns too:
+// - `held`: a Stop that a hook held, whatever for, since each draws its label under the message;
+// - `woken`: a later wake whose first line speaks of a message already sent ([`shown::OF_A_MESSAGE`]);
+// - `quiet`: a hook's words to the session alone, on any event, that open so and that it answered with another message.
+//
+// What a program cannot tell is printed whole and counted apart: a message written after one that had ended its turn, with nothing come between
+// (`AGAIN`). So a check that hides its label moves its firings there, or into `quiet`. A wake about anything else is counted by its name (`OTHER WAKES`).
+//
+// A check taken out or loosened lowers the figure too, with bad messages let through. So the report names those that fired in the week before and
+// not in these hours (`SILENT`), how many turns' ends each Stop hook read, and how many reads the model that reads messages made. What one rule
+// within a hook read and passed is recorded nowhere.
+//
+// A message is a record of the session's with text in it, within a turn or at its end. One that a display hook held back (2026-12-25 to 28) counts.
+//
+// The last line is `NUMBER <a figure> WORK <a count>`, as [`super::screen`] has it; the work is the messages, so that silence is not read as good.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::Path;
+
+use karo_gate_core::Reply;
+use karo_lane_facts::{short_reads, shown};
+use serde_json::Value;
+
+use super::drawn::{arrival, HOLD, HOOK, NEWS, WATCHDOG};
+use super::screen::{read, Reads};
+use super::text;
+use crate::watchdog::reply;
+
+// How many characters of a text are printed, and how far into a line its words on a message stand: they open within 110 in every text of
+// 2026-12-25 to 29, and the usage cap's notice, which is about no message, names one further on.
+// PROCESS: GUESS
+const OPENING: usize = 120;
+
+// One firing, its messages by their place in [`Objected::texts`].
+struct Firing {
+    at: String,
+    how: &'static str,
+    check: String,
+    message: Option<usize>,
+    next: Option<usize>,
+}
+
+impl Firing {
+    // The session answers a hook's quiet words or nobody sees them.
+    fn drew(&self) -> bool {
+        self.how != "quiet" || self.next.is_some()
+    }
+}
+
+// What a transcript holds of it.
+#[derive(Default)]
+struct Objected {
+    texts: Vec<String>,
+    firings: Vec<Firing>,
+    // the first of `firings` that no message has followed yet
+    open: usize,
+    // the last message, where it ended its turn and nothing has come since, and the pairs written so
+    ended: Option<usize>,
+    again: Vec<(String, usize, usize)>,
+    others: BTreeMap<String, u64>,
+    ends: u64,
+    hooks: BTreeMap<String, u64>,
+    // the checks that fired before the window
+    before: BTreeSet<String>,
+}
+
+impl Objected {
+    // The message that a wake's words quote on the line under their first, or the last one.
+    fn meant(&self, said: &str) -> Option<usize> {
+        let quoted = said.lines().nth(1).map(str::trim);
+        let quoted = quoted.filter(|q| !q.is_empty());
+        let found = quoted.and_then(|q| self.texts.iter().rposition(|t| t.contains(q)));
+        found.or(self.texts.len().checked_sub(1))
+    }
+
+    fn fire(&mut self, r: &Value, how: &'static str, said: &str) {
+        self.firings.push(Firing {
+            at: time(r),
+            how,
+            check: check(said),
+            message: self.meant(said),
+            next: None,
+        });
+        self.ended = None;
+    }
+
+    fn came(&mut self, r: &Value, by: &str) {
+        let said = words(r);
+        self.ended = None;
+        match by {
+            "gm" => self.open = self.firings.len(),
+            HOLD => self.fire(r, "held", &said),
+            HOOK if speaks(&said) => self.fire(r, "woken", &said),
+            HOOK => *self.others.entry(check(&said)).or_default() += 1,
+            WATCHDOG | NEWS => *self.others.entry(by.to_owned()).or_default() += 1,
+            _ => {}
+        }
+    }
+
+    fn wrote(&mut self, r: &Value, said: String) {
+        let this = self.texts.len();
+        self.texts.push(said);
+        for f in &mut self.firings[self.open..] {
+            f.next = Some(this);
+        }
+        self.open = self.firings.len();
+        if let Some(first) = self.ended.take() {
+            self.again.push((time(r), first, this));
+        }
+        self.ended = (r["message"]["stop_reason"] == "end_turn").then_some(this);
+    }
+
+    fn add(&mut self, r: &Value) {
+        if let Some((by, _)) = arrival(r) {
+            self.came(r, by);
+        }
+        if r["attachment"]["type"] == "hook_additional_context" {
+            let said = strings(&r["attachment"]["content"]);
+            let from = said.lines().position(speaks);
+            if let Some(from) = from {
+                let said: Vec<&str> = said.lines().skip(from).collect();
+                self.fire(r, "quiet", &said.join("\n"));
+            }
+        }
+        if r["type"] == "assistant" {
+            let said = text(&r["message"]["content"]).unwrap_or_default();
+            if said.contains(char::is_alphanumeric) {
+                self.wrote(r, said);
+            }
+        }
+        if r["subtype"] == "stop_hook_summary" {
+            self.ends += 1;
+            let ran = r["hookInfos"].as_array().into_iter().flatten();
+            for command in ran.filter_map(|h| h["command"].as_str()) {
+                *self.hooks.entry(hook(command)).or_default() += 1;
+            }
+        }
+    }
+
+    // A line for each firing, and for each message written again.
+    fn lines(&self) -> [Vec<String>; 2] {
+        let opening = |i: Option<usize>, none: &str| {
+            i.map_or_else(
+                || none.to_owned(),
+                |i| format!("\"{}\"", cut(&self.texts[i])),
+            )
+        };
+        let fired = self.firings.iter().filter(|f| f.drew()).map(|f| {
+            let at = opening(f.message, "a message before these hours");
+            let next = opening(f.next, "nothing before the GM's next word");
+            format!("{} {} {}: at {at}; then {next}", f.at, f.how, f.check)
+        });
+        let whole = |i: usize| self.texts[i].replace('\n', " / ");
+        let again = self.again.iter();
+        let again =
+            again.map(|(at, a, b)| format!("AGAIN {at}: {}\n  then: {}", whole(*a), whole(*b)));
+        [fired.collect(), again.collect()]
+    }
+}
+
+impl Reads for Objected {
+    // The week before the window tells which checks have gone silent.
+    // PROCESS: GUESS
+    const BACK_S: f64 = 7.0 * 86_400.0;
+
+    fn line(&mut self, line: &str, inside: bool) {
+        let passed = if inside {
+            line.contains("\"type\":\"tool_result\"")
+        } else {
+            !line.contains("Stop hook feedback")
+        };
+        if passed {
+            return;
+        }
+        let Ok(r) = serde_json::from_str::<Value>(line) else {
+            return;
+        };
+        if inside {
+            self.add(&r);
+        } else if let Some((by, _)) = arrival(&r) {
+            let said = words(&r);
+            if by == HOLD || by == HOOK && speaks(&said) {
+                self.before.insert(check(&said));
+            }
+        }
+    }
+}
+
+// When `r` was written, to the second.
+fn time(r: &Value) -> String {
+    let at = r["timestamp"].as_str().unwrap_or_default();
+    at.chars().take(19).collect()
+}
+
+// `said` on one line, its start alone.
+fn cut(said: &str) -> String {
+    let said = said.replace('\n', " ");
+    said.chars().take(OPENING).collect()
+}
+
+// A hook's words, one string or a list of them.
+fn strings(content: &Value) -> String {
+    let listed = content.as_array().into_iter().flatten();
+    let all: Vec<&str> = listed.chain([content]).filter_map(Value::as_str).collect();
+    all.join("\n")
+}
+
+// What the hook said that sent `r`, a Stop held or a wake, without what the harness and the hook's own path put before it.
+fn words(r: &Value) -> String {
+    let content = if r["type"] == "user" {
+        &r["message"]["content"]
+    } else {
+        &r["attachment"]["prompt"]
+    };
+    let said = text(content).unwrap_or_default();
+    let said = ["blocking error from command \"", "Stop hook feedback:\n"]
+        .iter()
+        .find_map(|k| said.split_once(k))
+        .map_or(said.as_str(), |(_, rest)| rest);
+    // `Stop": <words>` of a wake, `[<path> Stop]: <words>` of a Stop held
+    let said = ["\": ", " Stop]: "]
+        .iter()
+        .find_map(|k| {
+            let (before, rest) = said.split_once(k)?;
+            (!before.contains('\n') && !before.contains(": ")).then_some(rest)
+        })
+        .unwrap_or(said);
+    said.to_owned()
+}
+
+// Whether the first line of `said` opens on a message the session has sent.
+fn speaks(said: &str) -> bool {
+    let first = cut(said.lines().next().unwrap_or_default());
+    shown::OF_A_MESSAGE.iter().any(|m| first.contains(m))
+}
+
+// The name of the check that said `said`: the words in capitals it opens with, or what stands before its first stop.
+fn check(said: &str) -> String {
+    let first = said.lines().next().unwrap_or_default();
+    let first = first.split([':', ';', '(']).next().unwrap_or_default();
+    let first = first.split(" - ").next().unwrap_or_default();
+    let capitals: Vec<&str> = first
+        .split(' ')
+        .take_while(|w| !w.contains(char::is_lowercase))
+        .collect();
+    let named = capitals.join(" ");
+    // one capital letter opens any sentence
+    let name = if named.len() > 3 { &named } else { first };
+    cut(name.trim())
+}
+
+// A Stop hook's command by its script's name and what it is given.
+fn hook(command: &str) -> String {
+    let command = command.split(" # ").next().unwrap_or_default();
+    let last = command.trim().rsplit(';').next().unwrap_or_default();
+    let words: Vec<String> = last
+        .split_whitespace()
+        .map(|w| w.replace('"', ""))
+        .collect();
+    let from = words.iter().rposition(|w| w.contains('/')).unwrap_or(0);
+    let name = words[from..].join(" ");
+    name.rsplit('/').next().unwrap_or_default().to_owned()
+}
+
+// The counts `of` as `<name> <n>`, the largest first; `none` where there is none.
+fn listed(of: &BTreeMap<String, u64>) -> String {
+    let mut all: Vec<_> = of.iter().collect();
+    all.sort_by_key(|(_, n)| std::cmp::Reverse(**n));
+    let all: Vec<String> = all.iter().map(|(name, n)| format!("{name} {n}")).collect();
+    or_none(&all)
+}
+
+fn or_none(all: &[String]) -> String {
+    if all.is_empty() {
+        "none".to_owned()
+    } else {
+        all.join("; ")
+    }
+}
+
+// The counts of every session's, together.
+fn sum<'a>(each: impl Iterator<Item = &'a BTreeMap<String, u64>>) -> BTreeMap<String, u64> {
+    let mut all = BTreeMap::new();
+    for (name, n) in each.flatten() {
+        *all.entry(name.clone()).or_default() += n;
+    }
+    all
+}
+
+// `make messages-held SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.
+#[must_use]
+pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
+    let (hours, read) = match read::<Objected>(common, "messages-held", asked, now) {
+        Ok(read) => read,
+        Err(refused) => return refused,
+    };
+    let (mut fired, mut again) = (Vec::new(), Vec::new());
+    let mut checks: BTreeMap<String, u64> = BTreeMap::new();
+    let (mut messages, mut objected, mut ends) = (0, 0, 0);
+    for o in &read {
+        let [f, a] = o.lines();
+        fired.extend(f);
+        again.extend(a);
+        let mut at = BTreeSet::new();
+        for f in o.firings.iter().filter(|f| f.drew()) {
+            *checks.entry(f.check.clone()).or_default() += 1;
+            at.extend(f.message);
+        }
+        messages += o.texts.len();
+        objected += at.len();
+        ends += o.ends;
+    }
+    fired.sort();
+    again.sort();
+    let before: BTreeSet<&String> = read.iter().flat_map(|o| &o.before).collect();
+    let silent = before.into_iter().filter(|c| !checks.contains_key(*c));
+    let silent: Vec<String> = silent.cloned().collect();
+    let until = if asked.1.is_empty() { now } else { asked.1 };
+    let [from, to] = [asked.0, until].map(|t| karo_os::iso::parse(t).unwrap_or_default());
+    let reads = short_reads::times(common, short_reads::OF_MESSAGES);
+    let reads = reads.iter().filter(|t| (from..to).contains(*t)).count();
+    let mut said = String::new();
+    for line in fired.iter().chain(&again) {
+        let _ = writeln!(said, "{line}");
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let [rate, share] = [
+        fired.len() as f64 / hours,
+        100.0 * objected as f64 / messages.max(1) as f64,
+    ];
+    let _ = writeln!(
+        said,
+        "BY CHECK: {}\nSILENT, fired in the 7 days before and not in these hours: {}\nREAD, of {ends} turns' ends: {}; by the model that reads messages, {reads} reads\nOTHER WAKES, about no message by their words, not counted: {}\nWRITTEN AGAIN with nothing come between, not counted: {}\n{} firings at {objected} of {messages} messages, {share:.1}% of them, in {hours:.1} hours\nNUMBER {rate:.2} WORK {messages}",
+        listed(&checks),
+        or_none(&silent),
+        listed(&sum(read.iter().map(|o| &o.hooks))),
+        listed(&sum(read.iter().map(|o| &o.others))),
+        again.len(),
+        fired.len(),
+    );
+    reply(said, String::new(), 0)
+}
+
+#[cfg(test)]
+mod tests;

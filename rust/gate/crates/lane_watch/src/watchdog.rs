@@ -852,5 +852,13 @@ pub fn screen_drawn_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now
     turns::drawn::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `karo-gate lane watchdog messages-held` (`make messages-held SINCE= [UNTIL=]`): the hooks that fired at a message to the GM
+// ([`turns::objected`]).
+#[must_use]
+pub fn messages_held_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    turns::objected::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 #[cfg(test)]
 mod tests;

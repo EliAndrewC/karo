@@ -239,6 +239,10 @@ screen-drawn:  ## [project] everything drawn on the GM's screen that they did no
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog screen-drawn
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+messages-held: ## [project] each hook that fired at a message the session had sent the GM, a Stop held or a later wake about it: when, by which check, the message and what was written next; then the count by check, the checks of the week before that fired none, what each hook read, the messages written again with no firing recorded, and `NUMBER <firings an hour> WORK <messages sent>` (S2926)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog messages-held
+
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog passed-over
 

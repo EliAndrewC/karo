@@ -7,7 +7,7 @@ use karo_os::tempdir::TempDir;
 use karo_os::testkit;
 use serde_json::{json, Value};
 
-use super::{ask, kept, Asker, FILE};
+use super::{ask, kept, times, Asker, FILE};
 
 const BY: Asker = Asker {
     name: "a-test",
@@ -49,6 +49,10 @@ fn each_reply_s_tokens_are_kept_whatever_it_says() {
     let first: Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
     assert_eq!(first["reader"], "a-test");
     std::fs::write(&file, format!("torn\n{{}}\n{{\"utc\": \"x\"}}\n{text}")).unwrap();
+    assert_eq!(
+        (times(&common, "a-test").len(), times(&common, "x").len()),
+        (2, 0)
+    );
     let kept = kept(&common);
     let counts = json!({"turns": 1, "fresh": 2, "write_5m": 600, "write_1h": 12, "cache_read": 7, "output": 4});
     assert_eq!(kept.len(), 2);
