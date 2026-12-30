@@ -16,7 +16,8 @@ A plan section reaches its review only once what a script can find in it has bee
   (`QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none`), nor is `block_owed`; every other finding still refuses;
 - `differential_cited`: a differential's case count citing no `diff-run-verify` report;
 - `red_exit_routed`: an Approach block's item 6, where it writes one, naming neither `make arbiter-ask` nor `make budget-change` (the map project's);
-- `deferral_formed`: a found-and-left item lacking why it is not fixed here, its filed task or the task it lands before;
+- `deferral_formed`: a found-and-left item lacking why it is not fixed here or its filed task; the open task it lands before is
+  named only where one waits on it;
 - `class_fix_shown`: a fix of a class of defect not saying how every instance was found.
 
 **By `make decide` alone:**

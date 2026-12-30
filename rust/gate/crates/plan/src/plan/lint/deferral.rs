@@ -1,10 +1,10 @@
 // The deferral's form: a `**Found and left?**` item that defers a defect states why it is not fixed in this task, the task it is filed as
-// and the open task it lands before, and a fix of a class of defect says how every instance was found. A deferral with no order is one
-// a plan review blocks a round on.
+// and, where another task waits on it, the open task it lands before; and a fix of a class of defect says how every instance was found. The
+// order was owed by every deferral till S1839: most follow-ups are waited on by none.
 //
 // The whole answer passes untouched when it opens with `none` (the template's `<none - ...>` placeholder among them), and an item when
 // it says `fixed here` or `not a defect` (`docs/process/feature-work/part-2.md`) and names no task it is filed as or lands before. Every
-// other item is a deferral and owes its three parts: one that says when it is mended ("before its tick", "before T<own> lands") is no
+// other item is a deferral and owes its reason and its task: one that says when it is mended ("before its tick", "before T<own> lands") is no
 // exception.
 //
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
@@ -254,7 +254,7 @@ fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
         .collect()
 }
 
-// Every found-and-left item that defers without its reason, its task id or its order, whose order names its own id, or whose ids
+// Every found-and-left item that defers without its reason or its task id, whose order, where it has one, names its own id, or whose ids
 // name no filed task: (its span, what it lacks and its words) - the timeless half, which `make plan-delta` runs too.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
 pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
@@ -266,9 +266,6 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
         }
         if filed.is_empty() {
             lacks.push("no task id".to_owned());
-        }
-        if order.is_empty() {
-            lacks.push("no order".to_owned());
         }
         let mut faults = vec![lacks.join(", ")];
         faults.retain(|f| !f.is_empty());

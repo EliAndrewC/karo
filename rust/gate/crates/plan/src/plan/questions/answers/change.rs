@@ -12,6 +12,7 @@ use super::super::super::approach::tooling_line;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::once;
 use super::super::super::rule::{self, Said, FIELD, FORM};
+use super::super::super::rule_first::alone;
 use super::super::{change_block, changes_a_rule, noted_wanted};
 use super::super::{ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
 use super::{fault, read, said_in, Asked, Block};
@@ -108,7 +109,10 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         (unnamed, asked) => unnamed.or(asked),
     };
     let left = left(root, dir, task, host);
-    let left = left.as_ref().as_ref().and_then(|l| l.refusal(task));
+    // with no reviewer to read them, the entries are told beside the dispatch and hold nothing back
+    let left = left.as_ref().as_ref();
+    let left = left.filter(|_| alone::is_read(root, dir, task));
+    let left = left.and_then(|l| l.refusal(task));
     let whys: Vec<String> = owed.into_iter().chain(left).collect();
     (!whys.is_empty()).then(|| whys.join("\n"))
 }

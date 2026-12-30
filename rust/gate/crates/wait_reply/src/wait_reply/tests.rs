@@ -306,6 +306,7 @@ fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
 
 // Without a form for a plan review (`spec-fidelity` MODE 4, which replies `CLEAR` or `BLOCKED`), a builder could only sleep a fixed time,
 // which often runs on well after the reply has come. `FORM=plan-review` ends the wait as soon as the verdict line is read.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
 #[test]
 fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
     let dir = karo_gate_core::ci::fixtures::scratch("wait-reply-plan-review");
@@ -327,6 +328,9 @@ fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
         assert_eq!(done.code, 0, "{closing}: {}{}", done.stdout, done.stderr);
         let quick = at.elapsed() < Duration::from_secs(2);
         assert!(quick, "{closing}");
+        // what the builder writes before its next `make decide`, which was refused to say it
+        let told = done.stdout.contains("`**Mended.** <the finding's name");
+        assert_eq!(told, closing.contains("BLOCKED"), "{closing}");
         let saved = std::fs::read_to_string(&reply).unwrap();
         assert_eq!(saved, format!("{closing}\n"));
     }

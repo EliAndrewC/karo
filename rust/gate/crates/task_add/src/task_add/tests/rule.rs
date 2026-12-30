@@ -32,6 +32,8 @@ fn a_filing_names_its_rule_and_one_on_no_card_is_refused() {
         &of("the lane"),
         "RULE=: `the lane` is not of the form",
     );
+    let bare = "RULE=: `adds A.two` wants the rule in a sentence";
+    refused(&root, &[], "t", &of("adds A.two"), bare);
     assert_eq!(changed(&root), before);
     let (said, wrote) = file(&root, &[], "t", &of("changes `A.one`"));
     assert_eq!(said.code, 0, "{}", said.stderr);

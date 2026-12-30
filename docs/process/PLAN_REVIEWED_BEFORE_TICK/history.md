@@ -105,3 +105,11 @@
 - **Rejected**: the whole of that reading, by which any `.md` is a document: one that agents run on still owes the review.
 - **Taken**: the texts compared with their comments taken out, at `make decide`, the hand-in and the tick, in `blocks_judged`.
 - **Reopens**: a commit under a checklist that changed what runs.
+
+## 2026-12-30: what a mend is written as is told with the verdict (S1839, `harm_earns_a_round`)
+
+- **Weighed**: a further attempt after S2633, not enough because other: it told the line `**Mended.**` in the refusal of `make decide` alone, so
+  a builder who had mended everything was refused to learn it: 62 of 255 refused runs, the largest cause standing alone.
+- **Taken**: `make wait-reply FORM=plan-review` prints the line's form where the reply holds BLOCKED. What is refused is unchanged.
+- **Rejected**: the line written by the tool: only the builder knows how it was mended.
+- **Reopens**: those refusals as many as before, of 100 reviews that block.

@@ -153,7 +153,7 @@ pub fn owed(
     }
     let record = once::written_record(spec_dir);
     // one judged already, under the name of old or before the setting moved, still answers its verdict
-    if standing(&record, task).is_none() && !in_lot(&root, drawn_by(&record, task)) {
+    if !in_the_lot(&root, &record, task) {
         return unanswered(task, line, section);
     }
     let sha = answers_sha(line, section);
@@ -196,6 +196,17 @@ fn divides(name: &str, every: u32) -> bool {
 fn in_lot(root: &Path, name: &str) -> bool {
     let every = one_in(root);
     every == 1 || divides(name, every)
+}
+
+// Is the rule of `task` judged, by its number or by a verdict in `record`?
+fn in_the_lot(root: &Path, record: &Value, task: &str) -> bool {
+    standing(record, task).is_some() || in_lot(root, drawn_by(record, task))
+}
+
+// Does a reviewer read what `task` of `spec_dir`, in the tree at `root`, answers on its process rule?
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
+pub(in crate::plan) fn is_read(root: &Path, spec_dir: &Path, task: &str) -> bool {
+    in_the_lot(root, &once::written_record(spec_dir), task)
 }
 
 // One task in this many has its rule read twice, by its number.

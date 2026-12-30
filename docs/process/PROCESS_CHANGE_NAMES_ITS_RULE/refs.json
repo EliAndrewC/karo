@@ -207,6 +207,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
     },
     {
@@ -224,6 +232,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
@@ -460,6 +472,8 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
@@ -613,6 +627,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S1907"
     },
     {
@@ -662,6 +680,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2229"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2281"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -741,7 +763,19 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T05"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1506,6 +1540,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S1203"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S1839"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -2354,6 +2392,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s3012-owed-whole/results.md",
       "name": "S3012"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-30/s1839-decide-refusals/refusals.py",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-30/s1839-decide-refusals/results.md",
+      "name": "S1839"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",

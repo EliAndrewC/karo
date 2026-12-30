@@ -588,7 +588,7 @@ fn a_blocks_deferral_is_excused_by_its_task() {
             "2 findings",
             "defers a defect without its form",
             "a fix of a class of defect",
-            "plan.md:4: [no reason, no task id, no order] - The wells break.",
+            "plan.md:4: [no reason, no task id] - The wells break.",
         ],
     );
     assert_eq!(

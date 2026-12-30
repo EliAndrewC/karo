@@ -62,7 +62,7 @@ fn a_formed_deferral_none_and_a_fixed_item_pass() {
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
-fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
+fn a_deferral_missing_its_reason_or_id_is_refused_naming_what_it_lacks() {
     let (_dir, b) = fixture();
     for (found, lacks) in [
         (
@@ -72,32 +72,32 @@ fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
         ("- The wells break. Filed as T123; lands before T124.", "no reason"),
         (
             "- The wells break. Not fixed here: outside the files. Filed as T123.",
-            "no order",
+            "",
         ),
-        ("- The wells break.", "no reason, no task id, no order"),
+        ("- The wells break.", "no reason, no task id"),
         (
             "- The wells break; fixed before its landing.",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- The wells break before this task's tick.",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- The wells stage is mended by the session before T17 lands.",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- The wells break; fixed in this task.",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- The wells read as ponds: no wrong outcome of this task.",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- `POLL_CHECK_S` goes into D14's knob table with T22, which lands before the close (T22 is the close).",
-            "no reason, no task id, no order",
+            "no reason, no task id",
         ),
         (
             "- The wells break. Not fixed here: outside the files. Filed as T999; lands before T124.",
@@ -153,7 +153,7 @@ fn each_item_of_a_list_is_judged_alone_and_placed_by_its_offset() {
         &s[*a..*z],
         "- The roads break. Filed as T123.\n  its second line."
     );
-    assert!(text.contains("no reason, no order"), "{text}");
+    assert!(text.contains("no reason"), "{text}");
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_open.

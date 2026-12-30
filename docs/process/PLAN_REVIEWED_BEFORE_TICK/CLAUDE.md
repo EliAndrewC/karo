@@ -11,7 +11,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   counted it does as the bars say and tells the GM, and does not ask. Where he asked for that check in his own words, he is told with them beside it.
 - `harm_earns_a_round`: a reviewer of a plan or of a process rule says of each decision it refuses what would go wrong if the work shipped as
   it is, and for whom, in the field `harm`. One with no harm named is fixed and gone on from: `make decide` and `make plan-delta` refuse until
-  the section says how on a line `**Mended.** <its name>: <how, or why it stands>`, then clear the block, the first round's too, and nobody judges the
+  the section says how on a line `**Mended.** <its name>: <how, or why it stands>`, which `make wait-reply FORM=plan-review` prints with a
+  verdict that blocks, then clear the block, the first round's too, and nobody judges the
   mend, nor another decision changed with it, which that line names. One with a harm gets one more look, at that finding alone, and past it the round arbiter (`ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`).
 
 **Refused:**

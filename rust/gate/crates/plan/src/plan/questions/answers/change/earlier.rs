@@ -51,7 +51,7 @@ pub(super) fn shown(root: &Path, dir: &Path, (task, section): (&str, &str), said
     let named: &[Named] = match said {
         _ if answered(section) => return String::new(),
         Said::None(_) => return String::new(),
-        Said::Unsettled => return format!("==> {task}: its field `{FIELD}` names no rule yet; once it does, this command shows what was tried before at that rule and all that its hand-in asks\n"),
+        Said::Unsettled => return format!("==> {task}: its field `{FIELD}` names no rule yet; once it does, this command shows what was tried before at that rule and all that its hand-in asks. One that `adds` or `changes` a rule answers a seventh question under the six: `7. **How many past cases would it have caught?**`, its answer `caught <n> of <m>, stopped <n> of <m>` of the sound ones, with what lists them, or `none on record: <where you looked>`\n"),
         Said::Rules(named) => named,
     };
     let own = as_written(dir, task);

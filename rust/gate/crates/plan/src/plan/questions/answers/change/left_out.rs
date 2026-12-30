@@ -1,5 +1,6 @@
 // WHAT THE REVIEWER OF A PROCESS RULE WOULD FIND LEFT OUT, told by `make decide` before the review is sent: an earlier attempt that answer 2
-// does not name, and a `none: <why>` that was weighed against no rule.
+// does not name, and a `none: <why>` that was weighed against no rule. Where no reviewer reads the answer (`one_in_five_judged`) the entries are
+// told and nothing is refused: of 82 such refusals in two days, most were answered by a list of names after "another trouble" (S1839).
 //
 // WHY: of the 90 first rounds of a rule judged alone that were kept by 2026-12-26, 39 were blocked, each for one or both, and the reviewer finds them by a command that the builder
 // can run. "Another trouble" is an answer to an entry: which it is, the reviewer judges.
@@ -125,6 +126,9 @@ impl Left {
     // What is said beside the dispatch: the entries near that no answer names, and the rules whose histories were not read; "" for none.
     pub(super) fn note(&self, task: &str) -> String {
         let mut md = String::new();
+        if !self.first.is_empty() {
+            let _ = writeln!(md, "decide: {task}'s answer 2 names none of these entries at its rule. No reviewer reads that answer, so nothing waits on them: name there the one that met the same trouble, if any did, and pass the others over.\n{}", newest(&self.first, "make rule-history prints them"));
+        }
         if !self.near.is_empty() {
             let _ = writeln!(md, "decide: before you send it, {task}'s answers name none of these entries of the same decision. One that met the same trouble, or whose work this one takes out, blocks the review: name it in answer 2 and run make decide again.\n{}", self.nearby());
         }

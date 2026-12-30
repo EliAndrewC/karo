@@ -117,6 +117,17 @@ impl Form {
 
 const PLAN_VERDICTS: [&str; 2] = ["CLEAR", "BLOCKED"];
 
+// What a builder does with a review that blocks, told with it: `make decide` run first was refused only to say this, the largest single
+// cause of its refusals (62 of 267 on 2026-12-29, S1839). "" for any other reply.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round
+fn mend(text: &str) -> &'static str {
+    if text.contains("BLOCKED") {
+        "wait-reply: before you run make decide again, mend each finding that names no harm, and write for each, in the section under a heading that was judged, a line of its own: `**Mended.** <the finding's name in the verdict>: <how it was mended, or why it stands>`, naming each other decision you changed with it. make decide then clears them with no second review; a finding with a harm is judged again\n"
+    } else {
+        ""
+    }
+}
+
 // Whether `line` names exactly one of `words` as a verdict in the middle of a sentence, as reviewers often do: bold (`**CLEAR**`), or in
 // the line `make plan-verdict` prints on recording it (`plan-verdict: CLEAR recorded`), which a reviewer quotes. A line naming more than
 // one - "I will record **CLEAR** or **BLOCKED**" - is a plan, not a verdict.
@@ -303,9 +314,14 @@ pub fn await_new_reply(
             std::fs::write(reply, format!("{text}\n")).map_err(cannot)?;
             return Ok((
                 format!(
-                    "wait-reply: the agent's reply saved to {} ({} bytes)\n",
+                    "wait-reply: the agent's reply saved to {} ({} bytes)\n{}",
                     reply.display(),
-                    text.len() + 1
+                    text.len() + 1,
+                    if form == Form::PlanReview {
+                        mend(&text)
+                    } else {
+                        ""
+                    }
                 ),
                 0,
             ));

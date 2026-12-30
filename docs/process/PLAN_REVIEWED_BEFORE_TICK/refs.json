@@ -374,6 +374,10 @@
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
@@ -598,6 +602,8 @@
     "rust/gate/crates/task_tick/src/wording/small/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests/e2e.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/tests/handed_in.rs",
@@ -647,6 +653,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1517"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1839"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -711,6 +721,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2633"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -5085,6 +5099,14 @@
     {
       "file": "rust/gate/crates/task_tick/src/wording/tests/e2e.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",

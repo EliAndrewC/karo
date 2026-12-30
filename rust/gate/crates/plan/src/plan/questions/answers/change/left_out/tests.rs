@@ -71,6 +71,28 @@ fn an_attempt_no_answer_names_is_told_before_the_review() {
     assert_eq!(change_note(&tree, &dir, "T07"), "");
 }
 
+// Would catch a builder refused for entries that no reviewer will read its answer on, which most answer with a list of names (S1839); and
+// those entries then passed over in silence.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
+#[test]
+fn where_no_reviewer_reads_the_answer_the_attempts_are_told_and_hold_nothing_back() {
+    let tree = TempDir::new("change-undrawn");
+    std::fs::create_dir_all(tree.join(".git")).unwrap();
+    let dir = filed(&tree, "serves A.one");
+    let page = "docs/process/A/history.md";
+    put(&tree, page, "## Tried (S5)\n\n`one`\n");
+    let of = |n: &str| {
+        let set = serde_json::json!({"rule-judged-one-in": {"state": n}});
+        karo_os::testkit::knobs::write(&tree, &set.to_string());
+        change_refusal(&tree, &dir, "T07", None)
+    };
+    assert!(of("7").is_some_and(|why| why.contains("leaves out 1")));
+    assert_eq!(of("5"), None);
+    let said = change_note(&tree, &dir, "T07");
+    let entry = said.contains("- A: Tried (S5) docs/process/A/history.md:1");
+    assert!(entry && said.contains("nothing waits on them"), "{said}");
+}
+
 // Would catch a builder refused for its rule alone, then for the questions, then for the attempts to name: of 189 runs refused right after
 // a refused one, 77 told such a later stage (S2281).
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.

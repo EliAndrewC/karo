@@ -148,3 +148,18 @@
 - **Weighed**: 529 T18, S2042, S2040, S2335 (what is asked) stand: nothing is asked more or less.
 - **Measurements**: `measurements/2026-12-29/s3012-owed-whole/results.md`.
 - **Reopens**: a builder refused for a field that the form it was shown did not hold.
+
+## Entries are asked for where a reviewer reads the answer, and a plain field is read (2026-12-30, S1839, `block_asked`, `rule_named_at_filing`)
+
+- **Weighed**: a further attempt after S2095, not enough because the rule was too strict: every task was refused for an entry its answer left out, to
+  spare it a block by the rule's reviewer. S2561 then let four changes in five go with no reviewer, and the refusal stayed for all. **The cause** of
+  43 of 255 refused runs of `make decide`; most were answered by a list of names after "another trouble".
+- **Weighed**: S2281 and S3012 (all told at once) stand. S2304, S2023, 529 T02, 529 T04, 529 T05: other troubles.
+- **Taken**: refused where the task is drawn (`one_in_five_judged`) or judged already; else the entries are printed beside the dispatch. This takes
+  back S2095's "rejected: the entries printed and nothing refused" for those tasks alone: `make plan-section` now prints them at the start.
+- **Taken**: `no rule: <why>`, rules parted by a comma, words after a rule served or changed, and a rule added with no sentence are read. The
+  sentence is still asked at the filing, where nobody could read it elsewhere; a builder writes it on the card.
+- **Taken**: a task whose field names no rule yet is told of the seventh question by `make plan-section`: 39 refusals named it missing.
+- **Rejected**: the names written into the answer by the tool: it would say that they were read.
+- **Measurements**: `measurements/2026-12-30/s1839-decide-refusals/results.md`.
+- **Reopens**: a change let by unread that repeats an attempt printed beside its dispatch.

@@ -156,3 +156,13 @@
 - **Rejected**: the row worded again for another reader. What was refused is the step, not only its figures.
 - **Rejected**: a refusal by `make decide`: a script sees that a line is filled, not that it is true.
 - **Reopens**: a measurement of how many blocks for a case left out such a line prevents.
+
+## 2026-12-30: a deferral owes no order (S1839, `deferral_formed`)
+
+- **Weighed**: a further attempt after 451 T17, not enough because the rule was too strict: it asked of each deferral an open task it lands before,
+  and most follow-ups are waited on by none. 495 T52 put the question to 495 T54; no answer of it was found. **The cause** of 5 refusals
+  alone, of 255 (`refusals.py` of `PROCESS_CHANGE_NAMES_ITS_RULE`).
+- **Taken**: the reason and the filed task are asked; an order given is read as before, its ids open and not its own.
+- **Weighed**: 503 T44, 489 T22, S2281, S2576: other troubles.
+- **Rejected**: the label on figures taken out for every size (S2281 kept it): it stood alone in 2 of the 255.
+- **Reopens**: a defect put off whose filed task landed after work that needed it.

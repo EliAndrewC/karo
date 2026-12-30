@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use karo_gate_core::change_kind;
-use karo_gate_plan::plan::rule::{read, unknown, FORM, UNSETTLED};
+use karo_gate_plan::plan::rule::{read, unknown, unworded, FORM, UNSETTLED};
 
 use super::{one_line, speed_up};
 use crate::tick::Env;
@@ -40,7 +40,7 @@ pub(super) fn asked(
     let value = drafted.unwrap_or(&given);
     if !value.is_empty() {
         let said = read(value).map_err(|why| format!("RULE=: {why}"))?;
-        if let Some(why) = unknown(root, &said) {
+        if let Some(why) = unworded(&said).or_else(|| unknown(root, &said)) {
             return Err(format!("RULE=: {why}"));
         }
         return Ok(given);

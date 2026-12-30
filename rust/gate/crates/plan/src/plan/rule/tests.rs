@@ -3,7 +3,8 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::{
-    alters, card, cited, is_card, of_line, read, split, unknown, Named, Said, Way, UNSETTLED,
+    alters, card, cited, is_card, of_line, read, split, unknown, unworded, Named, Said, Way,
+    UNSETTLED,
 };
 
 fn named(way: Way, ident: &str, rule: &str, sentence: &str) -> Named {
@@ -38,6 +39,32 @@ fn each_way_of_naming_a_rule_is_read() {
     assert_eq!(read(UNSETTLED), Ok(Said::Unsettled));
 }
 
+// Would catch a builder refused for a field whose meaning is plain, as 18 runs of `make decide` were on 2026-12-29 (S1839); and a new rule
+// filed with no words.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing.
+#[test]
+fn a_field_whose_meaning_is_plain_is_read() {
+    for (given, same) in [
+        ("no rule: a file split alone", "none: a file split alone"),
+        ("serves A.b, C.d", "serves A.b; serves C.d"),
+        ("serves A.b, changes C.d", "serves A.b; changes C.d"),
+        (
+            "changes A.b: it gives way, at the stop; and more",
+            "changes A.b",
+        ),
+    ] {
+        assert_eq!(read(given), read(same), "{given}");
+        assert!(read(given).is_ok(), "{given}");
+    }
+    let adds = |given: &str| unworded(&read(given).unwrap());
+    for given in ["adds A.b", "serves A.b; adds A.b: x"] {
+        let why = adds(given).unwrap();
+        assert!(why.contains("`adds A.b` wants the rule in a sentence"));
+    }
+    assert_eq!(adds("adds A.b: said once"), None);
+    assert_eq!(adds("none: a file split alone"), None);
+}
+
 // Would catch a value refused, or stored, with the quotes its header's writer put round it, as in the files of S1680 and S2438; and a quote
 // that is part of the words taken off.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing.
@@ -68,11 +95,9 @@ fn what_names_no_rule_is_told_why() {
         ("serves A.", "is not of the form"),
         ("serves A.b-c", "is not of the form"),
         ("serves A.b; and more", "is not of the form"),
-        ("serves A.b, serves A.c", "several are parted by `;`"),
+        ("serves A.b, and more", "several are parted by `;`"),
         ("none", "`none` wants its reason"),
         ("none: x", "`none` wants its reason"),
-        ("adds A.b", "`adds A.b` wants the rule in a sentence"),
-        ("adds A.b: x", "`adds A.b` wants the rule in a sentence"),
         ("none: it is [odd] here", "holds a square bracket"),
     ] {
         let said = read(given).unwrap_err();

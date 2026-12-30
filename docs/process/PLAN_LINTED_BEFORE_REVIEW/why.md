@@ -54,17 +54,17 @@ judgment.
   the sentence the refusal prints.
 - **`deferral_formed`: fixing is the default, and a deferral shows it was a choice.** An item of `**Found and left?**` passes when
   the answer is `none`, or when it says `fixed here` or `not a defect`. Any other item defers, and gives its reason after
-  `Not fixed here:`, `Filed as T<n>` and `lands before T<m>`, the two ids different and each a box of `tasks.md` or `tasks-done.md`. An item
+  `Not fixed here:` and `Filed as T<n>`, and where an open task waits on it `lands before T<m>`, the two ids different and each a box of `tasks.md` or `tasks-done.md`. An item
   naming such an id is judged as a deferral whatever else it says. A task of another feature is written with its feature's number
   before it and read from that feature's boxes, since a feature past its task cap files its follow-ups in its successor; a task that
   was moved is read where it went, and a closed feature's tasks are not read. Instead: fix it in the task, or `make task-add` and
-  write the form. The form has no words for a follow-up that no task waits on or that has no order, which is what most of the
-  escape's reasons say, matched by words: filed (history.md).
+  write the form. Till 2026-12-30 every deferral owed an order, and most of the escape's reasons said that
+  no task waits on the follow-up (history.md).
 - **`open_decision_sketched`: whoever leaves a decision open has all three in mind**, and the next session has to work them out again. One
   such follow-up spent its longest turn, 75 seconds, on what the one before it already knew. It is a question, since no script can
   tell a decision left open from one not thought of.
 - **`deferral_open`: deferring to a finished task defers nothing.** It is asked once, as the section is decided, and not at
-  `make plan-delta` (history.md). Instead: file an open task and order it before one. A builder's stop asks it again, and honors no
+  `make plan-delta` (history.md). Instead: file an open task. A builder's stop asks it again, and honors no
   escape: `BUILDER_STOPS_READY_TO_LAND` (`docs/process/BUILDER_STOPS_READY_TO_LAND/`).
 - **`class_fix_shown`: one instance left behind costs a second fix.** Read in each found-and-left item and in item 12 of an Approach
   block, where a class is named by "every", "all the" or "each of the" before the words a defect's reach is told in: writers,

@@ -11,7 +11,7 @@ const TASKS: &str =
     "# Tasks\n\n- [ ] T05 the wells\n- [ ] T123 open one\n- [ ] T124 open two\n- [x] T120 ticked\n";
 const FORMED: &str =
     "- The wells break. Not fixed here: outside the files. Filed as T123; lands before T124.";
-const NO_ORDER: &str = "- The wells break. Not fixed here: outside the files. Filed as T123.";
+const NO_REASON: &str = "- The wells break. Filed as T123.";
 
 fn plan(found: &str) -> String {
     format!("# plan\n\n## T05 the wells\n\n- **Approach**: the wells, by the kitchen.\n\n**Found and left?**\n{found}\n\n**Performance work?** no\n")
@@ -41,7 +41,6 @@ fn decide_passes_a_formed_deferral_and_refuses_each_unformed_one() {
     let got = run(&root, &["decide", "461", "T05"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     for (number, found, words) in [
-        ("462", NO_ORDER, "no order"),
         ("463", "- The wells break. Filed as T123; lands before T124.", "no reason"),
         ("464", "- The wells break. Not fixed here: outside the files. Lands before T124.", "no task id"),
         ("465", "- The wells break. Not fixed here: outside the files. Filed as T120; lands before T124.", "T120 is not an open task"),
@@ -83,7 +82,7 @@ fn a_decided_section_is_not_refused_later_because_its_task_landed() {
 #[test]
 fn a_section_decided_under_the_escape_keeps_it_when_its_block_changes() {
     let root = repo();
-    let dir = at(&root, "481-escaped", NO_ORDER);
+    let dir = at(&root, "481-escaped", NO_REASON);
     assert_eq!(run(&root, &["decide", "481", "T05"]).code, 2);
     let got = run_deferred(
         &root,
@@ -96,12 +95,12 @@ fn a_section_decided_under_the_escape_keeps_it_when_its_block_changes() {
     let got = run(&root, &["delta", "481"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     // the same block never decided under it is refused
-    let dir = at(&root, "482-plain", NO_ORDER);
+    let dir = at(&root, "482-plain", NO_REASON);
     cleared_then_changed(&root, &dir, "482");
     assert!(decided_under(&dir).is_empty());
     let got = run(&root, &["delta", "482"]);
     assert_eq!(got.code, 1);
-    assert!(got.stderr.contains("no order"), "{}", got.stderr);
+    assert!(got.stderr.contains("no reason"), "{}", got.stderr);
     // plan-delta takes the escape itself, and records it
     let got = run_deferred(
         &root,
@@ -116,7 +115,7 @@ fn a_section_decided_under_the_escape_keeps_it_when_its_block_changes() {
 #[test]
 fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     let root = repo();
-    let dir = at(&root, "491-thin", NO_ORDER);
+    let dir = at(&root, "491-thin", NO_REASON);
     for verb in ["decide", "delta"] {
         let words: &[&str] = if verb == "decide" {
             &["decide", "491", "T05"]
@@ -132,7 +131,7 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
         );
     }
     assert!(decided_under(&dir).is_empty());
-    let text = plan(NO_ORDER).replace("the wells, by", "the check takes 48 s, by");
+    let text = plan(NO_REASON).replace("the wells, by", "the check takes 48 s, by");
     plan_files(&dir, text);
     let got = run_deferred(
         &root,
@@ -141,7 +140,7 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     );
     assert_eq!(got.code, 2);
     assert!(
-        got.stderr.contains("48 s") && !got.stderr.contains("no order"),
+        got.stderr.contains("48 s") && !got.stderr.contains("no reason"),
         "{}",
         got.stderr
     );
@@ -164,7 +163,7 @@ fn an_archived_section_is_never_judged() {
     let dir = at(&root, "495-archived", FORMED);
     std::fs::write(
         dir.join("plan-done.md"),
-        plan(NO_ORDER).replace("T05", "T120"),
+        plan(NO_REASON).replace("T05", "T120"),
     )
     .unwrap();
     cleared_then_changed(&root, &dir, "495");
@@ -184,7 +183,7 @@ fn an_archived_section_is_never_judged() {
 #[test]
 fn only_an_escaped_record_of_the_plan_gate_counts() {
     let root = repo();
-    let dir = at(&root, "497-records", NO_ORDER);
+    let dir = at(&root, "497-records", NO_REASON);
     let log = super::super::tests::quiet_census();
     for (name, guard, event) in [
         ("a", "plan-gate", "blocked"),
@@ -204,7 +203,7 @@ fn only_an_escaped_record_of_the_plan_gate_counts() {
 #[test]
 fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
     let root = repo();
-    at(&root, "483-moved", NO_ORDER);
+    at(&root, "483-moved", NO_REASON);
     let records = || {
         let months = std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"));
         let files = |m: std::fs::DirEntry| std::fs::read_dir(m.path()).unwrap().count();
@@ -221,7 +220,7 @@ fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
     // one never decided under it, whose delta takes the escape itself; its reason is another, since a record is named by its second and
     // its reason
     let other = "a section never decided, ordered later";
-    let dir = at(&root, "484-plain", NO_ORDER);
+    let dir = at(&root, "484-plain", NO_REASON);
     cleared_then_changed(&root, &dir, "484");
     let got = run_deferred(&root, &["delta", "484"], other);
     assert_eq!((got.code, records()), (0, 2), "{}", got.stderr);

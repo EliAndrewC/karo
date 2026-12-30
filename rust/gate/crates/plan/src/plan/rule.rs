@@ -47,7 +47,7 @@ impl Way {
     }
 }
 
-// One rule a task names; `sentence` is a new rule's, "" for one that stands.
+// One rule a task names; `sentence` is a new rule's, "" for one that stands and where its builder, who writes it on the card, left it out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Named {
     pub way: Way,
@@ -104,7 +104,24 @@ fn parts(given: &str) -> Vec<String> {
             _ => out.push(part.to_owned()),
         }
     }
-    out
+    out.iter().flat_map(|part| each(part)).collect()
+}
+
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing
+// The rules of one `part` that serves or changes, each with its own word: words after a colon say more of it and are left off, and a comma
+// parts two as a `;` does (S1839). A part that adds is its own, its sentence with it.
+fn each(part: &str) -> Vec<String> {
+    let Some((way, rest)) = way(part).filter(|(w, _)| *w != Way::Adds) else {
+        return vec![part.to_owned()];
+    };
+    let rules = rest.split_once(':').map_or(rest, |(rules, _)| rules);
+    let with_word = |one: &str| match split(one) {
+        Some(_) => Some(format!("{} {}", way.word(), one.trim())),
+        None => self::way(one).map(|_| one.trim().to_owned()),
+    };
+    // one that names no rule leaves the part whole, for the refusal to show
+    let all: Option<Vec<String>> = rules.split(',').map(with_word).collect();
+    all.unwrap_or_else(|| vec![part.to_owned()])
 }
 
 // The field's value `given` without the quotes a header's writer may put round it, since it holds a colon; quotes within it stay.
@@ -128,7 +145,8 @@ pub fn read(given: &str) -> Result<Said, String> {
             "`{given}` holds a square bracket, which its line's tag cannot: write it without"
         ));
     }
-    if let Some(why) = given.strip_prefix("none").map(str::trim_start) {
+    let none = given.strip_prefix("none").map(str::trim_start);
+    if let Some(why) = none.or_else(|| given.strip_prefix("no rule")) {
         let why = why.strip_prefix(':').unwrap_or_default().trim();
         if !enough(why) {
             return Err("`none` wants its reason, of two words and eight characters: none: <why no rule bears on it>".to_owned());
@@ -153,17 +171,11 @@ fn one(part: &str) -> Result<Named, String> {
         Way::Serves | Way::Changes => (rest, ""),
     };
     let (ident, rule) = split(cited).ok_or_else(odd)?;
-    let sentence = sentence.trim();
-    if way == Way::Adds && !enough(sentence) {
-        return Err(format!(
-            "`adds {ident}.{rule}` wants the rule in a sentence after a colon"
-        ));
-    }
     Ok(Named {
         way,
         ident: ident.to_owned(),
         rule: rule.to_owned(),
-        sentence: sentence.to_owned(),
+        sentence: sentence.trim().to_owned(),
     })
 }
 
@@ -216,6 +228,22 @@ pub fn card(text: &str) -> Vec<(String, String)> {
         }
     }
     rules
+}
+
+// Why `said` may not be filed: a rule it adds with no sentence, which nobody could read anywhere yet.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card
+#[must_use]
+pub fn unworded(said: &Said) -> Option<String> {
+    let Said::Rules(named) = said else {
+        return None;
+    };
+    let bare = named
+        .iter()
+        .find(|n| n.way == Way::Adds && !enough(&n.sentence))?;
+    Some(format!(
+        "`adds {}` wants the rule in a sentence after a colon",
+        bare.cited()
+    ))
 }
 
 // Whether the field `said` has its task change a rule or add one. Words that do not read, and `unsettled`, cannot say that none is.

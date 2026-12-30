@@ -4,7 +4,8 @@ A process change is any change to how our process behaves or what it asks: a rul
 
 - `rule_named_at_filing`: a task's file names its rule in the field `rule`, which `make task-add RULE=` writes: `serves <IDENT>.<rule>`,
   `changes <IDENT>.<rule>` or `adds <IDENT>.<rule>: <the rule in a sentence>`, several with `;`, the one its figures judge first; or
-  `none: <why>`, for work that changes nothing of our process. One filed by a program is
+  `none: <why>`, for work that changes nothing of our process. `no rule: <why>`, a comma between rules and words after a rule served or
+  changed are read too, and a builder's added rule without its sentence, which its card gives. One filed by a program is
   written `unsettled`, which its builder settles before `make decide`. Map work is asked nothing. A finished task whose field changes or adds a rule is held to a history entry, as the
   marker in a task's line is.
 - `confirmed_at_the_start`: where the rule a task names was reworded, taken off its card or put on it since the filing, or a rule was
@@ -28,8 +29,9 @@ A process change is any change to how our process behaves or what it asks: a rul
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does
   `none: <why>` in the field. `make decide` refuses a process change with one open, a small change too, and prints them for a task filed before
-  they were asked. Nor does it pass answers that leave out an entry which `make rule-history` prints to read first: each is named by its task, or
-  its date, as an earlier attempt or as another trouble. The decision's other entries it shows beside its
+  they were asked. Where a reviewer reads the answers (`one_in_five_judged`), it also passes none that leave out an entry which `make rule-history`
+  prints to read first: each is named by its task, or its date, as an earlier attempt or as another trouble. Of any other task it shows those
+  entries and refuses nothing for them. The decision's other entries it shows beside its
   dispatch, and those of any decision that name a file the work changes or touches. What is answered, the plan's
   reviewer judges.
 - `past_cases_counted`: a task whose field adds a rule or changes one is asked a seventh: how many past cases of the fault it would have caught, and
