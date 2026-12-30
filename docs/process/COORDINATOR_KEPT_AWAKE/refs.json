@@ -35,6 +35,10 @@
     },
     {
       "file": "rust/gate/crates/lane/src/quiet_job.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/quiet_job.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`, `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`"
     },
     {
@@ -1392,6 +1396,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3139"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T94"
     },
     {
@@ -2521,6 +2529,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3125"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3139"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

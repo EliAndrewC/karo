@@ -41,8 +41,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   process known by its tree and command line (RN-263).
 <!-- PROCESS: COORDINATOR_KEPT_AWAKE.quiet_job -->
 - It runs a command whose good end asks nothing of it (a sweep) by `make quiet-job SCRIPT=<file> WHAT="<what it does>"`: every
-  `run_in_background` end wakes it, a quiet job's only where it fails. A hook runs its filings and landings so, and a wait on
-  one; a step that needs its result goes in the same command.
+  `run_in_background` end wakes it, a quiet job's never does. So an alarm it sets itself is `WAKE_OK="<why>" bash <script>` with
+  `run_in_background`. A hook runs its filings and landings as quiet jobs, and a wait on one; a step that needs its result goes in the same command.
 - Review checks run on their occasion (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call
   where it takes the type (the WAVE JOBS list), else Agent calls.
 

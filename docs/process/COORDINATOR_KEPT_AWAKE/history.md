@@ -135,3 +135,16 @@
 - **Rejected**: the usage cap read by the hook: the next cause would repeat it the same way. The holds on owed and under-way work, changed likewise:
   each reads the words of a message, not a standing state, and neither was seen to repeat so.
 - **Reopens**: work left unfiled for an hour after a hold said once, that the session could have filed.
+
+## An alarm set as a quiet job is refused (2026-12-30, S3139; the GM)
+
+- **Measurements**: on 2026-12-30 the session set an alarm as a quiet job that ends `exit 3`, to tell the GM that promotion ran a new process. It ended
+  at 21:49:53Z, a helper took it for a failure, and the GM heard at 22:06Z, by asking. Of 464 quiet jobs since 2026-12-25 31 were made to fail on
+  purpose or named an alarm; the rule takes those and no other (the session's transcripts, each call read with its script).
+- **Weighed**: a first attempt at this trouble: S1532, S2442a, S2570 and S2914 were against wakes too many, and S3099 settled who mends a failure.
+- **Weighed**: `make quiet-job WAKE=1`, whose end the watchdog would bring to the session past its desk, or a refusal that names the way there is.
+- **Measurements**: a background command sent with no `timeout` lives as long as it needs, one 625 minutes, and its end wakes the session whatever its exit.
+- **Taken**: the refusal, in `quiet_job`, before the job starts; a script the hook made is let by, since its filing would be lost.
+- **Rejected**: `WAKE=1`: a second way to do what `WAKE_OK=` in the background does.
+- **Rejected**: every script that holds an `exit 3`: most say so of a filing that failed.
+- **Reopens**: an alarm that ended as a quiet job, or a sound job refused as one.

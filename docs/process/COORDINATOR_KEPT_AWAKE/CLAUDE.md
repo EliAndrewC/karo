@@ -18,7 +18,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   and a wait on the log of a job that files, sent in the background or in the command that starts the job,
   but one beside another make, a `sleep` with no filing after it, or what it cannot read; so does one that turns out to do more than file.
   `WAKE_OK="<why>"` keeps the wake of those left out alone: a filing's number stands in the job's output, for the next message, and a step
-  that needs its result goes into the same command.
+  that needs its result goes into the same command. An alarm, a job whose WHAT= says it wakes or whose script can only fail, is refused: sent in
+  the background with that token, its end wakes the session. No escape.
 - `failed_job_told`: a quiet job that failed is told the session at its next tool call or prompt, its refusal's own line first, and is then its
   to mend. A helper of the desk takes it only where the session is idle, its last record the end of a turn or 10 minutes (GUESS) old; never
   both. The session is then told once a helper has it, or what the helper did, by its report's `JOB <id>:` line, with whether each task named is on the

@@ -10,6 +10,9 @@
 //
 // The hook reads a filing before it runs, and cannot see what a program will write into its script. So the stand-in also notes, of a filing
 // the hook sent, a make that is none and a `sleep` after the last filing: the session may want what came of these, and is woken for it.
+//
+// An ALARM, a job the session sets to be woken by, is refused with the call that does wake it ([`alarm`]): here its end would be read as a
+// failure and go to a helper of the desk, as one did on 2026-12-30, and the GM then waited 16 minutes for the news.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::io::Read as _;
@@ -33,6 +36,33 @@ fn id(script: &Path, now: &str) -> String {
     format!("{}-{stem}", now.replace([':', '-'], ""))
 }
 
+// The words that follow `wake` or `wakes` where a job says that it is an alarm; "wakes cut at every source" is a filing's.
+const WOKEN: [&str; 6] = ["me", "the", "at", "as", "when", "once"];
+
+// Whether the job that does `what` by the script `text` is an alarm: it says so, or it can only fail, its last line an `exit` of its own that
+// is not 0 and no `exit` before it one that may be good, as `exit $r` may. One after `||` or `&&` is a check that failed.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+fn alarm(what: &str, text: &str) -> bool {
+    let mut words = what.split_whitespace();
+    let wakes = words
+        .next()
+        .is_some_and(|w| ["wake", "wakes"].contains(&w.to_lowercase().as_str()));
+    let says = wakes && words.next().is_some_and(|w| WOKEN.contains(&w));
+    let code = |c: &str| -> Option<String> {
+        let mut words = c.split_whitespace();
+        (words.next() == Some("exit")).then(|| words.next().unwrap_or("0").to_owned())
+    };
+    let commands = |l: &str| -> Vec<String> {
+        let parts = l.split([';', '&', '|', '{', '}', '(', ')']);
+        parts.map(str::to_owned).collect()
+    };
+    let last = text.lines().rfind(|l| !l.trim().is_empty());
+    let last = last.and_then(|l| l.rsplit(';').next()).and_then(code);
+    let bad = |c: String| c.parse::<u8>().is_ok_and(|n| n != 0);
+    let may_be_good = |c: String| code(&c).is_some_and(|c| !bad(c));
+    says || (last.is_some_and(bad) && !text.lines().flat_map(commands).any(may_be_good))
+}
+
 // Starts the job from `cwd`: this program again as the job's own process ([`work`]), under `launcher` (`setsid`). It waits on its
 // input until its record stands, so that a short job cannot end before it.
 pub(crate) fn start(
@@ -51,6 +81,19 @@ pub(crate) fn start(
     if !script.is_file() {
         let none = format!("quiet-job: no file {}\n", script.display());
         return reply(String::new(), none, 2);
+    }
+    let text = std::fs::read(&script).unwrap_or_default();
+    // a filing or a wait that the hook sent stands in the jobs' own folder: refused here, it would be lost
+    let sent = script.starts_with(dir(common));
+    if !sent && alarm(&what, &String::from_utf8_lossy(&text)) {
+        // one line, the call first: the session often reads the first hundred characters of the output alone
+        let refused = format!(
+            "quiet-job: refused, NOT STARTED: an alarm. Send `WAKE_OK=\"<why>\" bash {}` with run_in_background and no timeout: its end wakes \
+             you, whatever its exit. A quiet job's never does: a failure goes to a helper. No alarm: WHAT= not opening with `wake`, and a good \
+             end that exits 0\n",
+            script.display()
+        );
+        return reply(String::new(), refused, 2);
     }
     let id = id(&script, now);
     let mut job = Command::new(launcher);

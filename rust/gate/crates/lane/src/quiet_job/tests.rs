@@ -34,6 +34,57 @@ fn the_verb_wants_a_script_that_stands_and_what_it_does() {
     assert!(r.stderr.contains("gone.sh"), "{}", r.stderr);
 }
 
+// Would catch an alarm started as a quiet job, whose end a helper would take for a failure, and a sound job refused as one. The scripts and
+// words are the session's own of 2026-12-26 to 2026-12-30.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn an_alarm_is_refused_with_the_call_that_wakes_and_any_other_job_is_not() {
+    let looped = "for i in 1 2; do\n  [ -n \"$s\" ] && { echo IN USE; exit 3; }\ndone\n";
+    for (what, text) in [
+        ("tells the GM", format!("{looped}echo NOT YET; exit 3\n\n")),
+        ("tells the GM", "make tiers\nexit 3".to_owned()),
+        ("wake me at 68% of the week", looped.to_owned()),
+        ("Wakes the session at 71%", "true\n".to_owned()),
+    ] {
+        assert!(super::alarm(what, &text), "{what}: {text}");
+    }
+    for (what, text) in [
+        ("wakes cut at every source", "make task-add\n"),
+        ("wake", "true\n"),
+        ("the desk that takes my wakes", ""),
+        ("file it", "make x || exit 3\n"),
+        ("file it", "[ 1 = 1 ] || { echo NOT FILED; exit 3; }\n"),
+        ("file it", "grep -q a b && { echo UP; exit 0; }\nexit 3\n"),
+        ("file it", "grep -q a b && exit\nexit 3\n"),
+        ("file it", "make x; exit 0\n"),
+        ("file it", "make x; r=$?; exit $r\n"),
+        ("file it", "make x || exit $?\nexit 3\n"),
+    ] {
+        assert!(!super::alarm(what, text), "{what}: {text}");
+    }
+    let d = repo("quiet-job-alarm");
+    let common = d.path().join(".git");
+    put(d.path(), "w533.sh", "exit 3\n");
+    let words = (some("w533.sh"), some("tells the GM"));
+    let r = start(&common, d.path(), (Path::new("no"), "no"), words, NOW);
+    assert_eq!((r.code, r.stdout.as_str()), (2, ""));
+    let call = format!("bash {}` with run_in", d.path().join("w533.sh").display());
+    assert!(r.stderr.contains(&call), "{}", r.stderr);
+    assert!(!dir(&common).exists());
+    // the hook's own script is never refused as one: it goes on to its start, which this launcher fails
+    put(d.path(), ".git/karo-lane/jobs/filing-1.sh", "exit 3\n");
+    let sent = dir(&common).join("filing-1.sh").display().to_string();
+    let words = (Some(sent), some("wake me once filed"));
+    let r = start(
+        &common,
+        d.path(),
+        (Path::new("no"), "/no/setsid"),
+        words,
+        NOW,
+    );
+    assert!(r.stderr.contains("could not start"), "{}", r.stderr);
+}
+
 // Would catch a job started before its record stands, or in the call's own process: the stand-in for this program waits for its input
 // to end, as the job does, then notes its words and whether the record stood.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
