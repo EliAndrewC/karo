@@ -1,6 +1,6 @@
-// The failed tests of a run of the crates' tests (`rust-changed`, `rust-test`), each with what it said, and whether `develop` fails them
-// alike. The correctness tier promotes a batch whose every failure `develop` has too
-// (`rust/gate/crates/lane_tier/src/snapshot/red/shared.rs`), so nothing may be missed here: an output is read whole or not at all.
+// The failed tests of a run of the crates' tests (`rust-changed`, `rust-test`), each with what it said. The correctness tier asks `develop`
+// each of them and runs again those it passes (`rust/gate/crates/lane_tier/src/snapshot/asked.rs`), and promotes a batch where nothing else
+// failed, so nothing may be missed here: an output is read whole or not at all.
 //
 // It is whole where each crate it says failed is one that failed its tests, the runner's own count of them is theirs, and each names as
 // many failed tests as its result counts. A crate that did not build, a run that died and a message that looks like a result
@@ -154,7 +154,6 @@ pub enum There {
 
 impl Failed {
     // How `develop`'s failed tests answer this one. A test that said nothing is known by its name alone.
-    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted
     #[must_use]
     pub fn there(&self, develop: &[Self]) -> There {
         let same = |d: &&Self| d.dir == self.dir && d.name == self.name;

@@ -51,3 +51,12 @@
 - **Taken**: `standing_revert_holds_snapshot` as it stands, asked of the tree by the function a snapshot is asked by. A commit the builder takes
   out itself is no lane eject and is not held: F533 leaves that to its judgment. Nothing runs the command before F533.T04.
 - **Reopens**: `develop` moved by `make promotion-fix` over a lane eject of work it held.
+
+## Weighed against a red promotion fixed whole (2026-12-30, 533 T07)
+
+- **Weighed**: whether the hold is still needed where promotion ejects nothing: taken out, or kept.
+- **Rejected**: taken out: `make develop-fix` still takes a fix off `staging` by a lane eject when the check it skipped is red, and
+  `snapshot/reverts.rs` costs one reading of the chain.
+- **Taken**: `standing_revert_holds_snapshot`, `edited_file_read_by_lines` and `later_repair_cancels` stand. `said_once_a_state` is taken out:
+  the hold now files the one repair of a red (533 T06), and no snapshot is taken while that is open, so nothing is said twice.
+- **Reopens**: a year in which no snapshot is held so (a GUESS), or a hold that the one builder could not end.

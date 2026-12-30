@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/question-lists/promotion-red.md",
+      "citation": "<!-- PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole -->"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/red.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split"
     },
@@ -46,15 +50,26 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/CLAUDE.md",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/CLAUDE.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/CLAUDE.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/CLAUDE.md",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/process-decisions/part-9.md",
+    "docs/process/question-lists/promotion-red.md",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",
     "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
@@ -76,6 +91,10 @@
     "rust/gate/crates/lane_tier/src/snapshot/whole.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/CLAUDE.md",
+      "name": "docs/instructions/builder/promotion-fix.md"
+    },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
       "name": "docs/process/audits/review-tier.md"
@@ -174,7 +193,19 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "533 T07"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
       "name": "533 T11"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "docs/process"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -226,10 +257,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "S2081"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "533 T04"
     },
     {
@@ -238,7 +265,15 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "533 T07"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "533 T11"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "533 T13"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/back.py",
@@ -423,8 +458,44 @@
   ],
   "rules": [
     {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/question-lists/promotion-red.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
       "file": "rust/gate/crates/lane_batch/src/run/red.rs",

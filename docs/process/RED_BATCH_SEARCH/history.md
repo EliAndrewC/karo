@@ -116,3 +116,17 @@
 - **Rejected**: left standing: a value nobody sets is still read, tested and mended, and would bring back the search the GM asked to be rid of.
 - **Taken**: `red_promotion_given_whole`, with no setting beside it. Validation's own search stands as it was.
 - **Reopens**: the first 20 reds under the rule take no less than the 40.4 minutes of T04's entry. The way back is then a `git revert` of this task.
+
+## What the cards said of promotion's search (2026-12-30, 533 T07)
+
+- **Weighed**: a further attempt after 533 T04 and T06, not enough because other: they changed what promotion does, and the cards of seven
+  decisions still told a reader of a search, ejections and waits that no code makes. The cause: a rule is written on each card that a
+  change of the code touches, and a rewrite of the code does not rewrite the cards.
+- **Weighed**: where the one rule stands: here, or in a decision of its own.
+- **Rejected**: a decision of its own: three cards and the code cite `red_promotion_given_whole` here already, and whoever asks how a red is
+  searched has to find here that promotion's is not.
+- **Rejected**: the old rules kept with a note that they are past: a card is read as what holds now, and this file keeps what they were.
+- **Taken**: `red_promotion_given_whole` alone for promotion, with the builder's way out and in, as 533's `request.md` has it in the GM's
+  words. Taken out: `red_suite_run_on_prefix` and `red_stands_where_crates_unmoved`, which ruled parts of promotion's search alone, and the
+  look at the second (S2081).
+- **Reopens**: promotion searching a red again, or a second mechanism that takes a change out of it.

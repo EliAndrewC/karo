@@ -7,8 +7,9 @@ over it: the code gone, and the box still saying done.
   - Whether `develop` holds the work is asked of its history, not of the box. A promotion whose tick failed is then held too, the code
     being there either way.
   - `specs/` is passed over because an eject leaves the record there as it was.
-  - The lane no longer makes such an eject: a change `develop` holds is mended on top of `staging`. This hold stands
-    behind that.
+  - The lane no longer makes such an eject: a change `develop` holds is mended on top of `staging`, and promotion ejects nothing. This
+    hold stands behind both, for a revert that `staging` holds from before.
+  - A commit that the one builder of a red takes out is no lane eject and is not held: that is their judgment.
   - The limit: it knows a revert by the lane's own subject. Work that a hand-written revert, or a hand-in under any
     other subject, takes off `staging` is not seen. The rule was made for the lane's ejects; why no other revert is
     read is not recorded.
@@ -21,6 +22,3 @@ over it: the code gone, and the box still saying done.
   - The repair is known by its subject, the form hand-ins give it: all 60 repair subjects among `staging`'s last 3,000 commits had it
     (measured 2026-12-15). One without the form cancels nothing, so a misread holds `develop` and never moves it.
   - The difference is written down for a reader and judged by nobody.
-- `said_once_a_state`: every hand-in makes a new snapshot, each held for the same files, and a line for each would wake the session with
-  nothing new. The repair's progress is counted from the lines of the builders' log that name it, so that its brief and its
-  hand-in are each said without a list of event names to keep up. The hour is a GUESS, taken from the lane's other stall lines.

@@ -13,9 +13,9 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
-    "docs/process/LANE_CARRIED_PAST_A_STICK/CLAUDE.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
@@ -69,6 +69,14 @@
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
       "name": "528 T19"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "533 T06"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "533 T07"
     },
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",

@@ -1,7 +1,9 @@
 A change found red is taken off a shared branch by a commit on top, with what is built on it, or is fixed there
 
-The branch is `staging`, or `develop` where the ejection is asked of `develop` itself; a validation batch's candidate only leaves changes
-out (`built_on_leaves_too`).
+The branch is `staging`, or `develop` where the ejection is asked of `develop` itself. Promotion ejects nothing
+(`RED_BATCH_SEARCH.red_promotion_given_whole`). Two callers are left: validation, whose candidate only leaves changes out
+(`built_on_leaves_too`) while the red is fixed on top of `staging`; and a fix that `make develop-fix` put past a broken check, taken out
+once that check runs and is red.
 
 - `ejected_by_revert`: the change is taken out by one revert commit on the branch's tip, and the branch moves forward onto it. No branch
   is rewritten. Where the branch moves meanwhile, the revert is laid on the new tip as it is, or made again where the move touched its files,

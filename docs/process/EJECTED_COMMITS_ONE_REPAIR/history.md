@@ -39,3 +39,13 @@
 - **Rejected**: `REPAIR_TREE_AT_ITS_REF`: it says what the repair's tree holds once it is briefed.
 - **Rejected**: `BUILDER_SCHEDULING_POLICY`: it orders tasks, and its departures pass on a reason.
 - **Reopens**: a repair's tasks shared out among builders.
+
+## Promotion ejects nothing, so nothing joins (2026-12-30, 533 T07)
+
+- **Weighed**: the first entry's rules, since the second entry's `Reopens` came true: promotion gave up ejection (533 T04, T06). They are kept
+  for the day it ejects again, or taken out.
+- **Rejected**: kept: no code joins a later ejection to a repair any more, and a reader would wait for a joining that never comes.
+- **Taken**: `later_joins`, `task_by_task`, `open_whether_running` and `others_apart` taken out. The GM's ruling of 2026-12-05 was of
+  promotion's ejected commits, and their request of 2026-12-30 (533's `request.md`) asks one builder for the whole red batch: one builder
+  still, for more than before. `briefed_as_its_repair` stands, as validation's repairs still hold tasks.
+- **Reopens**: a stage that ejects changes one after another while a repair of an earlier one is open.

@@ -1,7 +1,8 @@
-A red batch is searched only where a change can be the cause, and the end is read on the change that laid the red
+Validation searches a red batch only where a change can be the cause; a red promotion goes whole to one builder
 
-Validation (`develop` to `main`) and promotion (`staging` to `develop`) each split a red batch no record places on a change, and run its
-parts until one change is left. These rules say what is split, where, and which change the end is read on.
+Validation (`develop` to `main`) splits a red batch no record places on a change, and runs its parts until one change is left. The first
+three rules say what is split, where, and which change the end is read on. Promotion (`staging` to `develop`) searches for nothing: the last
+rule is its own.
 
 - `unnamed_red_not_split`: a red of validation whose output names no unit (cargo could not load the workspace, a preflight refused) is not
   split. A snapshot batch files one repair of `develop` on the whole candidate and ends, nothing ejected, and no snapshot batch forms until
@@ -11,16 +12,11 @@ parts until one change is left. These rules say what is split, where, and which 
   later commit, no merge, that rewrites a line the repair wrote. The whole batch is always a part.
 - `chain_red_read_on_repair`: where the first red part of validation's search added a whole chain, one change of it is ejected: of those the
   red's units name, or of all where they name none, the earliest repair, else the last change.
-- `red_suite_run_on_prefix`: where promotion's snapshot is red in a guard's suite, each part it runs through `make hooks-changed` runs that
-  suite by name, its hook changed there or not. A change the record charges with the suite is not ejected for it where the suite is red just
-  before the change.
-- `red_stands_where_crates_unmoved`: a part of promotion's search is red without a run where it differs from a part already red, or from the
-  snapshot, in nothing that one's failing crates rest on: their own files and those of the crates they are built from, the workspace's
-  manifests, and what their tests declare they read or compile in. Only where failing Rust tests are all that run was red in.
 - `red_promotion_given_whole`: a red promotion is not searched, and no change is ejected for it. One repair is filed, and one builder gets the
-  whole of `staging` as it stands when they start. No snapshot is taken until that repair is answered; once it has been open for 45 minutes (a
-  GUESS), the session is told, once. A failed quick check ends the run at once. A snapshot held by the runner's own questions is such a red, and so is
-  one whose tier review has findings (review-tier `staged-to-develop`); a test that passed when run again alone is none. What this card and others
-  say of promotion's search and ejections holds only where the setting `red-promotion` is `search`.
+  whole of `staging` as it stands when they start. They mend every red, and put the tree straight onto `develop` by `make promotion-fix`,
+  with no second promotion. They alone take a commit out, one that is wrong in itself, and file its work again. No snapshot is taken until
+  that repair is answered; once it has been open for 45 minutes (a GUESS), the session is told, once. A failed quick check ends the run at
+  once. A snapshot held by the runner's own questions is such a red, and so is one whose tier review has findings (review-tier
+  `staged-to-develop`); a test that passed when run again alone is none. The builder's steps: `docs/instructions/builder/promotion-fix.md`.
 
 Nothing is refused, so there is no escape.

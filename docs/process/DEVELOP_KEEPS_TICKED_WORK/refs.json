@@ -26,6 +26,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "rust/gate/crates/lane_tier/src/promotion_fix.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
@@ -64,6 +65,14 @@
     {
       "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
       "name": "533 T04"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "533 T06"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "533 T07"
     },
     {
       "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/ident.json",

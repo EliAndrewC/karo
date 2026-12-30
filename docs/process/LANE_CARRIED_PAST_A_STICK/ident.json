@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "A lane stuck where waiting alone cannot free it is carried on through the repair, or the repair is given an owner",
+  "summary": "A lane stuck where waiting alone cannot free it has its repair given an owner",
   "values": [
     {
       "name": "OWED_S",
@@ -13,7 +13,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "in the span of the last 500 landed tasks, more than 5 carries by hand (1%, a GUESS; a bound, each carry taken as a task of its own); a cut that ran red run again with nobody asking; or a taking of main stalled past the bound and not said"
+      "case": "a taking of main stalled past the bound and not said"
     }
   ],
   "enforcement": [
@@ -25,7 +25,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the snapshots run again at one commit, the searches stuck, the carries by hand and the stalled takings of main, counted from the lane's log by the script in a run's commands.txt"
+      "what": "the stalled takings of main, counted from the lane's log by the script in a run's commands.txt"
     }
   ],
   "untested_by_design": [

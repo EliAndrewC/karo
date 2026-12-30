@@ -1,7 +1,7 @@
 A red change on a branch everyone works from has to go without costing the work that came after it, or the history others stand on.
 
-- `ejected_by_revert`: the branch is a chain of states that existed, so a search for the red can run any of them, and promotion moves
-  `develop` to a commit of `staging` itself and not to a copy. The price is that the failing commit stays in the history of `develop` and
+- `ejected_by_revert`: the branch is a chain of states that existed, and promotion moves `develop` to a commit of `staging` itself and not to
+  a copy. The price is that the failing commit stays in the history of `develop` and
   main, so whatever asks whether a change has landed asks first whether it was ejected. A change whose code is out already leaves nothing to
   revert, and an error for it would stop the lane's runner at each try.
 - `record_stays`: every hand-in writes in the same few record files, so a revert of the whole commit stops far more often, and each stop
@@ -11,8 +11,8 @@ A red change on a branch everyone works from has to go without costing the work 
 - `later_work_carried_back`: a hand-in after the red one is at fault only if it truly rests on the red lines, and laying it on the tip
   again shows which. Its repair is the failing change's, since it has nothing to build on until that one is back.
 - `fixed_on_top_instead`: the two cases have one answer and two reasons.
-  - What `develop` holds: `staging` without it would take the work off `develop` at the next promotion, so every snapshot is held red
-    until a repair puts the change back. `develop` itself is the exception because it holds every change, so the rule would leave it no way
+  - What `develop` holds: `staging` without it would take the work off `develop` at the next promotion, so the snapshot would be
+    held red and given to a builder to put the change back. `develop` itself is the exception because it holds every change, so the rule would leave it no way
     to take one out. Both callers of the ejection ask it of `staging` today, so no red takes that way.
   - A file the change never touched: the hand-ins stacked on the revert bring their own files with them, so ejecting one small change
     can take out the work of many. The line is the change's own files because an ejection once reverted 90 files of other work. Record

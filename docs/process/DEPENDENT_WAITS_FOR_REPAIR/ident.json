@@ -1,10 +1,10 @@
 {
   "label": "CONVENTION",
-  "summary": "A hand-in built on an ejected change, if the revert leaves it standing, waits for the repair and is not ejected itself",
+  "summary": "A hand-in built on an ejected change waits for the repair and is not ejected itself",
   "triggers": [
     {
       "kind": "event",
-      "case": "a hand-in ejected by promotion for the absence of what it was built on, or a wait that stands though the work it waits for is on staging"
+      "case": "a hand-in ejected for the absence of what it was built on, or a wait that stands though the work it waits for is in the batch"
     }
   ],
   "enforcement": [
@@ -16,7 +16,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the waits promotion said, how long each hand-in then took to reach develop and which were ejected meanwhile, counted by the script in a run's commands.txt"
+      "what": "the waits said, how long each hand-in then took to go on and which were ejected meanwhile, counted by the script in a run's commands.txt"
     }
   ],
   "untested_by_design": [

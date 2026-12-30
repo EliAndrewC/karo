@@ -88,8 +88,8 @@ and T262's skips are read; not filed, a builder's `timeout N make` (19 such call
 
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
-<!-- PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins -->
-<!-- PROCESS: EJECTED_COMMITS_ONE_REPAIR.task_by_task -->
+**Superseded** (the GM, 2026-12-30, 533's `request.md`): promotion ejects no commit any more, and one builder mends the whole of a red one
+(`RED_BATCH_SEARCH.red_promotion_given_whole`). What follows is the ruling of 2026-12-05 as it stood.
 
 **DECIDED** (the GM, ~18:00Z, dictated, `F503/rulings-2026-12-05/part-2.md`, "One repair builder for promotion's ejected commits (2026-12-05)"), after he
 asked why two ejected commits get two repair builders (`F503/rulings-2026-12-05/part-2.md`, "One repair builder for promotion's ejected commits (2026-12-05)"). The session's account of the reasons for two - parallel repairs, each task's own intent, a combined commit coupling

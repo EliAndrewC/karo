@@ -159,3 +159,11 @@
 - **Measurements**: the fault shown by tests on the old code (2026-12-28): the entry was a plain fix. It had not happened live: no `eject`
   line of the lane's log had both the mark `on_top` and an arbiter's trigger.
 - **Reopens**: a ruling's repair handed out with its change applied onto a `staging` that holds it.
+
+## Promotion no longer calls the ejection (2026-12-30, 533 T07)
+
+- **Weighed**: whether these rules go with promotion's ejections (533 T06), or stand for the callers left.
+- **Rejected**: gone with them: `eject_revert.rs` still serves validation and the check that `make develop-fix` skipped (`skipped.rs`), and each
+  rule is cited there.
+- **Taken**: every rule as it stands; the card says who still ejects. No behavior changed.
+- **Reopens**: a third caller of the ejection, or the last of the two gone.

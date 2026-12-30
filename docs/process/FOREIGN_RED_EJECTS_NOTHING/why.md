@@ -6,8 +6,8 @@ its archive that `staging` has mended is answered by taking those files from `st
 test reaches, a lint or a format, goes to the batch's one fix-up: one builder's one commit for all of them.
 
 - `foreign_row_ejects_nothing`: nothing lands while the row stands, so the change another row names is named again once it clears, and
-  no ejection is lost by waiting. The rule is validation's alone. At promotion from `staging` to `develop` a red that names no change is
-  searched prefix by prefix and the change found is ejected (`RED_CHARGED_TO_ITS_CAUSE`); no source says why the two differ.
+  no ejection is lost by waiting. The rule is validation's alone. A red promotion ejects nothing whatever it names
+  (`RED_BATCH_SEARCH.red_promotion_given_whole`).
   - In a part of a bisection, a row that names a file is that part's red: the part ends at a state some change handed in, and stopping
     there would keep the other half from running. The search goes on inside the part, and the change it finds is ejected as for any red.
     A row that names no file says nothing of the part, and stops the runner: read as red in every part, it would eject the changes one

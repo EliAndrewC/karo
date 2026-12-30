@@ -85,3 +85,12 @@
 - **Rejected**: every cut over such a red carried to the tip unasked: the tip may be red in it too, and then only the cut is the shorter run.
 - **Taken**: `cut_carried_through_repair`, the red's tests run once a tip.
 - **Reopens**: a snapshot red in tests whose mend stood on `staging` when it was cut.
+
+## Promotion's cuts and carries are gone (2026-12-30, 533 T07)
+
+- **Weighed**: the four rules of a stuck cut, now that promotion cuts no snapshot short, searches none and ejects nothing (533 T06): kept, or
+  taken out.
+- **Rejected**: kept: `make tier-carry` is deleted, so a reader sent to it finds no command.
+- **Taken**: `stuck_run_whole`, `cut_carried_through_repair`, `red_cut_not_rerun` and `carried_by_hand_on_ruling` taken out.
+  `stalled_main_owned` stands: a taking of main can still stall.
+- **Reopens**: promotion standing still in a state its one repair does not end.

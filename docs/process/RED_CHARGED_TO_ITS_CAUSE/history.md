@@ -143,3 +143,16 @@
   (measured 2026-12-30, method: the `run` rows with their attempt files, a crate's run taken at its median in the `recheck` rows or 1.2 minutes,
   and no longer than the whole; the prefix's files by `git diff` from the last `moved` row's commit).
 - **Reopens**: a change charged with less than its red for a crate its prefix was not asked; or first runs that are green more often than red.
+
+## Promotion charges no change with a red (2026-12-30, 533 T07)
+
+- **Weighed**: rule by rule, what still holds now that promotion's search and ejections are deleted (533 T06), by who cites each in the code:
+  the rules of promotion's search kept beside validation's, or taken out.
+- **Rejected**: kept: eight rules told a reader of prefixes, charges and waits that no run of promotion's makes.
+- **Taken**: taken out `develop_red_promoted`, `known_red_not_run_again`, `absence_not_charged`, `moving_suite_red_run_again`,
+  `known_red_charged_once`, `mended_red_ends_search`, `mend_tried_before_ejection` and `standing_red_told_with_fix`, with the looks at them
+  (S3056, S2503, S2032, S2093, F525.T04, F525.T07): what they counted has no writer left. A red that `develop` has too is now mended with the
+  rest by the one builder.
+- **Taken**: `develop_asked_first`, `prefix_before_asked` and `mended_red_starts_no_builder` in validation's words alone, as its code has them.
+  What promotion still asks of a failed test stands in `failed_test_run_again_alone` and `asked_again_after_develop`.
+- **Reopens**: a red promotion whose builder finds nothing to mend, in more than 1 of 10 (a GUESS).

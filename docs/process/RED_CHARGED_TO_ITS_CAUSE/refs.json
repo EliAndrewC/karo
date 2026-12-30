@@ -18,10 +18,6 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
     },
     {
-      "file": "rust/gate/crates/lane_base/src/attribute/failed.rs",
-      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted"
-    },
-    {
       "file": "rust/gate/crates/lane_batch/src/eject_ask.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
     },
@@ -128,7 +124,6 @@
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
-    "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
@@ -137,7 +132,6 @@
     "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/results.md",
     "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
     "docs/process/RED_BATCH_SEARCH/refs.json",
-    "docs/process/RED_BATCH_SEARCH/why.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -150,7 +144,6 @@
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",
     "rust/gate/crates/lane_base/src/attribute/another.rs",
     "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
-    "rust/gate/crates/lane_base/src/attribute/failed.rs",
     "rust/gate/crates/lane_base/src/attribute/failed/tests.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/located.rs",
@@ -357,6 +350,14 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "527 T05"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "533 T06"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "533 T07"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history/01.md",
@@ -576,10 +577,6 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/again.rs"
     },
     {
@@ -592,19 +589,11 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2032"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "S2079"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "S2087"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2093"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
@@ -620,27 +609,11 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2503"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "S2612"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S3056"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "525 T04"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "525 T05"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "525 T07"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
@@ -861,16 +834,8 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
     },
     {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/08.md",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
-    },
-    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
-    },
-    {
-      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.standing_red_told_with_fix"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
@@ -883,10 +848,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/why.md",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -929,12 +890,8 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {
-      "file": "rust/gate/crates/lane_base/src/attribute/failed.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted"
-    },
-    {
       "file": "rust/gate/crates/lane_base/src/attribute/failed/tests.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted"
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop"
     },
     {
       "file": "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",

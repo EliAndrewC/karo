@@ -1,17 +1,13 @@
 {
   "label": "RULED",
-  "summary": "Changes put out of promotion while a repair of an earlier one is open join that repair, under one builder",
+  "summary": "A repair of several ejected changes is one builder's work, and a task of it is briefed only as that repair",
   "triggers": [
     {
       "kind": "event",
-      "case": "a repair that joined two changes thrown out of promotion again"
+      "case": "a task of an open repair briefed apart from it, or a stage that ejects changes one after another"
     }
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "promotion joins a later ejection to the open repair (rust/gate/crates/lane_tier/src/snapshot/red.rs, `joinable`)"
-    },
     {
       "kind": "tool",
       "what": "make builder-brief refuses a brief of an open repair's task that does not name the repair (rust/gate/crates/task_brief/src/builder_brief/repair_of.rs, `unbriefed`)"
@@ -20,7 +16,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "promotion's repairs with one change and with more, counted by the script in a run's commands.txt"
+      "what": "the repairs of ejected changes, with one change and with more, counted by the script in a run's commands.txt"
     }
   ],
   "untested_by_design": []

@@ -65,3 +65,12 @@
 - **Taken**: `unreverted_waits_too`, for a held change that nothing reverted as well: until the ruling its repair is named by the arbiter's
   trigger, then by the repair the ruling files.
 - **Reopens**: a wait on a held change that stands though its ruling's repair is on `staging`.
+
+## No wait is left in promotion (2026-12-30, 533 T07)
+
+- **Weighed**: which of the rules `lane_batch`'s `batch/chain.rs` still applies, now that promotion's own reading of a wait is deleted
+  (533 T06).
+- **Rejected**: the card left whole: it sent a reader to a cut of `staging` that promotion no longer makes.
+- **Taken**: `held_where_it_stands`, `read_from_its_base`, `nothing_passes_it` and `lifted_by_repair`, in the words of a batch for `main`.
+  Taken out: `documents_wait_for_nothing` and `unreverted_waits_too`, which promotion's cut alone applied.
+- **Reopens**: a batch for `main` cut short of a hand-in that changes documents alone.

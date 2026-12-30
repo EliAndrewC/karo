@@ -122,6 +122,6 @@
   once its red is mended, S2414 would let `develop` take a green part of a batch, and S2497 has a standstill told until it ends. All were filed before this
   task. A stop over 60 minutes of any cause is still a miss of S2460's `works` in `RED_CHARGED_TO_ITS_CAUSE`.
 - **Weighed**: that the command had not been used once. For the case it does serve and nobody saw, `develop`'s own build at fault, S2460 has the
-  runner name it, filled in (`RED_CHARGED_TO_ITS_CAUSE.standing_red_told_with_fix`).
+  runner name it, filled in (`standing_red_told_with_fix` of `RED_CHARGED_TO_ITS_CAUSE`, since taken out).
 - **Rejected**: the runner putting each mend onto `develop` by itself: in these four it had nothing to put there.
 - **Reopens**: a stop over 60 minutes whose fault `develop` held, its fix on `staging`, and the command not run.

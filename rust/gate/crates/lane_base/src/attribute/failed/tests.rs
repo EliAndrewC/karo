@@ -26,7 +26,7 @@ fn run(crates: &[(&str, &[(&str, &str)])]) -> String {
 const LIST: &str = "thread 'list' panicked at a/x.rs:5:5:\ntoo long: docs/a.md, 15919 bytes";
 
 // Catches a failed test missed in an output of several crates, and the hint read as a part of what a test said.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn each_failed_test_is_read_with_what_it_said() {
     let read = failed(&run(&[
@@ -47,7 +47,7 @@ fn each_failed_test_is_read_with_what_it_said() {
 }
 
 // Catches an output with a failure that is no failed test's, or that names fewer than it counts, read as if it were all there.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn an_output_not_read_whole_is_none() {
     let whole = run(&[("rust/a", &[("list", LIST)])]);
@@ -79,7 +79,6 @@ fn an_output_not_read_whole_is_none() {
 }
 
 // Catches a list the batch added a file to taken for `develop`'s own, and `develop`'s taken for the batch's over a figure.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
 #[test]
 fn a_test_is_known_by_its_name_and_by_what_it_said_figures_aside() {
     let one = |dir: &str, name: &str, said: &str| Failed {
@@ -110,7 +109,6 @@ fn a_test_is_known_by_its_name_and_by_what_it_said_figures_aside() {
 // Three failures of `develop`'s that a second run words anew, and two that are not the same: CHECK-4060 and CHECK-4062 (a clock time),
 // CHECK-4257 (a scratch directory, and the compiler by its path), CHECK-4091 (a list one file longer). Catches good work held for a clock,
 // and a day or a path of the clone's, which are parts of a name, left out with it.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
 #[test]
 fn what_each_run_words_anew_is_no_difference() {
     let one = |said: &str| Failed {
