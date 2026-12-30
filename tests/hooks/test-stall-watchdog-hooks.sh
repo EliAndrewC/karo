@@ -20,10 +20,6 @@ export GUARD_LOG_DIR="$T/guard-log" STALL_SESSIONS_DIR="$T/sessions" STALL_PROJE
 # the stand-in sessions are real processes, so the pass reads the host's /proc; no process of the host is named as left behind
 # (477 T753's leak scan), or the log's line count below counts it (501 T33)
 export STALL_LEAK_AGE=1000000000000000
-# the runner's program built before anything here has an age (501 T45): `page-session` runs by the area's program in a tree that edits
-# the tools, and its build, queued 10 min for a compiler token on 2026-12-23, outlasted the wait in part 3 and the stand-ins'
-# `sleep 600`, so two checks read dead sessions. `coord` is the same program's verb and only prints its usage here
-"$HERE/../../scripts/gates/karo-gate.sh" coord </dev/null >/dev/null 2>&1
 mkdir -p "$T/sessions" "$T/projects/p" "$T/map" "$T/state"
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));
           else printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"; FAIL=$((FAIL+1)); fi; }
@@ -123,12 +119,11 @@ bash -c 'sleep 600; :' page_session_runner.py --work "$RL" </dev/null >/dev/null
 # that it exempts nothing, passes on that copy whatever the hook makes of the old form
 for _ in $(seq 300); do grep -q 'page_session_runner.py --work' <<< "$(tr '\0' ' ' < "/proc/$OLD/cmdline" 2>/dev/null)" && break; sleep 0.1; done
 check "...nor does a process in the Python runner's old form (feature 449 T137)" yes "$(has "$("$HOOK" once)" 'stalled name-orphan')"
-# the runner itself, as `page-session.sh` starts it (the gate binary's `page-session --work`, feature 449 T137), held on a `then:` step
-# that sleeps, so its argv is the queue's own
-printf '#!/bin/sh\nexec sleep 600\n' > "$T/hold.sh"; chmod +x "$T/hold.sh"
-"$HERE/../../scripts/gates/karo-gate.sh" page-session --work "$T/lone" n '[]' "[{\"then\": \"$T/hold.sh\"}]" "$RL" </dev/null >/dev/null 2>&1 & RUNNER=$!; PIDS+=("$RUNNER")
-# the wrapper execs the binary (karo-gate, or the area's own karo-gate-rest where this tree edits the tools: 501 T45; after a build, where its sources moved): wait for the runner's own argv, then for its step
-for _ in $(seq 3000); do grep -qE '/karo-gate(-[a-z]+)? page-session --work' <<< "$(tr '\0' ' ' < "/proc/$RUNNER/cmdline" 2>/dev/null)" && pgrep -P "$RUNNER" >/dev/null && break; sleep 0.1; done
+# the runner is the project's own program (`page-session` is a command it hands over), so a stand-in has its command line: a script named
+# `page-session`, run under a name no program here has. Its argv is waited for, as above
+printf 'sleep 600; :\n' > "$T/page-session"
+( cd "$T" && exec -a "$T/a-project-program" bash page-session --work "$T/lone" n '[]' '[]' "$RL" ) </dev/null >/dev/null 2>&1 & RUNNER=$!; PIDS+=("$RUNNER")
+for _ in $(seq 300); do grep -q '/a-project-program page-session --work' <<< "$(tr '\0' ' ' 2>/dev/null < "/proc/$RUNNER/cmdline")" && break; sleep 0.1; done
 check "a live runner and a current retry line: the queue's session is not a stall" no "$(has "$("$HOOK" once)" 'stalled name-orphan')"
 touch -d "30 minutes ago" "$RL"
 check "...a retry line older than its wait plus five minutes exempts nothing" yes "$(has "$("$HOOK" once)" 'stalled name-orphan')"

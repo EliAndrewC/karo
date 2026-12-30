@@ -44,7 +44,7 @@ expect_quiet "a background call"
 # Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 run "" '{"command":"make file-staged MSG=x","description":"File S9","run_in_background":true}'
 expect "a filing is run as a quiet job" '.updatedInput | (has("run_in_background") | not) and (.command | test(" quiet-job SCRIPT=.* WHAT=.File S9.$"))'
-expect "a filing's notice says who hears of its end" '.additionalContext | contains("its failure wakes you, its good end does not")'
+expect "a filing's notice says who hears of its end" '.additionalContext | contains("its end wakes you neither way")'
 # GUARD_EDIT_OK: S2570 - a filing with the token is a quiet job all the same; one beside another make keeps its wake
 run "" '{"command":"WAKE_OK=\"its number is told\" make file-staged MSG=x","run_in_background":true}'
 expect "a filing with the token is a quiet job too" '.updatedInput.command | test(" quiet-job SCRIPT=")'

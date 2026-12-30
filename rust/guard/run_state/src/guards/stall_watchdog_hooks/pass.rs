@@ -357,13 +357,14 @@ pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool
         })
 }
 
-// Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<dir>/karo-gate
-// page-session --work <root> <name> <extra> <queue> <log>`, never a process that merely names the log.
+// Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<program>
+// page-session --work <root> <name> <extra> <queue> <log>`, never a process that merely names the log. The program is not asked its
+// name: `page-session` is a command its project hands over (`.settings/project/commands.toml`), run by a program of the project's own.
 pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
     // `/proc/<pid>/cmdline` ends each argument with a NUL, so its split ends with an empty one
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
-    matches!(argv, [exe, verb, work, _, _, _, _, at]
-        if is_gate(exe) && verb == "page-session" && work == "--work" && at == log)
+    matches!(argv, [_, verb, work, _, _, _, _, at]
+        if verb == "page-session" && work == "--work" && at == log)
 }
 
 // Is `argv` a runner of the lane of the git common directory `common`, either tier's? Exactly its own command line, `<dir>/karo-gate

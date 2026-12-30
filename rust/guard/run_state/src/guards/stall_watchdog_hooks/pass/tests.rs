@@ -304,8 +304,13 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
         "/home/u/.cache/l7r-cargo-target/x/tool/karo-gate\0page-session\0--work\0/r\0n\0[]\0[]\0{}\0",
         log.display()
     );
-    // the runner started by the area's own program too, as a tree with edited tools runs it (501 T45)
-    for argv in [argv.replace("tool/karo-gate", "tool/karo-gate-rest"), argv] {
+    // the runner by whatever name its program has: the gate's, an area's own (501 T45), and that of the project whose command it is, which
+    // the exemption missed from the split of the projects on
+    for argv in [
+        argv.replace("tool/karo-gate", "tool/karo-gate-rest"),
+        argv.replace("tool/karo-gate", "tool/karo-maps-commands"),
+        argv,
+    ] {
         std::fs::write(at.join("cmdline"), argv).unwrap();
         assert!(in_retry_wait(&w.p, &c, "s", t));
     }
