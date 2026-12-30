@@ -271,7 +271,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/benefit.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tools.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",

@@ -119,3 +119,12 @@
   diffs out of `held_git`'s `state.rs`, and three test files by what their tests ask. No test or function is changed.
 - **Rejected**: an escape line, which `why.md` keeps for a file that cannot be cut; each of these could.
 - **Reopens**: one of the five is past 1,000 lines again.
+
+## Four more files split (2026-12-30, S3150)
+
+- **Weighed**: `over_bar_refused` served, not changed: `make static` was red on develop for files past the bar, the four S3150 names
+  among them.
+- **Taken**: each cut by what is used together, whole items moved by line ranges: `kept/reach/named.rs` and `said.rs`, `hand_in/placing.rs`,
+  `builder_brief/tests/repair_words.rs` and `kind_blocks.rs`, `tool_builds/tests/kept_builds.rs`. No function or test is changed.
+- **Rejected**: a cut at the bar alone, which `split_never_trimmed` refuses.
+- **Reopens**: one of the four is past 1,000 lines again.

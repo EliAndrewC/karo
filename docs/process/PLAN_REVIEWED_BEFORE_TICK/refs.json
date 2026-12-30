@@ -600,7 +600,7 @@
     "rust/gate/crates/plan_procedure/src/procedure/close/tests/waivers.rs",
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
     "rust/gate/crates/task_tick/src/tick/briefed.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
@@ -5091,7 +5091,7 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {

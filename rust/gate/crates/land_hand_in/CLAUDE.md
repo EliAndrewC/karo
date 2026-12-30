@@ -14,6 +14,7 @@ In `src/hand_in/`:
   builder worked.
 - `kept_work.rs`: the work kept as a commit before anything else, which the hand-in then lays on `staging`: it is not staged and committed twice.
   <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
+- `placing.rs`: the work made the scratch commit and placed on the base; a stopped hand-in resumed.
 - `committed.rs`: the first pass, the tick, the commit and the move of the branch.
 - `past_filing.rs`: the move lost to a filing, made again without the rest.
 - `onto_staging.rs`: `ONTO_STAGING=1`, the work brought onto the tip and no further.
