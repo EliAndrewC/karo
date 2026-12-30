@@ -44,12 +44,21 @@ fn a_red_promotion_s_brief_names_its_reds_its_page_and_its_one_command() {
         "Read first: docs/instructions/builder/common.md, promotion-fix.md. Scratch",
         "REPAIR r1 (batch check-4300, integrate: red promotion). RED: rust/gate/crates/task test. Your tree is the whole of staging, taken once: take no newer one. Mend every red, whichever change brought it. Read first: the gate's output /karo/.git/karo-lane/attempts/check-4300.log\n",
         "\nSTOP POINT (promotion fix): ",
-        "\nCHECKS: `make promotion-fix` runs promotion's own",
-        "\nHAND IN last: `make promotion-fix MSG=\"<what was mended>\"`, never `make builder-done`.",
+        "\nCHECKS: your page's step 4 command runs promotion's own",
+        "\nHAND IN last: your page's step 4 command, with its `MSG`, never `make builder-done`.",
     ] {
         assert!(out.contains(said), "{said}\n{out}");
     }
+    // the command is the page's to name: named here, the brief's row would ask it of every builder
+    let page = include_str!("../../../../../../../docs/instructions/builder/promotion-fix.md");
+    let step = page.split("\n4. ").nth(1).unwrap_or_default();
+    assert!(step
+        .split("\n5. ")
+        .next()
+        .unwrap_or_default()
+        .contains("make promotion-fix MSG="));
     for none in [
+        "make promotion-fix",
         "make builder-checks",
         "make builder-done T=",
         "wait-reply",

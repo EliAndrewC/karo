@@ -78,3 +78,14 @@
   named "take the step out". S2929 mends that, and the row's new verdict is its.
 - **Rejected**: the report of a builder with no green run and the landing a task waits on taken out too. Nothing else tells either.
 - **Reopens**: `make builder-steps` naming the page again, or builders reading `~/.claude/projects` on more than 171 transcripts in a day.
+
+## 2026-12-30: the red promotion's command is named by its builder's page alone, and the brief's row is the adopted one again (S3133)
+
+- **Weighed**: a further attempt after S2279 and S2532, not enough because nothing enforced the rule where the ask was written: 533 T01 (06ba33fd527) had
+  the brief name `make promotion-fix`, which its row then listed, so a row speaking for every builder asked more, with no `faults` (`check-5051.log`).
+  **The cause**: an ask of one kind of builder is written in the brief's source, which `ran.rs` counts as asked of all.
+- **Taken**: by `row_judged`, unchanged: the brief's three lines of a red promotion point to step 4 of `promotion-fix.md`, which names the command and
+  has a row of its own, adopted. The row `brief` is byte for byte the one adopted on 2026-12-28, key `faeff53218547343`.
+- **Rejected**: `faults` given to the row. The one command more is not the brief's to ask, and no count of a fault was made of it.
+- **Rejected**: `ran.rs` made to leave `repair_lines.rs` out of the commands. That file also holds lines of every repair, so an ask there would pass unseen.
+- **Reopens**: a red promotion's builder that runs `make builder-done` for its hand-in, or `make builder-steps` naming `brief` again.

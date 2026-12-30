@@ -298,6 +298,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -561,7 +565,15 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3133"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "468 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "533 T01"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
@@ -1250,6 +1262,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2999"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S3133"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",

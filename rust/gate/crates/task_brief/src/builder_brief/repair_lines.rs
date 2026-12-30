@@ -224,12 +224,14 @@ pub(super) fn shown_reds(units: &[String]) -> Vec<String> {
     first.into_iter().chain(rest).take(REDS).cloned().collect()
 }
 
-// A red promotion's STOP POINT, CHECKS and HAND IN lines: one command, `make promotion-fix`, checks the tree and lands it, so no
-// plan section, review or `make builder-done` stands in them. The steps are its page's.
-pub(super) const PROMOTION_STOP: &str = "STOP POINT (promotion fix): every red mended or its wrong commit taken out, and `make promotion-fix` done. No plan section, `make decide`, plan review or claims step.";
+// A red promotion's STOP POINT, CHECKS and HAND IN lines: one command checks the tree and lands it, so no plan section, review or
+// `make builder-done` stands in them. The command is named by the builder's page alone (step 4), not here: the brief's row in
+// `builder-steps.json` speaks for every builder, and this one is asked of the builder of a red promotion only, whose page has a row.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+pub(super) const PROMOTION_STOP: &str = "STOP POINT (promotion fix): every red mended or its wrong commit taken out, and your page's step 4 command done. No plan section, `make decide`, plan review or claims step.";
 pub(super) const PROMOTION_CHECKS: &str =
-    "CHECKS: `make promotion-fix` runs promotion's own, only what is not green on this code yet.";
-pub(super) const PROMOTION_HAND_IN: &str = "HAND IN last: `make promotion-fix MSG=\"<what was mended>\"`, never `make builder-done`. A red or a hold: mend, rerun. A conflict: resolve, `git add`, rerun.";
+    "CHECKS: your page's step 4 command runs promotion's own, only what is not green on this code yet.";
+pub(super) const PROMOTION_HAND_IN: &str = "HAND IN last: your page's step 4 command, with its `MSG`, never `make builder-done`. A red or a hold: mend, rerun. A conflict: resolve, `git add`, rerun.";
 
 // The parts of [`repair_line`] that grow with the entry, in the order they are cut where the block is too long: a fix-up's refused
 // rows, then its reds; a red promotion's reds, then its reading; any other's reading.
