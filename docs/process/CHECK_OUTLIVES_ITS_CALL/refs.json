@@ -376,6 +376,22 @@
       "name": "S2894"
     },
     {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S2898"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S2900"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S2905"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S2930"
+    },
+    {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/why.md",
       "name": "rust/Cargo.lock"
     }
