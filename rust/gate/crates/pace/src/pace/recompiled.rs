@@ -101,7 +101,7 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     let mut apart: HashMap<(&str, &str, &str), &str> = HashMap::new();
     let mut made: HashMap<_, Vec<Made>> = HashMap::new();
     let mut names = HashMap::new();
-    let builds = lines.iter().filter(|l| l.is("build") || l.is("tool-build"));
+    let builds = lines.iter().filter(|l| l.makes());
     for l in builds {
         let work = (l.tree(), &l.task);
         let its = stood.get(&work).unwrap_or(tree);

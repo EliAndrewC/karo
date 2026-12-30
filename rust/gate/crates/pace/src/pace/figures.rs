@@ -77,7 +77,7 @@ pub struct Work<'a> {
 }
 
 // A crate and its text's hash.
-type Has<'a> = (&'a str, Option<&'a str>);
+type Has<'a> = (&'a str, &'a str);
 
 // One run of `make` or `cargo`, which writes a line a crate: its process, or the line's own place where it has none.
 type Run = (Option<u64>, usize);
@@ -156,6 +156,8 @@ impl Work<'_> {
         // each crate of one kind, profile and features as it was last compiled: its text, and those that the crates below it had by then
         let mut had = BTreeMap::new();
         let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+        // each library as it was last made, by a tool's build too
+        let mut stood: BTreeMap<&str, &str> = BTreeMap::new();
         // the runs that compiled something, the first one first, and whether a crate of the task's had a new text in it
         let mut runs: Vec<(Run, bool)> = Vec::new();
         for k in [MOVED, NEW_TEXT, COMPILED, KNOWN, OPTIMIZED, TWICE] {
@@ -163,8 +165,12 @@ impl Work<'_> {
         }
         // an edit seen in a line that compiled nothing is the next one's
         let mut edited = false;
-        for (n, l) in mine.iter().enumerate().filter(|(_, l)| l.is("build")) {
+        for (n, l) in mine.iter().enumerate().filter(|(_, l)| l.makes()) {
             // a line's crates stand in the order they were done, which need not be that of who stands on whom
+            stood.extend(l.texts());
+            if !l.is("build") {
+                continue;
+            }
             for (u, _) in l.units() {
                 let old = last.insert(&u.name, u.content());
                 edited |= self.own.contains(&u.name) && old != Some(u.content());
@@ -196,7 +202,7 @@ impl Work<'_> {
                 }
                 if own {
                     let below = self.tree.below(name, u.tests());
-                    let below = last.iter().filter(|(c, _)| below.contains(*c));
+                    let below = stood.iter().filter(|(c, _)| below.contains(*c));
                     let below: Vec<Has<'_>> = below.map(|(c, t)| (*c, *t)).collect();
                     let (name, kind, profile, features, text) = u.built();
                     let now = (text, below);

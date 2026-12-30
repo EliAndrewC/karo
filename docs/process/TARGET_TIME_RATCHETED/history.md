@@ -147,3 +147,14 @@
 - **Taken**: `finished_tasks_looked_at` tells a `tail` that follows `/dev/null` as a wait, and the usage log and `make ttt` ask the same function.
 - **Rejected**: every `tail -f` told as a wait. One that follows a log under a `timeout` also prints what it reads.
 - **Reopens**: a look whose reader finds under `files-min` a call of 60 s or more that only waited.
+
+## 2026-12-30: a library's text is told by a make of the library, a tool's build too (S3112)
+
+- **Weighed**: a further attempt after S2120 and S2448, not enough because of a plain bug: the text of a library below was read from any unit of its
+  crate, tests too, and from no tool's build. The hash is of the whole crate, so changed tests made a needless compile over it due, and a library
+  that a tool's build had made anew left a due one needless. S3106 had read both rightly for `make ttt`.
+- **Taken**: `finished_tasks_looked_at` takes the text from libraries alone, in a build or a tool's build, for `moved-s`, `others-new-text-s` and
+  `same-text-again`. Over the 272 tasks of 2026-12-29T00:00Z to 2026-12-30T12:00Z `moved-s` goes from 17.9 to 18.6 s a task and `others-new-text-s`
+  from 9.5 to 8.9; `same-text-again` stays at 0.0 (measured 2026-12-30, `make pace` by develop's build and by the task's).
+- **Rejected**: the tests' text left out of `builds-without-an-edit` too. A change of tests is an edit.
+- **Reopens**: a look whose reader finds a crate under `moved-s` or `others-new-text-s` that the last make of a library under it puts in the other.

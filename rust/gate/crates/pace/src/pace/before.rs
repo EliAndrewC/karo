@@ -2,8 +2,8 @@
 // library is compiled again when one below it has a new text, though its own is the old one, and no kept result could have served it: held by
 // its own text alone, a task was charged for compiling that was due (S2120).
 //
-// The text of a crate below is the one its tree last made, by the lines of every task that worked there. Which crates stand below is told by the
-// manifests as each task's tree had them ([`Crates::as_built`]).
+// The text of a crate below is the one its tree last made that library from, by the lines of every task that worked there, a tool's build
+// among them ([`Line::texts`], S3112). Which crates stand below is told by the manifests as each task's tree had them ([`Crates::as_built`]).
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::{BTreeMap, HashMap};
@@ -55,14 +55,17 @@ impl<'a> Before<'a> {
         let mut trees: HashMap<&str, BTreeMap<&str, &str>> = HashMap::new();
         let built = as_they_stood(lines, tree);
         let mut under = HashMap::new();
-        for l in lines.iter().filter(|l| l.is("build")) {
+        for l in lines.iter().filter(|l| l.makes()) {
+            let stood = trees.entry(l.tree()).or_default();
+            // a line's crates stand in the order they were done, which need not be that of who stands on whom
+            stood.extend(l.texts());
+            if !l.is("build") {
+                continue;
+            }
             let its = built.get(&(l.tree(), &l.task));
             // those with nothing of their own share one reading of the manifests
             let work = its.map(|_| (l.tree(), &l.task));
             let tree = its.unwrap_or(tree);
-            let stood = trees.entry(l.tree()).or_default();
-            // a line's crates stand in the order they were done, which need not be that of who stands on whom
-            stood.extend(l.texts());
             for (u, _) in l.compiled() {
                 let (name, tests) = (u.name.as_str(), u.tests());
                 let on = under.entry((work, name, tests));

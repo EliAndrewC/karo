@@ -208,9 +208,16 @@ impl Line {
         &self.clone
     }
 
-    // Each crate it made whose text it tells, and that text's hash.
+    // Whether it made crates in its tree's build directory: a tool that a builder builds makes its libraries there too.
+    #[must_use]
+    pub fn makes(&self) -> bool {
+        self.is("build") || self.is("tool-build")
+    }
+
+    // Each library it made whose text it tells, and that text's hash. A unit of tests tells none: the hash is of the whole crate, its tests
+    // too, and a change of those alone makes no library again.
     pub fn texts(&self) -> impl Iterator<Item = (&str, &str)> {
-        let units = self.units.iter();
+        let units = self.units.iter().filter(|u| u.library());
         units.filter_map(|u| Some((u.name.as_str(), u.content()?)))
     }
 

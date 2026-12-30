@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{figures, unit, World, KNOWN, MOVED, NEW_TEXT, T0};
+use super::{figures, unit, World, KNOWN, MOVED, NEW_TEXT, T0, TWICE};
 
 // The needless seconds of S1, whatever the settings and of the same ones, after the builds of `earlier` by others and `own` of its own, each a
 // tree and its crates, a build every two minutes.
@@ -150,4 +150,64 @@ fn a_dependency_of_the_tests_is_none_of_the_crate_s() {
     w.line(("S1", "b2"), "build", 5, &units("dep karo_guard"));
     let look = w.look(T0);
     assert_eq!(figures(&look)[MOVED], json!(8.0));
+}
+
+// The figures of S1, which changed the files `changed`, after the builds of `lines`: each the task, the tree, the step and the crates made.
+fn after(tag: &str, changed: &[&str], lines: &[((&str, &str), &str, Vec<Value>)]) -> Value {
+    let w = World::new(tag);
+    for path in changed {
+        w.file(path, "words\n");
+    }
+    w.commit("S1: a change");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    for (n, (work, step, units)) in (1..).zip(lines) {
+        w.line(*work, step, 2 * n, &json!({"units": units}));
+    }
+    figures(&w.look(T0)).clone()
+}
+
+// Catches the text of a library below read from a unit of the crate's tests, which a change of tests alone gives a new one, and not from a
+// tool's build, which makes the library anew (S3112): the first calls a needless compile due, the second a due one needless.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_text_below_is_the_library_s_whatever_build_made_it() {
+    let mut tests = plain("karo_text", "b", 7.0);
+    tests["kind"] = json!("test-lib-karo_text");
+    let text = |t: &str| vec![plain("karo_text", t, 5.0)];
+    let top = || vec![plain("karo_top", "t", 40.0)];
+    let (s9, s1) = (("S9", "b1"), ("S1", "b2"));
+    let stood = |then: &'static str, made: Vec<Value>| {
+        [
+            (s9, "build", text("a")),
+            (s9, "build", top()),
+            (s1, "build", text("a")),
+            (s1, then, made),
+            (s1, "build", top()),
+        ]
+    };
+    let words = ["docs/x.md"];
+    let of = |f: &Value| (f[MOVED].clone(), f[NEW_TEXT].clone());
+    let by_tests = after(
+        "pace-by-tests",
+        &words,
+        &stood("build", vec![tests.clone()]),
+    );
+    assert_eq!(of(&by_tests), (json!(45.0), json!(7.0)));
+    let by_tool = after("pace-by-tool", &words, &stood("tool-build", text("b")));
+    assert_eq!(of(&by_tool), (json!(5.0), json!(40.0)));
+    // the task's own crates, made twice
+    let own = ["rust/gate/low/src/lib.rs", "rust/gate/top/src/lib.rs"];
+    let low = |t: &str| vec![plain("karo_low", t, 5.0)];
+    tests["crate"] = json!("karo_low");
+    let twice = |tag: &str, then: &'static str, made: Vec<Value>| {
+        let lines = [
+            (s1, "build", low("a")),
+            (s1, "build", top()),
+            (s1, then, made),
+            (s1, "build", top()),
+        ];
+        after(tag, &own, &lines)[TWICE].clone()
+    };
+    assert_eq!(twice("pace-twice-tests", "build", vec![tests.clone()]), 1.0);
+    assert_eq!(twice("pace-twice-tool", "tool-build", low("b")), 0.0);
 }
