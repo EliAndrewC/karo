@@ -4018,6 +4018,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "specs/closed"
     },
     {
