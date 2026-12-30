@@ -256,6 +256,10 @@
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/looks.jsonl",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/looks.jsonl",
       "name": "S1193"
     },
     {
