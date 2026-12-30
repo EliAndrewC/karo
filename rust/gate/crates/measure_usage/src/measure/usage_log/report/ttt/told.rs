@@ -216,32 +216,40 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
     }
 }
 
+// The small steps that ran alone in the commands of `builders`, with their seconds: those that waited for nothing, and the others.
+type Alone<'a> = Vec<(&'a str, (f64, Waits))>;
+pub(super) fn alone(builders: &[Builder]) -> (Alone<'_>, Alone<'_>) {
+    let mut all: BTreeMap<&str, (f64, Waits)> = BTreeMap::new();
+    let told = builders.iter().flat_map(|b| &b.told);
+    for (step, (took, waits)) in told.flat_map(|s| &s.alone) {
+        all.entry(step).or_insert((0.0, *waits)).0 += took;
+    }
+    all.retain(|_, a| a.0 >= REST);
+    all.into_iter().partition(|a| a.1 .1 == Waits::Nothing)
+}
+
 // Question 13's two lists for `builder`: the turns, and the steps, each a bullet that says what it was, and what it waited for where it did.
 pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
     let turns = story::turns(&builder.agent, answers);
     let free = turns.iter().filter(|t| t.2.is_none()).count();
     let _ = writeln!(
         out,
-        "\nTurns that could have been one with the turn before, in one command: {free} of {} (by rule: they use nothing that its answer first showed)\n",
+        "\n{} {free} of {} (by rule: they use nothing that its answer first showed)\n",
+        text::TURNS,
         turns.len()
     );
     for (n, what, _) in turns.iter().filter(|t| t.2.is_none()) {
         bullet(out, 0, &format!("turn {n}: {what}"));
     }
     if free < turns.len() {
-        bullet(out, 0, "the others had to wait for the turn before:");
+        bullet(out, 0, &format!("{} the turn before:", text::WAITED));
     }
     for (n, what, why) in &turns {
         if let Some(why) = why {
             bullet(out, 1, &format!("turn {n}: {what}; it waited for {why}"));
         }
     }
-    let mut alone: BTreeMap<&str, (f64, Waits)> = BTreeMap::new();
-    for (step, (took, waits)) in builder.told.iter().flat_map(|s| &s.alone) {
-        alone.entry(step).or_insert((0.0, *waits)).0 += took;
-    }
-    alone.retain(|_, a| a.0 >= REST);
-    let (free, bound): (Vec<_>, Vec<_>) = alone.into_iter().partition(|a| a.1 .1 == Waits::Nothing);
+    let (free, bound) = alone(std::slice::from_ref(builder));
     if free.is_empty() && bound.is_empty() {
         return;
     }
@@ -253,7 +261,7 @@ pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
         bullet(out, 0, "none");
     }
     if !bound.is_empty() {
-        bullet(out, 0, "the others had to wait for something:");
+        bullet(out, 0, &format!("{} something:", text::WAITED));
     }
     for (step, (took, waits)) in &bound {
         let what = match waits {

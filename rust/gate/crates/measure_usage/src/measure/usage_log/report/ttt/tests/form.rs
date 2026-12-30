@@ -223,8 +223,13 @@ What happened, in order:
 5. 8.0s 1t: handing in
 6. 10.0s 1t: the report and the final message
 Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
+- turn 3: reading other.md
+- turn 5: running tests
+Small steps of a command that ran alone, and could have run beside others:
+- 1.0s formatting
+- 2.0s looking for Rust files that nothing uses
 ";
-    assert!(!first.contains(text::ALONE), "{first}");
+    assert!(!first.contains(text::WAITED), "{first}");
     assert!(own.contains(want), "{own}");
     assert!(
         first.contains("\neach task | F494.T1 | F494.T2\ntime | 2 min 30 s | 9 min 0 s\n"),

@@ -14,9 +14,13 @@ use super::{ids_of, page, short};
 // How the file of the second level ends, after the page's name.
 pub const STEPS: &str = "-steps.txt";
 
-// The head of the list of small steps that ran alone: with no step under it, it would read as none.
+// The heads of the two lists of what could have gone together, the first by how it opens. The first level holds what stands under them by
+// name (S3123: a count alone told a model that there were some, and not which), up to those that had to wait, which open with the third.
+// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
+pub const TURNS: &str = "Turns that could have been one with the turn before, in one command:";
 pub const ALONE: &str =
     "Small steps of a command that ran alone, and could have run beside others:";
+pub const WAITED: &str = "the others had to wait for";
 
 const FORMS: &str = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 1c, compiles; 2r, test runs.";
 
@@ -69,6 +73,8 @@ fn lines(text: &str) -> Vec<(String, bool)> {
     let mut out: Vec<(String, bool)> = Vec::new();
     // whether the lines are of a task's steps, and the last one's number
     let (mut steps, mut n) = (false, 0);
+    // whether they are of what could have gone together
+    let mut together = false;
     for line in text
         .lines()
         .filter(|l| !l.is_empty() && !l.starts_with("|---"))
@@ -89,7 +95,7 @@ fn lines(text: &str) -> Vec<(String, bool)> {
         let deep = (said.len() - bare.len()) / 2;
         let item = bare.strip_prefix("* ");
         if let Some(title) = said.strip_prefix("## ") {
-            (steps, n) = (false, 0);
+            (steps, n, together) = (false, 0, false);
             out.push((String::new(), true));
             out.push((format!("## {}", timed(title)), true));
         } else if let Some(row) = said.strip_prefix("| ").and_then(|l| l.strip_suffix(" |")) {
@@ -98,15 +104,17 @@ fn lines(text: &str) -> Vec<(String, bool)> {
             n += 1;
             out.push((told, true));
         } else if let Some(item) = item {
+            together &= !item.starts_with(WAITED);
             let told = format!(
                 "{}- {}",
                 " ".repeat(deep),
                 timed(item).replace(['`'], "").replace("**", "")
             );
-            out.push((told, !steps));
+            out.push((told, !steps || together));
         } else {
             steps |= said == short::HAPPENED;
-            out.push((said.replace('`', ""), said != ALONE));
+            together = said == ALONE || said.starts_with(TURNS);
+            out.push((said.replace('`', ""), true));
         }
         for line in whole.iter().flat_map(|w| w.lines()) {
             out.push((format!("{}| {line}", " ".repeat(deep + 1)), false));

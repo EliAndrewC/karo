@@ -64,6 +64,10 @@ Models read each message once it is sent, and one that misses these wakes you (`
 A table, list or page you show them has no line they must ask about: one thing a line, clear to a reader who does not know our processes, no figure
 that looks impossible, nothing they look for cut to be short (`docs/process/REPORT_TO_GM_READS_ALONE/`).
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
+Where you lay out by hand what a run's time went on, step by step, end with two lines: which turns could have been one command, and which steps could
+run side by side, each by name with what it had to wait for. Of finished tasks, `make ttt` says it: show what it prints.
+
 ## Verification and iteration
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").

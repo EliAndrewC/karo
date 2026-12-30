@@ -55,7 +55,9 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
 }
 
 // Catches a short report in another form than the GM's: kinds added up across the task, a second lost, a command's text, tests not told.
+// Catches too a list that does not say which turns and steps could have gone together, as those that the GM was shown on 2026-12-30.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered.
 #[test]
 fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     let brief = known().ask(&[], &some_sizes).stdout;
@@ -102,6 +104,16 @@ What happened, in order:
 - **8s, 1 turn: handing in**
 - **10s, 1 turn: the report and the final message**
 
+What could have gone together:
+
+- turns that could have been one command with the turn before: 2 of 7
+  - reading `other.md`
+  - running tests
+- small steps inside a command that could have run beside others: 2 of 11
+  - 1s: formatting
+  - 2s: looking for Rust files that nothing uses
+- what each of the others had to wait for is on the page
+
 ## 9m: F494.T2 (its commits not found)
 
 What it took:
@@ -137,6 +149,19 @@ Second builder takes over, 1m 8s later: the first had filled its context.
 - **15s, 1 turn: waiting for the plan review**
 ";
     assert!(told.starts_with(want), "{told}");
+    // both builders' in one
+    let want = "\
+
+What could have gone together:
+
+- turns that could have been one command with the turn before: 3 of 9
+  - handing in
+  - waiting for a run started earlier to end
+  - writing a.md, a.rs
+- small steps inside a command that could have run beside others: 0 of 1
+- what each of the others had to wait for is on the page
+";
+    assert!(told.contains(want), "{told}");
     let seventh = short::handover(6, 0.0, false);
     assert_eq!(seventh, "\n7th builder takes over, 0s later.\n\n");
 }

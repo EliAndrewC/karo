@@ -2,7 +2,7 @@
 // broken down chronologically". A told task is its heading, then a bullet a step in the order that they happened: a time, the model's
 // turns it took (S3101: what a run of short steps cost) and one plain purpose of some dozen words ([`super::parts`]). What a step was made of
 // stands under it, one thing a line, where it is worth knowing; what ran beside it stands with it in a group, a level deeper (S3105). What the
-// task took stands in a list of its own before them, a figure a bullet.
+// task took stands in a list of its own before them, a figure a bullet, and what could have gone together in one after them (S3123).
 //
 // NO STEP IS LEFT OUT OR LAID INTO ITS NEIGHBOR, however short, and there is no bound on their number: the GM, 2026-12-30: "I actually do want to
 // see steps under 10 seconds!" and of the joined ones "It puts too much on each individual bullet point". Two in a row are one bullet only
@@ -17,7 +17,8 @@ use super::super::super::read::Call;
 use super::calls::{self, short, targets, Kind, Scripts};
 use super::names::{Helps, BY_HAND};
 use super::parts::{Part, Teller};
-use super::story::{Answers, Rows};
+use super::story::{turns, Answers, Rows};
+use super::told::alone;
 use super::why::{both, cut, glance, why};
 use super::{began, by_turn, headed, Whole};
 
@@ -36,9 +37,10 @@ const TITLE: usize = 90;
 // PROCESS: GUESS (one line, as above)
 const NAMED: usize = 3;
 
-// What opens a task's two lists.
+// What opens a task's three lists.
 pub const TOOK: &str = "What it took:";
 pub const HAPPENED: &str = "What happened, in order:";
+const TOGETHER: &str = "What could have gone together:";
 
 // Seconds as the short report says them.
 pub fn brief(secs: f64) -> String {
@@ -48,6 +50,15 @@ pub fn brief(secs: f64) -> String {
         (0, m, 0) => format!("{m}m"),
         (0, m, s) => format!("{m}m {s}s"),
         (h, m, _) => format!("{h}h {m}m"),
+    }
+}
+
+// The same, a time too short for a figure said to be so.
+fn least(secs: f64) -> String {
+    if secs < 1.0 {
+        "under 1s".to_owned()
+    } else {
+        brief(secs)
     }
 }
 
@@ -334,14 +345,7 @@ fn lines(w: &Whole, answers: &Answers) -> String {
                 let from = f64::round(at);
                 at += secs;
                 let took = f64::round(at) - from;
-                (
-                    took,
-                    if took < 1.0 {
-                        "under 1s".to_owned()
-                    } else {
-                        brief(took)
-                    },
-                )
+                (took, least(took))
             };
             let each: Vec<(f64, String)> = step.iter().map(|p| clocked(p.secs)).collect();
             let turns = began(step.iter().map(|p| (p.turns, p.made)));
@@ -387,7 +391,42 @@ pub fn task((rank, w): (&str, &Whole), totals: &[String], answers: &Answers) -> 
     if w.builders.is_empty() {
         return out + "\nNo transcript of its builder is found, so its steps cannot be told.\n";
     }
-    out + &format!("\n{HAPPENED}\n\n") + &lines(w, answers)
+    out + &format!("\n{HAPPENED}\n\n") + &lines(w, answers) + &together(w, answers)
+}
+
+// The answers to question 13 of `speed-ups.md` for the task `w`, all its builders' in one: each turn and each small step that could have gone
+// with another, by name. These lists are what gets pasted to the GM, so an answer that stood on the page alone was not in the report he
+// read (S3123). What the others waited for is long, and is the page's.
+// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
+fn together(w: &Whole, answers: &Answers) -> String {
+    let each = w.builders.iter();
+    let turns: Vec<_> = each.flat_map(|b| turns(&b.agent, answers)).collect();
+    let mut free: BTreeMap<&str, usize> = BTreeMap::new();
+    for (_, what, _) in turns.iter().filter(|t| t.2.is_none()) {
+        *free.entry(what).or_default() += 1;
+    }
+    let (steps, bound) = alone(&w.builders);
+    let mut out = format!(
+        "\n{TOGETHER}\n\n- turns that could have been one command with the turn before: {} of {}\n",
+        free.values().sum::<usize>(),
+        turns.len()
+    );
+    for (what, n) in free {
+        let _ = match n {
+            1 => writeln!(out, "  - {what}"),
+            n => writeln!(out, "  - {n} turns: {what}"),
+        };
+    }
+    let _ = writeln!(
+        out,
+        "- small steps inside a command that could have run beside others: {} of {}",
+        steps.len(),
+        steps.len() + bound.len()
+    );
+    for (step, (took, _)) in steps {
+        let _ = writeln!(out, "  - {}: {step}", least(took));
+    }
+    out + "- what each of the others had to wait for is on the page\n"
 }
 
 // `each`, the first few by name and the others by their number.

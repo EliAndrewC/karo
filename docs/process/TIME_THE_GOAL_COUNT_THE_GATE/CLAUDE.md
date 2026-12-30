@@ -66,4 +66,5 @@ A speed change aims at time, and the count of work is what refuses
   section, where `make task-add` writes its questions for `PERF=1` or `TYPE="Speed-up"`. A task filed with the older performance checklist
   answers that one instead, never both. A task handed in with one of the list's questions unanswered is refused
   (`QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked`). Whoever reports where a timed run's time went, with a task or without, answers its question 13:
-  which turns could have been one command, and which steps could run side by side, each by name with what it must wait for.
+  which turns could have been one command, and which steps could run side by side, each by name with what it must wait for. All that `make ttt` prints
+  of a task's steps answers it, the page with every wait; a list of times laid out by hand carries its own answer.

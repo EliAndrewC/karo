@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->"
+    },
+    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
@@ -78,6 +82,14 @@
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/crates.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
@@ -129,6 +141,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/any-code.md",
+    "docs/instructions/main-session.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -161,6 +174,9 @@
     "docs/process/question-lists/task-handling.md",
     "docs/process/quiet-times.md",
     "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
     "rust/gate/crates/pace/src/pace/crates.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
@@ -295,6 +311,10 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2888"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2905"
     },
     {
@@ -307,7 +327,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3043"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S3085"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3116"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3123"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
@@ -580,6 +612,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S3085"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S3123"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
@@ -2524,6 +2560,10 @@
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
@@ -2638,6 +2678,18 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/crates.rs",

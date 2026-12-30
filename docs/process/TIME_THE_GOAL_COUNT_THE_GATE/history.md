@@ -89,3 +89,17 @@
   BETTER, one with both (S2345), which would have lost its seconds and not its answer. The minutes are the waits on turns in the two transcripts.
 - **Rejected**: a search for others' practice: the rule is the project's own words made plain, and brings no new method.
 - **Reopens**: a change handed in `settled by count` and later found slower or no faster, or one timed though both its counts had fallen.
+
+## The answer to question 13 stood where nobody pasting a report would see it (2026-12-30, S3123)
+
+- **Weighed**: a further attempt after S2907, not enough because nothing enforced the rule: 5 reports in a day lay a run out by its steps without
+  the answer. Four (06:12, 07:11, 07:50, 17:17) are the short lists of `make ttt` as printed: S2888 had put the answer in the full report, and
+  S3043 made that a page and left it off the lists. The fifth (04:39) is a table by hand, and the rule stood on a card and a list that a
+  session opens for a task, not for a message.
+- **Taken**: the lists of `make ttt` end each task with the answer, by name, and so does the text form that a model reads (S3116), which had the count alone.
+- **Taken**: the names of what could have gone together and only the number of the rest there: what each of those waited for is on the page.
+- **Taken**: two lines on it in `main-session.md`, which a session has before it as it writes.
+- **Rejected**: a refusal of a message that lays out times without it: whether a table tells a run by its steps is read, not matched.
+- **Rejected**: the rule narrowed to what `make ttt` prints: a run that is no task, as a promotion, is told by hand.
+- **Rejected**: a search for others' practice: where the project's own report puts its own answer settles no method.
+- **Reopens**: a list or text of `make ttt` without the answer, or two reports by hand in a day that lack it.
