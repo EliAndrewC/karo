@@ -49,7 +49,7 @@ impl Kind {
             Self::HandIn => "handing in",
             Self::Check => "check run",
             Self::File => "filing tasks for what it found and left",
-            Self::Plan => "writing up the change",
+            Self::Plan => "writing up the change in the task's documents",
             Self::Write => "writing the change",
             Self::Report => "the report and the final message",
             Self::Review => "the plan review",
@@ -371,7 +371,9 @@ const PROGRAMS: [(&[&str], &str); 7] = [
     (&["tail", "sleep"], "waiting for a run to end"),
 ];
 
-pub const UNSAID: &str = "running a program; its builder did not say why";
+// A wait for a command that went on without its call.
+pub const EARLIER: &str = "waiting for an earlier command to end";
+pub const UNSAID: &str = "running a program, what for is not said";
 
 // The words that stand before the program a command runs, and are not it.
 const BEFORE: [&str; 7] = ["timeout", "nohup", "time", "exec", "bash", "sh", "cd"];
@@ -518,7 +520,14 @@ fn program(runs: &[String]) -> Option<&str> {
     // the `make` beside it is told by its own steps
     let own = |p: &&String| !p.contains("<<") && !p.split_whitespace().any(|w| w == "make");
     // a look for a program takes no time worth telling: what ran after it does
-    let works = |p: &&String| own(p) && !p.trim_start().starts_with("which ");
+    let idle = ["which", "true"];
+    let works = |p: &&String| {
+        own(p)
+            && !p
+                .split_whitespace()
+                .next()
+                .is_some_and(|w| idle.contains(&w))
+    };
     let run = runs
         .iter()
         .find(works)
@@ -546,7 +555,7 @@ pub fn on_page(call: &Call, why: &str) -> String {
             "looking which programs are installed (`which`)".to_owned()
         }
         // a name that only the shell knows tells a reader nothing
-        Some(name) if !name.starts_with('$') => format!("{why} (`{name}`)"),
+        Some(name) if !name.starts_with('$') && name != "true" => format!("{why} (`{name}`)"),
         _ => why.to_owned(),
     }
 }
@@ -594,7 +603,7 @@ pub fn told(call: &Call) -> String {
         }
         (_, Kind::Read) => "reading and searching files".to_owned(),
         (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),
-        (_, Kind::Wait) => "waiting for a run started earlier to end".to_owned(),
+        (_, Kind::Wait) => EARLIER.to_owned(),
         _ => {
             let main = main_part(&bare(&call.command));
             if main.contains("<<") {

@@ -214,7 +214,7 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(whole_number(w.turns()))),
         ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
-        ("points of the week", hundredth, &|w| w.points),
+        ("points of the week's usage limit, of 100", hundredth, &|w| w.points),
         ("compiles", plain, &compiles),
         ("compiling", clock, &|w| Some(w.minutes(super::COMPILE))),
         ("waiting for a turn to compile", clock, &|w| Some(w.minutes("waiting on a build slot"))),
@@ -224,11 +224,11 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
         ("test runs", plain, &tests),
         ("handing in", clock, &|w| told(w, w.in_kind(&[Kind::HandIn]))),
         ("reading and writing code", clock, &|w| told(w, w.in_kind(&[Kind::Read, Kind::Write]))),
-        ("lines of code", plain, &|w| size(w, 1)),
-        ("lines of tests", plain, &|w| size(w, 2)),
-        ("lines not code", plain, &|w| size(w, 3)),
-        ("CHANGED UNDER: crates compiled again, a library under them having changed", plain, &under),
-        ("CHANGED UNDER: time compiling them, each crate's own added up", clock, &under_s),
+        ("lines of code changed", plain, &|w| size(w, 1)),
+        ("lines of tests changed", plain, &|w| size(w, 2)),
+        ("lines changed that are not code, documents mostly", plain, &|w| size(w, 3)),
+        ("NEEDED AGAIN: crates compiled again, a library that they use having changed", plain, &under),
+        ("NEEDED AGAIN: time compiling crates for that reason, each crate's own added up", clock, &under_s),
         ("NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged", plain, &again),
         ("NEEDLESS: time compiling them again, each crate's own added up", clock, &again_s),
         ("NEEDLESS: libraries that another builder had compiled already, unchanged, not found in the shared cache (at least)", plain, &missed),
@@ -295,7 +295,7 @@ fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
     ];
     out.extend(
         w.points
-            .map(|p| format!("{} points of the week", fixed(p, 2))),
+            .map(|p| format!("{} points of the week's usage limit, of 100", fixed(p, 2))),
     );
     // none is known of a task whose builder is not found
     let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
@@ -481,7 +481,7 @@ fn run(
         .filter(|t| t.known == Known::Whole)
         .collect();
     let mut top = format!(
-        "# TTT: the time, turns and tokens of the {} finished {} to {}\n",
+        "# The time, turns and tokens of the {} finished {} to {}\n",
         several(got.done, "task"),
         iso_of(lo),
         iso_of(hi)
@@ -594,7 +594,9 @@ fn run(
     table(&mut top, &all, short::brief);
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
-    out.push_str("\nHow busy the machine was from the first of it to the last:\n\n");
+    out.push_str(
+        "\nHow busy the machine was, from the start of the first task to the end of the last:\n\n",
+    );
     for figure in machine.told((lo, hi), &[]) {
         bullet(&mut out, 0, &figure);
     }
@@ -644,7 +646,7 @@ fn run(
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
     let unnamed = format!(
-        "Known only by what came before and after it: {share}% of the told tasks' time, {}, of which {} is unaccounted for",
+        "Time that no step logged, known only by what came before and after it: {share}% of these tasks' time, {}, of which {} is unaccounted for",
         clock(unnamed),
         clock(unknown)
     );

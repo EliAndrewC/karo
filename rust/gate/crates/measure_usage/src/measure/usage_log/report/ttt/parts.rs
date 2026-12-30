@@ -10,7 +10,7 @@
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
 use super::super::super::read::Call;
-use super::calls::{edits, kind, targets, writes, Kind, CHECKS, UNSAID};
+use super::calls::{edits, kind, targets, writes, Kind, CHECKS, EARLIER, UNSAID};
 use super::steps::Made;
 use super::story::{Answers, Did, Rows, Stretch, Why};
 use super::why::{changed, of_tests, own_words};
@@ -409,7 +409,7 @@ impl<'a> Teller<'a> {
             .iter()
             .any(|p| program.contains(p))
         {
-            return "waiting for its profiler to end".to_owned();
+            return "waiting for a profiler started earlier to end".to_owned();
         }
         let by_name = || {
             let mut runs = self.begun.iter().rev();
@@ -422,10 +422,7 @@ impl<'a> Teller<'a> {
         };
         let named = last(&|a| !id.is_empty() && a.contains(id));
         let run = named.or_else(by_name).or_else(went_on);
-        run.map_or_else(
-            || "waiting for a run started earlier to end".to_owned(),
-            |(_, what)| what.clone(),
-        )
+        run.map_or_else(|| EARLIER.to_owned(), |(_, what)| what.clone())
     }
 
     // The steps of the stretch `s`.
@@ -467,7 +464,7 @@ impl<'a> Teller<'a> {
             }
             // a builder that another takes over from writes no final message, and none is written before the work
             Kind::Report if self.handed => {
-                one.said = "its last words before the handover".to_owned()
+                one.said = "the last message of this builder, before another takes over".to_owned()
             }
             Kind::Report if self.code && !self.written => {
                 one.said = "reading more of the code".to_owned();

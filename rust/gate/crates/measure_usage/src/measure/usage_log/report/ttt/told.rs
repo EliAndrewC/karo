@@ -64,7 +64,7 @@ pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
         bullet(
             out,
             deep + 1,
-            &format!("{took}: the builder's own work, one thing after another:"),
+            &format!("{took}: the builder's own steps, one after another, at the same time as what stands below them:"),
         );
         rows(out, deep + 2, (&side.rows, &side.sides), s);
     } else if side.outside {
@@ -92,15 +92,19 @@ pub(super) fn ran(text: &str) -> usize {
 }
 
 // What a check's answer says where it ran no test.
-pub(super) const NONE_RAN: [&str; 5] = [
+pub(super) const NONE_RAN: [&str; 6] = [
     "no test",
     "nothing was compiled",
     "nothing to test",
     "kept output",
     "already green",
+    UNMOVED,
 ];
+// What `rust-checks` says of crates whose tests all passed on this very code.
+const UNMOVED: &str = "read has moved since";
 pub(super) const KEPT: &str = "no test ran, this code was tested before";
 pub(super) const NONE_REACH: &str = "no test ran, none reaches the change";
+const STOPPED: &str = "no test ran, a check before the tests found a fault";
 pub(super) const NOT_SAID: &str = "tests ran, how many is not said";
 pub(super) const NO_REASON: &str = "no test ran, why is not said";
 
@@ -121,7 +125,7 @@ pub(super) fn tested(call: &Call, s: &Stretch, answers: &Answers) -> Option<Test
     let ran = ran(text);
     let why = match () {
         () if ran > 0 || *red => None,
-        () if says(&["kept output", "already green"]) => Some(KEPT),
+        () if says(&["kept output", "already green", UNMOVED]) => Some(KEPT),
         () if says(&NONE_RAN) => Some(NONE_REACH),
         () if s.rows.contains_key("running the tests") => Some(NOT_SAID),
         () => Some(NO_REASON),
@@ -179,6 +183,15 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
             );
             continue;
         }
+        // a guard's refusal is no red run: the command never began
+        let refused = text.lines().filter(|l| l.starts_with("PreToolUse:"));
+        let refused = refused.filter_map(|l| l.split_once("BLOCKED (")?.1.split_once("): "));
+        if let Some((guard, why)) = refused.last().filter(|_| *red) {
+            let why = whole::first(why, 160);
+            let line = format!("`make {first}` never ran, the guard `{guard}` refused it: {why}");
+            bullet(out, deep, &line);
+            continue;
+        }
         if *red {
             let why = says(&["refused", "BLOCKED", "FAILED", "error", "stopped before"]);
             // the harness's own first line says only the code
@@ -197,18 +210,16 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
         }
         if let Some(tested) = tested(call, s, answers) {
             let said = match (tested.ran, tested.why) {
-                (0, Some(NOT_SAID)) => {
-                    "tests ran; what the command showed its builder does not say how many"
-                        .to_owned()
+                (0, Some(NOT_SAID)) => "tests ran; its output does not say how many".to_owned(),
+                (0, Some(NO_REASON)) => "no test ran; its output does not say why".to_owned(),
+                (0, why) => {
+                    let said = match why {
+                        _ if text.contains("stopped before compiling") => STOPPED,
+                        Some(KEPT) => KEPT,
+                        _ => NONE_REACH,
+                    };
+                    whole::kept(said, says(&NONE_RAN).unwrap_or_default())
                 }
-                (0, Some(NO_REASON)) => {
-                    "no test ran, and what the command showed its builder does not say why"
-                        .to_owned()
-                }
-                (0, _) => format!(
-                    "no test ran: {}",
-                    whole::first(says(&NONE_RAN).unwrap_or_default(), 160)
-                ),
                 (n, _) => format!("{} ran", several(n, "test")),
             };
             bullet(out, deep, &format!("`make {first}`: {said}"));
@@ -239,10 +250,15 @@ pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
         turns.len()
     );
     for (n, what, _) in turns.iter().filter(|t| t.2.is_none()) {
-        bullet(out, 0, &format!("turn {n}: {what}"));
+        let line = format!("turn {n}: {what}; it could have gone with the turn before");
+        bullet(out, 0, &line);
     }
     if free < turns.len() {
-        bullet(out, 0, &format!("{} the turn before:", text::WAITED));
+        bullet(
+            out,
+            0,
+            &format!("{} go with the turn before:", text::WAITED),
+        );
     }
     for (n, what, why) in &turns {
         if let Some(why) = why {
@@ -258,17 +274,22 @@ pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
         bullet(out, 0, &format!("{}: {step}", clock(*took)));
     }
     if free.is_empty() {
-        bullet(out, 0, "none");
+        bullet(out, 0, "none of them");
     }
     if !bound.is_empty() {
-        bullet(out, 0, &format!("{} something:", text::WAITED));
+        bullet(
+            out,
+            0,
+            &format!("{}, for each needs what comes before it:", text::WAITED),
+        );
     }
     for (step, (took, waits)) in &bound {
         let what = match waits {
-            Waits::For(what) => format!("it waits for {what}"),
+            Waits::For(names::FIRST) => "first in its command".to_owned(),
+            Waits::For(what) => format!("waits for {what}"),
             _ => "what it waits for is not known".to_owned(),
         };
-        bullet(out, 1, &format!("{}: {step}; {what}", clock(*took)));
+        bullet(out, 1, &format!("{}, {what}: {step}", clock(*took)));
     }
 }
 
@@ -279,7 +300,7 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
     for part in parts {
         let mut words = part.words();
         if s.kind == Kind::Wait && !words.starts_with("waiting") {
-            words = format!("waiting for a run started earlier to end: {words}");
+            words = format!("waiting for an earlier command to end: {words}");
         }
         if !out.contains(&words) {
             out.push(words);
@@ -326,6 +347,9 @@ pub(super) fn headed(rank: &str, w: &Whole, took: &str) -> String {
         format!(", {rank}")
     };
     let mut out = format!("\n## {took}: {}{rank} ({})\n", w.name, w.sized());
+    if !w.titles.is_empty() {
+        out.push_str("\nThe task, as it was filed:\n");
+    }
     for title in &w.titles {
         let _ = write!(out, "\n> {title}\n");
     }
@@ -362,8 +386,15 @@ pub(super) fn tell(
         teller.next(n + 1 < w.builders.len());
         if w.builders.len() > 1 {
             let gap = end.map_or(0.0, |e| b.span.0 - e);
+            let full = n > 0 && short::filled(&w.builders[n - 1], answers);
+            let full = if full {
+                ", which had filled its context"
+            } else {
+                ""
+            };
             let after = if gap > 0.0 {
-                format!(", {} after the one before ended", clock(gap))
+                let gap = clock(gap);
+                format!(", taking over from builder {n}{full}, {gap} after it ended (time that no figure counts)")
             } else {
                 String::new()
             };
@@ -390,6 +421,11 @@ pub(super) fn tell(
             );
             let deep = if step.len() > 1 { 2 } else { 1 };
             for (s, title) in &step {
+                // the row of a wait names the command that it waited for, as its title does
+                let mut s = (*s).clone();
+                s.waited = Some(title.clone())
+                    .filter(|t| t.starts_with("waiting") && !t.contains(", then "));
+                let s = &s;
                 if step.len() > 1 {
                     bullet(out, 1, &format!("{}: {title}", short_clock(s.secs())));
                 }

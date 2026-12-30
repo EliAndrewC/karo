@@ -11,19 +11,21 @@ fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
     let want = "\
 2 min 30 s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
 
+The task, as it was filed:
+
 > a tool, made faster: and more words
 
 What it took:
 
 * 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
 * 3.00 million tokens
-* 1.00 points of the week
+* 1.00 points of the week's usage limit, of 100
 * 2 compiles
 * 4 crates compiled
 * 1 crate taken ready-made from the shared cache
 * 1 test run
-* 15 programs at a time ran or waited to run, on 22 cores
-* 10.0 GB of memory was in use
+* 15 programs at a time ran or waited to run on average, on 22 cores
+* 10.0 GB of memory was in use on average
 * 30% of the time some program waited for the processor
 * 0.5% of the time every program waited for the disk
 * the processor ran at 1.5 GHz
@@ -31,7 +33,7 @@ What it took:
 What happened, in order:
 
 * **18.0 s: reading the task and the code** (3 turns)
-  * 9.0 s: deciding what to read
+  * 9.0 s: choosing which files to read
   * 9.0 s: reading and searching files
 * **1 min 27 s: first version of the change, then compiling and running 12 tests** (2 turns, 1 compile, 1 test run)
   * 27.0 s: first version of the change
@@ -40,7 +42,7 @@ What happened, in order:
     * 1.0 s: saving the edits
   * 1 min 0 s: compiling and running 12 tests
     * 1 min 0 s, side by side:
-      * 1 min 0 s: the builder's own work, one thing after another:
+      * 1 min 0 s: the builder's own steps, one after another, at the same time as what stands below them:
         * 30.0 s: compiling
         * 8.0 s: running the tests
         * 7.0 s: starting or stopping the shared compile cache
@@ -48,18 +50,18 @@ What happened, in order:
         * 3.0 s: saving this command's result, to reuse if it is run again on unchanged code
         * 2.0 s: saving the edits and starting the `make` command
         * 2.0 s: starting the `make` command
-        * 2.0 s: the command's answer returning to the builder
+        * 2.0 s: the command's output going back to the model
         * 1.0 s: checking for a saved result of this same command on unchanged code
       * 2.0 s: formatting
     * `make rust-test`: 12 tests ran
 * **23.0 s: compiling the code (it found faults)** (1 turn, 1 compile)
   * 20.0 s, side by side:
-    * 20.0 s: the builder's own work, one thing after another:
+    * 20.0 s: the builder's own steps, one after another, at the same time as what stands below them:
       * 10.0 s: compiling
       * 4.0 s, side by side:
         * 3.0 s: looking for Rust files that nothing uses
         * 2.0 s: formatting
-      * 3.0 s: the command's answer returning to the builder
+      * 3.0 s: the command's output going back to the model
       * 2.0 s: starting the `make` command
       * 1.0 s: unaccounted for
     * 10.0 s: the agent `plan-review`, 1 turn in all
@@ -68,7 +70,7 @@ What happened, in order:
 * **4.0 s: running the project's checks (this code was tested before, so no test ran)** (1 turn)
   * 2.0 s: running `make builder-checks`, its part `part`
   * 2.0 s: writing the command that starts the tests or checks
-  * `make builder-checks`: no test ran: builder-checks: kept output, already green
+  * `make builder-checks`: no test ran, this code was tested before
 * **8.0 s: handing in** (1 turn)
   * 3.0 s: applying the change to the newest staging code
   * 3.0 s: committing
@@ -81,31 +83,31 @@ What happened, in order:
 
 Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
 
-* turn 3: reading `other.md`
-* turn 5: running tests
-* the others had to wait for the turn before:
+* turn 3: reading `other.md`; it could have gone with the turn before
+* turn 5: running tests; it could have gone with the turn before
+* the others could not go with the turn before:
   * turn 2: reading `one_file.md`; it waited for a name that the turn before first showed
   * turn 4: writing a.rs; it waited for what it had read
   * turn 6: running the checks; it waited for the end of `make rust-test`
   * turn 7: running the checks; it waited for the answer of `make builder-checks`, which had failed
   * turn 8: handing in; it waited for the end of `make builder-checks`
 
-Small steps of a command that ran alone, and could have run beside others:
+Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):
 
 * 1.0 s: formatting
 * 2.0 s: looking for Rust files that nothing uses
-* the others had to wait for something:
-  * 3.0 s: applying the change to the newest staging code; it waits for the check that the task may be handed in
+* the others could not, for each needs what comes before it:
+  * 3.0 s, waits for the check that the task may be handed in: applying the change to the newest staging code
 ";
     let told = section(&got, "2 min 30 s: F494.T1");
     assert!(told.starts_with(want), "{told}");
     assert!(told.contains(
-        "\n  * 2.0 s: running `make builder-checks`, its part `part`; what it waits for is not known\n"
+        "\n  * 2.0 s, what it waits for is not known: running `make builder-checks`, its part `part`\n"
     ));
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
     assert!(got.ends_with(
-        "\nKnown only by what came before and after it: 8.0% of the told tasks' time, 12.0 s, of which 1.0 s is unaccounted for.\n"
+        "\nTime that no step logged, known only by what came before and after it: 8.0% of these tasks' time, 12.0 s, of which 1.0 s is unaccounted for.\n"
     ));
 }
 
@@ -117,19 +119,19 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
     let w = known();
     let got = w.full(&some_sizes);
     for want in [
-        "# TTT: the time, turns and tokens of the 3 tasks finished 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n",
+        "# The time, turns and tokens of the 3 tasks finished 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n",
         "in no figure below (`make usage-fill`): F494.T3.\n",
         "are of the tasks whose builder's transcript is found, 1 of 2.\n",
         "| each task | F494.T1 | F494.T2 |\n|---|---|---|\n| time | 2 min 30 s | 9 min 0 s |\n",
-        "| tokens, millions | 3.00 | 6.00 |\n| points of the week | 1.00 | 2.00 |\n| compiles | 2 | - |\n",
+        "| tokens, millions | 3.00 | 6.00 |\n| points of the week's usage limit, of 100 | 1.00 | 2.00 |\n| compiles | 2 | - |\n",
         "| crates compiled, a crate twice counted twice | 4 | - |\n| crates taken ready-made from the shared cache | 1 | - |\n",
         "| handing in | 8.0 s | - |\n| reading and writing code | 45.0 s | - |\n",
-        "| lines of code | 30 | - |\n| lines of tests | 40 | - |\n| lines not code | 5 | - |\n",
-        "| CHANGED UNDER: crates compiled again, a library under them having changed | 3 | - |\n| CHANGED UNDER: time compiling them, each crate's own added up | 9.0 s |",
+        "| lines of code changed | 30 | - |\n| lines of tests changed | 40 | - |\n| lines changed that are not code, documents mostly | 5 | - |\n",
+        "| NEEDED AGAIN: crates compiled again, a library that they use having changed | 3 | - |\n| NEEDED AGAIN: time compiling crates for that reason, each crate's own added up | 9.0 s |",
         "| NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged | 1 | - |\n| NEEDLESS: time compiling them again, each crate's own added up | 35.0 s |",
         "not found in the shared cache (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder had compiled, each crate's own added up | 0.5 s |",
         "## 2 min 30 s: F494.T1 (",
-        "## 9 min 0 s: F494.T2 (its commits not found)\n\nWhat it took:\n\n* 5 turns of the model\n* 6.00 million tokens\n* 2.00 points of the week\n\n\
+        "## 9 min 0 s: F494.T2 (its commits not found)\n\nWhat it took:\n\n* 5 turns of the model\n* 6.00 million tokens\n* 2.00 points of the week's usage limit, of 100\n\n\
          No transcript of its builder is found, so it cannot be told.\n",
     ] {
         assert!(got.contains(want), "{want}\n{got}");
@@ -142,7 +144,7 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
             && !got.contains("| compiles |")
             && !got.contains("NEEDLESS")
     );
-    assert!(!got.contains("CHANGED UNDER"));
+    assert!(!got.contains("NEEDED AGAIN"));
 }
 
 // Catches a task that two builders worked told as one, a clock that does not fit the log's with no word of it, and a check whose tests
@@ -156,14 +158,14 @@ fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
         "\n* how busy the machine was: no sample of it was kept\n\nWhat happened",
         "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: working out figures with a script (`x.py`)\n    * 2.0 s: starting the reviewer\n",
         "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
-        "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: writing a.md\n",
-        "* **15.0 s: waiting for a run started earlier to end** (1 turn)\n  * 10.0 s: writing a command that waits for a run to end\n  * 5.0 s: waiting for a run started earlier to end\n",
+        "\nBuilder 2, 1 min 20 s, taking over from builder 1, which had filled its context, 1 min 8 s after it ended (time that no figure counts):\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: writing a.md\n",
+        "* **15.0 s: waiting for an earlier command to end** (1 turn)\n  * 10.0 s: writing a command that waits for an earlier one to end\n  * 5.0 s: waiting for an earlier command to end\n",
         "  * 10.0 s: waiting for the plan review\n",
-        "  * `make static`: tests ran; what the command showed its builder does not say how many\n",
-        "  * `make hooks-test`: no test ran, and what the command showed its builder does not say why\n",
+        "  * `make static`: tests ran; its output does not say how many\n",
+        "  * `make hooks-test`: no test ran; its output does not say why\n",
         "  * 2.0 s: writing the report and the final message\n  * 1.0 s: saving the edits\n",
         "  * 3.0 s: writing the final report and the hand-in's command\n",
-        "in one command: 0 of 1 (by rule: they use nothing that its answer first showed)\n\n* the others had to wait for the turn before:\n  * turn 2: filing a task; it waited for the end of the command before\n",
+        "in one command: 0 of 1 (by rule: they use nothing that its answer first showed)\n\n* the others could not go with the turn before:\n  * turn 2: filing a task; it waited for the end of the command before\n",
     ] {
         assert!(told.contains(want), "{want}\n{told}");
     }
@@ -333,7 +335,8 @@ fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
     }
     let first = "\n## 9 min 0 s: F494.T4, 10th percentile (";
     assert!(full.contains(first), "{full}");
-    let stood_out = "\nWhat stood out: the slowest task took 2.1 times the median.\n\nKnown only";
+    let stood_out =
+        "\nWhat stood out: the slowest task took 2.1 times the median.\n\nTime that no step logged";
     assert!(short.contains(stood_out), "{short}");
 }
 

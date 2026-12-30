@@ -17,7 +17,7 @@ use super::super::super::super::events::fixed;
 use super::super::super::read::{Agent, Call};
 use super::calls::{
     beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
-    writes, Asked, Kind, Scripts, CHANGING,
+    writes, Asked, Kind, Scripts, CHANGING, EARLIER,
 };
 use super::names::{self, name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
@@ -238,6 +238,8 @@ pub struct Stretch {
     // The model's turns that began in it ([`count_turns`]).
     pub turns: usize,
     pub made: Made,
+    // What it waited for, in its title's words, for its row [`EARLIER`].
+    pub waited: Option<String>,
     ran: bool,
 }
 
@@ -262,6 +264,7 @@ impl Stretch {
             did: Did::default(),
             turns: 0,
             made: Made::default(),
+            waited: None,
             ran: false,
         }
     }
@@ -290,6 +293,9 @@ impl Stretch {
     // commands at once has each one's.
     // PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes
     pub fn shown(&self, row: &str) -> String {
+        if let Some(waited) = self.waited.as_ref().filter(|_| row == EARLIER) {
+            return waited.clone();
+        }
         if is_gap(row) {
             return UNKNOWN.to_owned();
         }
@@ -428,12 +434,18 @@ fn windows(agent: &Agent) -> Vec<Window> {
     out
 }
 
+const HANDED_ON: &str = "the notes for the next builder";
+
 // The files that `calls` write, by their names alone.
 fn files(calls: &[Call]) -> String {
     let edited = calls.iter().filter(|c| c.tool != "Bash");
     let edited = edited.filter(|c| ["Edit", "Write"].contains(&c.tool.as_str()));
     let mut names: Vec<&str> = edited
-        .filter_map(|c| c.command.rsplit('/').next())
+        .filter_map(|c| match c.command.rsplit('/').next() {
+            // named by a session's id, which tells a reader nothing
+            Some(_) if c.command.contains("karo-handoffs/") => Some(HANDED_ON),
+            name => name,
+        })
         .collect();
     names.dedup();
     if names.is_empty() {
@@ -446,7 +458,7 @@ fn files(calls: &[Call]) -> String {
 // What the thinking before a command wrote.
 fn wrote(kind: Kind, calls: &[Call]) -> String {
     match kind {
-        Kind::Read => "deciding what to read".to_owned(),
+        Kind::Read => "choosing which files to read".to_owned(),
         Kind::Write | Kind::Plan => format!("writing {}", files(calls)),
         Kind::Check => "writing the command that starts the tests or checks".to_owned(),
         Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
@@ -457,7 +469,7 @@ fn wrote(kind: Kind, calls: &[Call]) -> String {
         Kind::Report => "writing the report and the final message".to_owned(),
         Kind::Review => "writing to the reviewer, and reading its answer".to_owned(),
         Kind::Own => "writing the builder's own commands and scripts".to_owned(),
-        Kind::Wait => "writing a command that waits for a run to end".to_owned(),
+        Kind::Wait => "writing a command that waits for an earlier one to end".to_owned(),
     }
 }
 
@@ -713,7 +725,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 (last, next) => {
                     let what = match (last, next) {
                         (None, _) => Some(saved),
-                        (_, None) => Some("the command's answer returning to the builder"),
+                        (_, None) => Some("the command's output going back to the model"),
                         // no step of one run leads to another's
                         _ if apart => None,
                         _ => names::gap(told_as[i - 1].3[1], told_as[i + 1].3[0]),

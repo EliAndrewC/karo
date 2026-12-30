@@ -20,7 +20,7 @@ use super::parts::{Part, Teller};
 use super::story::{turns, Answers, Rows};
 use super::told::alone;
 use super::why::{both, cut, glance, why};
-use super::{began, by_turn, headed, Whole};
+use super::{began, by_turn, headed, Builder, Whole};
 
 // The least that a line under a bullet takes, in seconds and as a share of the bullet, and the most lines under one.
 // PROCESS: GUESS (the form the GM read on 2026-12-30: 6 s of a check of 1m 55s has a line)
@@ -61,6 +61,8 @@ fn least(secs: f64) -> String {
         brief(secs)
     }
 }
+
+const REPORT: &str = "running a report of the builders' time and cost";
 
 // What a make target is asked for.
 const ASKED: [(&[&str], &str); 26] = [
@@ -106,7 +108,7 @@ const ASKED: [(&[&str], &str); 26] = [
             "process-looks",
             "screen-turns",
         ],
-        "making a report of the builders' time and cost",
+        REPORT,
     ),
     (&["plan-section"], "reading the plan"),
     (&["task-add"], "filing a task"),
@@ -191,6 +193,10 @@ pub fn known(target: &str) -> Option<&'static str> {
 
 // What the make target `target` is asked for; one that no row here names, by its own help line.
 pub fn asked(target: &str, helps: &Helps) -> String {
+    // which report it was tells a reader more than that it was one
+    if let Some(what) = known(target).filter(|k| *k == REPORT) {
+        return format!("{what} ('make {target}')");
+    }
     known(target).map_or_else(
         || {
             let help = helps.get(target).map(|h| format!(" ({})", short(h, NAME)));
@@ -225,8 +231,8 @@ pub fn plain(row: &str) -> String {
         return "running the project's tool by hand".to_owned();
     }
     let said = match row {
-        "deciding what to read"
-        | "writing a command that waits for a run to end"
+        "choosing which files to read"
+        | "writing a command that waits for an earlier one to end"
         | "writing the command that starts the tests or checks"
         | "writing the builder's own commands and scripts"
         | "writing the commit message and the command that hands in" => THINKING,
@@ -247,7 +253,12 @@ fn under(row: &str) -> Option<String> {
             _ => format!("another agent, {agent}"),
         });
     }
-    if ["reading and searching files", "deciding what to read"].contains(&row) {
+    if [
+        "reading and searching files",
+        "choosing which files to read",
+    ]
+    .contains(&row)
+    {
         return Some("reading".to_owned());
     }
     // what stands in brackets says more than a line here has room for
@@ -329,13 +340,21 @@ pub fn handover(n: usize, gap: f64, filled: bool) -> String {
     format!("\n{}{rest}\n\n", first.to_uppercase())
 }
 
+// Whether `builder` ended with its context full.
+pub fn filled(builder: &Builder, answers: &Answers) -> bool {
+    let mut calls = builder.agent.calls.iter();
+    calls.any(|c| {
+        let answer = answers.get(&c.id);
+        answer.is_some_and(|a| a.0.contains("this builder's context is"))
+    })
+}
+
 // The steps as lines.
 fn lines(w: &Whole, answers: &Answers) -> String {
     let (mut out, mut at) = (String::new(), 0.0);
     for (n, all) in steps(w, answers).iter().enumerate() {
         if let Some(last) = n.checked_sub(1).map(|l| &w.builders[l]) {
-            let mut calls = last.agent.calls.iter().filter_map(|c| answers.get(&c.id));
-            let filled = calls.any(|a| a.0.contains("this builder's context is"));
+            let filled = filled(last, answers);
             let gap = f64::max(w.builders[n].span.0 - last.span.1, 0.0);
             out.push_str(&handover(n, gap, filled));
         }

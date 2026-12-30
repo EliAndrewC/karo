@@ -83,10 +83,10 @@ impl Machine {
             mean.map_or_else(|| "unknown".to_owned(), |v| fixed(v, places))
         };
         let cores = said(whole, 1, 0);
-        let on = format!(" programs at a time ran or waited to run, on {cores} cores");
+        let on = format!(" programs at a time ran or waited to run on average, on {cores} cores");
         let each = [
             (0, 0, "", on.as_str()),
-            (2, 1, "", " GB of memory was in use"),
+            (2, 1, "", " GB of memory was in use on average"),
             (
                 3,
                 0,

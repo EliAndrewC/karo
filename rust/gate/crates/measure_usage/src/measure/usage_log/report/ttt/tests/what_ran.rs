@@ -1,6 +1,6 @@
 // A command of several parts, a wait, a stopped check or a hand-in told as what ran in it, with the seconds that it took.
 
-use super::super::told::{heading, rows};
+use super::super::told::{heading, notes, rows};
 use super::*;
 
 // THE FAULT OF 2026-12-30 (S3059): 2 min 22 s of S2749 told as "in steps that no log names", its own timing before and after a `make`.
@@ -71,7 +71,7 @@ fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
     let trial = "cat > $K/t.sh <<'E'\nx; y\nE\nps aux | grep \"a; b\"; (cd $K; ./t.sh cold 3 2>&1; echo x) &\ntimeout 110 tail --pid=$! -f /dev/null; cat out";
     let edit = "python3 - <<'E'\nopen(p,'w').write(s)\nE\n";
     let wait = format!("{edit}tail --pid=$(fuser log) -f /dev/null");
-    let slept = "waiting for a run started earlier to end";
+    let slept = "waiting for an earlier command to end";
     for (command, took, kind, told) in [
         (trial, 128.0, Kind::Own, "running `./t.sh cold 3`"),
         (&wait, 153.0, Kind::Wait, slept),
@@ -179,11 +179,8 @@ fn a_wait_is_told_as_the_run_that_it_was_for() {
     let got = steps_of(&runs[..5], &[]);
     assert_eq!(got, want);
     let got = steps_of(&runs[5..], &[]);
-    assert_eq!(
-        got.last().unwrap(),
-        "waiting for a run started earlier to end"
-    );
-    let alone = "waiting for a run started earlier to end";
+    assert_eq!(got.last().unwrap(), "waiting for an earlier command to end");
+    let alone = "waiting for an earlier command to end";
     assert_eq!(steps_of(&[(slept, "", false)], &[]), [alone]);
     // a task of documents alone, and one read, checked and read again
     let got = steps_of(&[("Edit|docs/a.md", "", false), ("ls", "", false)], &[]);
@@ -343,7 +340,7 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let mut teller = parts::Teller::new(true, &answers);
     let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
     let said: Vec<String> = told.iter().map(|s| heading(s, &teller.steps(s))).collect();
-    let waited = "waiting for a run started earlier to end: compiling a trial copy of the code";
+    let waited = "waiting for an earlier command to end: compiling a trial copy of the code";
     assert_eq!(said, ["compiling a trial copy of the code", waited]);
     let w = known();
     let machine = machine::Machine::read(&w.common(), 0.0);
@@ -351,7 +348,7 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let (first, second) = ((from - 15.0, from + 5.0), (from + 35.0, from + 45.0));
     let got = machine.told((first.0, second.1), &[first, second]);
     let want =
-        "15 programs at a time ran or waited to run, on 22 cores (builder 1: 10, builder 2: 20)";
+        "15 programs at a time ran or waited to run on average, on 22 cores (builder 1: 10, builder 2: 20)";
     assert_eq!(got[0], want);
 }
 
@@ -450,7 +447,7 @@ fn a_gap_says_what_the_time_went_on_or_that_nothing_does() {
         // before the first step, and after `run-start`
         "2.0 s: starting the `make` command",
         // before the first look at the crates
-        "1.0 s: finding the crates to check",
+        "1.0 s: finding the crates to compile or test",
         // the start of the tool, a second of it logged
         "3.0 s: starting the project's checking tool",
         "0.5 s: working out what must be compiled",
@@ -623,4 +620,79 @@ fn a_command_s_start_holds_what_its_make_ran_before_it() {
     for apart in [step(12.0, 18.0, 2, "run"), step(12.0, 28.0, 1, "test")] {
         assert_eq!(groups(&[start.clone(), apart]), 1);
     }
+}
+
+// S3121: what a fresh reader of the page did not understand, each by what stood there.
+// Catches a guard's refusal quoted as the hook wrote it, tests stopped or unneeded told as tests that none reaches, a wait's row that names
+// no command, a file by a session's id, and a step that opens its command told as one that waits for it.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_line_that_a_reader_did_not_understand_says_what_happened() {
+    let check = "make builder-checks CRATE=x";
+    let mut calls = Vec::new();
+    let mut answers = Answers::new();
+    let refused = "PreToolUse:Bash hook error: [x karo-hook PreToolUse]: BLOCKED (builder-confine): a builder writes only in its tree";
+    for (n, (text, red)) in (0_u32..).zip([
+        (refused, true),
+        ("builder-checks: stopped before compiling - no test has run; mend every red above", false),
+        ("rust-checks: no test picked, and nothing built: nothing that the 3 crate(s) named read has moved since", false),
+        ("rust-checks: no test reaches it", false),
+    ]) {
+        let from = f64::from(n) * 20.0 + 10.0;
+        let mut one = at(from, from + 10.0, "Bash", check);
+        one.id = format!("c{n}");
+        answers.insert(one.id.clone(), (text.to_owned(), red));
+        calls.push(one);
+    }
+    calls.push(at(90.0, 100.0, "Bash", "tail --pid=3 -f /dev/null"));
+    let notes_on = "/karo/.git/karo-handoffs/S1-0a.md";
+    calls.push(at(110.0, 111.0, "Write", notes_on));
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 120.0,
+            ..Turn::default()
+        }],
+        calls,
+    };
+    let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
+    let mut out = String::new();
+    for s in &told {
+        notes(&mut out, 0, s, &answers);
+    }
+    let out = whole::shown(&out);
+    assert_eq!(
+        out.lines().collect::<Vec<_>>(),
+        [
+            "* `make builder-checks` never ran, the guard `builder-confine` refused it: a builder writes only in its tree",
+            "* `make builder-checks`: no test ran, a check before the tests found a fault",
+            "* `make builder-checks`: no test ran, this code was tested before",
+            "* `make builder-checks`: no test ran, none reaches the change",
+        ]
+    );
+    let mut wait = told.iter().find(|s| s.kind == Kind::Wait).unwrap().clone();
+    assert_eq!(wait.shown(calls::EARLIER), calls::EARLIER);
+    let timing = "waiting for an earlier command to end: timing it";
+    wait.waited = Some(timing.to_owned());
+    assert_eq!(wait.shown(calls::EARLIER), timing);
+    let wrote = |s: &Stretch| {
+        s.rows
+            .contains_key("writing the notes for the next builder")
+    };
+    assert!(told.iter().any(wrote), "{told:?}");
+    assert_eq!(
+        short::asked("ttt", &Helps::new()),
+        "running a report of the builders' time and cost ('make ttt')"
+    );
+    // `true` stands in a command for its exit code alone
+    let idle = at(0.0, 20.0, "Bash", "true; /x/after2 --list");
+    assert_eq!(calls::on_page(&idle, "why"), "why (`after2`)");
+    assert_eq!(
+        calls::on_page(&at(0.0, 20.0, "Bash", "timeout 9 true"), "why"),
+        "why"
+    );
+    // of the steps that a page lists as bound, the first of its command waits for nothing
+    assert_eq!(waits("decide:start", "decide"), Waits::For(names::FIRST));
 }

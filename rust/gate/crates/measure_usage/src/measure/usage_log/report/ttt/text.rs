@@ -19,8 +19,8 @@ pub const STEPS: &str = "-steps.txt";
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
 pub const TURNS: &str = "Turns that could have been one with the turn before, in one command:";
 pub const ALONE: &str =
-    "Small steps of a command that ran alone, and could have run beside others:";
-pub const WAITED: &str = "the others had to wait for";
+    "Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):";
+pub const WAITED: &str = "the others could not";
 
 const FORMS: &str = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 1c, compiles; 2r, test runs.";
 

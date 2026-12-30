@@ -209,6 +209,7 @@ fn a_model_reads_the_steps_first_and_one_step_whole() {
     let first = cli_of(&w, &["--text", name]).stdout;
     let own = section(&first, "2m30s F494.T1");
     let want = "2m30s F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+The task, as it was filed:
 > a tool, made faster: and more words
 What it took:
 - 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
@@ -223,9 +224,9 @@ What happened, in order:
 5. 8.0s 1t: handing in
 6. 10.0s 1t: the report and the final message
 Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
-- turn 3: reading other.md
-- turn 5: running tests
-Small steps of a command that ran alone, and could have run beside others:
+- turn 3: reading other.md; it could have gone with the turn before
+- turn 5: running tests; it could have gone with the turn before
+Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):
 - 1.0s formatting
 - 2.0s looking for Rust files that nothing uses
 ";
@@ -240,7 +241,7 @@ Small steps of a command that ran alone, and could have run beside others:
         &["--text", &format!("/x/{name}.html"), "--step", "F494.T1.1"],
     )
     .stdout;
-    assert_eq!(step, "1. 18.0s 3t: reading the task and the code\n - 9.0s deciding what to read\n - 9.0s reading and searching files\n");
+    assert_eq!(step, "1. 18.0s 3t: reading the task and the code\n - 9.0s choosing which files to read\n - 9.0s reading and searching files\n");
     let last = cli_of(&w, &["--text", name, "--step", "F494.T1.6"]).stdout;
     assert!(
         last.ends_with(" 2.0s starting the program that promotes staging to develop\n"),
@@ -248,7 +249,7 @@ Small steps of a command that ran alone, and could have run beside others:
     );
     let task = cli_of(&w, &["--text", name, "--step", "F494.T1"]).stdout;
     assert!(
-        task.starts_with("## 2m30s F494.T1 (") && task.contains("\n- turn 5: running tests\n"),
+        task.starts_with("## 2m30s F494.T1 (") && task.contains("\n- turn 5: running tests; "),
         "{task}"
     );
     for step in ["F494.T1.7", "S9", "F494.T9.1"] {

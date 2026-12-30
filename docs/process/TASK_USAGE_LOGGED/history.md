@@ -106,3 +106,16 @@
 - **Rejected**: a start logged from the end of the program before it: the lines already written would still be told wrong, and a command would have seconds
   with no name where no other program logs.
 - **Reopens**: a look's miss on any of the three figures of the S3129 trigger.
+
+## 2026-12-30: a fresh reader reads each line of the page, and what it did not understand is worded again (S3121)
+
+- **Weighed**: a further attempt after S3108 and S3124, not enough because nothing had tried the rule: that a line is clear alone was judged by those who
+  wrote it. A fresh Sonnet reader of 2026-12-30T07:20Z to 07:50Z marked 81 of 453 lines unclear. The GM, of S3108's page: "confusing even when reading the
+  bulleted items above and below".
+- **Taken**: `ttt_told_one_way`, by `ttt_line_clear_alone`: those lines worded again, and read by two more: 57 of 409 unclear, then 12
+  (`measurements/2026-12-30/s3121-fresh-readers/results.md`). A step that waits says for what before its name; a wait's row names its command; a guard's refusal
+  is told as one; a takeover says why and that its gap is in no figure; what a report was is told by its `make`.
+- **Taken**: three lines that told a wrong thing: tests that had passed on the same code were told as tests that none reaches; the list of what is not on staging yet
+  as the look for the next task; and that look had no name.
+- **Rejected**: a reader started by `make ttt` itself: some 40,000 tokens a page, for words that change with the code alone.
+- **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3121 trigger.

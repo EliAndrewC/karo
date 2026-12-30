@@ -42,6 +42,9 @@ pub enum Waits {
 
 use Waits::{For, Nothing, Unknown};
 
+// Nothing: it opens its command.
+pub const FIRST: &str = "";
+const PART: &str = "the part of its command before it";
 const TREE: &str = "the edits to be saved";
 const ANSWER: &str = "the look for a saved result";
 const LAID: &str = "the change applied to staging's code";
@@ -49,7 +52,7 @@ const WRITTEN: &str = "the files written";
 const IN: &str = "the commit on staging";
 const CACHE: &str = "starting or stopping the shared compile cache";
 const ONTO: &str = "applying the change to the newest staging code";
-const TICK: &str = "ticking off the task";
+const TICK: &str = "ticking the task's box as done";
 const COMMIT: &str = "committing";
 pub const STARTING: &str = "starting the `make` command";
 const TOOL: &str = "starting the project's checking tool";
@@ -79,7 +82,7 @@ const STEPS: &[(&str, &str, Waits)] = &[
         For("the choice of the tests"),
     ),
     ("tool-build", "building our own tools", For(TREE)),
-    ("shared-build", CACHE, For("the compile that it serves")),
+    ("shared-build", CACHE, For("the start or the end of the compile")),
     ("shared-began", "clearing libraries that an earlier build made outside the shared cache", For("a turn to compile")),
     ("shared-back", "putting back the shared cache's copies of libraries that the task no longer changes", For("the compile to end")),
     ("shared-fill", "compiling libraries into the shared cache, ready for later builds", Nothing),
@@ -159,11 +162,11 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "checking that code comments are in the right form",
         Nothing,
     ),
-    ("found:make", STARTING, For("the command to begin")),
+    ("found:make", STARTING, For(FIRST)),
     (
         "found",
         "finding which builder's folder holds the task",
-        For("the command to begin"),
+        For(PART),
     ),
     (
         "ready",
@@ -192,22 +195,22 @@ const STEPS: &[(&str, &str, Waits)] = &[
     (
         "write:own",
         "writing the task's own record files, as part of handing in",
-        For("the task to be ticked off"),
+        For("the task's box to be ticked"),
     ),
     (
         "write:rows",
         "saving the review's result",
-        For("the task to be ticked off"),
+        For("the task's box to be ticked"),
     ),
     (
         "write:lists",
         "bringing the generated lists of tasks and commands up to date, as part of handing in",
-        For("the task to be ticked off"),
+        For("the task's box to be ticked"),
     ),
     (
         "write",
         "writing the task records and lists that go with the change, as part of handing in",
-        For("the task to be ticked off"),
+        For("the task's box to be ticked"),
     ),
     (
         "first-pass",
@@ -218,35 +221,36 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ("swap", COMMIT, For("the last checks to end")),
     ("usage", "writing down the week's usage", For(IN)),
     ("keep:release", "freeing the builder's working folder for the next task", For(IN)),
-    ("keep:list", "looking up the next task", For(IN)),
-    ("keep", "marking the task done", For(IN)),
-    ("decide:start", "preparing the plan for review: starting", For("the command to begin")),
-    ("decide:read", "preparing the plan for review: reading the task's plan", For("the command to begin")),
-    ("decide:lint", "preparing the plan for review: checking its layout", For("the command to begin")),
-    ("decide:approach", "preparing the plan for review: checking that it says how the work is done", For("the command to begin")),
-    ("decide:questions", "preparing the plan for review: checking that its questions are answered", For("the command to begin")),
-    ("decide:checklist", "preparing the plan for review: checking its checklist", For("the command to begin")),
-    ("decide:rule", "preparing the plan for review: finding the process rule it changes and what was tried before", For("the command to begin")),
-    ("decide:size", "preparing the plan for review: counting the lines changed", For("the command to begin")),
-    ("decide:bundle", "preparing the plan for review: gathering what the reviewer reads", For("the command to begin")),
-    ("decide:told", "preparing the plan for review: writing out what is still owed", For("the command to begin")),
-    ("decide:change", "preparing the plan for review: reading what the task changed so far", For("the command to begin")),
-    ("task-add:start", "filing a follow-up task: starting", For("the command to begin")),
-    ("task-add:read", "filing a follow-up task: reading the tasks there are", For("the command to begin")),
-    ("task-add:holds", "filing a follow-up task: looking for a like task already filed", For("the command to begin")),
-    ("task-add:checks", "filing a follow-up task: checking what was written", For("the command to begin")),
-    ("task-add:asks", "filing a follow-up task: working out which questions it must answer", For("the command to begin")),
-    ("task-add:id", "filing a follow-up task: taking its number", For("the command to begin")),
-    ("task-add:lists", "filing a follow-up task: reading the question lists", For("the command to begin")),
-    ("task-add:lock", "filing a follow-up task: waiting for another filing to end", For("the command to begin")),
-    ("task-add:rule", "filing a follow-up task: finding the process rule it names", For("the command to begin")),
-    ("task-add:commit", "filing a follow-up task: committing it", For("the command to begin")),
-    ("plan-section:start", "reading the task's plan: starting", For("the command to begin")),
-    ("plan-section:read", "reading the task's plan", For("the command to begin")),
-    ("test-starts:start", "counting the programs that the tests start: starting", For("the command to begin")),
-    ("test-starts:read", "counting the programs that the tests start", For("the command to begin")),
-    ("split-count", "counting which files a split of the project would move", For("the command to begin")),
-    ("task-time", "making the report of where the tasks' time went", For("the command to begin")),
+    ("keep:next", "looking up the next task", For(IN)),
+    ("keep:list", "listing the tasks handed in that are not on staging yet", For(IN)),
+    ("keep", "recording that the task is handed in", For(IN)),
+    ("decide:start", "preparing the plan for review: starting", For(FIRST)),
+    ("decide:read", "preparing the plan for review: reading the task's plan", For(PART)),
+    ("decide:lint", "preparing the plan for review: checking its layout", For(PART)),
+    ("decide:approach", "preparing the plan for review: checking that it says how the work is done", For(PART)),
+    ("decide:questions", "preparing the plan for review: checking that its questions are answered", For(PART)),
+    ("decide:checklist", "preparing the plan for review: checking its checklist", For(PART)),
+    ("decide:rule", "preparing the plan for review: finding the process rule it changes and what was tried before", For(PART)),
+    ("decide:size", "preparing the plan for review: counting the lines changed", For(PART)),
+    ("decide:bundle", "preparing the plan for review: gathering what the reviewer reads", For(PART)),
+    ("decide:told", "preparing the plan for review: listing what the hand-in will ask for", For(PART)),
+    ("decide:change", "preparing the plan for review: reading what the task changed so far", For(PART)),
+    ("task-add:start", "filing a follow-up task: starting", For(FIRST)),
+    ("task-add:read", "filing a follow-up task: reading the tasks there are", For(PART)),
+    ("task-add:holds", "filing a follow-up task: looking for a like task already filed", For(PART)),
+    ("task-add:checks", "filing a follow-up task: checking what was written", For(PART)),
+    ("task-add:asks", "filing a follow-up task: working out which of the project's questions it must answer", For(PART)),
+    ("task-add:id", "filing a follow-up task: taking its number", For(PART)),
+    ("task-add:lists", "filing a follow-up task: reading the question lists", For(PART)),
+    ("task-add:lock", "filing a follow-up task: waiting for another filing to end", For(PART)),
+    ("task-add:rule", "filing a follow-up task: finding the process rule it names", For(PART)),
+    ("task-add:commit", "filing a follow-up task: committing it", For(PART)),
+    ("plan-section:start", "reading the task's plan: starting", For(FIRST)),
+    ("plan-section:read", "reading the task's plan", For(PART)),
+    ("test-starts:start", "counting the programs that the tests start: starting", For(FIRST)),
+    ("test-starts:read", "counting the programs that the tests start", For(PART)),
+    ("split-count", "counting which files a split of the project would move", For(FIRST)),
+    ("task-time", "making the report of where the tasks' time went", For(FIRST)),
     ("lane-start", "starting the program that promotes staging to develop", For(IN)),
 ];
 
@@ -279,7 +283,7 @@ pub fn gap(last: &str, next: &str) -> Option<&'static str> {
         (last, _) if started.contains(&last) => Some(TOOL),
         (_, "slot-tell") => Some("working out what must be compiled"),
         (_, next) if next.starts_with("test") => Some("starting the tests"),
-        (last, _) if looked.contains(&last) => Some("finding the crates to check"),
+        (last, _) if looked.contains(&last) => Some("finding the crates to compile or test"),
         (_, "green-tree") if quick => Some("ending the checks"),
         _ => None,
     }

@@ -73,7 +73,10 @@ fn a_step_has_its_own_name_and_an_unknown_one_says_so() {
         name("base", "builder-done"),
         "applying the change to the newest staging code"
     );
-    assert_eq!(name("tick:root", "builder-done"), "ticking off the task");
+    assert_eq!(
+        name("tick:root", "builder-done"),
+        "ticking the task's box as done"
+    );
     assert_eq!(
         (name("new", "x"), waits("new", "x")),
         (
@@ -167,7 +170,7 @@ fn a_command_is_told_by_what_it_was_for() {
         ("make unknown", "'make unknown'"),
         (
             "A=1 timeout 9 bash /x/go.sh",
-            "running a program; its builder did not say why",
+            "running a program, what for is not said",
         ),
         ("timeout 9 patch -p1", "changing files by a command"),
         ("timeout 9 ./trial.sh cold", "trying its own change"),
@@ -210,7 +213,7 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         of("Timing the old tool.", "I'm lost in it", "x"),
         "timing the old tool"
     );
-    let unsaid = "running a program; its builder did not say why";
+    let unsaid = "running a program, what for is not said";
     for (said, want) in [
         (
             "It is faster. I\u{2019}m profiling again to see what remains.",
@@ -380,14 +383,14 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "more of the change",
         "changing files by a script",
         "running the project's checks (this code was tested before, so no test ran)",
-        "writing up the change",
+        "writing up the change in the task's documents",
         "waiting for the plan review",
         "changes after the plan review",
         "looking which of the guards' messages need a review",
         "looking which of the guards' messages need a review",
-        "running a program; its builder did not say why",
+        "running a program, what for is not said",
         "compiling and running the tests",
-        "running a program; its builder did not say why",
+        "running a program, what for is not said",
     ];
     assert_eq!(got, want);
 }

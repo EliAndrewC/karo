@@ -69,19 +69,21 @@ fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     let want = "\
 ## 2m 30s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
 
+The task, as it was filed:
+
 > a tool, made faster: and more words
 
 What it took:
 
 - 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
 - 3.00 million tokens
-- 1.00 points of the week
+- 1.00 points of the week's usage limit, of 100
 - 2 compiles
 - 4 crates compiled
 - 1 crate taken ready-made from the shared cache
 - 1 test run
-- 15 programs at a time ran or waited to run, on 22 cores
-- 10.0 GB of memory was in use
+- 15 programs at a time ran or waited to run on average, on 22 cores
+- 10.0 GB of memory was in use on average
 - 30% of the time some program waited for the processor
 - 0.5% of the time every program waited for the disk
 - the processor ran at 1.5 GHz
@@ -120,13 +122,13 @@ What it took:
 
 - 5 turns of the model
 - 6.00 million tokens
-- 2.00 points of the week
+- 2.00 points of the week's usage limit, of 100
 
 No transcript of its builder is found, so its steps cannot be told.
 
 What stood out: the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
-Known only by what came before and after it: 8.0% of the told tasks' time, 12.0 s, of which 1.0 s is unaccounted for.
+Time that no step logged, known only by what came before and after it: 8.0% of these tasks' time, 12.0 s, of which 1.0 s is unaccounted for.
 
 For a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z
 
@@ -145,7 +147,7 @@ The report, every step told: ";
 Second builder takes over, 1m 8s later: the first had filled its context.
 
 - **10s, 2 turns: writing the documents**
-- **15s, 1 turn: waiting for a run started earlier to end**
+- **15s, 1 turn: waiting for an earlier command to end**
 - **15s, 1 turn: waiting for the plan review**
 ";
     assert!(told.starts_with(want), "{told}");
@@ -156,7 +158,7 @@ What could have gone together:
 
 - turns that could have been one command with the turn before: 3 of 9
   - handing in
-  - waiting for a run started earlier to end
+  - waiting for an earlier command to end
   - writing a.md, a.rs
 - small steps inside a command that could have run beside others: 0 of 1
 - what each of the others had to wait for is on the page
@@ -236,16 +238,19 @@ fn each_step_is_a_bullet_however_short() {
         "3.0 compiling a trial copy of the code",
         "2.0 writing a script of its own",
         "2.0 updating the process records",
-        "2.0 waiting for its profiler to end",
-        "1.0 running a program; its builder did not say why",
-        "5.0 running a program; its builder did not say why",
-        "2.0 waiting for a run started earlier to end",
+        "2.0 waiting for a profiler started earlier to end",
+        "1.0 running a program, what for is not said",
+        "5.0 running a program, what for is not said",
+        "2.0 waiting for an earlier command to end",
         "2.0 the report and the final message",
     ];
     assert_eq!(said, want);
     assert_eq!(all[3].beside["working out figures with a script"], 2.0);
     let last = told(true).last().unwrap().words();
-    assert_eq!(last, "its last words before the handover");
+    assert_eq!(
+        last,
+        "the last message of this builder, before another takes over"
+    );
 }
 
 // THE FAULT OF 2026-12-30 (S3083): S3017's second bullet said "the report and the final message" before its first version.
@@ -437,7 +442,7 @@ fn every_turn_is_told_on_one_step() {
     let want = [
         (1, "reading the task and the code"),
         (1, "first version of the change"),
-        (1, "running a program; its builder did not say why"),
+        (1, "running a program, what for is not said"),
         (0, "running the project's checks"),
         (1, "the report and the final message"),
     ];
