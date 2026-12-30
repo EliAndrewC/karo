@@ -29,7 +29,7 @@ host's load beside it.
   calls confirms the work. Calls falling while time does not, across several comparisons, is a finding: it changes what you
   try next. It is never a failed check, and a single run proves nothing either way. A change under ten lines of code whose count shows
   whole pieces of work gone owes no such comparison (`TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted`; question 8 of
-  [speed-ups.md](question-lists/speed-ups.md)).
+  [speed-ups.md](question-lists/speed-ups.md)), nor does a larger one whose instructions and system calls settle it (`trial_not_waited_out`, the same question).
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->
 - **A step has three times: on the busy machine, on a quiet one, and what it should take.** Busy less quiet is the load's, quiet less
   should is the step's own, and what a task is said to save names which of the two it draws on ([quiet-times.md](quiet-times.md)).

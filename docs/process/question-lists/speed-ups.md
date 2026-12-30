@@ -96,8 +96,8 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 ## 5. What should it save, how often, and is that worth its cost?
 
 - **SETTLED BY**: three numbers written down before the work: the time saved each time, how many times a day it would apply, counted
-  over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess. Where it will be timed, also the
-  smallest saving that would matter, and how many runs show it against the times' known scatter (`make how-sure`).
+  over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess. Also the smallest saving that would
+  matter, and whether counts will settle it (question 8). Only where they will not: how many runs show it against the times' known scatter (`make how-sure`).
   Where the GM said how it is to work, also his words, quoted and laid out as parts, each with the count that will show that part at work.
   <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->
   And three times: busy, quiet ([quiet-times.md](../quiet-times.md)) and what it should take (12), of the part changed, not of the whole
@@ -148,11 +148,15 @@ another step, at another time, or under another name.
 
 ## 8. Did the whole get faster?
 
-- **SETTLED BY**: one of two. **A small change is counted, not timed**: under ten lines of code (the larger of those added and those
+- **SETTLED BY**: one of three. **A small change is counted, not timed**: under ten lines of code (the larger of those added and those
   taken out; tests, comments and blank lines apart), where a count on the old code and the new, by its own test or a counter, shows whole
   pieces of work gone (programs started, files read, listings, builds) and question 6 found nothing that does more. Give the two counts and
-  write `not timed`: no old program is built or run against the new, and what question 5 expected stays a guess. **Any other change is
-  timed**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
+  write `not timed`: no old program is built or run against the new, and what question 5 expected stays a guess.
+  **A larger one is counted first**, the quickest count before the others: the instructions and the system calls (or the calls to the C library) of the whole from question 1, or of a sample
+  named beforehand, old and new, and any files opened or programs started. Where at least one falls and none rises, that settles it: write
+  `not timed: settled by count`, with each count and its share gone, never told as seconds. A share under what would matter is a small gain, and no timing makes it larger.
+  Calls of functions inside a program settle nothing. **Any other is timed**: counts that go opposite ways, or a gain in waits, the disk, locks or
+  things run side by side. Take the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
   else was running. Then the word of `make how-sure` on the two lists of times (`LESS=1`); CANNOT TELL is never written as no
   difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
   **No trial is waited out**: none is made where a replay or a count has already decided whether the change stays. For any other, run each side
@@ -168,8 +172,7 @@ another step, at another time, or under another name.
   side, where the count is of calls inside one program, or where someone is to be told the seconds it saved. Where the figure meant to
   move did not, or another did, the figure itself may be wrong: read three of the things it counts, and look for the gain under another
   name.
-- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part; the fixes were to the re-run. Three more: [speed-ups-tried.md](speed-ups-tried.md).
-- **It would have caught**: the first of those fixes, and so the choice of the next.
+- **What happened**: its cases stand in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
 
@@ -198,9 +201,6 @@ another step, at another time, or under another name.
   processor seconds>; <n> times above`. One counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
   part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
-- **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come
-  under 300 MB, a guess, where about 40 should do (S128, S1543).
-- **It would have caught**: the two aims, before the work.
 - **From**: RN-258; the hand-edit checklist's first question. Answers RN-258.
 
 ## 13. Which turns could have been one command, and which steps could run side by side?
@@ -213,9 +213,6 @@ Asked of any timed run, with a task or without: whoever reports where its time w
   One that waits for nothing is written `could run beside <step>`, with its seconds. "None" stands only beside the names of those looked at.
 - **DEEPER WHEN**: one waits for nothing, or only because it was written second. Then look at the other steps the same command starts, for
   they were likely written so too, and mend it or file it. Few seconds are no reason to leave it unnamed.
-- **What happened**: a report of a task of 5 minutes 20 listed the document size check, the cited rules and the formatting one after
-  another, and `make decide` asked four times. It did not say what could go together; the GM asked.
-- **It would have caught**: both.
 - **From**: the GM, 2026-12-29.
 
 # Two more, for map work alone

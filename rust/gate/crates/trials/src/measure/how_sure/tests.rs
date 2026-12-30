@@ -583,6 +583,27 @@ fn lists_of_figures_are_compared_from_the_words_or_a_file() {
     assert_eq!(on("ten", low, &[]).code, 1);
 }
 
+// It would catch a builder sent for more runs of times that exact counts have settled, and the line put where no time is compared.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn times_it_cannot_tell_apart_send_the_reader_to_the_counts() {
+    let root = scratch("how-sure-counts");
+    let said = |a: &str, b: &str, less: &[&str]| {
+        let words = ["--matters", "2", "--before", a, "--after", b];
+        ask(&root, &[&words, less].concat())
+            .stdout
+            .contains("Take no more runs where the instructions and system calls")
+    };
+    assert!(said("5 20 9 14", "7 25 11 3", &["--less"]));
+    assert!(said("10 10", "20 20", &["--less"]));
+    assert!(!said("5 20 9 14", "7 25 11 3", &[]));
+    assert!(!said(
+        "20 20.1 19.9 20 20.2",
+        "10 10.2 9.9 10.1 10",
+        &["--less"]
+    ));
+}
+
 #[test]
 fn a_question_it_cannot_read_is_refused_with_what_it_wants() {
     let root = scratch("how-sure-refused");

@@ -1,103 +1,3 @@
-## A shortfall judged by a bar, or told apart (2026-12-26, S1965)
-
-- **Weighed**: whether a speed-up that brings less than expected is judged by whether it pays, or its shortfall is first explained. The shared
-  compile cache (S1527) served 1.1% of compiles by a bug (S1572), then 1,573 of 4,668, 34%, from 2026-12-26T03:10Z to 15:05Z (`hits` and
-  `misses` of the `shared-build` lines in `.git/l7r-events/*.jsonl`, S1527's own left out). S1572 and S1811 set it against its 19% break-even alone. S1947
-  finishes it.
-- **Taken**: `shortfall_told_apart`, at the GM's word of that day: the parts asked for, each part's count, then the estimate.
-- **Rejected**: the old line, a look only where less than half of what was expected came: it was a GUESS, and his words name no share.
-- **Rejected**: a question of its own: it is question 8's look, prepared in question 5, and tasks already filed hold the numbers.
-- **Rejected**: a refusal in the tooling: whether a part was built is a judgment no tool here makes; the hand-in asks only for the answer.
-- **Reopens**: a speed-up accepted as a wrong estimate and later found with a bug or a part never built.
-
-## The figure itself may be wrong (2026-12-27, 530 T14)
-
-- **Weighed**: a further attempt after S1965, not enough because the rule was too loose: it asks why a speed-up fell short, and takes the
-  figure that says so as right (RN-009). The doubt put first in its order, or beside it.
-- **Taken**: beside it, a sentence after the order in question 8 of `speed-ups.md`: `shortfall_told_apart` stands as it was.
-- **Rejected**: first in the order: the order is the GM's, of 2026-12-26.
-- **Reopens**: a shortfall explained by the order, and its figure later found to have counted the wrong thing.
-
-## A speed-up's sum is judged by another than its author (2026-12-28, S2303)
-
-- **Weighed**: a further attempt after S1546, not enough because nothing enforced the rule: 80 of the 159 speed-ups closed 2026-12-25 to
-  12-28 held no answer to question 12, a small change being asked none, and 26 of the other 79 were unsound by one reading.
-- **Taken**: `sum_judged_by_another`, with one line for a change that owes no list, and three reasons its judge may refuse it for.
-- **Taken**: the words "beside each thing". The first words let 7 of 8 guesses pass. One reader, S2303's builder, refused 23 of the 26 with
-  the new ones, 7 of the 8 guesses and S2202 among them, and 5 of the 53 held sound. It had written them and knew how S2202 was marked, so it was no
-  independent reader.
-- **Taken**: at the second and third look the agent that reads figures is the second reader of the last ten passed sums: as an `event` nobody would have begun it.
-- **Taken**: `fix.md`, `aim.md` and `answering.md` name the line: a small change deletes the list, so its builder would have met the line as a refusal.
-- **Taken**: it is asked at the working and not at the filing, where nothing has been traced yet.
-- **Rejected**: the sum judged by the tool: it counts figures, and cannot tell a size from a copied time.
-- **Rejected**: a review before the hand-in for a small change: its builder would wait on it.
-- **Reopens**: `make speed-aims COUNT=1` past a line of its `looks`, or a speed-up whose judged sum was later found to be no sum.
-
-## A trial waited out in the task, or left to the look (2026-12-28, S2307)
-
-- **Weighed**: a further attempt after S1837, not enough because the rule was too loose: whether a speed-up of ten code lines or more is always timed before its hand-in, as question 8 of `speed-ups.md` asked, whatever
-  the load. In the week to 2026-12-28T06:20Z 56 of 2,555 builder sessions waited a minute or more on a timed run, 323 minutes in all; in its last day,
-  the pool full from 03:50Z, 7 of 222, 90 minutes. Seven waited over 10 minutes and hold 168 of the 323.
-- **Taken**: `trial_not_waited_out`, in question 8 and on the card. Held to 10 minutes each, those seven would have waited 98 minutes less in the week.
-- **Taken**: the home is this decision, which says when a speed-up is timed (`small_change_counted`, `timing_two_sided`): changing one
-  weighs the other again.
-- **Taken**: the page was full, so its trial on five past cases went to `docs/process/question-lists/speed-ups-tried.md`.
-- **Rejected**: `COMPILER_PLACES_SHARED` as its home: it shares out the places, and says nothing of what a speed-up must show.
-- **Rejected**: no trial by any builder: S2265's showed that its first form, the server left on 4 cores, was slower in 5 of 6 pairs, and the form was changed.
-- **Rejected**: a refusal or a notice by `make`: the trials are the builders' own scripts, which no target sees, and `/proc/loadavg` says the load.
-- **Rejected**: a higher line for the small changes that are only counted: S2237 and S2265 have 142 and 168 lines, far above any such line.
-- **Reopens**: a speed-up handed in `not timed` and found slower by its look; or trials of over 10 minutes in more than 1 of 100 speed tasks (a GUESS).
-
-## The minutes of a task's trials, counted by its builder or by a guard (2026-12-28, S2365)
-
-- **Weighed**: a further attempt after S2307, not enough because nothing enforced the rule, and its words could be read as leaving processor
-  seconds out of the 10 minutes. S1111's builder was shown question 8 at 08:08Z, two minutes before its first timed build. It then waited 62 minutes on trials, builds
-  made for them among these, under twice as much load as cores. Its section, a small change, answered no question 8, and its report does not name the rule.
-- **Taken**: `trial_not_waited_out` counts all of a task's trials together, builds and processor seconds too, and a guard adds them up from the
-  builder's transcript and refuses the next one.
-- **Taken**: only where the task's type is a speed-up and no measurement. Judged by the calls alone, the replay refused two measurements, S2326 and
-  S2296, for runs of `make pace` that take minutes themselves.
-- **Taken**: a refusal in the tooling, which S1837 turned down: its reason was that a check of trials made or left out would cost each small
-  change an answer. This one is asked only of a builder 10 minutes into its trials.
-- **Rejected**: `make how-sure` telling the load and the rule: S1111 asked it once the runs were done.
-- **Rejected**: a notice where a tree builds its own tool (`L7R_GATE_OWN_BUILD`): 187 calls typed one in the 15 hours to 10:40Z, 124 of them timing nothing.
-- **Rejected**: a refusal of any trial while the load is above the cores: processor seconds still tell then, and a trial under 10 minutes costs little.
-- **Rejected**: the load and the rule said at a trial's start and nothing refused: S1111's builder had read the one and printed the other.
-- **Measurements**: `measurements/2026-12-28/s2365-trial-minutes/results.md`: 2 of the 76 speed-ups would have been refused, S1111 with 50 of its 62 minutes still to come and S2348 with 3 of 15.
-- **Reopens**: `TRIAL_OK` taken in more than half of the refusals, or a builder found past 10 minutes on trials that the guard did not see.
-
-## How many crates a speed-up's edit makes others compile (2026-12-28, S2393)
-
-- **Weighed**: a first attempt at this trouble: four speed-ups of the tests (S2301, S2314, S2320, S2324) edited `l7r_held_git`, on which 95 of 97 crates are
-  built, and question 6 of `speed-ups.md`, "what else uses the thing you changed", was not read as the compiling of other builders. A line on the
-  number of crates that stops an edit, one that stops a new dependency, or the number asked for and weighed.
-- **Taken**: question 6 asks for the number, as `make crate-users` prints it. Past 50 a new dependency goes elsewhere, and an edit is weighed against
-  what the change saves. It serves `checklist_answered`, whose words stand.
-- **Taken**: 50, from the week's landings: 1.2 to 86 minutes of others' compiling a landing from there up, 0.2 to 5.4 below.
-- **Taken**: `make pace` tells `compiled-crates`, the crates a task compiled, held to no limit: no look printed the number the task is judged by.
-- **Rejected**: an edit stopped past the line, as the task asked of the dependency alone: it would have stopped 52 of the week's 150 speed-ups, 2 of them soundly.
-- **Rejected**: a refusal in the tooling: whether an edit could be made lower down is a judgment.
-- **Rejected**: taking `l7r_held_git` out from under `l7r_os` here: S2363 has it.
-- **Measurements**: `measurements/2026-12-28/s2393-crates-built-on/results.md`.
-- **Reopens**: a speed-up that states a saving of under a seventh of its landing's minutes and edits a crate that 50 or more are built on.
-
-## A replay over all past cases, waited out (2026-12-28, S2453)
-
-- **Weighed**: a further attempt after S2365, not enough because the rule was too loose: it spoke of a speed-up's trials, and its guard counted no call that
-  waits on a run put in the background. S2086, 36 lines, waited 28 minutes on two replays of all 535 changes to a `spec.md`. Advice alone, a bar on the
-  cases, or the same 10 minutes for replays.
-- **Taken**: `trial_not_waited_out` holds a replay in any task but a measurement, and the guard counts the waits on it by its pid, a speed-up's background
-  trials with them. The refusal says what to do: decide on the cases judged so far, or let it run beside the section and the tests.
-- **Taken**: a replay is known by its script's name. S2086, S2090 and S2091 each called theirs `replay`; what a script does with past cases cannot be told from its text.
-- **Taken**: the sample, the one process and the work beside it stand on the card, in the refusal and in question 10 of `hooks.md`, which asked for a week of commands and named no end.
-- **Rejected**: counting a survey written as a temporary test here, S2094's and four more by the look of 14:23Z: the guard sees one call's compile and test as one time, so S2459 takes it in the test runner.
-- **Rejected**: every wait on a script of the builder's own: most are wrappers of `make` checks, S2363's 85 minutes among them.
-- **Rejected**: advice alone: S2307's words were read by S1111's builder and not followed.
-- **Rejected**: a bar on the number of cases: S2056's 1,409 commands should take seconds in one process, S2086's 535 took 9 minutes at two starts and two `git archive` a case.
-- **Rejected**: a line in `common.md`, which every builder reads: 6 more sessions of 262 waited a minute or more on a replay, none of them past 10.
-- **Measurements**: `measurements/2026-12-28/s2453-replay-minutes/results.md`: 2 of the 262 builders newly held would have been refused, with 35 of their 59 minutes still to come.
-- **Reopens**: a builder found past 10 minutes on a replay under another name, or a change landed on a sample and found wrong on a case left out of it.
-
 ## A build made for a trial, callgrind, and a task's second builder (2026-12-28, S2449)
 
 - **Weighed**: a further attempt after S2365 and S2453, not enough because of what their guard did not see: a program built for a trial by `make rust-test`
@@ -172,3 +72,20 @@
 - **Rejected**: the leaner parse (`lean::usage_row` of `measure_where`): at most some 15 processor s of a first run (GUESS, not built), and with one index
   for all trees about as much a day.
 - **Reopens**: a first run over a day in the shared build at 60 processor s or more, or the index no longer shared.
+
+## A speed-up whose exact counts have settled it is not timed (2026-12-30, S3085)
+
+- **Weighed**: a further attempt after S2307, S2365 and S2453, not enough because the rule was too loose: it forbade a trial where "a count has already
+  decided", never said when one has, and question 8 beside it told every change of ten lines or more to be timed. S2457 spent 3.6 minutes on turns and
+  S2431 4.1, both to CANNOT TELL, their counts having fallen. S2348 had done the same.
+- **Taken**: what "decided" means, on the card and in question 8: instructions and system calls of old and new, with files opened and programs started, at
+  least one fallen and none risen. Question 5 plans no runs where that will do, and `make how-sure` says it where it had only asked for more runs.
+- **Taken**: both counts, since S1837 turned the count down for a larger change, as it "may add work that its own count does not see".
+- **Rejected**: counts of functions called: a stage of the map engine made 38 to 44% fewer and took 0 to 6% less time (question 6).
+- **Rejected**: counts for waits, the disk, locks and work side by side: S1650 and S2905 were shown by their times alone.
+- **Rejected**: a refusal by the guard that adds up the minutes: whether counts settle a change is read from what they are of.
+- **Rejected**: a new limit on the counting itself, which this does not mend. Most of what S2431 waited on was callgrind; the 10 minutes hold that already.
+- **Measurements**: read on 2026-12-30 from the closed speed-ups. 19 say CANNOT TELL, 3 of them with both counts fallen (S2348, S2431, S2457). 14 say
+  BETTER, one with both (S2345), which would have lost its seconds and not its answer. The minutes are the waits on turns in the two transcripts.
+- **Rejected**: a search for others' practice: the rule is the project's own words made plain, and brings no new method.
+- **Reopens**: a change handed in `settled by count` and later found slower or no faster, or one timed though both its counts had fallen.

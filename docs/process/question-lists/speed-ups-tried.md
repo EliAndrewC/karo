@@ -55,6 +55,15 @@ four crates, before its change and after, and waited 35 minutes on the builds, a
 - On 2026-11-26, 254 of the 267 things in force had no record of whether they worked: question 9.
 - S2202 wrote "about 1 s" with no size, and its reviewer passed it; the sum gives 0.4. Question 12 would have caught it.
 
+# Cases of questions 8, 12 and 13, moved here to make room (2026-12-30, S3085)
+
+- After several fixes a batch still took 48 minutes. The repair builder was the slow part; the fixes were to the re-run. Question 8 would have
+  caught the first of those fixes, and so the choice of the next.
+- A check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come under 300 MB, a guess, where
+  about 40 should do (S128, S1543). Question 12 would have caught the two aims, before the work.
+- A report of a task of 5 minutes 20 listed the document size check, the cited rules and the formatting one after another, and `make decide`
+  asked four times. It did not say what could go together; the GM asked. Question 13 would have caught both.
+
 # Question 13, tried on one run
 
 On paper, 2026-12-29 (S2907), on the run it came from: the first tier's steps as `scripts/make/builder-checks.mk` starts them.

@@ -30,7 +30,10 @@ A speed change aims at time, and the count of work is what refuses
 - `small_change_counted`: a speed-up under ten lines of code owes no run of the old program against the new, where a count on both shows whole
   pieces of work gone (programs started, files read, listings, builds) and nothing else does more. It gives the counts, for question 12 too, and says `not timed`.
   Timed all the same: a change whose count does not fall, one that counts calls inside a program, and one whose seconds are to be told.
-- `trial_not_waited_out`: a builder makes no timed trial of a speed-up where a replay or a count has already decided whether the change stays. Any
+- `trial_not_waited_out`: a builder makes no timed trial of a speed-up where a replay or a count has already decided whether the change stays. For a change
+  of any size a count has decided it where the instructions and the system calls (or the calls to the C library) of the whole run, or of a sample named beforehand, old and new, with any files opened
+  or programs started, show at least one fallen and none risen: it is handed in `not timed: settled by count`, the shares never told as seconds. Counts of functions called inside a
+  program do not decide it, nor any count of a gain in waits, the disk, locks or things run side by side. Any
   other is timed first with one run of each side, times the runs needed. It is not started, or is stopped, where the waiting would pass 10 minutes (a GUESS):
   all the task's trials together, over all its builders: builds made for them, processor seconds and callgrind runs too. None is built at another `opt-level`: its instructions
   are counted, or the debug build of both sides is run. Nor is it where only clock time would tell and the load is

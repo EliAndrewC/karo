@@ -36,6 +36,9 @@ const USAGE: &str = "usage: make how-sure MATTERS=<n>|<n>% BEFORE=\"<from>..<to>
 // PROCESS: GUESS
 const KNOWN_DAYS: f64 = 7.0;
 
+// Said under two lists of times that cannot be told apart, where the line above it asks for more runs.
+const COUNTS_SETTLE: &str = "Times of old and new code? Take no more runs where the instructions and system calls of both settle it: docs/process/question-lists/speed-ups.md, question 8.\n";
+
 // What was asked, but for the two sides.
 struct Ask<'a> {
     matters: &'a str,
@@ -515,6 +518,10 @@ fn lists(p: &Parsed, ask: &Ask) -> Result<String, String> {
             told.matters,
             more.ceil().max(num(FEWEST))
         );
+    }
+    // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
+    if told.word == Word::CannotTell && ask.less {
+        told.text += COUNTS_SETTLE;
     }
     told.text += "\nSay beside it whether the cases were alike and what else changed between the two. A figure with no time is taken as independent of the others.\n";
     Ok(told.text)
