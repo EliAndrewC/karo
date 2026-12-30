@@ -1,0 +1,151 @@
+// Promotion's figures: judged by the changes it carried, its inputs gone and its figures without an answer.
+
+use super::*;
+
+// Catches a longer promotion that carried more changes called worse than a short one that carried few, a filing or a change taken out again
+// counted as carried, and what is past its limit named without its crates or the changes that waited.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
+    let w = World::new("pace-promotion");
+    let text = unit("karo_text", "a", "opt 0", 100.0, "dep karo_os");
+    // the look before: one change, four minutes
+    git(&w.place.tree, &["checkout", "-q", "-b", "staging"]).unwrap();
+    let base = w.tip();
+    let first = w.lands("rust/guard/src/a.rs", "S1: guard", "2026-12-26T06:00:00Z");
+    w.finished("standalone", "S1", "2026-12-26T05:59:00Z", 9);
+    w.moves("2026-12-26T07:10:00Z", &base, &first);
+    // a crate the shared cache served went no minutes
+    let mut had = unit("karo_had", "a", "opt 0", 50.0, "none");
+    had["served"] = json!(true);
+    w.promotes(1, 4, &json!([text, had]));
+    let look = w.look(T0);
+    let p = &look["promotion"];
+    assert_eq!((&p[COMPILE], &p[TO_DEVELOP]), (&json!(4.0), &json!(70.0)));
+    assert_eq!(
+        (&p["changes"], &p["tasks_an_hour"]),
+        (&json!(1), &json!(0.25))
+    );
+    assert_eq!(look["past"], json!({COMPILE: 0, TO_DEVELOP: 0}));
+    let page = w.page(T0);
+    for has in [
+        "1 changes reached develop in 1 moves, 1 with Rust in them, 0.2 finished tasks an hour",
+        "4 min of compiling in 1 builds.",
+        "- karo_text: 100 s in 1 builds; cargo's reasons: dep karo_os 1",
+        "- 70 min: ",
+        " S1: guard",
+        "A change: 4.0 now; the looks before, the oldest first: none yet",
+    ] {
+        assert!(page.contains(has), "{has}\n{page}");
+    }
+    assert!(!page.contains("karo_had"), "{page}");
+    assert!(line(&look).contains("compile-min-a-change 4.0 (past its limit)"));
+    // this one compiled half as long again, for five changes; a filing, a document, and a change taken out with its revert went with them
+    let at = "2026-12-26T09:00:00Z";
+    for n in 2..=6 {
+        w.lands(
+            &format!("rust/guard/src/{n}.rs"),
+            &format!("S{n}: more"),
+            at,
+        );
+    }
+    w.lands("specs/open/S9.md", "S9 filed", at);
+    w.lands("docs/a.md", "S7: a page", at);
+    let bad = w.lands("rust/guard/src/bad.rs", "S8: red", at);
+    let back = w.lands("rust/guard/src/bad.rs", "the revert of S8", at);
+    w.lane(at, "eject", &json!({"change": bad, "revert": back}));
+    w.lane(at, "revert", &json!({"reverted": bad, "to": back}));
+    w.lane(at, "run", &json!({"moved": false}));
+    w.moves("2026-12-26T09:10:00Z", &first, &back);
+    attempt(&w, "check-1", at, &[tested("guard", 1.0)]);
+    let units = json!({"units": [text], "make": "check-tier", "t0": "2026-12-26T09:01:00.000Z", "t1": "2026-12-26T09:07:00.000Z"});
+    w.line(("", "check"), "build", 0, &units);
+    // two still wait, one landed after the look
+    w.lands(
+        "rust/guard/src/late.rs",
+        "S10: late",
+        "2026-12-26T11:30:00Z",
+    );
+    w.lands(
+        "rust/guard/src/later.rs",
+        "S11: later",
+        "2026-12-26T12:30:00Z",
+    );
+    let look = w.look("2026-12-26T12:00:00Z");
+    let p = &look["promotion"];
+    assert_eq!((&p["changes"], &p["code"]), (&json!(6), &json!(5)));
+    assert_eq!((&p[COMPILE], &p[TO_DEVELOP]), (&json!(1.2), &json!(10.0)));
+    assert_eq!(
+        (&p["waiting"], &p["waiting_longest"]),
+        (&json!(1), &json!(30.0))
+    );
+    assert_eq!((&look["past"], &look["lacks"]), (&json!({}), &json!([])));
+    // a later page sets the finished tasks an hour of the looks before beside its own
+    let last = w.tip();
+    w.moves("2026-12-26T14:00:00Z", &back, &last);
+    w.look("2026-12-26T16:00:00Z");
+    let page = w.page("2026-12-26T16:00:00Z");
+    let was = "the oldest first: 0.2, 0.0. 0 changes wait";
+    assert!(page.contains(was), "{page}");
+}
+
+// Catches promotion's log gone, its moves renamed or its builds no longer told apart taken for hours in which nothing was promoted, and one
+// move that git has lost ending every look after it.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn promotion_s_inputs_gone_are_said_and_a_lost_move_stops_no_look() {
+    let w = World::new("pace-promotion-lacks");
+    let lacks = |utc: &str| w.look(utc)["lacks"].to_string();
+    assert_eq!(lacks("2026-12-26T04:00:00Z"), "[]");
+    w.promotes(1, 1, &json!([]));
+    assert!(lacks(T0).contains("promotion's moves"));
+    w.moves("2026-12-26T09:00:00Z", "0000000", "1111111");
+    let base = w.tip();
+    let to = w.lands("rust/guard/src/a.rs", "S1: guard", "2026-12-26T08:50:00Z");
+    w.moves("2026-12-26T09:10:00Z", &base, &to);
+    let look = w.look("2026-12-26T12:00:00Z");
+    assert_eq!(look["promotion"]["changes"], 1);
+    assert!(look["lacks"].to_string().contains("promotion's moves"));
+    let next = w.lands("rust/guard/src/b.rs", "S2: guard", "2026-12-26T12:50:00Z");
+    w.moves("2026-12-26T13:00:00Z", &to, &next);
+    assert!(lacks("2026-12-26T16:00:00Z").contains("promotion's builds"));
+    std::fs::remove_file(w.place.common.join("karo-lane/lane.jsonl")).unwrap();
+    let gone = w.look("2026-12-26T20:00:00Z");
+    assert!(gone["promotion"].is_null() && gone["lacks"].to_string().contains("moves"));
+}
+
+// Catches a figure of the whole look filed as past its limit in no task.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
+    let w = World::new("pace-promotion-filed");
+    let look = json!({"utc": T0, "past": {TO_DEVELOP: 0, MOVED: 2}});
+    let mut before = look.clone();
+    before["utc"] = json!("2026-12-26T04:00:00Z");
+    for row in [before, look] {
+        keep(&w.place.common, &row).unwrap();
+        w.cli(&["answered", row["utc"].as_str().unwrap(), ""]);
+    }
+    let notes = watch_filing::waiting(&w.place.common);
+    let has = |s: &str| notes.iter().any(|f| f.note.starts_with(s));
+    assert!(has("wait-to-develop-min past its limit at"));
+    assert!(has("moved-s past its limit in 2 tasks at"));
+}
+
+// Catches a speed task that names a figure of promotion's judged by nothing for a week, and a look of one dear change weighed like one of fifty.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
+    let look = json!({"tasks": [], "totals": {}, "promotion": {COMPILE: 2.0, "code": 3, TO_DEVELOP: 10.0, "changes": 5}});
+    let of = |figure| super::super::mends::of(&look, figure);
+    assert_eq!(
+        (of(COMPILE), of(TO_DEVELOP)),
+        (Some((6.0, 3.0)), Some((50.0, 5.0)))
+    );
+    assert_eq!(
+        super::super::mends::of(&json!({"promotion": {"code": 0}}), COMPILE),
+        None
+    );
+    let row = json!({"mends": {"S1": {"figure": TO_DEVELOP, "before": 20.0, "after": 19.0}}});
+    assert!(super::super::mends::said(&row, "S1").contains("20.0 a change up to its landing"));
+}

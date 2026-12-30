@@ -94,6 +94,8 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/FILE_LINE_CAP/history.md",
+    "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

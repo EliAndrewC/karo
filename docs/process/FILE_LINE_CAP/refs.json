@@ -86,6 +86,10 @@
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/tests/causes_tests.rs",
+      "citation": "// PROCESS: `FILE_LINE_CAP.over_bar_refused`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
@@ -125,6 +129,7 @@
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/why.md",
@@ -140,6 +145,7 @@
     "rust/gate/crates/land_filing/src/file_staged/scale.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/causes_tests.rs",
     "rust/gate/crates/plan/src/plan/decide.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reach/named.rs",
     "rust/guard/session/src/guards/review_round_hooks/caps.rs",
@@ -180,6 +186,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3148"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3149"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -276,6 +286,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "S3148"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S3149"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
@@ -397,6 +411,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/causes_tests.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
     },
     {

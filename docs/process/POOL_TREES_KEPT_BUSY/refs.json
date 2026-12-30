@@ -626,6 +626,8 @@
     "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
     "rust/gate/crates/pace/src/pace/held_off.rs",
     "rust/gate/crates/task_add/src/task_add/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
@@ -1991,7 +1993,11 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/watchdog/tests.rs"
+      "name": "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/tests/stand_in_tests.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3929,6 +3935,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {

@@ -20,7 +20,7 @@ The modules of `dispatch/`:
 
 - a batch's agents: `dispatch.rs` its review and fix-up check, `builder.rs` its fix-up builder, `builder/tier.rs` promotion's repair builder,
   `builder/wound.rs` a fix-up owed under a wind-down.
-- the pool's builders, from the run list (`make pool-run`) or the ranking: `run.rs` the walk, and which runner makes it. Under `run/`, why a
+- the pool's builders, from the run list (`make pool-run`) or the ranking: `run.rs` the run list's ends and handouts, and which runner makes them; `run/picked.rs` the walk, `run/briefed.rs` the dispatch. Under `run/`, why a
   task is not started: `built.rs`, `early.rs`, `sized.rs`, `refused.rs`, `soft_cap.rs`, `places.rs` (the count), `empty.rs` (the places a sweep left empty, on the log); how it starts: `launch.rs`, `one_path.rs`, `stopped.rs`, `resume.rs`; how it ends: `report.rs`, `handed_off.rs`, `stop.rs`
   (`make run-stop`), `restart.rs` (the restart reviews); `misses.rs` the daily helper that answers the GM's corrections, `complaints.rs` their complaints carried on, `pace.rs` the look at finished tasks and its reader, `trials.rs` the look at a setting's trial, `priced.rs` each feature's spend held to its price (`make work-price`); the list itself: `dry.rs`, `short.rs` (designated work running short, and a later task that serves its goal), `landing.rs`;
   and `tools_red.rs`, the one repair opened where `develop`'s shared tools do not build.

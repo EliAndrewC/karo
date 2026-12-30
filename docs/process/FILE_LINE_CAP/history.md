@@ -146,3 +146,11 @@
   modules by what is used together, and the fakes of `test-karo-gate.5.sh` moved to `karo-gate-fakes.sh`. No function or test changed.
 - **Rejected**: a new shard for the shell suite, 10 lines over: it would copy the whole set-up to move one section.
 - **Reopens**: one of the five is past 1,000 lines again.
+
+## The pace, watchdog, ledger and dispatch files split (2026-12-30, S3149)
+
+- **Weighed**: `over_bar_refused` served, not changed: the four files `make static` was red on, each split into child modules.
+- **Taken**: by what is used together: tests by the case they test, the run list's walk and its dispatch out of `run.rs`.
+- **Rejected**: cutting the reaper out of `run.rs` too: its citation of `LANE_AGENT_ENDED_BY_RUNNER` would have left the tests
+  that owe its rules.
+- **Reopens**: one of the four is past 1,000 lines again.
