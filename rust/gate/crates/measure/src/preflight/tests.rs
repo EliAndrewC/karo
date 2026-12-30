@@ -482,7 +482,7 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     let t = tools(&root, "");
     crate::write_executable(
         &root.join("scripts/gates/karo-gate.sh"),
-        "#!/bin/sh\n[ \"$3\" = --selftest ] || exit 1\n",
+        "#!/bin/sh\n[ \"$2\" = listed ] || [ \"$3\" = --selftest ] || exit 1\n",
     );
     let (code, out) = go(&Asked { ..asked(&root) }, &t);
     assert!(code == 1 && out.contains("a research pointer does not resolve"));
@@ -505,7 +505,7 @@ fn the_pointer_check_proves_itself_before_it_is_believed() {
     crate::write_executable(&gate, &logs);
     assert_eq!(go(&asked(&root), &t).0, 0);
     let both = format!(
-        "check research-pointers --selftest\ncheck research-pointers {}\n",
+        "check listed checks research-pointers\ncheck research-pointers --selftest\ncheck research-pointers {}\n",
         root.display()
     );
     assert_eq!(std::fs::read_to_string(&log).unwrap(), both);
@@ -518,7 +518,7 @@ fn the_pointer_check_proves_itself_before_it_is_believed() {
     assert!(out.contains("the research pointer check's self-test failed"));
     assert_eq!(
         std::fs::read_to_string(&log).unwrap(),
-        "check research-pointers --selftest\n"
+        "check listed checks research-pointers\ncheck research-pointers --selftest\n"
     );
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     karo_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
@@ -687,4 +687,29 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
         assert!(out.contains(named), "{named}: {out}");
     }
     assert_ne!(key(), before);
+}
+
+// A project with none of the map project's targets and no research pointer check passes the phase: each is asked for first, and left out
+// only on a plain "no" (S3137).
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
+#[test]
+fn a_step_the_project_does_not_have_is_left_out() {
+    let root = repo("pf-without");
+    let mut t = tools(&root, "");
+    let make = root.join("bare-make");
+    let log = root.join("bare-ran");
+    crate::write_executable(&make, &format!("#!/bin/sh\necho \"$2 $3\" >> {}\ncase \"$2 $3\" in 'has-target T=docs') ;; has-target*) echo no ;; docs*|quick*) ;; *) exit 2 ;; esac\n", log.display()));
+    t.make = make.display().to_string();
+    crate::write_executable(
+        &root.join("scripts/gates/karo-gate.sh"),
+        "#!/bin/sh\n[ \"$2\" = listed ] && exit 1\nexit 2\n",
+    );
+    let (code, out) = go(&asked(&root), &t);
+    assert!(code == 0, "{out}");
+    let ran = std::fs::read_to_string(&log).unwrap();
+    let steps: Vec<&str> = ran
+        .lines()
+        .filter(|l| !l.starts_with("has-target"))
+        .collect();
+    assert_eq!(steps, ["docs ", "quick FROM_PREFLIGHT=1"]);
 }

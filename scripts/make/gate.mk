@@ -239,6 +239,10 @@ _reference:
 
 # quick's check of the building programs, where the project has the target that writes them (S3131)
 HAS_PROGRAMS = $(shell grep -qsE '^building-programs[ ]*:' $(MAKEFILE_LIST) && echo yes)
+# `make done`'s preflight asks it before a step of one project's own: it prints `no` where there is no target T (S3137)
+has-target:       ## [project] {internal} print `no` where the makefiles hold no target T   T=<target>
+	@grep -qsE '^$(T)[ ]*:' $(MAKEFILE_LIST) || echo no
+
 # the seed roll of `make done`, where the project has the target (S2936)
 SEEDS_PHASE = $(shell grep -qsE '^seeds[ ]*:' $(MAKEFILE_LIST) && echo seeds)
 

@@ -351,11 +351,32 @@ fn status_lines(root: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-// The regenerated derived files, the record and its pointers. False when one failed.
+// Has the project's makefiles no target `name`? Only a `has-target` that answers `no` says so: with no answer the step runs, and refuses
+// by itself (S3137).
+fn no_target(root: &Path, tools: &Tools, name: &str) -> bool {
+    let asked = format!("T={name}");
+    make(tools, root, &["has-target", &asked])
+        .output()
+        .is_ok_and(|d| d.status.success() && String::from_utf8_lossy(&d.stdout).trim() == "no")
+}
+
+// Does the project's list of checks hold no `name`? Exit 1 alone says so: a list that cannot be read leaves the check to be run (S3137).
+fn no_check(root: &Path, name: &str) -> bool {
+    karo_os::kept_build::start(root)
+        .args(["check", "listed", "checks", name])
+        .current_dir(root)
+        .output()
+        .is_ok_and(|d| d.status.code() == Some(1))
+}
+
+// The regenerated derived files, the record and its pointers, each where the project has it. False when one failed.
 fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (bool, Option<f64>) {
     let start = Instant::now();
     let before = status_lines(root);
     for target in DERIVED {
+        if no_target(root, tools, target) {
+            continue;
+        }
         if !step(&mut make(tools, root, &[target]), say) {
             let _ = writeln!(
                 say,
@@ -391,14 +412,18 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     let mut record = make(tools, root, &["record", "CHECK=1"]);
     // the wait for one of the record's places ends (511 T93): a landing's preflight waits with the lane held
     record.env("KARO_RECORD_PLACES_MOST", RECORD_WAIT_S);
-    for (cmd, what) in [
-        (&mut record, "the record does not build"),
-        (
+    let mut steps: Vec<(&mut Command, &str)> = Vec::new();
+    if !no_target(root, tools, "record") {
+        steps.push((&mut record, "the record does not build"));
+    }
+    if !no_check(root, "research-pointers") {
+        steps.push((
             &mut proof,
             "the research pointer check's self-test failed (rust/maps/checks/src/research_pointers.rs)",
-        ),
-        (&mut pointers, "a research pointer does not resolve"),
-    ] {
+        ));
+        steps.push((&mut pointers, "a research pointer does not resolve"));
+    }
+    for (cmd, what) in steps {
         if !step(cmd, say) {
             let _ = writeln!(
                 say,
