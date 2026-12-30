@@ -4,7 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Seek, SeekFrom};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -46,7 +46,22 @@ pub fn pick_jsonl(
     path: &Path,
     pick: &mut dyn FnMut(&str) -> Option<Value>,
 ) -> std::io::Result<Vec<Value>> {
-    let mut from = BufReader::new(File::open(path)?);
+    pick_jsonl_from(path, 0, pick)
+}
+
+// [`pick_jsonl`] from the byte `at` of the file on: a line it cuts is handed over as what is left of it, which reads as no row.
+//
+// # Errors
+//
+// Where the file cannot be read.
+pub fn pick_jsonl_from(
+    path: &Path,
+    at: u64,
+    pick: &mut dyn FnMut(&str) -> Option<Value>,
+) -> std::io::Result<Vec<Value>> {
+    let mut file = File::open(path)?;
+    file.seek(SeekFrom::Start(at))?;
+    let mut from = BufReader::new(file);
     let (mut rows, mut line) = (Vec::new(), Vec::new());
     while from.read_until(b'\n', &mut line)? > 0 {
         let text = String::from_utf8_lossy(&line);

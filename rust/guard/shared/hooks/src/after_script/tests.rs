@@ -245,3 +245,25 @@ fn a_script_is_read_for_the_trees_it_names() {
     assert!(trees("python3 x.py", &here).contains(&d));
     assert!(!trees("python3 y.py", &here).contains(&d));
 }
+
+// Catches a look after a command that has git open every directory of the tree, 3,801 of them (S3051), in place of asking the one reader
+// that goes by git's untracked cache; and a new file missed by it: one in a new directory, one under an old new directory, one staged.
+// Asserts STOP_HOOKS_TIME_BUDGET.other_hook_asked_why.
+#[test]
+fn new_files_are_read_by_the_untracked_cache_wherever_they_stand() {
+    let d = world("untracked");
+    std::fs::create_dir_all(d.join("was")).unwrap();
+    std::fs::write(d.join("was/old"), "old\n").unwrap();
+    let _ = karo_base::untracked::scans();
+    let mut all = found(&WHOLE, &d, || {
+        std::fs::create_dir_all(d.join("n/m")).unwrap();
+        write(&d, "n/m/x y", "new\n");
+        write(&d, "was/new", "new\n");
+        write(&d, "staged", "new\n");
+        git::run(&d.to_string_lossy(), &["add", "staged"]);
+    });
+    // written in the mark's own tick, on a disk whose clock is coarse, it may be told of or not
+    all.retain(|f| f != "was/old");
+    assert_eq!(all, ["n/m/x y", "staged", "was/new"]);
+    assert_eq!(karo_base::untracked::scans(), 1);
+}

@@ -43,6 +43,7 @@
 //   gate, it would be sent to run the full checks a second time on a tree whose gate is about to run or is running.
 
 use std::collections::{HashMap, HashSet};
+use std::io::Read as _;
 use std::path::Path;
 
 use serde_json::Value;
@@ -50,7 +51,7 @@ use serde_json::Value;
 use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::make::{invoked_for_real, values_for_real};
 use karo_base::state::field;
-use karo_event_log::guards::event_log_hooks::read::pick_jsonl;
+use karo_event_log::guards::event_log_hooks::read::pick_jsonl_from;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
 // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
@@ -80,8 +81,45 @@ const FIRST_TIER: &str = "builder-checks";
 // The tools that edit a file.
 const EDITS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
 
+// GUESS: how long before its transcript's first time a caller's lines are looked for, the two being written by two programs.
+// PROCESS: NONE - the match of one record's line to the other's
+const EARLIER_S: f64 = 60.0;
+// GUESS: how much of a transcript is read for its first time, which stands in its first few records.
+// PROCESS: NONE - a read's size
+const HEAD: u64 = 256 << 10;
+
+// When the caller's transcript began, none where it cannot be told.
+fn began(input: &Value) -> Option<f64> {
+    let file = std::fs::File::open(field(input, "transcript_path")).ok()?;
+    let mut head = Vec::new();
+    file.take(HEAD).read_to_end(&mut head).ok()?;
+    let head = String::from_utf8_lossy(&head);
+    let mut records = head
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok());
+    records.find_map(|r| karo_os::iso::parse(r["timestamp"].as_str()?))
+}
+
+// Where in the log `log` the reading for the caller of `input` begins: at or before its first line, found from the log's end back. 0, the
+// whole log, where the caller's start cannot be told. Only a hook's line, which opens with its time, is asked for one.
+fn from(input: &Value, log: &Path) -> u64 {
+    let size = std::fs::metadata(log).map_or(0, |m| m.len());
+    let Some(since) = began(input).map(|at| at - EARLIER_S) else {
+        return 0;
+    };
+    let read = karo_base::transcript::backward::lines(log, &mut |raw| {
+        let line = String::from_utf8_lossy(raw);
+        let at = line.strip_prefix("{\"t\":\"").and_then(|l| l.get(..24));
+        at.and_then(karo_os::iso::parse).is_some_and(|t| t < since)
+    });
+    size.saturating_sub(read.unwrap_or(size))
+}
+
 // The rows of the event log `log` that [`decide`] asks of the caller of `input`, the others never held (S1870): each `end` line, the
-// caller's edits, and its runs of the targets asked for with the lines that say they ran.
+// caller's edits, and its runs of the targets asked for with the lines that say they ran. Only the lines since the caller's start are
+// read, before which it did nothing and no landing is asked for: a feature's log passes 180 MB, and a `make decide` waited up to 7 s
+// for the whole of it (S3051).
+// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 pub(super) fn rows(input: &Value, log: &Path) -> Vec<Value> {
     let by = field(input, "agent_id");
     let me = if by.is_empty() {
@@ -90,7 +128,7 @@ pub(super) fn rows(input: &Value, log: &Path) -> Vec<Value> {
         by
     };
     let mut ran = HashSet::new();
-    let kept = pick_jsonl(log, &mut |line| {
+    let kept = pick_jsonl_from(log, from(input, log), &mut |line| {
         if !line.contains(me) && !line.contains("\"end\"") {
             return None;
         }

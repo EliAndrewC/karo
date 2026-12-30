@@ -178,3 +178,20 @@
 - **Measurements**: over 09:24Z to 11:24Z, which holds the first write of `b15`, 1.00 (6,650 of 6,650 calls). At 11:39Z the old way gave
   0.71 and the new 1.00. In a scratch repository of five calls: 0 for a file missing, short or written at each call, 0.80 for one written after the first.
 - **Reopens**: `KEPT` under 0.9 in a window that holds no write of the coordinator's file.
+
+## Eight hooks that stalled now and then, looked at together (2026-12-30, S3051)
+
+- **Weighed**: a further attempt after S1476, S1737 and S2299, not enough because each mended another piece of work and none looked at these
+  two readings. Eight causes, or one. For the look after a script: git's own list of every new file, git's untracked cache, or a walk of our own
+  by the directories' times. For the log at a `make decide`: read whole, or from its end back to the caller's start.
+- **Rejected**: a mend in each of the eight: `review-round-hooks`, `conflict-marker-hooks` and `tab-title.sh` had no run past 3 s in the 9 hours
+  after the build folders left the laptop's disk, and `escalation-hooks` had one.
+- **Rejected**: the walk of our own: a file rewritten in place, new to git since before the command, leaves its directory's time as it was.
+- **Taken**: under `other_hook_asked_why`, with no rule changed: `after_script.rs` asks `karo_base::untracked`, and `order.rs` reads the log back
+  to the first time in its caller's transcript.
+- **Measurements**: calls whose guards passed 3 s: 476 of 23,633 from 06:00Z to 19:00Z of 2026-12-29, before the move at 19:50Z, and 84 of
+  14,914 from 20:00Z to 05:00Z after it. Of the 84, `readme-hooks` passed 3 s in 40, `static-runs-hooks` in 12, `guard-file-hooks` in 5. Directories opened by a look: 3,801
+  before, 1 after. Log read at a `make decide`: 181 MB before, 0.13 at the median and 1.25 at the ninetieth percentile after. The hours differ in
+  load, so the move's share is not told apart from a quieter machine's; no stall was timed with the new guard.
+- **Reopens**: `readme-hooks`, `guard-file-hooks` or `static-runs-hooks` past 3 s more than 10 times in a day (a GUESS), or a file a script
+  changed that the look missed.

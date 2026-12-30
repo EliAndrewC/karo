@@ -171,13 +171,13 @@ pub fn trees(cmd: &str, cwd: &Path) -> Vec<PathBuf> {
     out
 }
 
-// The files at `places` in `tree` that git finds changed or gone, the new ones with them where `untracked` asks.
-fn changed(tree: &Path, places: &[&str], untracked: &str) -> Vec<PathBuf> {
+// The tracked files at `places` in `tree` that git finds changed or gone.
+fn changed(tree: &Path, places: &[&str]) -> Vec<PathBuf> {
     let mut args = vec![
         "--no-optional-locks",
         "status",
         "--porcelain",
-        untracked,
+        "--untracked-files=no",
         "--",
     ];
     args.extend(places);
@@ -214,7 +214,7 @@ fn committed(tree: &Path, head: &str, since: SystemTime, look: &Look) -> Vec<Pat
 
 // How a tree stands before the command: its commit, and the files already gone from it, which only a file git holds can be.
 fn standing(tree: &Path, look: &Look) -> Value {
-    let gone: Vec<PathBuf> = changed(tree, look.places, "--untracked-files=no")
+    let gone: Vec<PathBuf> = changed(tree, look.places)
         .into_iter()
         .filter(|p| !p.exists())
         .collect();
@@ -237,7 +237,12 @@ fn left(was: &Value, since: SystemTime, look: &Look) -> Changed {
     let gone: Vec<&str> = was["gone"]
         .as_array()
         .map_or_else(Vec::new, |g| g.iter().filter_map(Value::as_str).collect());
-    let mut all = changed(tree, look.places, "--untracked-files=all");
+    let mut all = changed(tree, look.places);
+    // the new files from the one reader that goes by git's untracked cache: `--untracked-files=all` opens every directory of the tree,
+    // 3,801 of them, and a call waited up to 58 s for that while the disk was busy (S3051)
+    // PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
+    let new = karo_base::untracked::under(tree, look.places);
+    all.extend(new.iter().map(|p| tree.join(p)));
     all.extend(committed(tree, field(was, "head"), since, look));
     // git is asked between any write before the command and the mark, so a file put in place in the mark's own tick is the command's
     let written =

@@ -962,3 +962,47 @@ fn a_decide_holds_only_its_callers_edits_and_runs_and_the_landings() {
         assert_eq!(kept, [0, 1, 2, 6], "{caller}");
     }
 }
+
+// Catches a `make decide` that reads a feature's whole log, 181 MB of it (S3051), where its caller began near the end; and one that reads
+// too little: the caller's own lines lost, or the log not read whole where the transcript tells no start.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told, STOP_HOOKS_TIME_BUDGET.other_hook_asked_why.
+#[test]
+fn a_decide_reads_the_log_back_to_its_callers_start_alone() {
+    let edit = |t: &str| json!({"t": t, "ev": "PostToolUse", "tool": "Edit", "id": "e", "sid": "s1", "pad": "x".repeat(1 << 20)});
+    let lines = [
+        edit("2026-11-20T10:00:00.000Z"),
+        edit("2026-11-20T10:01:00.000Z"),
+        edit("2026-11-20T12:00:00.000Z"),
+        edit("2026-11-20T12:30:00.000Z"),
+    ];
+    let d = clone("decide-from", &[], &[]);
+    let log = d.join("log.jsonl");
+    // a hook's line opens with its time, as the event log writes it
+    let text: String = lines
+        .iter()
+        .map(|l| {
+            let t = l["t"].as_str().unwrap();
+            let mut rest = l.clone();
+            rest.as_object_mut().unwrap().remove("t");
+            format!("{{\"t\":\"{t}\",{}\n", &rest.to_string()[1..])
+        })
+        .collect();
+    std::fs::write(&log, text).unwrap();
+    let transcript = d.join("t.jsonl");
+    let caller = json!({"session_id": "s1", "transcript_path": transcript});
+    let read = |first: &str| {
+        std::fs::write(&transcript, format!("{{\"type\":\"mode\"}}\n{first}\n")).unwrap();
+        let rows = order::rows(&caller, &log);
+        rows.iter()
+            .map(|r| r["t"].as_str().unwrap()[11..16].to_owned())
+            .collect::<Vec<_>>()
+    };
+    let got = read("{\"timestamp\":\"2026-11-20T12:00:30.000Z\"}");
+    // the reading goes back by whole steps, so it holds the line that told it to stop, and none before that
+    assert_eq!(got, ["10:01", "12:00", "12:30"]);
+    let whole = ["10:00", "10:01", "12:00", "12:30"];
+    assert_eq!(read("{\"timestamp\":\"2026-11-20T09:00:00.000Z\"}"), whole);
+    assert_eq!(read("no record"), whole);
+    std::fs::remove_file(&transcript).unwrap();
+    assert_eq!(order::rows(&caller, &log).len(), 4);
+}
