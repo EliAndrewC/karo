@@ -102,3 +102,12 @@
 - **Rejected**: Sonnet at medium again for two reds in its first four tasks at low: too few, and low is the GM's word of that day.
 - **Reopens**: S2951's figures: bugs of the tasks' own, or reds at low effort still far past medium's 1 in 33.
 - **Measurements**: `measurements/2026-12-29/s2606-small-on-sonnet/results.md`.
+
+## `session-desk` at low, the first ten runs read (2026-12-30, S2782, `downgrade_after_trial`)
+
+- **Weighed**: a further step after S2778, which moved it ahead of its reading: medium put back at once, low kept for good, or ten more runs of each read.
+- **Taken**: ten more, S3050, with low left as it is. No serious fault in ten runs of either; edge cases 2 at low, which is at the 20% bar and not under it, and 1 at medium.
+- **Rejected**: medium put back on the price. Low is no cheaper (54 k in the middle at both, mean 72 k against 66 k), but the scatter is too wide to call it dearer.
+- **Rejected**: the words mended here. S2990 has just mended them for one of the two edge cases.
+- **Reopens**: S3050's figures: a serious fault, or edge cases in 20% or more of the twenty.
+- **Measurements**: `measurements/2026-12-30/s2782-session-desk-read/results.md`.

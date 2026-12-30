@@ -194,10 +194,10 @@
   "session-desk": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low ahead of its reading: it acts in the live lane and cannot be replayed, so its live runs are read (S2782); 94 runs at medium cost 54 k in the middle, and measure-reader at low cost 23% less with no more missed (S2644)",
+    "why": "low, still ahead of its verdict: ten live runs of each effort read, no serious fault at either, edge cases 2 at low and 1 at medium, price no lower (S2782); ten more settle it",
     "tried": "no",
     "when": "",
-    "where": "S2782"
+    "where": "S3050"
   },
   "spec-amend": {
     "model": "opus",

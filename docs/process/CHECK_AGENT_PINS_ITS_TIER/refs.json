@@ -251,6 +251,14 @@
       "name": "S2951"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2990"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3050"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -444,6 +452,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2860"
     },
     {
@@ -461,6 +473,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2887"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3050"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1469,6 +1485,30 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
       "name": "S2881"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/draw.py",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/results.md",
+      "name": "S2778"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/results.md",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/results.md",
+      "name": "S2990"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/results.md",
+      "name": "S3050"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
