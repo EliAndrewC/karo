@@ -38,6 +38,10 @@
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix.rs",
+      "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },
@@ -102,6 +106,8 @@
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
     "scripts/gates/karo-gate.sh"
@@ -172,6 +178,14 @@
       "name": "530 T17"
     },
     {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "533 T02"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "533 T09"
+    },
+    {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "docs/process/question-lists/speed-ups.md"
     },
@@ -198,6 +212,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "S2249"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "533 T09"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/CLAUDE.md",
@@ -711,6 +729,14 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {

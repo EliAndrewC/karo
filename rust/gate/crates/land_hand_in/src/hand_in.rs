@@ -990,6 +990,7 @@ mod past_filing;
 pub(super) mod plan;
 mod procedure;
 mod process_exits;
+pub use process_exits::merged as changed_rules_owed;
 mod record;
 use record::record_refusal;
 mod onto_staging;

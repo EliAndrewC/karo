@@ -3,7 +3,8 @@
 //
 // 1. The tree it is run in must be held for a red promotion's one repair (an `integrate` entry whose `why` is `promotion`).
 // 2. What the tree holds uncommitted is committed as MSG, past the refusals of any hand-in (`Found::unfit`): a merge whose conflict was
-//    resolved as that merge. A tree with nothing uncommitted is taken as it stands.
+//    resolved as that merge. Before that commit, a changed refusal or setting must be answered for its process decision, as at a
+//    hand-in (`hand_in/process_exits.rs`). A tree with nothing uncommitted is taken as it stands.
 // 3. Each of promotion's own checks is run there, all of them, so that one run names every red. A check whose code did not change
 //    since it passed answers from the greens it keeps itself. A red ends the command with nothing moved.
 // 4. `develop`'s tip is merged in where the tree lacks it. A conflict that no rule of the carry resolves is left in the tree for the
@@ -27,6 +28,7 @@ use karo_gate_land_base::unfinished::{git, git_dir};
 use karo_gate_land_carry::keep;
 use karo_gate_land_carry::take_main::{merge_as, Sides};
 use karo_gate_land_filing::fast_track::documents_alone;
+use karo_gate_land_hand_in::hand_in::{changed_rules_owed, Asked};
 use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_lane::repair_type::{INTEGRATE, WHY_PROMOTION};
 use karo_text::builder_pool;
@@ -222,11 +224,37 @@ fn committed(f: &Found) -> Result<(), No> {
     if clean && merging.is_none() {
         return Ok(());
     }
+    let tip = merging.map(|m| String::from_utf8_lossy(&m).trim().to_owned());
+    unanswered(f, tip.as_deref())?;
     let message = dir.join(MESSAGE);
     at(&message, std::fs::write(&message, f.message()))?;
     must(tree, &["add", "-A"])?;
     must(tree, &["commit", "-q", "-F", &message.to_string_lossy()])?;
     Ok(())
+}
+
+// Which rule of a process decision the commit about to be made changes, asked as of any repair handed in: of the delta on HEAD alone,
+// or for a merge of `tip`, what neither parent holds. A commit of an earlier run was asked then.
+// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in
+fn unanswered(f: &Found, tip: Option<&str>) -> Result<(), No> {
+    let (message, kind) = (f.message(), f.kind().unwrap_or_default());
+    let asked = Asked {
+        tree: f.tree(),
+        base: "HEAD",
+        feature: f.feature(),
+        tasks: f.tasks(),
+        note: &f.subject,
+        message: &message,
+        kind: &kind,
+    };
+    let whys = changed_rules_owed(&asked, tip);
+    if whys.is_empty() {
+        return Ok(());
+    }
+    let why = whys
+        .join("\n  ")
+        .replace("make builder-done", "make promotion-fix");
+    Err(No(2, format!("refused - nothing committed, the work left in {} uncommitted; answer it, then run it again:\n  {why}\n  {USAGE}", f.tree().display())))
 }
 
 // Step 3: every check of promotion's run in the tree, the quick ones first.

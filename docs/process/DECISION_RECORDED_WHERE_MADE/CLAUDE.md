@@ -22,6 +22,6 @@ These five are kept by hand and have no escape. Nothing refuses a breach but `me
   `Makefile`, `scripts/`) that a change adds or alters, citing its decision by name alone.
   `check process-idents --delta` refuses it. Instead: cite `<IDENT>.<rule>` above it, a rule on that decision's card, a new one added
   there first. No escape.
-- `changed_rule_in_same_hand_in`: a hand-in that adds, alters or removes such a refusal or setting while its decision's `history.md`
-  does not change with it, naming the task. Instead: write the entry, and the rule on the card where it moved. **Escape**: where no
+- `changed_rule_in_same_hand_in`: a hand-in, or `make promotion-fix`, that adds, alters or removes such a refusal or setting while its
+  decision's `history.md` does not change with it, naming the task. Instead: write the entry, and the rule on the card where it moved. **Escape**: where no
   rule's behavior changed, a line of the message, `Rule unchanged: <IDENT> - <why>`, the why held to the same floor.

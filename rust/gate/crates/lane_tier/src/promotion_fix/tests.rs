@@ -483,3 +483,68 @@ fn an_eject_still_reverting_what_develop_holds_is_refused_with_every_check_green
     let (r, _) = w.green();
     assert_eq!((r.code, w.holds(DEVELOP, "f.rs")), (0, "fixed".into()));
 }
+
+// Would catch a changed refusal put onto `develop` with its decision unanswered, a refusal that names the wrong command, and the
+// message's line not taken as the answer.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
+#[test]
+fn a_changed_refusal_is_committed_only_with_its_decision_answered_for() {
+    let w = World::new("promotion-fix-rule");
+    let d = w.tip(DEVELOP);
+    put(
+        &w.tree,
+        "docs/process/NEW_RULE/CLAUDE.md",
+        "The rule.\n\n- `bites`: it bites.\n",
+    );
+    put(&w.tree, "docs/process/NEW_RULE/why.md", "Why.\n");
+    let code = format!(
+        "// {}: NEW_RULE.bites\nfn f() {{\n    refuse(1);\n}}\n",
+        "PROCESS"
+    );
+    put(&w.tree, "rust/gate/new.rs", &code);
+    let head = git(&w.tree, &["rev-parse", "HEAD"]);
+    let (r, did) = w.green();
+    w.stopped(&r, (2, "rust/gate/new.rs:3 (`f`)"), &d);
+    assert!(
+        r.stderr.contains("run make promotion-fix again"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!((did.len(), git(&w.tree, &["rev-parse", "HEAD"])), (0, head));
+    let said = "mended\n\nRule unchanged: NEW_RULE - its message reworded alone";
+    let (r, _) = w.run(&w.tree, (said, ""), &|_| 0);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+}
+
+// Would catch a merge's own changed refusal let through because the commit is a merge, one its other parent brought asked again, and
+// a refused merge no longer in progress.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
+#[test]
+fn a_merge_is_asked_what_neither_parent_holds() {
+    let w = World::new("promotion-fix-rule-merge");
+    let rule = (
+        "docs/process/NEW_RULE/CLAUDE.md",
+        "The rule.\n\n- `bites`: it bites.\n",
+    );
+    let why = ("docs/process/NEW_RULE/why.md", "Why.\n");
+    let theirs = format!(
+        "// {}: NEW_RULE.bites\nfn g() {{\n    refuse(2);\n}}\n",
+        "PROCESS"
+    );
+    let side = w.on(
+        DEVELOP,
+        "refs/heads/other",
+        &[rule, why, ("rust/gate/theirs.rs", &theirs)],
+    );
+    git(&w.tree, &["merge", "-q", "--no-ff", "--no-commit", &side]);
+    put(
+        &w.tree,
+        "rust/gate/ours.rs",
+        &theirs.replace("fn g", "fn ours").replace("(2)", "(3)"),
+    );
+    let d = w.tip(DEVELOP);
+    let (r, _) = w.green();
+    w.stopped(&r, (2, "rust/gate/ours.rs:3 (`ours`)"), &d);
+    assert!(!r.stderr.contains("theirs.rs"), "{}", r.stderr);
+    assert_eq!(git(&w.tree, &["rev-parse", "MERGE_HEAD"]), side);
+}

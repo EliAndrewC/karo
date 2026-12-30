@@ -103,3 +103,13 @@
 - **Measurements**: the reading.
   - `measurements/results/2026-12-28T04-25-19Z/` - each line with its class, and what the reading leaves out.
 - **Reopens**: an exception to an agreed rule found in one of the lines classed there as none.
+
+## A red promotion's mend asked as a hand-in is (2026-12-30, 533 T09)
+
+- **Weighed**: a further attempt after 483 T19, not enough because `make promotion-fix` commits a
+  mend by another command, so it reached `develop` unasked. Found by 533 T02's closing half.
+- **Weighed**: asking the whole of the tree since its handout, against asking each commit's own delta as the command makes it.
+- **Taken**: `unanswered` in `promotion_fix.rs` asks `process_exits::merged` before the commit, of a merge what neither parent holds: the
+  message that answers is the commit's own.
+- **Rejected**: the whole delta since the handout: a `Rule unchanged` line in an earlier commit's message would be asked again.
+- **Reopens**: a changed exit found on `develop` from a mend committed by hand in the tree, which this command takes as it stands.
