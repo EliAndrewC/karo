@@ -128,3 +128,12 @@
 - **Taken**: the watchdog reads a repair as in work only where the last brief of its task's tree names it. Read as in work, r729 was a promotion
   held on purpose, and 18 changes waited with nothing said.
 - **Reopens**: a builder that is told and works on without the brief, or a word read by a builder it was not written for.
+
+## A red promotion's one repair (2026-12-30, F533.T01)
+
+- **Weighed**: a further attempt at promotion's slow search after S2081, 525 T07, S2503 and S3056, not enough because other: each made the search
+  shorter and kept it. Under F533 the one builder of a red promotion mends the whole of `staging`; where its tree starts.
+- **Rejected**: the snapshot that went red: what landed since would come in later, and the GM wants the newest `staging` taken, once.
+- **Taken**: `change_applied_at_staging` as it stands, with no change to apply. The entry, `why` `promotion`, is read as `develop`'s own red is, and
+  `make promotion-fix` lands it. Nothing files it before F533.T04.
+- **Reopens**: such a repair whose tree began short of `staging`'s tip, or took newer `staging` while it was mended.

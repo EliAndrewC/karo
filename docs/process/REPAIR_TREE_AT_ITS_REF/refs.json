@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/promotion-fix.md",
+      "citation": "<!-- PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging -->"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/told.rs",
       "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.told_at_next_call"
     },
@@ -48,6 +52,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/instructions/builder/promotion-fix.md",
     "docs/process/BUILDER_MEMORY_WARNED/ident.json",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -113,7 +118,19 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "S2081"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "S2093"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "S2503"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "S3056"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
@@ -153,6 +170,10 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "525 T07"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "528 T39"
     },
     {
@@ -162,6 +183,14 @@
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "529 T01"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "533 T01"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "533 T04"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
@@ -194,6 +223,14 @@
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
       "name": "S1884"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+      "name": "533 T01"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+      "name": "533 T04"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
@@ -245,6 +282,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder/promotion-fix.md",
+      "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
       "rule": "REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
