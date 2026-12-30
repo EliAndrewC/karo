@@ -132,7 +132,7 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     let after = git(&w.tree, &["status", "--porcelain", "-uall"]);
     assert_eq!(after, before);
     // a program's filing of tooling work has nobody to ask which process rule it serves, so its file says that is unsettled
-    let tagged = format!("[kind: local/tooling] {title}");
+    let tagged = format!("[kind: local/tooling] {title} [description] it stops no write");
     // nor the question lists, which a filing reads for its task's type
     let pages =
         ["hooks", "aim", "answering"].map(|p| format!("docs/process/question-lists/{p}.md"));
@@ -154,7 +154,8 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     assert!(w.promote());
     for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
         let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
-        assert!(text.contains(&format!("title: {title}\n")), "{text}");
+        let parts = format!("title: {title}\ndescription: it stops no write\n");
+        assert!(text.contains(&parts), "{text}");
         assert!(text.contains("\nrule: unsettled\n"), "{text}");
         let list = git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks.md")]);
         assert!(!list.contains(title), "{list}");
@@ -186,7 +187,8 @@ fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
         let kept = closed.contains(had.trim_end()) && !closed.contains("a slip");
         assert!(kept, "{closed}");
         let own = at("F900.T01a.md");
-        assert!(own.contains("title: a slip (folded into T01 late"), "{own}");
+        let parts = "title: a slip\ndescription: a slip (folded into T01 late";
+        assert!(own.contains(parts), "{own}");
     }
 }
 
