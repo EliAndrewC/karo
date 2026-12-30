@@ -243,7 +243,7 @@ fn waits_on_its_own(bare: &str) -> bool {
 }
 
 // The commands of `bare`, apart where the shell parts them: nothing inside quotes does.
-fn parts(bare: &str) -> Vec<String> {
+pub fn parts(bare: &str) -> Vec<String> {
     let (mut out, mut quote) = (vec![String::new()], None);
     for c in bare.chars() {
         match quote {

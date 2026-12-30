@@ -119,3 +119,14 @@
   as the look for the next task; and that look had no name.
 - **Rejected**: a reader started by `make ttt` itself: some 40,000 tokens a page, for words that change with the code alone.
 - **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3121 trigger.
+
+## A read of line ranges waited for the search that printed their numbers (2026-12-30, S3151, `ttt_together_stands_together`)
+
+- **Weighed**: a further attempt after S3105 and S3113, not enough because other: they told what ran at once, and this is which turns could have.
+  **The cause**: `turns` in `story.rs` knew a wait by new names alone, and a line number is no name.
+- **Taken**: `gave_lines` in `given.rs`: a range waited where it holds a line number that the answer before first printed, of the file the range
+  reads. 26 of 130 reading turns told as joinable, over 102 builders, are now told as waits.
+- **Rejected**: every range after a search: 48 more turns read ranges that no number of the search was in, and those could have been joined.
+- **Rejected**: any number of the answer for any file: it took reads from line 1 and numbers of other files for waits.
+- **Measurements**: `measurements/2026-12-30/s3151-line-ranges/results.md`, which also puts the figures of S3141 right.
+- **Reopens**: a look's miss on any of the three figures of the S3151 trigger.

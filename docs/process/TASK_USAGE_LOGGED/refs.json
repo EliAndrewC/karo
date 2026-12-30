@@ -154,6 +154,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/given.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
@@ -351,6 +355,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/given.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
@@ -360,6 +365,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/given.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/what_ran.rs",
@@ -472,6 +478,14 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3129"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3151"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -752,6 +766,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3129"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3151"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1106,6 +1124,26 @@
       "name": "S3129"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-30/s3151-line-ranges/ranges.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-30/s3151-line-ranges/ranges.py",
+      "name": "S3151"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-30/s3151-line-ranges/results.md",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-30/s3151-line-ranges/results.md",
+      "name": "S3141"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-30/s3151-line-ranges/results.md",
+      "name": "S3151"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "rust/guard/shared/lane_facts/src/short_reads.rs"
     },
@@ -1432,6 +1470,10 @@
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/given.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/look.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
@@ -1510,6 +1552,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/given.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",

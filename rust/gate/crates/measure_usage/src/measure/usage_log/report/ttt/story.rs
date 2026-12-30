@@ -19,6 +19,7 @@ use super::calls::{
     beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
     writes, Asked, Kind, Scripts, CHANGING, EARLIER,
 };
+use super::given::gave_lines;
 use super::names::{self, name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
 use super::{several, short, whole, why, REST};
@@ -905,11 +906,11 @@ fn agent_calls(calls: &[&Call]) -> Vec<Call> {
 }
 
 // THE TURNS ONE COMMAND COULD HAVE DONE: each turn's number, what it did, and what it waited for, or none where it could have gone with the
-// turn before. It waited where that turn's answer first showed a name it uses, came back red, or was a run whose end decides what is next;
-// and an edit waits for what was read. A turn with no call of its own is none.
+// turn before. It waited where that turn's answer first showed a name it uses or the lines it reads ([`gave_lines`]), came back red, or was
+// a run whose end decides what is next; and an edit waits for what was read. A turn with no call of its own is none.
 pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<String>)> {
     let mut out = Vec::new();
-    let mut before: Option<(Vec<&Call>, String)> = None;
+    let mut before: Option<(Vec<&Call>, String, String)> = None;
     let mut said = String::new();
     for (n, turn) in agent.turns.iter().enumerate() {
         let of = |c: &&Call| c.t0 >= turn.at && c.t0 <= turn.to;
@@ -924,7 +925,7 @@ pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<Str
             .map(|c| c.command.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        if let Some((last, text)) = &before {
+        if let Some((last, search, text)) = &before {
             let was = kinds(last);
             let first = last.first().map_or("", |c| c.command.as_str());
             let on = targets(first).first().map_or_else(
@@ -940,6 +941,8 @@ pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<Str
                 Some("what it had read".to_owned())
             } else if was == Kind::Read && shown {
                 Some("a name that the turn before first showed".to_owned())
+            } else if was == Kind::Read && gave_lines(&asked, (search, text), &said) {
+                Some("the line numbers that the turn before first showed".to_owned())
             } else if was == Kind::Read || written.contains(&was) {
                 None
             } else {
@@ -963,7 +966,8 @@ pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<Str
             .iter()
             .filter_map(|c| answers.get(&c.id))
             .map(|a| a.0.as_str());
-        before = Some((calls.clone(), text.collect::<Vec<_>>().join("\n")));
+        let text = text.collect::<Vec<_>>().join("\n");
+        before = Some((calls, asked, text));
     }
     out
 }
