@@ -2571,6 +2571,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": ".claude/agents/session-desk.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/launches.py"
     },
     {
@@ -2776,6 +2780,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "S2947"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "S2990"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
