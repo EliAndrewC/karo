@@ -1,0 +1,50 @@
+# 534: validation is on again, does no work it need not, and mends a failed batch whole
+
+The GM's words, whole and in order. They asked for the feature in the fourth message, and took the plan they were shown in the fifth, with its changes.
+
+## The GM, 2026-12-30, 5:13 PM ET (verbatim)
+
+Also, let's talk about validation. We turned it off because it was basically horrifically broken, and I wonder whether our existing fixes will have made it less broken. But before we even try to unbreak it, I wonder if it's worth taking some of the lengthy checks that we know validation requires that we don't usually do because they take so long, and then doing the ones that are token cheap now, just to put develop into a state where, when we turn validation back on, then the low-hanging fruit that is straightforward but time-consuming to fix linting, for example, will already be addressed. Do you think it makes sense for us to do a linting pass when I think most of that stuff gets mechanically fixed anyway? So if we do a linting pass over the whole code base, that would be really time-consuming because of the number of compiles and builds and such, but also, I think wouldn't use that many tokens because we would mostly just be having to spend our time recompiling things rather than Spending its time reading and writing code. So does that make sense as a task that we might pull in now to knock out something that is time-consuming but not particularly token-consuming between now and when we do our you know, kind of usage reset thingamie?
+
+And yes, I would like for you to pursue those two leads on tokens now. And is 3121 something that we are already working on? Because if it's a TTT reporting improvement, then I want that done now instead of later.
+
+## The GM, 2026-12-30, 5:19 PM ET (verbatim)
+
+How would the automatic fixer remove imports that tests needed? Like, is that a bug in the automatic fixer that is outstanding? Or are you saying that in the past, our automatic fixer has done things that it shouldn't, and then we fixed it, but we can't say for sure that there are no further bugs that we haven't found yet that will come up when we run it now?
+
+To be clear, it's okay if we have builders doing some of this work, just as long as what we are doing are things that we do not believe in advance to be token-intensive activities. Does that make sense?  
+
+
+So if splitting those 24 files seems like something that would be very token-intensive, then we shouldn't do it. On the other hand, if we feel like that is something that our existing checklist-based procedures for a low-effort Sonnet builder can take care of, then that sounds like something that we probably can do. Now, is that something that gets done by Sonnet or just by a general builder, or what? Should we have a special procedure with checklists and such just for that, do you think? I mean, that will be relevant for when we turn validation back on, I assume, where some of the things that need to be fixed in validation maybe are more complicated, and then some of them are more simple. And this seems like one of the simpler ones, but I don't know whether that means that it would get its own agent and model and whatever or not.
+
+
+  What do you think?
+
+## The GM, 2026-12-30, 5:20 PM ET (verbatim)
+
+My preference is definitely that we should do those splits of the 24 files that are-- that have grown too large if they can be done reasonably cheaply. And I feel like that is a reasonably cheap task, because although it cannot be purely mechanical, it does seem like the kind of thing that, that a low-effort Sonnet agent or builder could do, which is why I'm asking.
+
+## The GM, 2026-12-30, 5:24 PM ET (verbatim)
+
+But then I do also want to know how you think it should happen when we turn validation back on, and that probably means that we should file some kind of feature for making a functional validation process, which we might already have some standalone tasks for. I'm not sure, but in general, this probably needs to be its own feature, I would think, because it's a cluster of related work with a single coherent goal of having validation both turned back on and made to be reasonably efficient.
+
+
+
+
+I also do expect that some of what we have done to speed up builders and promotions will speed up validation, such as a build cache and reusing tools so that we don't have to do tool rebuilds and things of that nature. However, I'm sure there are other inefficiencies in validation that we will need to address, and I am also sure that there are probably going to be interactions that are intended to work for validation but that won't. So that, for example, we might end up doing unnecessary tool rebuilds in validation because we never really spent the time to make sure that those weren't happening there because we had turned off validation. And then I'm sure that there are probably things like use of the build cache that are supposed to work there, but maybe they won't for whatever reason, et cetera.
+
+
+
+In general, what you are proposing looks good for kind of how this should generally work. So why don't you capture what I have said and what you have said into a plan for this new feature that we are talking about? And it sounds like that needs to include the cargo clippy workaround where I guess our wrapper needs a good solution to, I don't know, prevent that from happening or something, so that we don't constantly remove things and then have to put them back in in an automated way, which sounds incredibly inefficient and bad.
+
+## The GM, 2026-12-30, 5:32 PM ET (verbatim)
+
+Not sure what " If something fails, nobody searches for the bad change. Scripts make the automatic fixes first, with no model" means.  Like if there was some kind of automated fix then wouldn't we run it **before** the failure?  What am I missing?
+
+Presumably purely mechanical fixes wouldn't even need to go through a builder, but a builder might come into play if the checklist has any kind of non-mechanical determination that needs to be made to decide which mechanical fixers to run, if those fixers are expensive enough to not just always run them.  When they are cheap enough for that to be the strategy, we should do that.
+
+When steps are slow, I think our performance related checklists already mention looking into whether they would be fast with proper caching.  If that is not already part of our checklists then it should be made to be.
+
+In addition to "Only checks that a fix could have affected run again" we should ensure that checks which **do** need to be run again are run only on the parts where they need to be run (at least, in cases where that comes with significant savings).
+
+Other than what, what you said sounds good, with one additional concern: what kinds of reviews do we run at validation time?  If we do a trial run tonight, will that run some kind of adversarial subagent checks on thousands of commits and features, thus blowing through our remaining usage?  I don't want that!  If that is a possibility we need to discuss it before we do a real validation, i.e. our first real validation needs to be deliberate.
