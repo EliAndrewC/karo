@@ -140,7 +140,9 @@ fn asked_of_the_tree_it_gives_the_rule_its_entries_and_the_trigger_s_form_whole(
     let root = dir.display().to_string();
     let said = asked(&["WOKEN.only_to_act", &root]);
     let (top, entries) = said.split_once("\nTO READ FIRST").unwrap();
-    assert!(top.starts_with("rule-history: WOKEN.only_to_act\nIts card says: a.\nThe trigger to add to `triggers` of docs/process/WOKEN/ident.json"), "{top}");
+    let opens = "rule-history: WOKEN.only_to_act\nIts card says: a.\nITS HAND-IN ASKS";
+    assert!(top.starts_with(opens), "{top}");
+    assert!(top.contains("\nThe trigger to add to `triggers` of docs/process/WOKEN/ident.json"));
     assert!(top.contains("\"task\": \"<task>\", \"rule\": \"only_to_act\", \"past_cases\""));
     let named = "- WOKEN: Wakes that asked nothing (2026-12-25, 526 T20; the GM, RN-7) [whole] docs/process/WOKEN/history.md:1\n- **Weighed**: a or b.\n- **Taken**: `only_to_act`.\n";
     assert!(entries.contains(named), "{entries}");

@@ -134,3 +134,17 @@
 - **Rejected**: the count without the pages a builder writes in: it reads 46 of 189, and what those readings cost would be seen by nobody.
 - **Measurements**: `2026-12-29/s2955-places/results.md`.
 - **Reopens**: half or more of the builders shown the places still reading the history or the `ident.json`: then they read it for its words.
+
+## What a change owes is told whole, before the first run and in the refusal (2026-12-29, S3012, `finished_change_recorded`, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after S2550, S2955, S2023, not enough because a plain bug: the trigger's form they show left out `clock`, which the
+  hand-in refuses a time without, and the citation was told by `make decide` alone. **The cause**: the form shown and the form asked were written apart, in
+  `trigger.rs` and in `finished.rs`, so a field added to the second never reached the first.
+- **Taken**: one form, `trigger_form`, for `make plan-section`, `make rule-history` and the refusal; above it, one line of all that the hand-in asks.
+- **Taken**: `clock` stands in the form as a choice to fill in. **Rejected**: `false` as the example, which would be copied for a real time.
+- **Taken**: the other places that told one lack a run are mended too: the clock field and the form of the figures (`looks.rs`) name every figure
+  at fault, and the `ongoing` mark is told with the missing trigger. Found by reading each part of `owed_of` and the check of `looks` triggers.
+- **Weighed**: 13 builders of 45 told of any lack in a day were told of the clock field, 7 of them after a form without it.
+- **Weighed**: 529 T18, S2042, S2040, S2335 (what is asked) stand: nothing is asked more or less.
+- **Measurements**: `measurements/2026-12-29/s3012-owed-whole/results.md`.
+- **Reopens**: a builder refused for a field that the form it was shown did not hold.

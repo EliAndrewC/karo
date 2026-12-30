@@ -197,7 +197,7 @@ fn a_rule_changed_on_its_card_alone_or_taken_away_owes_less() {
     put(&gone, CODE, "fn f() {}\n");
     let why = asked(&gone, "fix");
     assert!(
-        why.contains(ENTRY) && !why.contains("PROCESS:") && !why.contains("trigger {"),
+        why.contains(ENTRY) && !why.contains("PROCESS:") && !why.contains("a trigger,"),
         "{why}"
     );
     let new = world("finished-new", "adds NEW_RULE.barks: it barks at all");
@@ -238,7 +238,9 @@ fn a_changed_rule_s_share_of_past_cases_stands_in_its_trigger() {
     let counts = "caught 4 of 5, stopped 0 of 2, by `make x`";
     let share = "`\"past_cases\": \"caught 4 of 5, stopped 0 of 2\"` in its trigger in docs/process/NEW_RULE/ident.json";
     let why = of(&root, counts, "fix");
-    assert!(why.contains(LOOKS) && why.contains(share), "{why}");
+    let held =
+        "\"rule\": \"bites\", \"past_cases\": \"caught 4 of 5, stopped 0 of 2\", \"figures\"";
+    assert!(why.contains(held), "{why}");
     trigger(&root);
     assert!(of(&root, counts, "fix").contains(share));
     let held = "{\"triggers\": [{\"kind\": \"looks\", \"task\": \"F901.T01\", \"past_cases\": \"caught 4 of 5, stopped 0 of 2\"}]}";
@@ -289,7 +291,7 @@ fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
     assert_eq!(marks("true"), "");
     // a time that is not said to be one is asked, whatever question 6 answers
     let timed = marks("true, \"target\": \"t\", \"figure\": \"([0-9]+) seconds\"");
-    assert!(timed.contains("lacks: in its trigger in docs/process/NEW_RULE/ident.json, on its figure `unbroken`, which reads as a clock time, `\"clock\": true`"), "{timed}");
+    assert!(timed.contains("lacks: in its trigger in docs/process/NEW_RULE/ident.json, on `unbroken`, read as a clock time, `\"clock\": true`"), "{timed}");
 }
 
 // Would catch a mark asked for again in the first rule's trigger where the task's other trigger holds it, in a decision its field does not
@@ -335,4 +337,37 @@ fn a_figure_left_to_a_person_says_why_no_command_prints_it() {
     assert!(ask("").contains(wants));
     assert!(ask(", \"no_command\": \" \"").contains(wants));
     assert_eq!(ask(", \"no_command\": \"it is in the transcripts\""), "");
+}
+
+// Would catch a refusal that gives its trigger piece by piece: a form that the next run refuses for the clock field (7 builders on 2026-12-29,
+// S3012), or a mark or a share of past cases told only once the trigger stands.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn the_trigger_a_refusal_gives_is_taken_whole_by_the_next_run() {
+    let root = world("finished-whole", "changes NEW_RULE.bites");
+    entry(&root);
+    let named = "The second: a refused hand-in stops work.";
+    plan_files(
+        &root.join(HOME),
+        format!("# Plan\n\n{}", sixth("T01", "", named)),
+    );
+    let why = asked(&root, "");
+    assert!(why.contains("`\"ongoing\": true` in its trigger"), "{why}");
+    // the form as it is printed, its third figure and its mark filled in, on figures that read as times
+    let form = &why[why.find("{\"kind\"").unwrap()..];
+    let form = &form[..form.find("}; ").unwrap() + 1];
+    let form = form.replace("<either form>", "\"by_hand\": \"x\", \"no_command\": \"y\"");
+    let form = form.replace(
+        "<true for a time in seconds or minutes, else false>",
+        "true",
+    );
+    let form = form.replace("<words it prints>", "seconds");
+    let form = form.replace("<what is counted, where, its line>", "seconds of the check");
+    let mut look: serde_json::Value = serde_json::from_str(&form).unwrap();
+    assert_eq!(super::super::looks::form(&look, false), None);
+    look["figures"]["unbroken"]["ongoing"] = serde_json::json!(true);
+    let text = serde_json::json!({"triggers": [look]}).to_string();
+    put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &text);
+    let why = asked(&root, "");
+    assert!(!why.contains("ident.json"), "{why}");
 }

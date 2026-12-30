@@ -14,6 +14,7 @@ use karo_gate_plan::plan::hand_fix::shapes_process;
 use karo_gate_plan::plan::questions::damage_named;
 use karo_gate_plan::plan::questions::past_cases::{self, Past};
 use karo_gate_plan::plan::rule::{self, Named, Said, Way};
+use karo_gate_plan::plan::rule_history::trigger_form;
 use karo_gate_plan::plan::task_section;
 use karo_text::names::STANDALONE;
 
@@ -147,33 +148,37 @@ struct Answers {
 
 // What the first rule's `looks` trigger of the task `id` lacks in `ident`'s `ident.json`: itself; why no command prints a figure it leaves to a
 // person; the mark of the figure that the task's own answer calls ongoing damage, where no other trigger of the task holds it; or the share of
-// past cases. A miss of an unmarked one waits its turn like any other task.
+// past cases. A miss of an unmarked one waits its turn like any other task. All that is lacked is named in one refusal, and a trigger that is
+// not there is given in the form that lacks nothing.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
 fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<String> {
     let at = format!("{DIR}/{}/ident.json", rule.ident);
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
-    let share = |look: &serde_json::Value| {
-        let past = answers.past.as_ref();
-        let past = past.filter(|p| look[looks::PAST] != p.as_str())?;
-        Some(format!(
-            "`\"{}\": \"{past}\"` in its trigger in {at}, as question 7 answers",
-            looks::PAST
-        ))
-    };
+    let past = answers.past.as_deref();
     let own = looks_of(&root.join(DIR).join(&rule.ident), id);
-    let Some(look) = own.first() else {
-        let trigger = format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand`, with `no_command` saying why none does (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule);
-        let share = share(&serde_json::Value::Null);
-        return std::iter::once(trigger).chain(share).collect();
-    };
+    let look = own.first();
     let mut out = Vec::new();
-    let left = unexplained(look);
+    let left = look.map(unexplained).unwrap_or_default();
+    if look.is_none() {
+        let form = trigger_form(id, (&rule.ident, &rule.rule), past);
+        out.push(format!(
+            "a trigger, its figures the three of question 4, in {form}"
+        ));
+    }
     if !left.is_empty() {
         out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads", left.join("`, `")));
     }
     let damage = answers.damage.as_ref();
     let said = damage.filter(|_| !marked_anywhere(root, id));
     out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, or in another `looks` trigger of the task, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
-    out.extend(share(look));
+    let Some(look) = look else {
+        return out;
+    };
+    let share = past.filter(|p| look[looks::PAST] != *p);
+    out.extend(share.map(|past| {
+        let key = looks::PAST;
+        format!("`\"{key}\": \"{past}\"` in its trigger in {at}, as question 7 answers")
+    }));
     out.extend(looks::clock::owed(look).map(|o| format!("in its trigger in {at}, {o}")));
     out
 }

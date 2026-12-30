@@ -62,7 +62,7 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
     if !t["landed"].is_null() && !hex(words(t, "landed")) {
         return Some("landed: a commit in hex, or none".to_owned());
     }
-    FIGURES.into_iter().find_map(|name| {
+    let faults = FIGURES.into_iter().filter_map(|name| {
         let f = &t["figures"][name];
         let read = !words(f, "target").is_empty()
             && regex::build(words(f, "figure")).is_ok_and(|r| r.captures_len() > 1)
@@ -72,7 +72,10 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
         }
         let by = name != USED || f["by"].is_null() || matches!(f["by"].as_u64(), Some(1..=3));
         (!by || (!read && words(f, "by_hand").is_empty())).then(|| format!("figures.{name}: target (a make target and its words), figure (a pattern whose first group is the number) and one of above or below, the line it crosses; or by_hand: who reads it and how, with no_command: why no command prints it; `used` may say by: 1, 2 or 3, the look that judges it"))
-    })
+    });
+    // every figure's at once, so that the next run does not find the next
+    let faults: Vec<String> = faults.collect();
+    (!faults.is_empty()).then(|| faults.join("; "))
 }
 
 // Whether look `n` (from 1) is due once `tasks` have landed and `gone` seconds have passed.

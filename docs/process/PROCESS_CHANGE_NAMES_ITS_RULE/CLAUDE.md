@@ -20,7 +20,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and
-  the form of the trigger it owes, and where to write: a command for the history's end, one for the trigger, and the rule's lines on the card. A field
+  all that its hand-in asks, the form of the trigger with it, and where to write: a command for the history's end, one for the trigger, and the rule's lines on the card. A field
   with no rule yet is told so, and nobody is sent to find one there.
   `make rule-history` gives whoever asks of the tree the same, card's words, trigger's form and places above the entries: a task whose field names no
   rule as its builder starts is shown its history nowhere else. With `HISTORIES=` it gives headings.
@@ -101,7 +101,8 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `finished_change_recorded`: the hand-in of a task that names a rule, where no file it changes cites the rule on a `PROCESS:` line, that
   decision's history has no entry naming the task, or the `ident.json` of the first rule has no `looks` trigger of it, or one that leaves a
   figure to a person with no word why no command could print it (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`), or no `looks`
-  trigger of the task, in any decision, marks a figure `ongoing` where its sixth answer names one whose miss is damage that goes on. Instead: write what the refusal lists. A rule taken off
+  trigger of the task, in any decision, marks a figure `ongoing` where its sixth answer names one whose miss is damage that goes on. Instead: write what the refusal lists: all
+  that is lacked at once, with the trigger in the form that `make plan-section` shows. A rule taken off
   its card owes the entry alone, a change of the decision's own pages no citation, and a build half nothing, its closing half owing it for the
   files of both. A repair's citation may stand in an earlier commit of its task. No escape: a rule the work does not bear on is taken out of the field.
 - `rule_on_a_card`: `serves` or `changes` with a rule that stands on no card, `adds` with one that stands already, and words of none of

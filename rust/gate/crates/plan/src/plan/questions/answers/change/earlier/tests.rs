@@ -53,7 +53,7 @@ fn a_rule_not_settled_is_asked_for_and_none_is_shown_nothing() {
 }
 
 // Would catch a builder sent to the card for the rule's words or to an `ident.json` for the form of a trigger, the share of past cases asked of
-// a rule only served, and entries shown whole without end, or one past the room left out where it should stand by its heading.
+// a rule only served, a citation, an entry or a clock field left for the first red run to tell, and entries shown whole without end, or one past the room left out where it should stand by its heading.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
 #[test]
 fn the_rule_its_entries_and_the_trigger_s_form_are_shown_whole_within_the_room() {
@@ -76,6 +76,8 @@ fn the_rule_its_entries_and_the_trigger_s_form_are_shown_whole_within_the_room()
         "- A: Of 01 (2026-12-01) [names the rule] docs/process/A/history.md:1\n  Reopens: never.\n"
     ));
     assert!(said.contains("Its card says: its words, wrapped.\n"));
+    let owes = "naming 999 T07 in each rule's history.md; the line `PROCESS: A.one` above";
+    assert!(said.contains(owes) && said.contains("\"clock\": <true for a time"));
     let form = "\"task\": \"F999.T07\", \"rule\": \"one\", \"past_cases\"";
     assert!(said.contains(form) && said.contains("docs/process/A/ident.json"));
     assert!(!printed(&tree, (" ", "serves A.one"), open).contains("past_cases"));

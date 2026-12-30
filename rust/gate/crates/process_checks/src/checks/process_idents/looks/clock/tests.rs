@@ -85,14 +85,23 @@ fn a_time_not_said_to_be_one_is_asked_at_the_hand_in() {
     assert_eq!(owed(&t), None);
     t["figures"]["unbroken"] = json!({"by_hand": "seconds of the check"});
     let asked = owed(&t).unwrap();
-    assert!(asked
-        .starts_with("on its figure `unbroken`, which reads as a clock time, `\"clock\": true`"));
+    assert!(asked.starts_with("on `unbroken`, read as a clock time, `\"clock\": true`"));
     for said in [true, false] {
         t["figures"]["unbroken"]["clock"] = json!(said);
         assert_eq!((owed(&t), form(&t, false)), (None, None));
     }
     t["figures"]["unbroken"]["clock"] = json!("yes");
     assert!(form(&t, false).is_some_and(|w| w.starts_with("figures.unbroken: clock true")));
+    // two at fault are both named, in the one refusal
+    t["figures"]["works"]["clock"] = json!("no");
+    let both = form(&t, false).unwrap();
+    assert!(both.contains("figures.works: clock") && both.contains("; figures.unbroken: clock"));
+    for name in ["works", "unbroken"] {
+        t["figures"][name] = json!({"by_hand": "seconds of the check"});
+    }
+    assert!(owed(&t)
+        .unwrap()
+        .starts_with("on `works`, `unbroken`, read"));
 }
 
 // The samples of `hours` from the start, each with its processor stall, kept in the clone at `dir`.

@@ -43,7 +43,8 @@ mod words;
 pub(super) use left_out::{left_out, Left};
 pub(super) use places::places;
 pub(super) use same_files::same_files;
-pub(super) use trigger::trigger;
+pub use trigger::trigger_form;
+pub(super) use trigger::{owes, trigger};
 
 // The most bytes of entries shown whole for one task, all its rules together: a GUESS, room for some seven of the middle entry's 783.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
@@ -356,6 +357,7 @@ pub(super) fn report(
         if !words.is_empty() {
             let _ = writeln!(md, "Its card says: {words}");
         }
+        md += &owes("<task>", &[(ident, rule)]);
         md += &trigger("<task>", (ident, rule), true);
         md += &places(root, &[(ident, rule)]);
     }

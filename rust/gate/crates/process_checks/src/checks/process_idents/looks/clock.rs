@@ -65,15 +65,18 @@ pub(super) fn weighed(how: Stands, f: &Value, n: usize, times: Option<f64>, x: f
     }
 }
 
-// What the trigger `t` lacks at its hand-in: whether a figure that reads as a clock time is one.
+// What the trigger `t` lacks at its hand-in: whether each figure that reads as a clock time is one, all of them named at once.
 #[must_use]
 pub fn owed(t: &Value) -> Option<String> {
     let of = |n: &&str| {
         let f = &t["figures"][*n];
         f["clock"].is_null() && clocked(n, f)
     };
-    let name = super::FIGURES.into_iter().find(of)?;
-    Some(format!("on its figure `{name}`, which reads as a clock time, `\"clock\": true` (a look then sets the machine's load beside it) or, where it counts something else, `\"clock\": false`"))
+    let names: Vec<&str> = super::FIGURES.into_iter().filter(of).collect();
+    if names.is_empty() {
+        return None;
+    }
+    Some(format!("on `{}`, read as a clock time, `\"clock\": true` (a look then sets the machine's load beside it) or, where it counts something else, `\"clock\": false`", names.join("`, `")))
 }
 
 #[cfg(test)]
