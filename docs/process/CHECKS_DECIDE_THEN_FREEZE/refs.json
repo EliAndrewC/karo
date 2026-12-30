@@ -474,6 +474,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
       "name": "S1309"
     },
     {
@@ -491,6 +495,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
       "name": "S2103"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S2874"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
