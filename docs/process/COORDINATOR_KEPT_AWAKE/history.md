@@ -154,3 +154,14 @@
 - **Rejected**: the brief as a quiet job: its reader is the session, which starts the builder with it.
 - **Measurements**: 2 of the 7 had gone on to brief builders. Such a step goes in the wait's own command, which then keeps its wake.
 - **Reopens**: a step the session put off to such a wait's end and never took, or a wait on a filing that still opened a turn.
+
+## A job that can wait goes on the owed list from the desk (2026-12-29, S2990)
+
+- **Measurements**: from 2026-12-28T22:00Z to 12-30T05:00Z the helpers' reports held 21 `SESSION:` lines (`watchdog.jsonl`). By the builder's reading 5
+  named work that could wait: 07:34, 09:19 and 15:07Z scratch to delete, 20:44 and 22:16Z a patch for `/diagram`, which the session only put on the owed list (#766, #770).
+- **Weighed**: a further attempt after S1844 and S1925, not enough because the rule was too loose: `session-desk.md` told a helper to send up whatever it
+  could not do, and nothing of what could wait.
+- **Taken**: the helper writes the owed item itself, with a time or a condition. `desk_answers_first` stands as it reads: its owed items go to a helper when due.
+- **Rejected**: a `WHEN=` in other words: `owed_due.rs` never finds it due, so the job would be lost.
+- **Rejected**: a program that turns such a line into an owed item: whether work can wait is told by reading it.
+- **Reopens**: an owed item of a helper's that should not have waited, or over one `SESSION:` line a day for work that could.

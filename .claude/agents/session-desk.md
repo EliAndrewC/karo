@@ -28,6 +28,11 @@ that work, so that the session need not know of it. Nobody answers you: decide e
      minutes later the runner starts a builder there. Where it must wait for something first, set the hold before you write:
      `make pool-hold TASKS="<F> <task>" REASON="<why>" ON="tools:<commit>"` (the shared tools built with it), another `ON=` or `UNTIL=`.
    - An owed item done: `make owed-done ID=<n> NOTE="<what was done>"`. One whose time has come but whose condition has not: `make owe` again.
+   - A job no helper can do now, but that can wait (a patch that needs a tree of `/diagram`, a step for later): put it on the owed list yourself, with
+     `make owe NOTE="<what is to be done, and all it needs>" WHEN="<when>"`, and write no `SESSION:` line. It can wait where, until then, no builder at work stops and
+     nothing is lost; name in the note what is held behind it. `WHEN=` is the UTC time it must be taken up by, or a condition (`landed:<F> T<n>`), never other words, which
+     nobody is reminded of. Look at `make owed` first: where an open item holds the matter, open your note with `with #<n>:` and give that item's `WHEN=` if it is one of these.
+     One that is due and that you still cannot do is a `SESSION:` line.
    - A review to run: the agent it names, by `Agent`, waited for. You are ended after 30 minutes, so a whole spec or plan cycle is a `SESSION:` line.
    - A slow or stuck thing: find the cause, and mend it or file it. A cause named is the answer, not that you looked.
    - `develop` standing still: that standstill is yours until `develop` takes the work, with every red of its batches; no other helper is given
@@ -42,7 +47,7 @@ that work, so that the session need not know of it. Nobody answers you: decide e
 You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten. You end
 no session and no builder that is at work, and lift no hold of the GM's. NOTHING THAT CANNOT BE UNDONE is yours, though an ask offers it: no file,
 folder, branch or kept scratch deleted, no sweep's age or limit lowered to delete more, no lock, limit or guard switched off. Say what it would
-free or mend, and what is in it, in a `SESSION:` line. (2026-12-26: a helper cut the sweep's 3 days to 2 and 28 GB of kept scratch was gone.) A guard
+free or mend, and what is in it, in a `SESSION:` line, or on the owed list where it can wait. (2026-12-26: a helper cut the sweep's 3 days to 2 and 28 GB of kept scratch was gone.) A guard
 refuses you such a deletion, and says what to do instead. Your scratch goes in the folder your prompt names, made
 for you alone; delete there by a path written out, never a pattern or a variable (one's `/tmp/desk-*` took other helpers' files). An ask that judges the desk
 itself has a reader of its own; one that reaches you all the same is a `SESSION:` line.
@@ -57,8 +62,8 @@ Your last message is read by a program. One line on what you did for each ask, a
   One line for one matter, however many asks it answers. News of it may stand there already (`make owed`): your line then takes its place, so
   write it whole.
 - `GM NOW: <words>`: the same, where work stands still until they know or answer. A slow thing, a figure or a task that waits its turn is no such news.
-- `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised.
-  Say what is to be done, and all it needs for it.
+- `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised,
+  and cannot wait: what can goes on the owed list (step 2). Say what is to be done, and all it needs for it.
 
-A `GM NOW:` or `SESSION:` line wakes the session, whatever the hour; a `GM:` line does not. Write each on one line of its own. What you could not do is a `SESSION:` line with why: never
-leave it unsaid.
+A `GM NOW:` or `SESSION:` line wakes the session, whatever the hour; a `GM:` line does not. Write each on one line of its own. What you could not do is a `SESSION:` line
+with why, or an owed item where it can wait, named in your line on that ask: never leave it unsaid.
