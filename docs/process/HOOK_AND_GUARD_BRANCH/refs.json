@@ -241,7 +241,7 @@
     "rust/guard/shared/os/src/kept_build.rs",
     "rust/guard/shared/os/src/listed.rs",
     "rust/guard/shared/os/src/listed/tests.rs",
-    "rust/guard/shared/os/src/tool.rs",
+    "rust/guard/shared/os/src/tool/tests.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
     "scripts/container/setup-dev-env.sh",
@@ -802,7 +802,7 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "rust/guard/shared/os/src/tool.rs",
+      "file": "rust/guard/shared/os/src/tool/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

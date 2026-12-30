@@ -119,11 +119,11 @@
     },
     {
       "file": "rust/guard/shared/held_git/src/state.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {
-      "file": "rust/guard/shared/held_git/src/state.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+      "file": "rust/guard/shared/held_git/src/state/diff.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/shared/os/src/spawn.rs",
@@ -187,6 +187,7 @@
     "rust/guard/shared/held_git/src/ids.rs",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/held_git/src/state.rs",
+    "rust/guard/shared/held_git/src/state/diff.rs",
     "rust/guard/shared/held_git/src/tests.rs",
     "rust/guard/shared/held_git/src/tests/e2e.rs",
     "rust/guard/shared/held_git/src/tests/e2e/arms.rs",
@@ -2988,6 +2989,10 @@
     {
       "file": "rust/guard/shared/held_git/src/state.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/state/diff.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/shared/held_git/src/tests.rs",

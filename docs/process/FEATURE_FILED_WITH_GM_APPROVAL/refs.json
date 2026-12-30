@@ -196,6 +196,7 @@
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
+    "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/unreached.rs",
     "tests/hooks/test-feature-approval-hooks.sh"
   ],
@@ -456,6 +457,26 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.form_at_push"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.hidden_task"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.landed_open"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     },
     {

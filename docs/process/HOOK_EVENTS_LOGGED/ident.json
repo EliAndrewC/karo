@@ -62,6 +62,10 @@
       "why": "how the reports parse, print, order and look up what they read, plumbing beside the one log the rule reads"
     },
     {
+      "tests": "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs",
+      "why": "the shared reader's parsing, its patterns' cost and what the guards alone ask of it"
+    },
+    {
       "tests": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
       "why": "the shared reader's parsing, its patterns' cost and what the guards alone ask of it"
     },

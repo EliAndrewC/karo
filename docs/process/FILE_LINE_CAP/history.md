@@ -110,3 +110,12 @@
 - **Rejected**: a cut at the bar alone: over ten tasks changed these files in two days, and `tests.rs` more than doubled between the
   filing and the split.
 - **Reopens**: one of the three is past 1,000 lines again.
+
+## Five files of the shared guard crates split (2026-12-30, S3148)
+
+- **Weighed**: `over_bar_refused` served, not changed: the five files S3148 names split, against raising the bar or taking the
+  `FILE_SIZE_OK` reason for them.
+- **Taken**: whole items moved into child modules by line ranges: tests out of `tool.rs`, the answered commands and the tree
+  diffs out of `held_git`'s `state.rs`, and three test files by what their tests ask. No test or function is changed.
+- **Rejected**: an escape line, which `why.md` keeps for a file that cannot be cut; each of these could.
+- **Reopens**: one of the five is past 1,000 lines again.

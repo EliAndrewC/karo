@@ -633,6 +633,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/guard/shared/os/src/tool/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "tests/hooks"
     },
     {

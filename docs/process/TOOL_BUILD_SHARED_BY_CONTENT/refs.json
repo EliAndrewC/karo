@@ -166,6 +166,7 @@
     "rust/guard/shared/os/src/listed.rs",
     "rust/guard/shared/os/src/listed/tests.rs",
     "rust/guard/shared/os/src/tool.rs",
+    "rust/guard/shared/os/src/tool/tests.rs",
     "scripts/gates/karo-gate.sh",
     "scripts/hooks/karo-guard.sh",
     "scripts/hooks/lib/suite-build.sh",
@@ -314,7 +315,7 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "rust/guard/shared/os/src/tool.rs"
+      "name": "rust/guard/shared/os/src/tool/tests.rs"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
@@ -1388,6 +1389,10 @@
     },
     {
       "file": "rust/guard/shared/os/src/tool.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
+    },
+    {
+      "file": "rust/guard/shared/os/src/tool/tests.rs",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {

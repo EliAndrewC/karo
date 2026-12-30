@@ -183,6 +183,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
     "rust/guard/shared/tree_walk/src/tree/program.rs",
     "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-event-log-hooks.sh"
   ],
@@ -346,6 +347,10 @@
     {
       "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
       "name": "rust/guard/shared/tree_walk/src/tree/program/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs"
     },
     {
       "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
@@ -619,10 +624,14 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs",
       "rule": "HOOK_EVENTS_LOGGED.computed_write_counted"
     },
     {
-      "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+      "file": "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs",
       "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
     },
     {

@@ -40,6 +40,6 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/guard/shared/os/src/tool.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
+    {"tests": "rust/guard/shared/os/src/tool/tests.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
   ]
 }

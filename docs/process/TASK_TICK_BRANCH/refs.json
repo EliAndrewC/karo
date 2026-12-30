@@ -260,6 +260,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main/left_open.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
@@ -1697,6 +1698,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main/left_open.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
