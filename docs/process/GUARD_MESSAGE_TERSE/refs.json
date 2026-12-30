@@ -600,6 +600,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
       "name": "S2981"
     },
     {
