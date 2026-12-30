@@ -38,6 +38,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `designated_for_a_goal`: `make designate GOAL=` prints every open task whose type, title or token line serves the goal, with whether it can
   start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing, by name. One filed later is named to the
   session once.
+  Below the soft cap the session and its helpers add a follow-up or a fix of this kind without asking the GM; above it he names each task.
 - `designated_short_said`: where fewer designated tasks can start than there are builders, the session is woken once a set of names, with the
   tasks that serve the goal and are not taken. A task done, or come in by itself, makes no new set.
 - `refused_task_carried`: a run list set over another takes onto its end each open task whose brief the runner was refused under the old

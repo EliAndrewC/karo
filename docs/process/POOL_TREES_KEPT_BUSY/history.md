@@ -89,3 +89,12 @@
 - **Taken**: `LANE_HOLD_RELEASED.wind_down_parks` leaves the soft cap's pause out; the flow's tests put the hold, the pause, a named task and a repair together.
   A repair whose runner died before its builder's start is briefed again under the pause too, which until now only a named task was.
 - **Reopens**: S3088's, still.
+
+## Who adds to the designated work (2026-12-30, `designated_for_a_goal`)
+
+- **Weighed**: a helper added S3133, a fix that came of F533.T01, and the session filed that as a fault (S3135). The GM: "I am okay with things joining
+  my list without my say-so if they are that kind of fix", and "I don't need to sign off on every task when we are below our usage cap. I only need to
+  when we are above our usage cap."
+- **Taken**: below the soft cap, follow-ups and fixes are added without asking; above it the GM names each task (`soft_cap_starts_nothing`). S3135 withdrawn.
+- **Rejected**: `make designate ADD=` refused without the GM's words.
+- **Reopens**: a task added below the cap that the GM did not want.
