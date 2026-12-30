@@ -1,6 +1,6 @@
 // Each form a condition takes, read and printed back, and what is none.
 
-use super::{parse, Cond};
+use super::{parse, refusal, Cond};
 
 fn tasks(feature: &str, ids: &[&str]) -> Vec<String> {
     let _ = feature;
@@ -62,4 +62,41 @@ fn each_form_parses_and_anything_else_is_no_condition() {
         let named = e.contains("is no condition") && e.contains("on-develop:<feature>");
         assert!(named, "{broken}: {e}");
     }
+}
+
+// Would catch a spelling of main that a wait gets through by, or a branch of another name refused.
+// Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
+#[test]
+fn a_wait_on_main_is_known_and_has_its_form_on_develop() {
+    for (text, develop) in [
+        ("landed:483 T38,T39", Some("on-develop:483 T38,T39")),
+        ("ref:origin/main 1f4f7bdfe5", Some("ref:develop 1f4f7bdfe5")),
+        ("ref:main 1f4f7bdfe5", Some("ref:develop 1f4f7bdfe5")),
+        (
+            "ref:refs/remotes/origin/main~1 1f4f7bdfe5",
+            Some("ref:develop 1f4f7bdfe5"),
+        ),
+        ("batch:lane-4", None),
+    ] {
+        let cond = parse(text).unwrap().unwrap();
+        assert!(cond.on_main(), "{text}");
+        let form = cond.on_develop().map(|c| c.to_string());
+        assert_eq!(form.as_deref(), develop, "{text}");
+    }
+    for text in [
+        "on-develop:483 T38",
+        "ref:develop 1f4f7bdfe5",
+        "ref:main-old 1f4f7bdfe5",
+    ] {
+        let cond = parse(text).unwrap().unwrap();
+        assert!(!cond.on_main(), "{text}");
+    }
+    let on = parse("on-develop:483 T38").unwrap().unwrap();
+    assert_eq!(on.on_develop(), Some(on));
+    let said = refusal("make owe: x", "on-develop:483 T38");
+    let (form, past) = (
+        said.find("on-develop:").unwrap(),
+        said.find("MAIN_OK=").unwrap(),
+    );
+    assert!(form < past, "{said}");
 }

@@ -3,12 +3,25 @@
 use std::fmt;
 
 // The forms a condition takes, as a refusal names them.
-pub const FORMS: &str = "on-develop:<feature> T<n>[,T<n>...] (each task's line on develop), landed:<feature> T<n>[,T<n>...] (each task's hand-in on origin/main), ref:<ref> <commit> (the ref at or past the commit), batch:<lane batch> (the batch landed)";
+pub const FORMS: &str = "on-develop:<feature> T<n>[,T<n>...] (each task finished on develop), landed:<feature> T<n>[,T<n>...] (each task's hand-in on origin/main), ref:<ref> <commit> (the ref at or past the commit), batch:<lane batch> (the batch landed); landed:, batch: and a ref of main wait for main, and need MAIN_OK";
+
+// The word that lets one wait on main past [`refusal`], with its reason.
+pub const MAIN_OK: &str = "MAIN_OK";
+
+// What is typed in place of a wait on main where no task or commit is known.
+pub const INSTEAD: &str = "on-develop:<feature> T<n>, or ref:develop <commit>";
+
+// The refusal of `what`, a wait on main: `instead` first, then the way past it.
+// PROCESS: COORDINATOR_KEPT_AWAKE.nothing_waits_on_main
+#[must_use]
+pub fn refusal(what: &str, instead: &str) -> String {
+    format!("{what} waits on main, which moves only when validation runs. Wait on develop:\n  {instead}\nOnly main will do? {MAIN_OK}=\"<why this one must wait for main and develop will not do>\"")
+}
 
 // A condition the waiter reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cond {
-    // Each task's line (its box, open or ticked) is on `develop`, in its feature's files, open or closed.
+    // Each task is finished on `develop`: its line ticked there, or its file closed.
     OnDevelop { feature: String, tasks: Vec<String> },
     // Each task has a hand-in (a `done` line of the pool's log) that `origin/main` holds, or a `landed` line of the lane lists.
     Landed { feature: String, tasks: Vec<String> },
@@ -27,6 +40,38 @@ impl fmt::Display for Cond {
             Self::Landed { feature, tasks } => write!(f, "landed:{feature} {}", tasks.join(",")),
             Self::Ref { name, commit } => write!(f, "ref:{name} {commit}"),
             Self::Batch(id) => write!(f, "batch:{id}"),
+        }
+    }
+}
+
+impl Cond {
+    // Whether it holds only once main moves; a lane's batch lands on main.
+    #[must_use]
+    pub fn on_main(&self) -> bool {
+        match self {
+            Self::OnDevelop { .. } => false,
+            Self::Landed { .. } | Self::Batch(_) => true,
+            Self::Ref { name, .. } => {
+                let branch = name.split(['~', '^', '@']).next().unwrap_or_default();
+                branch.rsplit('/').next() == Some("main")
+            }
+        }
+    }
+
+    // The same wait on `develop`; none for a batch, which names no task.
+    #[must_use]
+    pub fn on_develop(&self) -> Option<Self> {
+        match self {
+            Self::Landed { feature, tasks } => Some(Self::OnDevelop {
+                feature: feature.clone(),
+                tasks: tasks.clone(),
+            }),
+            Self::Ref { commit, .. } => Some(Self::Ref {
+                name: "develop".to_owned(),
+                commit: commit.clone(),
+            }),
+            Self::OnDevelop { .. } => Some(self.clone()),
+            Self::Batch(_) => None,
         }
     }
 }

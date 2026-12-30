@@ -9,8 +9,13 @@ use karo_queue::builder_queue::hold_on;
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
 
-// `make pool-hold` with `ON=`: the tasks, the conditions and the reason as given.
-pub(super) fn cli(cwd: &Path, (tasks, on, reason): (&str, &str, &str), utc: &str) -> Reply {
+// `make pool-hold` with `ON=`: the tasks, the conditions and the reason as given, and `main_ok`, why it may wait on main.
+pub(super) fn cli(
+    cwd: &Path,
+    (tasks, on): (&str, &str),
+    (reason, main_ok): (&str, &str),
+    utc: &str,
+) -> Reply {
     if !karo_base::escape::enough(reason.trim()) {
         return refused(
             "pool-hold: a hold states why - REASON=\"<why it waits, two words or more>\"\n"
@@ -21,9 +26,10 @@ pub(super) fn cli(cwd: &Path, (tasks, on, reason): (&str, &str, &str), utc: &str
     let done = pool(cwd).map_err(|no| no.to_string()).and_then(|p| {
         let names = pool_hold::parse(tasks)?;
         let words = pool_hold::on::parse(on)?;
+        let reason = pool_hold::on::off_main(&words, reason.trim(), main_ok)?;
         // `session` is lifted by a command alone, so it may name the end of a hold that has none
         let over = words.iter().any(|w| w == pool_hold::on::SESSION);
-        let said = put(&p, &names, &words, (reason.trim(), utc), over)?;
+        let said = put(&p, &names, &words, (&reason, utc), over)?;
         Ok(said + &super::in_tree::said(&p, &names))
     });
     match done {

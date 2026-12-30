@@ -1,4 +1,4 @@
-// The conditional waiter: a condition the coordinator can wait on (a task's line on `develop`, a hand-in landed on `origin/main`,
+// The conditional waiter: a condition the coordinator can wait on (a task finished on `develop`, a hand-in landed on `origin/main`,
 // a ref at or past a commit, a lane batch landed), read in one place ([`parse`], [`holds`]) so that `make wait-for`, `make owe`'s
 // `WHEN=`, the owed list's Stop and prompt lines (the escalation guard's `owed.rs`) and the coordinator's watchdog ask the same
 // rule.
@@ -25,7 +25,7 @@ use karo_lane_facts::wait_cond::{parse, Cond};
 use karo_records::features::lookup;
 use karo_text::py_text::is_standalone;
 
-// The branch a task's line is filed onto.
+// The branch a task is finished on.
 pub const DEVELOP: &str = "develop";
 // The ref a hand-in lands on, as the lane reads it (`lane_wake`'s heartbeat).
 // NAMES MAIN: its `landed:` form waits for main itself
@@ -101,41 +101,23 @@ pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
     }
 }
 
-// The tasks' lines on [`DEVELOP`]: one `git grep` over the feature's files, open or closed (its tasks.md, its parts and its
-// archive) for a column-0 box of each id, open or ticked.
+// The tasks finished on [`DEVELOP`]: each one's line ticked there, or its own file closed. One still open has only been filed.
 fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let ids = tasks.join("|");
-    let pattern = format!(r"^- \[[ xX]\] ({ids})( |$)");
-    let specs = karo_records::features::spec_dir::pathspecs_of(feature);
-    let mut args = vec!["grep", "-h", "-o", "-E", &pattern, DEVELOP, "--"];
-    args.extend(specs.iter().map(String::as_str));
-    let (code, out, err) = git(common, &args);
-    if !matches!(code, Some(0 | 1)) {
-        return Err(format!("{DEVELOP}'s task lines cannot be read: {err}"));
+    let (code, tip, err) = git(common, &["rev-parse", "--verify", DEVELOP]);
+    if code != Some(0) {
+        return Err(format!("{DEVELOP}'s tasks cannot be read: {err}"));
     }
-    // a task with no box there may be a file of its own
-    let filed = |t: &String| {
+    let finished = |t: &String| {
         let word = if is_standalone(t) {
             t.clone()
         } else {
             format!("F{feature}.{t}")
         };
-        lookup::task(lookup::At::Rev(common, DEVELOP), &word).is_ok()
+        lookup::task(lookup::At::Rev(common, DEVELOP), &word).is_ok_and(|found| !found.open)
     };
-    let found = |t: &String| {
-        out.lines()
-            // the id is the first word past the box's `]`, whether `[ ]` or `[x]`
-            .any(|l| {
-                l.split_once(']')
-                    .and_then(|(_, id)| id.split_whitespace().next())
-                    == Some(t.as_str())
-            })
-            || filed(t)
-    };
-    let (_, tip, _) = git(common, &["rev-parse", DEVELOP]);
-    Ok(tasks.iter().all(found).then(|| {
+    Ok(tasks.iter().all(finished).then(|| {
         format!(
-            "{feature} {} on {DEVELOP} (at {})",
+            "{feature} {} finished on {DEVELOP} (at {})",
             tasks.join(", "),
             short(&tip)
         )

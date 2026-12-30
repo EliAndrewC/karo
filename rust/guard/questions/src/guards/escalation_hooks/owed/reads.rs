@@ -29,7 +29,7 @@ use karo_lane::owed_due::{due, AtWork};
 use karo_lane::wait_for::row_holds;
 use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB};
 
-use super::{dir, now, open_rows, running};
+use super::{dir, main_wait, now, open_rows, running};
 
 // The readings' file, in the clone's common git directory. Beside it, `.lock` is held by the one reading being made, and `.asked`
 // holds the second of the first asking that nothing has answered.
@@ -54,6 +54,7 @@ impl Reads {
     // The readings made now, for the session at `transcript`, which is read only where an item would be named.
     pub(crate) fn made(clone: &Path, transcript: &str) -> Self {
         let (at, common) = (now(), dir(clone));
+        let turned = main_wait::turn(clone);
         let mut held = Vec::new();
         let mut taken = Vec::new();
         for (id, row) in open_rows(clone) {
@@ -64,6 +65,7 @@ impl Reads {
                 taken.push((id, row));
             }
         }
+        main_wait::settle(clone, &turned, &held);
         if !taken.is_empty() {
             let work = AtWork::of(&common, running(transcript));
             taken.retain(|(id, row)| work.takes(*id, field(row, "note")));

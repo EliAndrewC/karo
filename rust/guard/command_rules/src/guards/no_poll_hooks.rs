@@ -18,6 +18,8 @@
 // `karo_base::make::detached`'s walk of its shell structure. The same walk finds a `tail -f /dev/null` that nothing ends (`leak.rs`), refused with the same
 // escape; the pause its refusal names, a timed `read` on an empty pipe, is judged as the `sleep` it is.
 //
+// A wait loop that names main is refused before any escape of polling is read (`on_main.rs`).
+//
 // A main-session wait slower than its check is refused too, on the two permitted paths: a wait escaped by `POLL_OK` and the
 // file-watching wait. `pace.rs` says how it is judged.
 
@@ -189,6 +191,14 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if let Some(done) = waiter::backgrounded(cx, &ti) {
         return done;
     }
+    // a loop's `sleep` given a variable (`sleep $N`) is a sleep in a loop too, which the patterns miss: they ask for a digit
+    let scan = leak::as_sleeps(&cx.scan);
+    let loops = grep(&LOOP_WORD, &scan)
+        && (grep(&SLEEP_RE, &scan) && sleep_in_loop(&scan) || longest_wait_sleep(cx).is_some());
+    // before the escapes, whose reasons say why a wait is polled and not why it is for main
+    if let Some(refused) = loops.then(|| on_main::refused(cx)).flatten() {
+        return refused;
+    }
     if karo_base::wait::background(&ti) {
         match escape_or_refuse(&cx.cmd, "CRON_OK") {
             Escape::Refused(text) => {
@@ -246,11 +256,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         }
         Escape::None => {}
     }
-    // a loop's `sleep` given a variable (`sleep $N`) is a sleep in a loop too, which the patterns miss: they ask for a digit
-    let scan = leak::as_sleeps(&cx.scan);
-    if grep(&LOOP_WORD, &scan)
-        && (grep(&SLEEP_RE, &scan) && sleep_in_loop(&scan) || longest_wait_sleep(cx).is_some())
-    {
+    if loops {
         if file_watching_loop(&cx.cmd) {
             return slow_poll(cx).unwrap_or_else(|| file_wait(cx, &ti));
         }
@@ -455,6 +461,7 @@ printed a line, the log is truncated, not finished.";
 const CEILING: &str = "A CEILING was added: past 90 minutes it prints WAIT TIMED OUT and exits 4.";
 
 mod leak;
+mod on_main;
 mod pace;
 #[cfg(test)]
 mod tests;

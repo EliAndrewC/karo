@@ -260,7 +260,8 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
     set(&tree, "refs/heads/develop", &a);
     set(&tree, "refs/remotes/origin/main", &a);
     let short = &a[..10];
-    let words: Vec<&str> = karo_lane_facts::wait_cond::FORMS
+    let forms = karo_lane_facts::wait_cond::FORMS.split(';').next().unwrap();
+    let words: Vec<&str> = forms
         .split(", ")
         .map(|form| form.split(':').next().unwrap())
         .collect();
@@ -365,13 +366,12 @@ fn landed_conditions_read_only_what_each_log_grew_by() {
     assert_eq!(kept.count(), 2);
 }
 
-// The task lines `git grep -E` finds on `develop`, asked of the real git: which files its pathspecs take, whose `*` crosses a `/`, and which
-// words its pattern matches are git's own answers.
+// A task found on `develop`, asked of the real git: which of the tree's files a revision holds is git's own answer.
 mod e2e {
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
-    use super::{commit, set};
+    use super::{commit, git, set};
     use crate::wait_for::holds;
     use karo_lane_facts::wait_cond::parse;
     use karo_os::tempdir::TempDir;
@@ -384,41 +384,65 @@ mod e2e {
         (at.to_path_buf(), at.join(".git"))
     }
 
+    // Would catch an open task read as done, as S3061, S2457 and 532 T52 were on 2026-12-30.
     // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
     #[test]
-    fn a_task_line_holds_once_develop_has_every_one_open_or_finished() {
+    fn a_task_holds_only_once_develop_has_it_finished() {
         let t = TempDir::new("wait-for-on-develop");
         let (tree, common) = real(&t);
-        let first = commit(
-            &tree,
-            &[("specs/open/features/483-x/tasks/F483.T38.md", "one\n")],
-            "one",
-        );
+        let open = [
+            ("specs/open/features/483-x/tasks/F483.T38.md", "one\n"),
+            (
+                "specs/open/features/483-x/tasks/closed/F483.T39.md",
+                "two\n",
+            ),
+            (
+                "specs/open/features/483-x/tasks.md",
+                "- [x] T40 by its line\n",
+            ),
+            (
+                "specs/closed/features/484-y/tasks/closed/F484.T41.md",
+                "x\n",
+            ),
+            ("specs/open/standalone-tasks/S7.md", "x\n"),
+            ("specs/closed/standalone-tasks/S8.md", "x\n"),
+        ];
+        let first = commit(&tree, &open, "one");
         set(&tree, "refs/heads/develop", &first);
-        let cond = parse("on-develop:483 T38 T39").unwrap().unwrap();
-        assert_eq!(holds(&common, &cond).unwrap(), None);
-        // T39 finished; an id that only begins with T3 is not it
-        let second = commit(
+        let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
+        for waits in [
+            "on-develop:483 T38",
+            "on-develop:483 T39 T38",
+            "on-develop:standalone S7",
+            "on-develop:standalone S7 S8",
+            // no such task, one whose id only begins so, and another feature's
+            "on-develop:standalone S9",
+            "on-develop:483 T3",
+            "on-develop:483 T41",
+        ] {
+            assert_eq!(held(waits), None, "{waits}");
+        }
+        for done in [
+            "on-develop:483 T40",
+            "on-develop:484 T41",
+            "on-develop:standalone S8",
+        ] {
+            assert!(held(done).is_some(), "{done}");
+        }
+        // T38 finished too
+        git(
             &tree,
-            &[
-                (
-                    "specs/open/features/483-x/tasks/closed/F483.T39.md",
-                    "two\n",
-                ),
-                ("specs/open/features/484-y/tasks/F484.T40.md", "x\n"),
-            ],
-            "two",
+            &["rm", "-q", "specs/open/features/483-x/tasks/F483.T38.md"],
         );
-        let other = parse("on-develop:483 T3").unwrap().unwrap();
+        let closed = (
+            "specs/open/features/483-x/tasks/closed/F483.T38.md",
+            "one\n",
+        );
+        let second = commit(&tree, &[closed], "two");
         set(&tree, "refs/heads/develop", &second);
-        let said = holds(&common, &cond).unwrap().unwrap();
-        assert!(said.starts_with("483 T38, T39 on develop (at "), "{said}");
-        assert_eq!(holds(&common, &other).unwrap(), None);
-        // another feature's task is not this one's
-        assert_eq!(
-            holds(&common, &parse("on-develop:483 T40").unwrap().unwrap()).unwrap(),
-            None
-        );
+        let said = held("on-develop:483 T39 T38").unwrap();
+        let want = format!("483 T39, T38 finished on develop (at {})", &second[..10]);
+        assert_eq!(said, want);
     }
 
     // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
@@ -428,45 +452,6 @@ mod e2e {
         let (tree, common) = real(&t);
         commit(&tree, &[], "one");
         let e = holds(&common, &parse("on-develop:483 T38").unwrap().unwrap()).unwrap_err();
-        assert!(e.contains("develop's task lines cannot be read"), "{e}");
-    }
-
-    // A task is found in an open feature and in a closed one.
-    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
-    #[test]
-    fn a_task_is_found_on_develop_in_an_open_or_closed_feature() {
-        let t = TempDir::new("wait-for-on-develop-moved");
-        let (tree, common) = real(&t);
-        let open = ("specs/open/features/483-x/tasks/F483.T38.md", "one\n");
-        let closed = (
-            "specs/closed/features/484-y/tasks/closed/F484.T40.md",
-            "x\n",
-        );
-        let sha = commit(&tree, &[open, closed], "moved");
-        set(&tree, "refs/heads/develop", &sha);
-        let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
-        assert!(held("on-develop:483 T38").is_some());
-        assert!(held("on-develop:484 T40").is_some());
-        assert_eq!(held("on-develop:483 T40"), None);
-    }
-
-    // Catches a wait on a task that is a file of its own running to its ceiling though develop holds the file (S1817).
-    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
-    #[test]
-    fn a_task_with_a_file_of_its_own_is_found_on_develop() {
-        let t = TempDir::new("wait-for-on-develop-file");
-        let (tree, common) = real(&t);
-        let files = [
-            ("specs/open/features/483-x/tasks/F483.T38.md", "x\n"),
-            ("specs/open/standalone-tasks/S7.md", "x\n"),
-            ("specs/closed/standalone-tasks/S8.md", "x\n"),
-        ];
-        let sha = commit(&tree, &files, "files");
-        set(&tree, "refs/heads/develop", &sha);
-        let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
-        assert!(held("on-develop:483 T38").is_some());
-        assert!(held("on-develop:standalone S7 S8").is_some());
-        assert_eq!(held("on-develop:standalone S7 S9"), None);
-        assert_eq!(held("on-develop:483 T39"), None);
+        assert!(e.contains("develop's tasks cannot be read"), "{e}");
     }
 }

@@ -25,6 +25,7 @@ use karo_gate_task_base::run_held;
 use karo_gate_task_brief::pool_hold;
 use karo_gate_task_tree::builder_tree::occupied;
 use karo_lane::lane_wake::INFO;
+use karo_lane::pool_hold::on;
 use karo_lane_facts::agent;
 use serde_json::{json, Value};
 
@@ -87,6 +88,12 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str, proc:
     }
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
     let clone = karo_lane_facts::knobs::clone_of(common);
+    // a word that is no condition is `ends`' to refuse
+    let words = on::parse(&var("ON")).unwrap_or_default();
+    let reason = match on::off_main(&words, &reason, &var("MAIN_OK")) {
+        Ok(said) => said,
+        Err(why) => return reply(String::new(), format!("lane: {why}\n"), 2),
+    };
     let ends = match pool_hold::ends((&clone, common), (&var("ON"), &var("UNTIL")), now) {
         Ok(e) => e,
         Err(why) => return reply(String::new(), format!("lane: {why}\n{USAGE}"), 2),

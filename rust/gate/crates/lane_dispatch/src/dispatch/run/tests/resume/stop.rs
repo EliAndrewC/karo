@@ -156,6 +156,8 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
         ("session", "2999-01-01T00:00Z", "given apart"),
         ("pause", "", "pause is met already"),
         ("", "2026-12-14T08:00Z", "is past"),
+        // Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
+        ("lane:lane-9", "", "waits on main"),
     ] {
         let env = |k: &str| match k {
             "T" => Some("T16".to_owned()),

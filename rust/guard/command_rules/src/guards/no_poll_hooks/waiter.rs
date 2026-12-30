@@ -25,4 +25,4 @@ pub(super) fn backgrounded(cx: &Ctx, ti: &Value) -> Option<Vec<Answer>> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

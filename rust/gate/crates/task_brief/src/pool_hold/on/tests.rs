@@ -24,6 +24,9 @@ fn a_hold_on_a_condition_is_set_added_to_listed_and_refused_where_it_would_hold_
         })
     };
     let why = "its own work";
+    let no = ask("9001 T01", "lane:lane-9", why, "");
+    let named = no.stderr.contains("MAIN_OK=");
+    assert!(no.code == 2 && named, "{}", no.stderr);
     // SC-009: a feature's task and a standalone one alike
     let held = ask("9001 T01 S5", "session", why, "");
     assert_eq!(held.code, 0, "{}", held.stderr);

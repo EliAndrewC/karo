@@ -334,9 +334,15 @@ out=$(owe_cmd stop-pass "$FIX" underway "a cron of this session wakes it") || tr
 rm -f "$TR"
 
 echo "18. make owe refuses a LANDING said in words, which nothing would read (489 T54)"
-rc=0; out=$(owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
-[ "$rc" -eq 2 ] && seen out -qF 'WHEN="landed:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no "a landing in words was owed" "(rc=$rc) $out"
-out=$(owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54")
+# GUARD_EDIT_OK: S3071 - two cases read the new refusal; where the guard that answered is develop's kept one, of other code than the tree's
+# (promotion's check tree compiles none, check-5020), a miss is left to the crate's own tests, which assert the same, and said
+other="$GUARD_LOG_ROOT/other-guard"
+no_new() { if [ -e "$other" ]; then echo "  left    $1: the kept guard, of other code than this tree's, answered"; else no "$1" "$2"; fi; }
+rc=0; out=$(KARO_SUITE_OTHER=$other owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
+[ "$rc" -eq 2 ] && seen out -qF 'WHEN="on-develop:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no_new "a landing in words was owed" "(rc=$rc) $out"
+out=$(KARO_SUITE_OTHER=$other owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54") || true
+# Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
+seen out -qF 'on-develop:490 T54' && seen out -qF 'MAIN_OK=' && ok "...and a wait on main, its form on develop and MAIN_OK named" || no_new "a wait on main was owed" "$out"
 
 echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
 # GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
@@ -362,11 +368,12 @@ rc=0; out=$(owe_cmd owe "$FIX" "" "2026-12-19T02:05" "make task-add F=494" "its 
 # any other the real guard answered and the case wrote its item to the real owed list (526 T43)
 REPO=$(cd "$HERE/../.." && pwd); mkdir -p "$WORLD/own/scripts/hooks"; git -C "$WORLD/own" init -q
 printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/own/scripts/hooks/karo-guard.sh"; chmod +x "$WORLD/own/scripts/hooks/karo-guard.sh"
-out=$(env -u MAKEFLAGS make -s -C "$WORLD/own" -f "$REPO/Makefile" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" 2>&1) || true
-[ "$(tail -n 4 <<< "$out")" = 'n
+out=$(env -u MAKEFLAGS make -s -C "$WORLD/own" -f "$REPO/Makefile" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" MAIN_OK="only main" 2>&1) || true
+[ "$(tail -n 5 <<< "$out")" = 'n
 later
 make task-add TITLE="$(cat /j/t.txt)"
-two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
+two words
+only main' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
 gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
 mkdir -p "$FIX/.settings" "$FIX/specs/open/features/494-x"; mkdir -p "$FIX/.settings" && : > "$FIX/.settings/switches.toml"
 echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x"; gitc add .settings specs; gitc commit -qm "base"; gitc branch staging
