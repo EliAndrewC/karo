@@ -45,9 +45,12 @@ use crate::Reply;
 pub(super) const FIX: [&str; 3] = ["--fix", "--allow-dirty", "--allow-staged"];
 
 // THE LINTS HELD BACK (a knob, its value a guess): clippy lints whose machine fix is not applied, each passed as `-A clippy::<lint>`,
-// so that its suggestion is left to the builder. It is empty, so every machine-applicable suggestion is taken: a wrong one is caught by
-// the batch's next gate like any other edit. A lint belongs here once a gate shows its machine fix wrong.
-pub(super) const HELD_BACK: [&str; 0] = [];
+// so that its suggestion is left to the builder. Every other machine-applicable suggestion is taken: a wrong one is caught by
+// the batch's next gate like any other edit. A lint belongs here once a gate shows its machine fix wrong, as these did, each changing
+// what the code does: `cmp_owned` turns `v.to_string() == o` into `*v == o`, which differs where `v`'s text is not its value (a JSON
+// string has quotes), and `double_ended_iterator_last` turns `.last()` into `.next_back()`, which runs a closure that keeps a state
+// on the last item alone.
+pub(super) const HELD_BACK: [&str; 2] = ["cmp_owned", "double_ended_iterator_last"];
 
 // The words after `--` for a fix pass: each lint of `held` allowed.
 pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
