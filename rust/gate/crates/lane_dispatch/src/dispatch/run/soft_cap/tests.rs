@@ -219,6 +219,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     assert!(!super::passes(&common, &env));
     // a soft cap's pause standing (a session's) passes the key's builders; the GM's own does not
     let z = karo_lane::pool_hold::Pause {
+        start: Vec::new(),
         reason: "the soft cap".to_owned(),
         utc: now.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

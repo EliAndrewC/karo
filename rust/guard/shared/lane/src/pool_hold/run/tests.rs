@@ -192,6 +192,7 @@ fn past_the_cap_the_next_follow_up_is_held_and_the_run_kept() {
 fn the_pause_a_run_lifted_is_kept_with_it() {
     let (_dir, common) = common("lifted");
     let z = super::super::Pause {
+        start: Vec::new(),
         reason: "the GM stopped it".to_owned(),
         utc: "t".to_owned(),
         soft_cap: None,

@@ -133,7 +133,8 @@ pub fn free_pick(common: &Path) -> Vec<String> {
 // [`free_pick`]'s verdict whole, its brief's command with it, from which the lane's runner briefs the run list's pick. It is walked as
 // the RUNNER walks it (`builder_queue::runner_walk_in`): the run list's picks it takes, which the session's offers ([`free_pick`] and
 // [`pick`]) pass over while it lives, are kept. None with no room for a builder, where every pick is refused, or under a pause that
-// holds the runner ([`runner_pause`], `keyed` its argument); a weekly soft cap's pause still lets a lane repair through. Where nothing
+// holds the runner ([`runner_pause`], `keyed` its argument); a weekly soft cap's pause still lets a lane repair through, and the tasks the
+// GM started under it (`karo_lane::pool_hold::start`). Where nothing
 // is ranked, the walk's own verdict says so. Each pick `back` holds back (a run-list task the runner's brief was refused for, in its
 // back-off, `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
 #[must_use]
@@ -153,7 +154,12 @@ pub fn free_verdict_at(
     lights: usize,
     keyed: bool,
 ) -> Option<karo_queue::builder_queue::Verdict> {
-    free_walk(common, Some(back), lights, keyed).map(on_ground)
+    let walk = free_walk(common, Some(back), lights, keyed)?;
+    // what the pause passes over is no ground: it is nearly the whole ranking, and the runner's own brief asks for none
+    if runner_pause(common, keyed).is_some() {
+        return Some(walk.verdict);
+    }
+    Some(on_ground(walk))
 }
 
 // The verdict of the runner's `walk`, its pick [`grounded`] below the picks passed over without a handout refusal, if any: those the
@@ -216,10 +222,11 @@ fn free_walk(
     // A light builder's place is room too, its tree made where none stands.
     let room = rust_room(common, &trees)
         || karo_queue::builder_queue::light::room(common, &trees, lights).is_some();
-    // Under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over.
+    // Under the weekly soft cap's pause the runner's walk goes on for the lane's repairs and the tasks the GM started
+    // under it alone, every other task passed over.
     let pause = runner_pause(common, keyed);
-    let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());
-    if !room || (pause.is_some() && !repairs_only) {
+    let capped = pause.as_ref().filter(|z| z.soft_cap.is_some());
+    if !room || (pause.is_some() && (runner.is_none() || capped.is_none())) {
         return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
@@ -229,7 +236,10 @@ fn free_walk(
         }
         karo_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
-    let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || (repairs_only && !p.repair);
+    let starts = |p: &handout::Pick| {
+        p.repair || capped.is_none_or(|z| karo_lane::pool_hold::start::starts(z, &p.key, &p.tasks))
+    };
+    let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || !starts(p);
     let runner = runner.map(|_| &back as &dyn Fn(&handout::Pick) -> bool);
     let walk = walked(common, &held, &count, runner, lights);
     Some(walk).filter(|w| w.refused.is_none())

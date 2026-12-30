@@ -198,6 +198,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.refused_task_carried`"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/start.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/back.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
@@ -264,6 +268,10 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run/was.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/start.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`"
     },
     {
       "file": "rust/guard/shared/lane/src/tasks_taken.rs",
@@ -416,6 +424,10 @@
     {
       "file": "scripts/make/queue.mk",
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`"
     },
     {
       "file": "scripts/make/tasks.mk",
@@ -633,6 +645,8 @@
     "rust/gate/crates/task_brief/src/pool_hold/on/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on/tests/status_out_of_git.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/run/start.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/run/start/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/tests/prioritize.rs",
     "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
@@ -671,6 +685,8 @@
     "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs",
     "rust/guard/shared/lane/src/pool_hold/run/was.rs",
     "rust/guard/shared/lane/src/pool_hold/run/was/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/start.rs",
+    "rust/guard/shared/lane/src/pool_hold/start/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/tests.rs",
     "rust/guard/shared/lane/src/tasks_taken.rs",
     "rust/guard/shared/lane/src/tasks_taken/tests.rs",
@@ -889,6 +905,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2998"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3083"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3085"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3088"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2173,6 +2201,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2942"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3088"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3941,6 +3973,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.refused_task_carried"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/start.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/start/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
       "rule": "POOL_TREES_KEPT_BUSY.refused_task_carried"
     },
@@ -4107,6 +4147,14 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run/was/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/start.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/start/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/tests.rs",
@@ -4387,6 +4435,10 @@
     {
       "file": "scripts/make/queue.mk",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
     },
     {
       "file": "scripts/make/tasks.mk",

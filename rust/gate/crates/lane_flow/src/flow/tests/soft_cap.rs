@@ -1,5 +1,6 @@
 // The weekly soft cap's pause lets what is under way finish and starts no new task: the runner's walk names no run-list task for a free
-// tree, but a lane repair the promotion owes is still its pick. Under the GM's own pause neither is, and with the pause lifted the repair
+// tree, but a lane repair the promotion owes is still its pick, and so
+// is a task the GM started under the pause. Under the GM's own pause neither is, and with the pause lifted the repair
 // comes first again. With the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still
 // holds all. It asks the runner's pick alone, no outcome of git's, so it stands on `light.rs`'s described repository.
 
@@ -53,6 +54,7 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
     assert_eq!(picked(&w), Some((vec!["T08".to_owned()], false)));
     // the soft cap's pause, at a figure no cap in force passes: the listed task is not offered
     let soft = Pause {
+        start: Vec::new(),
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: now.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {
@@ -64,6 +66,16 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
     };
     pool_hold::pause_as(&w.common, &soft).unwrap();
     assert_eq!(picked(&w), None);
+    // the GM starts it under the pause, and it alone: another name lets nothing through
+    let start = |names: &[&str]| {
+        let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
+        pool_hold::start::change(&w.common, &|to| to.clone_from(&names)).unwrap();
+    };
+    start(&["900 T77"]);
+    assert_eq!(picked(&w), None);
+    start(&["900 T08"]);
+    assert_eq!(picked(&w), Some((vec!["T08".to_owned()], false)));
+    start(&[]);
     // the runner's builders on an API key with budget left, the soft cap's pause holds none of them
     assert_eq!(picked_on(&w, true), Some((vec!["T08".to_owned()], false)));
     // a repair the correctness tier filed is still the runner's

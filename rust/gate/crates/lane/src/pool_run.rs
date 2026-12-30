@@ -1,4 +1,4 @@
-// What `make pool-run` and `make designate` start. It is here and not with the run list's own module
+// What `make pool-run`, `make pool-start` and `make designate` start. It is here and not with the run list's own module
 // (`rust/gate/crates/lane_dispatch/src/dispatch/run.rs`), because only this crate stands above the runner's and can start the
 // runner.
 
@@ -10,11 +10,11 @@ use crate::asks::{Asks, Programs};
 use crate::locks::START_WAIT_S;
 use crate::runner;
 
-// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run` or a `designate` succeeded. Only the
+// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run`, a `pool-start` or a `designate` succeeded. Only the
 // lane's runner sweeps the run list, a hand-in starts it, and it ends by itself when idle ([`crate::locks::LANE_IDLE_S`]).
 // Without this, a run list set while no runner is alive would start nothing until someone briefed a task by hand.
 //
-// The runner is started as a hand-in starts it, and only where a run list stands and the `run-dispatch` knob is `runner`. What the start says follows the verb's
+// The runner is started as a hand-in starts it, and only where a run list stands, or for a `pool-start` its stand-in, and the `run-dispatch` knob is `runner`. What the start says follows the verb's
 // own words, and its failure does not change the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here:
 // it is `karo-gate land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
@@ -25,7 +25,7 @@ pub fn after_verb(verb: &str, done: Reply, cwd: &Path, exe: &Path) -> Reply {
 
 // [`after_verb`] in the clone `asks` names.
 fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
-    if !["pool-run", "designate"].contains(&verb) || done.code != 0 {
+    if !["pool-run", "pool-start", "designate"].contains(&verb) || done.code != 0 {
         return done;
     }
     let Ok(Some(common)) = asks.clone_dir() else {
@@ -33,8 +33,8 @@ fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
     };
     if !(karo_lane::tiers::run_dispatches(&common)
         // a pause that stands beside designated work keeps it unworked, so it starts no runner
-        && (verb == "pool-run" || karo_lane::pool_hold::paused(&common).is_none())
-        && karo_lane::pool_hold::run::read(&common).is_some())
+        && (verb != "designate" || karo_lane::pool_hold::paused(&common).is_none())
+        && (verb == "pool-start" || karo_lane::pool_hold::run::read(&common).is_some()))
     {
         return done;
     }

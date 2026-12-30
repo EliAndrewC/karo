@@ -338,6 +338,7 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
 fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
     let h = held("499-t10-resume", "477 T16; NOT met: its context cap");
     let z = karo_lane::pool_hold::Pause {
+        start: Vec::new(),
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: RUN.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

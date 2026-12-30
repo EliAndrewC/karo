@@ -80,8 +80,24 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     karo_lane::pool_hold::pause(&w.common, "the GM's pause", now).unwrap();
     assert!(sent().is_empty());
     assert!(!next().contains("FIRST"));
-    karo_lane::pool_hold::resume(&w.common).unwrap();
+    // the weekly soft cap's pause holds it too, until the GM starts it under the pause
+    let soft = karo_lane::pool_hold::Pause {
+        start: vec!["900 T02".to_owned()],
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: now.to_owned(),
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
+            account: "s3088-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        }),
+    };
+    karo_lane::pool_hold::pause_as(&w.common, &soft).unwrap();
+    assert!(sent().is_empty());
+    let name_it = |to: &mut Vec<String>| to.push("900 T01".to_owned());
+    karo_lane::pool_hold::start::change(&w.common, &name_it).unwrap();
     let made = sent();
+    karo_lane::pool_hold::resume(&w.common).unwrap();
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], "900 T01");
     assert_eq!(made[0]["cmd"], "make builder-brief T=T01 F=900 KIND=fix");

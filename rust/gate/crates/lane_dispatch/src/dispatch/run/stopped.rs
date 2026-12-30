@@ -24,19 +24,21 @@ pub const BEFORE: &str = "before";
 
 // The next stopped task under `common` to brief again at `at` (epoch seconds, and how long a refused one is held back) as a pick of the
 // sweep, those of `back` passed over: its name and its brief command. One of `back` that still reads as stopped is being briefed beside
-// this one, so its place is counted as taken.
+// this one, so its place is counted as taken. Under the soft cap's pause only a task the GM started is briefed again.
 pub(super) fn pick(
     common: &Path,
     back: &[String],
     (now, retry_s): (f64, f64),
     keyed: bool,
 ) -> Option<(String, String)> {
-    if crate::offer::runner_pause(common, keyed).is_some() {
+    let pause = crate::offer::runner_pause(common, keyed);
+    if pause.as_ref().is_some_and(|z| z.start.is_empty()) {
         return None;
     }
-    let (beside, due): (Vec<_>, Vec<_>) = due_at(common, now, retry_s)
+    let (beside, mut due): (Vec<_>, Vec<_>) = due_at(common, now, retry_s)
         .into_iter()
         .partition(|s| back.contains(&s.name()));
+    due.retain(|s| pause.as_ref().is_none_or(|z| z.start.contains(&s.name())));
     let first = (0..due.len()).find(|&i| places::has(common, &due[i..], &beside))?;
     Some((due[first].name(), due[first].command()))
 }

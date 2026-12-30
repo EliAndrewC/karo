@@ -195,3 +195,13 @@
   that cannot be read, and the command says so. Each lift is a `hold-lifted` line of the pool's log, its tasks and what lifted them.
 - **Rejected**: a check at `make designate` alone: the next caller with an empty list would do the same.
 - **Reopens**: a hold gone from the file with no `hold-lifted` line, or one lifted by a command that did not name it.
+
+## Tasks the GM names started past the soft cap (2026-12-30, S3088, `soft_cap_starts_nothing`)
+
+- **Weighed**: the GM, 2026-12-30: "are you able to tell the scheduler to start individual tasks even if we're above the threshold?". A first attempt
+  at this. By hand it took a hold on all else that could start, the pause lifted, the briefs waited for and the pause set again (S3083 to
+  S3085, 16:11Z that day); while the pause was lifted, one hold forgotten was a task started over the cap.
+- **Taken**: the names kept in the pause's own record, so they end with it, and the runner's walk takes them as it takes a repair.
+- **Rejected**: holding the rest and lifting the pause by one command: a kill between its steps leaves the pool open or the holds standing. A
+  mark on `make prioritize`: that list orders work and names many tasks, none of which the GM meant to start over the cap.
+- **Reopens**: a task started under the soft cap's pause that was neither named nor a repair, or a named one that could start and did not.

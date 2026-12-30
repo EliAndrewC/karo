@@ -247,6 +247,13 @@ fn list(p: &Pool) -> Reply {
             "pool-hold: the pool is PAUSED since {} - {} (make pool-resume ends it)",
             z.utc, z.reason
         );
+        if !z.start.is_empty() {
+            let _ = writeln!(
+                out,
+                "pool-hold: started under it all the same: {} (make pool-start)",
+                z.start.join(", ")
+            );
+        }
     }
     if let Some(f) = pool_hold::filings(common) {
         let _ = writeln!(
@@ -449,6 +456,7 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
         )
     });
     let z = pool_hold::Pause {
+        start: Vec::new(),
         reason,
         utc: utc.to_owned(),
         soft_cap,

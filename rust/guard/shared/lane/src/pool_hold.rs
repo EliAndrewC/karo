@@ -44,6 +44,7 @@
 
 use std::path::{Path, PathBuf};
 
+use serde::Deserialize as _;
 use serde_json::{json, Value};
 
 use karo_base::soft_cap;
@@ -468,6 +469,9 @@ pub struct Pause {
     // reason alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub soft_cap: Option<soft_cap::SoftCap>,
+    // The tasks the runner starts all the same under a soft cap's pause ([`start`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub start: Vec<String>,
 }
 
 // A pause as the hold's file stores it.
@@ -475,6 +479,9 @@ fn pause_value(z: &Pause) -> Value {
     let mut v = json!({"reason": z.reason, "utc": z.utc});
     if let Some(s) = &z.soft_cap {
         v["soft_cap"] = soft_cap::value(s);
+    }
+    if !z.start.is_empty() {
+        v["start"] = json!(z.start);
     }
     v
 }
@@ -485,6 +492,7 @@ pub(crate) fn pause_of(z: &Value) -> Option<Pause> {
         reason: z["reason"].as_str()?.to_owned(),
         utc: z["utc"].as_str().unwrap_or_default().to_owned(),
         soft_cap: soft_cap::of(&z["soft_cap"]),
+        start: Vec::deserialize(&z["start"]).unwrap_or_default(),
     })
 }
 
@@ -555,6 +563,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
         reason: reason.to_owned(),
         utc: utc.to_owned(),
         soft_cap: None,
+        start: Vec::new(),
     };
     pause_as(common, &z)
 }
@@ -565,7 +574,13 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
 // The hold file's path and the write's error, where it cannot be written.
 pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
     let _lists = lock::taken(common)?;
-    write_all(common, Some(z), filings(common).as_ref(), &recorded(common))
+    let z = start::kept(common, z);
+    write_all(
+        common,
+        Some(&z),
+        filings(common).as_ref(),
+        &recorded(common),
+    )
 }
 
 // The pause lifted, the tasks held kept: the pause that stood, none where none did.
@@ -607,6 +622,7 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
         reason: reason.to_owned(),
         utc: utc.to_owned(),
         soft_cap: None,
+        start: Vec::new(),
     };
     write_all(common, stored(common).as_ref(), Some(&f), &recorded(common))
 }
@@ -777,6 +793,7 @@ pub mod log;
 pub mod named;
 pub mod on;
 pub mod run;
+pub mod start;
 
 #[cfg(test)]
 mod tests;

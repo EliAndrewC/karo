@@ -69,6 +69,10 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     designated::change(&common, |was| *was = Some(d)).unwrap();
     pause(&common, "the soft cap", "t").unwrap();
     assert_eq!(ask("designate", ok()), ok());
+    // a task started under that pause has the runner to take it, designated or not
+    let started = ask("pool-start", ok()).stdout;
+    assert!(started.contains("lane: the runner started"), "{started}");
+    assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
     resume(&common).unwrap();
     let started = ask("designate", ok()).stdout;
     assert!(started.contains("lane: the runner started"), "{started}");

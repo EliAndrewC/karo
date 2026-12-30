@@ -406,6 +406,7 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     set(&common, &parse("477 T1").unwrap(), "the GM's go", "t0").unwrap();
     filings_on(&common, "the GM's run", "t0").unwrap();
     let z = Pause {
+        start: Vec::new(),
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: "2026-12-10T00:18:39Z".to_owned(),
         soft_cap: Some(soft_cap::SoftCap {
@@ -437,6 +438,7 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     assert!(filings(&common).is_some());
     // an account caps.json names none of is under the hook's default cap
     let other = Pause {
+        start: Vec::new(),
         soft_cap: Some(soft_cap::SoftCap {
             account: "unnamed".to_owned(),
             usage: 89.0,
@@ -450,6 +452,7 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     assert_eq!(paused_in(&common, None), Some(other));
     // its week reset: it stands no more whatever the cap, said once; before the reset it stands
     let dated = Pause {
+        start: Vec::new(),
         soft_cap: Some(soft_cap::SoftCap {
             account: "acct".to_owned(),
             usage: 99.0,

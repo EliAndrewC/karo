@@ -42,6 +42,13 @@ pool-pause:     ## [project] PAUSE THE POOL while the GM has stopped the run (po
 # PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 pool-resume:    ## [project] END THE POOL'S PAUSE (make pool-pause) and any run list (make pool-run): the pool-idle Stop judges again by the scheduling policy; the tasks filed under either go back to the ranking, named (527 T63) (feature 468 T140, 477 T344)
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" pool-resume
+# PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`
+.PHONY: pool-start
+pool-start: export POOL_START_TASKS = $(TASKS)
+pool-start: export POOL_START_GM = $(GM)
+pool-start: export POOL_START_CLEAR = $(CLEAR)
+pool-start:     ## [project] START THE TASKS THE GM NAMES WHILE THE WEEKLY SOFT CAP'S PAUSE STANDS, and nothing else (S3088): the lane's runner takes them as it takes a repair, the pause standing for all else; each one's hold is lifted, and it joins the designated work or the run list where one stands; what a named task waits on is said, not started; they end with the pause, CLEAR=1 takes them off, and bare it lists each with whether it can start; refused with no pause of the soft cap (make prioritize then), so under the GM's own pause too   TASKS="<F> T<n> [T<n> ...] S<n>" GM="<his words>" | CLEAR=1
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" pool-start
 # PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
 # PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 # PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind

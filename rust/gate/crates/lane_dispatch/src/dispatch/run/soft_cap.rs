@@ -10,8 +10,8 @@
 // session lifted is not written again until a new week, list or cap stands.
 //
 // Under the pause the runner briefs no run-list task (in `crate::offer::free_verdict` the walk passes over every pick but a lane
-// repair). What is running goes on: a builder at work, its resume in its held tree (`super::resume`), the lane repairs and batch
-// fix-ups that promotion and validation owe (`super::super::builder`), and the batches themselves.
+// repair and a task the GM started under the pause, `make pool-start`). What is running goes on: a builder at work, its resume in its
+// held tree (`super::resume`), the lane repairs and batch fix-ups that promotion and validation owe (`super::super::builder`), and the batches themselves.
 //
 // The cap is the login's, so it does not hold builders that run on an API key. Where the knob `builder-account` names a key with
 // budget left ([`keyed`]), the runner writes no pause at the cap, and a soft cap's pause already standing holds none of its
@@ -77,6 +77,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     }
     let reason = karo_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
     let z = Pause {
+        start: Vec::new(),
         reason: reason.clone(),
         utc: now.to_owned(),
         soft_cap: Some(SoftCap {
