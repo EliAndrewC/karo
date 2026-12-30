@@ -151,7 +151,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/hooks/tests.rs",
     "rust/guard/Cargo.toml",
     "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs",
-    "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
     "rust/guard/shared/base/src/transcript/backward.rs",
@@ -513,7 +513,7 @@
       "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
     },
     {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
       "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
     },
     {

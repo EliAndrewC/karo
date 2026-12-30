@@ -100,6 +100,8 @@
     "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+    "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
     "rust/guard/shared/records/src/features/marks.rs",
@@ -323,10 +325,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
       "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
     },
     {
@@ -348,6 +346,30 @@
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
       "rule": "STATIC_RUNS_PER_TASK.whole_task_counted"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+      "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+      "rule": "STATIC_RUNS_PER_TASK.foreground_closing_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+      "rule": "STATIC_RUNS_PER_TASK.reached_runs_counted"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
+      "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
+      "rule": "STATIC_RUNS_PER_TASK.count_from_landing"
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",

@@ -137,3 +137,12 @@
   feature is held for) out of `status.rs`; `tests/decide.rs` and `bundle/tests/carried.rs` out of the two test files. No item changed.
 - **Rejected**: a cut at the bar alone, which leaves the next task's lines to refuse.
 - **Reopens**: one of the ten files is past 1,000 lines again.
+
+## Five guard and suite files split (2026-12-30, S3146)
+
+- **Weighed**: `over_bar_refused` served, not changed: the files `make static` named on develop on 2026-12-30, against leaving them to
+  the next promotion's refusal.
+- **Taken**: `guard_writes.rs`, `readme_hooks/tests.rs`, `static_runs_hooks/tests.rs` and `review_round_hooks.rs` cut into child
+  modules by what is used together, and the fakes of `test-karo-gate.5.sh` moved to `karo-gate-fakes.sh`. No function or test changed.
+- **Rejected**: a new shard for the shell suite, 10 lines over: it would copy the whole set-up to move one section.
+- **Reopens**: one of the five is past 1,000 lines again.

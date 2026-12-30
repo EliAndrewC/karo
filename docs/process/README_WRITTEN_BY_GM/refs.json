@@ -136,6 +136,8 @@
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs",
     "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/hooks/src/brought.rs",
     "rust/guard/shared/hooks/src/brought/tests.rs",
@@ -425,10 +427,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
-      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
       "rule": "README_WRITTEN_BY_GM.readme_refused"
     },
     {
@@ -437,6 +435,34 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs",
+      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
     },
     {

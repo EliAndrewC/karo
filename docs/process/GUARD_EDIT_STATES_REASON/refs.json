@@ -245,6 +245,8 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/escape/edit.rs",
@@ -1437,14 +1439,26 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
-      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
       "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
