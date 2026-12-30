@@ -1731,6 +1731,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "specs/open/features/532-factory-own-project/renaming.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "tests/hooks/test-karo-gate.1.sh"
     },
     {
