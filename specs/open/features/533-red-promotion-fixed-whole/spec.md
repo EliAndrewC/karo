@@ -81,8 +81,9 @@ The GM: "probably assembled from maybe a combination of other checklists", and "
 - **SC-001** (FR-001, FR-007, FR-012): Over the first 20 red promotions (GUESS), the lane's log shows no run of a part of a set, no change
   ejected by the runner, and no second promotion of a fixed tree.
 - **SC-002** (FR-005, FR-006, FR-008, FR-013): Over the same 20, the middle time from a red to the whole failed batch on `develop` is at
-  most half an hour (GUESS, a target, to be set below the "before" once that is measured). The "before" is the same time under today's process, from the lane's log, and measuring it is the first task: the figure
-  in `agreed.md` runs only to the next promotion of anything, so it is no like comparison. Both figures go to the GM either way.
+  most half an hour (GUESS, a target). The "before", measured 2026-12-30 from the lane's log (`research.md` R1): over 258 red promotions
+  since 2026-12-16 the middle time was 40.4 minutes and the 90th percentile 196.8, none still short of `develop` (observed 2026-12-30, method: `whole.py` over the lane's log). The first 20 after the switch are
+  measured by the same command (`whole.py`), and both figures go to the GM either way.
 - **SC-003** (FR-002, FR-003, FR-005, FR-009, FR-010, FR-011): Tests show each of: a builder started at the red, on the newest `staging`; its fix;
   a commit taken out; a conflict on the way back into `staging`; a hand-in during a fix-up, left for the next promotion.
 
@@ -108,3 +109,4 @@ Ours, not the GM's words, each the simpler route:
 - 2026-12-30, round 1: FAITHFUL, 2 mended (today's middle over all reds, since replaced in SC-002 by a "before" to be measured from the red to the whole batch on
   `develop`; the list of process decisions).
 - 2026-12-30, the amendment at the work's start, round 1: FAITHFUL, 2 mended (`agreed.md`'s withdrawn guess; round 1's replaced mend).
+- 2026-12-30, amendment by T05: SC-002 records the measured "before"; the target stays half an hour, a GUESS, below it.
