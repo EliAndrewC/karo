@@ -97,3 +97,19 @@
   - `measurements/results/2026-12-30T17-00-00Z/`: 0 of 10 such lapses missed where the prompt before missed 7; no serious one of 63 missed; 25% of the messages
     held were held wrongly against 23%.
 - **Reopens**: over a third of the messages held found wrong by one who did not write them, or the GM asking what will catch a lapse the next time.
+
+## The complaint of the TTT breakdown not shown has a number, the asks not met (2026-12-30, S3019)
+
+- **Weighed**: a first attempt. The GM: "Like, why am I not seeing this here?" The runs of `make ttt`, or the asks and what the session wrote to them.
+- **Taken**: `complaint_proved` served: `make ttt-shown`, the asks not met; WORK, the asks. Each is judged by what the GM wanted at that time: a bullet a step on their screen to
+  2026-12-30T19:10Z, since then the link to the page of `make ttt`, whose steps come to the task's turns and time.
+- **Taken**: a bullet of several steps is told by the times in it or by the steps of the record it covers, never by the word "then", which a rewording passes.
+- **Taken**: a list on the screen must tell every step of the page of `make ttt` that has the task, by the page's words, and come to its time.
+- **Taken**: beside the figure, not in it: lists shown unasked, asks for later that wait, messages a program cannot tell, pages that are gone, and what the GM said against a shown report.
+- **Rejected**: runs of `make ttt`: it had run for an ask that was answered with tables.
+- **Rejected**: eight steps in ten as enough of a list, since the page of another version cuts them otherwise: two short steps could go unseen. The list is held to the page nearest to it.
+- **Rejected**: lists shown unasked as a miss: they are no ask.
+- **Rejected**: the link as enough for every hour: the answers that were complained of held a path or a link.
+- **Measurements**: measured 2026-12-30 by `make ttt-shown` over the 6, 12 and 24 hours to 2026-12-30T04:49:36Z: 2 of 2, 3 of 4 and 4 of 5 asks not met; over the 12 and 24 to
+  16:08:46Z: 6 of 6 and 8 of 9. By hand 2 of 2 since the form was approved; the others are of 2026-12-29T16:13Z to 17:27Z, before it was.
+- **Reopens**: a way found to lower the figure with the GM not shown the report, or the GM raising it again while it stands within its bar.

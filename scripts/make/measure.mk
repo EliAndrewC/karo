@@ -243,6 +243,10 @@ messages-held: ## [project] each hook that fired at a message the session had se
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog messages-held
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+ttt-shown:     ## [project] the GM's asks for the breakdown of the tasks' time and how each was answered: since 2026-12-30T19:10Z met by the link to a page of make ttt whose steps are all there, one a bullet, with no lists on the screen, before it by such lists; a line an ask, met or why not, with what the GM then said against it, those that wait for later, the lists shown unasked, the messages it cannot tell printed whole, then `NUMBER <asks not met> WORK <asks>` (S3019)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog ttt-shown
+
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog passed-over
 

@@ -865,5 +865,13 @@ pub fn messages_held_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, no
     turns::objected::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `karo-gate lane watchdog ttt-shown` (`make ttt-shown SINCE= [UNTIL=]`): the GM's asks for the breakdown of the tasks' time, met or not
+// ([`turns::asked`]).
+#[must_use]
+pub fn ttt_shown_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    turns::asked::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 #[cfg(test)]
 mod tests;

@@ -78,6 +78,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/once.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -468,6 +472,10 @@
     {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     }
   ],
   "named_by": [
@@ -553,6 +561,9 @@
     "rust/gate/crates/lane_watch/src/passed_over/tests.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/asked/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
+    "rust/gate/crates/lane_watch/src/turns/asked/told/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/drawn/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/objected/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/once.rs",
@@ -682,6 +693,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2960"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3019"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1357,6 +1372,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3100"
     },
     {
@@ -1923,6 +1942,18 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked/told/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

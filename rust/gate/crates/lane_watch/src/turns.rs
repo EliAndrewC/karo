@@ -40,6 +40,7 @@ use serde_json::{json, Value};
 
 use crate::watchdog::reply;
 
+pub mod asked;
 mod bought;
 pub mod drawn;
 pub mod objected;

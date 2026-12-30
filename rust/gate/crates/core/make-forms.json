@@ -22,6 +22,7 @@
     "lane work-price",
     "lane wait",
     "lane watchdog messages-held",
+    "lane watchdog ttt-shown",
     "lane watchdog passed-over",
     "lane watchdog report",
     "lane watchdog screen-drawn",
