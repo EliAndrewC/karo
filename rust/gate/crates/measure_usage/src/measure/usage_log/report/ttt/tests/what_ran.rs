@@ -1,0 +1,400 @@
+// A command of several parts, a wait, a stopped check or a hand-in told as what ran in it, with the seconds that it took.
+
+use super::super::told::heading;
+use super::*;
+
+// THE FAULT OF 2026-12-30 (S3059): 2 min 22 s of S2749 told as "in steps that no log names", its own timing before and after a `make`.
+// Catches what a command ran beside its `make` laid to no step, and the `make`'s own seconds laid to that run.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn what_ran_beside_a_make_is_told_as_that_run() {
+    let agent = |command: &str| Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 100.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(0.0, 100.0, "Bash", command)],
+    };
+    let step = |a: f64, b: f64| Step {
+        span: (a, b),
+        step: "test".to_owned(),
+        make: "rust-test".to_owned(),
+        ..Step::default()
+    };
+    let steps = [step(70.0, 80.0), step(85.0, 90.0)];
+    let told = story::stretches(
+        &agent("perf stat x; make rust-test"),
+        &steps.each_ref(),
+        &[],
+        (&Scripts::new(), &Helps::new()),
+    );
+    let of = |row: &str| (told[0].rows[row], told[0].plain[row].as_str());
+    let between = "between \"running the tests\" and \"running the tests\"";
+    assert_eq!(
+        of("timing how long the program takes (`perf`)"),
+        (80.0, "timing how long the program takes")
+    );
+    assert_eq!(of(between), (5.0, "running tests"));
+    assert_eq!(told[0].unnamed, 5.0);
+    // a step's own row is told by its `make`
+    let odd = Step {
+        step: "odd".to_owned(),
+        ..step(0.0, 100.0)
+    };
+    let told = story::stretches(
+        &agent("make rust-test"),
+        &[&odd],
+        &[],
+        (&Scripts::new(), &Helps::new()),
+    );
+    assert_eq!(
+        told[0].plain["running `make rust-test`, its part `odd`"],
+        "running tests"
+    );
+    let told = story::stretches(
+        &agent("make rust-test"),
+        &steps.each_ref(),
+        &[],
+        (&Scripts::new(), &Helps::new()),
+    );
+    assert_eq!(told[0].unnamed, 85.0);
+}
+
+// THE FAULT OF 2026-12-29 (S3017): `saving the edits` told of S2715's trial builds for 2 min 8 s and of F532.T48's waits for 4 min 32 s.
+// Catches a run or a wait told as the edit that stands before it in the command, and an edit told as a run.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
+    let trial = "cat > $K/t.sh <<'E'\nx; y\nE\nps aux | grep \"a; b\"; (cd $K; ./t.sh cold 3 2>&1; echo x) &\ntimeout 110 tail --pid=$! -f /dev/null; cat out";
+    let edit = "python3 - <<'E'\nopen(p,'w').write(s)\nE\n";
+    let wait = format!("{edit}tail --pid=$(fuser log) -f /dev/null");
+    let slept = "waiting for a run started earlier to end";
+    for (command, took, kind, told) in [
+        (trial, 128.0, Kind::Own, "running `./t.sh cold 3`"),
+        (&wait, 153.0, Kind::Wait, slept),
+        (
+            "sed -i s/a/b/ a.rs; sleep 95; tail -1 log",
+            95.0,
+            Kind::Wait,
+            slept,
+        ),
+        ("timeout 100 tail -f /dev/null", 100.0, Kind::Wait, slept),
+        (
+            "sed -i s/a/b/ a.rs; ./trial 'x|y'",
+            60.0,
+            Kind::Own,
+            "running `./trial 'x|y'`",
+        ),
+        (
+            edit,
+            21.0,
+            Kind::Own,
+            "running a program written out in the command",
+        ),
+        (
+            "sed -i s/a/b/ a.rs; git diff",
+            9.0,
+            Kind::Own,
+            "running `sed -i s/a/b/ a.rs; git diff`",
+        ),
+        (
+            "sed -i s/a/b/ a.rs; sleep 1",
+            1.0,
+            Kind::Write,
+            "saving the edits",
+        ),
+        (edit, 0.2, Kind::Write, "saving the edits"),
+        ("$K/trial.sh 3", 128.0, Kind::Own, "running `$K/trial.sh 3`"),
+        ("cat a | wc", 9.0, Kind::Read, "reading and searching files"),
+    ] {
+        let call = at(0.0, took, "Bash", command);
+        let got = (calls::kind(&call), calls::told(&call));
+        assert_eq!(got, (kind, told.to_owned()), "{command}");
+    }
+}
+
+// Catches the minutes of a call told as those of the edit made beside it, and an edit alone that lost its name.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_run_beside_an_edit_is_told_as_the_run() {
+    let edit = |to: f64| at(10.0, to, "Edit", "src/a.rs");
+    let of = |calls: Vec<Call>| {
+        let agent = Agent {
+            head: Head::Other,
+            kind: String::new(),
+            sid: String::new(),
+            turns: vec![Turn {
+                to: 100.0,
+                ..Turn::default()
+            }],
+            calls,
+        };
+        let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
+        let each = told.iter().map(|s| (s.kind, s.rows.clone()));
+        each.collect::<Vec<_>>()
+    };
+    let got = of(vec![edit(100.0), at(10.0, 100.0, "Bash", "python3 a.py")]);
+    assert_eq!((got[0].0, got[1].0), (Kind::Write, Kind::Own));
+    assert_eq!(got[0].1["writing a.rs"], 10.0);
+    assert_eq!(got[1].1["working out figures with a script (`a.py`)"], 90.0);
+    let got = of(vec![edit(100.0), at(10.0, 11.0, "Bash", "ls")]);
+    assert_eq!(
+        got[0].1["reading and searching files beside saving the edits"],
+        90.0
+    );
+}
+
+// THE FAULT OF 2026-12-30 (S3061): "waiting for a run to end", 50 s of S2749, with no word of which run.
+// Catches a wait told by itself, or laid to another run than the one whose output it names.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_wait_is_told_as_the_run_that_it_was_for() {
+    let slept = "until grep -q x log; do sleep 3; done";
+    let named = "timeout 100 bash -c 'until grep -q x /t/tasks/b1x.output; do sleep 3; done'";
+    let runs = [
+        (
+            "cargo build",
+            "Command running in background with ID: b1x.",
+            false,
+        ),
+        ("find . -name x", "moved to the background (ID: b2y)", false),
+        (named, "", false),
+        (slept, "", false),
+        (
+            "tail --pid=$(pgrep -f \"[w]ait-reply FORM=plan-review\") -f /dev/null",
+            "",
+            false,
+        ),
+        ("Edit|src/a.rs", "", false),
+        ("Edit|docs/a.md", "", false),
+        ("make quick", "", false),
+        ("tail --pid=3 -f /dev/null", "", false),
+    ];
+    let build = "compiling a trial copy of the code";
+    let search = "searching the files";
+    let want = [build, search, build, search, "waiting for the plan review"];
+    let got = steps_of(&runs[..5], &[]);
+    assert_eq!(got, want);
+    let got = steps_of(&runs[5..], &[]);
+    assert_eq!(
+        got.last().unwrap(),
+        "waiting for a run started earlier to end"
+    );
+    let alone = "waiting for a run started earlier to end";
+    assert_eq!(steps_of(&[(slept, "", false)], &[]), [alone]);
+    // a task of documents alone, and one read, checked and read again
+    let got = steps_of(&[("Edit|docs/a.md", "", false), ("ls", "", false)], &[]);
+    assert_eq!(got[0], "writing the documents");
+}
+
+// THE FAULT OF 2026-12-30 (S3101): "checking the form of the documents and comments; stopped by a fault before compiling", five bullets of S2431 and S2457 of
+// 07:20Z to 07:50Z, each with the check that stopped it named in its answer.
+// Catches a stopped check told without what stopped it, a green line of a check read as its red, a guard's refusal told as a check's finding,
+// and the edits after that refusal told as mending what the checks found.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_stopped_check_says_what_stopped_it() {
+    let test = "make builder-checks CRATE=rust/a";
+    let end = "builder-checks: stopped before compiling - no test has run";
+    let ended = |answer: &str| {
+        let got = steps_of(&[(test, answer, true)], &[]);
+        let said = got[0].strip_prefix("running the project's checks; ");
+        said.unwrap_or_else(|| panic!("{got:?}")).to_owned()
+    };
+    let idents = "check-process-idents: 1 problem(s) in the delta's 30 file(s)";
+    let size = "md-size: docs/a.md is 9,001 bytes, over the 9,000-byte bar";
+    let form = "check-comment-form: 2 line(s) this change wrote open with `///`";
+    let green = "check-process-idents: no problem in the delta's 3 file(s)\ncheck-make-lists: 1 make file(s) changed, each target added stands in its list";
+    for (lines, want) in [
+        (vec![idents], "stopped: a comment or a test names a process rule wrongly, or not at all"),
+        (
+            vec![size, idents],
+            "stopped: a comment or a test names a process rule wrongly, or not at all and a page is too long",
+        ),
+        (
+            vec![size, idents, form],
+            "stopped: a comment or a test names a process rule wrongly, or not at all and 2 more faults",
+        ),
+        (
+            vec![green],
+            "stopped before compiling, by what is not shown",
+        ),
+    ] {
+        assert_eq!(ended(&format!("{}\n{end}", lines.join("\n"))), want);
+    }
+    for (answer, want) in [
+        (
+            "Exit code 143\nTerminated",
+            "stopped: it ran past its time limit",
+        ),
+        (
+            "PreToolUse:Bash hook error: [x]: BLOCKED (discard): no",
+            "stopped: a guard refused the command",
+        ),
+        ("Traceback", "its command ended in an error"),
+        (
+            "meets-staging: refused before compiling - this work conflicts with staging's tip 1a",
+            "stopped: it conflicts with others' changes",
+        ),
+    ] {
+        assert_eq!(ended(answer), want);
+    }
+    let after = |answer: &str| {
+        let edit = ("Edit|src/a.rs", "", false);
+        steps_of(&[edit, (test, answer, true), edit], &[])[2].clone()
+    };
+    assert_eq!(after(idents), "fixing what the checks found");
+    assert_eq!(after("Exit code 143"), "more of the change");
+}
+
+// Catches a command given the seconds of what ran in its call, one told as failing to log, and a gap whose make ran something beside it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
+    let agent = |command: &str| Agent {
+        kind: "karo-builder".to_owned(),
+        head: Head::Other,
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 100.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(0.0, 100.0, "Bash", command)],
+    };
+    let step = |a: f64, b: f64, make: &str| Step {
+        span: (a, b),
+        step: "run".to_owned(),
+        make: make.to_owned(),
+        ..Step::default()
+    };
+    let told = |command: &str, steps: &[Step]| {
+        let steps: Vec<&Step> = steps.iter().collect();
+        let words = (&Scripts::new(), &Helps::new());
+        let mut told = story::stretches(&agent(command), &steps, &[], words);
+        let one = told.remove(0);
+        let rows: Vec<_> = one.rows.into_iter().filter(|r| r.1 > 0.0).collect();
+        (rows, one.unnamed)
+    };
+    let row = |name: &str, secs: f64| (name.to_owned(), secs);
+    let script = "working out figures with a script (`t.py`)";
+    let waited = "waiting for something else to end";
+    // no line of any: the program or the wait beside the make, and else the make itself, none of it unknown
+    let quiet = |command: &str| told(command, &[]);
+    assert_eq!(
+        quiet("make how-sure; python3 t.py"),
+        (vec![row(script, 100.0)], 0.0)
+    );
+    assert_eq!(
+        quiet("make how-sure; wait 7"),
+        (vec![row(waited, 100.0)], 0.0)
+    );
+    assert_eq!(
+        quiet("make how-sure"),
+        (
+            vec![row(
+                "asking how sure the comparison of two measurements is (`make how-sure`)",
+                100.0
+            )],
+            0.0
+        )
+    );
+    // each by its own line, and between two commands what ran there
+    let two = [step(0.0, 10.0, "settled"), step(90.0, 100.0, "how-sure")];
+    let made = [
+        row(
+            "asking how sure the comparison of two measurements is (`make how-sure`)",
+            10.0,
+        ),
+        row("looking up what was decided before (`make settled`)", 10.0),
+    ];
+    let got = told("make settled; python3 t.py; make how-sure", &two);
+    assert_eq!(got, ([&made[..], &[row(script, 80.0)]].concat(), 0.0));
+    let got = told("make settled; make how-sure", &two);
+    let gap = row("between \"looking up what was decided before (`make settled`)\" and \"asking how sure the comparison of two measurements is (`make how-sure`)\"", 80.0);
+    assert_eq!(got, (vec![made[0].clone(), gap, made[1].clone()], 80.0));
+}
+
+// THE GM, 2026-12-30, of "40.1 s: only waiting" and "sleeping till something else ended": "I have no idea what any of this means, but it sounds bad".
+// Catches a wait on the page that does not say what it waited for, and the machine's figures of one builder given as the task's.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
+    let answers = Answers::from([("c0".to_owned(), ("running in background".to_owned(), false))]);
+    let one = Call {
+        id: "c0".to_owned(),
+        ..at(0.0, 5.0, "Bash", "cargo build")
+    };
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 20.0,
+            ..Turn::default()
+        }],
+        calls: vec![one, at(10.0, 20.0, "Bash", "tail --pid=3 -f /dev/null")],
+    };
+    let mut teller = parts::Teller::new(true, &answers);
+    let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
+    let said: Vec<String> = told.iter().map(|s| heading(s, &teller.steps(s))).collect();
+    let waited = "waiting for a run started earlier to end: compiling a trial copy of the code";
+    assert_eq!(said, ["compiling a trial copy of the code", waited]);
+    let w = known();
+    let machine = machine::Machine::read(&w.common(), 0.0);
+    let from = secs(T0);
+    let (first, second) = ((from - 15.0, from + 5.0), (from + 35.0, from + 45.0));
+    let got = machine.told((first.0, second.1), &[first, second]);
+    let want =
+        "15 programs at a time ran or waited to run, on 22 cores (builder 1: 10, builder 2: 20)";
+    assert_eq!(got[0], want);
+}
+
+// S3108's plan review: S2457's hand-in, asked by the builder's own script, was told as "going through the history", and the task as handed in in 0 s.
+// Catches a script told by a word of its text and not by the makes that it asks for; its hand-in told as other work; and a later command
+// told as a hand-in that began before it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_hand_in_by_a_script_is_told_as_one() {
+    let wrote = "cat > /tmp/handin.sh <<'E'\nset -e\nmake builder-checks\nmake builder-done T=S1 GUARD='git grep says so'\nE\nbash /tmp/handin.sh";
+    let calls = vec![
+        at(10.0, 20.0, "Bash", wrote),
+        at(30.0, 40.0, "Bash", "python3 /tmp/x.py"),
+    ];
+    let scripts = calls::scripts(&calls);
+    assert_eq!(
+        why::why(&calls[0], (&scripts, &Helps::new())),
+        "running the checks and handing in"
+    );
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 50.0,
+            ..Turn::default()
+        }],
+        calls: calls.clone(),
+    };
+    let step = |a: f64, b: f64| Step {
+        span: (a, b),
+        step: "commit".to_owned(),
+        make: "builder-done".to_owned(),
+        run: Some(7),
+        ..Step::default()
+    };
+    // it goes on past its call
+    let steps = [step(12.0, 19.0), step(19.0, 33.0)];
+    let told = story::stretches(&agent, &steps.each_ref(), &[], (&scripts, &Helps::new()));
+    let kinds: Vec<(Kind, f64)> = told.iter().map(|s| (s.kind, s.secs())).collect();
+    assert_eq!(
+        kinds,
+        [
+            (Kind::HandIn, 20.0),
+            (Kind::Own, 20.0),
+            (Kind::Report, 10.0)
+        ]
+    );
+}

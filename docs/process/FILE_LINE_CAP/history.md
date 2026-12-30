@@ -100,3 +100,13 @@
 - **Rejected**: the clone's own commit judged, as the markdown bar is: two sides may each add to a file and pass the bar only merged.
   A builder's hand-in asked as well: it leaves lint to the batch's fix-up.
 - **Reopens**: a filing refused for a file whose length another's work on `staging` made.
+
+## The usage reports split (2026-12-30, S3068)
+
+- **Weighed**: `over_bar_refused` served, not changed: the two files S3068 names split, against `ttt.rs` too, past the bar in the
+  same directory with no open task holding it for its size.
+- **Taken**: all three, by what the code is for: the week's table out of `report.rs`, the full report's words out of `ttt.rs`, and
+  its tests by what they ask. No test or line of a report is changed.
+- **Rejected**: a cut at the bar alone: over ten tasks changed these files in two days, and `tests.rs` more than doubled between the
+  filing and the split.
+- **Reopens**: one of the three is past 1,000 lines again.

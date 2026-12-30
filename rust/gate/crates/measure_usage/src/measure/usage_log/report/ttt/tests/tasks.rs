@@ -1,0 +1,369 @@
+// The report of whole tasks: its table, each builder, what it lacks and says so of, the page it is, and few tasks told by number.
+
+use super::*;
+
+// Catches a second told twice or lost, a row called other, a compile taken for reading, a crate fetched told as compiled, a gap with no place,
+// a step of another run added to the one it ran beside, and a turn or a step that could go with others not told.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
+    let got = known().full(&some_sizes);
+    let want = "\
+2 min 30 s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+
+> a tool, made faster: and more words
+
+What it took:
+
+* 10 turns of the model: 9 of the task's builders, told below, and 1 of the reviewers they started
+* 3.00 million tokens
+* 1.00 points of the week
+* 2 compiles
+* 4 crates compiled
+* 1 crate taken ready-made from the shared cache
+* 1 test run
+* 15 programs at a time ran or waited to run, on 22 cores
+* 10.0 GB of memory was in use
+* 30% of the time some program waited for the processor
+* 0.5% of the time every program waited for the disk
+* the processor ran at 1.5 GHz
+
+What happened, in order:
+
+* **18.0 s: reading the task and the code** (3 turns)
+  * 9.0 s: deciding what to read
+  * 9.0 s: reading and searching files
+* **1 min 27 s: first version of the change, then compiling and running 12 tests** (2 turns, 1 compile, 1 test run)
+  * 27.0 s: first version of the change
+    * 22.0 s: writing a.rs
+    * 4.0 s: writing the edits
+    * 1.0 s: saving the edits
+  * 1 min 0 s: compiling and running 12 tests
+    * 1 min 0 s, side by side:
+      * 1 min 0 s: the builder's own work, one thing after another:
+        * 30.0 s: compiling
+        * 8.0 s: running the tests
+        * 7.0 s: starting or stopping the shared compile cache
+        * 5.0 s: waiting for a turn to compile (only so many compiles run at once)
+        * 3.0 s: saving this command's result, to reuse if it is run again on unchanged code
+        * 2.0 s: after \"saving this command's result, to reuse if it is run again on unchanged code\": the command's answer returning to the builder
+        * 2.0 s: before \"checking for a saved result of this same command on unchanged code\": the edits saved and starting the `make` command
+        * 1.0 s: checking for a saved result of this same command on unchanged code
+        * 2.0 s: 1 short gap between them
+      * 2.0 s: formatting
+    * `make rust-test`: 12 tests ran
+* **23.0 s: compiling the code (it found faults)** (1 turn, 1 compile)
+  * 20.0 s, side by side:
+    * 20.0 s: the builder's own work, one thing after another:
+      * 10.0 s: compiling
+      * 4.0 s, side by side:
+        * 3.0 s: looking for Rust files that nothing uses
+        * 2.0 s: formatting
+      * 3.0 s: after \"compiling\": the command's answer returning to the builder
+      * 2.0 s: before \"formatting\": starting the `make` command
+      * 1.0 s: 1 short gap between them
+    * 10.0 s: the agent `plan-review`, 1 turn in all
+  * 3.0 s: writing the command that starts the tests or checks
+  * `make builder-checks` came back red after 20.0 s: FAILED: one test
+* **4.0 s: running the project's checks (this code was tested before, so no test ran)** (1 turn)
+  * 2.0 s: running `make builder-checks`, its part `part`
+  * 2.0 s: writing the command that starts the tests or checks
+  * `make builder-checks`: no test ran: builder-checks: kept output, already green
+* **8.0 s: handing in** (1 turn)
+  * 3.0 s: applying the change to the newest staging code
+  * 3.0 s: committing
+  * 2.0 s: writing the commit message and the command that hands in
+  * `make builder-done` was cut off at its time limit after 6.0 s; its check went on
+* **10.0 s: the report and the final message** (1 turn)
+  * 10.0 s, side by side:
+    * 10.0 s: writing the report and the final message
+    * 2.0 s: starting the program that promotes staging to develop
+
+Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
+
+* turn 3: reading `other.md`
+* turn 5: running tests
+* the others had to wait for the turn before:
+  * turn 2: reading `one_file.md`; it waited for a name that the turn before first showed
+  * turn 4: writing a.rs; it waited for what it had read
+  * turn 6: running the checks; it waited for the end of `make rust-test`
+  * turn 7: running the checks; it waited for the answer of `make builder-checks`, which had failed
+  * turn 8: handing in; it waited for the end of `make builder-checks`
+
+Small steps of a command that ran alone, and could have run beside others:
+
+* 1.0 s: formatting
+* 2.0 s: looking for Rust files that nothing uses
+* the others had to wait for something:
+  * 3.0 s: applying the change to the newest staging code; it waits for the check that the task may be handed in
+";
+    let told = section(&got, "2 min 30 s: F494.T1");
+    assert!(told.starts_with(want), "{told}");
+    assert!(told.contains(
+        "\n  * 2.0 s: running `make builder-checks`, its part `part`; what it waits for is not known\n"
+    ));
+    assert!(!told.contains("other categor") && !told.contains(": other"));
+    // of 150 s, 6 in the first check and 6 in the second
+    assert!(got.ends_with(
+        "\nKnown only by what came before and after it: 8.0% of the told tasks' time, 12.0 s.\n"
+    ));
+}
+
+// Catches one task's figure in another's column, a needless row lost, and a task with no transcript told as one that
+// compiled nothing.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
+    let w = known();
+    let got = w.full(&some_sizes);
+    for want in [
+        "# TTT: the time, turns and tokens of the 3 tasks finished 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n",
+        "in no figure below (`make usage-fill`): F494.T3.\n",
+        "are of the tasks whose builder's transcript is found, 1 of 2.\n",
+        "| each task | F494.T1 | F494.T2 |\n|---|---|---|\n| time | 2 min 30 s | 9 min 0 s |\n",
+        "| tokens, millions | 3.00 | 6.00 |\n| points of the week | 1.00 | 2.00 |\n| compiles | 2 | - |\n",
+        "| crates compiled, a crate twice counted twice | 4 | - |\n| crates taken ready-made from the shared cache | 1 | - |\n",
+        "| handing in | 8.0 s | - |\n| reading and writing code | 45.0 s | - |\n",
+        "| lines of code | 30 | - |\n| lines of tests | 40 | - |\n| lines not code | 5 | - |\n",
+        "| CHANGED UNDER: crates compiled again, a library under them having changed | 3 | - |\n| CHANGED UNDER: time compiling them, each crate's own added up | 9.0 s |",
+        "| NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged | 1 | - |\n| NEEDLESS: time compiling them again, each crate's own added up | 35.0 s |",
+        "not found in the shared cache (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder had compiled, each crate's own added up | 0.5 s |",
+        "## 2 min 30 s: F494.T1 (",
+        "## 9 min 0 s: F494.T2 (its commits not found)\n\nWhat it took:\n\n* 5 turns of the model\n* 6.00 million tokens\n* 2.00 points of the week\n\n\
+         No transcript of its builder is found, so it cannot be told.\n",
+    ] {
+        assert!(got.contains(want), "{want}\n{got}");
+    }
+    // no build in the logs: no needless row
+    put(&w.common().join("karo-events/494.jsonl"), "");
+    let got = w.full(&some_sizes);
+    assert!(
+        got.contains("| crates changed | 2 | - |")
+            && !got.contains("| compiles |")
+            && !got.contains("NEEDLESS")
+    );
+    assert!(!got.contains("CHANGED UNDER"));
+}
+
+// Catches a task that two builders worked told as one, a clock that does not fit the log's with no word of it, and a check whose tests
+// are guessed.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
+    let got = two_builders().full(&no_sizes);
+    let told = section(&got, "1 min 52 s: F494.T4 (its commits not found)");
+    for want in [
+        "\n* how busy the machine was: no sample of it was kept\n\nWhat happened",
+        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: working out figures with a script (`x.py`)\n    * 2.0 s: starting the reviewer\n",
+        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
+        "\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: writing a.md\n",
+        "* **15.0 s: waiting for a run started earlier to end** (1 turn)\n  * 10.0 s: writing a command that waits for a run to end\n  * 5.0 s: waiting for a run started earlier to end\n",
+        "  * 10.0 s: waiting for the plan review\n",
+        "  * `make static`: tests ran; what the command showed its builder does not say how many\n",
+        "  * `make hooks-test`: no test ran, and what the command showed its builder does not say why\n",
+        "  * 2.0 s: writing the report and the final message\n  * 1.0 s: saving the edits\n",
+        "  * 3.0 s: writing the final report and the hand-in's command\n",
+        "in one command: 0 of 1 (by rule: they use nothing that its answer first showed)\n\n* the others had to wait for the turn before:\n  * turn 2: filing a task; it waited for the end of the command before\n",
+    ] {
+        assert!(told.contains(want), "{want}\n{told}");
+    }
+    assert!(!told.contains("`make quick`:"), "{told}");
+}
+
+// Catches a stretch of time that holds no task, or that runs backward, answered with a table of nothing; and a failure told as a report.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn what_cannot_be_told_is_said_with_its_reason() {
+    let w = World::new(&["T1"], &[]);
+    let got = w.ask(&[], &no_sizes);
+    assert!(
+        got.code == 0
+            && got
+                .stdout
+                .ends_with("(`make usage-fill`): F494.T1.\n\nNo task to tell.\n")
+    );
+    let (now, early) = (utc(NOW), utc(NOW - 9000));
+    for (args, code, why) in [
+        (&["--nope"][..], 2, "usage: karo-gate measure ttt "),
+        (&["--since", "xh"], 1, "<N>h or an ISO time"),
+        (&["--since", "soon"], 1, "Invalid isoformat"),
+        (&["--until", "soon"], 1, "Invalid isoformat"),
+        (
+            &["--since", &now, "--until", &early],
+            1,
+            "is not before its end",
+        ),
+    ] {
+        let got = w.ask(args, &no_sizes);
+        assert_eq!((got.code, got.stdout.as_str()), (code, ""), "{args:?}");
+        assert!(got.stderr.contains(why), "{}", got.stderr);
+    }
+    let got = known().ask(&[], &|_, _, _| Err("no git".to_owned()));
+    assert_eq!((got.code, got.stderr.as_str()), (1, "ttt: no git\n"));
+}
+
+// Catches a page that loses a line of the report, shows its marks, or runs what a command's text holds; an old page kept; and a page that
+// cannot be written told as one that was.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_full_report_is_a_page_the_short_one_names() {
+    let text = "# A `b`\n\nwords & <c>\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n## T\n* **1 s: d** e\n  * f\n    * h\n* g\n";
+    let page = page::html(text, &look::Look::default());
+    let want = "</p>\n<h1>A <code>b</code></h1>\n<p>words &amp; &lt;c&gt;</p>\n<table>\n<tr><th>x</th><th>y</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>\n\
+        <h2>T</h2>\n<ul>\n<li><b><span class=\"t t2\">1 s</span>: d</b> e</li>\n<ul>\n<li>f</li>\n<ul>\n<li>h</li>\n</ul>\n</ul>\n<li>g</li>\n</ul>\n</body>\n</html>\n";
+    assert!(page.ends_with(want), "{page}");
+    let w = known();
+    let old = w.common().join("karo-ttt-pages/old.html");
+    put(&old, "x");
+    let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 86_400);
+    let file = std::fs::File::options().write(true).open(&old).unwrap();
+    file.set_modified(long_ago).unwrap();
+    let said = w.ask(&[], &some_sizes).stdout;
+    let at = said.trim_end().rsplit("file://").next().unwrap();
+    let page = std::fs::read_to_string(at).unwrap();
+    assert!(page.contains("<h2><span class=\"t t4\">2 min 30 s</span>: F494.T1") && !old.exists());
+    std::fs::remove_dir_all(w.common().join("karo-ttt-pages")).unwrap();
+    put(&w.common().join("karo-ttt-pages"), "a file");
+    let said = w.ask(&[], &some_sizes).stdout;
+    assert!(said.contains("every step told: not written, "), "{said}");
+}
+
+// THE FAULT OF 2026-12-29 (S3017): the log's line of F532.T48 lacked its first builder, 1 h 6 min, and the report laid that to idle time.
+// Catches a task whose line in the log lacks a builder ranked and told with no word of it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn work_that_the_usage_log_lacks_is_said() {
+    let w = World::new(&["T1"], &[line_of(NOW - 700, "494", &["T1"], 1.0, 1)]);
+    w.transcript("s1.jsonl", &known_case());
+    let got = w.full(&no_sizes);
+    for want in [
+        "too low by it: F494.T1 (1 min 30 s).\n",
+        "| time | 2 min 30 s |",
+        "## 2 min 30 s: F494.T1 (",
+        "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to 2 min 30 s, 1 min 30 s more than",
+    ] {
+        assert!(got.contains(want), "{want}\n{got}");
+    }
+    assert!(!got.contains("lay idle"));
+    let whole = known().full(&no_sizes);
+    assert!(!whole.contains("lacks work") && !whole.contains("NOT ALL"));
+}
+
+// THE GM, 2026-12-30: "in cases where we have fewer than 4 things, the TTT report shouldn't list both e.g. `10th percentile, median` in the header
+// and shouldn't show the same data in multiple columns".
+// Catches a rank or a repeated figure among 1, 2 or 3 tasks, one of them not told, and the ranks lost from 4 on.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
+    let ids = ["T1", "T2", "T3", "T4"];
+    let of = |n: usize| {
+        // the later the task, the shorter
+        let line = |(i, id): (usize, &&str)| {
+            line_of(
+                NOW - 700,
+                "494",
+                &[id],
+                [40.0, 30.0, 20.0, 10.0][i],
+                1_000_000,
+            )
+        };
+        let log: Vec<Value> = ids[..n].iter().enumerate().map(line).collect();
+        let w = World::new(&ids[..n], &log);
+        (w.ask(&["--lists"], &no_sizes).stdout, w.full(&no_sizes))
+    };
+    let heads = |text: &str| -> Vec<String> {
+        let of = text.lines().filter_map(|l| l.strip_prefix("## "));
+        of.map(str::to_owned).collect()
+    };
+    for (n, finished, columns, first) in [
+        (
+            1,
+            "the 1 task finished",
+            "| each task | F494.T1 |",
+            "39m: F494.T1 (",
+        ),
+        (
+            2,
+            "the 2 tasks finished",
+            "| each task | F494.T2 | F494.T1 |",
+            "29m: F494.T2 (",
+        ),
+        (
+            3,
+            "the 3 tasks finished",
+            "| each task | F494.T3 | F494.T2 | F494.T1 |",
+            "19m: F494.T3 (",
+        ),
+    ] {
+        let (short, full) = of(n);
+        for text in [&short, &full] {
+            let headed = text.contains(&format!("\n\n{columns}\n"));
+            assert!(text.contains(finished) && headed, "{text}");
+            assert_eq!(heads(text).len(), n, "{text}");
+            for rank in [
+                "percentile",
+                "median",
+                "middle",
+                "slowest",
+                "greatest",
+                "ranked",
+            ] {
+                assert!(!text.contains(rank), "{rank}\n{text}");
+            }
+        }
+        assert!(heads(&short)[0].starts_with(first), "{short}");
+        // nothing of steps none of whose transcripts is found
+        assert!(!short.contains("What stood out"), "{short}");
+    }
+    let (short, full) = of(4);
+    for text in [&short, &full] {
+        assert!(text
+            .contains("| each task | 10th percentile | middle | 90th percentile | greatest |\n"));
+        assert!(text.contains("Each row is ranked by itself, so a column is not one task."));
+    }
+    let held = short.contains("| time | 9m | 19m | 39m | 39m |\n");
+    assert!(held, "{short}");
+    let ranks = [
+        "9m: F494.T4, 10th percentile (",
+        "19m: F494.T3, median (",
+        "39m: F494.T1, 90th percentile, and the slowest (",
+    ];
+    for (head, rank) in heads(&short).iter().zip(ranks) {
+        assert!(head.starts_with(rank), "{head}");
+    }
+    let first = "\n## 9 min 0 s: F494.T4, 10th percentile (";
+    assert!(full.contains(first), "{full}");
+    let stood_out = "\nWhat stood out: the slowest task took 2.1 times the median.\n\nKnown only";
+    assert!(short.contains(stood_out), "{short}");
+}
+
+// Catches a run of two crates' tests counted as two, a compile whose every crate the shared cache had ready counted as one, and two runs that
+// carry no number taken for the same.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_compile_and_a_test_run_are_each_counted_once_where_they_began() {
+    let step = |at: f64, step: &str, run: Option<u64>, compiled: u64, hits: u64| Step {
+        span: (at, at + 1.0),
+        step: step.to_owned(),
+        run,
+        compiled,
+        hits,
+        ..Step::default()
+    };
+    let steps = [
+        step(1.0, "build", Some(1), 3, 0),
+        step(1.0, "shared-build", Some(1), 0, 2),
+        step(2.0, "test", Some(1), 0, 0),
+        step(3.0, "test", Some(1), 0, 0),
+        step(4.0, "build", Some(2), 2, 0),
+        step(4.0, "shared-build", Some(2), 0, 2),
+        step(5.0, "test", None, 0, 0),
+        step(6.0, "test", None, 0, 0),
+    ];
+    let mut told: Vec<(f64, u64, u64)> = made(&steps.iter().collect::<Vec<_>>())
+        .into_iter()
+        .map(|(at, m)| (at, m.compiles, m.tests))
+        .collect();
+    told.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(told, [(1.0, 1, 0), (2.0, 0, 1), (5.0, 0, 1), (6.0, 0, 1)]);
+}
