@@ -162,3 +162,13 @@
   only 9% of that weight.
 - **Reopens**: `tail` calls of a history page over 0.5 a session after S3147 (0.73 on 12-29 and 12-30).
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3144-history-reads/results.md`.
+
+## 2026-12-30: the `LISTS=1` print measured by part, and three cuts filed (S3143, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S2957, which moved the question lists out of the plain `make plan-section` print, and S3140, which found
+  `plan-section` at 8.2% of what builders carry, half of it `LISTS=1`, not enough because of other reasons: neither said what of the print is used.
+- **Taken**: no source change. SETTLED BY is used; DEEPER WHEN is 29.3% of the print and named in 0 of 425 answers. Filed: parts under the
+  harness's limit (S3152), the repeats dropped (S3153), a trial without DEEPER WHEN (S3154).
+- **Rejected**: dropping DEEPER WHEN on these figures: an answer that found no reason to go deeper names none.
+- **Reopens**: `LISTS=1` print a builder that asks above 17,404 characters.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3143-lists-print/results.md`.

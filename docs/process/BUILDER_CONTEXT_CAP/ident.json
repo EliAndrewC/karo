@@ -42,7 +42,8 @@
     {
       "kind": "event",
       "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
-    }
+    },
+    {"kind": "looks", "task": "S3143", "rule": "call_reads_barred", "figures": {"works": {"by_hand": "characters of make plan-section LISTS=1 print a builder that asks, by lists.py of the S3143 measurements with its dates moved; above 17404 is a miss", "no_command": "it is read from the builders transcripts, which no target prints by part", "clock": false}, "unbroken": {"by_hand": "answers saying not settled, by use.py there, over all its answers; above 5 in 100 is a miss", "no_command": "no target reads answers from transcripts", "clock": false}, "used": {"by_hand": "of S3152, S3153 and S3154, how many are still open; above 2 is a miss", "no_command": "no target counts named tasks still open", "clock": false}}}
   ],
   "enforcement": [
     {
