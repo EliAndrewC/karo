@@ -141,3 +141,12 @@
 - **Rejected**: a fresh builder, which would read the whole repair again to run one command while no other promotion starts; the escape,
   which is for a refusal that is wrong once, not each time.
 - **Reopens**: a builder in the band refused the command that lands its finished work.
+
+## 2026-12-30: what builders read is mostly used, so the cuts aim at size (S3140, `call_reads_barred`)
+
+- **Weighed**: a first measurement of what of a builder's reads is later used; S1048 and S2538 weighed the bar's bytes, not use.
+- **Taken**: three follow-ups (S3142, S3143, S3144); the bar stays. Whole results nothing used are at most 16.7% of what is
+  carried, and outputs over 8,000 characters are 75.9%.
+- **Rejected**: a bar moved on these figures: they do not say what a smaller one would cost in turns.
+- **Reopens**: the three tasks measured, or unused whole results above 25% on a later reading.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3140-read-never-used/results.md`.
