@@ -11,6 +11,7 @@ use karo_os::session::Session;
 
 const CHECK: &str = "make builder-checks CRATE=a";
 const HAND: &str = "make builder-done T=T06 F=470 MSG='a subject'";
+const FIX: &str = "make promotion-fix MSG='a subject'";
 
 // A pool tree whose stand-in is a file by its name alone, which is all the guard asks of it.
 fn built(tag: &str) -> World {
@@ -199,7 +200,9 @@ fn a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not() {
     let w = built("last-run-freed");
     let pool = json!({"trees": [{"tree": w.tree, "feature": "", "tasks": [], "since": ""}]});
     put(&w.clone.join(".git/builder-pool.json"), &pool.to_string());
-    assert!(left(&w, HAND).contains("scripts/gates/last-run:$PATH"));
+    for hand in [HAND, FIX] {
+        assert!(left(&w, hand).contains("scripts/gates/last-run:$PATH"));
+    }
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
 

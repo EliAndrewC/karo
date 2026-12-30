@@ -52,6 +52,9 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
         done
         of builder-done builder-checks T=T06
         of other builder-done T=T06
+        of promotion-fix MSG='a b' FRESH=1
+        of promotion-fix rust-test
+        of promotion-fix builder-done
         "#,
         &[
             "check|builder-checks|.||a b||",
@@ -70,6 +73,9 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
             "make",
             "refused|builder-done|.|||1|builder-checks",
             "refused||.|||1|other",
+            "check|promotion-fix|.|||1|",
+            "refused|promotion-fix|.|||1|rust-test",
+            "refused|promotion-fix|.|||1|builder-done",
         ],
     );
 }

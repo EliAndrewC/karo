@@ -1,4 +1,5 @@
-// The work of its own that goes on in a held tree with no builder in it: a hand-in (`make builder-done`) or a filing (`make
+// The work of its own that goes on in a held tree with no builder in it: a hand-in (`make builder-done`, or a red promotion's
+// `make promotion-fix`) or a filing (`make
 // task-add`). Such a run outlives the builder that asked for it, and a hand-in can stand in line for minutes, so the tree
 // is neither empty, as the status line names one (the lane crate's `segment/active.rs`), nor stopped, to be given a fresh builder in
 // the middle of it ([`super::stopped`]).
@@ -49,7 +50,7 @@ fn asked(argv: &[u8]) -> Option<(Work, Option<(String, String)>)> {
     let program = program.rsplit('/').next().unwrap_or_default();
     if program == "make" {
         let goal = |g: &str| rest.contains(&g);
-        return if goal("builder-done") {
+        return if goal("builder-done") || goal("promotion-fix") {
             Some((Work::HandIn, None))
         } else {
             goal("task-add").then_some((Work::Filing, None))

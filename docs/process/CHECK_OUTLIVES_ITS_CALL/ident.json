@@ -5,6 +5,7 @@
     {"name": "WATCH", "value": 30, "date": "2026-12-18", "measurement": null, "at": "scripts/gates/last-run.sh:WATCH"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "F533.T08", "rule": "hand_in_followed", "past_cases": "none: no red promotion was handed in by make promotion-fix before F533.T04 puts it in use", "figures": {"works": {"clock": false, "by_hand": "the session: builders' Bash calls of make promotion-fix, in the transcripts of ~/.claude/projects since the last look, that were cut and whose run was lost, the next ask of the same words beginning anew; 0 on 2026-12-30, when nothing used it, above 0 is a miss", "no_command": "no make target reads the builders' transcripts or a red promotion's attempts for a cut call"}, "unbroken": {"clock": false, "by_hand": "the session: the same calls refused as asked in other words, or as beside another goal, where no run of that tree was under way; 0 on 2026-12-30, above 0 is a miss", "no_command": "no make target reads the builders' transcripts or a red promotion's attempts for a cut call", "ongoing": true}, "used": {"clock": false, "by_hand": "the session: the builders' calls of make promotion-fix since the last look, of the red promotions the lane's log holds in that time; 0 on 2026-12-30, below 1 once F533.T04 has landed and a promotion was red is a miss", "no_command": "no make target reads the builders' transcripts or a red promotion's attempts for a cut call"}}},
     {
       "kind": "event",
       "case": "a cut check or hand-in started from its beginning with its code unmoved, an answer given for code it did not read, or, over the last 100 landed tasks, more than 1 in 20 with a cut whose next ask went to another run with the code unmoved (a GUESS; where the transcripts name no task each such cut counts as a task of its own, so the share is a bound from above)"
@@ -22,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/builders/src/guards/last_run_hooks.rs puts that script in place of make for a pool builder's call; the Makefile's HELD_HAND_IN does so for a hand-in however it is asked"
+      "what": "rust/guard/builders/src/guards/last_run_hooks.rs puts that script in place of make for a pool builder's call; the Makefile's HELD_HAND_IN does so for a hand-in, builder-done or promotion-fix, however it is asked"
     },
     {
       "kind": "tool",

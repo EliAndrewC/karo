@@ -1,4 +1,4 @@
-// The five tests kept on real processes and the real `git` (491 plan D4): what `decisions` hands in as values is what these make happen.
+// The six tests kept on real processes and the real `git` (491 plan D4): what `decisions` hands in as values is what these make happen.
 // A call's whole process group is killed, as the harness stops one, while its check stands at a gate the test opens.
 
 use std::io::{BufRead, BufReader, Read};
@@ -6,7 +6,7 @@ use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 
-use super::{ask, left, put, CHECK, HAND};
+use super::{ask, left, put, CHECK, FIX, HAND};
 use crate::guards::builder_confine_hooks::tests::{real_world, World};
 use karo_base::poll;
 use karo_event_log::guards::event_log_hooks::own_git_dir;
@@ -192,10 +192,12 @@ fn a_run_no_call_follows_ends_itself_once_its_code_moved() {
 fn held() -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let makefile = karo_text::makefile::text(&root).unwrap();
-    let recipe = makefile.split("\nbuilder-done:").nth(1).unwrap();
-    assert!(recipe
-        .lines()
-        .any(|l| l.starts_with("\t@$(HELD_HAND_IN); ")));
+    for target in ["builder-done", "promotion-fix"] {
+        let recipe = makefile.split(&format!("\n{target}:")).nth(1).unwrap();
+        let recipe = recipe.lines().skip(1).take_while(|l| l.starts_with('\t'));
+        let held = recipe.filter(|l| l.starts_with("\t@$(HELD_HAND_IN); "));
+        assert_eq!(held.count(), 1, "{target}");
+    }
     // with where its scripts stand, which the tools' own repository gives a name
     let named = ["HELD_HAND_IN = ", "TOOLS_AT ?= "];
     let lines = makefile.lines();
@@ -211,23 +213,35 @@ fn held() -> String {
 // Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
+    followed("last-run-hand", "builder-done", HAND);
+}
+
+// Kept: as the test above. The repair of a red promotion lost with its call, or started a second time over the tree it commits.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
+#[test]
+fn a_red_promotion_s_repair_is_held_and_followed_as_a_hand_in_is() {
+    followed("last-run-fix", "promotion-fix", FIX);
+}
+
+// The hand-in `cmd` of the target `goal`, cut twice and followed.
+fn followed(tag: &str, goal: &str, cmd: &str) {
     let moves = "mkdir -p rust; echo x >> rust/applied.rs";
     let mark = "echo \"$$MSG, mark $${KARO_HAND_IN_HELD-none}\"; exit 1";
-    let w = gated("last-run-hand", "builder-done", moves, mark);
+    let w = gated(tag, goal, moves, mark);
     let makefile = std::fs::read_to_string(w.tree.join("Makefile")).unwrap();
     let recipe = makefile.replacen("\t@", "\t@$(HELD_HAND_IN); ", 1);
     put(&w.tree.join("Makefile"), &format!("{}\n{recipe}", held()));
-    let said = cut(begun(&w, HAND), SIGTERM);
+    let said = cut(begun(&w, cmd), SIGTERM);
     assert!(said.contains("the hand-in goes on") && !said.contains("kill"));
     let name = w.tree.file_name().unwrap().to_string_lossy();
-    let beside = HAND.replace("make ", &format!("cd .. && make -C {name} "));
+    let beside = cmd.replace("make ", &format!("cd .. && make -C {name} "));
     cut(begun(&w, &beside), SIGKILL);
     open(&w);
     assert!(within(|| finished(&w) == 1));
-    let told = ended(&w, &left(&w, HAND));
+    let told = ended(&w, &left(&w, cmd));
     assert!(text(&told.stdout).contains("\na subject, mark none\n"));
     assert_eq!((told.status.code(), runs(&w)), (Some(2), 1));
-    ended(&w, HAND);
+    ended(&w, cmd);
     assert_eq!(runs(&w), 2);
 }
 

@@ -28,6 +28,7 @@ pub(crate) const LONG: &[&str] = &[
     "builder-checks",
     "rust-test",
     "builder-done",
+    "promotion-fix",
 ];
 
 // Claude Code's longest Bash timeout, in ms.

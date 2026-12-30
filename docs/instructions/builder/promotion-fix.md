@@ -18,7 +18,8 @@ page and `common.md`, `fix.md` or `fixup.md` differ, this page holds.
    file its work again (`make task-add F=<its feature> ...`), and name in `MSG` the commit, the new task and your reason. Nothing else ejects a
    change from a promotion.
 4. **Promotion's own checks are yours to run**: `make promotion-fix MSG="<what was mended>"`, in place of `make builder-checks` and `make
-   builder-done`. It commits the tree and runs each of them. One that has passed runs again only where the code it rests on has changed; skip
+   builder-done`. It commits the tree and runs each of them. Wait on it as on a hand-in:
+   `timeout 170 make promotion-fix ...`, the very same words while it prints `the hand-in goes on`, and no edit till it ends. One that has passed runs again only where the code it rests on has changed; skip
    none yourself. A red or a hold ends it with nothing moved: mend, then run it again.
 5. **All green, the same command puts your tree straight onto `develop`**, with no second promotion. Should `develop` not merge in clean, the
    conflict stands in your tree: resolve each file so that both sides' work holds, `git add` it, run the command again. It repeats the

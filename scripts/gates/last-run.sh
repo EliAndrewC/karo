@@ -64,6 +64,8 @@
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; KARO_HAND_IN_HELD says it is held.
+# A RED PROMOTION'S REPAIR IS HANDED IN SO TOO (533 T08): `promotion-fix` runs promotion's own checks and then moves develop, which can take
+# longer than its call. It commits and frees its tree as `builder-done` does, so all said here of a hand-in holds for it.
 # WHAT IT DECIDES IS SPLIT FROM WHAT IT READS AND STARTS (491 T25): each decision is a function of this file, and [main] alone runs them,
 # so a test sources the file, which starts nothing, and hands a decision its readings - the code, the locks, the pauses - as functions
 # of its own (`last_run_hooks/tests/decisions.rs`). A whole run of it, some 0.5 s on a loaded host, is what a test need not pay.
@@ -77,7 +79,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs guard-messages '
+GOALS=' builder-checks crate-checks rust-test builder-done promotion-fix decide plan-delta process-refs guard-messages '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -290,8 +292,9 @@ make_words() {
 # beside the goal `other`; with the `goals`, the directory `at`, the revision `own`, the `crates` named, and `hand` for a hand-in.
 read_words() {
   local w takes='' suite='' act=${KEY:-}${BUNDLE:-}${PRUNE:-}${REHEAD:-}
-  unkept='' goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other=''
-  for w in "$@"; do [ "$w" != builder-done ] || hand=1 what='the hand-in'; done
+  unkept='' goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other='' in_by=''
+  # PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
+  for w in "$@"; do case $w in builder-done | promotion-fix) hand=1 what='the hand-in' in_by=${in_by:-$w} ;; esac; done
   for w in "$@"; do
     if [ "$takes" = dir ]; then at=$w takes=''; continue; fi
     if [ "$takes" = number ]; then takes=''; [[ $w =~ ^[0-9]+$ ]] && continue; fi
@@ -308,7 +311,7 @@ read_words() {
       -j* | --no-print-directory | --print-directory | --silent | --quiet | --keep-going) ;;
       -*) [[ $w =~ ^-[skw]+$ ]] || return 0 ;;
       *)
-        if [ -n "$hand" ] && [ "$w" != builder-done ]; then how=refused other=$w; return 0; fi
+        if [ -n "$hand" ] && [ "$w" != "$in_by" ]; then how=refused other=$w; return 0; fi
         [[ $GOALS == *" $w "* ]] || return 0
         goals="$goals${goals:+ }$w" ;;
     esac
@@ -744,7 +747,7 @@ main() {
   read_words "$@"
   [ -z "$hand" ] || export KARO_HAND_IN_HELD=1
   if [ "$how" = refused ]; then
-    echo "last-run: REFUSED - a hand-in is asked alone, so a cut call leaves it running; nothing was started. Run \`make $other\` first, then \`make builder-done\` with its own words" >&2
+    echo "last-run: REFUSED - a hand-in is asked alone, so a cut call leaves it running; nothing was started. Run \`make $other\` first, then \`make $in_by\` with its own words" >&2
     exit 2
   fi
   [ "$how" = check ] && where=$(git -C "$at" rev-parse --absolute-git-dir --show-toplevel 2>/dev/null) || exec make "$@"

@@ -698,6 +698,7 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
         "builder-checks",
         "rust-test",
         "builder-done",
+        "promotion-fix",
     ] {
         let cmd = format!(
             "cd {tree} && make {target} CRATE=rust/guard > {}/scratch/log 2>&1",

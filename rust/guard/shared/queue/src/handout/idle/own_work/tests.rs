@@ -15,6 +15,8 @@ fn work(words: &[&str]) -> Option<Work> {
 fn a_run_is_known_by_its_goal_or_verb_and_never_by_a_mention() {
     let hand_in = ["/usr/bin/make", "builder-done", "T=T58", "F=502"];
     assert_eq!(work(&hand_in), Some(Work::HandIn));
+    let repair = ["make", "promotion-fix", "MSG=mended"];
+    assert_eq!(work(&repair), Some(Work::HandIn));
     assert_eq!(work(&["make", "task-add", "F=502"]), Some(Work::Filing));
     assert_eq!(
         work(&["/x/karo-gate-1a2b", "land", "--hand-in", "T58", "502"]),

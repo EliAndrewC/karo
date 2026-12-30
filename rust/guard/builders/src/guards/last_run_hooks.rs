@@ -13,7 +13,7 @@
 // The stand-in's check also outlives its call, which the harness stops at 10 minutes: the same command again follows the run already
 // under way to its end.
 //
-// A HAND-IN IS RUN SO TOO ([`HAND_IN`]), since it can outlast its call's limit as a check does. It is followed, never answered from
+// A HAND-IN IS RUN SO TOO ([`HAND_INS`]), since it can outlast its call's limit as a check does. It is followed, never answered from
 // a kept output. Its release takes the tree from the registry, so its tree is read from the builder's brief: the next ask can still
 // be told how it ended.
 //
@@ -59,7 +59,8 @@ pub(crate) const SLOW: &[&str] = &[
     "builder-checks",
     "crate-checks",
     "rust-test",
-    HAND_IN,
+    HAND_INS[0],
+    HAND_INS[1],
     "decide",
     "plan-delta",
     "process-refs",
@@ -67,8 +68,8 @@ pub(crate) const SLOW: &[&str] = &[
 ];
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
-// The hand-in's target.
-const HAND_IN: &str = "builder-done";
+// The targets that hand a builder's work in: any task's, and the repair of a red promotion, checked and put onto `develop` at once.
+const HAND_INS: [&str; 2] = ["builder-done", "promotion-fix"];
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 // The escape's token, in the command.
@@ -93,7 +94,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
         .collect();
-    let tree = if targets.iter().any(|t| t == HAND_IN) {
+    let tree = if targets.iter().any(|t| HAND_INS.contains(&t.as_str())) {
         briefed_tree_of(&event.input)
     } else {
         tree_of(&event.input)

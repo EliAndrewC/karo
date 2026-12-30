@@ -164,3 +164,13 @@
 - **Reopens**: a check started over with nothing changed but what the check itself wrote, or a green given for an older lock file.
 - **Measurements**: the runs ended before their compile did, and asked again.
   - `measurements/2026-12-29/s2894-lock-moved/` - 13 of 1160 runs in 16 hours, a manifest edited before them and no code after.
+
+## A red promotion's repair is followed as a hand-in is (2026-12-30, 533 T08, `hand_in_followed`)
+
+- **Weighed**: a further attempt after 497 T14 and 500 T89, not enough because `make promotion-fix` came after them (533 T02) and no list of
+  the long makes had it: follow it as a check is, its output kept; as a hand-in is; or run it in the background for two hours.
+- **Rejected**: as a check: it commits its tree and moves `develop`, so an edit would end it, and an old answer would stand for a new run.
+- **Rejected**: the background: a headless builder's is stopped at 10 minutes, its run lost (`background.rs`).
+- **Taken**: `hand_in_followed`, in the script, its guard and the target's own recipe. The bounds and the reading of a held tree that know a
+  hand-in know it too: a run gone on without its builder is no tree standing idle.
+- **Reopens**: a repair begun anew after a cut call, or two of them over one tree.
