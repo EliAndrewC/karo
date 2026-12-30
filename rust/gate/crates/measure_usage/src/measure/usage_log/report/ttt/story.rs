@@ -15,17 +15,20 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    beside_make, changes_files, edits, kind, main_ones, on_page, targets, waits_beside, writes,
-    Kind, Scripts, CHANGING,
+    beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
+    writes, Kind, Scripts, CHANGING,
 };
 use super::names::{name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
-use super::{several, short, why, REST};
+use super::{several, short, whole, why, REST};
 
 // How the row of a gap opens, one that nothing but the steps on its two sides tells: the GM read "not logged" as a log that had failed
 // (S3102).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const GAPS: [&str; 3] = ["before \"", "after \"", "between \""];
+
+// What stands between the names of two commands that one call ran at once.
+const BESIDE: &str = " beside ";
 
 // Whether `row` is told by nothing but the steps beside it.
 pub fn is_gap(row: &str) -> bool {
@@ -207,6 +210,8 @@ pub struct Stretch {
     pub rows: Rows,
     // What the short report calls a row whose own words do not say what it was for, by the row.
     pub plain: BTreeMap<String, String>,
+    // The whole commands behind a row that says one by its purpose, by the row.
+    pub wholes: BTreeMap<String, Vec<String>>,
     // What ran at the same time, never added to the rows.
     pub beside: Rows,
     // Of that, what no command of its own ran as its step.
@@ -237,6 +242,7 @@ impl Stretch {
             span,
             rows: Rows::new(),
             plain: BTreeMap::new(),
+            wholes: BTreeMap::new(),
             beside: Rows::new(),
             outside: Rows::new(),
             sides: Vec::new(),
@@ -262,6 +268,38 @@ impl Stretch {
         let span = self.span;
         for s in steps.iter().filter(|s| overlap(s, span) > 0.0) {
             self.ran_beside(name(&s.step, &s.make), overlap(s, span));
+        }
+    }
+
+    // Keeps the whole `command` behind `row`.
+    fn hold(&mut self, row: &str, command: &str) {
+        let held = self.wholes.entry(row.to_owned()).or_default();
+        if !held.iter().any(|c| c == command) {
+            held.push(command.to_owned());
+        }
+    }
+
+    // `row` as the report writes it, with the whole commands behind it: at the name of the program, else at all of it. A row of several
+    // commands at once has each one's.
+    // PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes
+    pub fn shown(&self, row: &str) -> String {
+        let Some(all) = self.wholes.get(row) else {
+            let mut each: Vec<String> = row.split(BESIDE).map(str::to_owned).collect();
+            if each.len() > 1 {
+                each = each.iter().map(|r| self.shown(r)).collect();
+            }
+            return each.join(BESIDE);
+        };
+        let all = all.join("\n\n");
+        match row
+            .rsplit_once(" (`")
+            .filter(|(_, name)| name.ends_with("`)"))
+        {
+            Some((why, name)) => {
+                let name = whole::kept(&format!("`{}", name.trim_end_matches(')')), &all);
+                format!("{why} ({name})")
+            }
+            None => whole::kept(row, &all),
         }
     }
 
@@ -326,6 +364,11 @@ impl Stretch {
             self.alone.entry(step).or_insert((0.0, waits)).0 += secs;
         }
         self.plain.extend(other.plain);
+        for (row, all) in other.wholes {
+            for command in all {
+                self.hold(&row, &command);
+            }
+        }
         self.calls.extend(other.calls);
         self.unnamed += other.unnamed;
         self.ran |= other.ran;
@@ -523,9 +566,19 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         } else {
             why::why(&own, words)
         };
-        Some((on_page(&own, &why), why::why(c, words)))
+        let command = by_program(&own).then_some(c.command.as_str());
+        Some((on_page(&own, &why), why::why(c, words), command))
     });
-    let beside = beside.last();
+    let beside = beside.last().map(|(row, ran, command)| {
+        if let Some(command) = command {
+            out.hold(&row, command);
+        }
+        (row, ran)
+    });
+    // a command that no step tells has its row by its purpose, and its own line behind that
+    for c in main.iter().filter(|c| by_program(c)) {
+        out.hold(&on_page(c, &why::why(c, words)), &c.command);
+    }
     // a wait that stands beside a `make` ran as long as what it waited for
     let waited = main
         .iter()
@@ -563,7 +616,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                         .collect();
                     each.sort();
                     each.dedup();
-                    let row = each.join(" beside ");
+                    let row = each.join(BESIDE);
                     if each.len() > 1 {
                         let mut side = Side {
                             secs: *secs,

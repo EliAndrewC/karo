@@ -41,6 +41,7 @@ use steps::{Built, Made, Steps};
 use story::{Answers, Rows, Side, Stretch};
 
 mod calls;
+mod look;
 mod machine;
 mod names;
 mod page;
@@ -48,6 +49,8 @@ mod parts;
 mod short;
 mod steps;
 mod story;
+mod text;
+mod whole;
 mod why;
 
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
@@ -225,7 +228,7 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
         ("NEEDLESS: libraries that another builder had compiled already, unchanged, not found in the shared cache (at least)", plain, &missed),
         ("NEEDLESS: time compiling what another builder had compiled, each crate's own added up", clock, &missed_s),
     ];
-    let named: Vec<String> = all.iter().map(|w| calls::short(&w.name, 60)).collect();
+    let named: Vec<String> = all.iter().map(|w| whole::first(&w.name, 60)).collect();
     let mut heads = vec!["each task"];
     if all.len() < FEW {
         heads.extend(named.iter().map(String::as_str));
@@ -265,7 +268,7 @@ fn short_clock(s: f64) -> String {
 
 // What a piece of work of `all` seconds was made of, `deep` in the list and longest first: a bullet for each of its `rows`, however short, and
 // for each group of what ran side by side, whose own part of the rows stands in it alone. Its shortest gaps are told by how many they are.
-fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side]), all: f64) {
+fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side]), (all, s): (f64, &Stretch)) {
     let mut alone = own.clone();
     for (row, secs) in sides.iter().flat_map(|s| &s.rows) {
         *alone.entry(row.clone()).or_default() -= secs;
@@ -284,8 +287,11 @@ fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side]), all: f64)
                 gaps += 1;
                 in_gaps += secs;
             }
-            Ok(row) => bullet(out, deep, &format!("{}: {row}", short_clock(secs))),
-            Err(side) => group(out, deep, side),
+            Ok(row) => {
+                let line = format!("{}: {}", short_clock(secs), s.shown(row));
+                bullet(out, deep, &line);
+            }
+            Err(side) => group(out, deep, side, s),
         }
         left -= secs;
     }
@@ -301,7 +307,8 @@ fn bullet(out: &mut String, deep: usize, text: &str) {
 }
 
 // What ran side by side: how long by the clock, and each a level deeper, all at one level. A piece of several rows is one of them, whole.
-fn group(out: &mut String, deep: usize, side: &Side) {
+// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
+fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
     let took = short_clock(side.secs);
     bullet(out, deep, &format!("{took}, side by side:"));
     let mut each = side.each.clone();
@@ -311,7 +318,7 @@ fn group(out: &mut String, deep: usize, side: &Side) {
             deep + 1,
             &format!("{took}: the builder's own work, one thing after another:"),
         );
-        rows(out, deep + 2, (&side.rows, &side.sides), side.secs);
+        rows(out, deep + 2, (&side.rows, &side.sides), (side.secs, s));
     } else if side.outside {
         // the one row, or what it was a group of
         let own = side.sides.first().map_or(&side.rows, |s| &s.each);
@@ -322,7 +329,8 @@ fn group(out: &mut String, deep: usize, side: &Side) {
     let mut each: Vec<(String, f64)> = each.into_iter().collect();
     each.sort_by(|a, b| b.1.total_cmp(&a.1));
     for (row, secs) in each {
-        bullet(out, deep + 1, &format!("{}: {row}", short_clock(secs)));
+        let line = format!("{}: {}", short_clock(secs), s.shown(&row));
+        bullet(out, deep + 1, &line);
     }
 }
 
@@ -434,7 +442,7 @@ fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answers) {
                 deep,
                 &format!(
                     "`make {first}` came back red after {took}: {}",
-                    calls::short(why, 160)
+                    whole::first(why, 160)
                 ),
             );
             continue;
@@ -451,7 +459,7 @@ fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answers) {
                 }
                 (0, _) => format!(
                     "no test ran: {}",
-                    calls::short(says(&NONE_RAN).unwrap_or_default(), 160)
+                    whole::first(says(&NONE_RAN).unwrap_or_default(), 160)
                 ),
                 (n, _) => format!("{} ran", several(n, "test")),
             };
@@ -489,9 +497,7 @@ fn together(out: &mut String, builder: &Builder, answers: &Answers) {
     if free.is_empty() && bound.is_empty() {
         return;
     }
-    out.push_str(
-        "\nSmall steps of a command that ran alone, and could have run beside others:\n\n",
-    );
+    let _ = write!(out, "\n{}\n\n", text::ALONE);
     for (step, (took, _)) in &free {
         bullet(out, 0, &format!("{}: {step}", clock(*took)));
     }
@@ -576,7 +582,7 @@ fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
 
 // The things of `all` that one turn of the model did, together: one that began in no turn of its own goes with the one before it, whose turn made
 // it too, or what went on past it. A step of 0 turns read as a fault (the GM, 2026-12-30, S3108: "how would it be 0 turns?").
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+// PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong
 fn by_turn<T>(all: Vec<T>, turns: impl Fn(&T) -> usize) -> Vec<Vec<T>> {
     let mut out: Vec<Vec<T>> = Vec::new();
     for one in all {
@@ -674,7 +680,7 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), totals: &[String], answers:
                 if step.len() > 1 {
                     bullet(out, 1, &format!("{}: {title}", short_clock(s.secs())));
                 }
-                rows(out, deep, (&s.rows, &s.sides), s.secs());
+                rows(out, deep, (&s.rows, &s.sides), (s.secs(), s));
                 notes(out, deep, s, answers);
             }
         }
@@ -816,6 +822,7 @@ struct Report {
     lines: String,
     short: String,
     full: Option<String>,
+    look: look::Look,
     common: PathBuf,
     span: (String, String),
 }
@@ -885,6 +892,7 @@ fn run(
             lines: top.clone(),
             short: top,
             full: None,
+            look: look::Look::default(),
             common,
             span: (iso_of(lo), iso_of(hi)),
         });
@@ -1020,28 +1028,47 @@ fn run(
     let middle = &all[(all.len() - 1) / 2];
     let times = (!few).then(|| all[all.len() - 1].secs() / middle.secs());
     let stood_out = short::stood_out(&whole, &answers, times);
-    let short = format!("{top}{tasks}\n{stood_out}{unnamed}.\n");
+    let short = whole::shown(&format!("{top}{tasks}\n{stood_out}{unnamed}.\n"));
+    // a target's help that a line cut short stands whole behind it
+    for (target, help) in &helps {
+        let said = |help: &str| format!("'make {target}' ({help})");
+        let cut = calls::short(help, short::NAME);
+        if cut.ends_with("...") {
+            out = whole::turned(&out, &said(&cut), &said(&whole::kept(&cut, help)));
+        }
+    }
     Ok(Report {
         lines: each,
         short,
         full: Some(out),
+        look: look::Look::of(root, helps),
         common,
         span: (iso_of(lo), iso_of(hi)),
     })
 }
 
-// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `asked` finding what the tasks changed and compiled again.
+// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page> [--step <task>[.<n>]]` for what is kept of one as text; `asked` finding what the tasks changed and compiled again.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
     let [since, until, root] = ["--since", "--until", "--root"].map(Spec::value);
-    let specs = [since, until, root, Spec::flag("--lists")];
+    let [text, step] = ["--text", "--step"].map(Spec::value);
+    let specs = [since, until, root, text, step, Spec::flag("--lists")];
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists] | --text <page> [--step <task>[.<n>]]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
+    let page = p.text("--text", "");
+    if !page.is_empty() || !p.text("--step", "").is_empty() {
+        let common = common_of(Path::new(p.text("--root", ".")));
+        let read = common.and_then(|c| text::read(&c, page, p.text("--step", "")));
+        return match read {
+            Ok(said) => reply(said, String::new(), 0),
+            Err(why) => reply(String::new(), format!("ttt: {why}\n"), 1),
+        };
+    }
     let window = (p.text("--since", "24h"), p.text("--until", ""));
     let homes = (home.join(".claude/projects"), home.to_owned());
     match run(
@@ -1059,8 +1086,13 @@ pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
             };
             if let Some(full) = got.full {
                 let span = (got.span.0.as_str(), got.span.1.as_str());
-                let at = match page::write(&got.common, span, &full) {
-                    Ok(at) => page::link(&at),
+                let name = page::name(span);
+                let at = match page::write(&got.common, &name, &full, &got.look) {
+                    Ok(at) => {
+                        let _ =
+                            writeln!(said, "\nFor a model, never the page: make ttt TEXT={name}");
+                        page::link(&at)
+                    }
                     Err(why) => format!("not written, {why}"),
                 };
                 let _ = writeln!(said, "\nThe report, every step told: {at}");

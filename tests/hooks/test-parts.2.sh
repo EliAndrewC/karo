@@ -300,6 +300,21 @@ check "a suite that ends under its bound leaves no watchdog sleep behind" '! pgr
 pkill -KILL -fx "sleep 86397" 2>/dev/null
 check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
+# S3116: A NEW GUARD'S SUITE IS LEFT, NOT RED, where the kept guard has no such guard: its line said, nothing stamped or kept. A suite red beside
+# the same line of ANOTHER guard stays red, and so does one that leaves scratch behind.
+# Asserts HOOK_AND_GUARD_BRANCH.guard_from_develop.
+N="$D/new"; mkdir -p "$N/w" "$N/g" "$N/tmp"; cp "$(dirname "$P")/hookrun.sh" "$N/"
+line="karo-guard.sh: not run in promotion: '--only new-hooks PreToolUse' - develop's kept karo-guard, 0123456789, has no \"new-hooks\"; left to validation"
+printf '#!/bin/sh\ncat <<"E"\nFAIL  a read is refused (expected rc=2, got rc=0)\n      out: %s\nE\n[ -z "$LEAVES" ] || : > "$TMPDIR/scratch"\nexit 1\n' "$line" > "$N/test-new-hooks.sh"; chmod +x "$N/test-new-hooks.sh"
+nrun() { rm -rf "$N/w"; mkdir "$N/w"; env -u HOOKS_SHIM TMPDIR="$N/tmp" LEAVES="${2:-}" bash "$N/hookrun.sh" --swept "$N/w" "$N/g" "$1" test-new-hooks.sh k1; }
+out=$(nrun new-hooks.sh)
+check "a guard the kept build lacks: its suite is left, its line said" '[ "$(cat "$N/w/new-hooks.sh.rc")" = ok ] && [ "$out" = "$line" ]'
+check "... with no stamp and no kept log" '[ ! -e "$N/g/hooks-test/new-hooks.sh" ] && [ ! -e "$N/g/karo-hooks-failed" ] && [ -e "$N/w/other-build" ]'
+out=$(nrun old-hooks.sh)
+check "another guard's suite, red beside that line, stays red" '[ "$(cat "$N/w/old-hooks.sh.rc")" = FAIL ] && [ -z "$out" ]'
+out=$(nrun new-hooks.sh 1)
+check "a new guard's suite that leaks stays red" '[ "$(cat "$N/w/new-hooks.sh.rc")" = FAIL ] && [ -z "$out" ]'
+
 # feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (KARO_LANE_ATTEMPT) - run
 # green, or held at a kept key - is marked `<attempt> <key>` in `hooks-test/<guard>.attempts`; a fix-up's attempt told to keep `hooks`
 # (KARO_KEPT_ACROSS=<sha> <red attempt> <checks>) stands on that mark (`--across`), and a run told nothing, or of no lane, marks nothing

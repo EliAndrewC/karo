@@ -30,7 +30,7 @@ const PART: f64 = 0.05;
 const PARTS: usize = 3;
 // The letters of one name, and how many tasks a note names before it counts the others.
 // PROCESS: GUESS (one line each)
-const NAME: usize = 60;
+pub const NAME: usize = 60;
 // PROCESS: GUESS (the same)
 const TITLE: usize = 90;
 // PROCESS: GUESS (one line, as above)

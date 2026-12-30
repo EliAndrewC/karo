@@ -38,6 +38,9 @@ fires() {
       'any(.[]; .guard == $g and .event == $e and .rule == $r)' >/dev/null; then PASS=$((PASS+1)); return; fi
     [ "${WAIT:-0}" -gt 0 ] && sleep 0.1
   done
+  # a guard that develop's kept one does not have yet, in promotion's check tree, which compiles none: no case of it ran (S3116)
+  # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+  case $OUT in "karo-guard.sh: not run in promotion: '--only $g "*) echo "$OUT"; return ;; esac
   FAIL=$((FAIL+1))
   printf 'FAIL  %s: wanted an entry (%s, %s); its log holds: %s\n      it said: %.400s\n' "$g" "$event" "$rule" \
     "$(cat "$log"/*.json 2>/dev/null | jq -rs 'map("(\(.event), \(.rule))") | join(" ")')" "$OUT"
@@ -94,6 +97,7 @@ fires guard-file-hooks blocked no-marker pretool "$(edit_in /r/scripts/hooks/gat
 fires guard-file-hooks escaped guard-edit-ok pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: fixing a guard that fires on correct work')"
 fires guard-file-hooks blocked GUARD_EDIT_OK-no-reason pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: why')"
 fires gm-tree-hooks blocked write-in-gm-tree pretool "$(edit_in /host-l7r-repo/gm-assistant/setting/economics.md x)"
+fires ttt-page-hooks blocked page-read pretool "$(bash_in "cat /karo/.git/karo-ttt-pages/a-to-b.html")"
 
 echo "3. an agent's dispatch"
 fires escalation-hooks armed review-dispatched pretool "$(agent_in settlement-review 'DELTA review of Inashiro')"

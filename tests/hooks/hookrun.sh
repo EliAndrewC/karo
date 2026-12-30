@@ -558,6 +558,14 @@ if [ "$rc" -eq 0 ] && [ -n "${HOOKS_SHIM:-}" ] && grep -q "$(printf '\tc-tree\t'
     else printf '%s\tc-file\t%s\n' "$GUARD" "$p"; fi
   done >> "$WORK/$ID.reads"
 fi
+# A NEW GUARD'S SUITE IS LEFT, NOT RED, WHERE THE KEPT GUARD HAS NO SUCH GUARD (S3116, check-5043 of 2026-12-30): promotion's check tree compiles
+# none, so the launcher ran no case of it (`tools_left`, scripts/hooks/lib/tool-source.sh) and every refusal expected read as missing. Its line is
+# said for the tier to count, and nothing is stamped, so a run on a guard that has it still owes the suite. A suite out of time or that leaks stays red.
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+if [ "$rc" -ne 0 ] && [ -z "$TIMED_OUT$left" ] && unhad=$(grep -m1 -oF -e "karo-guard.sh: not run in promotion: '--only ${GUARD%.sh} " "$WORK/$ID.log"); then
+  grep -m1 -F -e "$unhad" "$WORK/$ID.log" | sed 's/^.*karo-guard\.sh: not run/karo-guard.sh: not run/'
+  printf 'ok' > "$WORK/$ID.rc"; : > "$WORK/other-build"; exit 0
+fi
 if [ "$rc" -eq 0 ]; then
   # feature 451 T281: the rendering goes to the TREE's store (HOOKS_MESSAGES, `karo-guard messages store`; one in the common git
   # directory was every worktree's, each tree's run replacing the others' renderings) and, named by the key the job ran at, beside

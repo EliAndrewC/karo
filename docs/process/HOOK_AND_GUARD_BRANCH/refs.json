@@ -258,13 +258,16 @@
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "scripts/take-tip.sh",
+    "tests/hooks/hookrun.sh",
     "tests/hooks/sync-with-main-cases.sync.sh",
+    "tests/hooks/test-guard-log.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.19.sh",
     "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-karo-hook.sh",
     "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-one-build.sh",
+    "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-project-tools.sh"
   ],
   "names": [
@@ -915,8 +918,16 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "tests/hooks/sync-with-main-cases.sync.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-guard-log.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "tests/hooks/test-karo-gate.17.sh",
@@ -948,6 +959,10 @@
     },
     {
       "file": "tests/hooks/test-one-build.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
