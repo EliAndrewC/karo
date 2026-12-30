@@ -89,3 +89,12 @@
 - **Rejected**: `faults` given to the row. The one command more is not the brief's to ask, and no count of a fault was made of it.
 - **Rejected**: `ran.rs` made to leave `repair_lines.rs` out of the commands. That file also holds lines of every repair, so an ask there would pass unseen.
 - **Reopens**: a red promotion's builder that runs `make builder-done` for its hand-in, or `make builder-steps` naming `brief` again.
+
+## 2026-12-30: the hand-in's format writes the line its row names (S3134)
+
+- **Weighed**: a further attempt after S2530, not enough because other: it reads the lines a hand-in writes, and S3103's row named a step that wrote none.
+- **Taken**: by `row_judged`, unchanged: `committed.rs` times the format as a part of the tick's step, and the row is `builder-done: part format`,
+  logged `builder-done:tick:format`. **The cause**: a row was added for a call that no line timed.
+- **Rejected**: the row removed, as the note says: the step runs, and would stand with no row.
+- **Rejected**: a step of its own through `lined`: it would take the `stage` part as its own, and `tick`'s time already holds the format.
+- **Reopens**: `make builder-steps` naming the format's row as no longer running, or a `tick` line with no `tick:format` beside it.

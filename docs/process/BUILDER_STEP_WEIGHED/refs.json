@@ -250,6 +250,10 @@
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands"
     },
@@ -419,6 +423,7 @@
     "rust/gate/crates/land_filing/src/step_judged/removal/tests.rs",
     "rust/gate/crates/land_filing/src/step_judged/tests.rs",
     "rust/gate/crates/land_hand_in/CLAUDE.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/step_reader.rs",
@@ -565,7 +570,15 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3103"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S3133"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3134"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -1266,6 +1279,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S3133"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S3134"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -2687,6 +2704,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/CLAUDE.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {

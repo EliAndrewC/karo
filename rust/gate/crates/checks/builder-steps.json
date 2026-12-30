@@ -1041,7 +1041,7 @@
       }
     },
     {
-      "step": "builder-done: format",
+      "step": "builder-done: part format",
       "until": "for good",
       "does": "formats the commit's Rust files, once for the task, and mends an assert's message that stands on a line of its own; the commit's hook is then skipped",
       "catches": "a new assert's message on a line no passing test runs, which the landing's coverage refuses with every other task of its batch waiting",
@@ -1062,7 +1062,7 @@
       "later": "Promotion's coverage would find the line, with the whole batch waiting on its repair; and an unformatted commit turns the gate's format check red for the others.",
       "approved": "the GM, 2026-12-30: \"only 1 time when the task is handed in\"",
       "logged": [
-        "builder-done:format"
+        "builder-done:tick:format"
       ],
       "should": 0.15,
       "should_sum": {

@@ -230,7 +230,12 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     }
     // the staging is a part of the tick's step, timed as its own
     hand.f.part("stage", began);
-    let format = match formatted::format(hand)? {
+    // PROCESS: BUILDER_STEP_WEIGHED.row_judged
+    // timed as a part of the tick's step too, so that the step's row is found where it runs
+    let formatting = karo_os::cpu::began();
+    let format = formatted::format(hand)?;
+    hand.f.part("format", formatting);
+    let format = match format {
         Ok(format) => format,
         Err(refused) => return Ok(Err(refused)),
     };
