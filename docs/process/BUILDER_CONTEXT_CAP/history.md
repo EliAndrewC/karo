@@ -130,3 +130,14 @@
   after in 21%, so a third look could file this task again with nothing wrong.
 - **Reopens**: that share above 20%.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-29/s2953-read-twice/results.md`.
+
+## 2026-12-30: a red promotion's repair may be landed in the band (533 T10, `wrap_up_band`)
+
+- **Weighed**: a further attempt after 461 T43, not enough because of other reasons: it let the hand-in of its day through, and `make
+  promotion-fix`, a red promotion's checks and hand-in at once, came later (533 T02). Let it through; leave it to a fresh builder; or say
+  `CONTEXT_OK` in its brief's page.
+- **Taken**: the first: it is that builder's last step, as `builder-done` is any other's. A code edit in the band stays refused, so a red it
+  finds, or a conflict, still goes to a fresh builder.
+- **Rejected**: a fresh builder, which would read the whole repair again to run one command while no other promotion starts; the escape,
+  which is for a refusal that is wrong once, not each time.
+- **Reopens**: a builder in the band refused the command that lands its finished work.

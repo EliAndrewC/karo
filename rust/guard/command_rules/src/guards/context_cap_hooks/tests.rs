@@ -522,7 +522,7 @@ fn the_bands_answers_and_records() {
     let kept = [
         "BLOCKED: this builder's context is 320000 tokens, past the cap of 300000: up to 340000 it only finishes its stop point",
         "Refused: make quick.\nStill allowed:",
-        "make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done, dispatch-dropped",
+        "make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done, promotion-fix, dispatch-dropped",
         "git status, git diff, git log",
         "cp to /tmp or the report",
         "MODE 4: PLAN REVIEW",

@@ -140,6 +140,8 @@ fn each_stop_point_step_is_let_through() {
         "cd /t; timeout 170 make -s wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md 2>&1 | tail -3",
         // The hand-in, the stop point's last step.
         "cd /t && make builder-done T=T1 F=451 MSG=\"451 T1: the band\" GUARD=\"451 T1 the band edit\"",
+        // The same step for a red promotion's repair. Would catch a finished repair refused at the cap, develop held shut behind it.
+        "cd /t && timeout 170 make promotion-fix MSG=\"the red mended\" GUARD=\"what the edit does\"",
         "T=T1",
     ] {
         assert!(allowed(&bash(cmd)), "{cmd}");

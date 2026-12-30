@@ -25,8 +25,9 @@ use karo_text::spelled::{command_at, name_of};
 use karo_tree_walk::tree::{command_head, commands, shown, walk};
 
 // The make targets of a stop point: the decision and its review, the wait for that review's reply, filing and
-// withdrawing a task found, a builder's own checks (`builder-checks`), the hand-in, and the record that a refused dispatch
-// is not owed, which the turn's end asks for (`pair_hooks/dropped.rs`). No claims command: the promotion asks them (516 T19).
+// withdrawing a task found, a builder's own checks (`builder-checks`), the hand-in, a red promotion's repair among them (`promotion-fix`, its
+// checks and hand-in at once, 533 T10), and the record that a refused dispatch is not owed, which the turn's end asks for
+// (`pair_hooks/dropped.rs`). No claims command: the promotion asks them (516 T19).
 pub(super) const MAKE: &[&str] = &[
     "decide",
     "plan-delta",
@@ -36,6 +37,7 @@ pub(super) const MAKE: &[&str] = &[
     "task-withdraw",
     "builder-checks",
     "builder-done",
+    "promotion-fix",
     "dispatch-dropped",
 ];
 
