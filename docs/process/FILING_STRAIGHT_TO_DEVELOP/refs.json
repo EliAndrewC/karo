@@ -96,6 +96,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3144-history-reads/results.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",

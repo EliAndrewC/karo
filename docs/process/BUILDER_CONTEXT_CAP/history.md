@@ -150,3 +150,15 @@
 - **Rejected**: a bar moved on these figures: they do not say what a smaller one would cost in turns.
 - **Reopens**: the three tasks measured, or unused whole results above 25% on a later reading.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3140-read-never-used/results.md`.
+
+## 2026-12-30: history pages are read to write them, so the cut is the entry's form (S3144, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S2955, not enough because of other reasons: it printed where to write and no form of an entry.
+  A line an entry in `make rule-history` with pages pointing to it, or printing the entry's form where a builder is
+  told to write one.
+- **Taken**: the form, filed as S3147. History text is 2.6% of carried results, and 95% of history calls' weight is in sessions
+  that write an entry.
+- **Rejected**: pages pointing to `make rule-history`: it already prints heading and `Reopens`, and pages named the history in
+  only 9% of that weight.
+- **Reopens**: `tail` calls of a history page over 0.5 a session after S3147 (0.73 on 12-29 and 12-30).
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3144-history-reads/results.md`.

@@ -96,6 +96,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-46.md",
+    "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3144-history-reads/results.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
