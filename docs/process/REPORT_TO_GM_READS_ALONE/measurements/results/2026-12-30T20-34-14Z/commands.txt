@@ -1,0 +1,4 @@
+# 2026-12-30: the GM's words as the task files and their notes quote them
+grep -n 'not logged' specs/closed/standalone-tasks/S3102.md <git common dir>/karo-handoffs/standalone-S3102-notes.md
+grep -n 'only waiting\|sleeping till\|deciding to wait' <git common dir>/karo-handoffs/standalone-S3105-notes.md
+grep -n 'keeping its output for that\|0 turns\|are fine' specs/closed/standalone-tasks/S3108.md

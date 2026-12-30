@@ -60,6 +60,10 @@ Models read each message once it is sent, and one that misses these wakes you (`
 - A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
 - "Done" is said only of what was measured or looked at.
 
+<!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about -->
+A table, list or page you show them has no line they must ask about: one thing a line, clear to a reader who does not know our processes, no figure
+that looks impossible, nothing they look for cut to be short (`docs/process/REPORT_TO_GM_READS_ALONE/`).
+
 ## Verification and iteration
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").

@@ -1,0 +1,2 @@
+- The lines of a report that the GM quoted, as unclear or as fine, each read by hand against the card: which rule stops it, or none.
+- The bounds: only lines they chose to quote are known, so a sound line that a rule would stop shows here only where they called it fine.
