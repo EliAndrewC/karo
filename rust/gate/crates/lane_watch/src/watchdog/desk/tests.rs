@@ -296,7 +296,8 @@ fn an_ask_by_hand_and_a_standing_one_are_laid_by_the_command() {
     assert!(news("").is_empty());
 }
 
-// The live start, by a stand-in for `claude`, and none where the runner starts no agents.
+// The live start, by a stand-in for `claude`, and none where the runner starts no agents. Would catch an ask back on the command
+// line, where a helper's `pgrep -f` for its words finds the helper: the stand-in tells its arguments, then what it was fed.
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
 fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
@@ -306,7 +307,7 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     std::fs::create_dir_all(&tree).unwrap();
     std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     let stub = w.dir.path().join("stub");
-    karo_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4 $KARO_DESK_SCRATCH\"\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$* $KARO_DESK_SCRATCH\"\ncat\n");
     let env = |k: &str| match k {
         crate::dispatch::PROGRAM => Some(stub.to_string_lossy().into_owned()),
         "SCRATCH_SWEEP_TMP" => Some(w.dir.path().to_string_lossy().into_owned()),
@@ -321,21 +322,36 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     };
     karo_lane::tiers::set(&tree, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let run = |agent: &str| {
-        let sent = live(&common, &env, agent, "look").unwrap();
+        let sent = live(&common, &env, agent, "sought").unwrap();
         let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
         let said = || std::fs::read_to_string(&sent.log).unwrap_or_default();
-        while !said().contains(agent) && std::time::Instant::now() < until {
+        while !said().contains("sought") && std::time::Instant::now() < until {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
         said()
     };
     // the folder is made, and named alike to the helper and to the guard
     let said = run(AGENT);
-    let own = said.trim_end().rsplit(' ').next().unwrap();
+    let own = said
+        .lines()
+        .next()
+        .unwrap()
+        .trim_end()
+        .rsplit(' ')
+        .next()
+        .unwrap();
     assert!(Path::new(own).is_dir(), "{said}");
-    let words = format!("look\n\nYour scratch folder, made for you alone: {own} {AGENT} {own}\n");
-    assert_eq!(said, words);
-    assert_eq!(run("process-look"), "look process-look \n");
+    let (argv, fed) = said.split_once('\n').unwrap();
+    assert!(!argv.contains("sought"), "{argv}");
+    assert_eq!(
+        fed,
+        format!("sought\n\nYour scratch folder, made for you alone: {own}")
+    );
+    let other = run("process-look");
+    let (argv, fed) = other.split_once('\n').unwrap();
+    assert!(!argv.contains("sought"), "{argv}");
+    assert!(argv.starts_with("-p --agent process-look "), "{argv}");
+    assert_eq!(fed, "sought");
 }
 
 // Would catch two helpers given one folder, and a start that tries for ever where none can be made.

@@ -76,14 +76,13 @@ impl Sent {
     }
 }
 
-// The command the runner starts for `prompt`: `program` (`claude`) headless on the `tier-cycle` agent, its permissions those
-// every lane session runs under; [`send`] adds [`cache_flags`].
+// The command the runner starts: `program` (`claude`) headless on the `tier-cycle` agent, its permissions those every lane
+// session runs under, its prompt fed to it ([`start_fed`]); [`send`] adds [`cache_flags`].
 #[must_use]
-pub fn command(program: &str, prompt: &str) -> Vec<String> {
+pub fn command(program: &str) -> Vec<String> {
     [
         program,
         "-p",
-        prompt,
         "--agent",
         crate::review::CYCLE,
         "--permission-mode",
@@ -116,9 +115,9 @@ pub fn send(
     }
     let program = program(env, crate::gate::exe().is_none())?;
     let tree = karo_text::layout::Layout::from_common(common).coordinator();
-    let mut cmd = command(&program, prompt);
+    let mut cmd = command(&program);
     cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
-    start_in(common, &tree, batch, &cmd)
+    start_asked(common, &tree, batch, &cmd, (prompt, &[])).ok()
 }
 
 // The flags that let headless launches share more of the prompt cache. The one point such launches share is the end of the system
@@ -241,9 +240,27 @@ pub fn start_told(
     start_with(common, tree, batch, cmd, (None, &inherit, vars))
 }
 
+// [`start_told`] with `prompt` fed to the program on standard input ([`start_fed`]). Every agent's prompt goes this way: as an
+// argument it is on the process's command line, where an agent told to end a process by name finds itself by the prompt's words.
+//
+// # Errors
+//
+// [`start_fed`]'s.
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+pub fn start_asked(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    cmd: &[String],
+    (prompt, vars): (&str, &[(&str, &str)]),
+) -> Result<Sent, String> {
+    let inherit = account::Chosen::inherit();
+    start_with(common, tree, batch, cmd, (Some(prompt), &inherit, vars))
+}
+
 // [`start_said`] on `account` ([`account::Chosen::apply`]), with `input` written to a file beside the output ([`prompt_of`]) that
-// the program reads as its stdin. A builder's prompt goes this way and never as an argument: one argument holds at most 128 KiB
-// (`MAX_ARG_STRLEN`), and a brief that quotes a long refusal passes that.
+// the program reads as its stdin. A builder's prompt never goes as an argument for a second reason: one argument holds at most
+// 128 KiB (`MAX_ARG_STRLEN`), and a brief that quotes a long refusal passes that.
 //
 // # Errors
 //

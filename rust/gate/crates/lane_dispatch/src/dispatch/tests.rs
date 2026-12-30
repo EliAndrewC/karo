@@ -24,15 +24,15 @@ pub(crate) fn no_env(_: &str) -> Option<String> {
     None
 }
 
+// Would catch the prompt back on the command line, where a `pgrep -f` for its words finds the agent.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
-fn the_command_is_the_tier_cycle_agent_headless_on_the_prompt() {
-    let cmd = command("claude", "MODE review: TREE=/c BATCH=lane-1 BUNDLE=/b.md");
+fn the_command_is_the_tier_cycle_agent_headless_its_prompt_no_argument() {
     assert_eq!(
-        cmd,
+        command("claude"),
         [
             "claude",
             "-p",
-            "MODE review: TREE=/c BATCH=lane-1 BUNDLE=/b.md",
             "--agent",
             "tier-cycle",
             "--permission-mode",

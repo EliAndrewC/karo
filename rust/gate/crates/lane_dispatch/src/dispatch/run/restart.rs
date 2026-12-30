@@ -130,8 +130,9 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
             "Read {} and reply as your instructions say.",
             file.display()
         );
-        let cmd = agent_command(at, &coordinator, (program, AGENT), &prompt);
-        crate::dispatch::start_said(at.common, &coordinator, &mark, &cmd).map(|sent| (file, sent))
+        let cmd = agent_command(at, &coordinator, (program, AGENT));
+        crate::dispatch::start_asked(at.common, &coordinator, &mark, &cmd, (&prompt, &[]))
+            .map(|sent| (file, sent))
     });
     let mut mv = json!({"move": ASKED, "task": d["task"], "run": d["run"], "of": d["agent_log"], "n": n, "tree": d[FIELD]});
     match started {
@@ -154,16 +155,12 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
     }
 }
 
-// The command that starts the defined agent `agent` headless on `prompt` in `tree`, as every lane session runs.
+// The command that starts the defined agent `agent` headless in `tree`, as every lane session runs; its prompt is fed to it
+// ([`crate::dispatch::start_asked`]).
 #[must_use]
-pub fn agent_command(
-    at: At<'_>,
-    tree: &Path,
-    (program, agent): (&str, &str),
-    prompt: &str,
-) -> Vec<String> {
+pub fn agent_command(at: At<'_>, tree: &Path, (program, agent): (&str, &str)) -> Vec<String> {
     let mode = ["--permission-mode", "bypassPermissions"];
-    let mut cmd: Vec<String> = [program, "-p", prompt, "--agent", agent]
+    let mut cmd: Vec<String> = [program, "-p", "--agent", agent]
         .into_iter()
         .chain(mode)
         .map(str::to_owned)

@@ -91,7 +91,7 @@ impl World {
 
 const ADOPTS: &str = "#!/bin/sh\necho \"ADOPT it's one\"\n";
 // It answers only where it was given the row itself.
-const READS: &str = "#!/bin/sh\ncase \"$*\" in *'What their rows say'*'\"count\":4'*) echo \"ADOPT it's one\"; echo \"NOTE it's one: FEW - x\";; esac\n";
+const READS: &str = "#!/bin/sh\ncase \"$(cat)\" in *'What their rows say'*'\"count\":4'*) echo \"ADOPT it's one\"; echo \"NOTE it's one: FEW - x\";; esac\n";
 
 // Would catch a row left for promotion to find, a second reader of one row, and a verdict not filed or filed on other answers.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands

@@ -178,8 +178,8 @@ fn start(at: At<'_>, program: &str, rows: &BTreeSet<Row>) -> Option<Value> {
         steps.concat(),
         shown(at.common, tip, &named)
     );
-    let cmd = agent_command(at, &tree, (program, AGENT), &prompt);
-    let sent = crate::dispatch::start_said(at.common, &tree, AGENT, &cmd).ok()?;
+    let cmd = agent_command(at, &tree, (program, AGENT));
+    let sent = crate::dispatch::start_asked(at.common, &tree, AGENT, &cmd, (&prompt, &[])).ok()?;
     let rows: Vec<Value> = rows
         .iter()
         .map(|(step, key)| json!({"step": step, "key": key}))

@@ -105,8 +105,8 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 fn start(at: At<'_>, program: &str) -> Result<Value, String> {
     let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let prompt = "Answer the GM's corrections that stand open, as your instructions say.";
-    let cmd = agent_command(at, &tree, (program, AGENT), prompt);
-    let sent = crate::dispatch::start_said(at.common, &tree, AGENT, &cmd)?;
+    let cmd = agent_command(at, &tree, (program, AGENT));
+    let sent = crate::dispatch::start_asked(at.common, &tree, AGENT, &cmd, (prompt, &[]))?;
     let mv = json!({"move": ASKED, "since": at.now, "pid": sent.pid, "marker": AGENT, "agent_log": sent.log.to_string_lossy()});
     log::append(at.common, at.now, moves::MOVE, &mv).map_err(|e| e.to_string())?;
     Ok(mv)

@@ -158,8 +158,8 @@ fn start(at: At<'_>, program: &str, utc: &str) -> Result<Value, String> {
         "Judge the look at finished tasks in {} as your instructions say.",
         page.display()
     );
-    let cmd = agent_command(at, &tree, (program, AGENT), &prompt);
-    let sent = crate::dispatch::start_said(at.common, &tree, AGENT, &cmd)?;
+    let cmd = agent_command(at, &tree, (program, AGENT));
+    let sent = crate::dispatch::start_asked(at.common, &tree, AGENT, &cmd, (&prompt, &[]))?;
     let mv = json!({"move": ASKED, "look": utc, "pid": sent.pid, "marker": AGENT, "agent_log": sent.log.to_string_lossy()});
     log::append(at.common, at.now, moves::MOVE, &mv).map_err(|e| e.to_string())?;
     Ok(mv)

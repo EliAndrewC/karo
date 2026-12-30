@@ -429,14 +429,15 @@ pub fn live(
         now: "",
     };
     if ![AGENT, READER].contains(&agent) {
-        let cmd = agent_command(at, &tree, (&program, agent), prompt);
-        return dispatch::start_said(common, &tree, agent, &cmd);
+        let cmd = agent_command(at, &tree, (&program, agent));
+        return dispatch::start_asked(common, &tree, agent, &cmd, (prompt, &[]));
     }
     let tmp = env("SCRATCH_SWEEP_TMP").unwrap_or_else(|| "/tmp".to_owned());
     let own = scratch(Path::new(&tmp), karo_os::iso::now())?;
     let prompt = format!("{prompt}\n\nYour scratch folder, made for you alone: {own}");
-    let cmd = agent_command(at, &tree, (&program, agent), &prompt);
-    dispatch::start_told(common, &tree, agent, &cmd, &[(SCRATCH, &own)])
+    let cmd = agent_command(at, &tree, (&program, agent));
+    // fed, not an argument: a helper's `pgrep -f` for words of its ask would else find the helper
+    dispatch::start_asked(common, &tree, agent, &cmd, (&prompt, &[(SCRATCH, &own)]))
 }
 
 // `karo-gate lane desk` (`make desk ASK="<what>" | EVERY=<file>|none`): an ask laid on the desk at `now` for the next step to hand to a

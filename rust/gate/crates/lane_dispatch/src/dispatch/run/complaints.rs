@@ -115,10 +115,10 @@ fn start(at: At<'_>, program: &str, (id, row): (usize, &Value), agent: &str) -> 
     let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let state = text(row, "state");
     let prompt = format!("Complaint #{id} is {state}: take its step, as your instructions say.");
-    let cmd = agent_command(at, &tree, (program, agent), &prompt);
+    let cmd = agent_command(at, &tree, (program, agent));
     let mut mv =
         json!({"move": ASKED, "id": id, "since": row["since"], "state": state, "marker": agent});
-    match crate::dispatch::start_said(at.common, &tree, agent, &cmd) {
+    match crate::dispatch::start_asked(at.common, &tree, agent, &cmd, (&prompt, &[])) {
         Ok(sent) => {
             mv["pid"] = json!(sent.pid);
             mv["agent_log"] = json!(sent.log.to_string_lossy());
