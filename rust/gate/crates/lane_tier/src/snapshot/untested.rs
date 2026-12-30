@@ -39,7 +39,7 @@ pub(super) fn command(output: &str) -> Option<&str> {
 }
 
 // `target` as a run of a snapshot asks it: `rust-changed` from the commit `since` where there is one, any other as it stands.
-pub(super) fn words(target: &str, since: Option<&str>) -> String {
+pub(crate) fn words(target: &str, since: Option<&str>) -> String {
     match since {
         Some(from) if target == OWN => format!("{target} {FROM}{from}"),
         _ => target.to_owned(),
@@ -72,7 +72,7 @@ fn tested(run: &Value) -> bool {
 //
 // The log is read once, each snapshot's runs kept by its id: read again from its top for each move, its 25,844 lines and 3,828 moves
 // took 26 s a batch, and more with every batch (S2046).
-pub(super) fn since(own: &[Value]) -> Option<String> {
+pub(crate) fn since(own: &[Value]) -> Option<String> {
     let mut from = None;
     let mut ran: HashMap<Option<&str>, Vec<&Value>> = HashMap::new();
     for l in own {

@@ -28,14 +28,14 @@ const COMPILING: [&str; 4] = ["cargo", "rust", "building-maps", "hamlet"];
 const LAUNCHER: &str = "karo-gate.sh";
 
 // A run's checks in their order.
-pub(super) struct Order {
+pub(crate) struct Order {
     pub quick: Vec<String>,
     pub slow: Vec<String>,
 }
 
 // The order of `checks` on a snapshot whose tree is `tree`.
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
-pub(super) fn of(t: &Tier, tree: &Path, checks: &[String]) -> Order {
+pub(crate) fn of(t: &Tier, tree: &Path, checks: &[String]) -> Order {
     let own = lines(t.common);
     let mut placed: Vec<(f64, &String)> = checks.iter().map(|c| (median(&own, c), c)).collect();
     // a stable sort: checks alike stay as the setting names them

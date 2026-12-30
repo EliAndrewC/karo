@@ -26,6 +26,7 @@ karo_gate_lane_base = { path = "../lane_base" }
 karo_gate_lane_dispatch = { path = "../lane_dispatch" }
 karo_gate_lane_watch = { path = "../lane_watch" }
 karo_gate_lane_tier = { path = "../lane_tier" }
+karo_gate_task_brief = { path = "../task_brief" }
 karo_gate_lane_batch = { path = "../lane_batch" }
 karo_gate_lane_runner = { path = "../lane_runner" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)

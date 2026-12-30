@@ -14,7 +14,7 @@ use super::{append_to, closes, reverts, Tier, REVERTS};
 use crate::tier::{line, lines, CLOSES, TAKEN};
 
 // What the three questions found.
-pub(super) struct Found {
+pub(crate) struct Found {
     taken: Vec<String>,
     reverts: reverts::Reading,
     closing: Vec<String>,
@@ -26,7 +26,7 @@ pub(super) struct Found {
 //
 // Task lines that could not be read, or an attempt file that could not be written.
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
-pub(super) fn ask(
+pub(crate) fn ask(
     tree: &Path,
     attempt: &Path,
     (s, d): (&str, &str),
@@ -64,7 +64,7 @@ pub(super) fn ask(
 
 impl Found {
     // What the snapshot is red in by them, as its `run` line names it; empty where they found nothing.
-    pub(super) fn red(&self) -> Vec<String> {
+    pub(crate) fn red(&self) -> Vec<String> {
         [
             (TAKEN, self.taken.is_empty()),
             (REVERTS, self.reverts.held.is_empty()),
@@ -74,6 +74,15 @@ impl Found {
         .filter(|(_, clear)| !clear)
         .map(|(name, _)| name.to_owned())
         .collect()
+    }
+
+    // Each thing found, in words.
+    pub(crate) fn said(&self) -> Vec<String> {
+        [&self.taken, &self.reverts.held, &self.closing]
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect()
     }
 
     // One `owed` line for each that found something in the snapshot `id` (`s`, over `develop` `d`).

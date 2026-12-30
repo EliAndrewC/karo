@@ -111,9 +111,9 @@ mod later;
 mod leftover;
 mod look;
 mod mended;
-mod order;
+pub(crate) mod order;
 pub mod promoted;
-mod questions;
+pub(crate) mod questions;
 mod records;
 mod red;
 mod rest;
@@ -122,7 +122,7 @@ mod review;
 mod ruled;
 pub mod skipped;
 mod unreverted;
-mod untested;
+pub(crate) mod untested;
 mod waits;
 mod watched;
 
@@ -189,7 +189,7 @@ fn ran_red(own: &[Value], sha: &str) -> bool {
 }
 
 // The first-parent chain `from`..`to`, oldest first.
-fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
+pub(crate) fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
     crate::git::git(
         tree,
         &[
@@ -518,13 +518,7 @@ fn moved_to(
             if reviewed {
                 said[review::WHY] = Value::from(id);
             }
-            line(t.common, "moved", &said)?;
-            untested::owe(t, id, &to)?;
-            (t.refresh)(t.common);
-            direct::after(t, tree, id, d, &to)?;
-            // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
-            // the promotion's line, no tick (`promoted.rs`)
-            promoted::said(t, tree, id, (d, &to)).map(|()| false)
+            after_move(t, tree, &said, (id, d, &to)).map(|()| false)
         }
         Err(Unmoved::Conflict { stands, why }) => {
             kept::keep(t, (id, s, d), (minutes, reported), reviewed, (&stands, &why)).map(|()| false)
@@ -534,6 +528,27 @@ fn moved_to(
             branches::short(&stands)
         )),
     }
+}
+
+// What follows a move of `develop` from `d` to `to` over snapshot `id`, whoever made it (`promotion_fix.rs` too): its `moved` line `said`,
+// tests left unrun owed, the tools' refresh, the direct route, and the promotion's line.
+//
+// # Errors
+//
+// A line that could not be written, or the direct route's own.
+pub(crate) fn after_move(
+    t: &Tier,
+    tree: &Path,
+    said: &Value,
+    (id, d, to): (&str, &str, &str),
+) -> Result<(), String> {
+    line(t.common, "moved", said)?;
+    untested::owe(t, id, to)?;
+    (t.refresh)(t.common);
+    direct::after(t, tree, id, d, to)?;
+    // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
+    // the promotion's line, no tick (`promoted.rs`)
+    promoted::said(t, tree, id, (d, to))
 }
 
 // One check run and timed: `target` run by the tier's `make` in `tree` into `attempt`. It gives the exit and the entry a `run`
@@ -598,6 +613,18 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
 pub fn make_apart(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut c = command(tree, target);
     c.env_remove(karo_gate_rustc_base::BUILD_CRITICAL);
+    run_command(c, target, attempt, &|_| {})
+}
+
+// [`make`] in the tree of a red promotion's one repair. `staging` is taken once there, so what landed on it since, a conflict with the
+// tree's work included, waits for the next promotion and stops no compile (`scripts/gates/meets-staging.sh`).
+#[must_use]
+pub fn make_fix(tree: &Path, target: &str, attempt: &Path) -> i32 {
+    let mut c = command(tree, target);
+    c.env(
+        "STAGING_CONFLICT_OK",
+        "a red promotion's repair takes staging once",
+    );
     run_command(c, target, attempt, &|_| {})
 }
 

@@ -184,6 +184,8 @@ pub(crate) fn cli_in(
         }),
         // a fix of what stops promotion put onto develop at once, `make develop-fix C= CRATE= REASON= [BATCH=] [SKIP_CHECK=]`
         ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
+        // a red promotion mended whole in its builder's tree, checked there and put onto develop, `make promotion-fix MSG= [GUARD=]`
+        ["promotion-fix"] => in_clone(&|c| promotion_fix::cli(c, cwd, env)),
         // a mend of a red promotion answered for and owed, `make promotion-mend C= [BATCH=] [ANSWERS=]`
         ["promotion-mend"] => in_clone(&|c| {
             let word = |name: &str| env(name).unwrap_or_default();
@@ -800,6 +802,7 @@ pub fn report(
 
 mod develop_fix;
 mod in_use;
+mod promotion_fix;
 mod stop;
 mod ticked_ejected;
 

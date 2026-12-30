@@ -1,4 +1,308 @@
-// `make promotion-fix`, the one builder's command of a red promotion: its checks, `develop` moved onto the fixed tree, then `develop`
-// merged back into `staging` (`promotion_fix/staging.rs`).
+// `make promotion-fix MSG= [GUARD=]`: the whole of a red promotion, mended in one tree, checked there and put onto `develop` by its builder,
+// with no second promotion. It is that builder's check run and its hand-in at once, and is run again after each stop.
+//
+// 1. The tree it is run in must be held for a red promotion's one repair (an `integrate` entry whose `why` is `promotion`).
+// 2. What the tree holds uncommitted is committed as MSG, past the refusals of any hand-in (`Found::unfit`): a merge whose conflict was
+//    resolved as that merge. A tree with nothing uncommitted is taken as it stands.
+// 3. Each of promotion's own checks is run there, all of them, so that one run names every red. A check whose code did not change
+//    since it passed answers from the greens it keeps itself. A red ends the command with nothing moved.
+// 4. `develop`'s tip is merged in where the tree lacks it. A conflict that no rule of the carry resolves is left in the tree for the
+//    builder. Where the merge brought more than documents the checks run again, and `develop` is looked at again.
+// 5. The tree, as it goes onto `develop`, is asked what a snapshot is asked before its checks (`snapshot/questions.rs`): a task id used
+//    twice, a hand-in of `develop`'s reverted, a feature closed with work owed. One that stands ends the command with nothing moved.
+// 6. `develop` is moved by the swap. One lost to a filing goes back to 4. The lines of a green promotion are written, under the red
+//    snapshot's id with the repair named, and what follows any move is done ([`after_move`]).
+//
+// 7. `develop` is taken back into `staging`, the repair answered and the tree freed (`promotion_fix/staging.rs`). Run again once `develop`
+//    was moved, the command does this step alone ([`landed`]).
+//
+// Promotion's runner is not stopped: it takes no snapshot while the repair is open.
+
+use std::path::{Path, PathBuf};
+
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{self, short, Swap, DEVELOP};
+use karo_gate_land_base::unfinished::{git, git_dir};
+use karo_gate_land_carry::keep;
+use karo_gate_land_carry::take_main::{merge_as, Sides};
+use karo_gate_land_filing::fast_track::documents_alone;
+use karo_gate_task_brief::builder_done::{self, Found, Words};
+use karo_lane::repair_type::{INTEGRATE, WHY_PROMOTION};
+use karo_text::builder_pool;
+use serde_json::{json, Value};
+
+use crate::log;
+use crate::snapshot::{after_move, chain, order, questions, timed, untested, Tier, REPORTED};
+use crate::tier::{at, line, lines};
+
+// The exit where `develop`'s merge stops in conflict, left in the tree.
+// PROCESS: NONE
+pub const CONFLICT: i32 = 3;
+
+// How often `develop` is merged in and the swap tried, where it moves meanwhile.
+// PROCESS: GUESS
+const TRIES: usize = 3;
+
+const USAGE: &str = "make promotion-fix MSG=\"<what was mended>\" [GUARD=\"<what an edit of a guard file does, and why>\"]";
+
+// The operations a builder's own `git revert -n`, `git cherry-pick -n` or a merge leaves in progress, by marker.
+const OPS: [(&str, &str); 3] = [
+    (MERGING, "merge"),
+    ("REVERT_HEAD", "revert"),
+    ("CHERRY_PICK_HEAD", "cherry-pick"),
+];
+const MERGING: &str = "MERGE_HEAD";
+
+// The file of the tree's own git directory the commit's message is written to.
+const MESSAGE: &str = "karo-promotion-fix-message";
+
+// A stop: its exit and its words.
+struct No(i32, String);
+
+impl From<String> for No {
+    fn from(why: String) -> Self {
+        Self(1, why)
+    }
+}
+
+// The repair in hand.
+struct Fix<'a> {
+    t: &'a Tier<'a>,
+    // The tree as a hand-in finds it.
+    found: Found,
+    // The entry's id, and the red snapshot's.
+    repair: String,
+    batch: String,
+    attempt: PathBuf,
+}
+
+// What a green run of the checks came to.
+struct Green {
+    checks: Vec<Value>,
+    reported: Vec<String>,
+}
+
+// `make promotion-fix` in the tree `cwd` stands in (the file's opening comment).
+#[must_use]
+pub fn promotion_fix(t: &Tier, cwd: &Path, words: Words) -> Reply {
+    steps(t, cwd, words).unwrap_or_else(|No(code, why)| Reply {
+        stdout: String::new(),
+        stderr: format!("promotion-fix: {}\n", why.trim_end()),
+        code,
+    })
+}
+
+fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
+    let fix = held(t, cwd, words)?;
+    if let Some(to) = landed(t.common, &fix.repair) {
+        return Ok(staging::merged(&fix.found, fix.found.tree(), &to)?);
+    }
+    let began = (t.now)();
+    committed(&fix.found)?;
+    let tree = fix.found.tree();
+    let since = untested::since(&lines(t.common));
+    let mut green = checked(&fix, since.as_deref())?;
+    for _ in 0..TRIES {
+        let d = tip(tree, DEVELOP)?;
+        if brought_code(&fix, &d)? {
+            green = checked(&fix, since.as_deref())?;
+            continue;
+        }
+        let to = tip(tree, "HEAD")?;
+        unheld(&fix, (&to, &d))?;
+        if branches::advance(tree, DEVELOP, &to, &d)? == Swap::Moved {
+            let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+            written(&fix, &green, (&d, &to), minutes)?;
+            let mut reply = staging::merged(&fix.found, tree, &to)?;
+            let moved = format!(
+                "promotion-fix: develop is moved to {} (from {}), checked and moved in {minutes} min for {}\n",
+                short(&to),
+                short(&d),
+                fix.repair
+            );
+            reply.stdout.insert_str(0, &moved);
+            return Ok(reply);
+        }
+    }
+    Err(No(1, format!("develop moved under each of {TRIES} tries - nothing moved, the work is committed in the tree; run it again")))
+}
+
+// Step 1: the repair the tree at `cwd` is held for.
+fn held<'a>(t: &'a Tier<'a>, cwd: &Path, words: Words) -> Result<Fix<'a>, No> {
+    if words.msg.trim().is_empty() {
+        return Err(No(2, USAGE.to_owned()));
+    }
+    let top = PathBuf::from(must(cwd, &["rev-parse", "--show-toplevel"])?);
+    let entries = karo_lane::lane_log::write::repairs(t.common);
+    let of = |id: &String| {
+        entries.iter().find(|e| {
+            e["repair"] == id.as_str() && e["kind"] == INTEGRATE && e["why"] == WHY_PROMOTION
+        })
+    };
+    let hold = builder_pool::read(t.common)
+        .into_iter()
+        .find(|h| h.tree == top);
+    let Some((entry, hold)) = hold.and_then(|h| Some((of(h.tasks.first()?)?, h))) else {
+        return Err(No(2, format!("refused - nothing done: {} is not held for the repair of a red promotion, which alone goes onto develop so; any other work is handed in by make builder-done", top.display())));
+    };
+    let repair = hold.tasks[0].clone();
+    let args = [repair.clone(), hold.feature];
+    let found = builder_done::found(&args, &top, words).map_err(|r| No(r.code, own(&r.stderr)))?;
+    let dir = t.common.join(log::DIR).join(crate::ask::ATTEMPTS);
+    let attempt = dir.join(format!("promotion-fix-{repair}.log"));
+    at(
+        &attempt,
+        std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&attempt, "")),
+    )?;
+    Ok(Fix {
+        t,
+        found,
+        batch: entry["batch"].as_str().unwrap_or(&repair).to_owned(),
+        repair,
+        attempt,
+    })
+}
+
+// A refusal of the hand-in's, in this command's name.
+fn own(why: &str) -> String {
+    let why = why.strip_prefix("builder-done: ").unwrap_or(why);
+    match why.split_once("\n  make builder-done ") {
+        Some((head, _)) => format!("{head}\n  {USAGE}"),
+        None => why.to_owned(),
+    }
+}
+
+// Where `develop` was moved for `repair`, once it was.
+fn landed(common: &Path, repair: &str) -> Option<String> {
+    let own = lines(common);
+    let moved = own
+        .iter()
+        .rfind(|l| l["event"] == "moved" && l["repair"] == repair)?;
+    moved["snapshot"].as_str().map(str::to_owned)
+}
+
+// git's answer in `tree`, trimmed; an exit not 0 is an error naming the call.
+fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
+    let (code, out) = git(tree, args)?;
+    if code == 0 {
+        return Ok(out.trim().to_owned());
+    }
+    Err(format!("git {} failed: {}", args.join(" "), out.trim()))
+}
+
+fn tip(tree: &Path, name: &str) -> Result<String, String> {
+    branches::tip(tree, name)?.ok_or_else(|| format!("{name} names no commit"))
+}
+
+// Step 2: what the tree holds uncommitted, committed; a refusal leaves a merge in progress standing.
+fn committed(f: &Found) -> Result<(), No> {
+    let tree = f.tree();
+    let dir = git_dir(tree)?;
+    let marker = dir.join(MERGING);
+    let merging = std::fs::read(&marker).ok();
+    for (_, op) in OPS.iter().filter(|(m, _)| dir.join(m).exists()) {
+        must(tree, &[op, "--quit"])?;
+    }
+    let clean = must(tree, &["status", "--porcelain"])?.is_empty();
+    let unfit = (!clean).then(|| f.unfit()).flatten();
+    if let Some(kept) = &merging {
+        at(&marker, std::fs::write(&marker, kept))?;
+    }
+    if let Some(why) = unfit {
+        return Err(No(2, own(&why)));
+    }
+    if clean && merging.is_none() {
+        return Ok(());
+    }
+    let message = dir.join(MESSAGE);
+    at(&message, std::fs::write(&message, f.message()))?;
+    must(tree, &["add", "-A"])?;
+    must(tree, &["commit", "-q", "-F", &message.to_string_lossy()])?;
+    Ok(())
+}
+
+// Step 3: every check of promotion's run in the tree, the quick ones first.
+fn checked(fix: &Fix, since: Option<&str>) -> Result<Green, No> {
+    let (t, tree) = (fix.t, fix.found.tree());
+    let order = order::of(t, tree, t.checks);
+    let mut green = Green {
+        checks: Vec::new(),
+        reported: Vec::new(),
+    };
+    let mut red = Vec::new();
+    for target in order.quick.iter().chain(&order.slow) {
+        let (exit, said) = timed(t, tree, &untested::words(target, since), &fix.attempt);
+        green.checks.push(said);
+        if exit != 0 && REPORTED.contains(&target.as_str()) {
+            green.reported.push(target.clone());
+        } else if exit != 0 {
+            red.push(format!("make {target}"));
+        }
+    }
+    if red.is_empty() {
+        return Ok(green);
+    }
+    Err(No(
+        1,
+        format!(
+            "red in {} - nothing moved, the work is committed in the tree; mend it and run this again; the output: {}",
+            red.join(", "),
+            fix.attempt.display()
+        ),
+    ))
+}
+
+// Step 4: `develop`'s tip `d` in the tree, and whether taking it brought more than documents.
+fn brought_code(fix: &Fix, d: &str) -> Result<bool, No> {
+    let tree = fix.found.tree();
+    let head = tip(tree, "HEAD")?;
+    if git(tree, &["merge-base", "--is-ancestor", d, &head])?.0 == 0 {
+        return Ok(false);
+    }
+    let subject = format!(
+        "{}: develop {} taken before it goes there",
+        fix.repair,
+        short(d)
+    );
+    let sides = Sides {
+        taken: "develop",
+        onto: "the mended tree",
+        way_on: "",
+    };
+    match merge_as(tree, d, &head, &subject, sides)? {
+        Ok((to, _)) => Ok(!documents_alone(tree, &head, &to)?),
+        Err(stops) => {
+            // the tree is back at its own commit: the same merge again, its conflict kept
+            keep::merge(tree, d)?;
+            Err(No(CONFLICT, format!("nothing moved: every check is green, and develop {} does not merge in clean. The conflict is left in {}: {} - resolve each by hand and `git add` it, then run this again: the checks run once more on what the merge changed", short(d), tree.display(), stops.join("; "))))
+        }
+    }
+}
+
+// Step 5: what a snapshot is asked, of the tree's commit `to` over `develop` `d`.
+fn unheld(fix: &Fix, (to, d): (&str, &str)) -> Result<(), No> {
+    let tree = fix.found.tree();
+    let found = questions::ask(tree, &fix.attempt, (to, d), &chain(tree, d, to))?;
+    let red = found.red();
+    if red.is_empty() {
+        return Ok(());
+    }
+    Err(No(1, format!("held for {} - nothing moved, though every check is green: {} - put it right in the tree and run this again", red.join(", "), found.said().join("; "))))
+}
+
+// Step 6, `develop` moved from `d` to `to`: a green promotion's lines, and what follows a move.
+fn written(fix: &Fix, green: &Green, (d, to): (&str, &str), minutes: f64) -> Result<(), String> {
+    let t = fix.t;
+    line(
+        t.common,
+        "run",
+        &json!({"id": fix.batch, "repair": fix.repair, "snapshot": to, "code": 0, "red": [], "reported": green.reported,
+                "minutes": minutes, "checks": green.checks, "attempt": fix.attempt.to_string_lossy()}),
+    )?;
+    let said = json!({"id": fix.batch, "repair": fix.repair, "snapshot": to, "from": d, "minutes": minutes, "reported": green.reported});
+    after_move(t, fix.found.tree(), &said, (&fix.batch, d, to))
+}
 
 pub mod staging;
+#[cfg(test)]
+mod tests;
