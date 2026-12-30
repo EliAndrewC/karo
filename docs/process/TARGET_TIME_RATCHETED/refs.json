@@ -1026,6 +1026,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S968"
     },
     {
@@ -1199,6 +1203,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2852"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2988"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
