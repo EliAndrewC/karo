@@ -4,7 +4,7 @@
 //
 // It is known by its command: a filing said in words alone (`file it`) is not read, since most such words in the owed list name a
 // step that truly waits. A name that is the subject of something else (`make task-add's id`) is none. A tick whose WHEN= is a
-// condition (`on-develop:`) is let through: it is of work that has not landed, the one filing that has an event to wait for. One
+// condition (`landed:`) is let through: it is of work that has not landed, the one filing that has an event to wait for. One
 // whose WHEN= says a landing in words passes this rule too, and `make owe` then refuses it with the condition to write. The
 // escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
 
@@ -48,7 +48,7 @@ fn filings(text: &str) -> Vec<(String, String)> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
     let mut found = filings(text);
-    if karo_lane_facts::wait_cond::parse(when).is_some() || landed::worded(when, false).is_some() {
+    if karo_lane_facts::wait_cond::parse(when).is_some() || landed::worded(when).is_some() {
         found.retain(|(target, _)| target != TICK);
     }
     if found.is_empty() {
@@ -62,7 +62,7 @@ pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
     record("owed", "blocked", text, "filing-put-off");
     let run: Vec<String> = found.iter().map(|(_, c)| format!("  {c}")).collect();
     let tick = if found.iter().any(|(target, _)| target == TICK) {
-        "\nA tick of work not landed yet: WHEN=\"on-develop:<F> T<n>\"."
+        "\nA tick of work not landed yet: WHEN=\"landed:<F> T<n>\"."
     } else {
         ""
     };

@@ -3,7 +3,7 @@
 //
 // ```text
 // GM:Q<n>   until the GM answers that question (make gm-question prints its row)
-// lane:<id>      until that lane batch, or that repair's batch, lands on main: only with a reason ([`off_main`])
+// lane:<id>      until that lane batch, or that repair's batch, lands
 // tools:<commit> until the shared tools are built with that commit (one `staging` or `develop` holds)
 // F<n>           until feature <n> closes
 // run            until no run list stands (make pool-run)
@@ -14,8 +14,6 @@
 // ```
 
 use std::path::Path;
-
-use karo_lane_facts::wait_cond::refusal;
 
 // The run list, the pause and the hold on filing, which hold each task filed under them.
 pub const RUN: &str = "run";
@@ -90,31 +88,13 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
         if read(w).is_none() {
-            return Err(format!("ON={w} is no condition - give GM:Q<n>, tools:<commit> (until the shared tools are built with it), F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
+            return Err(format!("ON={w} is no condition - give GM:Q<n>, lane:<batch|repair>, tools:<commit> (until the shared tools are built with it), F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
         }
         if !out.iter().any(|o| o == w) {
             out.push(w.to_owned());
         }
     }
     Ok(out)
-}
-
-// The hold's `reason`; where a word of `words` waits on main (`lane:<id>`), the reason `main_ok` that lets it is put to it, so that it is
-// said wherever the hold is.
-//
-// # Errors
-// The first such word where `main_ok` is no reason: what to give in its place.
-// PROCESS: COORDINATOR_KEPT_AWAKE.nothing_waits_on_main
-pub fn off_main(words: &[String], reason: &str, main_ok: &str) -> Result<String, String> {
-    let on_main = |w: &&String| matches!(read(w), Some(Cond::Lane(_)));
-    let Some(w) = words.iter().find(on_main) else {
-        return Ok(reason.to_owned());
-    };
-    if karo_base::escape::enough(main_ok) {
-        return Ok(format!("{reason} (waits on main: {})", main_ok.trim()));
-    }
-    let instead = "waits-on: <task> in the held task's own file, or ON=tools:<commit>";
-    Err(refusal(&format!("ON={w}"), instead))
 }
 
 // The feature's number `word` is (`384`, `384-the-slug`), the name a whole feature is held by; none for any other word.

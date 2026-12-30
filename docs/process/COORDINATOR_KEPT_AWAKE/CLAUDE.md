@@ -42,9 +42,6 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   when its condition holds, or a background `make wait-for COND=`, exiting then or at 90 minutes (GUESS). It refuses a landing said in
   words, naming the condition. A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), and the Stop is
   held over the coordinator's work that `staging` lacks, no filing running (`make stop-pass RULE=unfiled WHY=`).
-- `nothing_waits_on_main`: `make owe`, `make wait-for`, `pool-hold` and `run-stop` `ON=lane:`, and a sleeping loop in a command, refuse a wait on
-  `main`, naming its form on `develop` first. `on-develop:<F> T<n>` holds once the task is finished there. Escape: `MAIN_OK="<why>"`, kept with the item
-  and listed. Old items were turned to `on-develop:` once. Only validation's own steps wait on `main`.
 - `under_way_said_held`: a final message saying the session's own work goes on past the turn is held while nothing of the session
   runs but a watcher, and no open owed item it names would wake it. `make stop-pass RULE=underway WHY=` passes where something else will.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, and wakes the session on a finding

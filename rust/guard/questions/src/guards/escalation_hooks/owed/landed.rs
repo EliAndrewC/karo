@@ -15,10 +15,10 @@ static SAID: Lazy = Lazy::new(
 );
 static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:F?(\d{3})(?:\s+|\.))?([ST]\d+)\b"));
 
-// The landing `when` says in words as its condition (`on-develop:490 T51,T54`, or `landed:` where it may wait `on_main`), of the tasks before the last `land`: a bare `T<n>` is of the
+// The landing `when` says in words as its condition (`landed:490 T51,T54`), of the tasks before the last `land`: a bare `T<n>` is of the
 // feature named last before it, a standalone task (`S2`) of none, and of several features the first in order is given.
 // PROCESS: COORDINATOR_KEPT_AWAKE.wait_for_conditions
-pub(super) fn worded(when: &str, on_main: bool) -> Option<String> {
+pub(super) fn worded(when: &str) -> Option<String> {
     let m = SAID.on(when)?.find(when).ok().flatten()?;
     let mut last = String::new();
     let mut by: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -38,13 +38,8 @@ pub(super) fn worded(when: &str, on_main: bool) -> Option<String> {
         }
     }
     let mut each = by.into_iter().filter(|(_, ids)| !ids.is_empty());
-    let (feature, tasks) = each.next()?;
-    let cond = if on_main {
-        Cond::Landed { feature, tasks }
-    } else {
-        Cond::OnDevelop { feature, tasks }
-    };
-    Some(cond.to_string())
+    each.next()
+        .map(|(feature, tasks)| Cond::Landed { feature, tasks }.to_string())
 }
 
 #[cfg(test)]

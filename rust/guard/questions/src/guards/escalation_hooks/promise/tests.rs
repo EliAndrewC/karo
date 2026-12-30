@@ -601,7 +601,7 @@ fn a_promise_an_open_item_holds_passes() {
     let d = world("held");
     karo_text::env::set("KARO_OWED_NOW", "999000");
     let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
-    run(&d, &["owe", note, "468 T129 and T130 on develop"]);
+    run(&d, &["owe", note, "468 T129 and T130 on main"]);
     run(&d, &["owe", "an older thing", "later"]);
     karo_text::env::set("KARO_OWED_NOW", "1000000");
     let start = user("1970-01-12T13:46:40Z", "go");
@@ -671,7 +671,7 @@ fn a_named_item_takes_only_what_the_words_left() {
     karo_text::env::set("KARO_OWED_NOW", "999000");
     run(&d, &["owe", "an older thing", "later"]);
     let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
-    run(&d, &["owe", note, "468 T129 and T130 on develop"]);
+    run(&d, &["owe", note, "468 T129 and T130 on main"]);
     karo_text::env::set("KARO_OWED_NOW", "1000000");
     let start = user("1970-01-12T13:46:40Z", "go");
     let a =

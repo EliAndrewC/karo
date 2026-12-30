@@ -30,7 +30,7 @@ that work, so that the session need not know of it. Nobody answers you: decide e
    - An owed item done: `make owed-done ID=<n> NOTE="<what was done>"`. One whose time has come but whose condition has not: `make owe` again.
    - A job no helper can do now, but that can wait (a patch that needs a tree of `/diagram`, a step for later): put it on the owed list yourself, with
      `make owe NOTE="<what is to be done, and all it needs>" WHEN="<when>"`, and write no `SESSION:` line. It can wait where, until then, no builder at work stops and
-     nothing is lost; name in the note what is held behind it. `WHEN=` is the UTC time it must be taken up by, or a condition (`on-develop:<F> T<n>`), never other words, which
+     nothing is lost; name in the note what is held behind it. `WHEN=` is the UTC time it must be taken up by, or a condition (`landed:<F> T<n>`), never other words, which
      nobody is reminded of. Look at `make owed` first: where an open item holds the matter, open your note with `with #<n>:` and give that item's `WHEN=` if it is one of these.
      One that is due and that you still cannot do is a `SESSION:` line.
    - A review to run: the agent it names, by `Agent`, waited for. You are ended after 30 minutes, so a whole spec or plan cycle is a `SESSION:` line.

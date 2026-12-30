@@ -22,18 +22,6 @@ const LOCK: &str = "karo-owed.lock";
 // holds it, and `make owed-done ANSWERED=` once they have answered it (the escalation guard's `owed/news.rs`).
 // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
 pub const GM_NEWS: &str = "gm";
-// The field of an item that keeps the reason its wait on main was let through by (`make owe MAIN_OK=`).
-pub const MAIN_WAIT: &str = "main_ok";
-
-// The reason the item `r` waits on main by, as every line that lists the item says it after its condition; "" for one with none.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.nothing_waits_on_main`
-#[must_use]
-pub fn main_wait_said(r: &Value) -> String {
-    match field(r, MAIN_WAIT) {
-        "" => String::new(),
-        why => format!("; waits on main: {why}"),
-    }
-}
 
 // Runs `f` with the list under `common` locked, so that a writer that rewrites it whole drops no line another adds meanwhile. Never within
 // another `f`. A lock that cannot be made holds nobody up.
@@ -208,8 +196,7 @@ fn is_mend(r: &Value) -> bool {
 
 // An item as its line.
 fn said(id: usize, r: &Value) -> String {
-    let (note, when, on_main) = (field(r, "note"), field(r, "when"), main_wait_said(r));
-    format!("#{id} {note} (when: {when}{on_main})")
+    format!("#{id} {} (when: {})", field(r, "note"), field(r, "when"))
 }
 
 // Whether an item is due, a condition read too: by its date ([`due`]), or where its `when` is a condition (`wait_for::parse`) once

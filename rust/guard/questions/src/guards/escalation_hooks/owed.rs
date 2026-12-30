@@ -30,7 +30,7 @@ use karo_base::state::field;
 pub(crate) use karo_lane::owed_due::due;
 use karo_lane::owed_due::news::words;
 use karo_lane::owed_due::stamp;
-use karo_lane::owed_due::{locked, main_wait_said, named, AtWork, GM_NEWS};
+use karo_lane::owed_due::{locked, named, AtWork, GM_NEWS};
 use karo_lane::wait_for;
 use karo_lane_facts::wait_cond;
 use reads::Reads;
@@ -118,8 +118,7 @@ fn shown(id: usize, row: &Value) -> String {
     if is_news(row) {
         return format!("#{id} {note} (since {utc}: {})", news::how(id, row));
     }
-    let on_main = main_wait_said(row);
-    format!("#{id} {note} (when: {when}{on_main}; owed {utc})")
+    format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
 // The briefs of the agents the session's `transcript` reads as running; none where it cannot be read.
@@ -314,12 +313,11 @@ fn waited(
     }
 }
 
-// `make wait-for COND=<condition>` or `OWED=<id>` (the owed item's own `when`): `what` is either. `why` is `MAIN_OK=`'s reason, which an
-// owed item kept with it needs no more.
-fn wait_cmd(clone: &Path, what: &str, why: &str, pace: Pace) -> Reply {
+// `make wait-for COND=<condition>` or `OWED=<id>` (the owed item's own `when`): `what` is either.
+fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
     let what = what.trim();
     let id = what.trim_start_matches('#').parse::<usize>().ok();
-    let (text, again, why) = match id {
+    let (text, again) = match id {
         Some(id) => {
             let items = list(clone);
             let row = id.checked_sub(1).and_then(|i| items.get(i));
@@ -328,18 +326,12 @@ fn wait_cmd(clone: &Path, what: &str, why: &str, pace: Pace) -> Reply {
                     "make wait-for: no open owed item #{id}; `make owed` lists them"
                 ));
             };
-            let why = given_or(main_wait::reason(row), why).to_owned();
-            (field(row, "when").to_owned(), format!("OWED={id}"), why)
+            (field(row, "when").to_owned(), format!("OWED={id}"))
         }
-        None => (what.to_owned(), format!("COND=\"{what}\""), why.to_owned()),
+        None => (what.to_owned(), format!("COND=\"{what}\"")),
     };
     match wait_cond::parse(&text) {
-        Some(Ok(cond)) => {
-            match main_wait::refused("make wait-for: COND", &text, Some(&cond), &why) {
-                Some(said) => no(&said),
-                None => waited(clone, &cond, id, &again, pace),
-            }
-        }
+        Some(Ok(cond)) => waited(clone, &cond, id, &again, pace),
         Some(Err(e)) => no(&format!("make wait-for: {e}")),
         None => no(&format!(
             "make wait-for: COND=\"{text}\" is no condition: {}",
@@ -353,7 +345,7 @@ fn wait_cmd(clone: &Path, what: &str, why: &str, pace: Pace) -> Reply {
 // named, is in `reads`.
 // Where the prompt is the GM's own (`his`), all news for them is named, due or not: it is told then, all together.
 // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
-fn due_note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
+pub(crate) fn note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
     let open = open_rows(clone);
     if open.is_empty() {
         return None;
@@ -389,14 +381,6 @@ fn due_note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
         "OWED, DUE - do each, then `make owed-done ID=<n>`:\n  {}",
         named.join("; ")
     ))
-}
-
-// The prompt's note ([`due_note`]), and before it, once, the line of the items found met as they were turned from main to `develop`
-// ([`main_wait`]).
-pub(crate) fn note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
-    let said = [main_wait::told(clone), due_note(clone, reads, his)];
-    let said: Vec<String> = said.into_iter().flatten().collect();
-    (!said.is_empty()).then(|| said.join("\n"))
 }
 
 // The age a prompt says an owed trigger has stood: whole days past a day, hours past an hour, else minutes.
@@ -502,13 +486,7 @@ pub(super) fn no(text: &str) -> Reply {
 }
 
 // The item recorded is WHAT= and NOTE= joined, or whichever one is given: a note alone may not say what is owed.
-// `why` is `FILING_WAITS_OK=`'s reason, `main_ok` `MAIN_OK=`'s.
-fn owe(
-    clone: &Path,
-    (what, note): (&str, &str),
-    when: &str,
-    (why, main_ok): (&str, &str),
-) -> Reply {
+fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
     let said: Vec<&str> = [what.trim(), note]
         .into_iter()
         .filter(|s| !s.trim().is_empty())
@@ -525,27 +503,21 @@ fn owe(
     // a WHEN= that is a condition is checked as written, then read at once; a landing said in words, which nothing reads, is refused
     // with its condition. Nothing waits here: the watchdog reads the list's conditions and wakes the session once one holds, so a
     // wait's own end would be a second wake for the same item
-    let on_main = karo_base::escape::enough(main_ok);
-    let cond = match (wait_cond::parse(when), landed::worded(when, on_main)) {
+    let cond = match (wait_cond::parse(when), landed::worded(when)) {
         (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
         (Some(Ok(c)), _) => Some(c),
         (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
         (None, None) => None,
     };
-    if let Some(text) = main_wait::refused("make owe: WHEN", when, cond.as_ref(), main_ok) {
-        return no(&text);
-    }
     // a condition git cannot read (an unknown ref or commit) is refused, nothing written: its item would never be due, with no
     // date and a condition that never reads as holding
-    let read = cond.as_ref().map(|c| wait_for::holds(&dir(clone), c));
-    let holds = match read.transpose() {
+    let holds = match cond.map(|c| wait_for::holds(&dir(clone), &c)).transpose() {
         Err(e) => return no(&format!("make owe: WHEN={when} cannot be read: {e}")),
         Ok(read) => read.flatten(),
     };
     let at = now();
     let (id, written) = change(clone, |items| {
-        let row = json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0});
-        items.push(main_wait::kept(row, cond.as_ref(), main_ok));
+        items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));
         items.len()
     });
     if !written {
@@ -562,14 +534,7 @@ fn owe(
 }
 
 fn open_list(clone: &Path) -> Reply {
-    let unread = main_wait::turn(clone);
     let mut open = open_items(clone);
-    let rows = list(clone);
-    let met = |id: &usize| wait_for::row_holds(&dir(clone), &rows[id - 1]).is_some();
-    let met: Vec<usize> = unread.iter().copied().filter(met).collect();
-    // told here, so no prompt is to tell them
-    main_wait::settle(clone, &unread, &[]);
-    open.splice(0..0, main_wait::line(&met));
     // and each task left open under the ticked host it was built inside
     open.extend(built_inside::lines(clone));
     if open.is_empty() {
@@ -737,14 +702,14 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         return Some(no(&format!("{}: {} is in no git tree", arg(0), arg(1))));
     };
     Some(match arg(0) {
-        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), (arg(5), arg(6))),
+        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3), arg(4)),
         "prompt-reads" => {
             reads::make(&clone, arg(2));
             ok(String::new())
         }
-        "wait-for" => wait_cmd(&clone, arg(2), arg(3), pace),
+        "wait-for" => wait_cmd(&clone, arg(2), pace),
         _ => stop_pass::pass(&clone, arg(2), arg(3)),
     })
 }
@@ -752,7 +717,6 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
 mod built_inside;
 mod filing;
 mod landed;
-mod main_wait;
 pub(crate) mod news;
 #[cfg(test)]
 mod queue_tests;

@@ -270,17 +270,3 @@ fn writers_at_once_lose_no_line() {
     });
     assert_eq!(open_ids(&d).len(), 50);
 }
-
-// Would catch an item kept with `MAIN_OK` that wakes the session, or goes to its helper, without the reason it waits on main.
-// Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
-#[test]
-fn an_item_that_waits_on_main_is_listed_with_its_reason_wherever_it_wakes() {
-    let t = TempDir::new("owed-due-main");
-    let row = json!({"note": "a", "when": "1970-01-01T00:10", "state": "open", "main_ok": "the push is awaited"});
-    std::fs::write(t.path().join(FILE), format!("{row}\n")).unwrap();
-    let want = "#1 a (when: 1970-01-01T00:10; waits on main: the push is awaited)";
-    let want = vec![(1, want.to_owned())];
-    assert_eq!(due_open(t.path(), 600), want);
-    assert_eq!(due_idle(t.path(), 600, &Vec::new), want);
-    assert_eq!(held_open(t.path(), 600, &Vec::new), want);
-}

@@ -10,7 +10,7 @@ use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_text::shape::{strip_heredocs, strip_quotes};
 
-pub(crate) fn run(cmd: &str, background: bool) -> Vec<Answer> {
+fn run(cmd: &str, background: bool) -> Vec<Answer> {
     karo_os::log::quiet();
     let ti = json!({"command": cmd, "run_in_background": background});
     let e = Event {
@@ -48,7 +48,7 @@ fn a_backgrounded_wait_and_an_owe_pass_untouched() {
     for (cmd, bg) in [
         ("make wait-for COND=\"on-develop:483 T38\"", true),
         // an owed item is recorded and waited on by the watchdog, so its command returns at once
-        ("make owe NOTE=x WHEN=\"on-develop:483 T38\"", false),
+        ("make owe NOTE=x WHEN=\"landed:483 T38\"", false),
         ("make owe NOTE=x WHEN=2026-12-13", false),
         ("make owe NOTE=x WHEN=\"once 483 T38 lands\"", false),
         // a mention is no run

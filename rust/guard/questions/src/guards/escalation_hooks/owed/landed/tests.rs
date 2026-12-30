@@ -19,11 +19,7 @@ fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
     };
     let r = owe("490 T51 landed");
     assert_eq!(r.code, 2);
-    assert!(
-        r.stderr.contains("WHEN=\"on-develop:490 T51\""),
-        "{}",
-        r.stderr
-    );
+    assert!(r.stderr.contains("WHEN=\"landed:490 T51\""), "{}", r.stderr);
     assert!(list(&at).is_empty());
     for w in [
         "r9's hand-in lands",
@@ -39,18 +35,18 @@ fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
 #[test]
 fn a_landing_in_words_is_read_as_its_condition() {
     for (when, want) in [
-        ("once 490 T51 and T54 land", Some("on-develop:490 T51,T54")),
-        ("F490.T54 landed", Some("on-develop:490 T54")),
+        ("once 490 T51 and T54 land", Some("landed:490 T51,T54")),
+        ("F490.T54 landed", Some("landed:490 T54")),
         (
             "490 T51 landed, and T51 lands again",
-            Some("on-develop:490 T51"),
+            Some("landed:490 T51"),
         ),
-        ("S2 landed", Some("on-develop:standalone S2")),
-        ("T7 and S2 landed", Some("on-develop:standalone S2")),
+        ("S2 landed", Some("landed:standalone S2")),
+        ("T7 and S2 landed", Some("landed:standalone S2")),
         ("T125 lands", None),
         ("490 T51's review", None),
     ] {
-        assert_eq!(worded(when, false).as_deref(), want, "{when}");
+        assert_eq!(worded(when).as_deref(), want, "{when}");
     }
 }
 
