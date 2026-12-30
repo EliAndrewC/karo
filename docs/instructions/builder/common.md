@@ -32,6 +32,9 @@ THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the
   another) needs only its coverage. How the Rust is written:
   `docs/process/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
+<!-- PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way -->
+- A command you expect to take over 30 s, and no other, carries a `description`: what it is for, under 12 plain words, an -ing word first
+  ("timing the old and new version three times each"). The GM reads it in the report of the tasks' times.
 - Never append `; echo $?` to a backgrounded command or pipe a gate into `tail` before `&&` - both report success on failure; log to a
   file and read its tail.
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `map-data/`, `research/`) is attached when you read a file under it.

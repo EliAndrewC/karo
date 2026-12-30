@@ -19,6 +19,9 @@ pub struct Step {
     // The crates cargo went through, and of a shared cache's span those it had ready.
     pub compiled: u64,
     pub hits: u64,
+    // The crates it was asked of, and its exit code.
+    pub crates: Vec<String>,
+    pub code: i64,
     // Each crate compiled, by its unit and its content.
     pub units: Vec<(String, String)>,
 }
@@ -60,6 +63,13 @@ pub fn step(line: &str) -> Option<(String, Step)> {
         tree: text(&row, "clone"),
         compiled: row["compiled"].as_u64().unwrap_or(0),
         hits: row["hits"].as_u64().unwrap_or(0),
+        crates: row["crates"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|c| Some(c.as_str()?.to_owned()))
+            .collect(),
+        code: row["code"].as_i64().unwrap_or(0),
         units: units.collect(),
     };
     Some((text(&row, "sid"), step))

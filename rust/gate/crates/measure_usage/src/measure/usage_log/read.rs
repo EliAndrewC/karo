@@ -76,6 +76,9 @@ pub struct Call {
     pub id: String,
     pub tool: String,
     pub command: String,
+    // Its `description`, and the text of its message before it: what the builder said that it was for.
+    pub description: String,
+    pub said: String,
     // When its message was sent, until [`super::phases::Logged::started`] sets it to when the call began.
     pub t0: f64,
     // When its result came; none while it runs.
@@ -471,6 +474,8 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
     let mut of_turn: HashMap<String, usize> = HashMap::new();
     let mut of_call: HashMap<String, usize> = HashMap::new();
     let (mut from, mut red) = (None, false);
+    // the text of the message being read
+    let mut words = String::new();
     let tree = match head {
         Head::Builder(m) => m.tree.display().to_string(),
         _ => String::new(),
@@ -513,6 +518,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
             let next = agent.turns.len();
             let i = *of_turn.entry(id.to_owned()).or_insert(next);
             if i == next {
+                words.clear();
                 agent.turns.push(Turn {
                     id: id.to_owned(),
                     from: from.unwrap_or(at).min(at),
@@ -530,7 +536,14 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
                 done = blocks().filter_map(|b| b["text"].as_str()).any(headline);
                 agent.calls[i].handed_in = done;
             }
-            for b in blocks().filter(|b| b["type"] == "tool_use") {
+            for b in blocks() {
+                if let Some(text) = b["text"].as_str() {
+                    words.push_str(text);
+                    words.push('\n');
+                }
+                if b["type"] != "tool_use" {
+                    continue;
+                }
                 let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
                 let (tool, command) = (text("name"), said(&b["input"]));
                 turn.block += on_block(&said(&b["input"]), &b["input"]);
@@ -543,6 +556,11 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
                     id: text("id"),
                     tool,
                     command,
+                    description: b["input"]["description"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned(),
+                    said: words.clone(),
                     t0: at,
                     ..Call::default()
                 });

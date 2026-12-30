@@ -25,14 +25,14 @@ pub enum Kind {
 const EDIT_S: f64 = 5.0;
 
 // What a command does beside its run: looks, small moves of files, and the shell's own words.
-const SMALL: [&str; 42] = [
-    "[", "wait", "cd", "echo", "printf", "cat", "sed", "awk", "grep", "head", "tail", "cut",
-    "sort", "uniq", "wc", "ls", "ps", "pgrep", "fuser", "mkdir", "cp", "mv", "rm", "chmod",
-    "touch", "date", "uptime", "diff", "git", "export", "set", "sleep", "true", "for", "done",
-    "if", "fi", "kill", "pkill", "xargs", "time", "exit",
+const SMALL: [&str; 46] = [
+    "tee", "read", "test", "local", "[", "wait", "cd", "echo", "printf", "cat", "sed", "awk",
+    "grep", "head", "tail", "cut", "sort", "uniq", "wc", "ls", "ps", "pgrep", "fuser", "mkdir",
+    "cp", "mv", "rm", "chmod", "touch", "date", "uptime", "diff", "git", "export", "set", "sleep",
+    "true", "for", "done", "if", "fi", "kill", "pkill", "xargs", "time", "exit",
 ];
 
-const CHECKS: [&str; 8] = [
+pub const CHECKS: [&str; 8] = [
     "builder-checks",
     "crate-checks",
     "rust-test",
@@ -48,7 +48,7 @@ impl Kind {
         match self {
             Self::HandIn => "handing in",
             Self::Check => "check run",
-            Self::File => "filing other tasks",
+            Self::File => "filing tasks for what it found and left",
             Self::Plan => "writing up the change",
             Self::Write => "writing the change",
             Self::Report => "the report and the final message",
@@ -97,7 +97,10 @@ pub fn targets(command: &str) -> Vec<String> {
             continue;
         }
         let target = words.find(|w| !w.starts_with('-') && !w.contains('='));
-        let target = target.filter(|t| t.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
+        let target = target.filter(|t| {
+            t.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        });
         out.extend(target.map(str::to_owned).filter(|t| !out.contains(t)));
     }
     out
@@ -106,6 +109,12 @@ pub fn targets(command: &str) -> Vec<String> {
 // Whether `command` writes a file that is not a scratch one.
 pub fn writes(command: &str) -> bool {
     let bare = bare(command);
+    // a command that works in a scratch folder alone changes nothing of the project
+    let mut folders = bare.split("cd ").skip(1).peekable();
+    if folders.peek().is_some() && folders.all(|f| f.starts_with("/tmp") || f.starts_with("/ext/"))
+    {
+        return false;
+    }
     let to_file = |rest: &str| {
         let to = rest.trim_start_matches('>').trim_start();
         !to.is_empty() && !to.starts_with(['&', '/']) && !to.starts_with("$(")
@@ -171,7 +180,11 @@ pub fn kind(call: &Call) -> Kind {
         written()
     } else if waits_on_its_own(&bare) {
         Kind::Own
-    } else if ["sleep", "until", "while"].iter().any(|w| runs(w)) || program::tail_waits(&bare) {
+    } else if ["sleep", "until", "while"].iter().any(|w| runs(w))
+        || program::tail_waits(&bare)
+        // `timeout 165 bash -c 'until grep -q x log; do sleep 3; done'`
+        || bare.contains("until ") && bare.contains("; do sleep ")
+    {
         Kind::Wait
     } else if ["python3", "bash", "cargo", "timeout"]
         .iter()
@@ -213,7 +226,7 @@ fn parts(bare: &str) -> Vec<String> {
 }
 
 // The parts of the command `bare` that are more than a look or a small move of files.
-fn runs(bare: &str) -> Vec<String> {
+pub fn runs(bare: &str) -> Vec<String> {
     let whole = bare.replace("2>&1", "").replace("&>", ">");
     let parts = parts(&whole);
     let parts = parts.iter().map(|p| {
@@ -250,25 +263,13 @@ pub fn beside_make(command: &str) -> Option<String> {
 
 // What words of a command, or of the script it runs, say that it was for, the first that any holds: no command says so itself.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const FOR: [(&[&str], &str); 10] = [
-    (&["cargo ", "rustc "], "its own trial builds"),
-    (
-        &[
-            "perf ",
-            "valgrind",
-            "callgrind",
-            "gdb ",
-            "bin/time",
-            "hyperfine",
-            "perf_counter",
-        ],
-        "timing the code by hand",
-    ),
+const FOR: [(&[&str], &str); 8] = [
+    (&["cargo "], "compiling a trial copy of the code"),
     (&["tests/", "test.sh"], "running tests by hand"),
-    (&["trial", "-try.", "/try"], "trying its own change out"),
+    (&["trial", "-try.", "/try"], "trying its own change"),
     (
         &["karo-gate", "l7r-gate", "/release/", "/debug/"],
-        "trying the tool out",
+        "running the project's tool by hand, to see what it prints",
     ),
     (
         &[
@@ -278,31 +279,37 @@ const FOR: [(&[&str], &str); 10] = [
             "builder-pool.log",
             "\"tool_use\"",
         ],
-        "counting in the logs and transcripts",
+        "counting in the logs and the builders' transcripts",
     ),
     (&[".write(", "write_text"], "changing files by a script"),
-    (&["measure", "count", "prof"], "measuring by hand"),
     (
         &["json.load", "open(", "read_text"],
-        "reading figures out of files",
+        "reading figures out of files with a script",
     ),
     (&["git "], "going through the history"),
 ];
 
 // What a program is for, by its own name, where no word of the command says more.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const PROGRAMS: [(&[&str], &str); 6] = [
+const PROGRAMS: [(&[&str], &str); 7] = [
     (
         &["sed", "perl", "patch", "tr"],
         "changing files by a command",
     ),
+    (&["find", "rg"], "searching the files"),
     (&["cmp", "diff", "comm"], "comparing two results"),
     (
-        &["tar", "find", "cp", "rsync", "unzip"],
+        &["tar", "cp", "rsync", "unzip"],
         "getting copies of files ready",
     ),
-    (&["ps", "pgrep", "top"], "looking at what else runs"),
-    (&["python3", "awk", "jq"], "working figures out"),
+    (
+        &["ps", "pgrep", "top"],
+        "looking at what else runs on the machine",
+    ),
+    (
+        &["python3", "awk", "jq"],
+        "working out figures with a script",
+    ),
     (&["tail", "sleep"], "waiting for a run to end"),
 ];
 
@@ -332,7 +339,7 @@ pub fn scripts(calls: &[Call]) -> Scripts<'_> {
 }
 
 // What `call`, a command of its own, was for: by what it ran, then by the text of a script it ran or that stands in it.
-// A program that no list here knows is told by its name, so that no command goes without one.
+// A program that no list here knows is told by its name, and that nothing says why. Asked where [`super::why`] found no better words.
 pub fn purpose(call: &Call, scripts: &Scripts) -> String {
     let of = |text: &str| {
         let held = FOR.iter().find(|f| f.0.iter().any(|w| text.contains(w)));
@@ -348,16 +355,28 @@ pub fn purpose(call: &Call, scripts: &Scripts) -> String {
     if let Some(said) = said.or_else(|| of(&call.command)) {
         return said.to_owned();
     }
-    let runs = runs.iter().find(|p| !p.contains("<<")).or(runs.first());
+    // the `make` beside it is told by its own steps
+    let own = |p: &&String| !p.contains("<<") && !p.split_whitespace().any(|w| w == "make");
+    let runs = runs.iter().find(own).or(runs.first());
     let mut words = runs.into_iter().flat_map(|p| p.split_whitespace());
     let program = words.find(|w| {
-        !BEFORE.contains(w) && !w.contains('=') && !w.starts_with(|c: char| c.is_ascii_digit())
+        let w = w.trim_matches(['\'', '"', '(']);
+        let named = w.starts_with(|c: char| c.is_ascii_alphabetic() || "$./~".contains(c));
+        named && !BEFORE.contains(&w) && !w.contains(['=', ')', '+'])
     });
-    let path = program.unwrap_or("shell").trim_matches(['\'', '"', '(']);
+    let Some(program) = program else {
+        return "running a command whose purpose is not written down".to_owned();
+    };
+    let path = program.trim_matches(['\'', '"', '(']);
     let name = path.rsplit('/').next().unwrap_or(path);
     let known = PROGRAMS.iter().find(|p| p.0.contains(&name));
     known.map_or_else(
-        || format!("running the program '{}'", short(name, 20)),
+        || {
+            format!(
+                "running '{}', its purpose not written down",
+                short(name, 20)
+            )
+        },
         |p| p.1.to_owned(),
     )
 }

@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way -->"
+    },
+    {
       "file": "docs/process/audits/usage-log-sweep.md",
       "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line -->"
     },
@@ -114,6 +118,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
@@ -130,6 +138,14 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
@@ -139,6 +155,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -180,6 +200,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/instructions/builder/common.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
@@ -232,8 +253,10 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
@@ -253,10 +276,6 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "docs/process/audits/usage-log-sweep.md"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S131"
     },
     {
@@ -269,27 +288,7 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2209"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2321"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2326"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2344"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2351"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2398"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -301,23 +300,7 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2536"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2537"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2538"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2544"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2556"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -329,11 +312,7 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2733"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "S2735"
+      "name": "S2749"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -365,31 +344,91 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "494 T84"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "494 T86"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "494 T87"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "497 T47"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "528 T45"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
-      "name": "528 T100"
+      "name": "S3061"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "532 T48"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "docs/process/audits/usage-log-sweep.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2209"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2321"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2344"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2398"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2537"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2733"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "S2735"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "494 T84"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "494 T86"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "494 T87"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "497 T47"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "528 T45"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
+      "name": "528 T100"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
@@ -450,6 +489,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3059"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3061"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -854,6 +897,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
@@ -1014,11 +1061,19 @@
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {

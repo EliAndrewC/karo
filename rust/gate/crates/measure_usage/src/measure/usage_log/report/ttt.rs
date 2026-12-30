@@ -42,9 +42,11 @@ mod calls;
 mod machine;
 mod names;
 mod page;
+mod parts;
 mod short;
 mod steps;
 mod story;
+mod why;
 
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
@@ -52,7 +54,7 @@ const REST: f64 = 0.05;
 
 // The most letters and lines the short report has, its last line, the page's path, counted as [`PATH`]: its bullets are made fewer till it fits.
 // PROCESS: GUESS (the GM, 2026-12-29: "the full version is way too big to be useful"; one screen or two)
-const LETTERS: usize = 5_000;
+const LETTERS: usize = 6_000;
 // PROCESS: GUESS (the form's own bound, as above)
 const LINES: usize = 80;
 // PROCESS: GUESS (the longest path of a page is some 100 letters, with the words before it and an empty line above)
@@ -71,6 +73,9 @@ struct Builder {
 
 struct Whole<'a> {
     task: &'a Task,
+    // What the report calls it ([`called`]), and its title.
+    name: String,
+    title: String,
     points: Option<f64>,
     size: Option<[usize; 4]>,
     builders: Vec<Builder>,
@@ -182,7 +187,7 @@ fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool
         ("reading and writing code", clock, &|w| told(w, w.in_kind(&[Kind::Read, Kind::Write]))),
         ("lines of code", plain, &|w| size(w, 1)),
         ("lines of tests", plain, &|w| size(w, 2)),
-        ("other lines", plain, &|w| size(w, 3)),
+        ("lines not code", plain, &|w| size(w, 3)),
         (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again by the same task, unchanged"), plain, &again),
         (of("NEEDLESS: crates another builder had", "NEEDLESS: crates another builder had compiled already, the shared cache not serving them (at least)"), plain, &missed),
     ];
@@ -261,6 +266,8 @@ const NONE_RAN: [&str; 5] = [
     "kept output",
     "already green",
 ];
+const KEPT: &str = "no test ran, this code was tested before";
+const NONE_REACH: &str = "no test ran, none reaches the change";
 const NOT_SAID: &str = "tests ran, how many is not said";
 const NO_REASON: &str = "no test ran, why is not said";
 
@@ -281,10 +288,8 @@ fn tested(call: &Call, s: &Stretch, answers: &Answers) -> Option<Tested> {
     let ran = ran(text);
     let why = match () {
         () if ran > 0 || *red => None,
-        () if says(&["kept output", "already green"]) => {
-            Some("no test ran, this code was tested before")
-        }
-        () if says(&NONE_RAN) => Some("no test ran, none reaches the change"),
+        () if says(&["kept output", "already green"]) => Some(KEPT),
+        () if says(&NONE_RAN) => Some(NONE_REACH),
         () if s.rows.contains_key("running the tests") => Some(NOT_SAID),
         () => Some(NO_REASON),
     };
@@ -468,7 +473,7 @@ fn tell(
         out,
         "\n## {}: {name}, {} ({})\n\n{}, {} million tokens{points}{built}.",
         clock(w.secs()),
-        w.task.name,
+        w.name,
         w.sized(),
         several(sum.turns, "turn"),
         millions(float(sum.tokens))
@@ -510,7 +515,6 @@ fn tell(
         }
         out.push('\n');
         end = Some(b.span.1);
-        let mut checks = 0;
         for s in &b.told {
             let turns = b
                 .agent
@@ -518,12 +522,7 @@ fn tell(
                 .iter()
                 .filter(|t| t.at >= s.span.0 && t.at < s.span.1)
                 .count();
-            let title = if s.kind == Kind::Check {
-                checks += 1;
-                format!("{} {checks}", s.kind.title())
-            } else {
-                s.kind.title().to_owned()
-            };
+            let title = s.kind.title();
             let _ = writeln!(
                 out,
                 "* **{}: {title}** ({}{})",
@@ -569,6 +568,46 @@ fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> (Steps, Logged)
     (by, calls)
 }
 
+// The task that the log names `name` as the report calls it: `S1163` for `standalone S1163`, `F532.T48` for `532 T48`.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+fn called(name: &str) -> String {
+    match name.split_once(' ') {
+        Some(("standalone", ids)) => ids.to_owned(),
+        Some((feature, ids)) if feature.bytes().all(|b| b.is_ascii_digit()) => {
+            format!("F{feature}.{ids}")
+        }
+        _ => name.to_owned(),
+    }
+}
+
+// The first task of those that [`called`] names together, as its file is named.
+fn id_of(name: &str) -> String {
+    let first = name.split([',', ' ']).next().unwrap_or(name);
+    match first.strip_prefix('F') {
+        Some(rest) => format!("F{}", rest.trim_start_matches('0')),
+        None => first.to_owned(),
+    }
+}
+
+// The title of each of the tasks `ids` that has a file on `develop`, all by one search.
+fn titles(root: &Path, ids: &[String]) -> HashMap<String, String> {
+    let files = ids.iter().map(|id| format!(":(glob)specs/**/{id}.md"));
+    let files: Vec<String> = files.collect();
+    let mut words = vec!["grep", "-E", "^title: ", "develop", "--"];
+    words.extend(files.iter().map(String::as_str));
+    let found = karo_gate_core::record::repo::git(root, &words);
+    let each = found.lines().filter_map(|l| {
+        let (path, title) = l.split_once(":title: ")?;
+        let id = path.rsplit('/').next()?.strip_suffix(".md")?;
+        Some((id.to_owned(), title.to_owned()))
+    });
+    let mut out = HashMap::new();
+    for (id, title) in each {
+        out.entry(id).or_insert(title);
+    }
+    out
+}
+
 // A task's feature and its ids, as its line names them.
 fn key(task: &Task) -> (String, Vec<String>) {
     let (feature, ids) = task.key.split_once(' ').unwrap_or_default();
@@ -606,6 +645,8 @@ fn whole<'a>(
     }
     Whole {
         task,
+        name: called(&task.name),
+        title: String::new(),
         points: None,
         size: None,
         built: steps::built(&own, first),
@@ -658,12 +699,12 @@ fn run(
         iso_of(lo),
         iso_of(hi)
     );
-    let mut lacking = got.missing.clone();
+    let mut lacking: Vec<String> = got.missing.iter().map(|n| called(n)).collect();
     lacking.extend(
         got.tasks
             .iter()
             .filter(|t| t.known != Known::Whole)
-            .map(|t| t.name.clone()),
+            .map(|t| called(&t.name)),
     );
     let mut out = top.clone();
     let mut notes = Vec::new();
@@ -732,7 +773,7 @@ fn run(
     }
     let lost: Vec<String> = all
         .iter()
-        .filter_map(|w| Some(format!("{} ({})", w.task.name, clock(w.lost()?))))
+        .filter_map(|w| Some(format!("{} ({})", w.name, clock(w.lost()?))))
         .collect();
     if !lost.is_empty() {
         notes.push(format!(
@@ -758,6 +799,12 @@ fn run(
     );
     // longest first, by the time told
     all.sort_by(|a, b| b.secs().total_cmp(&a.secs()));
+    // the slowest is told, and one of each of three ranks
+    let ids: Vec<String> = all.iter().map(|w| id_of(&w.name)).collect();
+    let titles = titles(root, &ids);
+    for (w, id) in all.iter_mut().zip(&ids) {
+        w.title = titles.get(id).cloned().unwrap_or_default();
+    }
     let ranked: Vec<&Task> = all.iter().map(|w| w.task).collect();
     let mut told = percentiles(&ranked);
     match told.last_mut().filter(|t| t.1.key == ranked[0].key) {

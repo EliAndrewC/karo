@@ -9,16 +9,15 @@
 // another run, one that went on without its call, ran beside and is never added.
 
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    bare, beside_make, edits, kind, main_ones, purpose, scripts, targets, told, writes, Kind,
-    Scripts,
+    bare, beside_make, edits, kind, main_ones, scripts, targets, told, writes, Kind, Scripts,
 };
 use super::names::{name, waits, Helps, Waits};
 use super::steps::Step;
-use super::{several, short};
+use super::{several, short, why};
 
 // A stretch's title is kept by what follows it: one shorter than this is told inside the one before.
 // PROCESS: GUESS (the GM's third draft of 2026-12-29 leaves nothing out above it)
@@ -28,6 +27,22 @@ const SHORT_S: f64 = 1.0;
 pub const GAP: &str = "not logged";
 
 type Rows = BTreeMap<String, f64>;
+
+// A command of a builder's own in a stretch: what it was for, none of a wait's or of the thinking before one, its seconds, and its call.
+pub type Why = (Option<String>, f64, Option<Call>);
+
+// What the checks of a stretch did, by their logged steps.
+#[derive(Debug, Clone, Default)]
+pub struct Did {
+    pub compiled: u64,
+    pub fetched: u64,
+    // The crates whose tests ran.
+    pub crates: BTreeSet<String>,
+    pub form: bool,
+    // Whether a build stopped on an error, and whether a test failed.
+    pub broke: bool,
+    pub failed: bool,
+}
 
 #[derive(Debug, Clone)]
 pub struct Stretch {
@@ -44,6 +59,12 @@ pub struct Stretch {
     pub unnamed: f64,
     // The steps that ran alone in a run, with what each waits for.
     pub alone: BTreeMap<String, (f64, Waits)>,
+    pub whys: Vec<Why>,
+    // The calls that its writing wrote, one that ran on past its edit among them.
+    pub edits: Vec<Call>,
+    // What a check's command ran before its `make` or after it, and the seconds of that.
+    pub apart: Vec<(String, f64)>,
+    pub did: Did,
     ran: bool,
 }
 
@@ -58,6 +79,10 @@ impl Stretch {
             calls: Vec::new(),
             unnamed: 0.0,
             alone: BTreeMap::new(),
+            whys: Vec::new(),
+            edits: Vec::new(),
+            apart: Vec::new(),
+            did: Did::default(),
             ran: false,
         }
     }
@@ -74,6 +99,19 @@ impl Stretch {
     }
 
     fn take(&mut self, other: Self) {
+        if other.whys.is_empty() || other.kind != self.kind {
+            self.whys.push((None, other.secs(), None));
+        } else {
+            self.whys.extend(other.whys);
+        }
+        self.edits.extend(other.edits);
+        self.apart.extend(other.apart);
+        self.did.compiled += other.did.compiled;
+        self.did.fetched += other.did.fetched;
+        self.did.crates.extend(other.did.crates);
+        self.did.form |= other.did.form;
+        self.did.broke |= other.did.broke;
+        self.did.failed |= other.did.failed;
         self.span.1 = other.span.1;
         for (into, from) in [
             (&mut self.rows, other.rows),
@@ -199,6 +237,19 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     for s in others {
         *out.beside.entry(name(&s.step, &s.make)).or_default() += overlap(s, w.span);
     }
+    // each step is counted where it ended
+    for s in own.iter().filter(|s| s.span.1 <= w.span.1) {
+        let test = s.step.starts_with("test");
+        out.did.compiled += s.compiled;
+        out.did.fetched += s.hits;
+        out.did.form |= s.step.starts_with("check:");
+        out.did.broke |= s.is_build() && s.code != 0;
+        out.did.failed |= test && s.code != 0;
+        if test {
+            let names = s.crates.iter().map(|c| why::file(c).to_owned());
+            out.did.crates.extend(names);
+        }
+    }
     let mut cuts = vec![w.span.0, w.span.1];
     let edges = own.iter().flat_map(|s| [s.span.0, s.span.1]);
     cuts.extend(edges.filter(|t| *t > w.span.0 && *t < w.span.1));
@@ -235,7 +286,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let main = main_ones(&w.calls);
     // what a command ran before its `make` or after it, and the words for it
     let beside = main.iter().filter(|c| !targets(&c.command).is_empty());
-    let beside = beside.filter_map(|c| Some((beside_make(&c.command)?, purpose(c, words.0))));
+    let beside = beside.filter_map(|c| Some((beside_make(&c.command)?, why::why(c, words))));
     let beside = beside.last();
     for (i, (row, secs)) in told_as.iter().enumerate() {
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
@@ -255,6 +306,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 }
                 (None, _) | (_, None) if beside.is_some() => {
                     let (row, ran) = beside.clone().unwrap_or_default();
+                    out.apart.push((ran.clone(), *secs));
                     said = Some(ran);
                     row
                 }
@@ -289,10 +341,22 @@ pub fn stretches(agent: &Agent, steps: &[&Step], others: &[&Agent], helps: &Help
         let edited = ran_too && w.calls.iter().any(|c| edits(c) || writes(&c.command));
         let on = if edited { Kind::Write } else { kind };
         thought.rows.insert(wrote(on, &w.calls), thought.secs());
+        if on == Kind::Write {
+            let wrote = w.calls.iter().filter(|c| edits(c) || writes(&c.command));
+            thought.edits.extend(wrote.cloned());
+        }
+        thought.whys.push((None, thought.secs(), None));
         thought.went_on(steps);
         pieces.push((of.map(|_| on), thought));
         let mut ran = Stretch::new(kind, (w.span.0.max(at), w.span.1.max(at)));
         run(&w, steps, (&scripts, helps), &mut ran);
+        // the longest of them is what its seconds went on
+        let took = |c: &Call| c.t1.unwrap_or(c.t0) - c.t0;
+        let main = main_ones(&w.calls).into_iter();
+        let main = main.max_by(|a, b| took(a).total_cmp(&took(b)));
+        let said = main.filter(|_| kind == Kind::Own);
+        let said = said.map(|c| why::why(c, (&scripts, helps)));
+        ran.whys.push((said, ran.secs(), main.cloned()));
         ran.ran = true;
         at = ran.span.1;
         ran.calls = w.calls;
