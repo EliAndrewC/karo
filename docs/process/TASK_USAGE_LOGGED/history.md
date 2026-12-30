@@ -175,3 +175,16 @@
 - **Rejected**: the long form kept as the default with the short one asked for: it was the default that nobody could show.
 - **Rejected**: the report's own figure put in place of the log's: it would then differ from `make task-time-turns-and-tokens`.
 - **Reopens**: a look's miss on any of the three figures of the S3017 trigger.
+
+## 2026-12-30: the tasks' report is told in the GM's bullets, the full one in a page (S3043)
+
+- **Weighed**: a further attempt after S3017 and S2888, not enough because the short form was still 15,000 to 18,000 characters, a line for every
+  stretch, and showed commands' own text. The GM: "the full version is way too big to be useful. And like, a shorter version should be the default version",
+  and of the form: "that bulleted list format where things are broken down chronologically".
+- **Taken**: `ttt_told_one_way`: `make ttt` prints at most 5,000 characters and 80 lines. A task is ten bullets at the most, in the order
+  things happened, the shortest joined to a neighbor (under 10 s; past six bullets, under 5% of the task; GUESS), with the largest parts under them, and
+  the bullets come to its builders' clocks. The full report is written as a page under `<git common dir>/karo-ttt-pages/`, kept 7 days (a GUESS).
+- **Rejected**: a task's time added up by kind of work, tried first: it loses the order, which is what he asked for.
+- **Rejected**: `FULL=1` kept: it printed 115,000 characters and more to the screen.
+- **Rejected**: 60 lines as the bound: the table is 20 of them, so each task had six lines and its order was lost in joined bullets.
+- **Reopens**: a look's miss on any of the three figures of the S3043 trigger.

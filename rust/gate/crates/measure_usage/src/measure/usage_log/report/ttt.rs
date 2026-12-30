@@ -1,14 +1,14 @@
-// `make ttt SINCE=<utc> [UNTIL=<utc>] [FULL=1]`: THE report of what the tasks finished in a stretch took in time, turns and tokens, laid out the same
+// `make ttt SINCE=<utc> [UNTIL=<utc>]`: THE report of what the tasks finished in a stretch took in time, turns and tokens, laid out the same
 // way each time (S2888), as the GM approved it on 2026-12-29.
 //
 // THE TABLE: the 10th percentile, the middle, the 90th and the greatest, each row ranked by itself. Time, turns and tokens are the usage
 // log's, by the same [`super::read`] that `make task-time-turns-and-tokens` prints, so the two never differ. The rest comes from the
 // builders' transcripts, their logged steps ([`steps`]) and the tasks' commits.
 //
-// FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]), in lines
-// that one message can show ([`short`]).
+// FOUR TASKS TOLD: those of the 10th percentile, the middle and the 90th by time, and the slowest, each from start to end ([`story`]).
 //
-// `FULL=1` TELLS EACH STEP: every stretch's rows, what ran beside it, the machine and what its commands answered. No row
+// THE SCREEN GETS THE SHORT REPORT ([`short`]), whole and to be shown as printed. THE FULL ONE goes to a page ([`page`]) whose path the short
+// one ends with, never to the screen: every stretch's rows, what ran beside it, the machine and what its commands answered. No row
 // is an "other": what is left past the last row, under [`REST`] of its stretch, is named in one line. Under each, the answers to question 13
 // of `docs/process/question-lists/speed-ups.md`.
 //
@@ -25,7 +25,7 @@ use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
 use super::super::super::shared::{iso_of, since_of, ticked};
 use super::super::phases::{each, Logged, TAIL};
-use super::super::read::{agents, Agent, Head, Index};
+use super::super::read::{agents, Agent, Call, Head, Index};
 use super::super::{log, secs};
 use super::token_spend::of_a_point;
 use super::{common_of, float, head, line, millions, percentiles, read, weigh, Known, Task};
@@ -39,6 +39,7 @@ use story::{Answers, Stretch};
 mod calls;
 mod machine;
 mod names;
+mod page;
 mod short;
 mod steps;
 mod story;
@@ -49,6 +50,14 @@ const BACK_S: f64 = 2.0 * 86_400.0;
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
 const REST: f64 = 0.05;
+
+// The most letters and lines the short report has, its last line, the page's path, counted as [`PATH`]: its bullets are made fewer till it fits.
+// PROCESS: GUESS (the GM, 2026-12-29: "the full version is way too big to be useful"; one screen or two)
+const LETTERS: usize = 5_000;
+// PROCESS: GUESS (the form's own bound, as above)
+const LINES: usize = 80;
+// PROCESS: GUESS (the longest path of a page is some 100 letters, with the words before it and an empty line above)
+const PATH: (usize, usize) = (200, 2);
 
 // Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
 pub type Sizes<'a> =
@@ -138,7 +147,9 @@ fn plain(x: f64) -> String {
     fixed(x, 0)
 }
 
-fn table(out: &mut String, all: &[Whole]) {
+// The table, its times written by `clock`, its rows named in `few` words or in full.
+fn table(out: &mut String, all: &[Whole], (clock, few): (fn(f64) -> String, bool)) {
+    let of = |few_words: &'static str, whole: &'static str| if few { few_words } else { whole };
     let told = |w: &Whole, x: f64| (!w.builders.is_empty()).then_some(x);
     let size = |w: &Whole, n: usize| w.size.map(|s| whole_number(s[n]));
     let hundredth = |x: f64| fixed(x, 2);
@@ -154,8 +165,8 @@ fn table(out: &mut String, all: &[Whole]) {
         ("compiles", plain, &compiles),
         ("compiling", clock, &|w| Some(w.minutes(super::COMPILE))),
         ("waiting for a compile slot", clock, &|w| Some(w.minutes("waiting on a build slot"))),
-        ("crates compiled, a crate twice counted twice", plain, &crates),
-        ("crates fetched ready-made from the shared cache", plain, &fetched),
+        (of("crates compiled", "crates compiled, a crate twice counted twice"), plain, &crates),
+        (of("crates fetched ready-made", "crates fetched ready-made from the shared cache"), plain, &fetched),
         ("crates changed", plain, &|w| size(w, 0)),
         ("test runs", plain, &tests),
         ("handing in", clock, &|w| told(w, w.in_kind(&[Kind::HandIn]))),
@@ -163,8 +174,8 @@ fn table(out: &mut String, all: &[Whole]) {
         ("lines of code", plain, &|w| size(w, 1)),
         ("lines of tests", plain, &|w| size(w, 2)),
         ("other lines", plain, &|w| size(w, 3)),
-        ("NEEDLESS: crates compiled again by the same task, unchanged", plain, &again),
-        ("NEEDLESS: crates another builder had compiled already, the shared cache not serving them (at least)", plain, &missed),
+        (of("NEEDLESS: crates compiled again", "NEEDLESS: crates compiled again by the same task, unchanged"), plain, &again),
+        (of("NEEDLESS: crates another builder had", "NEEDLESS: crates another builder had compiled already, the shared cache not serving them (at least)"), plain, &missed),
     ];
     head(
         out,
@@ -233,6 +244,57 @@ fn ran(text: &str) -> usize {
     pairs.filter_map(|w| w[0].parse::<usize>().ok()).sum()
 }
 
+// What a check's answer says where it ran no test.
+const NONE_RAN: [&str; 5] = [
+    "no test",
+    "nothing was compiled",
+    "nothing to test",
+    "kept output",
+    "already green",
+];
+const NOT_SAID: &str = "tests ran, how many is not said";
+const NO_REASON: &str = "no test ran, why is not said";
+
+// What the answer to one check says of tests: how many ran, why none did, and whether it came back red.
+struct Tested {
+    ran: usize,
+    why: Option<&'static str>,
+    red: bool,
+}
+
+// None where `call` is no check, its answer is not kept, or it was cut off and a later call tells its end.
+fn tested(call: &Call, s: &Stretch, answers: &Answers) -> Option<Tested> {
+    let (text, red) = answers.get(&call.id)?;
+    if calls::kind(call) != Kind::Check || cut_off(text) {
+        return None;
+    }
+    let says = |words: &[&str]| words.iter().any(|w| text.contains(w));
+    let ran = ran(text);
+    let why = match () {
+        () if ran > 0 || *red => None,
+        () if says(&["kept output", "already green"]) => {
+            Some("no test ran, this code was tested before")
+        }
+        () if says(&NONE_RAN) => Some("no test ran, none reaches the change"),
+        () if s.rows.contains_key("running the tests") => Some(NOT_SAID),
+        () => Some(NO_REASON),
+    };
+    Some(Tested {
+        ran,
+        why,
+        red: *red,
+    })
+}
+
+// Whether the answer `text` is of a call that ended before its run did.
+fn cut_off(text: &str) -> bool {
+    let words = [
+        "was stopped, its check goes on",
+        "and was moved to the background",
+    ];
+    words.iter().any(|w| text.contains(w))
+}
+
 // `n` of a thing, one or several.
 fn several<N: PartialEq<N> + From<u8> + std::fmt::Display>(n: N, what: &str) -> String {
     let end = if n == N::from(1) { "" } else { "s" };
@@ -254,12 +316,7 @@ fn notes(out: &mut String, s: &Stretch, answers: &Answers) {
             lines.find(|l| words.iter().any(|w| l.contains(w)))
         };
         let took = clock(call.t1.unwrap_or(call.t0) - call.t0);
-        if says(&[
-            "was stopped, its check goes on",
-            "and was moved to the background",
-        ])
-        .is_some()
-        {
+        if cut_off(text) {
             let _ = writeln!(
                 out,
                 "  * `make {first}` was cut off at its time limit after {took}; its check went on"
@@ -279,22 +336,15 @@ fn notes(out: &mut String, s: &Stretch, answers: &Answers) {
             );
             continue;
         }
-        if calls::kind(call) == Kind::Check {
-            let tests = ran(text);
-            let none = says(&[
-                "no test",
-                "nothing was compiled",
-                "nothing to test",
-                "kept output",
-                "already green",
-            ]);
-            let said = match none {
-                _ if tests > 0 => format!("{} ran", several(tests, "test")),
-                Some(why) => format!("no test ran: {}", calls::short(why, 160)),
-                None if s.rows.contains_key("running the tests") => {
-                    "tests ran; the output does not say how many".to_owned()
-                }
-                None => "no test ran, and the output does not say why".to_owned(),
+        if let Some(tested) = tested(call, s, answers) {
+            let said = match (tested.ran, tested.why) {
+                (0, Some(NOT_SAID)) => "tests ran; the output does not say how many".to_owned(),
+                (0, Some(NO_REASON)) => "no test ran, and the output does not say why".to_owned(),
+                (0, _) => format!(
+                    "no test ran: {}",
+                    calls::short(says(&NONE_RAN).unwrap_or_default(), 160)
+                ),
+                (n, _) => format!("{} ran", several(n, "test")),
             };
             let _ = writeln!(out, "  * `make {first}`: {said}");
         }
@@ -366,9 +416,9 @@ fn together(out: &mut String, builder: &Builder, answers: &Answers) {
 }
 
 // The answers in the transcripts `files`, for the told tasks alone: they are most of a transcript.
-fn answers(files: &[PathBuf]) -> Answers {
+fn answers<'a>(files: impl Iterator<Item = &'a PathBuf>) -> Answers {
     let mut out = HashMap::new();
-    for text in files.iter().filter_map(|f| std::fs::read_to_string(f).ok()) {
+    for text in files.filter_map(|f| std::fs::read_to_string(f).ok()) {
         let rows = text.lines().filter(|l| l.contains("\"tool_result\""));
         for row in rows.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
             let blocks = row["message"]["content"].as_array().into_iter().flatten();
@@ -382,7 +432,12 @@ fn answers(files: &[PathBuf]) -> Answers {
     out
 }
 
-fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine, full: bool) {
+fn tell(
+    out: &mut String,
+    (name, w): (&str, &Whole),
+    machine: &machine::Machine,
+    answers: &Answers,
+) {
     let sum = &w.task.sum;
     let points = w
         .points
@@ -430,11 +485,6 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine,
         "The machine: {}.",
         machine.told((first.span.0, last.span.1))
     );
-    let answers = if full {
-        answers(&w.files)
-    } else {
-        Answers::new()
-    };
     let mut end = None;
     for (n, b) in w.builders.iter().enumerate() {
         if w.builders.len() > 1 {
@@ -453,10 +503,6 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine,
         }
         out.push('\n');
         end = Some(b.span.1);
-        if !full {
-            out.push_str(&short::lines(&b.told));
-            continue;
-        }
         let mut checks = 0;
         for s in &b.told {
             let turns = b
@@ -479,9 +525,9 @@ fn tell(out: &mut String, (name, w): (&str, &Whole), machine: &machine::Machine,
                 machine.beside(s.span)
             );
             rows(out, s);
-            notes(out, s, &answers);
+            notes(out, s, answers);
         }
-        together(out, b, &answers);
+        together(out, b, answers);
     }
 }
 
@@ -561,13 +607,21 @@ fn whole<'a>(
     }
 }
 
+// The report twice: as the screen gets it, and as a page, none where there is no task to tell.
+struct Report {
+    short: String,
+    full: Option<String>,
+    common: PathBuf,
+    span: (String, String),
+}
+
 fn run(
     root: &Path,
     (since, until): (&str, &str),
     homes: (&Path, &Path),
     sizes: Sizes,
-    (now, full): (u64, bool),
-) -> Result<String, String> {
+    now: u64,
+) -> Result<Report, String> {
     let common = common_of(root)?;
     let lines = log(&common);
     let hi = if until.is_empty() {
@@ -591,7 +645,7 @@ fn run(
         .iter()
         .filter(|t| t.known == Known::Whole)
         .collect();
-    let mut out = format!(
+    let mut top = format!(
         "# TTT: the time, turns and tokens of the {} tasks finished {} to {}\n",
         got.done,
         iso_of(lo),
@@ -604,7 +658,13 @@ fn run(
             .filter(|t| t.known != Known::Whole)
             .map(|t| t.name.clone()),
     );
+    let mut out = top.clone();
+    let mut notes = Vec::new();
     if !lacking.is_empty() {
+        notes.push(format!(
+            "Not in the usage log yet, so in no figure (`make usage-fill`): {}.",
+            short::named(&lacking)
+        ));
         let _ = writeln!(
             out,
             "\nNo whole line in the usage log yet, so in no figure below (`make usage-fill`): {}.",
@@ -612,8 +672,16 @@ fn run(
         );
     }
     if known.is_empty() {
-        out.push_str("\nNo task to tell.\n");
-        return Ok(out);
+        for note in notes {
+            let _ = writeln!(top, "\n{note}");
+        }
+        top.push_str("\nNo task to tell.\n");
+        return Ok(Report {
+            short: top,
+            full: None,
+            common,
+            span: (iso_of(lo), iso_of(hi)),
+        });
     }
     let (projects, home) = homes;
     let index = Index::new(projects, lo - BACK_S);
@@ -638,9 +706,15 @@ fn run(
             .map(|((_, model), (_, n))| weigh(model, &[n[0], n[1], n[2], 0, n[3], n[4]]));
         w.points = point.map(|p| weights.sum::<f64>() / p);
     }
-    out.push_str("\nEach row is ranked by itself, so a column is not one task.");
+    let ranked = "Each row is ranked by itself, so a column is not one task.";
+    notes.push(ranked.to_owned());
+    let _ = write!(out, "\n{ranked}");
     let found = all.iter().filter(|w| !w.builders.is_empty()).count();
     if found < all.len() {
+        notes.push(format!(
+            "What a transcript tells is of {found} of {} tasks, the others' not found.",
+            all.len()
+        ));
         let _ = write!(
             out,
             " The compiles, crates compiled and fetched, test runs, handing in, and reading and writing are of the tasks whose \
@@ -653,6 +727,10 @@ fn run(
         .filter_map(|w| Some(format!("{} ({})", w.task.name, clock(w.lost()?))))
         .collect();
     if !lost.is_empty() {
+        notes.push(format!(
+            "The usage log lacks work of these, so they count too low: {}.",
+            short::named(&lost)
+        ));
         let _ = write!(
             out,
             "\n\nThe usage log lacks work of these, so their time, turns, tokens and points are too low by it: {}.",
@@ -660,7 +738,9 @@ fn run(
         );
     }
     out.push_str("\n\n");
-    table(&mut out, &all);
+    let _ = write!(top, "\n{}\n\n", notes.join(" "));
+    table(&mut out, &all, (clock, false));
+    table(&mut top, &all, (short::brief, true));
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
     let _ = writeln!(
@@ -674,41 +754,56 @@ fn run(
         Some(last) => last.0.push_str(", and the slowest"),
         None => told.push(("the slowest".to_owned(), known[0])),
     }
-    if !full {
-        out.push_str("\nFour tasks from start to end. What took under 10 s is in the time of the step it stands beside; `make ttt FULL=1`, asked with the same SINCE and UNTIL, tells every step.\n");
-    }
+    let told: Vec<(&str, &Whole)> = told
+        .iter()
+        .filter_map(|(name, task)| {
+            let w = all.iter().find(|w| w.task.key == task.key)?;
+            Some((name.as_str(), w))
+        })
+        .collect();
+    let answers = answers(told.iter().flat_map(|t| &t.1.files));
     let (mut unnamed, mut told_s) = (0.0, 0.0);
-    for (name, task) in &told {
-        for w in all.iter().filter(|w| w.task.key == task.key) {
-            tell(&mut out, (name, w), &machine, full);
-            for s in w.builders.iter().flat_map(|b| &b.told) {
-                unnamed += s.unnamed;
-                told_s += s.secs();
-            }
+    for one in &told {
+        tell(&mut out, *one, &machine, &answers);
+        for s in one.1.builders.iter().flat_map(|b| &b.told) {
+            unnamed += s.unnamed;
+            told_s += s.secs();
         }
     }
-    let place = if full {
-        "each told above by where it lies"
-    } else {
-        "each told by where it lies with `FULL=1`"
+    let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
+    let unnamed = format!("In no logged step: {share}% of the told tasks' time");
+    let _ = writeln!(out, "\n{unnamed}, each told above by where it lies.");
+    let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
+    // `known` is longest first
+    let times = known[0].sum.at_work() / known[known.len() / 2].sum.at_work();
+    let of = |most: usize| {
+        let stood_out = short::stood_out(&whole, &answers, (times, most));
+        let tasks = told.iter().map(|t| short::task(*t, &answers, most));
+        format!(
+            "{top}{}\n{stood_out}\n\n{unnamed}.\n",
+            tasks.collect::<String>()
+        )
     };
-    let _ = writeln!(
-        out,
-        "\nIn no logged step: {}% of the told tasks' time, {place}.",
-        fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1)
-    );
-    Ok(out)
+    let fits =
+        |s: &String| s.chars().count() + PATH.0 <= LETTERS && s.lines().count() + PATH.1 <= LINES;
+    let mut each = (1..=short::MOST).rev().map(of);
+    let short = each.find(fits).unwrap_or_else(|| of(1));
+    Ok(Report {
+        short,
+        full: Some(out),
+        common,
+        span: (iso_of(lo), iso_of(hi)),
+    })
 }
 
-// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>] [--full]`, `sizes` finding what the tasks changed.
+// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, `sizes` finding what the tasks changed.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
-    let mut specs = ["--since", "--until", "--root"].map(Spec::value).to_vec();
-    specs.push(Spec::flag("--full"));
+    let specs = ["--since", "--until", "--root"].map(Spec::value);
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--full]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
@@ -719,9 +814,20 @@ pub fn cli(args: &[String], now: u64, home: &Path, sizes: Sizes) -> Reply {
         window,
         (&homes.0, &homes.1),
         sizes,
-        (now, p.on("--full")),
+        now,
     ) {
-        Ok(said) => reply(said, String::new(), 0),
+        Ok(got) => {
+            let mut said = got.short;
+            if let Some(full) = got.full {
+                let span = (got.span.0.as_str(), got.span.1.as_str());
+                let at = match page::write(&got.common, span, &full) {
+                    Ok(at) => at.display().to_string(),
+                    Err(why) => format!("not written, {why}"),
+                };
+                let _ = writeln!(said, "\nEvery step, as a page: {at}");
+            }
+            reply(said, String::new(), 0)
+        }
         Err(why) => reply(String::new(), format!("ttt: {why}\n"), 1),
     }
 }

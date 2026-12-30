@@ -222,6 +222,15 @@ impl World {
             .collect();
         cli(&args, NOW, &self.dir.join("home"), sizes)
     }
+
+    // The full report, as the page is made from it.
+    fn full(&self, sizes: Sizes) -> String {
+        let home = self.dir.join("home");
+        let homes = (home.join(".claude/projects"), home.as_path());
+        let root = self.dir.join("root");
+        let got = run(&root, ("24h", ""), (&homes.0, homes.1), sizes, NOW).unwrap();
+        got.full.unwrap()
+    }
 }
 
 fn no_sizes(
@@ -301,8 +310,7 @@ fn section<'a>(text: &'a str, name: &str) -> &'a str {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
-    let got = known().ask(&["--full"], &some_sizes);
-    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    let got = known().full(&some_sizes);
     let machine = "processor wait 30%; memory 10.0 GB; disk wait 0.5%; 1.5 GHz";
     let want = format!(
         "\
@@ -359,14 +367,14 @@ The machine: load 15 on 22 cores, memory 10.0 GB, something waiting for the proc
 * **Steps that ran alone and could run beside others**: formatting, 1.0 s, waits for nothing; looking for files no module names, 2.0 s, \
 waits for nothing. The others must wait, for a compile slot: compiling; "
     );
-    let told = section(&got.stdout, "494 T1 (2");
+    let told = section(&got, "494 T1 (2");
     assert!(told.starts_with(&want), "{told}");
     assert!(told.ends_with(
         "Not known what they wait for: `make builder-checks`, its step `part`, 2.0 s.\n"
     ));
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
-    assert!(got.stdout.ends_with(
+    assert!(got.ends_with(
         "\nIn no logged step: 8.0% of the told tasks' time, each told above by where it lies.\n"
     ));
 }
@@ -377,7 +385,7 @@ waits for nothing. The others must wait, for a compile slot: compiling; "
 #[test]
 fn the_table_ranks_each_row_by_itself_and_names_what_it_lacks() {
     let w = known();
-    let got = w.ask(&[], &some_sizes).stdout;
+    let got = w.full(&some_sizes);
     for want in [
         "# TTT: the time, turns and tokens of the 3 tasks finished 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n",
         "in no figure below (`make usage-fill`): 494 T3.\n",
@@ -396,7 +404,7 @@ fn the_table_ranks_each_row_by_itself_and_names_what_it_lacks() {
     }
     // no build in the logs: no needless row
     put(&w.common().join("karo-events/494.jsonl"), "");
-    let got = w.ask(&[], &some_sizes).stdout;
+    let got = w.full(&some_sizes);
     assert!(got.contains("| compiles | 0 | 0 | 0 | 0 |\n") && !got.contains("NEEDLESS"));
 }
 
@@ -471,7 +479,7 @@ fn two_builders() -> World {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
-    let got = two_builders().ask(&["--full"], &no_sizes).stdout;
+    let got = two_builders().full(&no_sizes);
     let told = section(&got, "494 T4 (its commits not found)");
     for want in [
         "Its builders' own clocks, told below, come to 1 min 52 s: the usage log leaves out the time it lay idle.\nThe machine: no sample of it was kept.\n",
@@ -638,67 +646,226 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
     assert_eq!([59.96, 3700.0].map(clock), ["1 min 0 s", "1 h 1 min"]);
 }
 
-// Catches a short telling whose lines do not come to the builder's clock, a step under 10 s given a line, check runs told one by one, and a
-// report that no longer fits a message.
+// Catches a short report in another form than the GM's: kinds added up across the task, a second lost, a command's text, tests not told.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
-fn the_short_telling_joins_what_is_alike_and_leaves_no_second_out() {
-    let got = known().ask(&[], &some_sizes).stdout;
-    let told = section(&got, "494 T1 (2");
-    let want = "1.5 GHz.\n\n\
-* **18.0 s: reading the task and the code**\n\
-* **27.0 s: writing the change**: 22.0 s writing a.rs\n\
-* **1 min 35 s: check runs 1 to 3**: 40.0 s compiling; 12.0 s in no logged step\n\
-* **10.0 s: the report and the final message**: 10.0 s writing the report and the final message\n";
-    assert!(told.ends_with(want), "{told}");
-    assert!(got.contains("`make ttt FULL=1`"));
-    let got = two_builders().ask(&[], &no_sizes).stdout;
-    let told = section(&got, "494 T4 (its commits not found)");
-    assert!(told.contains("\nBuilder 2, 1 min 20 s, 1 min 8 s after the one before ended:\n\n* **"));
-    assert!(told.contains("check runs 2 and 3**"), "{told}");
+fn a_task_is_told_in_bullets_in_the_order_things_happened() {
+    let got = known().ask(&[], &some_sizes);
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    let want = "\
+## 10th percentile, median: 494 T1, 2m 30s, 30 lines of code
+- **18s: reading the task and code**
+- **27s: writing the change**
+- **1m 27s: checks 1 to 3**, 12 tests ran, 1 came back red
+  - 40s: compiling
+  - 12s: in steps that no log names
+  - 10s: at the same time, the agent 'plan-review', 1 turn in all
+- **18s: handing in; then the report and the final message**
+
+## 90th percentile, and the slowest: 494 T2, 9m, its commits not found
+- no transcript of its builder is found, so it cannot be told
+
+What stood out: the slowest task took 3.6 times the median; the longest stretch told is 1m 27s of 494 T1: checks 1 to 3.
+
+In no logged step: 8.0% of the told tasks' time.
+
+Every step, as a page: ";
+    let told = section(&got.stdout, "10th percentile, median: ");
+    let from = got.stdout.find("## 10th").unwrap();
+    assert!(got.stdout[from..].starts_with(want), "{}", got.stdout);
+    assert!(!told.contains("other"));
+    let two = two_builders().ask(&[], &no_sizes).stdout;
+    let told = section(&two, "494 T4, ");
+    let held = told
+        .starts_with("494 T4, 1m 52s (the usage log has 59m), its commits not found\n- **20s: ");
+    assert!(held, "{told}");
+    assert!(told.contains(": builder 2, 1m 8s later: "), "{told}");
 }
 
-// Catches a first stretch too short for a line lost with its seconds, and a short check run that its neighbor's line does not name.
+// The whole seconds of a duration as the short report says it.
+fn whole_seconds(said: &str) -> u64 {
+    let each = said.split(' ').map(|p| {
+        let (n, unit) = p.split_at(p.len() - 1);
+        n.parse::<u64>().unwrap()
+            * [("s", 1), ("m", 60), ("h", 3600)]
+                .iter()
+                .find(|u| u.0 == unit)
+                .unwrap()
+                .1
+    });
+    each.sum()
+}
+
+// A task of `n` stretches of each of five kinds in turn, each command's own text too long for any line.
+fn a_long_task(n: u32) -> Vec<Call> {
+    let mut calls = Vec::new();
+    for i in 0..n {
+        let from = f64::from(i) * 100.0;
+        let script = format!("python3 /tmp/{}.py", "a_long_name".repeat(20));
+        calls.push(at(from + 1.0, from + 21.4, "Bash", &script));
+        calls.push(at(
+            from + 30.0,
+            from + 31.0,
+            "Edit",
+            &format!("src/{}.rs", "b".repeat(200)),
+        ));
+        calls.push(at(
+            from + 32.0,
+            from + 60.0 + f64::from(i % 7),
+            "Bash",
+            "make quick",
+        ));
+        calls.push(at(from + 68.0, from + 80.0, "Bash", "sleep 12"));
+        calls.push(at(from + 81.0, from + 99.0, "Bash", "make odd-tool"));
+    }
+    calls
+}
+
+// Catches a report that grows with the tasks it tells, bullets that do not come to the task's time, more than ten of them, and a command's
+// text on the screen.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
-fn a_short_stretch_is_told_with_its_neighbor() {
-    let agent = |calls: &[(f64, f64, &str)], to: f64| Agent {
-        head: Head::Other,
-        kind: String::new(),
-        sid: String::new(),
-        turns: vec![Turn {
-            to,
-            ..Turn::default()
-        }],
-        calls: calls.iter().map(|c| at(c.0, c.1, "Bash", c.2)).collect(),
-    };
-    let of = |calls, to| short::lines(&story::stretches(&agent(calls, to), &[], &[]));
-    let first = of(&[(1.0, 4.0, "ls"), (5.0, 45.0, "python3 /tmp/a.py")], 46.0);
-    assert_eq!(
-        first,
-        "* **46.0 s: commands of its own**: 40.0 s running `python3 /tmp/a.py`\n"
-    );
-    let calls = [
-        (1.0, 41.0, "python3 a.py"),
-        (42.0, 44.0, "make quick"),
-        (45.0, 85.0, "python3 a.py"),
-        (86.0, 88.0, "make quick"),
-        (89.0, 90.0, "sleep 1"),
+fn however_long_the_tasks_the_report_fits_a_screen_or_two_and_adds_up() {
+    let ids = [
+        "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11",
     ];
-    let folded = of(&calls, 90.0);
-    // reading before a wait is no part of the wait
-    let read = of(
-        &[
-            (1.0, 21.0, "python3 a.py"),
-            (22.0, 52.0, "ls"),
-            (53.0, 93.0, "sleep 40"),
-        ],
-        94.0,
+    let line =
+        |(n, id): (u32, &&str)| line_of(NOW - 700, "494", &[id], 50.0 + f64::from(n), 1_000_000);
+    let log: Vec<Value> = (0..).zip(&ids).map(line).collect();
+    let w = World::new(&ids, &log);
+    for (n, id) in ids.iter().enumerate() {
+        let mut rows = vec![brief_at(T0, "494", id)];
+        for (i, c) in a_long_task(25).iter().enumerate() {
+            let key = if c.tool == "Bash" {
+                "command"
+            } else {
+                "file_path"
+            };
+            let input = json!({key: c.command});
+            let one = (format!("c{i}"), c.tool.clone(), input);
+            rows.push(turn(
+                fixed(c.t0, 0).parse().unwrap(),
+                &format!("m{i}"),
+                &[one],
+            ));
+            rows.push(got(
+                fixed(c.t1.unwrap(), 0).parse().unwrap(),
+                &format!("c{i}"),
+                "4 passed",
+            ));
+        }
+        w.transcript(&format!("s{n}.jsonl"), &rows.join("\n"));
+    }
+    let said = w.ask(&[], &some_sizes).stdout;
+    let (letters, lines) = (said.chars().count(), said.lines().count());
+    let held = letters <= LETTERS && lines <= LINES;
+    assert!(held, "{letters} {lines}\n{said}");
+    assert!(!said.contains("a_long_name"), "{said}");
+    let mut told = 0;
+    for task in said.split("\n## ").skip(1) {
+        let bullets: Vec<&str> = task
+            .lines()
+            .filter_map(|l| l.strip_prefix("- **"))
+            .collect();
+        let sum: u64 = bullets
+            .iter()
+            .map(|b| whole_seconds(b.split_once(": ").unwrap().0))
+            .sum();
+        let head = task
+            .lines()
+            .next()
+            .unwrap()
+            .split(", ")
+            .find(|p| p.contains("m "))
+            .unwrap();
+        let head = head.split(" (").next().unwrap();
+        assert_eq!(sum, whole_seconds(head), "{task}");
+        assert!((1..=short::MOST).contains(&bullets.len()), "{task}");
+        assert!(!task.lines().any(|l| l.contains(" other ")), "{task}");
+        told += 1;
+    }
+    assert_eq!(told, 4, "{said}");
+}
+
+// Catches a short stretch lost with its seconds, one joined over the order, and a name that holds a command.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_row_is_said_in_plain_words() {
+    for (row, want) in [
+        ("running `cargo build -p x`", "its own trial builds"),
+        (
+            "running `timeout 170 bash tests/hooks/x`",
+            "running tests by hand",
+        ),
+        (
+            "running `scripts/gates/karo-gate.sh x`",
+            "trying the tool out",
+        ),
+        ("running `./t.sh cold 3`", "running a script of its own"),
+        (
+            "running a program written out in the command",
+            "running a script of its own",
+        ),
+        (
+            "running `a` beside running `b`",
+            "running a script of its own",
+        ),
+        (
+            "`make help`, which logs no step beside saving the edits",
+            "looking up a command, and writing and saving the edits",
+        ),
+        (
+            "`make split-count`, its step `ties`",
+            "counting how the crates could be split",
+        ),
+        (
+            "`make odd-tool` and `make x`, which logs no step",
+            "running the project's odd tool",
+        ),
+        (
+            "not logged: the end, after \"compiling\"",
+            "in steps that no log names",
+        ),
+        ("compiling", "compiling"),
+    ] {
+        assert_eq!(short::plain(row), want, "{row}");
+    }
+    assert_eq!(
+        [0.4, 120.0, 115.0, 3700.0].map(short::brief),
+        ["0s", "2m", "1m 55s", "1h 1m"]
     );
-    let alone = "\n* **31.0 s: reading the task and the code**: 30.0 s reading and searching\n* **42.0 s: only waiting**: ";
-    assert!(read.contains(alone), "{read}");
-    let want = "* **1 min 30 s: commands of its own, with check runs 1 and 2**: ";
-    assert!(folded.starts_with(want), "{folded}");
+    let many = ["a", "b", "c", "d"].map(str::to_owned);
+    assert_eq!(
+        [short::named(&many), short::named(&many[..2])],
+        ["a; b; c and 1 more", "a; b"]
+    );
+}
+
+// Catches a page that loses a line of the report, shows its marks, or runs what a command's text holds; an old page kept; and a page that
+// cannot be written told as one that was.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_full_report_is_a_page_the_short_one_names() {
+    let text = "# A `b`\n\nwords & <c>\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n## T\n* **1 s: d** e\n  * f\n* g\n";
+    let page = page::html(text);
+    let want = "<body>\n<h1>A <code>b</code></h1>\n<p>words &amp; &lt;c&gt;</p>\n<table>\n<tr><th>x</th><th>y</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>\n\
+        <h2>T</h2>\n<ul>\n<li><b>1 s: d</b> e</li>\n<ul>\n<li>f</li>\n</ul>\n<li>g</li>\n</ul>\n</body>\n</html>\n";
+    assert!(page.ends_with(want), "{page}");
+    let w = known();
+    let old = w.common().join("karo-ttt-pages/old.html");
+    put(&old, "x");
+    let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 86_400);
+    let file = std::fs::File::options().write(true).open(&old).unwrap();
+    file.set_modified(long_ago).unwrap();
+    let said = w.ask(&[], &some_sizes).stdout;
+    let at = said.trim_end().rsplit(": ").next().unwrap();
+    let page = std::fs::read_to_string(at).unwrap();
+    assert!(page.contains("<h2>2 min 30 s: 10th percentile, median, 494 T1") && !old.exists());
+    assert!(!said.contains("The machine:"), "{said}");
+    std::fs::remove_dir_all(w.common().join("karo-ttt-pages")).unwrap();
+    put(&w.common().join("karo-ttt-pages"), "a file");
+    let said = w.ask(&[], &some_sizes).stdout;
+    assert!(said.contains("as a page: not written, "), "{said}");
 }
 
 fn at(t0: f64, t1: f64, tool: &str, command: &str) -> Call {
@@ -798,7 +965,7 @@ fn a_run_beside_an_edit_is_told_as_the_run() {
 fn work_that_the_usage_log_lacks_is_said() {
     let w = World::new(&["T1"], &[line_of(NOW - 700, "494", &["T1"], 1.0, 1)]);
     w.transcript("s1.jsonl", &known_case());
-    let got = w.ask(&[], &no_sizes).stdout;
+    let got = w.full(&no_sizes);
     for want in [
         "too low by it: 494 T1 (1 min 30 s).\n",
         "NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to 2 min 30 s, 1 min 30 s more than",
@@ -806,6 +973,6 @@ fn work_that_the_usage_log_lacks_is_said() {
         assert!(got.contains(want), "{want}\n{got}");
     }
     assert!(!got.contains("lay idle"));
-    let whole = known().ask(&[], &no_sizes).stdout;
+    let whole = known().full(&no_sizes);
     assert!(!whole.contains("lacks work") && !whole.contains("NOT ALL"));
 }
