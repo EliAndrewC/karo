@@ -301,7 +301,10 @@ printf -- '- [ ] GM review (make gm-reviewed F=300) [lands-open]\n' >> "$FIX/spe
 push
 [ "$RC" -eq 0 ] && ok "...but the GM-review box make accept writes lands under Done: make gm-review holds it, not open-features" || no "the GM-review box was refused as hidden work" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-# 477 T14: the fixture has no gate launcher, so the close check of a feature whose one open box is the GM's is never answered
+# 477 T14: the close check of a feature whose one open box is the GM's is never answered here. A tree with no gate launcher is
+# asked about through the running build's, which answers, so the fixture is given one that answers nothing, kept out of its commits
+mkdir -p "$FIX/scripts/gates"; printf '#!/usr/bin/env bash\nexit 127\n' > "$FIX/scripts/gates/karo-gate.sh"
+chmod +x "$FIX/scripts/gates/karo-gate.sh"; echo /scripts/ >> "$FIX/.git/info/exclude"
 mkdir -p "$FIX/specs/open/features/303-gm-box-only"
 printf '# 303\n\n**Status**: In progress\n' > "$FIX/specs/open/features/303-gm-box-only/spec.md"
 printf -- '- [x] T01 a thing\n- [ ] GM review (make gm-reviewed F=303)\n' > "$FIX/specs/open/features/303-gm-box-only/tasks.md"; commit "one GM box open"
