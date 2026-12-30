@@ -184,7 +184,6 @@ const ASKED: [(&[&str], &str); 26] = [
 pub const LOOKED_UP: &str = "looking up what a project command does";
 const THINKING: &str = "thinking, and writing the commands";
 const EDITS: &str = "writing and saving the edits";
-const READING: &str = "reading and searching files";
 
 // What the make target `target` is asked for, where a row here names it.
 pub fn known(target: &str) -> Option<&'static str> {

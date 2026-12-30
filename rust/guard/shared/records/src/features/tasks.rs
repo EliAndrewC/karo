@@ -8,13 +8,11 @@
 // lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use karo_os::plan_text::leading_task;
 
 use super::lookup::{At, Which};
-use super::{re, read_text, task_view};
+use super::{read_text, task_view};
 
 // The file of the feature's GM review line, and in a closed feature of the tasks ticked while a task was a line.
 pub const OPEN: &str = "tasks.md";

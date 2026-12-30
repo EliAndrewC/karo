@@ -407,12 +407,7 @@ impl Repo {
         self.index.contains_key(path) || self.stages.contains_key(path)
     }
 
-    // Every file on disk under the top.
-    pub fn on_disk(&self) -> Tree {
-        self.on_disk_with(&|_| true)
-    }
-
-    // ... with the text of those alone that `wanted` names, the others' empty: for an asker that compares no other text.
+    // Every file on disk under the top, with the text of those alone that `wanted` names, the others' empty: for an asker that compares no other text.
     // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
     pub fn on_disk_with(&self, wanted: &dyn Fn(&str) -> bool) -> Tree {
         let mut all = Tree::new();

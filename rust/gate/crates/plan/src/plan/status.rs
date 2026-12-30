@@ -16,7 +16,9 @@ use super::sections::{
 };
 
 mod held;
-use held::{archived_tasks, finish, owed_in, read_base, Base, BLOCKS};
+#[cfg(test)]
+use held::BLOCKS;
+use held::{archived_tasks, finish, owed_in, read_base, Base};
 #[cfg(test)]
 pub(super) use held::{blocks_judged, judge_in, judged};
 pub(super) use held::{judge_held, owed, Held};
