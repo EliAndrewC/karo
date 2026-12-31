@@ -1,0 +1,30 @@
+use std::fmt::Write as _;
+pub fn len(s: &str) -> usize { s.len() }
+pub fn needless_borrow(s: &str) -> usize { len(&s) }
+pub fn semicolon(v: &mut Vec<u8>) { v.clear() }
+pub struct Held<'a>(pub &'a str);
+impl<'a> Held<'a> { pub fn get(&self) -> usize { self.0.len() } }
+pub struct Two { pub a: u8, pub b: u8 }
+pub fn constructor(a: u8, b: u8) -> Two { Two { b, a } }
+pub fn closure(v: &[u8]) -> Vec<u16> { v.iter().map(|x| widen(x)).collect() }
+pub fn widen(x: &u8) -> u16 { u16::from(*x) }
+pub fn inlined(n: u8) -> String { format!("{}!", n) }
+pub trait Named { fn name(&self) -> &str; }
+impl Named for Two { fn name(&self) -> &str { "two" } }
+impl Two { pub fn into_a(&self) -> u8 { self.a } }
+pub fn if_not(a: u8) -> u8 { if a != 1 { a } else { 7 } }
+pub fn useless() -> String { format!("plain") }
+pub fn deref(s: &String) -> usize { len(&**s) }
+pub fn empty(s: &str) -> bool { s == "" }
+pub fn ok_or(o: Option<u8>) -> Result<u8, u8> { o.map_or(Err(3), Ok) }
+pub fn within(n: u8) -> bool { n >= 3 && n < 9 }
+pub struct Fresh(pub Vec<u8>);
+impl Fresh { pub fn new() -> Self { Fresh(Vec::new()) } }
+pub fn map_or(o: Option<u8>) -> bool { o.map_or(false, |n| n == 3) }
+pub fn used(s: &mut String) { let _ = write!(s, "x"); }
+pub fn semicolon_block(v: &mut Vec<u8>) {
+    v.clear()
+}
+struct Inner { a: Vec<u8> }
+impl Inner { fn into_a(&self) -> usize { self.a.len() } }
+pub fn uses() -> usize { Inner { a: vec![1] }.into_a() }

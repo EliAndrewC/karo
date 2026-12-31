@@ -105,3 +105,14 @@
 - **Rejected**: the sites' `#[expect(...)]` of these lints taken out: none fails, since the attribute turns its lint on at the site.
 - **Measurements**: `measurements/2026-12-31/s3321-style-lints/results.md`.
 - **Reopens**: a wrong result, or a slowness someone felt, that one of the 29 would have named.
+
+## Sixteen more lints that judge only style are allowed, those with a machine fix too (2026-12-31, S3329, `few_lints_allowed`)
+
+- **Weighed**: a further attempt after S3321, not enough because a case was left: it allowed the 29 kinds its task named, and sixteen more were in the week's
+  logs. **The cause**: both of clippy's sets were denied whole (449 T001), with no lint asked what fault it would catch. Weighed: each of the sixteen, allowed or kept.
+- **Taken**: all sixteen allowed, in the workspace's table and the guard's 24, by the GM's general word of 2026-12-31 on lints of style. He was not asked of
+  them by name. None is in clippy's correctness, suspicious or perf group, and none names a wrong or an unused result.
+- **Rejected**: the fifteen that `clippy --fix` mends kept, as costing no builder: each still makes a batch red and a fix run, for code that works.
+- **Rejected**: `wrong_self_convention` kept, as the one a builder must mend: it judges a method's name.
+- **Measurements**: `measurements/2026-12-31/s3329-sixteen-lints/results.md`.
+- **Reopens**: a wrong result that one of the sixteen would have named, or the GM's word on one of them.

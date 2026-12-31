@@ -532,6 +532,10 @@
       "name": "S3321"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3329"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
       "name": "449 T95"
     },
@@ -1618,6 +1622,18 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3321-style-lints/style.sh",
       "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3329-sixteen-lints/results.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3329-sixteen-lints/results.md",
+      "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3329-sixteen-lints/results.md",
+      "name": "S3329"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
