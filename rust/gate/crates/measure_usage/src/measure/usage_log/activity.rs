@@ -1,7 +1,7 @@
 // WHAT A TURN WAS FOR: one class a turn, by its tool calls alone. The rules, first match first, are the table in
 // `docs/process/measurement/part-2.md`, "What a turn was for"; a change here changes it.
 
-use karo_base::make::invoked;
+use karo_base::make::{invoked, values_for_real};
 use karo_event_log::guards::event_log_hooks::bucket_of;
 
 use super::super::shared::cats::FIRST_TIER;
@@ -60,18 +60,36 @@ fn of_call(tool: &str, said: &str) -> &'static str {
     }
 }
 
+// Whether `command` calls `make guard-messages`, and each such call runs a guard's suite: it names one, and asks for none of what
+// the recipe does without a run (a verdict, a bundle, the heads written again). Such a run is tests, as `make hooks-test` is: booked as
+// review, a suite run again after its time limit put tasks past `paper-turns` (S2917).
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+pub fn runs_suites(command: &str) -> bool {
+    let of = |name: &str| values_for_real(command, "guard-messages", name);
+    let given = |v: &Option<String>| v.as_deref().is_some_and(|v| !v.is_empty());
+    let suites = of("SUITE");
+    let judged = ["KEY", "REHEAD", "BUNDLE"]
+        .iter()
+        .any(|n| of(n).iter().any(given));
+    !suites.is_empty() && suites.iter().all(given) && !judged
+}
+
 fn of_command(command: &str) -> &'static str {
     let makes = invoked(command);
     let runs = |f: &dyn Fn(&str) -> bool| makes.iter().any(|m| f(m));
+    let suite = runs_suites(command);
     let checks =
         |m: &str| matches!(bucket_of(m), "tests" | "gate" | "land") || FIRST_TIER.contains(&m);
     if runs(&|m| m == "builder-done") {
         HAND_IN
-    } else if runs(&|m| bucket_of(m) == "review" || matches!(m, "wait-reply" | "guard-messages")) {
+    } else if runs(&|m| {
+        bucket_of(m) == "review" || m == "wait-reply" || m == "guard-messages" && !suite
+    }) {
         REVIEW
     } else if runs(&|m| bucket_of(m) == "feature step") {
         FILING
     } else if runs(&checks)
+        || suite
         // a wait on a build that goes on past its call
         || program::tail_waits(command)
         || program::class(command).0 == "cargo, called directly"
@@ -107,7 +125,22 @@ mod tests {
                 "timeout 170 make wait-reply FORM=plan-review",
                 REVIEW,
             ),
-            ("Bash", "make guard-messages SUITE=x", REVIEW),
+            ("Bash", "timeout 170 make guard-messages SUITE=x", CHECKS),
+            ("Bash", "make guard-messages SUITE=x PRUNE=1", CHECKS),
+            ("Bash", "make guard-messages", REVIEW),
+            ("Bash", "make guard-messages SUITE=", REVIEW),
+            ("Bash", "make guard-messages SUITE=x BUNDLE=1", REVIEW),
+            (
+                "Bash",
+                "make guard-messages KEY=k VERDICT=PASS BY=a",
+                REVIEW,
+            ),
+            ("Bash", "make guard-messages REHEAD=1", REVIEW),
+            (
+                "Bash",
+                "make guard-messages SUITE=x; make guard-messages",
+                REVIEW,
+            ),
             ("Agent", "", REVIEW),
             ("Bash", "make task-add F=4 TITLE=x", FILING),
             ("Write", "/d/.git/karo-reports/4-T1.md", FILING),

@@ -361,6 +361,7 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
             ("make guard-messages", "fine", false),
             ("make guard-messages; ./go.sh", "", false),
             ("make rust-test; ./go.sh", "said nothing", false),
+            ("make guard-messages SUITE=x", "fine", false),
         ],
         &[
             (18, "test", 0),
@@ -391,6 +392,7 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "running a program, what for is not said",
         "compiling and running the tests",
         "running a program, what for is not said",
+        "running the project's checks",
     ];
     assert_eq!(got, want);
 }

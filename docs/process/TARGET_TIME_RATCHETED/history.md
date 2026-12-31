@@ -179,3 +179,12 @@
 - **Rejected**: the two days of `make ttt`'s `BACK_S`. A task reopened the next day would still be counted twice. `make ttt` keeps it, since it
   sums a stretch and no run before it counted anything.
 - **Reopens**: a look whose reader finds a task held to work that an earlier look counted, or one short of work that none did.
+
+## A run of a guard's suite by `guard-messages` is builds and tests, no review (2026-12-30, S2917, `finished_tasks_looked_at`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: a turn was classed by the target's name alone, and `make guard-messages`
+  kept its class when S2277 took the wordings' review out of it and left the suite's run.
+- **Taken**: `finished_tasks_looked_at` reads a call as tests where it names a suite and asks for no verdict, bundle or new heads; `make ttt`
+  no longer tells such a run as looking which messages need a review.
+- **Rejected**: every `make guard-messages` as tests. A verdict recorded and a bundle written are of a review.
+- **Reopens**: a look whose reader finds a task past `paper-turns` with suite runs among its review turns.

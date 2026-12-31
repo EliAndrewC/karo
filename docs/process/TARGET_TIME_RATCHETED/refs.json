@@ -46,6 +46,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/shared/program.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -313,6 +317,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/pace.rs",
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
     "rust/gate/crates/measure_where/src/measure/shared/program.rs",
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/pace/src/pace/answers.rs",
@@ -449,6 +454,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2296"
     },
     {
@@ -538,6 +547,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2889"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2917"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1049,6 +1062,14 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2838"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2917"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2988"
     },
     {
@@ -1496,6 +1517,10 @@
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/shared/program.rs",

@@ -110,9 +110,9 @@ below that one of its calls falls in; a turn of no call is `words alone`.
 | class | a tool call that puts a turn in it |
 |---|---|
 | `hand-in` | `make builder-done` |
-| `review` | an agent started or written to; a `make` target of the review kind, `make wait-reply`, `make guard-messages` |
+| `review` | an agent started or written to; a `make` target of the review kind, `make wait-reply`, `make guard-messages` but where it runs a suite |
 | `filing` | a `make` target of the feature-step kind (`make task-add` and its kin); a report or a handoff written |
-| `builds and tests` | a test, gate or landing target, a first-tier check, a map's, `cargo` called directly, a wait on a process (`tail --pid`) |
+| `builds and tests` | a test, gate or landing target, a guard's suite run by `make guard-messages SUITE=`, a first-tier check, a map's, `cargo` called directly, a wait on a process (`tail --pid`) |
 | `editing` | a file edited or written, by the tools or by a command that writes one (`sed -i`, a heredoc, a patch) |
 | `reading` | every other call |
 

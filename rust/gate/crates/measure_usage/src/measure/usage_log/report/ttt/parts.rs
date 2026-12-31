@@ -9,6 +9,7 @@
 // at its time limit is one step with it, and nothing else is laid together here.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
+use super::super::super::activity::runs_suites;
 use super::super::super::read::Call;
 use super::calls::{edits, kind, targets, writes, Kind, CHECKS, EARLIER, UNSAID};
 use super::steps::Made;
@@ -46,7 +47,8 @@ impl Checks {
         };
         let asked: Vec<String> = s.calls.iter().flat_map(|c| targets(&c.command)).collect();
         let mut checks = asked.iter().filter(|t| CHECKS.contains(&t.as_str()));
-        out.messages = checks.all(|t| t == "guard-messages");
+        out.messages = checks.all(|t| t == "guard-messages")
+            && !s.calls.iter().any(|c| runs_suites(&c.command));
         for call in &s.calls {
             let text = answers.get(&call.id).map_or("", |a| a.0.as_str());
             if kind(call) == Kind::Check {
