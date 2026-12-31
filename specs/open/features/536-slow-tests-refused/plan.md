@@ -6,8 +6,8 @@
 
 ## Summary
 
-Five tasks, one after another, each of use by itself. S1638 names a slow new test after a green run of its crate; it is built in a builder's tree and not yet handed in (seen
-2026-12-31). T01 makes its timing fair, and T02 makes it refuse. T03 lists today's slow tests, and T04 holds a changed test and the list to that list. T05 counts, thirty
+Five tasks, one after another, each of use by itself. S1638 names a slow new test after a green run of its crate, and refuses one from 500 ms at
+`make builder-checks` (observed 2026-12-31, method: its code read in its builder's tree, not yet handed in). T01 makes its timing fair, and T02 makes it refuse from the GM's two bars. T03 lists today's slow tests, and T04 holds a changed test and the list to that list. T05 counts, thirty
 days on. Today's slow tests are made fast elsewhere: `lane_tier`'s by S3073, and those of the last three days by a task that S1638 files.
 
 No map or generator is touched, so there is no single-artifact target and no performance bookend.
@@ -36,9 +36,13 @@ that the check, the list and the count all use.
 | over 3 | over twice its bar |
 | cannot be had: no calm time is recorded for this machine and build | over ten times its bar, nothing divided |
 
+A listed test is over only where its calm time passes a bar that its row was not past, or is over twice its row's time. Where the ratio is over 3 or cannot be had, it
+is named only (FR-016).
+
 - Up to three runs, ending at the first that is not over; a test is refused only where every run was. One let through by the lower two rows is named, and written
   on the run's `test` line in the event log, which T05 reads.
 - A run is stopped at ten times the upper bar as raised (for a listed test, at twice its row's raised time where that is longer), counts as over, and is the last.
+- S1638's refusal from 500 ms at `make builder-checks` stays until T02, now held against the calm time and never on a first time; all else is only named. T01 confirms this against S1638 as it landed.
 - S1638's `SURE`, a first time of 1 s taken as it stands, goes: FR-007 refuses nothing on a first time. So does its passing over of `e2e` modules.
 - The loop shows a busy processor, not a slow start of a program. So the tests that T01 tries at a load of 50 or more include some that read files and start
   programs; if one of them would be refused, the fixed work is given a program's start too.
@@ -54,7 +58,7 @@ the same lines anywhere, and the test is only moved; the name with other lines, 
 
 - Left out, as S1638 leaves it out: a test that a macro writes, which has no lines of its own. T01 counts those of 10 ms or more; past 1 in 100 of such tests
   (GUESS), a task is filed for them.
-- Until T04, a changed test is named and not refused: with no list, nothing tells whether the change made it slow. New tests are refused from T02 on.
+- Until T04, a changed test is named and not refused: with no list, nothing tells whether the change made it slow. New tests are refused at the two bars from T02 on.
 
 ### D3 The tag and the checklist are two forms of one comment (T02, T04; FR-001 to FR-003, FR-011 to FR-013)
 
@@ -73,20 +77,20 @@ Directly above the test and its attributes. The tag passes a test under 100 ms; 
 
 - Lines 1 to 4 open with `no` or `yes`; a yes is refused, and so is a line with neither, as not answered (our choice).
 - The six questions stand in one text file beside the check, printed by the refusal. The card of `TESTS_DECIDE_ON_VALUES` names the file and does not repeat it.
-- S1638 lets a test of 10 to 99 ms pass by a row in `F491/kept-slow/`. For a new test the tag replaces that, since the spec wants the reason beside the test; those
+- S1638 lets a test pass, whatever its time, by a row in `F491/kept-slow/`. For a new test the tag or the checklist replaces that, since the spec wants the reason beside the test; those
   lists take no new rows.
 
-### D4 It is red where S1638 is only a note (T02, T04; FR-001, FR-005, FR-010)
+### D4 It is red from the GM's two bars, where S1638 is red from 500 ms alone (T02, T04; FR-001, FR-005, FR-010)
 
 **Figures.** measured 2026-12-31 (S1638's results page); the two bars are the GM's ruling, the sizes chosen here are GUESSES.
 
 It answers red under `make builder-checks` and `make rust-test` alone, by the list S1638 uses (`git_starts::BUILDERS`), and names every such test of a crate at
 once. Promotion and validation never ask. A refused run is not kept as green.
 
-- **An earlier decision changed.** S1638 turned a refusal down, since at twice the load three times as many of the same tests were past 100 ms. The GM has since asked for
-  one ("treat that as if the test is failing"), and D1 takes out the load that was the ground. T02 replaces `slow_new_test_named` with the refusal, in `slow_test_rewritten`,
+- **An earlier decision changed.** S1638 turned down a refusal at 100 ms, since at a load of 60 to 80 the least of three lone runs still put 142 of 507 sound tests past it, and
+  refuses from 500 ms. The GM has since asked for one ("treat that as if the test is failing"), and D1 takes out the load that was the ground. T02 replaces `slow_new_test_named` with the refusal, in `slow_test_rewritten`,
   and says so in the history.
-- **`BUILDER_STEP_WEIGHED` followed.** T01 measures what the timing adds to a run while it only names. T02 writes that in the step's row and has the
+- **`BUILDER_STEP_WEIGHED` followed.** T01 measures what the timing adds to a run while it refuses only from 500 ms. T02 writes that in the step's row and has the
   `builder-step-check` verdict in its own tree before it is handed in. If the step is refused, T02 stops, and the session is told.
 
 ### D5 The list is one file, its counts reckoned from its rows (T03, T04, T05; FR-014 to FR-016)
@@ -99,8 +103,8 @@ those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again lat
 
 - The counts are of rows with no reason marked: those of 10 ms or more, and of these those of 100 ms or more. They are reckoned when asked, not stored: a stored
   number would conflict between any two changes that each take a row out. Counted so, a test brought from 300 to 50 ms raises neither.
-- A change that adds a row or raises a count is refused in `make builder-checks`, whether or not it touches Rust. The one exception is a change that carries the results
-  page of a new timing by `LIST=1`, whose new rows bear its date.
+- A change that adds a row or raises a count is refused in `make builder-checks`, whether or not it touches Rust. The one exception is T05's timing on
+  FR-018's day, whose new rows bear its date; the check lets no other change add a row.
 - A row follows a test that is only moved. A builder's run names each row that its change has made needless (the test fast by its calm time, removed, or
   passed by its comment) with the one command that takes them all out. T05's timing takes out any left.
 - Two changes to the list are merged by crate and test, as `git_starts_standing.txt` is (`UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key`).
@@ -112,7 +116,7 @@ those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again lat
 
 | task | requirements | what will be seen when it is done | after |
 |---|---|---|---|
-| T01 A slow new or changed test is timed fairly, still only named | FR-004, FR-006 to FR-009; the measuring of FR-010 | 20 runs at a load of 50 or more name no test that takes half the lower bar or less; the time added to a run is on a results page | S1638 |
+| T01 A slow new or changed test is timed fairly; red from 500 ms alone, as S1638 left it | FR-004, FR-006 to FR-009; the measuring of FR-010 | 20 runs at a load of 50 or more name no test that takes half the lower bar or less; the time added to a run is on a results page | S1638 |
 | T02 A slow new test is refused, unless tagged or signed | FR-001 to FR-003, FR-005, FR-010 to FR-013; SC-001 to SC-003 for new tests | SC-001's new tests, tried at `make builder-checks`: refused, refused with a tag alone at the upper bar, passed when signed; the step's row with its verdict | T01 |
 | T03 Today's slow tests are listed | FR-014; SC-004's list | the file, and its two counts printed by one command | T01 |
 | T04 A changed test is held too, and the list only shrinks | FR-001, FR-002 and FR-004 for changed tests; FR-015, FR-016; the rest of SC-001 and SC-004 | a listed test made slower is refused, and one no slower is named; a row added is refused | T02, T03 |
