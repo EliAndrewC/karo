@@ -22,6 +22,10 @@
       "citation": "// PROCESS: `BUILDER_SCHEDULING_POLICY.departure_refused`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
@@ -84,6 +88,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
       "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
@@ -395,6 +403,8 @@
     "rust/gate/crates/lane_flow/src/flow/tests/halves.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
+    "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/first.rs",
@@ -426,6 +436,8 @@
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind/tests.rs",
     "rust/gate/crates/task_brief/src/feature_rank.rs",
     "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold.rs",
@@ -554,6 +566,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2456"
     },
     {
@@ -575,6 +591,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S3186"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S3188"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -5527,6 +5547,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
@@ -5661,6 +5689,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
       "file": "rust/gate/crates/task_brief/src/feature_rank.rs",

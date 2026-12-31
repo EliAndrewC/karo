@@ -175,3 +175,13 @@
 - **Rejected**: seconds asked too: `TASK_IS_ITS_OWN_FILE.speed_up_asked` asks of them already.
 - **Measurements**: `measurements/2026-12-31/s3189-saving-asked/results.md`.
 - **Reopens**: over 1 in 4 of the tasks that say a saving say over 3 times what came; or over half of 20 noes, read by another, are of tasks that save.
+
+## The waits by kind are printed by `make queue`, and `make passed-over` weighs severity and tokens (2026-12-30, S3188, `perf_by_benefit`)
+
+- **Weighed**: a further attempt after S2455, not enough because `make passed-over` came before severity (S2665) and the number (S2451) and read neither.
+  **The cause**: S2451's marks had no command, so its trigger in `ident.json` asked for them by hand.
+- **Taken**: `waits_by_kind.rs` prints them under `make queue`, the mark of 50 tasks being S2456's; S2451's two wait figures now name that command.
+  In `passed_over/worth.rs` a critical bug weighs above any saving, and a `%/week` counts at the ratio of the number's points.
+- **Rejected**: in `make pace`: its crate holds no reader of the task history, and its look is of finished tasks.
+- **Rejected**: behind a flag: the 9 seconds it adds to `make queue` fall on a command no program calls.
+- **Reopens**: `make queue` over 30 s, or a program found calling it often.

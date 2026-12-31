@@ -1,0 +1,89 @@
+use karo_os::tempdir::TempDir;
+
+use super::{first_briefs, section};
+
+fn git(root: &std::path::Path, date: &str, args: &[&str]) {
+    let out = karo_gate_task_base::git_command()
+        .current_dir(root)
+        .env("GIT_COMMITTER_DATE", date)
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{args:?}");
+}
+
+fn task(id: &str, fields: &str) -> String {
+    format!("---\nid: {id}\ntitle: a task\ntype: Check\n{fields}---\n")
+}
+
+// Catches a wait counted in anything but tasks finished since the filing, a newer task's finish not told apart, and a start not ending a
+// wait.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn each_kind_waits_in_tasks_finished_and_newer_ones_pass_it() {
+    let dir = TempDir::new("waits-by-kind");
+    let root = dir.path();
+    let open = root.join("specs/open/standalone-tasks");
+    let closed = root.join("specs/closed/standalone-tasks");
+    std::fs::create_dir_all(&open).unwrap();
+    std::fs::create_dir_all(&closed).unwrap();
+    assert_eq!(section(root, &root.join(".git"), 2e9), "");
+    git(root, "", &["init", "-q", "-b", "staging"]);
+    let commit = |day: &str| {
+        git(root, day, &["add", "-A"]);
+        git(root, day, &["commit", "-q", "-m", "c"]);
+    };
+    let bug = "bugfix: yes\nseverity: critical 2026-12-31\n";
+    std::fs::write(open.join("S1.md"), task("S1", bug)).unwrap();
+    std::fs::write(open.join("S2.md"), task("S2", "")).unwrap();
+    commit("2027-01-01T00:00:00Z");
+    std::fs::write(open.join("S3.md"), task("S3", "")).unwrap();
+    commit("2027-01-02T00:00:00Z");
+    for (day, id) in [
+        ("2027-01-03T00:00:00Z", "S3"),
+        ("2027-01-05T00:00:00Z", "S2"),
+    ] {
+        std::fs::rename(
+            open.join(format!("{id}.md")),
+            closed.join(format!("{id}.md")),
+        )
+        .unwrap();
+        commit(day);
+    }
+    let brief =
+        "{\"utc\":\"2027-01-04T00:00:00Z\",\"event\":\"brief\",\"detail\":\"standalone S2\"}\n";
+    std::fs::write(root.join(".git/builder-pool.log"), brief).unwrap();
+    let said = section(
+        root,
+        &root.join(".git"),
+        karo_os::iso::epoch("2027-01-06T00:00:00Z"),
+    );
+    let bug_waits = "  critical bug: 1 waiting, 2 at the middle, 2 longest; 1 passed by newer, 1 of them at the middle, 1 at the most\n";
+    assert!(said.contains(bug_waits), "{said}");
+    let held = said.contains("queue: 2 tasks finished since the number ordered it");
+    assert!(held, "{said}");
+    let stuck = "  critical bug: 1 filed, 0 started, 2 at the middle; 0 waited over 50";
+    assert!(said.contains(stuck), "{said}");
+    let held_2 =
+        said.contains("  other work: 2 filed, 1 started, 1 at the middle; 0 waited over 50");
+    assert!(held_2, "{said}");
+}
+
+// Catches a batch's brief read as one feature's, and a later brief taken for the first.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn the_first_brief_of_each_task_is_its_start() {
+    let row = |h: u32, d: &str| {
+        format!("{{\"utc\":\"2027-01-01T0{h}:00:00Z\",\"event\":\"brief\",\"detail\":\"{d}\"}}\n")
+    };
+    let log = row(1, "502 T061,T62")
+        + &row(2, "batch 503:T4")
+        + &row(3, "502 T62")
+        + &row(4, "main")
+        + "\"event\":\"brief\" torn\n";
+    let got = first_briefs(&log);
+    let ids: Vec<&str> = got.keys().map(String::as_str).collect();
+    assert_eq!(ids, ["F502.T61", "F502.T62", "F503.T4"]);
+    assert!(got["F502.T62"] < got["F503.T4"] + 1.0 && got["F502.T62"] < got["F503.T4"]);
+}

@@ -153,3 +153,41 @@ fn only_a_task_well_ahead_outweighs_the_started_one() {
         assert_eq!(waiting.outweighs(started), want, "{waiting:?} {started:?}");
     }
 }
+
+// Catches a critical bug read by minutes alone or counted as of untold harm, a saving in tokens weighed as nothing, and a saving that
+// outweighs a critical bug.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_bug_weighs_by_its_severity_and_a_saving_by_its_tokens_too() {
+    let read = |line: &str| {
+        let mut k = Known::default();
+        k.read(line);
+        k
+    };
+    let at = karo_os::iso::epoch("2026-12-31T00:00:00Z");
+    let critical = read("[bugfix] [severity: critical 2026-12-30] lost work");
+    assert_eq!(critical.at(at), Weight::Critical);
+    assert_eq!(critical.said(Weight::Critical), "a critical bug");
+    assert!(!critical.harm_untold(at));
+    let stops = read("[bugfix] [severity: showstopper 2026-12-30] all stopped");
+    assert_eq!(stops.at(at), Weight::First);
+    let minor = read("[bugfix] [severity: minor 2026-12-30] a typo");
+    assert_eq!(
+        (minor.at(at), minor.harm_untold(at)),
+        (Weight::Untold, false)
+    );
+    let tokens = read("[benefit: 0.5 %/week, GUESS] fewer tokens");
+    assert_eq!(tokens.at(at), Weight::Minutes(100.0));
+    use Weight::{Critical, Detection, Minutes, Untold};
+    for (waiting, started, want) in [
+        (Critical, Untold, true),
+        (Critical, Minutes(5000.0), true),
+        (Critical, Critical, false),
+        (Critical, Detection, false),
+        (Minutes(5000.0), Critical, false),
+        (Detection, Critical, true),
+    ] {
+        assert_eq!(waiting.outweighs(started), want, "{waiting:?} {started:?}");
+    }
+}

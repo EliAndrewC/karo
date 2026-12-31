@@ -8,7 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_lane::class_tags::severity::{self, Severity};
 use karo_queue::builder_queue::called_out;
+use karo_queue::builder_queue::policy::place::Points;
 use karo_queue::builder_queue::policy::{benefit, bugfix, detection, measurement, ranks_blocking};
 use serde_json::Value;
 
@@ -18,6 +20,13 @@ pub const FLOOR: f64 = 20.0;
 // How many times the started task's minutes a waiting one's must be: less is a difference that no estimate here can tell (GUESS, a knob).
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub const TIMES: f64 = 2.0;
+
+// The minutes a day that a percent of a week's spend weighs as, by the points the queue's number gives each (S2451).
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+fn week_minutes(week: f64) -> f64 {
+    let p = Points::default();
+    week * p.week_percent / p.minutes_100 * 100.0
+}
 
 fn built(form: &str) -> Regex {
     karo_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
@@ -146,6 +155,8 @@ pub struct Known {
     // the class that the queue puts first whatever its minutes, where it has one
     raised: Option<Weight>,
     bug: bool,
+    // whether its severity is said, so that its harm is told
+    graded: bool,
     // a measurement, by its tag or its opening verb, or by its file's `type:`, which the queue does not read
     pub measures: bool,
     // the most minutes a day anything gives it, and where that was read
@@ -166,14 +177,25 @@ impl Known {
     // `line` read too, a task's line after its id.
     pub fn read(&mut self, line: &str) {
         let title = line.lines().next().unwrap_or_default();
-        if ranks_blocking(title) {
-            self.raised = Some(Weight::First);
+        let how_bad = severity::of(title);
+        self.graded |= how_bad.is_some();
+        let raised = if ranks_blocking(title) || how_bad == Some(Severity::Showstopper) {
+            Some(Weight::First)
         } else if detection(title) {
-            self.raised = self.raised.or(Some(Weight::Detection));
+            Some(Weight::Detection)
+        } else {
+            (how_bad == Some(Severity::Critical)).then_some(Weight::Critical)
+        };
+        // the weightiest that any text of it gives
+        if raised.is_some_and(|r| self.raised.is_none_or(|own| r > own)) {
+            self.raised = raised;
         }
         self.bug |= bugfix(title);
         self.measures |= measurement(title);
-        self.gives(benefit::of(title).map(|b| (b.minutes(), format!("its benefit, {}", b.source))));
+        self.gives(benefit::of(title).map(|b| {
+            let tokens = b.week.map_or(0.0, week_minutes);
+            (b.minutes() + tokens, format!("its benefit, {}", b.source))
+        }));
         self.gives(stated(title));
         let called = called_out::dates(title).into_iter().map(str::to_owned);
         self.called.extend(called);
@@ -199,13 +221,14 @@ impl Known {
     // Whether it is a bug whose harm nothing tells at `at`. No field of a filing says that a bug lost work or gave a wrong result unseen, and
     // a program reading the text found 5 of 8 such (S2456), so these are counted and never weighed.
     pub fn harm_untold(&self, at: f64) -> bool {
-        self.bug && self.at(at) < Weight::Detection
+        self.bug && !self.graded && self.at(at) < Weight::Detection
     }
 
     // Its weight as a line of the report says it, with where it was read.
     pub fn said(&self, weight: Weight) -> String {
         match (weight, &self.minutes) {
             (Weight::First, _) => "it blocks other work".to_owned(),
+            (Weight::Critical, _) => "a critical bug".to_owned(),
             (Weight::Detection, _) => "it closes a gap found by hand".to_owned(),
             (Weight::Called, _) => "the GM called it out".to_owned(),
             (_, Some((n, from))) => format!("{n:.0} min/day ({from})"),
@@ -219,6 +242,8 @@ impl Known {
 pub enum Weight {
     Untold,
     Minutes(f64),
+    // a bug that lost work or gave a wrong result unseen: the queue's number puts it above a saving
+    Critical,
     // `[detection]`: a gap in the tools that a session found by hand
     Detection,
     Called,
@@ -234,13 +259,15 @@ impl Weight {
         let less = match started {
             Self::Untold => 0.0,
             Self::Minutes(n) => n,
+            // no saving outweighs it, and all that the queue ranks by a class does
+            Self::Critical => return self > Self::Critical,
             Self::Detection => return self == Self::Called,
             Self::Called | Self::First => return false,
         };
         match self {
             Self::Untold => false,
             Self::Minutes(n) => n >= FLOOR && n >= TIMES * less,
-            Self::Detection | Self::Called | Self::First => true,
+            Self::Critical | Self::Detection | Self::Called | Self::First => true,
         }
     }
 

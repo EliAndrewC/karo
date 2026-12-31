@@ -7,7 +7,7 @@
 //   the other tasks ranked next. It says too the pool's count against the recorded one; with no work to hand out, why. No command here
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
 // - `make queue [F=<feature>]` lists every piece of work the policy would hand out now, in its order, then what the GM called out lately
-//   that stands behind other work, then the same pick.
+//   that stands behind other work, the waits by kind ([`waits_by_kind`]), then the same pick.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
 
 use std::fmt::Write as _;
@@ -421,6 +421,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     if verb == "queue" {
         out += &listing(&r);
         out += &called_out(&p, &r);
+        out += &waits_by_kind::section(&p.clone, &p.common, karo_os::iso::now());
         out += &handout;
     } else if named {
         out += &handout;
@@ -484,4 +485,5 @@ mod in_flight;
 #[cfg(test)]
 mod tests;
 mod waits;
+mod waits_by_kind;
 pub(crate) mod waits_on;
