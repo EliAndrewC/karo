@@ -10,6 +10,7 @@ publish = false
 reads = ["scripts/hooks/lib/"]
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
 karo_gate_core = { path = "../core" }
 karo_gate_measure_time = { path = "../measure_time" }

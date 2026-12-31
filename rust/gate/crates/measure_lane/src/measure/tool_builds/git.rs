@@ -131,7 +131,12 @@ impl History for Git {
         let known = self.develop.borrow().get(sha).copied();
         known.unwrap_or_else(|| {
             let yes = self
-                .git(&["merge-base", "--is-ancestor", sha, "refs/heads/develop"])
+                .git(&[
+                    "merge-base",
+                    "--is-ancestor",
+                    sha,
+                    karo_project::text("refs/heads/{branches.develop}"),
+                ])
                 .0;
             self.develop.borrow_mut().insert(sha.to_owned(), yes);
             yes

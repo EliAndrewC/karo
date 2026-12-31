@@ -501,7 +501,7 @@ fn landings(
 // Lists the hand-ins of `handed`, made by `now`, that wait to be promoted: `staging` holds their commit and `develop` does not. A
 // task already listed by its carry keeps that line.
 fn promotable(root: &Path, handed: &[tiers::HandIn], now: f64, view: &mut View) {
-    let range = "refs/heads/develop..refs/heads/staging";
+    let range = karo_project::text("refs/heads/{branches.develop}..refs/heads/{branches.staging}");
     let ahead = git_line(root, &["rev-list", range, "--"]);
     let ahead: HashSet<&str> = ahead.split_whitespace().collect();
     for (at, _, commit, detail) in handed {

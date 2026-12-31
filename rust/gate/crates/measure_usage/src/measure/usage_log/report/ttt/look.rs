@@ -94,7 +94,13 @@ impl Look {
             .to_owned();
         let mut files = HashMap::new();
         if !address.is_empty() {
-            let asked = ["ls-tree", "-r", "--name-only", "develop", "specs"];
+            let asked = [
+                "ls-tree",
+                "-r",
+                "--name-only",
+                karo_project::text("{branches.develop}"),
+                "specs",
+            ];
             let found = karo_gate_core::record::repo::git(root, &asked);
             for path in found.lines() {
                 let name = path.rsplit('/').next().and_then(|n| n.strip_suffix(".md"));

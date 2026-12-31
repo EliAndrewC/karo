@@ -214,7 +214,7 @@ fn a_hand_in_leaves_an_owed_claims_round_to_the_session() {
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "900: the reach"]);
     // the project lists its implementation check, answering that a claims round is owed
-    let owes = karo_gate_reviews::reviews::closing::follow_ups::CLAIMS_OWED;
+    let owes = *karo_gate_reviews::reviews::closing::follow_ups::CLAIMS_OWED;
     let owed = serde_json::json!([[format!("900-flow owes its implementation check (feature 378): 0003: 1 {owes} - `make claims-owed` names them")]]);
     karo_gate_task_base::testkit::listed(&w.tree, "close-owed", &format!("echo '{owed}'"));
     git(&w.tree, &["add", "-A"]);

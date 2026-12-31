@@ -138,7 +138,10 @@ fn a_claims_round_is_the_session_s_task_and_is_held_from_the_builders() {
     let common = karo_text::layout::common_dir(&r).unwrap();
     let round = Item {
         key: "F385 question 0061".to_owned(),
-        said: format!("2 {CLAIMS_OWED} - `make claims-owed` names them"),
+        said: format!(
+            "2 {CLAIMS_OWED} - `make claims-owed` names them",
+            CLAIMS_OWED = *CLAIMS_OWED
+        ),
     };
     let both = [round.clone(), of_reason(OWED).unwrap()];
     let said = checks_filed(&r, "385-x", &both).unwrap();

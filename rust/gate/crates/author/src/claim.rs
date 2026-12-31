@@ -91,7 +91,7 @@ fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
 // The numbered features of the mirror's fetched `origin/main`. A mirror without that ref contributes nothing.
 // NAMES MAIN: a feature's number is taken on any branch or tree
 fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
-    let at = lookup::At::Rev(mirror, "origin/main");
+    let at = lookup::At::Rev(mirror, karo_project::text("origin/{branches.main}"));
     let listed = lookup::features(at, lookup::Which::All).unwrap_or_default();
     listed.iter().filter_map(|f| numbered(&f.name)).collect()
 }
@@ -203,7 +203,10 @@ fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
     }
     Ok(vec![
         ("main", numbered_dirs(&mirror.join("specs"))),
-        ("origin/main", origin_main_dirs(mirror)),
+        (
+            karo_project::text("origin/{branches.main}"),
+            origin_main_dirs(mirror),
+        ),
         ("trees", trees),
         ("ledger", ledger(&tooling_home::path(mirror, LEDGER_NAME))?),
     ])

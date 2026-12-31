@@ -384,11 +384,13 @@ pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
 
 // The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds.
 // NAMES MAIN: reads main beside staging or develop
-const INTEGRATION: [&str; 3] = [
-    "refs/heads/staging",
-    "refs/heads/develop",
-    "refs/remotes/origin/main",
-];
+static INTEGRATION: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+    ]
+});
 
 // The task's own commits on the hand-in ref at `commit`: every commit but a merge that is reachable from it and from none of
 // `tips`, the [`INTEGRATION`] branches the repository has. Reading the tip against its first parent instead would be wrong for a

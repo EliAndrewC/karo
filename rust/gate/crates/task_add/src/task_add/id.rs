@@ -85,7 +85,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
         if d.join(name).is_file() {
             text += &read_strict(&d.join(name))?;
         }
-        for r in REFS {
+        for r in *REFS {
             let (code, out) = crate::git(d, &["show", &format!("{r}:./{name}")]);
             if code == Some(0) {
                 text += &String::from_utf8_lossy(&out);

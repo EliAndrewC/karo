@@ -100,11 +100,11 @@ fn data(path: &str) -> bool {
 // data's `choices.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
 static COLLECTIONS: karo_project::Kept<[(&str, bool); 4]> = karo_project::Kept::new(|| {
     [
-        ("research/archive/", false),
-        ("research/sources/", false),
-        ("research/questions/", true),
+        (karo_project::text("{folders.facts}/archive/"), false),
+        (karo_project::text("{folders.facts}/sources/"), false),
+        (karo_project::text("{folders.facts}/questions/"), true),
         (
-            karo_text::data_dir::path("interactive/assets/glossary/"),
+            karo_text::data_dir::path(karo_project::text("{folders.terms}/")),
             true,
         ),
     ]
@@ -134,13 +134,14 @@ pub(super) fn filed(path: &str) -> bool {
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn of_record(path: &str) -> bool {
-    data(path) && (path.starts_with("research/") || filed(path))
+    data(path) && (path.starts_with(karo_project::text("{folders.facts}/")) || filed(path))
 }
 
 // Is `path` research data that names files without any code opening them by it: a file of those folders, or a log of past work, one
 // row for each act (`research/source-attempts.jsonl`)?
 pub(super) fn recorded(path: &str) -> bool {
-    filed(path) || path.starts_with("research/") && path.ends_with(".jsonl")
+    filed(path)
+        || path.starts_with(karo_project::text("{folders.facts}/")) && path.ends_with(".jsonl")
 }
 
 // Does `path` stand under a process decision's own `measurements/`, or in a measurement saved elsewhere?

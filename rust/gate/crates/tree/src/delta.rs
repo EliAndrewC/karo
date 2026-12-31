@@ -35,8 +35,11 @@ pub(crate) static ENGINE_DIRS: karo_project::Kept<[Engine; 4]> = karo_project::K
         (karo_text::data_dir::path(""), &["/buildings/types.json"]),
         ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
         // before `pool/`: the first prefix that fits decides
-        ("pool/legacy/", &[".json"]),
-        ("pool/", &[".json", ".svg", ".notes.md"]),
+        (karo_project::text("{folders.made-before}/"), &[".json"]),
+        (
+            karo_project::text("{folders.made}/"),
+            &[".json", ".svg", ".notes.md"],
+        ),
     ]
 });
 

@@ -196,7 +196,7 @@ fn render(
         "# The kinds of builder and agent at high effort, {} to {}\n\nSet as `{BRANCH}` had it at the end; run as the transcripts of the \
          runs that began in between tell it.\n\n",
         iso_of(since),
-        iso_of(until)
+        iso_of(until), BRANCH = *BRANCH
     );
     table(
         &mut out,

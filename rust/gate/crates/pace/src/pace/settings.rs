@@ -24,7 +24,16 @@ impl Settings<'_> {
                 let at = karo_text::settings_dir::at(tree, path);
                 std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))
             }
-            Self::Develop(common) => super::git(common, &["show", &format!("develop:{path}")]),
+            Self::Develop(common) => super::git(
+                common,
+                &[
+                    "show",
+                    &format!(
+                        "{develop}:{path}",
+                        develop = karo_project::text("{branches.develop}")
+                    ),
+                ],
+            ),
         }
     }
 }

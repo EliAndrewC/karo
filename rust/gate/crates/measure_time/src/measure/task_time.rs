@@ -259,10 +259,9 @@ fn own_key(aside: &[Event], feature: &str, task: &str) -> Key {
 // A phase has no start or end that can be read.
 pub fn pages(aside: &[Event]) -> Result<Vec<Page>, Raised> {
     let mut out = Vec::new();
-    for e in aside
-        .iter()
-        .filter(|e| is(e, "ev", "Phase") && is(e, "src", "page-session"))
-    {
+    for e in aside.iter().filter(|e| {
+        is(e, "ev", "Phase") && is(e, "src", karo_project::text("{checks.reading-run}"))
+    }) {
         let span = |k: &str| {
             get(e, k)
                 .as_str()

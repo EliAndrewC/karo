@@ -70,7 +70,8 @@ fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
 }
 
 // The branches whose first parent is read for ticks: `develop`, which a box ticked in its hand-in reaches with its work, and the root's HEAD (main).
-const REVS: [&str; 2] = ["develop", "HEAD"];
+static REVS: karo_project::Kept<[&str; 2]> =
+    karo_project::Kept::new(|| [karo_project::text("{branches.develop}"), "HEAD"]);
 
 // (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick
 // of either, oldest first, `only` holding to a feature as the task times' `landed` does. A missing `develop` reads none.
@@ -79,7 +80,7 @@ const REVS: [&str; 2] = ["develop", "HEAD"];
 //
 // git's output that is not UTF-8.
 pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Key)>, Raised> {
-    on_revs(root, &REVS, window, only)
+    on_revs(root, &*REVS, window, only)
 }
 
 // [`ticks`] on `develop` alone: the tasks done there, for the usage log's report.

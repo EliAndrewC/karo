@@ -219,7 +219,8 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
     // read only where a hold waits for a landing, as few do
     let mut landings = Landings::default();
     if holds.iter().any(|h| !h.on.is_empty()) {
-        landings.closed = closings(common, ("develop", &since)).unwrap_or_default();
+        landings.closed = closings(common, (karo_project::text("{branches.develop}"), &since))
+            .unwrap_or_default();
         landings.log = promotion::log(common, now).unwrap_or_default();
         let (commits, moot) = mended(common);
         for (repair, commit) in commits {

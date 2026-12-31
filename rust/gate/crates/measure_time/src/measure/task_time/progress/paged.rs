@@ -33,7 +33,7 @@ impl Runner {
 // said `ALL DONE` (more words may follow it on that line), with the brief it is in. A log untouched since the read-back is taken as a dead runner's, since a runner that was
 // killed leaves its log without that line for good.
 pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
-    let dir = common.join("page-sessions");
+    let dir = common.join(karo_project::text("{folders.reading-runs}"));
     let mut out = Vec::new();
     for n in names(&dir)
         .into_iter()

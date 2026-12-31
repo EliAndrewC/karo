@@ -34,7 +34,14 @@ fn closed(common: &Path, said: &str) -> bool {
 // The files of `specs` on `develop`, a line each; none where git does not say.
 #[must_use]
 pub fn closed_files(common: &Path) -> String {
-    let words = ["ls-tree", "-r", "--name-only", "develop", "--", "specs"];
+    let words = [
+        "ls-tree",
+        "-r",
+        "--name-only",
+        karo_project::text("{branches.develop}"),
+        "--",
+        "specs",
+    ];
     git(common, &words).unwrap_or_default()
 }
 

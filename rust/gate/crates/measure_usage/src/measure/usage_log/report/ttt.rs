@@ -388,7 +388,13 @@ fn ids_of(name: &str) -> Vec<String> {
 fn titles(root: &Path, ids: &[String]) -> HashMap<String, (String, bool)> {
     let files = ids.iter().map(|id| format!(":(glob)specs/**/{id}.md"));
     let files: Vec<String> = files.collect();
-    let mut words = vec!["grep", "-E", "^(title|type|kind): ", "develop", "--"];
+    let mut words = vec![
+        "grep",
+        "-E",
+        "^(title|type|kind): ",
+        karo_project::text("{branches.develop}"),
+        "--",
+    ];
     words.extend(files.iter().map(String::as_str));
     let found = karo_gate_core::record::repo::git(root, &words);
     let each = found.lines().filter_map(|l| {

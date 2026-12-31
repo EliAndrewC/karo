@@ -27,9 +27,9 @@ pub const DECISION_AGENTS: [&str; 4] = [
 ];
 
 static SUBJECT: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"/(?:karo-check|[^/]+)/([^/]+?)(?:-(?:quote-check|record-format|source-reader|source-applicability|intro-check|translation-check|record-style|modal-[a-z]+))?/MANIFEST\.md$",
-    )
+    re(karo_project::pattern(
+        r"/(?:karo-check|[^/]+)/([^/]+?)(?:-(?:{checks.quotes}|{checks.page-form}|{checks.sources-read}|{checks.sources-fit}|{checks.page-openings}|{checks.translations}|{checks.page-prose}|modal-[a-z]+))?/MANIFEST\.md$",
+    ))
 });
 static TOKENS: LazyLock<Regex> =
     LazyLock::new(|| re(r"([\d.]+)([kM]?) in .*?/ ([\d.]+)([kM]?) out"));

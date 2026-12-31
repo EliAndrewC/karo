@@ -521,7 +521,11 @@ fn where_(root: &Path, trigger: &str) -> String {
             .map_or_else(String::new, |p| p.to_string_lossy().into_owned());
     }
     if let Some(m) = caps(&MODAL, trigger) {
-        return format!("map-data/interactive/assets/modals/{}.md", m[1]);
+        return format!(
+            "{data}/interactive/assets/modals/{}.md",
+            m[1],
+            data = karo_project::text("{folders.data}")
+        );
     }
     trigger
         .strip_prefix("reversal:")

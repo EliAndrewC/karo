@@ -60,7 +60,7 @@ pub fn class(command: &str) -> (&'static str, String) {
     // each pattern is asked only of a command that holds the literal it cannot match without, `sleep` or `run.sh`: asked of
     // every command, the two took 9% of the report's instructions
     if command.contains("sleep") && matches!(WAIT_LOOP.is_match(command), Ok(true)) {
-        return if command.contains("page-sessions/run-") {
+        return if command.contains(karo_project::text("{folders.reading-runs}/run-")) {
             (PAGE_WAIT, "a wait loop on a page session".to_owned())
         } else {
             (WAIT, "a wait loop (until/while/sleep)".to_owned())
@@ -123,7 +123,7 @@ pub fn kept(command: &str) -> String {
     }
     match class(command) {
         (WAIT, _) => "sleep 1".to_owned(),
-        (PAGE_WAIT, _) => "sleep 1 # page-sessions/run-".to_owned(),
+        (PAGE_WAIT, _) => karo_project::text("sleep 1 # {folders.reading-runs}/run-").to_owned(),
         (super::cats::MAPS, _) => "/tmp/t1/run.sh".to_owned(),
         (OWN_SCRIPT, _) => "bash /tmp/x.sh".to_owned(),
         (HOOK_SUITE, _) => "bash tests/hooks/x.sh".to_owned(),

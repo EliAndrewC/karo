@@ -28,9 +28,9 @@ static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ xX]\]"));
 // divides the check dispatches by its lines: a few regenerated files of thousands of lines would make 96 dispatches look like 0.02
 // a line.
 static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^pool/.*\.notes\.md$",
-    )
+    re(karo_project::pattern(
+        r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^{folders.made}/.*\.notes\.md$",
+    ))
 });
 
 // Whether a session wrote `path` by hand. A commit names a log by the path it had then: under `dev/`, in `docs/records/`, or today's.

@@ -34,12 +34,14 @@ use karo_records::features::{moved, task_file};
 // `develop`, which hold ids that builders handed in and the filing tree has not merged yet. Each is read where the clone has it.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 // NAMES MAIN: reads main beside staging or develop
-pub const REFS: [&str; 4] = [
-    "main",
-    "origin/main",
-    "refs/heads/staging",
-    "refs/heads/develop",
-];
+pub static REFS: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
+    [
+        "main",
+        karo_project::text("origin/{branches.main}"),
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    ]
+});
 
 // How long a filing waits for another's lock, in seconds: as long as `make task-add` waits for the same one.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time
@@ -49,7 +51,9 @@ const LOCK_WAIT_S: f64 = 120.0;
 const IMPL_OWED: &str = " owes its implementation check (feature 378): ";
 
 // What `missing_each` says of a question whose claims are written and only owe their check: the session's claims round pays it.
-pub const CLAIMS_OWED: &str = "claim(s) citing it are owed their impl-drift check";
+pub static CLAIMS_OWED: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text("claim(s) citing it are owed their {checks.code-agrees} check")
+});
 
 // What opens the way out of such a reason that [`or_held`] adds.
 const OR_HELD: &str = "; or leave it to a standalone task: ";
@@ -276,7 +280,7 @@ pub fn checks_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String
     let (claims, written): (Vec<Item>, Vec<Item>) = items
         .iter()
         .cloned()
-        .partition(|i| i.said.contains(CLAIMS_OWED));
+        .partition(|i| i.said.contains(*CLAIMS_OWED));
     let mut said = Vec::new();
     if !written.is_empty() {
         said.push(builders_filed(root, feature, &written)?);
@@ -292,7 +296,7 @@ fn builders_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
     let n = items.len();
     let title = format!("the implementation check that F{number} closed without, {n} question(s)");
     let about = "Each question the feature changed is read beside the code that decides it, and the page or the claim still missing is written.";
-    let call = format!("Feature {feature} closed with its findings on these questions not yet compared with our code. It is documentation, not research: it reads our own pages beside our own code and looks up no source. For each, `make impl-check F={number}` says what is owed: the code that decides it cites the page, or, where none does, a line in the feature's `implementation-check.md` says so with what was searched. A claim this task writes owes its impl-drift check, which the session runs and no builder: this task is done without it. The call made meanwhile is that the code stands as it is. A page whose finding the code departs from shows it wrong: that is a task on the map, and never reopens the feature.");
+    let call = format!("Feature {feature} closed with its findings on these questions not yet compared with our code. It is documentation, not research: it reads our own pages beside our own code and looks up no source. For each, `make impl-check F={number}` says what is owed: the code that decides it cites the page, or, where none does, a line in the feature's `implementation-check.md` says so with what was searched. A claim this task writes owes its {code_agrees} check, which the session runs and no builder: this task is done without it. The call made meanwhile is that the code stands as it is. A page whose finding the code departs from shows it wrong: that is a task on the map, and never reopens the feature.", code_agrees = karo_project::text("{checks.code-agrees}"));
     let id = file(root, Kind::Documentation, (&title, about), &call, items)?;
     Ok(format!("{id} filed: it holds the implementation check of {n} question(s) that {feature} closes without"))
 }
@@ -303,8 +307,8 @@ fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
     let number = feature.split('-').next().unwrap_or_default();
     let n = items.len();
     let title = format!("the claims round that F{number} closed without, on {n} question(s)");
-    let about = "The claims citing the questions the feature changed are owed their impl-drift check, the session's own work and no builder's.";
-    let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, impl-drift, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.");
+    let about = karo_project::text("The claims citing the questions the feature changed are owed their {checks.code-agrees} check, the session's own work and no builder's.");
+    let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, {code_agrees}, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.", code_agrees = karo_project::text("{checks.code-agrees}"));
     let id = file(root, Kind::Documentation, (&title, about), &call, items)?;
     if let Some(common) = karo_text::layout::common_dir(root) {
         let name = format!("{} {id}", karo_text::names::STANDALONE);

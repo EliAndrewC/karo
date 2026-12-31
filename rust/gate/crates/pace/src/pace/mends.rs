@@ -85,7 +85,14 @@ fn mean<'a>(looks: impl Iterator<Item = &'a Value>, figure: &str) -> Option<f64>
 
 // The tasks closed on `develop` whose header names a figure, each with it. One that says `none: <why>` is left out, and one withdrawn, which mended nothing.
 fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
-    let words = ["grep", "-n", "-E", "^(figure|verify): ", "develop", "--"];
+    let words = [
+        "grep",
+        "-n",
+        "-E",
+        "^(figure|verify): ",
+        karo_project::text("{branches.develop}"),
+        "--",
+    ];
     let places = ["specs/closed", ":(glob)specs/open/**/closed/**"];
     let mut git = Command::new("git");
     git.arg("-C").arg(common).args(words).args(places);

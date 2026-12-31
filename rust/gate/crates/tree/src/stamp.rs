@@ -198,7 +198,7 @@ fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
 // A frozen map's notes and drawing in `pool/legacy/`, which the patterns of `pool/` reach and `delta::is_engine` does not name: they
 // are documentation.
 fn frozen_record(path: &str) -> bool {
-    path.starts_with("pool/legacy/") && !path.ends_with(".json")
+    path.starts_with(karo_project::text("{folders.made-before}/")) && !path.ends_with(".json")
 }
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {

@@ -128,35 +128,47 @@ fn reads(check: &str, path: &str) -> bool {
     let own = |name: &str| path == format!("scripts/gates/check-{name}.py");
     match check {
         "duplicate-defs" => {
-            own(check) || (python && under(&[karo_text::data_dir::path(""), "tests/", "pool/"]))
+            own(check)
+                || (python
+                    && under(&[
+                        karo_text::data_dir::path(""),
+                        "tests/",
+                        karo_project::text("{folders.made}/"),
+                    ]))
         }
         "function-cap" => {
             own(check)
                 || path == "pyproject.toml"
                 || (python
-                    && under(&[karo_text::data_dir::path(""), "tests/", "scripts/", "pool/"])
-                    && !under(&["pool/legacy/"]))
+                    && under(&[
+                        karo_text::data_dir::path(""),
+                        "tests/",
+                        "scripts/",
+                        karo_project::text("{folders.made}/"),
+                    ])
+                    && !under(&[karo_project::text("{folders.made-before}/")]))
         }
         "partial-citations" => {
             under(&[
-                "research/sources/010-works-cited/",
-                "research/archive/",
-                "rust/gate/crates/downloads/src/record/downloads",
-                "research/to-download/",
-            ]) || (path.starts_with("research/questions/") && path.ends_with(".notes.html"))
+                karo_project::text("{folders.facts}/sources/010-works-cited/"),
+                karo_project::text("{folders.facts}/archive/"),
+                karo_project::text("{packages.downloads}/src/record/downloads"),
+                karo_project::text("{folders.facts}/to-download/"),
+            ]) || (path.starts_with(karo_project::text("{folders.facts}/questions/"))
+                && path.ends_with(".notes.html"))
                 || [
-                    "research/partial-confirmations.jsonl",
-                    "research/source-access.json",
-                    "research/to-download.md",
-                    "rust/gate/crates/downloads/src/record/access_tags.rs",
+                    karo_project::text("{folders.facts}/partial-confirmations.jsonl"),
+                    karo_project::text("{folders.facts}/source-access.json"),
+                    karo_project::text("{folders.facts}/to-download.md"),
+                    karo_project::text("{packages.downloads}/src/record/access_tags.rs"),
                 ]
                 .contains(&path)
         }
         // a class's `Entry:` is parsed from its modal text, the registry's kinds from the Rust table and the sibling table
         "entry-headings" => under(&[
-            "research/questions/",
+            karo_project::text("{folders.facts}/questions/"),
             karo_text::data_dir::path("interactive/assets/"),
-            "rust/gate/crates/registry/",
+            karo_project::text("{packages.registry}/"),
         ]),
         _ => true,
     }

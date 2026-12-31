@@ -317,7 +317,11 @@ struct Elsewhere {
 
 impl Elsewhere {
     fn new(common: &Path, index: &Index) -> Self {
-        let log = ["log", "refs/heads/staging", "--format=%ct %s"];
+        let log = [
+            "log",
+            karo_project::text("refs/heads/{branches.staging}"),
+            "--format=%ct %s",
+        ];
         let log = git(common, &log).unwrap_or_default();
         let commit = |l: &str| {
             let (at, subject) = l.split_once(' ')?;

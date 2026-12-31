@@ -336,7 +336,10 @@ pub(super) fn tie(
             out.scratch.push((a, b));
         }
         let (make, task) = (or_s(p, "make"), or_s(p, "task"));
-        if let (Some(col), true) = (col, is(p, "src", "page-session")) {
+        if let (Some(col), true) = (
+            col,
+            is(p, "src", karo_project::text("{checks.reading-run}")),
+        ) {
             let task = if task.is_empty() {
                 task_at(starts, a)
             } else {

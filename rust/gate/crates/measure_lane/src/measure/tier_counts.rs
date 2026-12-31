@@ -104,7 +104,7 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
     let keyed = git(common, &args);
     // the zone is written because git takes `@<n>` alone for a timestamp only from 100000000 up
     let since = format!("--since=@{} +0000", (lo - 1.0).floor());
-    let held = git(common, &["log", "--format=%at%x09%s", &since, MAIN]);
+    let held = git(common, &["log", "--format=%at%x09%s", &since, *MAIN]);
     let held: BTreeSet<&str> = held.lines().collect();
     // the hand-ins main holds, by key, each with the sha the pool's line wrote
     let mut owed: BTreeMap<String, String> = keyed
@@ -118,7 +118,7 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
         .collect();
     let reflog = git(
         common,
-        &["log", "-g", "--date=unix", "--format=%H%x09%gd", MAIN],
+        &["log", "-g", "--date=unix", "--format=%H%x09%gd", *MAIN],
     );
     let mut entries: Vec<(f64, &str)> = reflog
         .lines()
@@ -153,7 +153,8 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
 
 // The ref whose reflog [`reached`] reads.
 // NAMES MAIN: says where main itself stands
-const MAIN: &str = "refs/remotes/origin/main";
+static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 
 // Each JSON line of `text` with its `utc`, in time order.
 fn lines(text: &str) -> Vec<(f64, Value)> {

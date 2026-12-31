@@ -27,7 +27,8 @@ use karo_text::builder_pool;
 use super::close::scope;
 
 // The branch a hand-in lands on.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // `git -C root <args>`: whether it succeeded, and its output.
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
@@ -133,7 +134,7 @@ pub(super) fn run(root: &Path, words: &[String]) -> (i32, String) {
     if commits.is_empty() {
         return (1, format!("procedure-take: refused - no commit carries {name} (a hand-in ref refs/karo/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - run the close-out after make builder-done\n"));
     }
-    let staged = git(root, &["rev-parse", "--verify", "-q", STAGING]).1;
+    let staged = git(root, &["rev-parse", "--verify", "-q", *STAGING]).1;
     let (on_staging, off): (Vec<&String>, Vec<&String>) = commits
         .iter()
         .partition(|c| !staged.is_empty() && holds(root, &staged, c));

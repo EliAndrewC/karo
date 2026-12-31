@@ -16,7 +16,8 @@ use karo_text::settings_file::{self, SWITCHES};
 use serde_json::{Map, Value};
 
 // The branch whose history is read.
-pub(super) const BRANCH: &str = "staging";
+pub(super) static BRANCH: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{branches.staging}"));
 const AGENTS: &str = ".claude/agents/";
 const ROWS: &str = ".settings/agent-models.json";
 const KNOBS: &str = ".settings/knobs.json";
@@ -167,7 +168,7 @@ struct Change {
 fn history(common: &Path, paths: &[&str], until: f64) -> Vec<Change> {
     let words = "log --first-parent -m --reverse --no-renames --name-only";
     let mut words: Vec<&str> = words.split(' ').collect();
-    words.extend(["--format=commit %H %ct", BRANCH, "--"]);
+    words.extend(["--format=commit %H %ct", *BRANCH, "--"]);
     words.extend(paths);
     let log = git(common, &words);
     let mut changes: Vec<(f64, &str, &str)> = Vec::new();
@@ -218,7 +219,8 @@ pub(super) fn at(common: &Path, until: f64) -> Result<Kinds, String> {
     let changes = history(common, &paths, until);
     if changes.is_empty() {
         return Err(format!(
-            "`{BRANCH}` holds no commit of the efforts by then, so what was set is unknown"
+            "`{BRANCH}` holds no commit of the efforts by then, so what was set is unknown",
+            BRANCH = *BRANCH
         ));
     }
     let (mut files, mut kinds) = (Files::default(), Kinds::new());

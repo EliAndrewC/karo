@@ -306,8 +306,21 @@ pub fn closings(common: &Path, (rev, since): (&str, &str)) -> Result<Closings, S
 // The branch that hand-ins stand on: `staging`, or `develop` where the clone has none.
 #[must_use]
 pub fn branch(common: &Path) -> String {
-    let staged = git(common, &["rev-parse", "-q", "--verify", "staging^{commit}"]);
-    if staged.is_ok() { "staging" } else { "develop" }.to_owned()
+    let staged = git(
+        common,
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            karo_project::text("{branches.staging}^{commit}"),
+        ],
+    );
+    if staged.is_ok() {
+        karo_project::text("{branches.staging}")
+    } else {
+        karo_project::text("{branches.develop}")
+    }
+    .to_owned()
 }
 
 // The commits of the tasks `done` on `rev` since `since`, the newest first, merges left out. Git is asked for the files of these alone: of the

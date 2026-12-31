@@ -16,12 +16,13 @@ use std::path::Path;
 
 use super::marks::{marks, sign, Mark};
 
-// The names main goes by, as git is asked for it.
+// The names main goes by, as git is asked for it, and as a text that reads the project's name for it writes it.
 // NAMES MAIN: the words this scan looks for
-static NAMES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+static NAMES: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
     [
         karo_project::text("origin/{branches.main}"),
         karo_project::text("refs/heads/{branches.main}"),
+        "{branches.main}",
     ]
 });
 
