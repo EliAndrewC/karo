@@ -110,3 +110,18 @@
 - **Rejected**: the Aim list, asked of all work: most work shows nobody any words.
 - **Rejected**: a pointer to `REPORT_TO_GM_READS_ALONE` alone: it holds for reports, and neither for a status line nor for a notice.
 - **Reopens**: a later row of `make question-misses` on a line or a notice that misled, in work whose list asked question 11.
+
+## Row 45 puts the fewest cases that could settle a trial into question 1 of the Measurement list (2026-12-30, S3014, `correction_names_question`)
+
+- **Weighed**: a first attempt at row 45 of `make question-misses`: S2644 read 60 cases at two efforts, all set up at the start, under a limit on
+  its cost that the session had made up. **The cause**: question 1 asked how long a run must be to see a difference, and nothing asked how
+  few cases would do, or what would end it early. Row 7 (S2116) mended the same question for another trouble.
+- **Taken**: three asks in question 1, before the start: the fewest cases that could settle it, those run first and no others set up, and what
+  result ends it or calls for more. For an agent on a cheaper model or effort the numbers are the GM's of 2026-12-29, ten and twenty, by pointer to
+  `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`.
+- **Taken**: the pages that still asked three runs for every such trial follow that rule: question 5 of `reviews.md`, `docs/process/feature-work/part-2.md`
+  twice, the head of `agent_models.rs`. Three runs a case stay for a check whose verdicts differ from run to run, as the sheet says.
+- **Rejected**: a twelfth question: turned down for row 7 too, since a quick count would not be asked it. Question 4: it is answered mostly after.
+- **Rejected**: ten and twenty for every trial: his words were on an agent's trial, and a builder's setting needs some 42 to 342 tasks an arm (the sheet's "Span").
+- **Taken**: the page is held under 20,000 bytes (S2116's look), so the table of the filing checklist's items went: each question's **From** line names its item.
+- **Reopens**: a later row of `make question-misses` on a trial or a sample larger than it needed to be, whose question 1 was answered.

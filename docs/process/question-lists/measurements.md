@@ -1,16 +1,16 @@
 # The question list for a measurement
 
 The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. `make
-task-add` writes its questions into each new task of the type Measurement (S1089), read from this page; `make decide` and the hand-in ask for the answers (S1090).
+task-add` writes its questions into each new task of the type Measurement (S1089); `make decide` and the hand-in ask for the answers (S1090).
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh was added on 2026-12-25 (S1546), after the sign-off. How the list did on past cases,
+it. The eleventh came after the sign-off (S1546). How the list did on past cases,
 and which questions were left out: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
-you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
-review nobody asked for. The rules are in [answering.md](answering.md). A bar marked GUESS has not been measured.
+you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. A review
+nobody asked for is no answer; the other rules are in [answering.md](answering.md). A bar marked GUESS has not been measured.
 
 | # | The question | When | One figure | An analysis | Two compared | A tool |
 |---|---|---|---|---|---|---|
@@ -50,8 +50,11 @@ counted, and is the number measured or a guess?
   check**: cheap, soon seen and undone in one step, so the change is made and watched, and not measured first. **Measure twice, cut
   once**: it costs real time or tokens, harms what others share, or is dear to undo, so it is measured before. Where two things are
   compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter there is anyway:
-  `make how-sure MATTERS=<it>`. And does the choice rest on a cost or a state that we are already working to change? If so: the task or
-  the goal that is changing it, the figure aimed for, and what the choice would be at that figure.
+  `make how-sure MATTERS=<it>`. **Of a trial or a sample, also the fewest cases that could settle it**: they are run first, with no
+  others set up, and what result ends it there, or calls for how many more, is written before (an agent on a cheaper model or effort: ten
+  hard cases, twenty at most, `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`). Its size is set by that, not by a limit on its cost. And
+  does the choice rest on a cost or a state that we are already working to change? If so: the task or the goal that is changing it, the
+  figure aimed for, and what the choice would be at that figure.
 - **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
   well. Or the run that is needed is longer than can be had: then try the two by turns, or say before the start that it will not settle it.
   Or the choice would come out otherwise at the figure aimed for: then rest it on something that does not move with that cost, or make it
@@ -60,8 +63,10 @@ counted, and is the number measured or a guess?
   the figure that decided. And the builders were held at 6 for a measurement that nothing called for: going to 8 was one command to undo.
   And the size under which a change skips its review was to be set by weighing today's costs. The GM, 2026-12-26: "you're comparing current
   costs which we know are excessive and we're trying to get down." It was set by how often a review finds something instead (S1836).
-- **It would have caught**: those trials, before they began; the wait at 6; and that weighing of costs.
-- **From**: RN-072; the filing checklist's third item; row 7 of `make question-misses` (S2116). Answers RN-072. Answers RN-228.
+  And a cheaper setting of one agent was tried on 60 cases at two efforts, all set up at the start (S2644). The GM, 2026-12-29: "60 seems
+  like way more than necessary."
+- **It would have caught**: those trials, before they began; the wait at 6; that weighing of costs; and most of the 60.
+- **From**: RN-072; the filing checklist's third item; rows 7 and 45 of `make question-misses` (S2116, S3014). Answers RN-072. Answers RN-228.
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
@@ -210,29 +215,18 @@ transcripts.
 
 # What becomes of the filing checklist
 
-From 2026-12-18 a measurement answered four short questions in place of a review of its plan. This list holds all four, so since S1104
-nobody is asked both:
-
-| The filing checklist's item | Here |
-|---|---|
-| Every figure the line names | 10 |
-| The population and the share sampled | 4 |
-| What it must run before | 1 |
-| What is left and where filed | 10 |
-
-The GM signed this off on 2026-12-22. So:
+From 2026-12-18 a measurement answered four short questions in place of a review of its plan. Questions 1, 4 and 10 hold them, so since
+S1104 nobody is asked both. The GM signed this off on 2026-12-22:
 
 - **For a measurement**, this list takes the checklist's place. Its file says so in one line, and once the list is answered no plan
   review is owed.
-- **For other work that changes no code**, such as a written rule, the checklist stays. Most of this list would make no sense there.
+- **For other work that changes no code**, such as a written rule, the checklist stays.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
 
 # What the GM settled
 
-On 2026-12-22 he accepted what the draft suggested, and left the rest to us:
+On 2026-12-22 he accepted the draft, and left the rest to us:
 
-1. **Question 3 is also asked of a figure the session tells him in a message.** It is one question there, not ten. Since
-   2026-12-27 its answer also says whether the number was measured (530 T14, RN-060).
-2. **A new or changed tool is run on a small case whose answer is already known** (question 9). Other measurements are not asked it.
-3. **A quick count answers 1, 3, 4 and 10 alone**, which already hold the filing checklist's four items.
-   The first twenty tasks that carry a list will show whether it is enough.
+1. **Question 3 is also asked of a figure the session tells him in a message.** Since 2026-12-27
+   its answer also says whether the number was measured (530 T14, RN-060).
+2. **A new or changed tool is run on a small case whose answer is already known** (question 9).

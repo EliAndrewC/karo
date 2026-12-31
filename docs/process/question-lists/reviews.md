@@ -107,8 +107,10 @@ off, and lets the faults in the rest go by. So it needs a day on which the revie
   in its instructions that asks for it. This is done on paper.
 - **DEEPER WHEN**: one of the three has no such sentence, or the reviewer moves to a cheaper model or is given less to read. A missing
   sentence is written for the whole kind of mistake, not for the one case. A cheaper model or a shorter reading waits for a trial on
-  recorded cases, three runs each way (`scripts/gates/karo-gate.sh measure model-trial`, as `docs/process/feature-work/part-2.md` asks;
-  a script of your own starts one run of a case, and the others once it has begun to answer): that is a measurement of its own, and is filed as one. So is a third: a review built or changed because a mistake got past the reviews
+  recorded cases (`scripts/gates/karo-gate.sh measure model-trial`): ten hard ones first, ten more only where one is wrong, twenty at most
+  (`CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`). Only a reviewer whose verdicts differ from run to run is run three times a case on
+  each side (a script of your own starts one run of a case, and the others once it has begun to answer). That trial is a measurement of
+  its own, and is filed as one. So is a third: a review built or changed because a mistake got past the reviews
   is shown that mistake as it stood, in a clone at the commit before it, and must find it. Where that kind of mistake has come back after
   an earlier change, it is shown one more that nobody wrote the change from, since a review can be fitted to the cases it was made for.
 - **What happened**: the check on what reaches the GM, run again on the same drafts, agreed with its own earlier rulings 53% of the time.
