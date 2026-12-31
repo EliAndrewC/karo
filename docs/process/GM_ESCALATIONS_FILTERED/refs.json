@@ -54,6 +54,10 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -560,6 +564,7 @@
     "docs/process/process-decisions/part-1.md",
     "docs/process/question-lists/aim.md",
     "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/task-handling.md",
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
@@ -658,6 +663,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/question-lists/task-handling.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "rust/guard/shared/lane_facts/src/transcripts.rs"
     },
     {
@@ -675,6 +684,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2743"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2757"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1214,6 +1227,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "docs/process/question-lists/task-handling.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs"
     },
     {
@@ -1371,6 +1388,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2733"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2757"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1964,6 +1985,10 @@
     },
     {
       "file": "docs/process/question-lists/measurements.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {

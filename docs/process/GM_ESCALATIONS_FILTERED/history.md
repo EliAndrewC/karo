@@ -156,3 +156,15 @@
   S2830, and `NUMBER 13.02 WORK 16` (23:25Z), against 12.01 before S2918; where below 0.01 is a miss.
 - **Rejected**: changing the rule or the number for it: that a look reads too early is S2743's.
 - **Reopens**: the same command over whole known hours printing a number on the bad side of its look's line.
+
+## A limit, a wait or a rate is asked what it is counted in (2026-12-30, S2757, `correction_names_question`)
+
+- **Weighed**: a first attempt at row 27 of `make question-misses`: harmful bugs were to wait no more than a day in the queue, and the GM said
+  "it should be based on tasks worked rather than time". **The cause**: no question of the Task handling list asked what a limit is counted in,
+  so a day was taken as a steady measure, though a day may see 76 tasks finished or 200.
+- **Taken**: `correction_names_question` served: question 7 of `docs/process/question-lists/task-handling.md` asks it of a limit, a wait or a
+  rate. That question already asks where a limit's number comes from, and is asked of every change to an order or a limit.
+- **Rejected**: an eleventh question: one more answer in every such task, for a point that belongs to the number question 7 looks at.
+- **Rejected**: question 8, on what goes first: it would not be read for a limit on how many run or a rate.
+- **Rejected**: hours forbidden outright: a run that hangs does its harm by the clock.
+- **Reopens**: a later row of `make question-misses` where a limit, a wait or a rate was set in hours or days and the GM wanted it by work done.
