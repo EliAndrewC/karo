@@ -418,7 +418,7 @@ fn makefile_at(root: &Path, rev: Option<&str>) -> String {
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
-// (`Row("<name>"`) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
+// (`Row("<name>"`, and the project's `name = "<name>"` in its list of them) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
 // phases stand in no table and are read apart (`landing_phases`).
 const STEPS: &[(&str, &str, &str)] = &[
     (
@@ -426,6 +426,7 @@ const STEPS: &[(&str, &str, &str)] = &[
         "Row(\"",
         "push check",
     ),
+    (".settings/project/push.toml", "name = \"", "push check"),
     (
         "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES",
@@ -627,11 +628,15 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 file: "Makefile".to_owned(),
             }),
     );
+    // a name is new where no table held it: a row moved from one table to another adds nothing
+    let held: BTreeSet<String> = STEPS
+        .iter()
+        .flat_map(|&(path, opener, _)| step_names(&file_at(root, Some(base), path), opener))
+        .collect();
     for &(path, opener, kind) in STEPS {
-        let before = step_names(&file_at(root, Some(base), path), opener);
         out.extend(
             step_names(&file_at(root, rev, path), opener)
-                .difference(&before)
+                .difference(&held)
                 .map(|n| Item {
                     kind,
                     name: format!("{kind} {n}"),

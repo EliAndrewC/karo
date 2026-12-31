@@ -1,6 +1,6 @@
 // The push's checks. [`judges`] says what each push gate judges, so that a push whose delta holds none of it skips the gate; run in
 // full, the gates cost a push of records alone about ten seconds. [`CHECKS`] are the push's own checks in order, where the first
-// refusal prints its line and ends the run. A self-test that passed is kept, and not run again until `scripts/` or the gate binary
+// refusal prints its line and ends the run; the rows of the project's own work are its list's ([`table`]). A self-test that passed is kept, and not run again until `scripts/` or the gate binary
 // changes.
 
 use std::fmt::Write as _;
@@ -9,7 +9,7 @@ use std::process::{Command, Stdio};
 
 use karo_base::sha256;
 use karo_os::log::{write as log_write, Entry};
-use karo_project::listed;
+use karo_project::{listed, push_rows};
 use serde_json::{json, Value};
 
 use crate::plan::{git_line, pretty};
@@ -195,6 +195,7 @@ enum Tool {
 // A row of the push: its name, what runs it, its arguments (`{root}` is the clone, `{branches.main}` a name of the project's), the refusal, whether it is a self-test, and
 // what must hold for it to run: a path the clone has, `delta:<check>` for a change that holds a file that check reads, or empty for
 // always.
+#[derive(Clone, Copy)]
 struct Row(
     &'static str,
     Tool,
@@ -212,19 +213,11 @@ const CHECKS: &[Row] = &[
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
     Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/.tooling/logs/review-ledger", "--refuse"], "a check's pass has no row in the review ledger, .tooling/logs/review-ledger/ (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
-    Row("entry-headings selftest", Tool::Gate, &["check", "entry-headings", "--selftest"], "check-entry-headings selftest failed - the guard itself is broken; fix rust/gate/crates/registry/src/headings.rs before pushing", true, "delta:entry-headings"),
-    Row("entry-headings", Tool::Gate, &["check", "entry-headings", "{root}"], "a class entry names a research heading that no longer resolves (above) - a rename owes its inbound links, feature 234", false, "delta:entry-headings"),
-    Row("research-pointers selftest", Tool::Gate, &["check", "research-pointers", "--selftest"], "check-research-pointers selftest failed - the guard itself is broken; fix rust/maps/checks/src/research_pointers.rs before pushing", true, ""),
-    Row("research-pointers", Tool::Gate, &["check", "research-pointers", "{root}"], "a pointer to the research does not resolve, or names a built page (above) - feature 301; `make fragment-move` moves a fragment with its pointers", false, ""),
-    Row("partial-citations", Tool::Gate, &["check", "partial-citations", "{root}"], "a footnote cites a source no one can wholly read with no confirmed passage (above) - feature 312 FR-020; confirm the passage (quote-check) and record it in research/partial-confirmations.jsonl, or make the note an absence note", false, "delta:partial-citations"),
-    Row("gm-attributions", Tool::Gate, &["check", "gm-attributions", "{root}"], "a research page's comment or a CANON claim names a ruling of the GM's with no pointer to his recorded words, or the baseline grew or lists a fixed one (above) - feature 451 T233; each line above says the fix", false, ""),
     // PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered
     // PROCESS: REVIEWER_NOTE_NEVER_LOST.row_never_removed
     Row("process-coverage", Tool::Gate, &["check", "process-coverage", "{root}"], "the process reviewer notes or their list, coverage.jsonl, are not whole, or a row was taken out (above) - feature 479 T03; each line above says the fix", false, ""),
     Row("process-idents", Tool::Gate, &["check", "process-idents", "{root}"], "a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix", false, ""),
     Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/process/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in .tooling/logs/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
-    Row("downloads selftest", Tool::Gate, &["record", "downloads", "selftest"], "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing", true, ""),
-    Row("downloads", Tool::Gate, &["record", "downloads", "check"], "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry", false, ""),
     Row("spec-lint selftest", Tool::Gate, &["check", "spec-lint", "--selftest"], "spec-lint selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/spec_lint.rs before pushing", true, ""),
     // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
     Row("spec-lint", Tool::Gate, &["check", "spec-lint", "--delta", "{root}"], "spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply", false, ""),
@@ -238,9 +231,6 @@ const CHECKS: &[Row] = &[
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
     Row("conflict selftest", Tool::Gate, &["check", "conflict", "--selftest"], "conflict-marker selftest failed - the guard itself is broken; fix rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs before pushing", true, ""),
     Row("conflict", Tool::Gate, &["check", "conflict", "--tracked", "{root}"], "a tracked file still carries an unresolved merge conflict (above) - the history here is never rewritten, so resolve it before it lands, feature 241", false, ""),
-    Row("record", Tool::Gate, &["record", "check", "record"], "the record does not build cleanly (above; `make record CHECK=1` at the repository root names each refusal) - features 258 and 301", false, "research/sources"),
-    Row("money-candidates", Tool::Gate, &["record", "money-candidates", "--check"], "an amount of money in the record is neither marked for the tooltip nor passed over (above) - mark it, or add `- <stem> | <amount> | <reason>` to F413/backfill.md; feature 413", false, "research/sources"),
-    Row("glossary", Tool::Gate, &["record", "check", "glossary"], "the committed glossary differs from its per-term files (run `make glossary` at the repository root, then commit) - feature 259, spec FR-006", false, "research/sources"),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
@@ -294,26 +284,32 @@ fn stamps_file(root: &Path, off: bool) -> Option<PathBuf> {
     }
 }
 
-// The kind of the project's list and the name in it that answer `row`, for a row of the project's own work.
-fn listed_as(row: &Row) -> Option<(&'static str, &'static str)> {
-    let Tool::Gate = row.1 else {
-        return None;
+// The push's rows for the clone at `root`: the tools' own ([`CHECKS`]), and before the green-gate stamp's the project's, as its list
+// says ([`push_rows::read`]). A project's row is left out where the project has lists of the kind it asks and so has no work of that kind;
+// a list that is broken or lacks the line leaves it owed, and its run then says so.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn table(root: &Path) -> Result<Vec<Row>, String> {
+    let asked = |row: &push_rows::PushRow| {
+        let asks = row.asks.as_ref();
+        asks.is_none_or(|(kind, name)| !matches!(listed::line(root, kind, name), Ok(None)))
     };
-    match row.2 {
-        ["record", ..] => Some((listed::COMMANDS, "record")),
-        ["check", name @ ("entry-headings" | "partial-citations" | "research-pointers"), ..] => {
-            Some((listed::CHECKS, name))
-        }
-        _ => None,
-    }
+    let text = |s: String| -> &'static str { s.leak() };
+    let theirs = push_rows::read(root)?.into_iter().filter(asked).map(|row| {
+        let words: Vec<&'static str> = row.command.into_iter().map(text).collect();
+        let (name, says, needs) = (text(row.name), text(row.says), text(row.needs));
+        Row(name, Tool::Gate, words.leak(), says, row.selftest, needs)
+    });
+    let mut rows = CHECKS.to_vec();
+    let at = rows
+        .iter()
+        .position(|r| r.0 == BEFORE)
+        .unwrap_or(rows.len());
+    rows.splice(at..at, theirs);
+    Ok(rows)
 }
 
-// Whether the push of `root` owes `row`: a row of the project's own work is owed only where the project has a list of that kind. A list that
-// is broken or lacks the line leaves the row owed, and its run then says so.
-// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-fn asked_of(root: &Path, row: &Row) -> bool {
-    listed_as(row).is_none_or(|(kind, name)| !matches!(listed::line(root, kind, name), Ok(None)))
-}
+// The row of [`CHECKS`] that the project's rows stand before: the stamp and the closing are the push's last words.
+const BEFORE: &str = "gate-stamp selftest";
 
 fn holds(root: &Path, needs: &str) -> bool {
     match needs.strip_prefix("delta:") {
@@ -362,10 +358,14 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     let mut whole = karo_os::kept_build::start(tree);
     whole.arg("push-checks").arg(root).current_dir(root);
     let mut rows = vec![("push checks (one process)".to_owned(), Some(whole))];
-    rows.extend(CHECKS.iter().map(|row| {
+    let table = table(root).unwrap_or_else(|why| {
+        eprintln!("{why}: the project's rows are not timed");
+        CHECKS.to_vec()
+    });
+    rows.extend(table.iter().map(|row| {
         (
             row.0.to_owned(),
-            (asked_of(root, row) && (row.5.starts_with("delta:") || holds(root, row.5)))
+            (row.5.starts_with("delta:") || holds(root, row.5))
                 .then(|| row_command(&tools, row, root)),
         )
     }));
@@ -423,7 +423,7 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
     let mut failed = String::new();
     let owed: Vec<(&Row, Option<&String>)> = rows
         .iter()
-        .filter(|r| !skips.iter().any(|s| s == r.0) && holds(root, r.5) && asked_of(root, r))
+        .filter(|r| !skips.iter().any(|s| s == r.0) && holds(root, r.5))
         .map(|row| (row, gate.as_ref().filter(|_| row.4)))
         .filter(|(row, key)| !key.is_some_and(|k| stamps[row.0] == k.as_str()))
         .collect();
@@ -545,7 +545,7 @@ fn bounded(lines: &[&str]) -> String {
     said.join(" | ")
 }
 
-fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {
+fn parse_skips(rest: &[String], rows: &[Row]) -> Result<Vec<String>, String> {
     let mut skips = Vec::new();
     let mut words = rest.iter();
     while let Some(word) = words.next() {
@@ -557,7 +557,7 @@ fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {
     let unknown: Vec<&str> = skips
         .iter()
         .map(String::as_str)
-        .filter(|s| !CHECKS.iter().any(|r| r.0 == *s))
+        .filter(|s| !rows.iter().any(|r| r.0 == *s))
         .collect();
     if unknown.is_empty() {
         Ok(skips)
@@ -576,35 +576,44 @@ pub fn checks_cli(args: &[String], tree: &Path, off: bool, hold: Hold) -> Reply 
         stderr: text,
         code: 2,
     };
+    // a list that does not read refuses the push: read as empty, the project's checks would pass unasked
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+    let broken = |why: String| Reply {
+        stdout: String::new(),
+        stderr: format!("sync-with-main: {why}\n"),
+        code: 1,
+    };
     match args.first().map(String::as_str) {
-        Some("--list") => Reply {
-            stdout: CHECKS.iter().flat_map(|r| [r.0, "\n"]).collect(),
+        Some("--list") => table(tree).map_or_else(broken, |rows| Reply {
+            stdout: rows.iter().flat_map(|r| [r.0, "\n"]).collect(),
             stderr: String::new(),
             code: 0,
-        },
+        }),
         None => {
             usage("usage: push-checks <root> [--skip <name> ...] [--every] [--list]\n".to_owned())
         }
         Some(root) => {
             let every = args[1..].iter().any(|a| a == EVERY);
             let rest: Vec<String> = args[1..].iter().filter(|a| *a != EVERY).cloned().collect();
-            match parse_skips(&rest) {
+            let top = std::fs::canonicalize(root).unwrap_or_default();
+            let rows = match table(&top) {
+                Ok(rows) => rows,
+                Err(why) => return broken(why),
+            };
+            match parse_skips(&rest, &rows) {
                 Err(why) => usage(why),
-                Ok(skips) => {
-                    let top = std::fs::canonicalize(root).unwrap_or_default();
-                    run_every(
-                        &Tools {
-                            tree: tree.to_owned(),
-                            off,
-                            hold,
-                            binary: std::env::current_exe().ok(),
-                        },
-                        CHECKS,
-                        &top,
-                        &skips,
-                        every,
-                    )
-                }
+                Ok(skips) => run_every(
+                    &Tools {
+                        tree: tree.to_owned(),
+                        off,
+                        hold,
+                        binary: std::env::current_exe().ok(),
+                    },
+                    &rows,
+                    &top,
+                    &skips,
+                    every,
+                ),
             }
         }
     }

@@ -22,6 +22,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/push.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -164,6 +168,7 @@
     ".settings/project/landing.toml",
     ".settings/project/lane.toml",
     ".settings/project/measures.toml",
+    ".settings/project/push.toml",
     ".settings/project/reviews.toml",
     ".settings/project/tasks.toml",
     ".settings/split/CLAUDE.md",
@@ -1740,6 +1745,10 @@
     },
     {
       "file": ".settings/project/measures.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": ".settings/project/push.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

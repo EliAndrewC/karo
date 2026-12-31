@@ -1,0 +1,80 @@
+# The rows of the project's own work in the push's checks, asked in this order before the green-gate stamp's rows (standalone S3267).
+# `command`: the words the gate is given, `{root}` the clone. `says`: the refusal's line. `selftest`: a pass is kept until the tools change.
+# `needs`: a path the clone has, or `delta:<check>` for a change holding a file that check reads; none, always. `asks`: the list and line
+# (`<kind> <name>`) without which a project that has that kind of list owes no such row; none, always owed.
+# The tools hold this file as their own, for a project that has not yet written one (`rust/guard/shared/project/src/push_rows.rs`).
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+
+[[row]]
+name = "entry-headings selftest"
+command = ["check", "entry-headings", "--selftest"]
+says = "check-entry-headings selftest failed - the guard itself is broken; fix rust/gate/crates/registry/src/headings.rs before pushing"
+selftest = true
+needs = "delta:entry-headings"
+asks = "checks entry-headings"
+
+[[row]]
+name = "entry-headings"
+command = ["check", "entry-headings", "{root}"]
+says = "a class entry names a research heading that no longer resolves (above) - a rename owes its inbound links, feature 234"
+needs = "delta:entry-headings"
+asks = "checks entry-headings"
+
+[[row]]
+name = "research-pointers selftest"
+command = ["check", "research-pointers", "--selftest"]
+says = "check-research-pointers selftest failed - the guard itself is broken; fix rust/maps/checks/src/research_pointers.rs before pushing"
+selftest = true
+asks = "checks research-pointers"
+
+[[row]]
+name = "research-pointers"
+command = ["check", "research-pointers", "{root}"]
+says = "a pointer to the research does not resolve, or names a built page (above) - feature 301; `make fragment-move` moves a fragment with its pointers"
+asks = "checks research-pointers"
+
+[[row]]
+name = "partial-citations"
+command = ["check", "partial-citations", "{root}"]
+says = "a footnote cites a source no one can wholly read with no confirmed passage (above) - feature 312 FR-020; confirm the passage (quote-check) and record it in research/partial-confirmations.jsonl, or make the note an absence note"
+needs = "delta:partial-citations"
+asks = "checks partial-citations"
+
+[[row]]
+name = "gm-attributions"
+command = ["check", "gm-attributions", "{root}"]
+says = "a research page's comment or a CANON claim names a ruling of the GM's with no pointer to his recorded words, or the baseline grew or lists a fixed one (above) - feature 451 T233; each line above says the fix"
+
+[[row]]
+name = "downloads selftest"
+command = ["record", "downloads", "selftest"]
+says = "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing"
+selftest = true
+asks = "commands record"
+
+[[row]]
+name = "downloads"
+command = ["record", "downloads", "check"]
+says = "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry"
+asks = "commands record"
+
+[[row]]
+name = "record"
+command = ["record", "check", "record"]
+says = "the record does not build cleanly (above; `make record CHECK=1` at the repository root names each refusal) - features 258 and 301"
+needs = "research/sources"
+asks = "commands record"
+
+[[row]]
+name = "money-candidates"
+command = ["record", "money-candidates", "--check"]
+says = "an amount of money in the record is neither marked for the tooltip nor passed over (above) - mark it, or add `- <stem> | <amount> | <reason>` to F413/backfill.md; feature 413"
+needs = "research/sources"
+asks = "commands record"
+
+[[row]]
+name = "glossary"
+command = ["record", "check", "glossary"]
+says = "the committed glossary differs from its per-term files (run `make glossary` at the repository root, then commit) - feature 259, spec FR-006"
+needs = "research/sources"
+asks = "commands record"

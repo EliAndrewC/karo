@@ -47,6 +47,29 @@ fn a_landing_step_newly_named_is_refused() {
     }
 }
 
+// Would catch a check added to the project's list of rows asked for no entry, and one moved there from the table taken for a new one.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
+#[test]
+fn a_row_of_the_project_s_list_newly_named_is_refused() {
+    let dir = base("listed-rows");
+    let table = "rust/gate/crates/cohort/src/push.rs";
+    put(&dir, table, "    Row(\"moved\", Tool::Gate),\n");
+    commit(&dir);
+    put(&dir, table, "// the table\n");
+    put(
+        &dir,
+        ".settings/project/push.toml",
+        "[[row]]\nname = \"moved\"\n[[row]]\nname = \"added\"\n",
+    );
+    let said = judged(&dir);
+    assert!(
+        said.stderr.contains("`push check added`"),
+        "{}",
+        said.stderr
+    );
+    assert!(!said.stderr.contains("push check moved"), "{}", said.stderr);
+}
+
 // A phase written in any file of a landing crate is read, on one line or with its name on the next, by `phase` or `phase_line`; one that
 // moves between those files, one in a comment, a test's own and another crate's are not new.
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.

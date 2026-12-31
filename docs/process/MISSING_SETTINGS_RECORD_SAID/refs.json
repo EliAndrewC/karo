@@ -38,6 +38,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/gate/crates/core/src/cohort.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -158,6 +162,10 @@
       "citation": "// PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/guard/shared/project/src/push_rows.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/guard/shared/project/src/settings.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -205,6 +213,8 @@
     "rust/gate/crates/checks/src/checks/tree_scans.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
@@ -255,6 +265,8 @@
     "rust/guard/shared/project/src/listed/tests.rs",
     "rust/guard/shared/project/src/projects.rs",
     "rust/guard/shared/project/src/projects/tests.rs",
+    "rust/guard/shared/project/src/push_rows.rs",
+    "rust/guard/shared/project/src/push_rows/tests.rs",
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
     "rust/guard/shared/project/src/tests.rs",
@@ -728,6 +740,14 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/gate/crates/core/src/cohort.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -929,6 +949,14 @@
     },
     {
       "file": "rust/guard/shared/project/src/projects/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/push_rows.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/push_rows/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {

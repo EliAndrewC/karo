@@ -1,0 +1,34 @@
+use super::{parsed, read, FILE, OWN};
+
+// Catches the tools' own list failing to read, and a tree with none asked nothing.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_tree_with_no_list_is_asked_the_tools_own() {
+    let own = parsed(OWN).unwrap();
+    assert!(!own.is_empty());
+    assert_eq!(read(std::path::Path::new("/no/such/tree")).unwrap(), own);
+}
+
+// Catches a broken row or file passed over in silence.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_list_that_does_not_read_is_said() {
+    assert_eq!(parsed("# none\n"), Ok(Vec::new()));
+    assert!(parsed("row = 3\n").is_err());
+    assert!(parsed("[[row\n").is_err());
+    let whole = "[[row]]\nname = \"a\"\ncommand = [\"x\"]\nsays = \"no\"\n";
+    assert!(parsed(&whole.replace("[[row]]", "[[rows]]")).is_err());
+    assert!(parsed(&format!("{whole}need = \"a\"\n")).is_err());
+    let one = &parsed(whole).unwrap()[0];
+    assert_eq!(
+        (one.selftest, one.needs.as_str(), &one.asks),
+        (false, "", &None)
+    );
+    assert!(parsed(&format!("{whole}asks = \"one\"\n")).is_err());
+    let dir = karo_os::tempdir::TempDir::new("push-rows");
+    let root = dir.path();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::create_dir_all(root.join(FILE).parent().unwrap()).unwrap();
+    std::fs::write(root.join(FILE), "row = 3\n").unwrap();
+    assert!(read(root).unwrap_err().contains("push.toml cannot be read"));
+}

@@ -6,7 +6,7 @@ use std::process::Command;
 
 use super::{
     binary_id, checks_cli, gate_cli, holds, judged, judges, parse_skips, run_checks, run_every,
-    scripts_version, skip, Row, Tool, Tools, CHECKS,
+    scripts_version, skip, table, Row, Tool, Tools, CHECKS,
 };
 use crate::checks::scratch;
 use karo_base::sha256;
@@ -288,6 +288,8 @@ fn lines(path: &Path) -> usize {
 }
 
 // The landing's first pass: every refusing row said, in the table's order, and a self-test past a refusal kept.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     karo_project::testkit::shop();
@@ -310,7 +312,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     let top = root.display().to_string();
     assert_eq!(cli(&[&top, "--every", "--skip", "nothing"]).code, 2);
     let mut words = vec![top.as_str(), "--every"];
-    for row in CHECKS {
+    for row in &table(&root).unwrap() {
         words.extend(["--skip", row.0]);
     }
     assert_eq!(cli(&words).code, 0);
@@ -563,10 +565,12 @@ fn a_tool_that_cannot_start_refuses() {
     assert_eq!(run_checks(&tool, &[OK], &root, &[]).code, 1);
 }
 
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn the_table_lists_its_rows_and_the_arguments_are_checked() {
     karo_project::testkit::shop();
-    assert_eq!(CHECKS.len(), 30);
+    assert_eq!(CHECKS.len(), 19);
     let root = tree();
     let run = |words: &[&str]| {
         checks_cli(
@@ -583,11 +587,15 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
         .stderr
         .contains("no check named nothing"));
     assert_eq!(
-        parse_skips(&["--skip".to_owned(), "conflict".to_owned()]),
+        parse_skips(&["--skip".to_owned(), "conflict".to_owned()], CHECKS),
         Ok(vec!["conflict".to_owned()])
     );
-    assert!(parse_skips(&["--skip".to_owned()]).is_err());
-    let all: Vec<String> = CHECKS.iter().map(|r| r.0.to_owned()).collect();
+    assert!(parse_skips(&["--skip".to_owned()], CHECKS).is_err());
+    let all: Vec<String> = table(&root)
+        .unwrap()
+        .iter()
+        .map(|r| r.0.to_owned())
+        .collect();
     let mut args = vec![root.display().to_string()];
     for name in &all {
         args.extend(["--skip".to_owned(), name.clone()]);
@@ -619,7 +627,7 @@ fn a_key_is_the_sha_of_the_gate_the_base_the_scripts_tree_and_the_listing_with_i
 
 // The checks of the real table whose `delta:` need the tree holds.
 fn delta_rows_that_run(root: &Path) -> Vec<&'static str> {
-    let mut ran: Vec<&str> = CHECKS
+    let mut ran: Vec<&str> = project_rows()
         .iter()
         .filter(|r| r.5.starts_with("delta:") && holds(root, r.5))
         .map(|r| r.0)
@@ -649,10 +657,15 @@ fn the_checks_still_in_python_do_not_start_on_a_rust_only_change() {
     );
 }
 
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn the_push_runs_the_make_page_check_and_the_money_check() {
     karo_project::testkit::shop();
-    let row = |name: &str| CHECKS.iter().find(|r| r.0 == name).unwrap();
+    let rows = table(&repo()).unwrap();
+    let all = [CHECKS, &project_rows()].concat();
+    let row = |name: &str| *all.iter().find(|r| r.0 == name).unwrap();
+    assert!(rows.iter().any(|r| r.0 == "make-docs"));
     assert!(
         matches!(row("make-docs").1, Tool::InProcess(_))
             && row("make-docs").2 == ["make-docs", "{root}", "--check"]
@@ -679,13 +692,20 @@ fn every_makefile_line_starting_a_retained_python_check_asks_first() {
     assert!(lines.iter().all(|l| l.contains("check needs ")));
 }
 
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn the_timing_rows_start_with_the_one_process_run() {
     karo_project::testkit::shop();
     let work = repo();
     let rows = super::timing_rows(&work, &work);
     assert_eq!(rows[0].0, "push checks (one process)");
-    assert!(rows[0].1.is_some() && rows.len() == CHECKS.len() + 1);
+    assert!(rows[0].1.is_some() && rows.len() == table(&work).unwrap().len() + 1);
+    // a list that does not read leaves the tools' own rows timed
+    let at = work.join(karo_project::push_rows::FILE);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, "row = 3\n").unwrap();
+    assert_eq!(super::timing_rows(&work, &work).len(), CHECKS.len() + 1);
 }
 
 // The make-targets page is asked in process: a current page passes, and a stale one refuses with the row's line. Its timing form is
@@ -726,7 +746,8 @@ fn the_make_page_row_runs_in_process() {
 fn the_record_and_glossary_rows_are_the_gate_s_commands() {
     karo_project::testkit::shop();
     for name in ["record", "glossary"] {
-        let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
+        let rows = project_rows();
+        let row = rows.iter().find(|r| r.0 == name).unwrap();
         assert!(matches!(row.1, Tool::Gate) && row.2 == ["record", "check", name]);
     }
 }
@@ -777,41 +798,71 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
     assert!(place_free());
 }
 
-// Catches a push of a project with no research record refused for a check that only another project has, and a list that lost its line, or
-// does not read, taken as nothing owed.
+// The rows the tools hold as their own list, as a project that asks every one of them is given them.
+fn project_rows() -> Vec<Row> {
+    let root = repo();
+    for (kind, names) in [
+        ("commands", ["record"].as_slice()),
+        (
+            "checks",
+            &["entry-headings", "research-pointers", "partial-citations"],
+        ),
+    ] {
+        let at = root.join(karo_project::listed::file(kind));
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        let lines: String = names.iter().map(|n| format!("{n} = \"true\"\n")).collect();
+        std::fs::write(at, lines).unwrap();
+    }
+    let mut rows = table(&root).unwrap();
+    rows.retain(|r| !CHECKS.iter().any(|own| own.0 == r.0));
+    rows
+}
+
+// Catches a push of a project with no research record refused for a check that only another project has, a list that lost its line, or
+// does not read, taken as nothing owed, and a project's own list passed over or its break let by.
 // Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_row_of_the_project_s_own_work_is_owed_where_the_project_lists_it() {
+    karo_project::testkit::shop();
     let root = repo();
-    let owed = || -> Vec<&str> {
-        let rows = CHECKS.iter().filter(|r| super::listed_as(r).is_some());
-        rows.filter(|r| super::asked_of(&root, r))
-            .map(|r| r.0)
-            .collect()
+    let owed = || -> Vec<&'static str> {
+        let mut rows = table(&root).unwrap();
+        rows.retain(|r| !CHECKS.iter().any(|own| own.0 == r.0));
+        rows.iter().map(|r| r.0).collect()
     };
-    assert_eq!(owed(), Vec::<&str>::new());
-    assert!(CHECKS.iter().any(|r| super::asked_of(&root, r)));
-    let list = |kind: &str, text: &str| {
-        let at = root.join(karo_project::listed::file(kind));
+    let write = |rel: String, text: &str| {
+        let at = root.join(rel);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
+    let list = |kind: &str, text: &str| write(karo_project::listed::file(kind), text);
+    // with no lists, only the row that asks none; an empty list is a project with no such work
+    assert_eq!(owed(), ["gm-attributions"]);
     list("commands", "# none\n");
-    assert_eq!(owed(), Vec::<&str>::new());
-    list("commands", "record = \"true\"\n");
-    let record = [
-        "downloads selftest",
-        "downloads",
-        "record",
-        "money-candidates",
-        "glossary",
-    ];
-    assert_eq!(owed(), record);
-    list("commands", "# none\n");
+    list("checks", "# none\n");
+    assert_eq!(owed(), ["gm-attributions"]);
+    list("commands", "other = \"true\"\n");
     list("checks", "entry-headings = \"true\"\n");
-    assert_eq!(owed().len(), 5);
+    // the lines that are not there leave their rows owed: a list with other lines and without one is broken
+    assert_eq!(owed().len(), 11);
     list("checks", "entry-headings = 3\n");
-    assert_eq!(owed().len(), 5);
+    assert_eq!(owed().len(), 11);
+    // its own list is read in place of the tools', and stands before the stamp
+    write(
+        karo_project::push_rows::FILE.to_owned(),
+        "[[row]]\nname = \"mine\"\ncommand = [\"mine\"]\nsays = \"no\"\n",
+    );
+    assert_eq!(owed(), ["mine"]);
+    let names: Vec<&str> = table(&root).unwrap().iter().map(|r| r.0).collect();
+    let at = |name: &str| names.iter().position(|n| *n == name).unwrap();
+    assert_eq!(at("mine") + 1, at("gate-stamp selftest"));
+    write(karo_project::push_rows::FILE.to_owned(), "row = 3\n");
+    let top = root.display().to_string();
+    for words in [vec![top], vec!["--list".to_owned()]] {
+        let said = checks_cli(&words, &root, true, |_| None);
+        assert_eq!((said.code, said.stderr.contains("push.toml")), (1, true));
+    }
 }
 
 // Would catch the stamp asked of a branch named by the form in the table, which git has not, so that every push is refused.

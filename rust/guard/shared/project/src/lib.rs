@@ -28,6 +28,7 @@ mod elsewhere;
 pub mod listed;
 // The projects one container holds.
 pub mod projects;
+pub mod push_rows;
 pub mod settings;
 // A made-up project, for tests.
 pub mod testkit;
