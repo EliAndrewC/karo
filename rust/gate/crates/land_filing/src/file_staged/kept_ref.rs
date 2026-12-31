@@ -73,7 +73,8 @@ pub(super) fn of_clone(clone: &Path, head: &str) -> Result<String, String> {
 // held a directory back, `staging` lacks `head`, so `head` merged with the new tip is where its next round files from:
 // - `tree` itself moves there where its HEAD before the filing, `before`, was `head`: `make task-add`'s released pool tree filing its
 //   own commit, which is clean, as `file_from` asks.
-// - The clone, never moved by such a filing, keeps it as its [`REF`] where its HEAD is still `head`.
+// - The clone, never moved by such a filing, keeps it as its [`REF`] where its HEAD still holds `head`: one that committed while the
+//   filing ran keeps it too.
 //
 // A filing that held nothing back drops the clone's [`REF`] where the clone's HEAD is still `head`. One whose every change was held back
 // moved nothing, so the place kept before it stands: without it the next filing would lay again what was filed beside the held directory,
@@ -98,7 +99,8 @@ pub fn beside(
     if before == head && real(tree) != real(clone) {
         must(tree, &["checkout", "-q", "--detach", to])?;
     }
-    if at.trim() != head {
+    // a clone that committed under the filing still holds `head`, and its next filing needs the place as much as one that did not
+    if git(clone, &["merge-base", "--is-ancestor", head, at.trim()])?.0 != 0 {
         return Ok(format!(
             "the clone, not at {}, untouched (that commit merged with the tip, keeping what was held: {})",
             short(head),

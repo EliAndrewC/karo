@@ -306,6 +306,40 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
     assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
 }
 
+// A handout files the clone's HEAD from a held tree, and the clone commits while that filing runs. Its place beside the filing is kept
+// all the same: `staging` took the two commits of one spec as one, and without that place the next filing would lay the first of them
+// again onto the spec as amended, and stop on it.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
+#[test]
+fn a_clone_that_committed_under_a_held_filing_from_a_tool_tree_keeps_its_place_and_files_again() {
+    const SPEC: &str = "specs/open/features/479-p/spec.md";
+    let w = World::new("file-staged-held-moved-on", UNSET);
+    put(&w.root, SPEC, FAITHFUL_SPEC);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
+    let amended =
+        format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
+    put(&w.root, SPEC, &amended);
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: amendment 1"]);
+    let handed = w.rev("HEAD");
+    put(
+        &w.root,
+        "specs/open/features/467-a/spec.md",
+        &format!("{DRAFT}\nMore.\n"),
+    );
+    git(&w.root, &["commit", "-qam", "467: the draft, further"]);
+    let own = w.rev("HEAD");
+    let said = file_from(&w.tool, &handed);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(w.rev("HEAD"), own);
+    assert_eq!(w.rev(&format!("{REF}^1")), handed, "{}", said.stdout);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
+}
+
 // A held filing beside another agent's draft: the clone never moves - its own commit merged with the held filing is kept as its ref, the
 // draft untouched - and where a hand-in changed the drafted file, nothing changes for the clone: no checkout to name.
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.

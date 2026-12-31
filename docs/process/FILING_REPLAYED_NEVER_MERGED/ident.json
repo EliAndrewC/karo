@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "a filing's merge on staging whose two parents have more than one merge base, or a task line that a filing laid twice"
-    }
+    },
+    {"kind": "looks", "task": "S3323", "rule": "held_place_by_ref", "figures": {"works": {"ongoing": true, "by_hand": "the session: filings ended STOPPED in the lane's job logs after a held filing, on a line staging already holds; 1 on 2026-12-31, above 0 is a miss, major", "no_command": "the job logs are read by eye, no command counts their stops by cause"}, "unbroken": {"by_hand": "the session: filings that took a merge bringing back a change staging had undone; 0 on 2026-12-31, above 0 is a miss, major", "no_command": "no command compares a filing's merge with what staging had undone"}, "used": {"by_hand": "the session: replies of a held filing naming the kept ref, in the job logs; none counted before, below 1 is a miss, minor", "no_command": "no command counts the replies"}}}
   ],
   "enforcement": [
     {

@@ -85,3 +85,13 @@
 - **Rejected**: every open file with a closed one taken out: another task under a used id would be lost, so the titles must match.
 - **Taken**: `file_staged/reclosed.rs`, and the standalone task list leaving such a copy out.
 - **Reopens**: a task standing in both folders on `staging`.
+
+## A held filing's place kept where the tree committed under it (2026-12-31, S3323)
+
+- **Weighed**: a further attempt after S1143, S1093, not enough because the tree's own merge is taken only where it stands in the history
+  filed, and `beside` threw that merge away where the tree had committed under the filing. Weighed: the net change taken with no such
+  merge where git merges cleanly, or the place kept.
+- **Rejected**: the merge with no kept place: once the tree changes the held spec again the two sides conflict, and only the place
+  settles that.
+- **Taken**: `held_place_by_ref` kept by `beside` while the tree's HEAD still holds the commit filed.
+- **Reopens**: a filing stopped on what `staging` already holds where the kept ref stood.
