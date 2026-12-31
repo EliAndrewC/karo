@@ -12,6 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session abov
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="$HERE"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -24,6 +25,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 C="$T/clone"
 git init -q "$C"
 mkdir -p "$C/.tooling" "$C/research/questions" "$T/b"
+names_in_tests "$HERE/../.." "$C" && cd "$C" || exit 1  # the checks and the folder of the pages, read where the guard is started
 printf '{"feature_directory": "specs/open/features/999-x"}\n' > "$C/.tooling/feature.json"
 PAGE="$C/research/questions/0105-baths-furo.drawing.html"
 printf '<p>about 10 by 8 ft</p>\n' > "$PAGE"

@@ -4,6 +4,7 @@
 # REAL git tree.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/ledger-hooks.sh"
 PASS=0; FAIL=0
@@ -20,6 +21,7 @@ git -C "$FIX" config user.name t >/dev/null 2>&1
 # the lint and the cost run inside the guard and the owed report is the tree's `karo-gate reviews ledger-owed` (feature 449 T83), so the
 # fixture carries no tool of its own
 mkdir -p "$FIX/.settings" "$FIX/.tooling/logs/review-ledger"
+names_in_tests "$HERE/../.." "$FIX" || exit 1  # the checks a row may name
 HEAD_TXT='# Ledger
 
 ## Review checks, measured (feature 294 on)
