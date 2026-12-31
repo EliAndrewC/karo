@@ -13,6 +13,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # feature 449 T010: the guard is Rust - the link `main-tree-hooks.sh` beside this suite runs `karo-guard --only main-tree-hooks`
 HOOK="$HERE/main-tree-hooks.sh"
+source "$HERE/makefile.sh"  # names_in_tests
 PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -27,6 +28,7 @@ export HOME="$T/home"; mkdir -p "$HOME"
 MAIN=$T/karo
 git init -q "$MAIN"; git -C "$MAIN" config user.email t@t; git -C "$MAIN" config user.name t
 echo a > "$MAIN/f"; mkdir -p "$MAIN/specs"; git -C "$MAIN" add f; git -C "$MAIN" commit -qm a
+names_in_tests "$HERE/../.." "$MAIN" || exit 1  # the folder of the page sessions, read where the guard is started: the tree takes its checkout's
 printf '.worktrees/\n' >> "$MAIN/.git/info/exclude"
 WORKER=$MAIN/.worktrees/coordinator
 git -C "$MAIN" worktree add -q --detach "$WORKER"
