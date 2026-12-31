@@ -89,24 +89,29 @@ fn at(repo: &Path, rev: &str) -> Option<Vec<Value>> {
     list::parsed(&karo_gate_core::record::repo::git_show(repo, rev, LIST)?)
 }
 
-// Each row of `rev` that asks more of builders than `develop` does with no verdict on its answers, its step and its key; none for a row whose own
+// Each row of `rev` that asks more of builders than `develop` does, or that was refused on other answers, with no verdict on those it holds, its step and its key; none for a row whose own
 // figures refuse it, which promotion files with no reader asked, or where a list
 // cannot be read, which promotion says.
 #[must_use]
 pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     let git = |args: &[&str]| karo_gate_core::record::repo::git_out(repo, args);
-    // the runner asks this at each poll, and mostly nothing moved
+    // the runner asks this at each poll, and mostly nothing moved: then only a row refused on other answers wants a reader
     let blobs = git(&[
         "rev-parse",
         &format!("{rev}:{LIST}"),
         &format!("refs/heads/develop:{LIST}"),
     ]);
     let mut blobs = blobs.lines();
-    if blobs.next() == blobs.next() {
+    let same = blobs.next() == blobs.next();
+    let Some(rows) = at(repo, rev) else {
         return Vec::new();
-    }
-    let base = git(&["merge-base", rev, "refs/heads/develop"]);
-    let (Some(rows), Some(before)) = (at(repo, rev), at(repo, base.trim())) else {
+    };
+    let before = if same {
+        Some(rows.clone())
+    } else {
+        at(repo, git(&["merge-base", rev, "refs/heads/develop"]).trim())
+    };
+    let Some(before) = before else {
         return Vec::new();
     };
     let read = |f: &str| karo_gate_core::record::repo::git_show(repo, rev, f);

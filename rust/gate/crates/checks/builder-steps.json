@@ -1322,12 +1322,21 @@
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that breaks a rule no command tells it of in time: a check sent to the background or stopped with its call, coverage or lint run in a builder's tree, a new test with no word of what it catches, the wrong terms of the setting",
       "seen": "rules nothing refuses. How a check is waited on: before the one wait was written here, 93 of 93 long calls were moved to the background at 180 s, and builders ended their turns on them, each time waking the session (464 T83, BUILDER_STOPS_READY_TO_LAND's history); with it, 6,068 of 6,621 checks of 660 builders from 2026-12-27 to 2026-12-28 16:00Z were asked as this page says and none was sent to the background (measurements/2026-12-28/s2533-waits-kept of BUILDER_STEP_WEIGHED). Lint at a builder's: 57 of 111 tasks turned it back on, 67.2 minutes, on 2026-11-29 (F462, t582-lint-slot-waits). House style beyond dashes and spelling, the defect rule and the words on tests have no count",
-      "minutes_day": 22.4,
+      "faults": {
+        "what": "a task whose builder turned lint back on in its own tree",
+        "count": 57,
+        "days": 1,
+        "when": "without",
+        "min_each": 1.18,
+        "from": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-31/s2929-lint-in-a-builder/results.md"
+      },
+      "minutes_day": 23.2,
+      "runs_day": 545,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its 7,754 bytes 2.3 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its 8,723 bytes 2.6 s, times 545 briefs of 2026-12-28 (builder-pool.log); no wait in it",
       "later": "A builder waits and writes by these from its first check: a check cut or a turn ended on it is lost before any later stage sees it. S2533 took out what a guard or the brief already says (git, the confinement, the scratch names, the kinds) and what some builders alone need: the flow test, now told by make builder-checks to a change of the lane's steps with no case; a guard's suite, in the guards' guide; large scratch, in measurement.md; what each research label is, in map-data/CLAUDE.md. One sentence on the labels stays, since a drawing task's brief is at its cap of 2,000 characters. 9,801 bytes before.",
-      "approved": "it stood before this list; refused by two readers (S2256, and builder-step-check-2026-12-28T162403Z), whose cuts S2279 and S2533 made",
+      "approved": "it stood before this list; refused by two readers (S2256, and builder-step-check-2026-12-28T162403Z), whose cuts S2279 and S2533 made; its answers since wait for a reader (S2929)",
       "logged": [],
       "commands": [
         "builder-checks",
@@ -1338,7 +1347,7 @@
         "rust-test",
         "wait-reply"
       ],
-      "bytes": 7754,
+      "bytes": 8723,
       "readings": [
         "comment-form-fix"
       ],
@@ -1347,7 +1356,8 @@
         "by": "builder-step-check-2026-12-28T162403Z",
         "on": "2026-12-28",
         "key": "5fd775210466acf7"
-      }
+      },
+      "task": "S2994"
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
@@ -1368,19 +1378,28 @@
       "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a plan reviewed after the work, a small change sent to a review, a fix of the one case and not of its cause, a test that signals a process it did not start",
-      "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md); of 242 standalone tasks under 100 code lines handed in from 2026-12-27 to 2026-12-28 16:00Z, with the rule on this page, 222 took the short form and 7 a review (measurements/2026-12-28/s2535-small-sent-to-review of BUILDER_STEP_WEIGHED); of 1,131 plan sections since the rule on causes, 357 name a cause and 134 its other sites (FAULT_FIXED_AT_ITS_CAUSE, results of 2026-12-25); a bad pid ended the container twice",
-      "minutes_day": 4.9,
+      "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md); of 242 standalone tasks under 100 code lines handed in from 2026-12-27 to 2026-12-28 16:00Z, with the rule on this page, 222 took the short form and 7 a review (measurements/2026-12-28/s2535-small-sent-to-review of BUILDER_STEP_WEIGHED); of 1,131 plan sections since the rule on causes, 357 name a cause and 134 its other sites (FAULT_FIXED_AT_ITS_CAUSE, results of 2026-12-25); a bad pid ended the container twice. The count of faults is of the 24 hours before the rule (516 T28): 61 of 67 reviews, a median wait of 1.0 minute in the 29 followed whole",
+      "faults": {
+        "what": "a plan review sent only after the builder's checks had run, the builder then waiting on it",
+        "count": 61,
+        "days": 1,
+        "when": "without",
+        "min_each": 1.0,
+        "from": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/09.md"
+      },
+      "minutes_day": 5.5,
+      "runs_day": 530,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its 1,757 bytes about 0.51 s, times 572 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its 2,128 bytes about 0.62 s, times 530 fix briefs of 2026-12-28 (builder-pool.log); no wait in it",
       "later": "The order of a fix is chosen at its start, and a small change is known as one only before its review is sent. S2535 took out what common.md and the brief say already, and moved the form of a small change's section to what make builder-checks prints; 4,512 bytes before. The cause stays here: make decide's aims ask for it and not for its other sites.",
-      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28) and 2026-12-21 (RN-229) for the cause; for the rest nobody: refused by two readers (S2256, and builder-step-check-2026-12-28T162403Z), whose cuts S2279 and S2535 made",
+      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28) and 2026-12-21 (RN-229) for the cause; for the rest nobody: refused by two readers (S2256, and builder-step-check-2026-12-28T162403Z), whose cuts S2279 and S2535 made; its answers since wait for a reader (S2929)",
       "logged": [],
       "commands": [
         "builder-done",
         "decide"
       ],
-      "bytes": 1757,
+      "bytes": 2128,
       "judged": {
         "verdict": "refuse",
         "by": "builder-step-check-2026-12-28T162403Z",
@@ -1537,24 +1556,17 @@
     },
     {
       "step": "read: docs/instructions/builder-report-format.md",
-      "until": "for good",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a report whose need the session, the runner or the record cannot read",
       "seen": "5 of 40 reports were silent on a part not built, one costing a duplicate task (docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-18/489-t92-left-undone/results.md)",
       "minutes_day": 0,
       "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "0: no builder is sent to it",
+      "waited": "not measured",
+      "measured": "0: taken out",
       "later": "make builder-checks prints the form on each kept green, before the hand-in's command is written, and the brief names the headline",
-      "approved": "taken out by S2531 on the refusal of its reader; the row says out, with the page deleted, once develop's tool no longer opens the page",
+      "approved": "taken out by S2531 on the refusal of the reader builder-step-check-2026-12-28T162403Z, its page deleted by S2929",
       "logged": [],
-      "bytes": 400,
-      "judged": {
-        "verdict": "refuse",
-        "by": "builder-step-check-2026-12-28T162403Z",
-        "on": "2026-12-28",
-        "key": "27fec4d493a09ef7"
-      }
+      "state": "out"
     },
     {
       "step": "read: .claude/agents/builder.md",

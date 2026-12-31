@@ -496,6 +496,42 @@ fn a_change_is_told_of_a_file_it_points_builders_to_and_of_a_step_taken_out() {
     assert!(!told(&w).contains("anew"));
 }
 
+// S2929: common.md and fix.md stood refused for days after the cuts their reader asked for, since no reader was asked of their new answers. Would
+// catch that, on `staging` ahead of `develop` and level with it, and a refusal read twice or gone by a rewording alone.
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_refused_row_with_other_answers_goes_to_a_reader_once() {
+    let w = World::new("steps-refused-cut");
+    let step = "builder-done: apply";
+    let judge = |verdict| assert_eq!(w.ask(&["--judge", step, verdict, "r1"]).code, 0);
+    let commit = || git(w.root(), &["commit", "-qam", "a row"]);
+    let owed = || readers::unread(w.root(), "HEAD");
+    judge("refuse");
+    commit();
+    assert!(owed().is_empty(), "the answers that were refused");
+    assert_eq!(w.said(), "");
+    git(w.root(), &["checkout", "-q", "--detach"]);
+    let mut rows = w.rows();
+    rows[1]["minutes_day"] = json!(0.5);
+    w.list(&rows);
+    commit();
+    assert_eq!(owed(), [(step.to_owned(), list::key(&rows[1]))]);
+    git(w.root(), &["update-ref", "refs/heads/develop", "HEAD"]);
+    assert_eq!(owed().len(), 1, "develop holds the cut row too");
+    w.filed(&["no reader has adopted"]);
+    assert_eq!(w.rows()[1]["judged"]["verdict"], "refuse");
+    for verdict in ["refuse", "adopt"] {
+        judge(verdict);
+        commit();
+        assert!(owed().is_empty(), "{verdict}");
+        assert_eq!(w.said(), "");
+    }
+    rows[1]["state"] = json!("out");
+    w.list(&rows);
+    commit();
+    assert!(owed().is_empty(), "a step taken out");
+}
+
 // CHECK-4485 REPLAYED, small: a refused row cut in its minutes that names one more command. Would catch its builder told of nothing till promotion's red.
 // Asserts BUILDER_STEP_WEIGHED.own_page_told
 #[test]
@@ -514,7 +550,7 @@ fn a_change_is_told_in_its_own_tree_of_a_refused_row_it_has_ask_more() {
     let said = told(&w);
     let want = "\"builder-done: apply\" was refused by its reader, and its row in";
     assert!(said.contains(want) && said.lines().count() == 1, "{said}");
-    w.filed(&["was refused by its reader (r1)"]);
+    w.filed(&["no reader has adopted"]);
     git(w.root(), &["commit", "-qam", "another's row"]);
     assert_eq!(told(&w), "", "what another left is no word to this change");
 }
@@ -592,7 +628,7 @@ fn an_ask_in_a_file_the_brief_points_to_is_a_step() {
     w.filed(&["\"rule.rs\", now 277 letters, and its row says 33"]);
     rows[3]["points_to"] = json!({"rule.rs": 277});
     w.list(&rows);
-    w.filed(&["\"brief\" is new or asks more than it did"]);
+    w.filed(&["\"brief\" is new, asks more than it did or has"]);
     assert_eq!(w.ask(&["--judge", "brief", "adopt", "r"]).code, 0);
     assert_eq!(w.ask(&[]).code, 0);
 }

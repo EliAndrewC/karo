@@ -4,7 +4,8 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
 `docs/instructions/builder/`. Each has a row in `rust/gate/crates/checks/builder-steps.json`.
 
 - `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, in a day or a run, more commands or more bytes than it did, until the
-  `builder-step-check` agent has adopted the answers it holds; while that agent is at work it passes, by `reader_asked_as_it_lands`. An answer changed afterward asks again. A file grown more than
+  `builder-step-check` agent has adopted the answers it holds; while that agent is at work it passes, by `reader_asked_as_it_lands`. An answer changed afterward asks again,
+  a refused one too: that refusal stands until a reader adopts the new answers. A file grown more than
   `GROWN` bytes past what its row states is refused until the row states them. A file is known by its own name, so one moved to
   another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
   A file the brief points a builder to is a step whether or not it names a command: a document the brief names, or a file it writes for

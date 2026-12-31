@@ -341,7 +341,7 @@ fn verdicts(
     found: &mut Found,
 ) {
     let read = |f: &str| std::fs::read_to_string(root.join(f)).ok();
-    let more = |r: &&Value| asks_more(r, row(before, name(r)));
+    let more = |r: &&Value| asks_more(r, row(before, name(r))) || answered_since(r);
     let more: Vec<&Value> = rows.iter().filter(more).collect();
     let asked = if more.is_empty() { Vec::new() } else { moves() };
     for r in more {
@@ -417,17 +417,25 @@ fn asks_more(r: &Value, before: Option<&Value>) -> bool {
     more && !out(r)
 }
 
-// Whether `r` asks more than `before` did with no reader's verdict on the answers it holds. A refusal stands whatever its row says since.
-pub(super) fn owes_a_reader(r: &Value, before: Option<&Value>) -> bool {
+// Whether `r` was refused on other answers than it holds now, as once the cuts its reader asked for are made. The refusal stands until a reader
+// adopts the row, so that none is reworded past its reader.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn answered_since(r: &Value) -> bool {
     let judged = &r["judged"];
-    let stands = judged["verdict"] == "adopt" && judged["key"] == key(r).as_str();
-    asks_more(r, before) && judged["verdict"] != "refuse" && !stands
+    !out(r) && judged["verdict"] == "refuse" && judged["key"] != key(r).as_str()
 }
 
-// The refusal of a row that asks more than `before` did and that its reader refused.
+// Whether `r` asks more than `before` did, or was refused on other answers, with no reader's verdict on those it holds.
+pub(super) fn owes_a_reader(r: &Value, before: Option<&Value>) -> bool {
+    let unread = r["judged"]["verdict"].is_null() || r["judged"]["key"] != key(r).as_str();
+    unread && (asks_more(r, before) || answered_since(r))
+}
+
+// The refusal of a row that asks more than `before` did and that its reader refused on the answers it holds.
 fn refused(r: &Value, before: Option<&Value>) -> Option<String> {
     let judged = &r["judged"];
-    (asks_more(r, before) && judged["verdict"] == "refuse").then(|| {
+    let stands = judged["verdict"] == "refuse" && !answered_since(r);
+    (stands && asks_more(r, before)).then(|| {
         format!(
             "{:?} was refused by its reader ({}): take the step out",
             name(r),
@@ -447,12 +455,12 @@ pub(super) fn told_refused(
     let poor = rows.iter().filter(owes);
     let poor = poor.filter_map(|r| super::worth::refusal(r, read));
     let poor = poor.map(|what| format!("md-size: note - {what}. Promotion files a task for it\n"));
-    let now = rows
-        .iter()
-        .filter(|r| refused(r, row(before, name(r))).is_some());
+    let refuse = |r: &&Value| r["judged"]["verdict"] == "refuse";
+    let more = |r: &&Value| asks_more(r, row(before, name(r)));
+    let now = rows.iter().filter(refuse).filter(more);
     now.map(|r| {
         format!(
-            "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did, of which promotion files a task: take the step out, or have the row name no command, byte or minute it did not\n",
+            "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did: take the step out, or have the row name no command, byte or minute it did not; else a reader is asked again as it lands, and the refusal stands until one adopts it\n",
             name(r)
         )
     })
@@ -462,7 +470,7 @@ pub(super) fn told_refused(
 
 // What is said of a row that wants a reader and that nobody was asked of.
 fn unjudged(r: &Value) -> String {
-    format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds, nor was one asked: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))
+    format!("{:?} is new, asks more than it did or has other answers than were refused, and no reader has adopted the answers its row holds, nor was one asked: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))
 }
 
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out

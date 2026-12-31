@@ -113,3 +113,16 @@
 - **Taken**: they are a slot of that order, behind the GM's own names and by their minutes a day, read from `staging`'s rows at each write.
 - **Rejected**: by their number like the rest: a removal says no saving in its title and would stand behind every measurement.
 - **Reopens**: a refused step still run a day after its verdict with its removal behind work that is not the GM's own.
+
+## A refused row whose answers changed goes to a reader once more (2026-12-31, S2929, `row_judged`)
+
+- **Weighed**: a further attempt after S2438, not enough because a plain bug: it starts a reader only on a row that `owes_a_reader`, which left out every
+  refused one. S2533 and S2535 made the cuts asked of `common.md` and `fix.md`, and both stood refused with nobody asked. **The cause**: a refusal
+  was kept on the row and not on the answers it was given on, though the row held their key.
+- **Taken**: by `row_judged`, reworded: such a row goes to a reader by its new key, on `staging` ahead of `develop` or level with it. The refusal
+  stands and is counted until a reader adopts the row, so no rewording alone clears it, which was S2535's reason against one that falls.
+- **Taken**: both rows count a fault, which the program asks before any reader (`worth_weighed`): lint in a builder's tree, and a plan reviewed after the work.
+- **Taken**: what S2670 asks, with it: `builder-report-format.md` is deleted and its row is `out`.
+- **Rejected**: a new reading only for a row that asks less. `common.md` grew by rules that others landed (S2999), and would stay refused for good.
+- **Measurements**: `measurements/2026-12-31/s2929-lint-in-a-builder/results.md`.
+- **Reopens**: a refused row reworded over and over until a reader adopts it, or either page refused again.
