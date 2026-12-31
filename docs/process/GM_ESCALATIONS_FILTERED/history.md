@@ -95,3 +95,19 @@
 - **Rejected**: the mark that news was told without its question as a change that holds a Stop again: each such telling would hold one more.
 - **Measurements**: from the guard log of 2026-12-24 to 12-31: 30 holds over items, 13 of them over one already held, of three items, all news for the GM.
 - **Reopens**: an item left undone for a day because no second Stop named it, or a question put to the GM that they had answered in the day before.
+
+## A slip owned in a turn the GM did not start is read too, and so is a thing told as done that was not (2026-12-31, S3412, `lapse_not_repeated`)
+
+- **Weighed**: a further attempt after 526 T81 and S3100, not enough because a case was left: 526 T81 left those turns unread, its readings holding 6 messages of 755 and 1 of
+  them rightly, and S2916 read of them only what asks, offers or promises. The GM of the message sent 2026-12-31T23:25Z, "it did nothing": "Why did our stop hook not flag that
+  as a bug task you needed to file?" **The cause**: two. No read was asked of the message, and the reads let it by in 8 of 8 runs: the rule named what the session forgot, and
+  passed a tool's fault, so a command that did nothing unseen was neither.
+- **Taken**: words by which a message owns a slip, or tells that a command did nothing (`lapse/slip.rs`), have it read in any turn. They pick 72 of 1,880 messages in eight days.
+- **Taken**: `lapse_not_repeated` holds too a thing called done, started or moved that was not, its command having done nothing, failed or broken off: the next goes unseen in
+  the same way. All 8 serious messages held in 3 of 3 runs, 4 or 5 of them missed before.
+- **Taken**: the wake says "the like will come again unseen", for "you will forget again", which is untrue of a command that did nothing.
+- **Rejected**: every message of those turns read: 526 T81's reason stands, 1,880 reads for the few that 72 hold. What it found is not undone: 526 T81's question was whether a
+  slip has a mend, and nearly all have one; this asks what does it the next time.
+- **Rejected**: the words alone, with the prompts as they were: they miss the case the GM asked about.
+- **Measurements**: `measurements/2026-12-31/s3412-slips/results.md`.
+- **Reopens**: over a third of these holds found wrong by one who did not write them, or a slip the GM meets in such a turn in words the pattern does not hold.

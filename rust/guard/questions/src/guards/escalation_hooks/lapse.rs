@@ -12,10 +12,10 @@
 // twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. The prompts, the model and the effort are
 // the measured ones, so a change to any is measured again the same way
 // (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt,
-// `2026-12-30T17-00-00Z/` for the lapse that can happen again). The examples in `lapse/read.txt` are of real messages, but one passing twin, and none of them is of a message it is tried on.
+// `2026-12-30T17-00-00Z/` for the lapse that can happen again; `measurements/2026-12-31/s3412-slips/` for a thing told as done that was not). The examples in `lapse/read.txt` are of real messages, but one passing twin, and none of them is of a message it is tried on.
 //
-// A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer or a promise; for
-// a view on a setting (`setting.rs`) every one with its words is.
+// A message that answers the GM is read, and of the others those alone in which the word patterns see a question, an offer, a promise or a slip
+// that the session owns (`lapse/slip.rs`, S3412); for a view on a setting (`setting.rs`) every one with its words is.
 
 use std::path::Path;
 use std::time::Duration;
@@ -34,6 +34,8 @@ use karo_os::iso::now;
 use karo_os::log;
 use karo_os::session::Session;
 use karo_records::gm_questions;
+
+mod slip;
 
 const READ: &str = include_str!("lapse/read.txt");
 const CONFIRM: &str = include_str!("lapse/confirm.txt");
@@ -94,7 +96,7 @@ const KINDS: [Kind; 4] = [
         rule: REPEAT,
         told: [
             "IT CAN HAPPEN AGAIN: your last message to the GM owns this, and names nothing that will do it for you next time",
-            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\" DESCRIPTION=\"<to know a duplicate>\"`.",
+            "This one case mended is no answer: the like will come again unseen. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\" DESCRIPTION=\"<to know a duplicate>\"`.",
         ],
     },
 ];
@@ -332,7 +334,10 @@ pub fn unmended(input: &Value) -> Option<String> {
     let clone = top_of(Path::new(field(input, "cwd")))?;
     let by_gm = asked_by_gm(field(input, "transcript_path"), said);
     let promises = || promise::detect(&message).iter().any(|h| h.rule == CHANGE);
-    let asked = by_gm.is_some() || judge_ask(input, &clone).is_some() || promises();
+    let asked = by_gm.is_some()
+        || judge_ask(input, &clone).is_some()
+        || promises()
+        || slip::owned(&message);
     // a view on a setting is looked for in every message, whoever started the turn: the one it was built for came in none of the GM's
     if !asked && !setting::speaks(&message) {
         return None;

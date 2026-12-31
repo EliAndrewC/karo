@@ -9,7 +9,7 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
 - `question_filtered`: a question or a choice put to the GM says beside it why the session could not decide it: the decision or rule it looked up, by
   its name, that does not cover it, or what they authorized that does not reach it. "I'd say yes" is no reason. A final message that asks with none
   wakes the session some seconds after the turn's end, once a message, and is not held back. A message that answers the GM is read, and of the
-  others one whose words may ask, offer or promise. Not read for it: a question `escalation-check` read this turn, or one named by the id of a kept
+  others one whose words may ask, offer, promise or own a slip. Not read for it: a question `escalation-check` read this turn, or one named by the id of a kept
   or an `urgent` question. A model reads. What
   the GM keeps for himself, told as his, is no question (what goes on his list of work, a pause of his, a plan for his comments, a talk to come). Each refusal that
   judges a message, and each summary of the conversation, is followed by the five lines on how one is written. No escape: where they are wrong, do nothing and say
@@ -39,8 +39,9 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
 - `lapse_mended`: a final message that admits a lapse of the session's own, or names a fault of a tool or a process, and says nothing that mends it
   wakes the session with the sentence. A second read rules on each such sentence and each promise first, and what it passes wakes nobody and is logged. Tell him the fix in hand, the task that holds it, or why nothing is owed. No escape.
 - `lapse_not_repeated`: a final message in which the session owns that it forgot, missed, never checked or told late names what will do it the next
-  time: a task, a tool, a setting, a written rule, or why nothing is owed. This one case mended does not answer it. One that names none wakes the
-  session by the same two reads. No escape.
+  time: a task, a tool, a setting, a written rule, or why nothing is owed. This one case mended does not answer it. So
+  too a thing it had called done, started or moved that was not, because its command did nothing, failed or broke off. In a turn the GM did not start, words that
+  own a slip (`lapse/slip.rs`) have the message read. One that names none wakes the session by the same two reads. No escape.
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
   ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
   starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`

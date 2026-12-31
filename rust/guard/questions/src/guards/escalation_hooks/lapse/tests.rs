@@ -341,13 +341,32 @@ fn a_late_failure_keeps_what_was_held() {
     assert!(logged("a read failed or gave no JSON"));
 }
 
+// Catches the message of 2026-12-31 the GM asked about let by unread, since a job's end had started its turn, and a prompt that no longer asks
+// of a thing told as done that was not.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_not_repeated.
+#[test]
+fn a_slip_owned_in_a_turn_the_gm_did_not_start_is_held() {
+    let nothing = "The command I used only works while the queue is paused, so it did nothing.";
+    let words = format!("One correction to what I said: S3400 has not started. {nothing} I'm now moving it to the front of the queue instead.");
+    let d = world(&[typed("q"), ended("an answer"), notice(), ended(&words)]);
+    let read = json!({"repeats": [{"sentence": nothing, "next_time": "none"}]}).to_string();
+    let calls = model(vec![read, second("HOLD")]);
+    let said = unmended(&stop(&d, &words)).unwrap();
+    let held = said.starts_with("IT CAN HAPPEN AGAIN: ") && said.contains(nothing);
+    assert!(held, "{said}");
+    // no word of the GM's to read
+    assert_eq!(calls.borrow().len(), 2);
+    assert!(READ.contains("List too each thing the session had told the GM, or taken, as done"));
+    assert!(CONFIRM.contains("was done, started, moved or stopped was not"));
+}
+
 // Catches a turn no message of the GM stands in being read, a notice's among them, where its words ask and promise nothing.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 #[test]
 fn no_other_message_of_such_a_turn_is_read() {
     let calls = model(Vec::new());
-    let notices = world(&[typed("q"), ended("an answer"), notice(), ended(SLOW)]);
-    assert_eq!(unmended(&stop(&notices, SLOW)), None);
+    let notices = world(&[typed("q"), ended("an answer"), notice(), ended("It is in.")]);
+    assert_eq!(unmended(&stop(&notices, "It is in.")), None);
     let d = world(&[typed("q")]);
     assert_eq!(unmended(&stop(&d, "OWED_OK: it runs")), None);
     let mut nameless = stop(&d, SLOW);
