@@ -297,6 +297,19 @@ fn launched_at(payload: &Value, agent_id: &str) -> String {
         })
 }
 
+// The check state of the clone the call `payload` was made in, with its path, as a dispatch made now counts it: under the feature now
+// active. It is read with no lock, for a guard of the project's own that judges a dispatch by it and changes nothing of it.
+// Its caller is in no tree of this repository: the map project's guards (`rust/maps/guards`, `check_bundle_hooks/fixloop.rs`) are built on
+// this crate from the running build's source. S3163 took it out as called by nobody, and those guards no longer compiled (S3095).
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+#[must_use]
+pub fn state_now(payload: &Value) -> Option<(PathBuf, Value)> {
+    let path = state_path(&cwd_of(payload))?;
+    let mut state = load(&path);
+    switch_feature(&mut state, &current_feature(&path, payload));
+    Some((path, state))
+}
+
 // A launch's or a return's bookkeeping, the state saved by the caller.
 fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &Path, t: f64) {
     match (mode, tool) {

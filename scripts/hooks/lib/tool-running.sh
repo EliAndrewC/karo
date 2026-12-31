@@ -50,7 +50,26 @@ running_say() {
     [ -e "$d/main-checkout" ] && [ "$sha" != "$run" ] && git -C "$1" merge-base --is-ancestor "$sha" refs/heads/develop 2>/dev/null \
       && echo "kept: $(git -C "$1" log -1 --format='%h %cI' --abbrev=10 "$sha")"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+  running_failed
   return 0
+}
+
+# running_failed: for each other project a line that says how many of its programs did not build at their last try, and on which build of ours; 0 is said too.
+# Its code follows our crates by its own edits, so a change of ours may leave it compiling nothing, its last kept programs going on. A log alone
+# said so: from the move on 2026-12-29 no program of /diagram's own compiled, and it took a look to see it (S3095)
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+running_failed() {
+  local p b on failed
+  for p in "$TOOLS"/projects/*/clone; do
+    tools_first "$p"; p=$TOOLS_LINE
+    [ -n "$p" ] && git -C "$p" rev-parse -q --verify refs/heads/develop > /dev/null 2>&1 || continue
+    tools_side_of "$p"; tools_side_names "$p" refs/heads/develop; failed=()
+    for b in "${SIDE_NAMES[@]}"; do
+      [ -e "$SIDE_AT/failed.$b" ] || continue
+      tools_first "$SIDE_AT/failed-base.$b"; on=${TOOLS_LINE:0:10}; failed+=("$b on $on")
+    done
+    echo "$p: ${#failed[@]} of its programs did not build at their last try${failed[*]:+: $(printf '%s, ' "${failed[@]}")their code there is to follow ours; the last kept ones go on ($SIDE_AT/build.log)}"
+  done
 }
 
 # running_alone <clone>: true where develop's list of projects names no other one as worked; a list that is missing says nothing, so false

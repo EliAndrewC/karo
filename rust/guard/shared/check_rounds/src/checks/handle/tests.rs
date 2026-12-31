@@ -901,3 +901,27 @@ fn a_call_with_no_cwd_is_where_the_program_runs_and_nowhere_in_a_test() {
         here.to_string_lossy()
     );
 }
+
+// Catches the state another project's guard judges a dispatch by read under the feature before, saved by the look, or taken out of this crate:
+// the map project's guards call it, and no search of this repository finds them (S3095).
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn another_projects_guard_reads_the_state_as_a_dispatch_now_counts_it() {
+    let (root, _) = setup("state-now");
+    let kept = root.join(".git/checks-open.json");
+    save(
+        &kept,
+        &json!({"feature": "000-old", "rounds": {"x": 9}, "dispatches": {}}),
+    );
+    let was = state(&root);
+    let (path, now) = super::state_now(&json!({"cwd": root})).unwrap();
+    assert_eq!(path.canonicalize().unwrap(), kept.canonicalize().unwrap());
+    assert_eq!(now["rounds"]["x"], json!(9));
+    assert_eq!(now["round_home"]["x"], json!("000-old"));
+    assert_ne!(now["feature"], json!("000-old"));
+    assert_eq!(state(&root), was);
+    assert_eq!(
+        super::state_now(&json!({"cwd": "/nonexistent-s3095"})),
+        None
+    );
+}

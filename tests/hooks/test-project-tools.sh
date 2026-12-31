@@ -105,8 +105,11 @@ move rust/shop/till/src/main.rs; : > "$BREAKS"; check
 is "it fails: the last kept one goes on" "till3 on tools1 for shop: x" "$(till "$P" x)"
 has "...said" "karo-shop-till of $P's $(git -C "$P" rev-parse --short=10 develop) did not build" "$(cat "$TOOLS/notice")"
 settle; built > /dev/null; till "$P" x > /dev/null; sleep 0.3; settle; is "...and is not tried at each call" 0 "$(built)"
+# Catches a change of ours that another project does not compile on, told in a log alone: /diagram compiled nothing for a day before a look saw it (S3095)
+has "...said by the command that names the build, with the build it was tried on" "$P: 1 of its programs did not build at their last try: karo-shop-till on ${S1:0:10}, " "$("$LIB/tool-running.sh")"
 touch -d "2 hours ago" "$PLACE/failed.karo-shop-till"; till "$P" x > /dev/null; sleep 0.3; settle; is "...but an hour on" 1 "$(built)"
 rm "$BREAKS"; running newest; is "another running build: tried again" "till4 on tools2 for shop: x" "$(till "$P" x)"
+has "...and it builds there: said so" "$P: 0 of its programs did not build at their last try" "$("$LIB/tool-running.sh")"
 built > /dev/null; move rust/shop/till/src/main.rs; : > "$HOLDS"; bash "$LIB/tool-source.sh" check "$P"
 for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done; "$LIB/tool-running.sh" back > /dev/null 2>&1; : > "$GO"; sleep 0.3; settle; rm -f "$HOLDS" "$GO"
 is "the running build moved as it compiled: none of a mixture is kept, and it is built on the new one" "2 till5 on tools1 for shop: x" "$(built) $(till "$P" x)"
