@@ -33,6 +33,7 @@ use crate::Reply;
 mod bundles;
 pub mod cite;
 pub mod each;
+pub mod elsewhere;
 mod found;
 pub mod merge;
 mod owed;
@@ -120,6 +121,8 @@ pub fn cli(args: &[String]) -> Reply {
 }
 
 struct World {
+    // Every file read that cites a decision, also one that cites only what another project holds.
+    citing: std::collections::HashSet<String>,
     claims: Vec<found::Claim>,
     index: Index,
     store: Map<String, Value>,
@@ -127,8 +130,12 @@ struct World {
 
 impl World {
     fn read(root: &Path) -> Result<Self, Fail> {
+        let mut claims = found::all(root);
+        let citing = claims.iter().map(|c| c.path.clone()).collect();
+        claims.retain(|c| !c.names.is_empty());
         Ok(Self {
-            claims: found::all(root),
+            citing,
+            claims,
             index: load_map(&root.join(INDEX))?,
             store: load_map(&root.join(BLOCKS))?,
         })
@@ -153,7 +160,7 @@ impl World {
         let was = self.index.clone();
         self.index
             .retain(|k, _| self.claims.iter().any(|c| &c.key == k));
-        let found = self.claims.iter().map(|c| c.path.as_str()).collect();
+        let found = self.citing.iter().map(String::as_str).collect();
         keep_unread(root, &found, &was, &mut self.index, MARK, &[], o)?;
         if let Some(b) = blocks.and_then(Value::as_object) {
             self.store.extend(b.clone());

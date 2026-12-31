@@ -2,6 +2,7 @@
 // changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the rest cleared; a judging bundle holding the
 // ident's files and no question file; a `NEEDS-RESEARCH` reply refused; another index unchanged by a process round.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use karo_gate_core::Reply;
@@ -330,7 +331,8 @@ fn each_kind_of_file_cites_from_its_own_unit() {
         "// {P} GUESS\n\n// {P} NONE\n// {P} NONE\npub fn f() {{}}\n\n// {P}\npub fn g() {{}}\n"
     );
     let md_head = format!("<!-- {P} NONE -->\n# Top\n");
-    let claims = |path: &str, text: &str| super::found::of_file(&root, path, text);
+    let claims =
+        |path: &str, text: &str| super::found::of_file(&root, path, text, &BTreeMap::new());
     let doc = claims("docs/w.md", &md);
     assert_eq!(doc[0].key, "docs/w.md::Waits#SLOW_RULE+GUESS");
     assert!(doc[0].text.contains("Still waits.") && !doc[0].text.contains("Other."));
@@ -361,7 +363,7 @@ fn each_kind_of_file_cites_from_its_own_unit() {
         claims("scripts/lone.sh", &lone)[0].unit,
         &*format!("# {P} NONE")
     );
-    assert!(super::found::of_file(&root, "x.json", "").is_empty());
+    assert!(super::found::of_file(&root, "x.json", "", &BTreeMap::new()).is_empty());
 }
 
 #[test]
@@ -419,7 +421,7 @@ fn a_backticked_ident_is_still_cited() {
 fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
     let root = world("process-impl");
     let rs = format!("pub struct S;\n\nimpl S {{\n    // {P} NONE\n    pub fn h() {{}}\n\n    pub fn k() {{}}\n}}\n");
-    let got = super::found::of_file(&root, "rust/gate/src/s.rs", &rs);
+    let got = super::found::of_file(&root, "rust/gate/src/s.rs", &rs, &BTreeMap::new());
     assert!(!got[0].text.contains("impl S"), "{}", got[0].text);
     assert!(got[0].text.contains("pub fn h()") && !got[0].text.contains("pub fn k()"));
     assert!(super::cite::of("docs/p.md", &format!("<!-- {P} <IDENT> -->\n")).is_empty());
@@ -506,6 +508,7 @@ fn a_bundle_says_where_a_cited_ident_has_no_files_and_a_fresh_report_judges_none
 }
 
 mod converted;
+mod elsewhere;
 mod ident;
 mod layouts;
 mod summary;

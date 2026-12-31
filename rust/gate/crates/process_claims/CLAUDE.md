@@ -9,6 +9,7 @@ here names that one.
 |---|---|
 | `process.rs` | a command's flags and body, a verdict line refused |
 | `process/cite.rs` | how a citation is written and read, for `check process-idents` too; `process/each.rs` reads many files side by side |
+| `process/elsewhere.rs` | the decisions another project holds, which are cited here and are no claim |
 | `process/found.rs`, `process/owed.rs` | the unit a citation sits in and its fingerprint; why it is owed a check |
 | `process/bundles.rs` | what the triage and the judging agent are given |
 | `process/merge.rs` | a claims index and its store merged by key, for the landing's carry |

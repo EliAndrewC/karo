@@ -2,15 +2,16 @@
 // `.settings/project/decisions-elsewhere.json`, `{"<project>": {"<IDENT>": ["<rule>", ...]}}`. A citation of one passes though no
 // directory of `docs/process/` holds it, and a test may state one of its rules. A committed list and no look into the other
 // project's tree: the check answers the same wherever that tree stands, and in whatever state.
+// The claims read the same list (`process_claims`).
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
+pub(super) use karo_gate_process_claims::process::elsewhere::{listed, LIST};
+
 use super::DIR;
 use crate::checks::process_coverage::ledger::ident_form;
-
-pub(super) const LIST: &str = ".settings/project/decisions-elsewhere.json";
 
 // Each listed ident with its rules.
 pub(super) struct Elsewhere(BTreeMap<String, Vec<String>>);
@@ -35,8 +36,8 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> Elsewhere {
     let Ok(text) = std::fs::read_to_string(root.join(LIST)) else {
         return Elsewhere(all);
     };
-    match serde_json::from_str::<BTreeMap<String, BTreeMap<String, Vec<String>>>>(&text) {
-        Ok(projects) => all.extend(projects.into_values().flatten()),
+    match listed(&text) {
+        Ok(found) => all = found,
         Err(e) => problems.push(format!(
             "{LIST} is not of its form ({e}) - write {{\"<project>\": {{\"<IDENT>\": [\"<rule>\"]}}}}"
         )),

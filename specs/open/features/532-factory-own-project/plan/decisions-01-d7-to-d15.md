@@ -21,13 +21,7 @@ the running build (T33), which the map project's own small Makefile and hook set
 from a tree without `scripts/gates/builder-green.sh` was asked for no green, and that script leaves too, so S2837 made the running build ask for it itself, before the move. `karo` and the maps are then
 worked in turns, as T42's setting says, until T31 works both at once and T32 keeps their promotions apart.
 
-<!-- plan-archive: T14 to T19 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
-### D11 Documents: programs mended, the rest left (T28; FR-019)
-
-A page that a program writes lists only what is on its own side; T28 sees to it after the move. A page written by hand is reworded when it is next changed after the move, by whoever
-changes it; T29, the first of 15 to 26 tasks (GUESS) for these, is withdrawn. Records are left as they are. Both are exceptions the spec states under
-stage 3. A reader from another project has `docs/process/for-other-projects.md` (T45), in this repository, which is public already.
-
+<!-- plan-archive: T14 to T28 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
 ### D12 Python is proved by a sample that a command can make again (T13, T35 to T37, T54 to T59; FR-027, FR-028)
 
 The sample's files stand in `tests/sample-project/`, and a command makes its repository in the container, with a bare one as its origin, so a
