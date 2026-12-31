@@ -29,9 +29,11 @@ pub fn re(pattern: &str) -> fancy_regex::Regex {
 #[must_use]
 pub fn sharing() -> impl Fn() + Send + Sync {
     #[cfg(any(test, feature = "testkit"))]
-    return karo_os::testkit::git::sharing();
-    #[cfg(not(any(test, feature = "testkit")))]
-    || ()
+    let share = karo_os::testkit::git::sharing();
+    move || {
+        #[cfg(any(test, feature = "testkit"))]
+        share();
+    }
 }
 
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind

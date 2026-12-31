@@ -29,7 +29,10 @@ fn a_forbidden_name_or_another_sessions_clone_is_refused() {
     let got = w.edit("s", &w.titled("gm-assistant"), &a);
     assert!(refused(&got, "has no distinct name"), "{got:?}");
     assert!(
-        refused(&got, "(CLAUDE.md 'Worktrees' - forbidden clone names)"),
+        refused(
+            &got,
+            "(docs/instructions/main-session.md 'Worktrees' - forbidden clone names)"
+        ),
         "{got:?}"
     );
     let gm = w.main.join(".clones/gm-assistant");
@@ -37,7 +40,10 @@ fn a_forbidden_name_or_another_sessions_clone_is_refused() {
     let got = w.edit("s", "", &gm.join("a.txt"));
     assert!(refused(&got, "is a FORBIDDEN clone name (a repository's name, not a session). Work in .clones/<your-session-name>."), "{got:?}");
     assert!(
-        refused(&got, "(CLAUDE.md 'Worktrees' - forbidden clone names)"),
+        refused(
+            &got,
+            "(docs/instructions/main-session.md 'Worktrees' - forbidden clone names)"
+        ),
         "{got:?}"
     );
     assert!(refused(
@@ -47,7 +53,10 @@ fn a_forbidden_name_or_another_sessions_clone_is_refused() {
     let got = w.edit("s", &w.titled("other"), &a);
     assert!(refused(&got, "this session's clone is"), "{got:?}");
     assert!(
-        refused(&got, "(CLAUDE.md 'Worktrees' - name-routing guard)"),
+        refused(
+            &got,
+            "(docs/instructions/main-session.md 'Worktrees' - name-routing guard)"
+        ),
         "{got:?}"
     );
 }

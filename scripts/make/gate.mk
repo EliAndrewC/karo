@@ -273,7 +273,7 @@ guard:           ## [static] {internal} refuse to run in main's tree - main is t
 	main=$$(KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 "$$g" layout main-checkout 2>/dev/null); \
 	if [ "$$top" = "$$main" ]; then \
 	    echo "ERROR: this ran from the MAIN tree ($$top). Main is the integration point, never a workspace."; \
-	    echo "Check CLAUDE.md, section 'Worktrees' (reload CLAUDE.md if it has fallen out of your context"; \
+	    echo "Check docs/instructions/main-session.md, section 'Worktrees' (reload it if it has fallen out of your context"; \
 	    echo "window): work in your tree under /karo/.worktrees/<role> - the coordinator's, or the pool tree your"; \
 	    echo "brief names - and run this same command there. (GM override: KARO_ALLOW_MAIN=1)"; \
 	    exit 1; \

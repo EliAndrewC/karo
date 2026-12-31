@@ -367,7 +367,7 @@ fn a_tree_another_live_session_claims_is_refused() {
         &got,
         "already occupied by another live session (them)"
     ));
-    let section = "(CLAUDE.md 'Worktrees' - claim backstop)";
+    let section = "(docs/instructions/main-session.md 'Worktrees' - claim backstop)";
     assert!(refused(&got, section), "{got:?}");
     let (here, nowhere) = (
         Sessions::read(&w.sessions),

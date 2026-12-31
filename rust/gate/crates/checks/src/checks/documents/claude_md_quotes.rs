@@ -1,5 +1,5 @@
-// Every phrase that a guard, a script, an agent file, the settings or the Makefile quotes from a CLAUDE.md is still in that CLAUDE.md. The
-// gate's own crates (`rust/gate/`) are not read.
+// Every phrase that a guard, a script, an agent file, the settings or the Makefile quotes from a CLAUDE.md, or from the main session's own
+// page of instructions, is still in that file. The gate's own crates (`rust/gate/`) are not read.
 //
 // CLAUDE.md is kept to a core that is always loaded and an index, its detail moved into topic documents, so a section can leave it while a
 // refusal still sends a session to `CLAUDE.md "Session clones"`. The session would then look for a section that is not there.
@@ -8,14 +8,14 @@ use std::path::{Path, PathBuf};
 
 use super::{files_in, files_under, re, read, rel};
 
-const QUOTE: &str =
-    r#"((?:[\w./-]+/)?CLAUDE\.md)`?[,:]?\s*(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
-static NESTED: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
+const QUOTE: &str = r#"((?:[\w./-]+/)?CLAUDE\.md|docs/instructions/main-session\.md)`?[,:]?\s*(?:section\s+)?(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
+static NESTED: karo_project::Kept<[&str; 5]> = karo_project::Kept::new(|| {
     [
         "research/CLAUDE.md",
         "tests/CLAUDE.md",
         karo_text::data_dir::path("CLAUDE.md"),
         "scripts/CLAUDE.md",
+        "docs/instructions/main-session.md",
     ]
 });
 
@@ -131,5 +131,30 @@ mod tests {
         assert!(said[0].starts_with("rust/guard/session/src/b.rs: "));
         assert!(said[1].starts_with("scripts/make/x.mk: CLAUDE.md 'The worktrees'"));
         assert_eq!(said[2..], ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
+    }
+
+    // Catches a section that leaves the main session's page while a refusal still sends its reader there, in the guards' form and in the
+    // Makefile's `<file>, section '<name>'`.
+    #[test]
+    fn a_quote_of_the_main_sessions_page_is_held_to_that_page() {
+        let dir = crate::checks::scratch("claude-md-quotes-main-session");
+        let put = |name: &str, text: &str| crate::checks::tests::put(&dir, name, text);
+        let page = "docs/instructions/main-session.md";
+        put("rust/guard/a.rs", &format!("// ({page} 'Worktrees' - x)\n"));
+        put(
+            "Makefile",
+            &format!("# Check {page}, section 'Worktrees'\n"),
+        );
+        put("CLAUDE.md", "# Project\n");
+        put(page, "## Worktrees\n");
+        assert_eq!(quotes(&dir).len(), 2);
+        assert_eq!(unresolved(&dir), Vec::<String>::new());
+        put("CLAUDE.md", "## Worktrees\n");
+        put(page, "# The session\n");
+        let said = unresolved(&dir);
+        assert_eq!(said.len(), 2);
+        assert!(said
+            .iter()
+            .all(|s| s.contains(&format!(": {page} 'Worktrees' - "))));
     }
 }

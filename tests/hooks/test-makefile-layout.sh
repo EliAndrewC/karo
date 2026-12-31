@@ -2,7 +2,7 @@
 # Tests for the Makefile's two recipes that read the layout resolver (feature 476 T54, step 11 unit R-S1, the twin of 463 T069's S1):
 #   guard: refuses a make run in the main checkout - the tree `karo-gate.sh layout main-checkout` names - and nowhere else; the
 #   old shape's arms (a tree holding .clones/ is main, a path under .clones/ never is) are gone, and its refusal sends the reader to
-#   CLAUDE.md's 'Worktrees', the section CLAUDE.md now heads, never 'Session clones'.
+#   docs/instructions/main-session.md's 'Worktrees', where that section stands, never 'Session clones'.
 #   builder-done: the switch record's home and the coordinator's tree from `layout switch-home` and `layout coordinator`; with no
 #   answer it is refused naming the fix, where it once fell back to the common directory's parent (the old shape's switch home).
 # And make tiers (495 T35): a read of the knobs is asked unbuilt of the tools' kept build, a set of one as before.
@@ -54,11 +54,11 @@ g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/.settings"
 run() { local d=$1; shift; OUT=$(cd "$d" && make --no-print-directory "$@" 2>&1); RC=$?; }
 answer() { echo "$1" > "$T/rc"; rm -f "$T/calls"; }
 
-echo "case 1: make guard in the main checkout - refused, sent to CLAUDE.md's 'Worktrees'"
+echo "case 1: make guard in the main checkout - refused, sent to docs/instructions/main-session.md's 'Worktrees'"
 answer 0; run "$M" guard
 ok "refused: exit nonzero" '[ "$RC" != 0 ]'
 ok "names the main tree" 'case $OUT in *"ran from the MAIN tree ($M)"*) true ;; *) false ;; esac'
-ok "sends the reader to CLAUDE.md, section 'Worktrees'" 'case $OUT in *"CLAUDE.md, section '"'"'Worktrees'"'"'"*) true ;; *) false ;; esac'
+ok "sends the reader to docs/instructions/main-session.md, section 'Worktrees'" 'case $OUT in *"docs/instructions/main-session.md, section '"'"'Worktrees'"'"'"*) true ;; *) false ;; esac'
 ok "never to 'Session clones' or a .clones/ workspace" 'case $OUT in *"Session clones"* | *".clones/"*) false ;; *) true ;; esac'
 ok "names where work runs, a tree under .worktrees/" 'case $OUT in *"/karo/.worktrees/"*) true ;; *) false ;; esac'
 

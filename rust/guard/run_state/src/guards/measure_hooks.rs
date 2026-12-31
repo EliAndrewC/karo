@@ -451,7 +451,7 @@ Do this instead:
  - You already know what the measurement will say. Work from the LIST, not from the run: write the whole
    batch of tests or fixes in one go.
  - Between edits run `make quick` (or `make rust-test CRATE=...`) - free, and it catches a broken test at once.
- - Measure ONCE when the batch is done. `CLAUDE.md`: \"Iterate on ONE artifact; run the full test bed exactly
+ - Measure ONCE when the batch is done. `docs/process/iteration-loop.md`: \"Iterate on the motivating artifact; run the full test bed exactly
    once, at the end.\"
 
 (Escape: put MEASURE_OK in the command with a reason - a re-run after fixing a red the measurement itself

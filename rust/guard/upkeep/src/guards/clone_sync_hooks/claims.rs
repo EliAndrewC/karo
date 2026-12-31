@@ -155,7 +155,7 @@ pub(super) fn misrouted(
         cx.block("forbidden-name-unnamed", clone);
         return Some(Answer::Refuse(format!(
             "BLOCKED: this session has no distinct name - it resolves to the FORBIDDEN '.clones/{}' (a repository's name, not a session \
-workspace). Ask the GM to /rename this session to something distinct, then work in .clones/<that-name>.   (CLAUDE.md 'Worktrees' - \
+workspace). Ask the GM to /rename this session to something distinct, then work in .clones/<that-name>.   (docs/instructions/main-session.md 'Worktrees' - \
 forbidden clone names)",
             base(c)
         )));
@@ -167,7 +167,7 @@ forbidden clone names)",
             .unwrap_or_default();
         return Some(Answer::Refuse(format!(
             "BLOCKED: '.clones/{}' is a FORBIDDEN clone name (a repository's name, not a session). Work in .clones/<your-session-name>{resolves}. \
-  (CLAUDE.md 'Worktrees' - forbidden clone names)",
+  (docs/instructions/main-session.md 'Worktrees' - forbidden clone names)",
             base(clone)
         )));
     }
@@ -178,7 +178,7 @@ forbidden clone names)",
             "BLOCKED: this session's clone is {c} (resolved from its session name); the edit targets {}. Two sessions must never share a \
 working tree. Work in {c} - if it does not exist: git clone {m} {c} && cd {c} && git config user.name \
 \"$(git -C {m} config user.name)\" && git config user.email \"$(git -C {m} config user.email)\" && scripts/sync-with-main.sh sync-in   \
-(CLAUDE.md 'Worktrees' - name-routing guard)",
+(docs/instructions/main-session.md 'Worktrees' - name-routing guard)",
             clone.display()
         )));
     }
@@ -186,7 +186,7 @@ working tree. Work in {c} - if it does not exist: git clone {m} {c} && cd {c} &&
     cx.block("live-claim", clone);
     Some(Answer::Refuse(format!(
         "BLOCKED: {} is already occupied by another live session ({other}) - two sessions must not share a working tree. Ask the GM to /rename \
-one session distinctly and use its own clone.   (CLAUDE.md 'Worktrees' - claim backstop)",
+one session distinctly and use its own clone.   (docs/instructions/main-session.md 'Worktrees' - claim backstop)",
         clone.display()
     )))
 }

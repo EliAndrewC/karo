@@ -59,7 +59,7 @@ pub(crate) fn verdict(cmd: &str, cwd: Option<&str>, escaped: bool) -> Option<Bro
 
 const FORCE_PUSH: &str = "BLOCKED: git push --force.
 
-CLAUDE.md calls this \"the one thing that overwrites other sessions' work\", and that is literal. The
+docs/process/worktrees/part-3.md calls this \"the one thing that overwrites other sessions' work\", and that is literal. The
 GM runs several sessions at once, each in its own worktree, all pushing to one main. A force push does
 not lose YOUR work - it loses SOMEBODY ELSE'S, silently, and the person who discovers it is not the
 person who did it.
@@ -73,7 +73,7 @@ If a push is being refused and merging looks wrong, that is worth raising with t
 overwriting. There is deliberately no escape hatch here: \"never\" stops meaning never the moment one
 exists.
 
-(rust/guard/tree_rules/src/guards/repo_safety_hooks.rs; CLAUDE.md \"Worktrees\")";
+(rust/guard/tree_rules/src/guards/repo_safety_hooks.rs; docs/instructions/main-session.md \"Worktrees\")";
 
 const HISTORY: &str =
     "BLOCKED: a history rewrite (rebase, pull --rebase, merge --squash, or commit --amend).
