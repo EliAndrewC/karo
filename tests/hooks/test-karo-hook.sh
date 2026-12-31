@@ -33,6 +33,7 @@ mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/karo-gate.sh proje
 mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"; ln -s r.rs "$C/rust/l.rs"
 mapfile -t OUTSIDE < <(grep -oP 'TOOLS_OUTSIDE\+=\("\$1/\K[^"]+' "$ROOT/scripts/hooks/lib/tool-command.sh")  # what the tools' crates compile in from outside `rust/`
 for f in "${OUTSIDE[@]}"; do mkdir -p "$C/${f%/*}"; echo in > "$C/$f"; done
+printf '[engines]\nhamlet = "rust/phases l7r_phases hamlet"\n' > "$C/.settings/project/names.toml"  # the engine the launchers are asked for below
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
 stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }

@@ -10,8 +10,8 @@ use serde_json::json;
 use super::{handed, World, DEVELOP, STAGING, WORK};
 use crate::run::bare::fake;
 
-// Each check of the promotion a stand-in that passes and says its name.
-const MAKEFILE: &str = "Makefile: ;\n%:\n\t@echo ran $@\n";
+// Each check of the promotion a stand-in that passes and says its name, the tests' own with the answer a project's test command gives.
+const MAKEFILE: &str = "Makefile: ;\n%:\n\t@echo ran $@\nrust-changed rust-test:\n\t@echo ran $@; printf 'answer: test passed\\trust/x\\nanswer: test done 1\\n'\n";
 
 // `file` committed on `branch`'s tip and `branch` moved to it.
 fn commit(w: &World, branch: &str, file: &str, text: &str) -> String {

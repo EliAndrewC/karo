@@ -45,7 +45,7 @@
 # `tool-command.sh`, beside this file.
 
 # what the shared tools are built from, from the tree's root: `karo-gate.sh`'s SOURCES and GUARD_SRC for `karo-gate`, the widest of the three
-TOOLS_SOURCES=(rust/gate rust/guard scripts/container/sccache.pin .settings/project/names.toml rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
+TOOLS_SOURCES=(rust/gate rust/guard scripts/container/sccache.pin .settings/project/names.toml .settings/project/push.toml rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
 # A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
 # same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
