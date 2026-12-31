@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 use super::super::landed::{args, landed};
 use super::{
     asking, clock, earliest, is_minor, left_to_agent, line, next, over, scatter, stands, without,
-    words, Stands, FIGURES, KIND, MINOR, PAST, READ_AT, WORKS,
+    words, Stands, FIGURES, KIND, LOOKS, MINOR, PAST, READ_AT, SMALL, WORKS,
 };
 use crate::checks::{git_text, Outcome};
 
@@ -61,6 +61,19 @@ pub(super) struct Standing {
 impl Standing {
     fn is(&self, v: &Value) -> bool {
         same(v, &self.trigger)
+    }
+
+    // Whether its looks are over. Where an agent alone reads its figures, a third look is left while the second is unanswered, or let a miss
+    // go as too small for a task.
+    fn over(&self) -> bool {
+        let newest = recorded(&self.ident, &self.records)
+            .filter(|r| self.is(r))
+            .last();
+        let asked = newest.is_some_and(|r| {
+            let open = |n: &str| ["unjudged", SMALL].contains(&words(&r["figures"][n], "stands"));
+            FIGURES.into_iter().any(open)
+        });
+        over(&self.trigger, self.last) && (self.last >= LOOKS.len() || !asked)
     }
 
     fn path(&self, file: &str) -> String {
@@ -185,7 +198,7 @@ impl World<'_> {
 
     // The look of `one` that is due, and the tasks landed since its start.
     pub(super) fn due(&self, one: &Standing) -> Option<(usize, usize)> {
-        if is_minor(&one.trigger) || over(&one.trigger, one.last) {
+        if is_minor(&one.trigger) || one.over() {
             return None;
         }
         let (start, tip) = one.start.as_ref()?;
@@ -339,8 +352,11 @@ impl World<'_> {
                 }
             }
             row["stands"] = json!(format!("{how:?}").to_lowercase());
-            // read already, at its only look
-            let had = |r: &Value| r["figures"][name]["read"].is_string();
+            // read already, and its miss not let go as too small
+            let had = |r: &Value| {
+                let f = &r["figures"][name];
+                f["read"].is_string() && f["stands"] != SMALL
+            };
             if left_to_agent(f) && settled.iter().any(had) {
                 row["stands"] = json!("over");
             }
@@ -421,6 +437,10 @@ impl World<'_> {
         } else {
             format!("{}; the figure: {by_hand}", words(row, "how"))
         };
+        let cost = match words(&row["worth"], "cost") {
+            "" => String::new(),
+            c => format!("; what it costs: {c}"),
+        };
         let past = match words(of, PAST) {
             "" => String::new(),
             p => format!("; of past cases it was to have {p}"),
@@ -430,7 +450,7 @@ impl World<'_> {
             load => format!(". {}", load.trim_end_matches('.')),
         };
         let note = format!(
-            "look {n} at {task}: its figure `{name}` {said} ({from}){before}{past}{beside}{load}"
+            "look {n} at {task}: its figure `{name}` {said} ({from}){before}{cost}{past}{beside}{load}"
         )
         .replace('\n', " ");
         let mark = format!("look {task} {rule} {name}");
@@ -481,9 +501,10 @@ impl World<'_> {
                 let own = bare(&one.ident, record);
                 edit(one.path(RECORDS), &|had| format!("{had}{own}\n"));
             }
-            let look = record.and_then(|r| r["look"].as_u64()).unwrap_or(0);
+            let last = record.is_some_and(|r| r["look"].as_u64() >= Some(LOOKS.len() as u64));
             let t = &one.trigger;
-            if record.is_none() || is_minor(t) || over(t, usize::try_from(look).unwrap_or(0)) {
+            // one whose second look is an agent's to answer goes once it is answered
+            if record.is_none() || is_minor(t) || last {
                 let rule = words(t, "rule");
                 let (task, rule) = (words(t, "task"), rule.rsplit('.').next().unwrap_or(rule));
                 edit(one.path("ident.json"), &|had| {
@@ -614,7 +635,7 @@ pub fn take(w: &World) -> Result<String, String> {
     // one whose figures an agent read already, from when each was looked at up to three times
     let done: Vec<&Standing> = all
         .iter()
-        .filter(|o| !is_minor(&o.trigger) && over(&o.trigger, o.last))
+        .filter(|o| !is_minor(&o.trigger) && o.over())
         .collect();
     for one in &all {
         if let (true, Some((start, _))) = (is_minor(&one.trigger), &one.start) {

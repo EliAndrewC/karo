@@ -31,8 +31,14 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
     that stands files a task, and undoes nothing; `chance` and `other` file none. One the agents leave unanswered is filed as it is, and so is
     a command with no number that they could not count. A later look leaves an unchecked miss waiting, and damage is asked about first. One
     marked `ongoing` at twice its line is put first, and logged with no wake.
+  - A miss that stands is asked four things more in the same answer, each with its evidence: is it of a kind that is always a task (work lost, a
+    wrong result nobody saw, a guard that refuses what is right again and again, a check that cannot run); does it still happen (three times
+    or more, and of late); does a week of it cost more than its mend (some 2.20 dollars and 8 minutes); is its line too strict (GUESSES). One not
+    worth a task is `small`: it files none, its answers stay in the record, and the change's next look asks anew (after the last look none does). A line too strict is
+    put right in the trigger by the tool. With an answer left out, the task is filed.
   - A figure that no command can print says why (`no_command`), or its hand-in is refused. An agent reads it once, at the second look, and asks
-    the same four questions where it is past its line. A change whose three figures are all such has that look alone.
+    the same questions where it is past its line. A change whose three figures are all such has that look alone, unless it let a miss go as
+    `small` or was never answered.
   - A change of wording, a message or a document alone (GUESS) says `minor` and why, in place of figures, and gets no look. One that calls
     itself a document and changes anything else is refused at its hand-in.
   - A figure in words that nobody could read, or that had nothing to count, ends there: the record says so, and no task is filed.

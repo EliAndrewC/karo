@@ -39,7 +39,7 @@ for line in rows.splitlines():
     r = json.loads(line)
     for f in r.get("figures", {}).values():
         when = f.get("read") or r["utc"]
-        if f.get("stands") in ("missed", "damage") and FROM <= when < TO:
+        if f.get("stands") in ("missed", "damage", "small") and FROM <= when < TO:
             misses[when[:10]] += 1
 for key in sorted(runs):
     print(f"{key[0]} {key[1]}: {runs[key]} agents, {total[key] / 1e6:.2f} M tokens, {new[key] / 1e6:.2f} M new")

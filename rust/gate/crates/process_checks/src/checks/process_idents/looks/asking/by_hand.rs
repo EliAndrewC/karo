@@ -6,7 +6,8 @@
 // A few changes are asked about at a time, one asking after the other: damage first, then the other misses, then the rest, each
 // the longest looked at first. Of a figure in words the newest look alone is read; a command's miss is checked though a later look was taken. What is found
 // is written into the look's own record. A miss that stands files a task, and so does a command that gave no number where the agent had none
-// either: nobody would hear of it otherwise. A figure in words that nobody could read ends there and files none.
+// either: nobody would hear of it otherwise. A figure in words that nobody could read ends there and files none. Nor does a true miss that is
+// not worth its mend (`by_hand/worth.rs`).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 
 use std::fmt::Write as _;
@@ -17,10 +18,12 @@ use serde_json::{json, Value};
 
 use super::super::kept::{self, moved, ASKED, ENDED, IDLE, READ};
 use super::super::take::{rows, utc, World, RECORDS};
-use super::super::{left_to_agent, line, words, FIGURES, READ_AT};
+use super::super::{left_to_agent, line, words, FIGURES, READ_AT, SMALL};
 use super::page::{every, since, title};
 use super::{count, day_of, failing, keep, open, why};
 use crate::checks::process_idents::DIR;
+
+mod worth;
 
 // How many changes one agent is given.
 // PROCESS: GUESS
@@ -207,6 +210,9 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
         NOTHING => NOTHING,
         CHANCE => CHANCE,
         OTHER => OTHER,
+        SMALL if worth::answered(a) => SMALL,
+        // let go with no evidence: the miss it was found to be
+        SMALL => "missed",
         "cannottell" if excusable(&f) => "cannottell",
         _ => UNREAD,
     };
@@ -233,6 +239,9 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
     if a["checks"].is_object() {
         f["checks"] = a["checks"].clone();
     }
+    if a["worth"].is_object() {
+        f["worth"] = a["worth"].clone();
+    }
     if ["missed", "damage"].contains(&stands.as_str()) || (by_command && stands == UNREAD) {
         let look = usize::try_from(count(r, "look")).unwrap_or(0);
         w.missed(r, (look, name), &f, stands == "damage")?;
@@ -240,7 +249,7 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
     Ok(f)
 }
 
-// The figures of `looks` written into their records on `staging`, every other line as it was.
+// The figures of `looks` written into their records on `staging`, every other line as it was, and a line found too strict into its trigger.
 fn write(w: &World, looks: &[Value]) -> Result<(), String> {
     let staging = karo_os::work_base::handed_in(w.tree);
     let mut files: Vec<(String, String)> = Vec::new();
@@ -266,6 +275,16 @@ fn write(w: &World, looks: &[Value]) -> Result<(), String> {
             format!("{own}\n")
         };
         files[at].1 = files[at].1.lines().map(line).collect();
+        let path = format!("{DIR}/{ident}/ident.json");
+        let at = files.iter().position(|(p, _)| *p == path);
+        let had = at.map_or_else(|| w.at(staging, &path), |i| files[i].1.clone());
+        let now = worth::lines_put_right(had.clone(), r, (words(r, "task"), rule));
+        if now != had {
+            match at {
+                Some(i) => files[i].1 = now,
+                None => files.push((path, now)),
+            }
+        }
     }
     let names: Vec<String> = looks
         .iter()
@@ -341,6 +360,7 @@ A figure past its line, of either kind, is a miss only when these four are answe
 4. `cause`: is it the change's doing? Where something else plainly put it there, such as an outage or another change, answer `other` and name it.
    A figure that was to fall and did not is the change's.
 
+{}
 - The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `karo-lane/`.
 - Count only what happened after the change reached `develop`, at the time given. A time in the figure's words, such as \"over the last 7 days\",
   never reaches back past it: count from the landing or from that time's start, whichever is later. What came before is only what the count is
@@ -350,7 +370,7 @@ A figure past its line, of either kind, is a miss only when these four are answe
   before that, named in `how`. `~/.cache/l7r-tools/running.log` has a line a move, with its time, the commit left and the commit taken; for a time
   before its first line, find in `build.log` beside it the first `develop's <commit> is the tools' build` whose commit holds the change: they
   moved shortly before the time in the `building` line after it. Where neither log says, count the case.
-- This is the only time a figure that no command prints is read. Judge what has come since the landing, or answer `nothing` where no occasion did.
+- This is the only time a figure that no command prints is read, but for one you answer `small`. Judge what has come since the landing, or answer `nothing` where no occasion did.
 - A change with `Later changes to its rule` below was followed by them. Where a count is past its line, look whether one of them set out to mend the
   trouble that the figure counts: read its task, for a title may not say. If one did, count from the time the last such change reached `develop`:
   that count is `value` and is judged, and `how` names the change and the count from before it. One made for something else moves nothing, and
@@ -365,13 +385,16 @@ A figure past its line, of either kind, is a miss only when these four are answe
 Your last message is one line of JSON for each figure and nothing else, `task`, `rule` and `figure` as they stand below:
 
     {{\"task\": \"S1\", \"rule\": \"SOME_DECISION.some_rule\", \"figure\": \"works\", \"stands\": \"good\", \"value\": 0, \"how\": \"<the command, or the files and what was counted in them>\"}}
-    {{\"task\": \"S2\", \"rule\": \"SOME_DECISION.some_rule\", \"figure\": \"works\", \"stands\": \"missed\", \"value\": 4, \"how\": \"<...>\", \"checks\": {{\"count\": \"<a few words>\", \"chance\": \"<...>\", \"mended\": \"<...>\", \"cause\": \"<...>\"}}}}
+    {{\"task\": \"S2\", \"rule\": \"SOME_DECISION.some_rule\", \"figure\": \"works\", \"stands\": \"missed\", \"value\": 4, \"how\": \"<...>\", \"checks\": {{\"count\": \"<a few words>\", \"chance\": \"<...>\", \"mended\": \"<...>\", \"cause\": \"<...>\"}}, \"worth\": {{\"always\": \"<...>\", \"still\": \"<...>\", \"cost\": \"<...>\", \"line\": \"<...>\"}}}}
 
 `stands` is one of:
 
 - `good`: on the right side of its line, or its words give no line.
-- `missed`: past its line, and the miss stands after the four questions. `how` then names a case or two, and `checks` holds the four answers.
-- `far`: at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
+- `missed`: past its line, the miss stands after the first four questions, and it is worth a task by the four after them. `how` then names a
+  case or two, `checks` holds the first four answers and `worth` the others.
+- `far`: worth a task as `missed` is, and at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
+- `small`: a miss that stands, and is not worth a task. `how`, `checks` and `worth` as for `missed`, and `line_to` in `worth` where the line is
+  too strict. With one of the four answers of `worth` left out, a task is filed all the same.
 - `chance`, `other`: past its line, but settled by question 2 or question 4. `how` says what shows it.
 - `nothing`: no occasion for what it counts has come since the change: refusals of a check's edits, say, while no check ran. A 0 is then
   neither good nor a miss. Ask it of every 0. `how` names the log that shows the occasions, and the last one's time. Where one did come, judge the count.
@@ -380,7 +403,7 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 - `unread`: it could not be measured. `how` says why. `value` is null.
 
 ## The figures
-", w.tree.display(), w.common.display());
+", worth::questions(), w.tree.display(), w.common.display());
     for r in all {
         let (task, rule) = (words(r, "task"), words(r, "rule"));
         let ident = rule.split('.').next().unwrap_or_default();
@@ -452,8 +475,9 @@ pub fn counted(w: &World) -> String {
             })
             .sum()
     };
-    let read = standing(&["good", "missed", "damage", CHANCE, OTHER]);
+    let read = standing(&["good", "missed", "damage", CHANCE, OTHER, SMALL]);
     let nothing = standing(&[NOTHING]);
+    let small = standing(&[SMALL]);
     // of a command's misses, those an agent checked and those of them it let go
     let (mut checked, mut let_go) = (0, 0);
     for f in rows(&all).flat_map(|r| FIGURES.map(|n| r["figures"][n].clone())) {
@@ -463,7 +487,7 @@ pub fn counted(w: &World) -> String {
         }
     }
     format!(
-        "UNREAD {} READ {read} NOTHING {nothing} CHECKED {checked} LETGO {let_go}",
+        "UNREAD {} READ {read} NOTHING {nothing} CHECKED {checked} LETGO {let_go} SMALL {small}",
         late + failed
     )
 }

@@ -1,0 +1,65 @@
+S2152|small|held|line: 36 late of 1681 against none allowed
+S2401|small|held|still: one notice of 29
+S2432|small|held|cost: 1.0 second a task by S3241's reading, 41 to 100 before S2984
+S2468|small|held|still: one command
+S2469|small|held|still: two commits
+S2515|small|held|still: one row of 2026-12-24
+S2526|small|held|still: four refusals in one minute of 2026-12-28, none named since
+S2547|small|held|still: one row
+S2563|small|held|still: two builds, 112 seconds
+S2634|small|held|still: once, 2026-12-28
+S2741|small|held|still: one review of ten
+S2774|small|held|still: two sections
+S2777|small|held|cost: 15.3 processor seconds a look against 10
+S2794|small|held|still: two ways named by one reader, no case of either being used
+S2808|small|held|still: 1 of 46
+S2827|small|held|still: two
+S2846|small|held|still: 2 of about 99
+S2847|small|held|cost: 24 programs over in one test
+S2853|small|held|still: once
+S2959|small|held|still: one run
+S3001|small|held|cost: three lines in a test
+S3034|small|held|still: 1 of 88
+S3045|small|held|still: two wakes
+S3046|missed|held|still, cost: 137 follow-ups against 25, each some 2.20 dollars; this task takes its cause
+S3049|small|held|cost: one folder's name
+S3164|small|held|still: one tree
+S3165|small|held|line: 2 of 20 against 1
+S2752|small|listed|still: two batches of 2026-12-28, not read since
+S3237|small|listed|still: one place in the code, no wrong answer named
+S2575|small|listed|still: 16 rows, the last of 2026-12-28T09:05Z
+S2433|missed|listed|cost: 10 of 52 compiled again
+S3028|missed|listed|still: 7 rows on 2026-12-30
+S2364|small|listed|cost: two sentences, nobody named who was sent wrong
+S2765|missed|listed|cost: 28 of 251 sessions ran once more
+S2798|missed|listed|always: 279 figures nobody read
+S3023|missed|listed|still: 14 wakes and 3
+S2728|small|listed|cost: files in the wrong folder, no loss named
+S3041|missed|listed|cost: four promotion runs
+S2608|small|listed|cost: 1.4 processor seconds a run against 1
+S2805|missed|listed|cost: 0.6 minutes a task that nobody can mend
+S3025|missed|listed|always: 7 or 8 of 8 refusals wrong
+S2444|missed|listed|always: told wrongly 3 times of 25
+S2996|missed|listed|always: a scan that stands red, 17 lines
+S2997|missed|listed|always: a scan that stands red, 2 lines
+S2985|missed|listed|still: 11 and 19 on the last two days
+S2993|small|listed|cost: 31 names, no failed call named
+S3020|missed|listed|always: 28 lines the count does not see
+S2661|missed|listed|still: 40 broken pointers
+S3036|missed|listed|still: 6 problems, a check that stands red
+S2790|missed|listed|always: the command fails
+S2572|missed|listed|cost: 36 to 66 seconds in six tasks of seven
+S2694|missed|listed|cost: 101 of 128 reviews
+S2549|missed|listed|cost: 59% served against 80%, not read since S2984
+S2831|missed|listed|still: 42 and 22 a day, 120 blocks on 2026-12-31 by S3308
+S2384|small|listed|still: 2, 1 and 0 in the last three looks
+S2339|missed|listed|still: four tasks, and a refused tick
+S3138|small|listed|still: two reports
+S2500|missed|listed|cost: 11 processor seconds in each run
+S2579|missed|listed|still: 9 in a day
+S3242|missed|since|always: 9 programs that do not build
+S3288|missed|since|still: 5 notes wait on closed tasks
+S3289|small|since|line: half was a GUESS, and no loss is named
+S3302|small|since|still: two changes, both of 2026-12-28
+S3308|missed|since|still: 120 blocks in a day; the same trouble as S2831
+S3332|missed|since|cost: 9 of 11 waits; the same trouble as S2572

@@ -145,3 +145,16 @@
 - **Rejected**: an agent for each, or four over all: most were settled by a command or a commit that served many at once.
 - **Measurements**: `measurements/2026-12-31/s3241-follow-ups/results.md`.
 - **Reopens**: a task closed here filed again by a look for the same figure, or a kept one that its builder finds to be no fault, more than one in ten (GUESS).
+
+## A true miss becomes a task only where it is worth one (2026-12-31, S3341, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S3199, not enough because a question was missing: its four ask whether a miss is true, and none whether it
+  is worth its mend. S3241 then kept 64 true ones, and 27 of them were held as not worth building. **The cause**: whatever was found true was
+  filed, and what it costs was asked only afterwards, by hand.
+- **Taken**: the same agent answers four things more in the same reply, and a miss let go is `small`, kept in the record and asked anew at the
+  next look; a figure in words has a third look for that. The tool puts a line found too strict right in the trigger. An answer left out files the
+  task. The three times, 2.20 dollars and 8 minutes are GUESSES.
+- **Rejected**: a second agent for the four: the first has the cases open already.
+- **Rejected**: the closing of the held follow-ups on this replay: its reader had seen how they were sorted. A blind one is owed first.
+- **Measurements**: `measurements/2026-12-31/s3341-worth-replay/results.md`: 26 of 27 held ones let go, 23 of 32 listed ones kept, not blind.
+- **Reopens**: a blind replay that lets go more than 9 of the 32, or a `small` miss that a later look finds to have been worth a task.

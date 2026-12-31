@@ -291,9 +291,28 @@ fn only_one_look_where_no_command_counts() {
     assert!(stands().contains("T1") && !stands().contains("T2"));
     assert_eq!(records(&dir)[0]["minor"], "wording: one sentence");
     assert!(at(&dir, 72.0, "N 1").unwrap().contains("T1 look 2"));
-    assert!(!stands().contains("T1"));
-    let second = records(&dir)[1].clone();
+    // it stands while the agent has not answered
+    assert!(at(&dir, 73.0, "N 1").unwrap().contains("0 look(s) taken"));
+    assert!(stands().contains("T1"));
+    let mut second = records(&dir)[1].clone();
     assert!(second["passed_over"].is_null());
+    let mut answered = |how: &str| {
+        for name in FIGURES {
+            second["figures"][name]["stands"] = json!(how);
+            second["figures"][name]["read"] = json!("2026-12-04T02:00:00Z");
+        }
+        git(&dir, &["reset", "-q", "--hard", STAGING]);
+        put(&dir, RECORDS, &format!("{}\n{second}\n", records(&dir)[0]));
+        git(&dir, &["commit", "-qam", "answered"]);
+        git(&dir, &["update-ref", STAGING, "HEAD"]);
+    };
+    // so it does where a miss was let go as too small, and it is gone after any other answer
+    answered("small");
+    at(&dir, 74.0, "N 1").unwrap();
+    assert!(stands().contains("T1"));
+    answered("good");
+    at(&dir, 75.0, "N 1").unwrap();
+    assert!(!stands().contains("T1"));
     // one that had its second look when three were taken
     landed_later(&dir, &[read], "2026-12-05T00:00:00Z");
     assert!(stands().contains("T1"));

@@ -4,7 +4,8 @@
 //
 // A trigger names the `task` and the `rule` it serves, and three `figures`: `works`, `unbroken` (the change broke nothing else) and `used`.
 // A figure whose command holds its line costs no agent. One past its line is checked by an agent before a task is filed, and one that no command
-// prints is read by an agent once (`asking/by_hand.rs`). A change of words alone names no figure: it says `minor`, and gets no look.
+// prints is read by an agent once, and again only where its miss was let go as too small for a task (`asking/by_hand.rs`). A change of words
+// alone names no figure: it says `minor`, and gets no look.
 // `landed` names the commit where the change landed before its trigger was written: a fix made by hand, or an older change.
 
 use serde_json::Value;
@@ -59,7 +60,8 @@ fn left_to_agent(f: &Value) -> bool {
     words(f, "target").is_empty()
 }
 
-// Whether the trigger `t` has no look left once look `last` was taken: a figure that an agent reads is read once, at the second.
+// Whether the trigger `t` has no look left once look `last` was taken: a figure that an agent reads is read once, at the second, but for
+// what [`take::Standing`] still waits for.
 fn over(t: &Value, last: usize) -> bool {
     let by_agent = FIGURES.iter().all(|n| left_to_agent(&t["figures"][*n]));
     last >= LOOKS.len() || (by_agent && last >= READ_AT)
@@ -134,6 +136,9 @@ fn earliest(last: usize) -> Option<f64> {
     LOOKS.get(last).map(|(_, time)| *time)
 }
 
+// What a figure stands as whose miss is true and not worth a task (`asking/by_hand/worth.rs`): its change's next look asks anew.
+const SMALL: &str = "small";
+
 // How a figure stands at a look.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stands {
@@ -186,16 +191,30 @@ fn line(f: &Value) -> String {
     format!("{side} {}", f[side])
 }
 
-// `text`, an `ident.json`, with the `looks` trigger of `task` and `rule` cut out and every other byte as it was; none where it holds none.
-#[must_use]
-pub fn without(text: &str, task: &str, rule: &str) -> Option<String> {
+// Where the `looks` trigger of `task` and `rule` begins and ends in `text`, an `ident.json`, and the trigger.
+fn found(text: &str, task: &str, rule: &str) -> Option<(usize, usize, Value)> {
     let opens = text.match_indices('{').map(|(i, _)| i);
-    let (from, to) = opens.skip(1).find_map(|i| {
+    opens.skip(1).find_map(|i| {
         let mut all = serde_json::Deserializer::from_str(&text[i..]).into_iter::<Value>();
         let v = all.next()?.ok()?;
         let this = v["kind"] == KIND && words(&v, "task") == task && words(&v, "rule") == rule;
-        this.then(|| (i, i + all.byte_offset()))
-    })?;
+        this.then(|| (i, i + all.byte_offset(), v))
+    })
+}
+
+// `text`, an `ident.json`, with the `looks` trigger of `task` and `rule` changed by `put`, every other byte as it was; none where it holds no
+// such trigger or `put` changed nothing.
+fn edited(text: &str, task: &str, rule: &str, put: &dyn Fn(&mut Value)) -> Option<String> {
+    let (from, to, had) = found(text, task, rule)?;
+    let mut now = had.clone();
+    put(&mut now);
+    (now != had).then(|| format!("{}{now}{}", &text[..from], &text[to..]))
+}
+
+// `text`, an `ident.json`, with the `looks` trigger of `task` and `rule` cut out and every other byte as it was; none where it holds none.
+#[must_use]
+pub fn without(text: &str, task: &str, rule: &str) -> Option<String> {
+    let (from, to, _) = found(text, task, rule)?;
     let (before, after) = (text[..from].trim_end(), &text[to..]);
     // the comma that set it apart goes with it: the one before it, or the one after where it stood first
     Some(if let Some(kept) = before.strip_suffix(',') {

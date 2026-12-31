@@ -61,7 +61,7 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
         "- `works` (ongoing damage): the session: count works",
         "since 2026-12-01T00:00:00Z. Its card: `docs/process/SOME_RULE/CLAUDE.md`.",
         "never reaches back past it: count from the landing or from that time's start, whichever is later.",
-        "This is the only time a figure that no command prints is read.",
+        "This is the only time a figure that no command prints is read, but for one you answer `small`.",
         "2. `chance`: were there enough occasions",
         "A case that a build from before the change made is none of the change's",
         "`~/.cache/l7r-tools/running.log` has a line a move",
@@ -119,11 +119,11 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
     // the figure passed over is not counted as read, and its change stands unread
     assert_eq!(
         c.pass(72.6, &counted),
-        "UNREAD 2 READ 3 NOTHING 0 CHECKED 0 LETGO 0"
+        "UNREAD 2 READ 3 NOTHING 0 CHECKED 0 LETGO 0 SMALL 0"
     );
     assert_eq!(
         c.pass(300.0, &counted),
-        "UNREAD 0 READ 3 NOTHING 0 CHECKED 0 LETGO 0"
+        "UNREAD 0 READ 3 NOTHING 0 CHECKED 0 LETGO 0 SMALL 0"
     );
     assert!(count_line(c.dir.path())
         .stdout
@@ -140,7 +140,7 @@ fn a_figure_nobody_could_read_ends_and_files_nothing() {
     c.pass(72.0, &take).unwrap();
     assert_eq!(
         c.pass(121.0, &counted),
-        "UNREAD 1 READ 0 NOTHING 0 CHECKED 0 LETGO 0"
+        "UNREAD 1 READ 0 NOTHING 0 CHECKED 0 LETGO 0 SMALL 0"
     );
     c.pass(72.1, &pass).unwrap();
     let said = [
@@ -225,7 +225,7 @@ fn a_command_s_miss_is_checked_before_it_is_filed() {
     assert_eq!(std::fs::read_to_string(damage).unwrap().lines().count(), 1);
     assert_eq!(
         c.pass(72.4, &counted),
-        "UNREAD 0 READ 2 NOTHING 0 CHECKED 2 LETGO 1"
+        "UNREAD 0 READ 2 NOTHING 0 CHECKED 2 LETGO 1 SMALL 0"
     );
 
     let c = commanded("by-command-passed-over", "none");
