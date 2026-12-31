@@ -77,7 +77,7 @@ PKG=(-p karo_gate --bin karo-gate)
 # (`tools_outside`, ../hooks/lib/tool-command.sh: written out here and in the arms below, which source that file for nothing else)
 # (what the gate's crates build on outside these two folders is added where no area's program is run, below: S2822)
 SOURCES=("$TREE"/rust/gate "$TREE"/scripts/container/sccache.pin "$TREE"/.settings/project/names.toml)
-# the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
+# the guard crates, which every binary builds on but those whose arm empties this; walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/karo-rust"; PKG=(-p karo_gate_rustc --bin karo-rust)
@@ -125,6 +125,28 @@ fi
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07;
 # and the measurements, `measure agent-census` being one of the heavy commands, S2826)
 case ${1:-} in record|measure|page-session|arbiter|push-checks) export KARO_RECORD_PLACES_DIR=${KARO_RECORD_PLACES_DIR:-$real/.cache/karo-record-places} ;; esac
+# THE PROJECT'S DRAWING ENGINES (S3266): `[engines]` of `.settings/project/names.toml`, `<word> = "<folder> <package> <binary>"`.
+# engine_of <word> <tree>: ENGINE_FOLDER, ENGINE_PKG and ENGINE_BIN, false where <word> is none. The first table met is the list: <tree>'s,
+# else that of the tree this launcher stands in, else (a kept copy, which holds no settings) of the clone or checkout its build came from
+# or that checkout's coordinator. It starts no process: every call of the launcher asks it.
+engine_of() {
+  ENGINE_FOLDER= ENGINE_PKG= ENGINE_BIN=
+  [[ $1 =~ ^[a-z][a-z-]*$ ]] || return 1
+  local own=${HERE%/scripts/gates} clone= main= at text line
+  [ ! -r "$own/clone" ] || read -r clone < "$own/clone"
+  [ ! -r "$own/main-checkout" ] || read -r main < "$own/main-checkout"
+  for at in "$2" "$own" "$clone" "$main" "${main:+$main/.worktrees/coordinator}"; do
+    [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
+    text=$'\n'$(< "$at/.settings/project/names.toml")
+    [[ $text == *$'\n[engines]\n'* ]] || continue
+    text=${text#*$'\n[engines]'}; text=${text%%$'\n['*}
+    line=$'\n'$1' = "([^" ]+) ([^" ]+) ([^" ]+)"'
+    [[ $text =~ $line ]] || return 1
+    ENGINE_FOLDER=${BASH_REMATCH[1]} ENGINE_PKG=${BASH_REMATCH[2]} ENGINE_BIN=${BASH_REMATCH[3]}
+    return 0
+  done
+  return 1
+}
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
@@ -170,7 +192,7 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/karo-gate" ]; then
       l7r-browser:*) exec "$at/scripts/gates/karo-gate.sh" browser "$@" ;;
       l7r-embed:*) exec "$at/scripts/gates/karo-gate.sh" embed "$@" ;;
       *) [ -z "$FOLDER" ] || [ -n "$side" ] || exec "$at/scripts/gates/karo-gate.sh" project "$FOLDER" "$@" ;;&
-      karo-gate:building-maps|karo-gate:hamlet) $engine "$at/scripts/gates/karo-gate.sh" "$@" ;;
+      karo-gate:*) ! engine_of "${1:-}" "$at" || $engine "$at/scripts/gates/karo-gate.sh" "$@" ;;
     esac
     BIN=${side:-$TREE/${BIN##*/}}
     [ -z "${KARO_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
@@ -179,29 +201,20 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/karo-gate" ]; then
     exec "$BIN" "$@"
   fi
 fi
-# THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `building-maps <cmd>` runs `l7r-building-maps` (`rust/building_maps/`),
-# built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `karo-gate` nor
-# `karo-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
-if [ "${1:-}" = building-maps ]; then
-  shift; BIN="$TARGET/tool/l7r-building-maps"; PKG=(-p l7r_building_maps --bin l7r-building-maps)
+# A PROJECT'S DRAWING ENGINES ARE PROGRAMS OF THEIR OWN (feature 449 T168, T221): `<word> <args>`, a word of `[engines]` (`engine_of`,
+# above), runs its binary, built from its folder and what that builds on, so no build of `karo-gate` or of the guard compiles an engine's
+# crates; the generation cache asks by `KARO_GATE_PRINT_FRESH=1`, and the binary's GNU build id is the engine's id (470 T46).
+# GUARD_EDIT_OK: S3266 - one launcher arm for the engines a project lists, in place of an arm each; no refusal changed
+# (only as the first word: `rust <word> ...`, the Rust checks' counting runs, has shifted `rust` off above and is `karo-rust`'s)
+if [ "$BIN" = "$TARGET/tool/karo-gate" ] && engine_of "${1:-}" "$TREE"; then
+  shift; BIN="$TARGET/tool/$ENGINE_BIN"; PKG=(-p "$ENGINE_PKG" --bin "$ENGINE_BIN")
   # GUARD_EDIT_OK: S2822 - what it builds on is read from the manifests, as for a project's program: a list by hand missed a crate that moved
-  SOURCES=("$TREE"/rust/building_maps); . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" "${SOURCES[0]#"$TREE"/}"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
+  # (a guard crate it does not name is none of its sources, 462 T591: a guard edit left every live drawing's legend not current)
+  . "$HERE/../hooks/lib/tool-source.sh"
+  tools_closure "$TREE" "$ENGINE_FOLDER"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
   GUARD_SRC=()  # the guard crates it builds on are among them
 fi
-# THE HAMLET DRIVER AS AN ENGINE (feature 449 T221): `hamlet <spec>` runs `rust/phases`' `hamlet` binary built in the tool profile, so
-# the generation cache (`make map`) asks for it as it asks for `l7r-building-maps` - `KARO_GATE_PRINT_FRESH=1` builds it where stale and prints
-# its path, whose GNU build id is the hamlets' engine id. `make hamlet`, seeds and cohort run it here too (HAMLET_RUN, 470 T46).
-# GUARD_EDIT_OK: feature 449 T221 - a launcher arm for the hamlet driver, which the generation cache identifies by its built binary
-# (only as the first word: `rust hamlet ...`, the Rust checks' counting runs, has shifted `rust` off above and is `karo-rust`'s)
-if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/karo-gate" ]; then
-  shift; BIN="$TARGET/tool/hamlet"; PKG=(-p l7r_phases --bin hamlet)
-  # rust/phases names no path crate, so the walk is it and the workspace's files alone (462 T591): a guard edit, or a checkout moving
-  # rust/guard/shared, read every live hamlet not current while `make map` served it cached, its legend unknown until a redraw
-  SOURCES=("$TREE"/rust/phases)
-  GUARD_SRC=()
-fi
-if [ -n "$ENGINE" ] && [ ! -e "${SOURCES[0]}/Cargo.toml" ]; then echo "karo-gate: refused - $TREE has no ${SOURCES[0]#"$TREE"/}, so there is no engine '$ENGINE' to build" >&2; exit 1; fi
+if [ -n "$ENGINE" ] && [ ! -e "$TREE/${ENGINE_FOLDER:-rust/$ENGINE}/Cargo.toml" ]; then echo "karo-gate: refused - $TREE has no ${ENGINE_FOLDER:-rust/$ENGINE}, so there is no engine '$ENGINE' to build" >&2; exit 1; fi
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area
 # ONE PROGRAM PER AREA (499 T38, step 2 of the split 499 T31 measured; the GM 2026-12-20 approving 499#0): each area's verbs are a
 # program of their own, `karo-gate-<area>` built from `rust/gate/programs/<area>` and that area's crates alone, so an edit of one area's
@@ -346,7 +359,7 @@ own_detached() {
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). KARO_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. KARO_GATE_STALE_OK and KARO_GATE_TOOLS are needed by no caller there and change nothing but the
 # wait. The search and browser programs (embed, browser) and a project's own are kept the same way, in a place of their own (`tools_side_build`). The drawing
-# programs (building-maps, hamlet) are engines: until S1416 each tree that runs them builds its own, an exception to the one place, and a
+# programs (`[engines]`) are engines: until S1416 each tree that runs them builds its own, an exception to the one place, and a
 # light tree is refused them (497 T09, 501 T23). A call with the target or cargo seam and no `KARO_TOOLS_DIR` is a test's fixture.
 # PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
@@ -467,7 +480,7 @@ build_id() {
       "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" "$n" "$d" > "$BIN.build.json"
   fi
 }
-# every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `karo-gate` stale
+# every source the binary builds from: the guard crate's too, which most build on - before T93 a guard edit left `karo-gate` stale
 # - one find, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
 # observed 2026-11-12); it also sees dot files, which the glob skipped, so it errs toward a rebuild
 # A FILE THE BINARY WAS NOT BUILT FROM OWES NO BUILD (489 T63): where the walk finds a path newer, cargo's own list of the binary's
@@ -510,7 +523,7 @@ stale() {
 # about 1,400 paths, every path a line of the read recorder's log (975,624 of its 1,260,877 lines, 2026-11-19). Under the
 # recorder the walk is also what ties a suite to the Rust sources, so the call writes those roots to its log as `c-tree`
 # lines, which tests/hooks/hookrun.sh expands to every path under them before `trace stamp`, as the walk recorded them.
-# Another binary - a variant (rust, browser, embed, building-maps) or another target - walks as before.
+# Another binary - a variant (rust, browser, embed, an engine) or another target - walks as before.
 # THE SHARED BUILD NAMED FRESH (feature 461 T215): where this tree's sources matched a kept good build at the run's start, print-fresh
 # (below) names that build (`<tools>/good.<sha>/<name>`, a path a later refresh never rewrites) and a call handed it runs it the
 # same way, unwalked, its roots written as c-tree lines - a lane's or check tree's make done built its own karo-gate here before

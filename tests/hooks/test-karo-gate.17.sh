@@ -11,6 +11,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 for v in $(compgen -e | grep '^KARO_'); do unset "$v"; done
 M="$TMP/main" B="$TMP/main/.worktrees/b1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools"
 mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/.settings" "$M/.cargo" "$M"/rust/{gate,guard,building_maps}/src "$TMP/home"
+mkdir -p "$M/.settings/project"; cp "$ROOT/.settings/project/names.toml" "$M/.settings/project/"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/karo-guard.sh" "$M/scripts/hooks/"
 echo 'fn a() {}' | tee "$M"/rust/{gate,guard}/src/lib.rs > /dev/null; : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\n"$T/scripts/gates/karo-gate.sh" x; "$T/scripts/gates/karo-gate.sh" building-maps z; "$T/scripts/hooks/karo-guard.sh" w < /dev/null\n' > "$M/tests/hooks/test-fake.sh"

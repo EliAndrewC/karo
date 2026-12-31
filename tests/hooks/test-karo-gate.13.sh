@@ -18,6 +18,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 cd "$TMP" || exit 1  # a path that comes out empty writes here, never in the tree
 A="$TMP/a" B="$TMP/b"; mkdir -p "$A/scripts/gates" "$A/scripts/hooks" "$A/scripts/container" "$A/.cargo"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$A/scripts/gates/"; cp "$ROOT/scripts/hooks/karo-guard.sh" "$A/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$A/scripts/hooks/"
+mkdir -p "$A/.settings/project"; cp "$ROOT/.settings/project/names.toml" "$A/.settings/project/"
 mkdir -p "$A/rust"; : > "$A/rust/Cargo.toml"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo pin | tee "$A/scripts/container/onnxruntime.pin" > "$A/scripts/container/sccache.pin"
 for c in gate gate/crates/rustc guard phases embed building_maps browser; do
   mkdir -p "$A/rust/$c/src/tests"; echo "$c" > "$A/rust/$c/src/main.rs"; : > "$A/rust/$c/Cargo.toml"; echo t > "$A/rust/$c/src/tests/one.rs"

@@ -295,9 +295,10 @@ OUT=$(KARO_GATE_TARGET="$HT" KARO_GATE_CARGO="$TMP/cargo" "$STAMP" rust hamlet -
 # hamlet binary stale and every live hamlet's legend not current, though `make map` served them cached - a copy of the launcher in a toy
 # tree, its sources (and their directories) dated 2000 and its binary 2010, each case one file moved to 2020
 HK="$TMP/hamlet-tree"; mkdir -p "$HK/scripts/gates" "$HK/rust/phases/src" "$HK/rust/guard/src" "$HK/rust/gate/src" "$HK/.cargo" "$HK/target/tool"
-mkdir -p "$HK/scripts/hooks/lib" "$HK/.git"; cp "$HERE/../../scripts/hooks/lib/"{put-back,build-slot,build-slot-pool}.sh "$HK/scripts/hooks/lib/"
+mkdir -p "$HK/scripts/hooks/lib" "$HK/.git"; cp "$HERE/../../scripts/hooks/lib/"*.sh "$HK/scripts/hooks/lib/"
+mkdir -p "$HK/.settings/project"; cp "$HERE/../../.settings/project/names.toml" "$HK/.settings/project/"
 cp "$STAMP" "$HK/scripts/gates/karo-gate.sh"
-touch "$HK"/rust/{phases,guard,gate}/src/lib.rs "$HK"/rust/Cargo.{toml,lock} "$HK/.cargo/config.toml"
+touch "$HK/rust/phases/Cargo.toml" "$HK"/rust/{phases,guard,gate}/src/lib.rs "$HK"/rust/Cargo.{toml,lock} "$HK/.cargo/config.toml"
 find "$HK/rust" "$HK/.cargo" -exec touch -d '2000-01-01' {} +  # the directories too: the walk sees their times
 for b in hamlet karo-gate; do printf '#!/usr/bin/env bash\n' > "$HK/target/tool/$b"; chmod +x "$HK/target/tool/$b"; touch -d '2010-01-01' "$HK/target/tool/$b"; done
 # its old times are the case's own, no file put back: named as the gate names those it gives (`given-times`, put-back.sh)
@@ -312,6 +313,13 @@ touch -d '2000-01-01' "$HK/rust/gate/src/lib.rs"; touch -d '2020-01-01' "$HK/rus
 hamlet_fresh hamlet; check "hamlet walk: a rust/phases edit makes it stale" 1 $?
 touch -d '2000-01-01' "$HK/rust/phases/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/Cargo.lock"
 hamlet_fresh hamlet; check "hamlet walk: a workspace lock edit makes it stale" 1 $?
+
+# AN ENGINE IS WHAT THE PROJECT LISTS (S3266): a word of `[engines]` runs the binary listed; in a tree whose table lacks it, the word is karo-gate's
+printf '[engines]\nsketch = "rust/sketch l7r_sketch l7r-sketch"\n' > "$HK/.settings/project/names.toml"
+for b in l7r-sketch karo-gate hamlet; do printf '#!/usr/bin/env bash\necho "%s $*"\n' "$b" > "$HK/target/tool/$b"; chmod +x "$HK/target/tool/$b"; touch -d '2100-01-01' "$HK/target/tool/$b"; done
+listed() { KARO_GATE_TARGET="$HK/target" KARO_GATE_CARGO="$TMP/cargo" KARO_GATE_STALE_OK=1 "$HK/scripts/gates/karo-gate.sh" "$@" 2>&1; }
+OUT=$(listed sketch x); [ "$OUT" = "l7r-sketch x" ]; check "a listed engine: its word runs its binary ($OUT)" 0 $?
+OUT=$(listed hamlet x); [ "$OUT" = "karo-gate hamlet x" ]; check "a word the project's table lacks is no engine ($OUT)" 0 $?
 
 # ---- the build an answer was judged by (feature 451 T197): a build writes its id beside the binary - the tree's HEAD and each uncommitted
 # file it is built from at its blob - and every run hands it to the binary in KARO_GATE_BUILD, so a recorded answer can say what judged it --

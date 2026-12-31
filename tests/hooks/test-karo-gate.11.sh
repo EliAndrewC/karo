@@ -15,6 +15,7 @@ unset KARO_GATE_FRESH KARO_GATE_PRINT_FRESH KARO_GATE_TOOLS KARO_GATE_STALE_OK K
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/rust/gate" "$M/rust/guard" "$M/.cargo" "$M/.settings"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
+mkdir -p "$M/.settings/project"; cp "$ROOT/.settings/project/names.toml" "$M/.settings/project/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base
 echo .worktrees/ >> "$M/.git/info/exclude"

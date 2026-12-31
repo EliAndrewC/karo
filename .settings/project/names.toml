@@ -190,6 +190,12 @@ kinds-for-maps = [
   "work-budget",
 ]
 
+# The project's drawing engines, `<word> = "<folder> <package> <binary>"`: the gate's launcher builds and runs one by its word
+# (`engine_of`, `scripts/gates/karo-gate.sh`). A project that names no table is served by this one.
+[engines]
+building-maps = "rust/building_maps l7r_building_maps l7r-building-maps"
+hamlet = "rust/phases l7r_phases hamlet"
+
 # The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
 # here, built into the tools (`rust/guard/shared/project/src/text.rs`).
 [branches]
