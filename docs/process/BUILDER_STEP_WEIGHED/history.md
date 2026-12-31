@@ -135,3 +135,12 @@
 - **Taken**: shorter words round the name, and the name without its colon.
 - **Rejected**: the title left to `titled`: it keeps the filing in form by cutting what the task asks.
 - **Reopens**: a filed task of a builders' step whose title ends in `...`.
+
+## The fix builder's page names no command for a reading under load (2026-12-30, S3213, `row_judged`)
+
+- **Weighed**: a further attempt after S2535 and S3133, not enough because other: S3178 added `make under-load` to the page after it, and its row lacks the command.
+  **The cause**: a sentence for the few fixes of a load fault was written on the page every fix builder reads.
+- **Taken**: the parenthesis naming the command is cut from `docs/instructions/builder/fix.md`. The rule `load_kept_until_mended` stands in full: a
+  reading under that load, never at rest. The command is told by its own `##` line in `scripts/make/rust.mk` and `docs/generated/make-targets.html`.
+- **Rejected**: `under-load` added to the row's commands: a command more asked of every fix builder for a fault few of them mend, with no count of one.
+- **Reopens**: a fix of a test that load broke, called done with no reading under load by a builder who did not find the command.

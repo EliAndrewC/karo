@@ -23,12 +23,12 @@ BLOCKED still needs its CLEAR.
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->
+<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
 FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229): name in your plan section (a) the cause - why the case failed, not only which
 input - and (b) every other site sharing it (`git grep` the pattern, the sibling inputs, the other callers), and fix and test the class.
 Where you fix only the case, say why in one line.
-A fault that LOAD brought out, however small its fix, is called done on a reading taken under that load, never at rest (a test's: `make
-under-load`): your section names the load and the reading that will show the fix holds, your report what it read. Where only use can give
-it (a hook, a sweep), file the reading as a task, and the report says `not yet read under load`.
+A fault that LOAD brought out, however small its fix, is called done on a reading taken under that load, never at rest: your section names the load and the reading that will show the fix holds, your report what it read.
+Where only use can give it (a hook, a sweep), file the reading as a task, and the report says `not yet read under load`.
 
 Before any edit, check `develop` and `staging`: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (468 T104).
