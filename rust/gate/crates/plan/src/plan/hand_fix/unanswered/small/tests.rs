@@ -249,3 +249,21 @@ fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
     let old = json!({"sum": "S1: 1 s", "verdict": {"decisions": [{"id": own}, {"id": on_sum}]}});
     assert!(!sum_waits(&old));
 }
+
+// Would catch a landed small change the pass let by having no way to be asked for again, a second asking keeping it twice, and a commit that
+// closed no small change kept by being named.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn one_landed_change_is_kept_by_its_commit() {
+    let (root, _dir) = world();
+    close(&root, "S7", "changes A.one", "local/tooling", BY);
+    let id = git_line(&root, &["rev-parse", "HEAD"]);
+    let ask = |commit: &str| {
+        let words = ["hand-fix", "keep-landed", commit].map(str::to_owned);
+        super::super::super::cli(&words, &root, &root).unwrap()
+    };
+    assert!(ask("HEAD").stdout.contains("is kept, its rule"));
+    assert!(ask("HEAD").stdout.contains("is not kept"));
+    assert_eq!(all(&root.join(".git"))[0]["commit"], id.as_str());
+    assert_eq!(ask("nothing").code, 1);
+}

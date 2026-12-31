@@ -127,3 +127,14 @@
 - **Taken**: only a `kind` that says map is map work. A map task is asked for no rule, so one with neither is still passed over.
 - **Rejected**: the kind read from the title where the field is missing: S2442a has it in neither place.
 - **Reopens**: a row kept of map work, or a change passed over for a field it lacks.
+
+## A landed small change that the pass over `develop` let by is asked for again by its commit, with `make hand-fix DO=keep-landed` (2026-12-30, S3211, `small_change_judged_at_first_look`)
+
+- **Weighed**: a further attempt after S2982, not enough because other: it mended `closed_by` in `small.rs` for later landings, and the tip in
+  `looks-small.json` was past S962, S954, S945 and S2442a. **The cause**: the pass reads each commit once, and nothing asked for one again.
+- **Taken**: a word of `make hand-fix` that runs `keep_landed` over the one commit, so the row is the pass's own and a kept one is not doubled.
+  All four are kept (2026-12-30): S962's waits for its look, and the lot of `one_in_five_judged` passed the other three over.
+- **Rejected**: the three taken out of the lot: `rule-judged-one-in` holds for every landed change, and these are no different.
+- **Rejected**: setting the tip in `looks-small.json` back: a hand edit of the lane's state that reads two days of commits over.
+- **Rejected**: rows written by hand: `keep_landed` decides what is owed a look, and a hand's row would skip that.
+- **Reopens**: a second change of `closed_by` that leaves landed changes unjudged, which would ask that the pass itself read them again.

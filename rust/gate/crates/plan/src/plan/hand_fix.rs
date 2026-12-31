@@ -328,13 +328,31 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
     ))
 }
 
-// `plan hand-fix keep <commit> <answers>`, `plan hand-fix bundle|bundle-sum <commit>` or `plan hand-fix record <commit> <json> --as <who>`.
+// Keep the one landed commit `commit` to be judged, as the pass over `develop`'s new commits keeps each: for one that pass read and let by,
+// its tip being past it now.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
+fn keep_one(root: &Path, commit: &str) -> Result<String, Stop> {
+    let id = whole(root, commit)?;
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let had = all(&common).len();
+    unanswered::small::keep_landed(root, &common, &format!("{id}^"), &id).map_err(Stop::Refused)?;
+    let said = if all(&common).len() > had {
+        "is kept, its rule to be judged at the first look"
+    } else {
+        "is not kept: it is kept already, or it closed no small change of a process rule"
+    };
+    Ok(format!("hand-fix: {} {said}\n", &id[..12]))
+}
+
+// `plan hand-fix keep <commit> <answers>`, `plan hand-fix keep-landed|bundle|bundle-sum <commit>` or `plan hand-fix record <commit> <json>
+// --as <who>`.
 pub(super) fn cli(words: &[String], root: &Path, out_root: &Path) -> Option<crate::Reply> {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     let done = match words[..] {
         ["hand-fix", "keep", commit, file] => std::fs::read_to_string(file)
             .map_err(|e| Stop::Refused(format!("{file}: {e}")))
             .and_then(|text| keep(root, commit, &text)),
+        ["hand-fix", "keep-landed", commit] => keep_one(root, commit),
         ["hand-fix", "bundle", commit] => bundle(root, out_root, commit, false),
         ["hand-fix", "bundle-sum", commit] => bundle(root, out_root, commit, true),
         ["hand-fix", "record", commit, file, "--as", who] => {
