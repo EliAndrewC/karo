@@ -59,3 +59,11 @@
 - **Taken**: both count what the guides say on the day of the look, from the newest reading on. No rule's words change. On 2026-12-28 the lines
   changed since S2194's reading all hold.
 - **Reopens**: a look at these guides that gives the number of an old reading.
+
+## An entry asked for a task that quoted the marker (2026-12-30, S3215)
+
+- **Weighed**: `check process-idents` asked an entry of standalone S2595, built inside S2908. That task changed no rule: its `rule` field says
+  none, and its title only quotes the check's refusal of S2426, whose findings S2193 had put right already.
+- **Taken**: this entry, which names S2595 so that the check passes; `kept_where_needed` and its words stand as they were.
+- **Rejected**: the closed title worded again: it is the record of what was filed. The check mended here: it is code, filed as a task of its own.
+- **Reopens**: the check asks an entry of another task whose `rule` field says none.
