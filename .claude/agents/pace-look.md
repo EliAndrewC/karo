@@ -30,7 +30,7 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
    task like it.
 3. **A cause or a chance?** The crates named and cargo's reasons say what was done again. Set the figure beside the looks before it. Two figures often
    have one cause: answer both with the one task.
-4. **Which landing began it?** Where it rose from one look to the next, read `git log --oneline staging --since=<the look before>` over what the reasons
+4. **Which landing began it?** Where it rose from one look to the next, read `git log --oneline "$(scripts/hooks/lib/branches.sh staging)" --since=<the look before>` over what the reasons
    point at: a crate's manifest, `rust/Cargo.toml`, `rust/.cargo`, `scripts/gates`, a guard, a rule of the instructions. Name a commit only where you have
    read its change and it explains the figure.
 5. **Is there a task for it already?** `make task-files`, and what the page says was last answered. Where that task is closed and the figure has not
@@ -101,7 +101,7 @@ One task for one cause, with the figures and the commits in it:
 - None does: file it, `make task-add FORM=file BUGFIX="<severity> <day it happened>" PRIORITY=first FIGURE=<the figure> TITLE="<the cause, to 120 characters, no colon>" DESCRIPTION="<the figure now and what it needs, enough to know a duplicate, to 800>" DETAILS="<the tasks, the commits, the paths>"` with
   the other fields it asks for. Answer `TASK <id>`.
 - One landing did it, no mend is at hand and what it brought is worth less than it costs: file a task that takes it out, naming the commit and whether
-  `git merge-tree --write-tree --merge-base=<commit> staging <commit>^` meets no conflict. Answer `OUT <id>`. You take nothing out yourself: a revert goes
+  `git merge-tree --write-tree --merge-base=<commit> "$(scripts/hooks/lib/branches.sh staging)" <commit>^` meets no conflict. Answer `OUT <id>`. You take nothing out yourself: a revert goes
   through the lane's tests like any change.
 - The limit is wrong by what the work must take: file a task that argues it. Answer `LIMIT <id>`.
 - Chance: answer `CHANCE` and why, in a sentence.
