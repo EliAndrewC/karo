@@ -1,0 +1,59 @@
+leg	step	start_utc	seconds	exit	load_before	load_after
+before the restart: 1	build gate tool	06:26:02	219.1	2	18.70	30.00
+before the restart: 1	build rust-checks tool	06:29:41	0.9	0	30.00	30.00
+before the restart: 1	build guard tool	06:29:42	1.0	0	30.00	30.00
+before the restart: 1	lint-fix rust/gate/crates/checks	06:29:43	189.3	2	30.00	38.58
+before the restart: 1	lint-fix rust/gate/crates/cohort	06:32:53	23.2	2	38.58	30.88
+before the restart: 1	lint-fix rust/gate/crates/core	06:33:16	61.8	2	30.88	23.65
+before the restart: 1	lint-fix rust/gate/crates/land_carry	06:34:18	185.5	2	23.65	17.15
+before the restart: 1	lint-fix rust/gate/crates/land_filing	06:37:24	93.8	2	17.15	23.02
+before the restart: 1	lint-fix in one call, 52 crates (from the event log)	06:40:46	2699	stopped	-	-
+before the restart: 1	preflight	07:25:48	361.4	2	20.85	17.27
+before the restart: 1	format	07:31:49	0.1	2	17.27	17.27
+before the restart: 1	static	07:31:49	0.1	2	17.27	17.27
+before the restart: 1	hooks-test	07:31:50	0.1	2	17.27	17.27
+before the restart: 1	counters-inert	07:31:50	10.5	0	17.27	16.76
+before the restart: 1	push gate review-gate	07:32:00	14.3	0	16.76	16.91
+before the restart: 1	push gate plan-gate	07:32:15	0.3	1	16.91	16.91
+before the restart: 1	push-checks	07:32:15	2.5	1	16.91	17.00
+before the restart: 1	ci-status	07:32:18	0.2	0	17.00	17.00
+before the restart: 1	gated-check	07:32:18	0.4	2	17.00	17.00
+before the restart: leg 1: save preflight phases gates ended 07:32:18
+1	format (its command)	07:33:13	0.0	2	8.72	8.72
+1	hooks-test	07:33:13	603.8	2	8.72	23.85
+1	counters-inert	07:43:17	4.2	0	23.85	23.85
+1	push gate review-gate	07:43:21	1.4	0	23.85	23.70
+1	push gate plan-gate	07:43:23	0.7	1	23.70	23.70
+1	push-checks	07:43:23	4.1	1	23.70	24.13
+1	ci-status	07:43:27	0.3	0	24.13	24.13
+1	gated-check	07:43:28	0.9	2	24.13	24.13
+leg 1: phases gates ended 07:43:29
+2	lint-fix in one call, 5 crates	07:43:29	633.0	2	24.13	28.36
+2	build gate tool	07:54:02	2.5	2	28.36	28.36
+2	build rust-checks tool	07:54:05	0.2	0	28.36	28.36
+2	build guard tool	07:54:05	0.4	0	28.36	28.36
+2	preflight	07:54:05	26.0	2	28.36	26.63
+2	format (its command)	07:54:32	0.2	2	26.63	26.63
+2	hooks-test	07:54:32	469.7	2	26.63	40.94
+2	counters-inert	08:02:22	5.3	0	40.94	39.50
+2	push gate review-gate	08:02:27	1.6	0	39.50	39.50
+2	push gate plan-gate	08:02:29	0.9	1	39.50	39.50
+2	push-checks	08:02:30	11.4	1	39.50	43.12
+2	ci-status	08:02:41	1.1	0	43.12	42.07
+2	gated-check	08:02:42	3.1	2	42.07	42.07
+2	make done	08:02:46	17.2	2	42.07	37.75
+leg 2: joined tools preflight phases gates done ended 08:03:03
+3	build gate tool	08:03:03	0.2	2	37.75	37.75
+3	build rust-checks tool	08:03:03	0.2	0	37.75	37.75
+3	build guard tool	08:03:04	0.4	0	37.75	37.75
+3	lint-fix in one call, 1 crates	08:03:04	181.4	2	37.75	34.10
+3	preflight	08:06:06	8.7	2	34.10	31.60
+3	format (its command)	08:06:15	0.1	2	31.60	31.60
+3	hooks-test	08:06:15	790.6	2	31.60	20.87
+3	counters-inert	08:19:26	14.1	0	20.87	21.08
+3	push gate review-gate	08:19:40	2.4	0	21.08	21.39
+3	push gate plan-gate	08:19:43	0.6	1	21.39	21.39
+3	push-checks	08:19:43	3.0	1	21.39	21.39
+3	ci-status	08:19:46	0.3	0	21.39	21.39
+3	gated-check	08:19:47	1.0	2	21.39	21.12
+leg 3: edit save tools joined save preflight phases gates ended 08:19:48

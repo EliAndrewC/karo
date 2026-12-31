@@ -24,3 +24,15 @@ S3163 read the 391 changes of the fixer's patch of 2026-12-30 that were more tha
 
 A fix nobody has read is still applied, and a test it turns red adds it to the list, as today. S3163 and S3167 are done, and nothing of theirs is done again.
 
+<!-- plan-archive: archived 2026-12-31 -->
+### D3. The practice run goes around the runner (T04; FR-011)
+
+Validation stays off by the hold of 2026-12-22 (`make lane-hold`; the setting `validation` itself reads `on`), and the runner forms no batch while it is held. So the run calls the same steps by their commands, in a tree of its own at one
+`develop` commit, and calls nothing that pushes. It says nothing of the runner's own code, and its record says so, for the GM to be told (FR-013). It has three legs:
+
+1. As it stands: the cheap fixes, then every check, each step timed.
+2. Again with nothing changed: whatever is not answered from kept results is a rebuild, a cache miss or a repeat to explain.
+3. Again after a small edit to one crate: whatever runs beyond the parts that edit reaches is a check run whole where a part would do.
+
+What it finds is recorded and not mended. A red ends no leg. Its fixes stay in that tree, and the talk decides on them.
+

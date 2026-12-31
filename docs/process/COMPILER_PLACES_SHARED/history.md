@@ -1,3 +1,11 @@
+## 2026-12-31: the lint one crate after another met again, and left for the GM (534 T04)
+
+- **Weighed**: the lint's width, 0 since the trial of 2026-12-06 because coverage was the longer step in 14 of 15 runs. In validation's practice run lint was the
+  longer in all three legs: 1,618 s against 530, 1,046 against 289, 738 against 233.
+- **Taken**: nothing yet. What is mended after the practice run is the GM's to choose (534 FR-013), and three passes at once were no faster in that trial.
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md`, with `steps.tsv` beside it.
+- **Reopens**: the talk with the GM, or a lint still the longer step once its 49 red crates are green.
+
 ## The joined builds placed here (2026-12-25, 528 T34)
 
 - **Weighed**: which decision owns `builds_joined_by_family`: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, or

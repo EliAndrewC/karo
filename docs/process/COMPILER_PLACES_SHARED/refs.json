@@ -407,6 +407,10 @@
   "names": [
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S130"
     },
     {
@@ -464,6 +468,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "530 T13"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "534 T04"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",

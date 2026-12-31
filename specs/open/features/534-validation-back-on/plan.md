@@ -20,18 +20,7 @@ No map or generator is touched, so there is no single-artifact target and no per
 
 ## Decisions
 
-<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
-### D3. The practice run goes around the runner (T04; FR-011)
-
-Validation stays off by the hold of 2026-12-22 (`make lane-hold`; the setting `validation` itself reads `on`), and the runner forms no batch while it is held. So the run calls the same steps by their commands, in a tree of its own at one
-`develop` commit, and calls nothing that pushes. It says nothing of the runner's own code, and its record says so, for the GM to be told (FR-013). It has three legs:
-
-1. As it stands: the cheap fixes, then every check, each step timed.
-2. Again with nothing changed: whatever is not answered from kept results is a rebuild, a cache miss or a repeat to explain.
-3. Again after a small edit to one crate: whatever runs beyond the parts that edit reaches is a check run whole where a part would do.
-
-What it finds is recorded and not mended. A red ends no leg. Its fixes stay in that tree, and the talk decides on them.
-
+<!-- plan-archive: T01 to T04 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
 ## Tasks
 
 **Mended.** caching-checklist: already covered, by question 3 of docs/process/question-lists/speed-ups.md, which asks of any slow step whether a
