@@ -85,7 +85,7 @@ pub fn standing(tree: &Path, commit: &str) -> Result<Standing, String> {
 // moves meanwhile only costs a longer move.
 fn nearest(tree: &Path, common: &Path, commit: &str) -> Vec<usize> {
     let at = |n: &usize| head_of(&standing_at(common, *n));
-    let stand: Vec<(usize, String)> = (0..)
+    let stand: Vec<(usize, String)> = (0..usize::MAX)
         .take_while(|n| standing_at(common, *n).is_dir())
         .filter_map(|n| Some((n, at(&n)?)))
         .collect();

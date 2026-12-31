@@ -127,10 +127,14 @@ impl Rounds {
     pub fn took(&mut self, got: Got) -> Next {
         match got {
             Got::OnMain(held) => self.on_main(&held),
-            Got::Formed(Some(line)) | Got::PushFiled(line) => said(line),
+            Got::Formed(Some(line)) | Got::PushFiled(line) | Got::Red(Red::Said(line)) => {
+                said(line)
+            }
             Got::Formed(None) => Action::Do(Do::Asked),
             Got::Asked(None) => Action::Do(Do::Waits),
-            Got::Waits(Some((waiting, new))) => self.hold_out(&waiting, new),
+            Got::Waits(Some((waiting, new))) | Got::RowsAgain(Again::Waits(waiting, new)) => {
+                self.hold_out(&waiting, new)
+            }
             Got::Waits(None) if self.refused => Action::Do(Do::RowsAgain),
             Got::Waits(None) => self.land(),
             Got::HeldOut(built_on) => self.held_out(&built_on),
@@ -138,7 +142,6 @@ impl Rounds {
                 self.refused = false;
                 self.land()
             }
-            Got::RowsAgain(Again::Waits(waiting, new)) => self.hold_out(&waiting, new),
             Got::Asked(Some(out))
             | Got::RowsAgain(Again::Ejected(out))
             | Got::Refused(out)
@@ -146,7 +149,6 @@ impl Rounds {
             Got::Attempt(attempt) => self.attempted(attempt),
             Got::Red(Red::Again) => self.round(),
             Got::Red(Red::Wait) => Action::End(None),
-            Got::Red(Red::Said(line)) => said(line),
         }
     }
 

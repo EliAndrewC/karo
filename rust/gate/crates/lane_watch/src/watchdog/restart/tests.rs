@@ -191,7 +191,7 @@ fn a_watch_takes_a_new_build_once_it_has_stood_its_time_and_logs_it() {
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), [TAKEN]);
-    assert_eq!(clock.get(), 1000.0 + STANDS_S);
+    assert!((clock.get() - (1000.0 + STANDS_S)).abs() < 1e-9);
     let log = state::lines(common);
     assert_eq!(log.last().unwrap()["event"], TOOK);
     assert!(!log.iter().any(|l| l["event"] == "wake"));

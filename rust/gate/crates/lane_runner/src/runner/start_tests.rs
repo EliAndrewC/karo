@@ -50,7 +50,7 @@ const FAILS: &str = "error[E0425]: cannot find value `x`\n";
 
 // The common directory with the lane's tree in the pool's registry, and all that a start asked of the machine, in order.
 struct World {
-    _answered: Answered,
+    answered: Answered,
     _dir: TempDir,
     common: PathBuf,
     land: PathBuf,
@@ -87,7 +87,7 @@ fn world(tag: &str, tree: Tree, builds: bool) -> World {
     });
     let up = Up::new(super::lock_path(&common));
     World {
-        _answered: answered,
+        answered: answered,
         _dir: dir,
         common,
         land,
@@ -171,7 +171,7 @@ fn a_build_that_fails_or_a_launcher_that_cannot_run_starts_nothing_and_says_why(
     assert!(std::fs::read_to_string(&kept).unwrap().contains(FAILS));
     assert_eq!(w.asked(), ["built"]);
     let gone = w.common.join("nowhere/karo-gate.sh");
-    drop(w._answered);
+    drop(w.answered);
     let missing = super::start(&w.common, &gone, "setsid", 0.0);
     assert_eq!(missing.code, 1);
     let named = format!("lane: {}: ", gone.display());

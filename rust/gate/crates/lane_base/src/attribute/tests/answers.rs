@@ -16,7 +16,7 @@ fn a_red_line_answers_its_step_its_lint_s_crates_and_its_md_size_file() {
     assert_eq!(of("lint").lint_crates(), ["rust/gate"]);
     assert!(of("test").lint_crates().is_empty());
     assert_eq!(of("test").md_size_file(), None);
-    let big = vec![Red {
+    let big = [Red {
         unit: "a.md md-size".into(),
         kind: Kind::MdSize {
             file: "a.md".into(),

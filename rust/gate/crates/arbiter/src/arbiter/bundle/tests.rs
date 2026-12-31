@@ -246,6 +246,50 @@ fn reversals_red_gates_and_reviews() {
         .contains("## The earlier rounds (from the verdict record"));
 }
 
+// The batch's and the command line's refusals, after the batches above.
+fn the_command_line(root: &std::path::Path) {
+    assert_eq!(bundle_cli(root, &["--batch"]).code, 2);
+    put(root, "busy", "x");
+    owed(
+        root,
+        &json!({"round:quote-check|q:0094@3": {"kind": "round", "unit": "quote-check|q:0094"}}),
+    );
+    assert_eq!(
+        bundle_cli(
+            root,
+            &["--batch", "--out", &root.join("busy/sub").to_string_lossy()]
+        )
+        .code,
+        1
+    );
+    assert_eq!(bundle_cli(root, &["round-3@449-T065-plan"]).code, 2);
+    assert_eq!(bundle_cli(root, &[]).code, 2);
+    for short in ["gone", "a b"] {
+        let refused = bundle_cli(root, &["ask:x", "--missing-ok", short]);
+        assert_eq!(refused.code, 2, "{short}");
+        assert!(refused.stderr.contains("two words and eight characters"));
+    }
+    assert_eq!(bundle_cli(root, &["--bogus"]).code, 2);
+    assert_eq!(bundle_cli(root, &["--check-ask", "which word?"]).code, 0);
+    put(root, "e/r.txt", "r");
+    let e = root.join("e/r.txt").to_string_lossy().into_owned();
+    let e = format!("{e} {e} /no/such");
+    let ask = bundle_cli(root, &["--check-ask", "is a route fit?", "--evidence", &e]);
+    assert!(ask.code == 2 && ask.stderr == "arbiter-ask: a route with no result\n");
+    assert_eq!(
+        crate::arbiter::cli(&args(&[
+            "bundle",
+            "--root",
+            &root.to_string_lossy(),
+            "--check-ask",
+            "x"
+        ]))
+        .code,
+        0
+    );
+    assert_eq!(batch_dir("Round:A--B"), "round-a-b");
+}
+
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: a batch holds the active feature's rounds and says how many others it leaves.
 #[test]
 fn a_batch_and_the_command_line() {
@@ -316,46 +360,7 @@ fn a_batch_and_the_command_line() {
     assert!(bundle_cli(&root, &["--batch", "--out", &o])
         .stderr
         .contains("round:intro-check|q:0094@1: no dispatch of intro-check"));
-    assert_eq!(bundle_cli(&root, &["--batch"]).code, 2);
-    put(&root, "busy", "x");
-    owed(
-        &root,
-        &json!({"round:quote-check|q:0094@3": {"kind": "round", "unit": "quote-check|q:0094"}}),
-    );
-    assert_eq!(
-        bundle_cli(
-            &root,
-            &["--batch", "--out", &root.join("busy/sub").to_string_lossy()]
-        )
-        .code,
-        1
-    );
-    assert_eq!(bundle_cli(&root, &["round-3@449-T065-plan"]).code, 2);
-    assert_eq!(bundle_cli(&root, &[]).code, 2);
-    for short in ["gone", "a b"] {
-        let refused = bundle_cli(&root, &["ask:x", "--missing-ok", short]);
-        assert_eq!(refused.code, 2, "{short}");
-        assert!(refused.stderr.contains("two words and eight characters"));
-    }
-    assert_eq!(bundle_cli(&root, &["--bogus"]).code, 2);
-    assert_eq!(bundle_cli(&root, &["--check-ask", "which word?"]).code, 0);
-    put(&root, "e/r.txt", "r");
-    let e = root.join("e/r.txt").to_string_lossy().into_owned();
-    let e = format!("{e} {e} /no/such");
-    let ask = bundle_cli(&root, &["--check-ask", "is a route fit?", "--evidence", &e]);
-    assert!(ask.code == 2 && ask.stderr == "arbiter-ask: a route with no result\n");
-    assert_eq!(
-        crate::arbiter::cli(&args(&[
-            "bundle",
-            "--root",
-            &root.to_string_lossy(),
-            "--check-ask",
-            "x"
-        ]))
-        .code,
-        0
-    );
-    assert_eq!(batch_dir("Round:A--B"), "round-a-b");
+    the_command_line(&root);
 }
 
 #[test]

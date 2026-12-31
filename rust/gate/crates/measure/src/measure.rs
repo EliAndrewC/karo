@@ -28,7 +28,7 @@ pub use karo_gate_measure_session::measure::{
 };
 // The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
 // hand-in that and `measure_usage`.
-use karo_gate_core::measure::time_kind;
+use karo_gate_core::measure::time_kind as report_heading;
 pub use karo_gate_measure_sampler::measure::sampler;
 pub use karo_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
 pub use karo_gate_measure_usage::measure::usage_log;
@@ -40,8 +40,9 @@ pub use karo_gate_trials::measure::*;
 pub use karo_gate_trials::record::agent_census;
 
 // `karo-gate measure ...`.
+#[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
-    time_kind::headed(args, false, report(args, root))
+    report_heading::headed(args, false, report(args, root))
 }
 
 fn report(args: &[String], root: &Path) -> crate::Reply {
@@ -80,6 +81,15 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("task-time") => {
             task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now())
         }
+        Some(name) => timed(name, args, root),
+        None => reply(String::new(), USAGE.to_owned(), 2),
+    }
+}
+
+// The reports [`report`] does not name itself: those over the tasks, the transcripts and the usage log; then [`later`].
+fn timed(name: &str, args: &[String], root: &Path) -> crate::Reply {
+    let rest = args.get(1..).unwrap_or(&[]);
+    match Some(name) {
         // two windows of `task-time` side by side
         Some("compare") => {
             task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now())
@@ -128,6 +138,14 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         ),
         // every `docs/` path kept or deleted by its live citations
         Some("docs-audit") => docs_audit::cli(rest, root),
+        _ => later(name, args, root),
+    }
+}
+
+// The reports [`timed`] does not name; then the project's own list.
+fn later(name: &str, args: &[String], root: &Path) -> crate::Reply {
+    let rest = args.get(1..).unwrap_or(&[]);
+    match Some(name) {
         // which commit brought each bug that was mended, caught up from its last run
         Some("bug-origins") => {
             let model = bug_origins::read::model(root);
@@ -180,8 +198,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             &std::env::current_dir().unwrap_or_default(),
             &audit::guard_dir(std::env::var("GUARD_LOG_DIR").ok().as_deref(), &home()),
         ),
-        Some(name) => projects(name, rest, root, USAGE),
-        None => reply(String::new(), USAGE.to_owned(), 2),
+        _ => projects(name, rest, root, USAGE),
     }
 }
 

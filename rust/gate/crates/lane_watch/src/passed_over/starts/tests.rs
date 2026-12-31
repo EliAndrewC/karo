@@ -47,7 +47,7 @@ fn a_task_starts_once_and_holds_its_tree_until_it_is_freed() {
             (one("502 T3"), 1)
         ]
     );
-    assert_eq!(read.first["standalone S9"], read.first["502 T1"]);
+    assert!((read.first["standalone S9"] - read.first["502 T1"]).abs() < 1e-9);
 }
 
 // Catches a move of a move left at its middle name, and a map that loops never answered.

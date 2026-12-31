@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::run::gate_lock::GATE_REFUSED;
+use crate::run::git;
 
 // One span of the change `e` and its revert `r`.
 fn span(e: &str, r: &str) -> Span {
@@ -198,7 +199,8 @@ fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name()
             "---\nid: F470.T01\ntitle: one\ntype: Lane\n---\n",
         )],
     );
-    git(&w.tree, &["checkout", "-q", "--detach", "origin/main"]);
+    let moved = git(&w.tree, &["checkout", "-q", "--detach", "origin/main"]);
+    assert_eq!(moved.0, Some(0));
     assert!(!w.tree.join("specs/open/features/470-n").exists());
     let red = crate::run::bare::redden(&[], &[]);
     let asked = |feature: &str| {

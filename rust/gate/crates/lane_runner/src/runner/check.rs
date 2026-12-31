@@ -435,6 +435,94 @@ fn second_built(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
     });
 }
 
+// The runner's waits, from the environment: how long it idles, and how often it looks.
+fn timing(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64), String> {
+    let idle = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)?;
+    Ok((idle, super::knob(env, "LANE_POLL_S", super::POLL_S)?))
+}
+
+// The runner's lock, its pid written in it, and that pid; or the reply that ends a runner that cannot have it.
+fn runner_lock(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    clock: &super::Clock,
+) -> Result<(std::fs::File, u32), Reply> {
+    let taken = match super::adopt_at(&lock_path(common), env) {
+        Some(f) => Ok(Some(f)),
+        None => flock_within(&lock_path(common), clock.take_s),
+    };
+    let mut lock = match taken {
+        Ok(Some(f)) => f,
+        Ok(None) => return Err(reply(String::new(), String::new(), 0)),
+        Err(e) => {
+            return Err(reply(
+                String::new(),
+                format!("lane: {}: {e}\n", lock_path(common).display()),
+                1,
+            ))
+        }
+    };
+    let pid = std::process::id();
+    let _ = lock
+        .set_len(0)
+        .and_then(|()| lock.rewind())
+        .and_then(|()| lock.write_all(pid.to_string().as_bytes()));
+    Ok((lock, pid))
+}
+
+// What the runner says as it stops: why, or what failed it.
+fn stopped(done: Result<String, String>) -> Reply {
+    match done {
+        Ok(why) => reply(
+            format!("lane: the correctness tier's runner stopped ({why})\n"),
+            String::new(),
+            0,
+        ),
+        Err(e) => reply(
+            String::new(),
+            format!("lane: the correctness tier's runner failed: {e}\n"),
+            1,
+        ),
+    }
+}
+
+// One step of the correctness tier: whether anything is left that the runner stays for.
+fn one_step(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &dyn Fn() -> f64,
+    seen: &mut Option<Seen>,
+    rest: &mut snapshot::Rest,
+) -> Result<bool, String> {
+    let tree = |commit: &str| snapshot::tree(common, commit);
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        snapshot::recorded(common, tree, target, attempt)
+    };
+    let second_tree = |commit: &str| snapshot::second_tree(common, commit);
+    let (wait_s, checks) = knobs(common)?;
+    let t = snapshot::Tier {
+        common,
+        now,
+        wait_s,
+        checks: &checks,
+        tree: &tree,
+        make: &make,
+        push: &snapshot::direct::push,
+        mirror: &snapshot::direct::mirror,
+        refresh: &snapshot::tools,
+        env,
+        second: Some(snapshot::Second {
+            tree: &second_tree,
+            make: &snapshot::make,
+            look: snapshot::LOOK,
+        }),
+    };
+    steps_read(common, env);
+    let ran = snapshot::polled(&t, seen, rest);
+    let busy = repair_builders(common) || karo_lane::lane_wake::promotion_dispatches(common);
+    ran.map(|r| r || busy || rest.holds())
+}
+
 // [`work_cli`] with its `exec` and its clock handed in, so that a test can give an `exec` that fails and wait out no poll.
 fn work_cli_with(
     common: &Path,
@@ -442,9 +530,7 @@ fn work_cli_with(
     exec: super::Exec,
     clock: &super::Clock,
 ) -> Reply {
-    let knobs_s = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)
-        .and_then(|idle| Ok((idle, super::knob(env, "LANE_POLL_S", super::POLL_S)?)));
-    let (idle_s, poll_s) = match knobs_s {
+    let (idle_s, poll_s) = match timing(env) {
         Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
@@ -455,58 +541,14 @@ fn work_cli_with(
             1,
         );
     }
-    let taken = match super::adopt_at(&lock_path(common), env) {
-        Some(f) => Ok(Some(f)),
-        None => flock_within(&lock_path(common), clock.take_s),
+    let (lock, pid) = match runner_lock(common, env, clock) {
+        Ok(held) => held,
+        Err(ended) => return ended,
     };
-    let mut lock = match taken {
-        Ok(Some(f)) => f,
-        Ok(None) => return reply(String::new(), String::new(), 0),
-        Err(e) => {
-            return reply(
-                String::new(),
-                format!("lane: {}: {e}\n", lock_path(common).display()),
-                1,
-            )
-        }
-    };
-    let pid = std::process::id();
-    let _ = lock
-        .set_len(0)
-        .and_then(|()| lock.rewind())
-        .and_then(|()| lock.write_all(pid.to_string().as_bytes()));
-    let tree = |commit: &str| snapshot::tree(common, commit);
-    let make = |tree: &Path, target: &str, attempt: &Path| {
-        snapshot::recorded(common, tree, target, attempt)
-    };
-    let second_tree = |commit: &str| snapshot::second_tree(common, commit);
     second_built(common, env);
     let mut seen: Option<Seen> = None;
     let mut rest = snapshot::Rest::default();
-    let mut step = || {
-        let (wait_s, checks) = knobs(common)?;
-        let t = snapshot::Tier {
-            common,
-            now: clock.now,
-            wait_s,
-            checks: &checks,
-            tree: &tree,
-            make: &make,
-            push: &snapshot::direct::push,
-            mirror: &snapshot::direct::mirror,
-            refresh: &snapshot::tools,
-            env,
-            second: Some(snapshot::Second {
-                tree: &second_tree,
-                make: &snapshot::make,
-                look: snapshot::LOOK,
-            }),
-        };
-        steps_read(common, env);
-        let ran = snapshot::polled(&t, &mut seen, &mut rest);
-        let busy = repair_builders(common) || karo_lane::lane_wake::promotion_dispatches(common);
-        ran.map(|r| r || busy || rest.holds())
-    };
+    let mut step = || one_step(common, env, clock.now, &mut seen, &mut rest);
     let own = env(karo_gate_core::build::ENV);
     let (mut seen, found) = (None, std::cell::RefCell::new(None));
     let mut asked = || {
@@ -536,18 +578,7 @@ fn work_cli_with(
         return moved::go_on(common, pid, &m.launcher, lock, exec);
     }
     super::release(lock);
-    match done {
-        Ok(why) => reply(
-            format!("lane: the correctness tier's runner stopped ({why})\n"),
-            String::new(),
-            0,
-        ),
-        Err(e) => reply(
-            String::new(),
-            format!("lane: the correctness tier's runner failed: {e}\n"),
-            1,
-        ),
-    }
+    stopped(done)
 }
 
 // `make lane`'s lines of the correctness tier: its runner, `develop` beside `staging`, and how its last snapshot stands. Empty

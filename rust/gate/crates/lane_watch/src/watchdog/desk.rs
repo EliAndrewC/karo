@@ -103,7 +103,7 @@ pub fn dir(common: &Path) -> PathBuf {
 fn put(common: &Path, now: f64, kind: &str, text: &str) -> Result<(), String> {
     let at = dir(common);
     let file = |n: usize| at.join(format!("{now:017.3}-{n:03}.{kind}"));
-    let free = (0..).map(file).find(|f| !f.exists());
+    let free = (0..usize::MAX).map(file).find(|f| !f.exists());
     std::fs::create_dir_all(&at)
         .and_then(|()| std::fs::write(free.unwrap_or_default(), text))
         .map_err(|e| format!("desk: {}: {e}", at.display()))

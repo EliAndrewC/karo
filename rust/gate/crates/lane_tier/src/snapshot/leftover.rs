@@ -63,6 +63,7 @@ fn record(common: &Path) -> PathBuf {
 }
 
 // The production check run ([`super::make`]), recorded while it runs.
+#[must_use]
 pub fn recorded(common: &Path, tree: &Path, target: &str, attempt: &Path) -> i32 {
     let path = record(common);
     let code = run_make(tree, target, attempt, &|pid| {

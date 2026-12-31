@@ -17,6 +17,53 @@ fn aged(root: &std::path::Path, rel: &str, secs: u64) {
         .unwrap();
 }
 
+// The spec review dispatches' transcripts under `home`, and two files that are none.
+fn transcripts(root: &std::path::Path) {
+    put(
+        root,
+        "home/x/y/subagents/agent-a.jsonl",
+        &format!(
+            "{}\n{}\n",
+            json!({"message": {"content": "MODE 2 review specs/open/features/500-f/spec.md"}}),
+            json!({"message": {"role": "assistant", "content": [{"type": "text", "text": "Verdict: FAITHFUL\n1. a finding of some length here"}]}})
+        ),
+    );
+    put(
+        root,
+        "home/x/y/subagents/agent-b.jsonl",
+        &format!(
+            "{}\n",
+            json!({"message": {"content": [{"type": "text", "text": "MODE 3 (VERIFY) - round 2 of feature 500-f"}, "x"]}})
+        ),
+    );
+    put(
+        root,
+        "home/x/y/subagents/agent-e.jsonl",
+        &format!(
+            "{}\n",
+            json!({"message": {"content": "MODE 2 of specs/open/features/500-f, stopped"}})
+        ),
+    );
+    put(
+        root,
+        "home/x/y/subagents/agent-c.jsonl",
+        &format!(
+            "{}\n",
+            json!({"message": {"content": "MODE 4 specs/open/features/500-f"}})
+        ),
+    );
+    // each round its own time, in the order the rounds ran: no tie here (the tie is `spec_rounds_of_one_time_keep_their_paths_order`)
+    for (name, secs) in [("a", 100), ("b", 200), ("e", 300)] {
+        aged(
+            root,
+            &format!("home/x/y/subagents/agent-{name}.jsonl"),
+            secs,
+        );
+    }
+    put(root, "home/x/y/subagents/agent-d.jsonl", "not json\n");
+    put(root, "home/x/y/subagents/note.txt", "");
+}
+
 #[test]
 fn plans_specs_reviews_and_the_feature() {
     let root = scratch("arbiter-plans");
@@ -30,49 +77,7 @@ fn plans_specs_reviews_and_the_feature() {
     );
     assert!(plan.ends_with("plan.md"));
     let home = root.join("home");
-    put(
-        &root,
-        "home/x/y/subagents/agent-a.jsonl",
-        &format!(
-            "{}\n{}\n",
-            json!({"message": {"content": "MODE 2 review specs/open/features/500-f/spec.md"}}),
-            json!({"message": {"role": "assistant", "content": [{"type": "text", "text": "Verdict: FAITHFUL\n1. a finding of some length here"}]}})
-        ),
-    );
-    put(
-        &root,
-        "home/x/y/subagents/agent-b.jsonl",
-        &format!(
-            "{}\n",
-            json!({"message": {"content": [{"type": "text", "text": "MODE 3 (VERIFY) - round 2 of feature 500-f"}, "x"]}})
-        ),
-    );
-    put(
-        &root,
-        "home/x/y/subagents/agent-e.jsonl",
-        &format!(
-            "{}\n",
-            json!({"message": {"content": "MODE 2 of specs/open/features/500-f, stopped"}})
-        ),
-    );
-    put(
-        &root,
-        "home/x/y/subagents/agent-c.jsonl",
-        &format!(
-            "{}\n",
-            json!({"message": {"content": "MODE 4 specs/open/features/500-f"}})
-        ),
-    );
-    // each round its own time, in the order the rounds ran: no tie here (the tie is `spec_rounds_of_one_time_keep_their_paths_order`)
-    for (name, secs) in [("a", 100), ("b", 200), ("e", 300)] {
-        aged(
-            &root,
-            &format!("home/x/y/subagents/agent-{name}.jsonl"),
-            secs,
-        );
-    }
-    put(&root, "home/x/y/subagents/agent-d.jsonl", "not json\n");
-    put(&root, "home/x/y/subagents/note.txt", "");
+    transcripts(&root);
     assert_eq!(
         reviewed_feature("  specs/open/features/500-f/spec.md"),
         "500-f"

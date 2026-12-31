@@ -345,6 +345,10 @@ fn a_red_check_moves_nothing_and_leaves_promotion_running() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first.
 #[test]
+#[expect(
+    clippy::zombie_processes,
+    reason = "the early return is the closure's own; the test reaches its wait() unless it has already failed"
+)]
 fn a_check_another_run_s_lock_refused_is_asked_again_and_the_fix_goes_on() {
     let w = World::new("develop-fix-refused");
     let mut holder = std::process::Command::new("sleep")

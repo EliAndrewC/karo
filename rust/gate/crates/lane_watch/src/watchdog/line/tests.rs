@@ -329,7 +329,7 @@ fn the_record_goes_from_one_watchdog_to_the_next_and_a_bad_one_reads_as_none() {
 fn a_bound_is_its_knob_s_or_its_default() {
     assert_eq!(Bounds::of(&|_| None), Ok(B));
     let env = |n: &str| (n == LINE_KNOB).then(|| "30".to_owned());
-    assert_eq!(Bounds::of(&env).unwrap().line_s, 30.0);
+    assert!((Bounds::of(&env).unwrap().line_s - 30.0).abs() < 1e-9);
 }
 
 // Would catch an empty research place, as the project's program names it, said at once, at every look, or never again once filled between.

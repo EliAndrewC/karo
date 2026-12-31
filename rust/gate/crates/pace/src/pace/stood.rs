@@ -68,9 +68,8 @@ fn arrivals(line: &[(f64, String, bool)], log: &Log) -> (Vec<Option<f64>>, Vec<f
     for (t, v) in &log.moves {
         match place.get(end(v)) {
             Some(n) if *n >= at.len() => at.resize(n + 1, Some(*t)),
-            Some(_) => {}
             None if *t >= oldest => unplaced.push(*t),
-            None => {}
+            Some(_) | None => {}
         }
     }
     at.resize(line.len(), None);

@@ -162,7 +162,8 @@ fn a_refusal_brought_by_a_filing_or_a_merge_ejects_nothing() {
         let one = w.change("T01", &[("a.txt", "1\n")]);
         let by = if merge {
             let main = w.main_moves(&[("m.txt", "main\n")]);
-            git(&w.tree, &["checkout", "-q", "--detach", &one.commit]);
+            let at = git(&w.tree, &["checkout", "-q", "--detach", &one.commit]);
+            assert_eq!(at.0, Some(0));
             let took = ["merge", "-q", "--no-ff", "--no-commit", &main];
             assert_eq!(git(&w.tree, &took).0, Some(0));
             // the merge that takes main lays the rule itself
@@ -177,7 +178,7 @@ fn a_refusal_brought_by_a_filing_or_a_merge_ejects_nothing() {
         assert!(out.gone.is_empty() && w.of("eject").is_empty());
         assert_eq!(w.each("spared", "by"), [json!(by)]);
         let end = out.end.unwrap();
-        let repairs = crate::repairs::read(&w.common).to_vec();
+        let repairs = crate::repairs::read(&w.common).clone();
         if merge {
             assert_eq!(repairs[0]["why"], "main", "{repairs:?}");
             assert!(end.contains("the merge that took main"), "{end}");

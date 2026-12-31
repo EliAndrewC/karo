@@ -282,8 +282,9 @@ fn give(
     while !at.done() {
         let line = at.slice();
         let past = |t: &str, end: &str| !end.is_empty() && t > end;
-        let aside =
-            || packed::shared_in(line, kind).is_some_and(|n| ASIDE.contains(&texts[n as usize]));
+        let aside = || {
+            packed::shared_in(line, kind).is_some_and(|n| ASIDE.contains(&texts[packed::index(n)]))
+        };
         let (since, until) = cut.window;
         let out = |t: String| {
             t.as_str() < since || past(&t, until) || (past(&t, cut.stream_until) && !aside())
@@ -293,8 +294,11 @@ fn give(
         }
         each(packed::renumbered(
             line,
-            &mut |k| keys[k as usize],
-            &mut |n| *ours[n as usize].get_or_insert_with(|| packed::shared(texts[n as usize])),
+            &mut |k| keys[packed::index(k)],
+            &mut |n| {
+                *ours[packed::index(n)]
+                    .get_or_insert_with(|| packed::shared(texts[packed::index(n)]))
+            },
         ))?;
     }
     Ok(())

@@ -551,6 +551,7 @@ fn report(root: &Path, common: &Path) -> Result<String, String> {
 
 // `karo-gate measure process-changes`.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
+#[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     if !args.is_empty() {
         return super::reply(String::new(), "usage: make process-changes\n".to_owned(), 2);

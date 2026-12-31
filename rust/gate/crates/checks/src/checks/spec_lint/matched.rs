@@ -111,7 +111,7 @@ fn criteria_of<'t>(
 ) -> Vec<Stated<'t>> {
     let mut out = Vec::new();
     for (name, start, body) in stretches(text) {
-        if !name.starts_with("success criteria") && !(part && defines(&name, body)) {
+        if !(name.starts_with("success criteria") || part && defines(&name, body)) {
             continue;
         }
         let mut line = start;

@@ -104,6 +104,52 @@ fn the_standalone_tasks_commits_and_ticks_are_read() {
     assert_eq!(subjects, ["S2: done"]);
 }
 
+// The starts of the tasks ticked in `d`, from the history and then from the log of starts.
+fn the_starts_are_read(d: &std::path::Path) {
+    let starts = task_starts(d, "901-s").unwrap();
+    assert_eq!(
+        starts.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(),
+        ["T01", "T02", "T03"]
+    );
+    put(
+        d,
+        ".git/task-starts.jsonl",
+        &format!(
+            "not json\r\n{}\r\n{}\n{}\n",
+            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T08:00:00Z"}),
+            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T09:00:00Z"}),
+            json!({"feature": "other", "task": "T01"})
+        ),
+    );
+    assert_eq!(task_starts(d, "901-s").unwrap().len(), 1);
+    // a start undone by `make task-unstart` is no start
+    put(
+        d,
+        ".git/task-starts.jsonl",
+        &format!(
+            "{}\n{}\n{}\n",
+            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T08:00:00Z"}),
+            json!({"feature": "901-s", "task": "T02", "utc": "2026-11-01T09:00:00Z"}),
+            json!({"unstart": {"feature": "901-s", "task": "T02"}, "tree": "/t", "utc": "u"})
+        ),
+    );
+    let live = task_starts(d, "901-s").unwrap();
+    assert_eq!(
+        live.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(),
+        ["T01"]
+    );
+    for bad in [
+        "[1]",
+        r#"{"feature": "901-s", "task": "T1"}"#,
+        r#"{"feature": "901-s", "task": "T1", "utc": "x"}"#,
+    ] {
+        put(d, ".git/task-starts.jsonl", bad);
+        assert!(task_starts(d, "901-s").is_err(), "{bad}");
+    }
+    let bare = crate::checks::scratch("measure-sources-bare");
+    assert_eq!(task_starts(&bare, "901-s").unwrap(), Vec::new());
+}
+
 #[test]
 fn the_spec_tasks_and_starts_are_read() {
     let d = tree("measure-sources-tasks");
@@ -177,48 +223,7 @@ fn the_spec_tasks_and_starts_are_read() {
     git(&d, "2026-11-01T16:00:00Z", &["commit", "-qm", "901 T05"]);
     let ticks = task_ticks(&d, "901-s").unwrap();
     assert_eq!(ticks.last().unwrap().0, "T05");
-    let starts = task_starts(&d, "901-s").unwrap();
-    assert_eq!(
-        starts.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(),
-        ["T01", "T02", "T03"]
-    );
-    put(
-        &d,
-        ".git/task-starts.jsonl",
-        &format!(
-            "not json\r\n{}\r\n{}\n{}\n",
-            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T08:00:00Z"}),
-            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T09:00:00Z"}),
-            json!({"feature": "other", "task": "T01"})
-        ),
-    );
-    assert_eq!(task_starts(&d, "901-s").unwrap().len(), 1);
-    // a start undone by `make task-unstart` is no start
-    put(
-        &d,
-        ".git/task-starts.jsonl",
-        &format!(
-            "{}\n{}\n{}\n",
-            json!({"feature": "901-s", "task": "T01", "utc": "2026-11-01T08:00:00Z"}),
-            json!({"feature": "901-s", "task": "T02", "utc": "2026-11-01T09:00:00Z"}),
-            json!({"unstart": {"feature": "901-s", "task": "T02"}, "tree": "/t", "utc": "u"})
-        ),
-    );
-    let live = task_starts(&d, "901-s").unwrap();
-    assert_eq!(
-        live.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(),
-        ["T01"]
-    );
-    for bad in [
-        "[1]",
-        r#"{"feature": "901-s", "task": "T1"}"#,
-        r#"{"feature": "901-s", "task": "T1", "utc": "x"}"#,
-    ] {
-        put(&d, ".git/task-starts.jsonl", bad);
-        assert!(task_starts(&d, "901-s").is_err(), "{bad}");
-    }
-    let bare = crate::checks::scratch("measure-sources-bare");
-    assert_eq!(task_starts(&bare, "901-s").unwrap(), Vec::new());
+    the_starts_are_read(&d);
 }
 
 // A feature moved to the other layout keeps the BLOCKED reviews it was given at its old path, and adds those given at its new one.

@@ -7,7 +7,7 @@ use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::record::Stop;
-use super::super::super::tests::{repo, run};
+use super::super::super::tests::run;
 use super::super::tests::{put, row, world, LINE};
 use super::{later, mended, owed, prompt, shapes_process, standing, Read};
 use karo_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};

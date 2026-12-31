@@ -345,7 +345,10 @@ impl Task {
             ));
         }
         // each of the list's times is rounded to a second
-        #[allow(clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "a count of a list's entries, far below 2^52"
+        )]
         let rounded = 1.0 + 0.5 * tops.len() as f64;
         let over = sum(&self.steps()) - sum(&record.steps());
         (over.abs() > rounded).then(|| {

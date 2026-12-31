@@ -142,7 +142,7 @@ fn check_figures(spec: &Path, text: &str, part: bool) -> Vec<String> {
     let mut bad = Vec::new();
     for (name, start, body) in stretches(text) {
         let operative = FIGURE_SECTIONS.iter().any(|s| name.starts_with(s));
-        if !operative && !(part && defines(&name, body)) {
+        if !(operative || part && defines(&name, body)) {
             continue;
         }
         let mut line = start;

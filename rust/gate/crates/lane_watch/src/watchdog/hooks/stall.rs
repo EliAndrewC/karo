@@ -98,7 +98,8 @@ fn cause(r: &Run, slow: &[Run], samples: &[Sample]) -> Option<&'static str> {
 }
 
 // Records under `common` the stalls that the runs `slow` met, in order of time, and gives the runs that met none.
-pub fn note<'a>(common: &Path, slow: &'a [Run]) -> Vec<&'a Run> {
+#[must_use]
+pub(super) fn note<'a>(common: &Path, slow: &'a [Run]) -> Vec<&'a Run> {
     if slow.is_empty() {
         return Vec::new();
     }

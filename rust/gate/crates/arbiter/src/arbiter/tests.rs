@@ -475,6 +475,59 @@ fn rule_file(root: &Path, name: &str, body: &Value) -> String {
     p.to_string_lossy().into_owned()
 }
 
+// A ruling that lacks its content key is recorded again, and a pointer to no directory is refused.
+fn recorded_again_for_its_key(root: &std::path::Path, accept: &Value) {
+    // a ruling written without its content key may be recorded again to carry it
+    let before = rows(root).len();
+    let unit = "settlement-review|settlement-review--m";
+    std::fs::write(
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
+        format!(
+            "{}\n",
+            json!({"trigger": format!("round:{unit}@3"), "ruling": "accept", "kind": "round", "unit": unit})
+        ),
+    )
+    .unwrap();
+    let trigger = format!("round:{unit}@3");
+    // the project's `prereq` review tells the key; one that gives none lets no ruling be recorded
+    let list = root.join(".settings/project/reviews.toml");
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    let rule = || record_ruling(&own(root), &trigger, accept, "round-arbiter", None, false);
+    std::fs::write(&list, "prereq = \"false\"\n").unwrap();
+    refused(rule(), "the project's `prereq` (`false`, in ");
+    let told = "#!/bin/sh\n[ \"$1 $2 $4 $5\" = 'content-key --clone --map settlement-review--m' ] && echo 0123456789abcdef\n";
+    karo_gate_core::write_executable(&root.join("key.sh"), told);
+    std::fs::write(&list, "prereq = \"./key.sh\"\n").unwrap();
+    let rekeyed =
+        record_ruling(&own(root), &trigger, accept, "round-arbiter", None, false).unwrap();
+    assert_eq!(rekeyed["content_key"], json!("0123456789abcdef"));
+    assert!(before >= 1);
+    refused(
+        record_ruling(&own(root), &trigger, accept, "round-arbiter", None, false),
+        "already ruled",
+    );
+    let bad_dir = root.join("specs/afile");
+    std::fs::write(&bad_dir, "not a dir").unwrap();
+    let pointed = clone_at("pointed");
+    std::fs::write(
+        pointed.join(".tooling/feature.json"),
+        r#"{"feature_directory": "specs/afile"}"#,
+    )
+    .unwrap();
+    std::fs::write(pointed.join("specs/afile"), "x").unwrap();
+    refused(
+        record_ruling(
+            &own(&pointed),
+            "ask:x",
+            &json!({"ruling": "continue", "why": "w"}),
+            "round-arbiter",
+            None,
+            false,
+        ),
+        "",
+    );
+}
+
 #[test]
 fn the_rulings_tools_are_asked_by_path() {
     // Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
@@ -536,55 +589,64 @@ fn the_rulings_tools_are_asked_by_path() {
         ("999", "2026-01-01T00:00:00Z")
     );
     assert_eq!(q.level, karo_records::gm_questions::Level::Normal);
-    // a ruling written without its content key may be recorded again to carry it
-    let before = rows(&root).len();
-    let unit = "settlement-review|settlement-review--m";
-    std::fs::write(
-        root.join("specs/open/features/999-x/arbiter.jsonl"),
-        format!(
-            "{}\n",
-            json!({"trigger": format!("round:{unit}@3"), "ruling": "accept", "kind": "round", "unit": unit})
-        ),
-    )
-    .unwrap();
-    let trigger = format!("round:{unit}@3");
-    // the project's `prereq` review tells the key; one that gives none lets no ruling be recorded
-    let list = root.join(".settings/project/reviews.toml");
-    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
-    let rule = || record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false);
-    std::fs::write(&list, "prereq = \"false\"\n").unwrap();
-    refused(rule(), "the project's `prereq` (`false`, in ");
-    let told = "#!/bin/sh\n[ \"$1 $2 $4 $5\" = 'content-key --clone --map settlement-review--m' ] && echo 0123456789abcdef\n";
-    karo_gate_core::write_executable(&root.join("key.sh"), told);
-    std::fs::write(&list, "prereq = \"./key.sh\"\n").unwrap();
-    let rekeyed =
-        record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false).unwrap();
-    assert_eq!(rekeyed["content_key"], json!("0123456789abcdef"));
-    assert!(before >= 1);
-    refused(
-        record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false),
-        "already ruled",
+    recorded_again_for_its_key(&root, &accept);
+}
+
+// A batch of triggers, and an accept that the project's program did not record.
+fn batched_and_unrecorded_accepts(root: &std::path::Path) {
+    let batch = rule_file(
+        root,
+        "batch.json",
+        &json!({"ruling": "continue", "why": "w", "triggers": ["red-gate@2"]}),
     );
-    let bad_dir = root.join("specs/afile");
-    std::fs::write(&bad_dir, "not a dir").unwrap();
-    let pointed = clone_at("pointed");
-    std::fs::write(
-        pointed.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/afile"}"#,
-    )
-    .unwrap();
-    std::fs::write(pointed.join("specs/afile"), "x").unwrap();
-    refused(
-        record_ruling(
-            &own(&pointed),
-            "ask:x",
-            &json!({"ruling": "continue", "why": "w"}),
-            "round-arbiter",
-            None,
-            false,
-        ),
-        "",
+    let unowed = run(root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
+    assert!(
+        unowed.code != 0 && unowed.stderr.contains("red-gate@2 is owed by no guard"),
+        "{}",
+        unowed.stderr
     );
+    owe(
+        root,
+        &json!({"red-gate@2": {"kind": "red-gate", "feature": "999-x"}}),
+    );
+    let b = run(root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
+    assert!(
+        b.code == 0 && b.stdout.contains("the batch's 1 triggers recorded"),
+        "{}",
+        b.stderr
+    );
+    let failing = clone_at("no-plan");
+    owe(
+        &failing,
+        &json!({"ask:999-p": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan"}}),
+    );
+    let rule = rule_file(
+        &failing,
+        "r.json",
+        &json!({"ruling": "accept", "why": "w", "reviewer": "upheld"}),
+    );
+    let failed = run(
+        &failing,
+        &["ruled", "ask:999-p", &rule, "--as", "round-arbiter"],
+    );
+    assert!(failed.code == 0 || failed.code == 1, "{}", failed.stderr);
+    // an accept that the project's program did not record is told, with exit 1: none listed, then one that fails
+    let ask = |n: &str| json!({"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": format!("claims:{n}")});
+    owe(
+        &failing,
+        &json!({"ask:999-q": ask("a"), "ask:999-r": ask("b")}),
+    );
+    let ruled = |t: &str| run(&failing, &["ruled", t, &rule, "--as", "round-arbiter"]);
+    let none = ruled("ask:999-q");
+    let told = none
+        .stdout
+        .contains("nothing recorded on claims:a: the project lists no `accept-review`");
+    assert!(none.code == 1 && told, "{}", none.stdout);
+    super::project::tests::lists(&failing, &[("accept-review", "echo not today >&2; exit 1")]);
+    let red = ruled("ask:999-r");
+    let told =
+        red.stdout.contains("nothing recorded on claims:b: ") && red.stdout.contains("not today");
+    assert!(red.code == 1 && told, "{}", red.stdout);
 }
 
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
@@ -645,59 +707,7 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
         &["ruled", "red-gate@1", &red, "--as", "round-arbiter"],
     );
     assert_eq!(held.code, 0, "{}", held.stderr);
-    let batch = rule_file(
-        &root,
-        "batch.json",
-        &json!({"ruling": "continue", "why": "w", "triggers": ["red-gate@2"]}),
-    );
-    let unowed = run(&root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
-    assert!(
-        unowed.code != 0 && unowed.stderr.contains("red-gate@2 is owed by no guard"),
-        "{}",
-        unowed.stderr
-    );
-    owe(
-        &root,
-        &json!({"red-gate@2": {"kind": "red-gate", "feature": "999-x"}}),
-    );
-    let b = run(&root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
-    assert!(
-        b.code == 0 && b.stdout.contains("the batch's 1 triggers recorded"),
-        "{}",
-        b.stderr
-    );
-    let failing = clone_at("no-plan");
-    owe(
-        &failing,
-        &json!({"ask:999-p": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan"}}),
-    );
-    let rule = rule_file(
-        &failing,
-        "r.json",
-        &json!({"ruling": "accept", "why": "w", "reviewer": "upheld"}),
-    );
-    let failed = run(
-        &failing,
-        &["ruled", "ask:999-p", &rule, "--as", "round-arbiter"],
-    );
-    assert!(failed.code == 0 || failed.code == 1, "{}", failed.stderr);
-    // an accept that the project's program did not record is told, with exit 1: none listed, then one that fails
-    let ask = |n: &str| json!({"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": format!("claims:{n}")});
-    owe(
-        &failing,
-        &json!({"ask:999-q": ask("a"), "ask:999-r": ask("b")}),
-    );
-    let ruled = |t: &str| run(&failing, &["ruled", t, &rule, "--as", "round-arbiter"]);
-    let none = ruled("ask:999-q");
-    let told = none
-        .stdout
-        .contains("nothing recorded on claims:a: the project lists no `accept-review`");
-    assert!(none.code == 1 && told, "{}", none.stdout);
-    super::project::tests::lists(&failing, &[("accept-review", "echo not today >&2; exit 1")]);
-    let red = ruled("ask:999-r");
-    let told =
-        red.stdout.contains("nothing recorded on claims:b: ") && red.stdout.contains("not today");
-    assert!(red.code == 1 && told, "{}", red.stdout);
+    batched_and_unrecorded_accepts(&root);
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.question_judged.

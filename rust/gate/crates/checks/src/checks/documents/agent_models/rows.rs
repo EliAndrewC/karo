@@ -47,7 +47,7 @@ impl Row {
     // What is wrong with the row, none where nothing is.
     pub(super) fn wrong(&self) -> Option<String> {
         let (m, e) = (self.model.as_str(), self.effort.as_str());
-        if !self.on_session() && !(MODELS.contains(&m) && EFFORTS.contains(&e)) {
+        if !(self.on_session() || MODELS.contains(&m) && EFFORTS.contains(&e)) {
             return Some(format!(
                 "({m}, {e}) is no tier: a model of {} and an effort of {}, or {SESSION} for both",
                 MODELS.join(", "),

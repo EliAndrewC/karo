@@ -126,3 +126,14 @@
 - **Rejected**: more kinds allowed: the GM kept these (S3321).
 - **Measurements**: `measurements/2026-12-31/s3327-guard-lints/results.md`.
 - **Reopens**: a wrong result that a mend here brought, such as a split function doing its steps otherwise.
+
+## The gate crates' findings are mended by hand in part, the rest filed (2026-12-31, S3326, `few_lints_allowed`)
+
+- **Weighed**: a further attempt after S3321, not enough because left by plan (a step of a job cut into steps): S3321 allowed the style lints and
+  left the findings of the kept ones to S3326 (`rust/gate`) and S3327 (`rust/guard`). **The cause**: no lint ran on the builders' work while
+  validation was off, so findings of kept lints gathered.
+- **Taken**: `make lint-fix` one crate a call, then by hand, each read first as a possible bug; a function over 100 lines split by its steps;
+  an exception at its site with its reason. What was not mended or not linted is S3357.
+- **Rejected**: an `allow` over a crate: it hides the finding.
+- **Measurements**: `measurements/2026-12-31/s3326-gate-lint/results.md`.
+- **Reopens**: a wrong result that a mend here brought, such as a split test that no longer asserts what it did.

@@ -58,7 +58,7 @@ fn holds(tree: &Path, rev: &str, commit: &str) -> bool {
     crate::git::git(tree, &["merge-base", "--is-ancestor", commit, rev]).is_some()
 }
 
-fn sides<'a>(onto: &'a str) -> Sides<'a> {
+fn sides(onto: &str) -> Sides<'_> {
     Sides {
         taken: karo_project::text("{branches.develop}"),
         onto,

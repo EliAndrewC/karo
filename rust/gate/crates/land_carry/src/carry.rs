@@ -122,8 +122,8 @@ pub use resolve::{clean_boxes, resolve_all};
 
 mod both_sides;
 mod standing;
-use both_sides::{blocks, both, head, keep_both, listed, merge_file, Kind, CHANGED};
-use standing::{change_held, holds_change, skipped_empty, spent, standing, text_at};
+use both_sides::{blocks, both, keep_both, listed, merge_file, Kind, CHANGED};
+use standing::{change_held, skipped_empty, spent, standing, text_at};
 
 const USAGE: &str =
     "usage: karo-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";

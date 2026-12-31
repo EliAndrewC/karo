@@ -201,7 +201,7 @@ mod tests {
         assert_eq!(by_disk.stderr.lines().count(), 1, "{}", by_disk.stderr);
         // by the reading of the tree handed on: the same answer, a new file named once, and the disk not scanned for one
         let told = reading(&dir);
-        karo_base::untracked::scans();
+        let _ = karo_base::untracked::scans();
         let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!((by_read.code, &by_read.stderr), (1, &by_disk.stderr));
         assert_eq!(karo_base::untracked::scans(), 0);

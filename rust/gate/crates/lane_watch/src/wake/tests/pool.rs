@@ -136,10 +136,10 @@ fn an_item_is_said_once_by_a_wait_that_goes_on_and_again_where_its_words_or_its_
             1195.0, 1200.0, 1205.0, 1260.0, 1265.0, 1270.0, 1275.0, 1380.0, 1385.0,
         ],
         &|t| {
-            if t == 1265.0 {
+            if (t - 1265.0).abs() < 0.5 {
                 landed(c, &[item("judge both", "1970-01-01T00:20"), other.clone()]);
             }
-            if t == 1275.0 {
+            if (t - 1275.0).abs() < 0.5 {
                 landed(c, &[item("judge both", "1970-01-01T00:23"), other.clone()]);
             }
         },
@@ -173,7 +173,7 @@ fn an_error_stop_is_said_once_by_a_wait_that_goes_on_and_the_next_one_too() {
     let t = told::dir("lane-wake-stop-again");
     let c = t.path();
     let said = steps(c, &[1000.0, 1005.0, 1010.0, 1015.0, 1020.0], &|t| {
-        if t == 1005.0 || t == 1015.0 {
+        if (t - 1005.0).abs() < 0.5 || (t - 1015.0).abs() < 0.5 {
             line(
                 c,
                 "stop",

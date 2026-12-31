@@ -343,10 +343,10 @@ fn under(stamp: &str, path: &Path, session: &Path, main: bool) -> Option<Rows> {
     let step = &mut |rows: &mut Rows, block: &[u8]| {
         rows.read(&String::from_utf8_lossy(block), reads);
     };
-    let (rows, _read) = grown::folded_once(path, kept.as_deref(), stamp, step).ok()?;
+    let folded = grown::folded_once(path, kept.as_deref(), stamp, step).ok()?;
     #[cfg(test)]
-    super::READS.with(|r| *r.borrow_mut().entry(path.to_path_buf()).or_default() += _read);
-    Some(rows)
+    super::READS.with(|r| *r.borrow_mut().entry(path.to_path_buf()).or_default() += folded.1);
+    Some(folded.0)
 }
 
 #[cfg(test)]

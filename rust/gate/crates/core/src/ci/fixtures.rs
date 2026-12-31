@@ -74,6 +74,7 @@ pub fn task_files(d: &Path, list: impl AsRef<str>) {
 }
 
 // The whole plan of the feature directory `d` as every reader has it: plan.md with its parts, and the text of each open task's file.
+#[must_use]
 pub fn whole_plan(d: &Path) -> String {
     karo_records::features::archive::plan_parts::full(d)
 }

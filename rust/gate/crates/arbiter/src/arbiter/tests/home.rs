@@ -91,6 +91,76 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     assert!(!karo_records::features::review_record::path(&d).exists());
 }
 
+// A plan round and a batch member owed in 449: filed and applied there.
+fn plan_accepts_filed_in_449(root: &std::path::Path, other: &std::path::Path) {
+    // a plan round naming 449's task: filed there, its accept applied to 449's plan, and said so
+    let file = rule_file(root, "a.json", &accept());
+    let r = run(
+        root,
+        &[
+            "ruled",
+            "round:spec-fidelity|plan:449-y#T05@3",
+            &file,
+            "--as",
+            "round-arbiter",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout
+            .contains("recorded in specs/open/features/449-y/tasks/F449.T05.md"),
+        "{}",
+        r.stdout
+    );
+    assert!(
+        r.stdout
+            .contains("of T05's section recorded CLEAR: ## T05 the bath"),
+        "{}",
+        r.stdout
+    );
+    assert!(!root
+        .join("specs/open/features/999-x/plan-review.json")
+        .exists());
+    refused(
+        record_ruling(
+            &own(root),
+            "round:spec-fidelity|plan:449-y#T05@3",
+            &accept(),
+            "round-arbiter",
+            None,
+            false,
+        ),
+        "already ruled",
+    );
+    // a batch's member owed in 449 is filed there too, and its plan accept applied there
+    owe(
+        root,
+        &json!({"ask:449-T05-again": {"kind": "ask", "unit": "", "feature": "449-y", "t": 1, "review": "plan"}}),
+    );
+    let batch = rule_file(
+        root,
+        "b.json",
+        &json!({"ruling": "accept", "why": "fine", "triggers": ["ask:449-T05-again"]}),
+    );
+    let r = run(root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("of T05's section recorded CLEAR"),
+        "{}",
+        r.stdout
+    );
+    assert!(super::super::home::ruled_in(other).contains_key("ask:449-T05-again"));
+    refused(
+        record_batch(
+            &own(root),
+            &json!({"ruling": "continue", "why": "w", "triggers": ["ask:449-T05-again"]}),
+            "round-arbiter",
+            None,
+        ),
+        "already ruled: ask:449-T05-again",
+    );
+}
+
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
@@ -134,72 +204,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
         record_ruling(&own(&root), t, &w, "round-arbiter", None, false).unwrap();
     }
     assert_eq!(rows(&root).len(), 3);
-    // a plan round naming 449's task: filed there, its accept applied to 449's plan, and said so
-    let file = rule_file(&root, "a.json", &accept());
-    let r = run(
-        &root,
-        &[
-            "ruled",
-            "round:spec-fidelity|plan:449-y#T05@3",
-            &file,
-            "--as",
-            "round-arbiter",
-        ],
-    );
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stdout
-            .contains("recorded in specs/open/features/449-y/tasks/F449.T05.md"),
-        "{}",
-        r.stdout
-    );
-    assert!(
-        r.stdout
-            .contains("of T05's section recorded CLEAR: ## T05 the bath"),
-        "{}",
-        r.stdout
-    );
-    assert!(!root
-        .join("specs/open/features/999-x/plan-review.json")
-        .exists());
-    refused(
-        record_ruling(
-            &own(&root),
-            "round:spec-fidelity|plan:449-y#T05@3",
-            &accept(),
-            "round-arbiter",
-            None,
-            false,
-        ),
-        "already ruled",
-    );
-    // a batch's member owed in 449 is filed there too, and its plan accept applied there
-    owe(
-        &root,
-        &json!({"ask:449-T05-again": {"kind": "ask", "unit": "", "feature": "449-y", "t": 1, "review": "plan"}}),
-    );
-    let batch = rule_file(
-        &root,
-        "b.json",
-        &json!({"ruling": "accept", "why": "fine", "triggers": ["ask:449-T05-again"]}),
-    );
-    let r = run(&root, &["ruled-batch", &batch, "--as", "round-arbiter"]);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stdout.contains("of T05's section recorded CLEAR"),
-        "{}",
-        r.stdout
-    );
-    assert!(super::super::home::ruled_in(&other).contains_key("ask:449-T05-again"));
-    refused(
-        record_batch(
-            &own(&root),
-            &json!({"ruling": "continue", "why": "w", "triggers": ["ask:449-T05-again"]}),
-            "round-arbiter",
-            None,
-        ),
-        "already ruled: ask:449-T05-again",
-    );
+    plan_accepts_filed_in_449(&root, &other);
 }
 
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.

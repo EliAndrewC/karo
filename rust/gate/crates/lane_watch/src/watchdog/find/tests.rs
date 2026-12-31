@@ -7,11 +7,12 @@ use serde_json::json;
 use super::super::{disk, flag, progress, stall, twice};
 use super::{find, last_write, transcript, Finding, Live, Readers, Tier};
 
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
-#[test]
-fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing_running() {
-    let busy = std::cell::Cell::new(false);
-    let held = std::cell::Cell::new(false);
+// `then` run over readers that each have something to say; `busy` and `held` are what two of them answer.
+fn with_every_condition(
+    busy: &std::cell::Cell<bool>,
+    held: &std::cell::Cell<bool>,
+    then: &dyn Fn(&Readers),
+) {
     let r = Readers {
         due: &|| {
             vec![
@@ -64,7 +65,12 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         line: &Vec::new,
         held: &|_| held.get(),
     };
-    let all = find(&r);
+    then(&r);
+}
+
+// The findings of readers that all speak, then with work running, then under a lane hold.
+fn what_is_found(r: &Readers, busy: &std::cell::Cell<bool>, held: &std::cell::Cell<bool>) {
+    let all = find(r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
     // each item due is a finding of its own, with the words the wait's step says it in
     assert!(all[1].line.contains("#4 judge it") && !all[1].line.contains("#3"));
@@ -100,11 +106,11 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 9);
+    assert_eq!(find(r).len(), 9);
     // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: promotion idle, and the open items with nothing running
     busy.set(false);
     held.set(true);
-    let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
+    let kinds: Vec<&str> = find(r).iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
         [
@@ -119,6 +125,10 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
             "unwoken"
         ]
     );
+}
+
+// Readers with nothing to say give no finding.
+fn nothing_is_found_where_nothing_holds() {
     let none = Readers {
         due: &Vec::new,
         free_pick: &|| None,
@@ -136,6 +146,15 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     };
     assert!((none.state)(&held_b4()).is_none());
     assert!(find(&none).is_empty());
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing_running() {
+    let busy = std::cell::Cell::new(false);
+    let held = std::cell::Cell::new(false);
+    with_every_condition(&busy, &held, &|r| what_is_found(r, &busy, &held));
+    nothing_is_found_where_nothing_holds();
 }
 
 // Each alarm of a tier is said under a hold of the other tier and is silent under a hold of its own; the machine's own, of no tier, is

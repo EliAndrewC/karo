@@ -70,7 +70,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
     {
         let at = r["utc"].as_str().unwrap_or_default();
         let told = r["whole"].as_str().unwrap_or(at);
-        if !(since <= told && told < until) || !r["tasks"].is_array() {
+        if !(since <= told && told < until && r["tasks"].is_array()) {
             continue;
         }
         let ids = r["tasks"].as_array().into_iter().flatten();

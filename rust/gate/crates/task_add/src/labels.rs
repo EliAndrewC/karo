@@ -214,7 +214,7 @@ fn write(root: &Path, files: &[(&PathBuf, &Listed, String)], env: Env) -> Result
     for (home, file, value) in files {
         if !held.contains_key(home) {
             let lock = crate::task_add::lock(root, home, env);
-            held.insert(home.clone(), lock.map_err(|r| r.stderr)?);
+            held.insert(*home, lock.map_err(|r| r.stderr)?);
         }
         let path = root.join(&file.path);
         let text = read_strict(&path)?;

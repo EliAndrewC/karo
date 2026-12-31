@@ -103,7 +103,7 @@ mod tests {
         assert!(got.stderr.starts_with(first), "{}", got.stderr);
         // by the reading of the tree handed on: the same answer, and the disk not scanned
         let told = reading(&dir);
-        karo_base::untracked::scans();
+        let _ = karo_base::untracked::scans();
         let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!((by_read.code, &by_read.stderr), (1, &got.stderr));
         assert_eq!(karo_base::untracked::scans(), 0);

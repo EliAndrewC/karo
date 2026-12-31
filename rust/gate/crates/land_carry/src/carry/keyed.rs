@@ -388,7 +388,7 @@ fn row_by_field([base, ours, theirs]: &mut [BTreeMap<String, Value>; 3]) {
             let all = row.as_object().into_iter().flatten();
             all.map(|(k, v)| (k.clone(), v.clone())).collect()
         };
-        let Ok(one) = by_key(&[was, mine, yours].map(|row| fields(row)), String::clone) else {
+        let Ok(one) = by_key(&[was, mine, yours].map(fields), String::clone) else {
             continue;
         };
         let order = [&*mine, &*yours].map(|row| row.as_object().into_iter().flatten());

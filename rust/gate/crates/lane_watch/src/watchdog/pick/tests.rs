@@ -140,6 +140,70 @@ fn a_light_task_is_a_finding_only_where_nothing_fills_the_light_trees() {
     assert!(at(8, FREED + 2.0 * LIGHT_S + 1.0, &log).is_some());
 }
 
+// A task just offered for a tree long free, alone and as a member of the designated work.
+fn a_new_offer_has_its_whole_bound(common: &std::path::Path, live: &Live) {
+    // a task just offered, never refused, for a tree free ten minutes and more: the runner has its whole bound from there, over checks a
+    // minute apart
+    let new = ["495 T42".to_owned()];
+    let from = karo_os::iso::parse("2026-12-19T21:00:00Z").unwrap();
+    let after = |s: f64| live.pick(&new, from + s, 600.0);
+    for m in 0..10 {
+        assert_eq!(after(f64::from(m) * 60.0), None, "{m} minutes on");
+    }
+    let f = after(600.0).unwrap();
+    assert!(
+        f.line
+            .contains("in 10 minutes - it has not started 495 T42: its log holds no refusal"),
+        "{}",
+        f.line
+    );
+    // a member offered beside a free tree is said under designated work as without it
+    let designated = |d| {
+        karo_lane::pool_hold::designated::change(common, |was| *was = d).unwrap();
+    };
+    designated(Some(karo_lane::pool_hold::designated::Designated {
+        names: vec!["495 T42".to_owned()],
+        ..Default::default()
+    }));
+    assert_eq!(after(600.0), Some(f));
+    designated(None);
+}
+
+// A light task's clock: the light trees' last change.
+fn a_light_task_waits_on_the_light_trees(
+    repo: &std::path::Path,
+    common: &std::path::Path,
+    pool: &[karo_text::builder_pool::Tree],
+    live: &Live,
+    tree: &dyn Fn(&str, &str, &str) -> karo_text::builder_pool::Tree,
+) {
+    use karo_text::builder_pool::write;
+    // a light task: the clock is the light trees' last change, not the one longest free
+    karo_gate_core::ci::fixtures::tasks(
+        repo,
+        "specs/open/features/497-x",
+        &["T41 [kind: docs/tooling] a page"],
+    );
+    let docs = ["497 T41".to_owned()];
+    let light = |utc: &str| live.pick(&docs, karo_os::iso::parse(utc).unwrap(), 600.0);
+    // ready only now, the trees unchanged since ten: nothing is said until it has waited the hour itself
+    for m in (0..60).step_by(5) {
+        let utc = format!("2026-12-19T13:{m:02}:00Z");
+        assert_eq!(light(&utc), None, "{utc}");
+    }
+    let said = light("2026-12-19T14:00:00Z").unwrap();
+    assert!(
+        said.line
+            .contains("no light tree has been taken since 2026-12-19T10:00:00Z"),
+        "{}",
+        said.line
+    );
+    let mut more = pool.to_vec();
+    more.push(tree("light2", "", "2026-12-19T13:40:00Z"));
+    write(common, &more).unwrap();
+    assert_eq!(light("2026-12-19T14:01:00Z"), None);
+}
+
 // The live reading over a clone: the tree and the refusal read from the pool and the lane's log, as the runner lives and once it has
 // stopped.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -203,55 +267,8 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         "{}",
         f.line
     );
-    // a task just offered, never refused, for a tree free ten minutes and more: the runner has its whole bound from there, over checks a
-    // minute apart
-    let new = ["495 T42".to_owned()];
-    let from = karo_os::iso::parse("2026-12-19T21:00:00Z").unwrap();
-    let after = |s: f64| live.pick(&new, from + s, 600.0);
-    for m in 0..10 {
-        assert_eq!(after(f64::from(m) * 60.0), None, "{m} minutes on");
-    }
-    let f = after(600.0).unwrap();
-    assert!(
-        f.line
-            .contains("in 10 minutes - it has not started 495 T42: its log holds no refusal"),
-        "{}",
-        f.line
-    );
-    // a member offered beside a free tree is said under designated work as without it
-    let designated = |d| {
-        karo_lane::pool_hold::designated::change(&common, |was| *was = d).unwrap();
-    };
-    designated(Some(karo_lane::pool_hold::designated::Designated {
-        names: vec!["495 T42".to_owned()],
-        ..Default::default()
-    }));
-    assert_eq!(after(600.0), Some(f));
-    designated(None);
-    // a light task: the clock is the light trees' last change, not the one longest free
-    karo_gate_core::ci::fixtures::tasks(
-        &repo,
-        "specs/open/features/497-x",
-        &["T41 [kind: docs/tooling] a page"],
-    );
-    let docs = ["497 T41".to_owned()];
-    let light = |utc: &str| live.pick(&docs, karo_os::iso::parse(utc).unwrap(), 600.0);
-    // ready only now, the trees unchanged since ten: nothing is said until it has waited the hour itself
-    for m in (0..60).step_by(5) {
-        let utc = format!("2026-12-19T13:{m:02}:00Z");
-        assert_eq!(light(&utc), None, "{utc}");
-    }
-    let said = light("2026-12-19T14:00:00Z").unwrap();
-    assert!(
-        said.line
-            .contains("no light tree has been taken since 2026-12-19T10:00:00Z"),
-        "{}",
-        said.line
-    );
-    let mut more = pool.to_vec();
-    more.push(tree("light2", "", "2026-12-19T13:40:00Z"));
-    write(&common, &more).unwrap();
-    assert_eq!(light("2026-12-19T14:01:00Z"), None);
+    a_new_offer_has_its_whole_bound(&common, &live);
+    a_light_task_waits_on_the_light_trees(&repo, &common, &pool, &live, &tree);
     // the runner stopped: the session's pick, at once
     assert!(karo_os::tool::flock(&held, "-u"));
     assert!(at("2026-12-19T19:47:30Z")

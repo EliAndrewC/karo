@@ -221,7 +221,7 @@ fn a_program_over_a_changed_crate_is_the_task_s_own_and_one_beside_it_is_not() {
     let look = w.look(T0);
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
-    assert_eq!(of(TOOLS), 5.0);
+    assert!((of(TOOLS) - 5.0).abs() < 1e-9);
 }
 
 // Catches a crate the shared cache served counted as one compiled (S1506's run 1020049 of 2026-12-26: 29 served and no miss, read as 181 s), a

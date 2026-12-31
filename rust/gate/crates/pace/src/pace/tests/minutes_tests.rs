@@ -179,10 +179,10 @@ fn minutes_that_no_part_names_are_seen_and_none_is_below_zero() {
     assert_eq!((parts[UNNAMED], parts["model-min"]), (2.0, 3.0));
     // a check's rest is told apart from its tests
     let of_checks = ["tests-min", "checks-min", NO_STEP].map(|p| parts[p]);
-    assert_eq!(of_checks, [1.0, 4.0, 5.0]);
+    assert_eq!(format!("{of_checks:?}"), "[1.0, 4.0, 5.0]");
     // a wait and a script of its own are each told beside the reading of files
     let beside = ["files-min", "waits-min", "own-scripts-min"].map(|p| parts[p]);
-    assert_eq!(beside, [6.0, 7.0, 8.0]);
+    assert_eq!(format!("{beside:?}"), "[6.0, 7.0, 8.0]");
     assert_eq!(code_lines(Path::new("/no/such"), &[]).unwrap().len(), 0);
 }
 

@@ -258,6 +258,7 @@ fn look(root: &Path, count: usize, labels: &str, ruling: &str) -> Result<String,
     record(root, &read, &ruled(&read, &file(ruling)?)?)
 }
 
+#[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let specs = [
         Spec::value("--labels"),

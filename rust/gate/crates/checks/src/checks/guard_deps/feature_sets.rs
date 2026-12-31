@@ -512,7 +512,7 @@ mod tests {
         assert_eq!(got.stdout, "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (34 crates read, 0 split(s) stood before)\n");
         // by the reading of the tree handed on: the same, the new one counted once, and the disk not scanned for one
         let told = reading(&dir);
-        karo_base::untracked::scans();
+        let _ = karo_base::untracked::scans();
         let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!(by_read.stdout, got.stdout);
         assert_eq!(karo_base::untracked::scans(), 0);

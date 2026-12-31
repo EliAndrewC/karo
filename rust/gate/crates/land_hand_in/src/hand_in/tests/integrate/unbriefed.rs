@@ -1,9 +1,8 @@
 // A tree held under `main` with no repair briefed for it: work that has no feature, handed in by the ordinary path.
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::git;
 use karo_text::builder_pool;
 
-use super::super::super::integrate::is;
 use super::super::super::run;
 use super::super::pool;
 use super::STAGING;

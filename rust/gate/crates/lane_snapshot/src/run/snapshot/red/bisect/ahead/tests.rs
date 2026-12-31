@@ -135,7 +135,7 @@ fn a_unit_asked_afresh_stands_by_its_failing_case() {
         shown(&b.lane(), &snap(&b), &todo, &r, (&d, 1, 7), part, &red).unwrap()
     };
     let run = |event: &str, id: &str, at: &str| {
-        b.append(event, &json!({"batch": id, "n": 7, "attempt": at}))
+        b.append(event, &json!({"batch": id, "n": 7, "attempt": at}));
     };
     run("run", ID, &file("same.log", "one"));
     run("run", "lane-2", &file("theirs.log", "two"));

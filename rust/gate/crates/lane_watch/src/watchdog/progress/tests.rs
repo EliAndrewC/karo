@@ -73,7 +73,7 @@ fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
     let now = at("2026-12-21T18:12:00Z");
     let log = |_: &str| Some(("/a/c.log".to_owned(), text.to_owned()));
     let built = |t: &super::Tier, since: f64| {
-        (t.tree == "check" && since == at("2026-12-21T16:57:06Z")).then_some(31)
+        (t.tree == "check" && (since - at("2026-12-21T16:57:06Z")).abs() < 0.5).then_some(31)
     };
     let both = Reads {
         attempt: &log,

@@ -29,7 +29,7 @@ use crate::place::Place;
 use crate::run::attempt::{stopped_by, Stop};
 use crate::run::seam::{drive, Action};
 use crate::run::snapshot::red::spec_named;
-use crate::run::{attempt_file, git, in_tree, HandIn, Lane, Redden};
+use crate::run::{attempt_file, in_tree, HandIn, Lane, Redden};
 
 // What a run of `make done` came to, as [`Judged`] reads it, owned.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -11,7 +11,8 @@ use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::apply::{apply, verified, Applied};
-use super::super::{change_held, holds_change, missing, Form};
+use super::super::standing::holds_change;
+use super::super::{change_held, missing, Form};
 use super::{carried, commit, git};
 use crate::held::repo;
 

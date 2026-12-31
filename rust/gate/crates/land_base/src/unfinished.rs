@@ -122,7 +122,10 @@ thread_local! {
 }
 
 // The program git subcommand `sub` is started as: `git`, or a path that cannot start while [`unstartable`] names `sub`.
-#[cfg_attr(not(feature = "testkit"), allow(unused_variables))]
+#[cfg_attr(
+    not(feature = "testkit"),
+    allow(unused_variables, reason = "only the testkit build reads the word")
+)]
 #[must_use]
 pub fn program(sub: &str) -> &'static str {
     #[cfg(any(test, feature = "testkit"))]

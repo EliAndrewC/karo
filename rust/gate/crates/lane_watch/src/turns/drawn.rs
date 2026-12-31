@@ -195,7 +195,10 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
             ended += of(0);
         }
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a count of a list's entries, far below 2^52"
+    )]
     let rate = all as f64 / hours;
     let _ = writeln!(
         said,

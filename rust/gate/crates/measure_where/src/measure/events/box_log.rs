@@ -117,7 +117,7 @@ mod tests {
         let got = read(log.as_bytes()).unwrap();
         let one = "diff --git a/specs/open/features/470-x/tasks.md b/specs/open/features/470-x/tasks.md\n-- [ ] T1 one\n+- [x] T1 one\n";
         assert_eq!(got.len(), 3);
-        assert_eq!(got[0].0, 20.0);
+        assert!((got[0].0 - 20.0).abs() < 1e-9);
         let filed = got[0].1.strip_prefix(one).unwrap();
         let named = "diff --git a/specs/open/standalone-tasks/tasks.md ";
         assert!(filed.starts_with(named), "{filed}");

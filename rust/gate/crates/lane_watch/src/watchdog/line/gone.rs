@@ -63,6 +63,7 @@ struct Look {
 // The list and the marks under `common` kept true at `now` (`utc` its stamp): the lines that tell what changed, where a look was due, and a
 // finding for each mark whose task is lost that no wake of the watchdog's log `log` has told. A list that cannot be written is left for
 // the next look.
+#[must_use]
 pub fn swept(common: &Path, log: &[Value], now: f64, utc: &str) -> (Vec<String>, Vec<Finding>) {
     let file = karo_text::names::lane_dir(common).join(FILE);
     let text = std::fs::read_to_string(&file).unwrap_or_default();

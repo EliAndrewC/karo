@@ -124,6 +124,7 @@ pub fn bare(tag: &str) -> TempDir {
 }
 
 // `git -C <dir> <args>` with its exit, for a command a test expects to stop.
+#[must_use]
 pub fn asked(dir: &Path, args: &[&str]) -> Output {
     karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()
 }

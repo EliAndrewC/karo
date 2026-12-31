@@ -21,6 +21,7 @@ const IDLE: &str = "host_idle_us";
 const TICK_US: u64 = 10_000;
 
 // The counters of a sample; one its file does not give is left out.
+#[must_use]
 pub fn sampled(proc: &Path, cgroup: &Path) -> Map<String, Value> {
     let mut out = Map::new();
     // the two files one after the other, so that they are of the same moment
@@ -47,6 +48,7 @@ pub fn sampled(proc: &Path, cgroup: &Path) -> Map<String, Value> {
 
 // The report's line over `rows`, each a sample's time and fields, on a machine of `cores`. Two samples more than `gap_s` apart, or with a
 // counter that fell (the container or the machine started again), have nothing between them.
+#[must_use]
 pub fn line(rows: &[(f64, &Map<String, Value>)], gap_s: f64, cores: f64) -> String {
     let of = |row: &Map<String, Value>| {
         let at = |key: &str| row.get(key)?.as_f64();

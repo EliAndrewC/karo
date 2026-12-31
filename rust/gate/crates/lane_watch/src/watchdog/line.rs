@@ -285,6 +285,7 @@ fn tick_owed(task: &str, commit: &str) -> String {
 // The lines that tell of the priorities `explained` by a task still open, each said again no sooner than its clock's whole bound. They
 // owe nothing, so they wake no one and stand in the lane's log alone.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
+#[must_use]
 pub fn noted(explained: &[(String, live::Wait)]) -> Vec<String> {
     explained
         .iter()

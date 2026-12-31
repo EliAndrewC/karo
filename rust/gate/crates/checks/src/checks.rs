@@ -90,10 +90,9 @@ fn without_what_it_reads(name: &str, root: &Path) -> bool {
     let lacking = match name {
         "agent-models" => !has(".settings/agent-models.json"),
         "docs-mechanism" => !has("docs/instructions/main-session.md"),
-        // the floor is tried on the two dry runs in the tools' own run records, which no other project holds
-        "dry-run-floor" => true,
-        // its lists and floors are of the tools' records, and a record it looks for may stand in the tools' code, which no other holds
-        "escape-records" => true,
+        // dry-run-floor: the floor is tried on the two dry runs in the tools' own run records, which no other project holds.
+        // escape-records: its lists and floors are of the tools' records, and a record it looks for may stand in the tools' code, which no other holds
+        "dry-run-floor" | "escape-records" => true,
         "agent-waves" => !has("rust/guard/session/src/guards/workflow_hooks.rs"),
         "derived-quick" => !has("rust/gate/crates/measure/src/preflight.rs"),
         "measurement-doc" => !root.join("rust/gate/crates/measure").is_dir(),

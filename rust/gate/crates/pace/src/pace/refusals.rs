@@ -33,7 +33,7 @@ const JUDGED: u64 = 10;
 pub fn from<'a>(before: &'a [Value], since: &'a str) -> &'a str {
     let looks = || before.iter().filter(|r| r["utc"].is_string());
     let ends = |r: &&Value| r["refusals"]["rate"].is_number() || r["landed"][NAME].is_string();
-    let had = looks().filter(ends).last().and_then(|r| r["utc"].as_str());
+    let had = looks().rfind(ends).and_then(|r| r["utc"].as_str());
     // looks from before this was counted owe nothing
     let first = looks().find(|r| r["refusals"].is_object());
     let first = first.and_then(|r| r["refusals"]["since"].as_str());
@@ -67,7 +67,10 @@ pub fn read(make: &Path, tree: &Path, (since, until): (&str, &str)) -> Value {
     let rules: serde_json::Map<String, Value> = said.lines().filter_map(rule).collect();
     let mut row = json!({"since": since, "held": held, "gm": gm, "rules": rules});
     if gm >= FEWEST {
-        #[allow(clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "counts of refusals, far below 2^52"
+        )]
         let rate = held as f64 * 10.0 / gm as f64;
         row["rate"] = json!(rate);
     }

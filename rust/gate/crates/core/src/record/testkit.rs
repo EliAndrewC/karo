@@ -9,6 +9,7 @@ use crate::ci::fixtures::{commit_all, git, held as held_in_memory, put};
 
 // The map data's folder of `root` put where a revision from before its move holds it, and committed: the commit. A test of that time
 // starts here, and [`move_map_data`] brings the folder back.
+#[must_use]
 pub fn before_the_move(root: &Path) -> String {
     let old = root.join(old_name());
     std::fs::create_dir_all(old.parent().unwrap()).unwrap();
@@ -17,6 +18,7 @@ pub fn before_the_move(root: &Path) -> String {
 }
 
 // The folder [`before_the_move`] put at its old place, moved to its own and committed: the commit.
+#[must_use]
 pub fn move_map_data(root: &Path) -> String {
     std::fs::rename(root.join(old_name()), root.join("map-data")).unwrap();
     commit_all(root, "the map data moved")

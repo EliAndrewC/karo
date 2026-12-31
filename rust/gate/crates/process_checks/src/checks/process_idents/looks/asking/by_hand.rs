@@ -13,7 +13,6 @@
 use std::fmt::Write as _;
 
 use karo_lane_facts::machine_load;
-use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::kept::{self, moved, ASKED, ENDED, IDLE, READ};

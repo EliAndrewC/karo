@@ -93,7 +93,7 @@ pub(crate) fn since(own: &[Value]) -> Option<String> {
 // The command left in the last run of the snapshot `id` that left one.
 fn untested<'a>(own: &'a [Value], id: &str) -> Option<&'a str> {
     let runs = own.iter().filter(|l| l["event"] == "run" && l["id"] == id);
-    runs.filter_map(left).last()
+    runs.filter_map(left).next_back()
 }
 
 // The `owed` line of `develop`'s move to `to` over the snapshot `id`, written where its Rust tests were left.

@@ -389,7 +389,10 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     for (rule, [n, did]) in &held {
         let _ = writeln!(said, "RULE {n} DID {did}: {rule}");
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a count of a list's entries, far below 2^52"
+    )]
     let [rate, share] = [
         fired.len() as f64 / hours,
         100.0 * objected as f64 / messages.max(1) as f64,

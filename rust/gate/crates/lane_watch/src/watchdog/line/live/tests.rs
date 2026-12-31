@@ -16,8 +16,8 @@ use crate::watchdog::line::PRIORITY;
 
 const SINCE: &str = "2026-12-22T20:00:00Z";
 
-fn at(utc: &str) -> Option<f64> {
-    Some(karo_os::iso::parse(utc).unwrap())
+fn at(utc: &str) -> f64 {
+    karo_os::iso::parse(utc).unwrap()
 }
 
 // A clone with an empty lane's directory and no process, its git common directory and its `/proc`.
@@ -328,13 +328,13 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         words: words.map(str::to_owned),
         held: held.map(str::to_owned),
     };
-    let late = at("2026-12-22T23:00:00Z");
+    let late = Some(at("2026-12-22T23:00:00Z"));
     assert_eq!(
         w.ask(&shown, &[], &[]).priorities,
         [
             row("T07", None, Some("do this first"), Some("the GM's go")),
             row("T09", None, Some("and this"), None),
-            row("T02", at("2026-12-22T21:00:00Z"), None, None),
+            row("T02", Some(at("2026-12-22T21:00:00Z")), None, None),
             row("T03", late, None, None),
             row("T08", late, None, None),
         ]
@@ -368,7 +368,7 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     let got = w.ask(&Shown::default(), &[], &[]).priorities;
     let names: Vec<&str> = got.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["r9"]);
-    assert_eq!(got[0].moved, at(SINCE));
+    assert_eq!(got[0].moved, Some(at(SINCE)));
 }
 
 // A priority's wait is explained by its own hand-in on the way, until that is ejected, and by a task its line waits on while a builder

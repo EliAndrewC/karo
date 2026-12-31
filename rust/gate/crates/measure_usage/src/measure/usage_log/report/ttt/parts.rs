@@ -526,7 +526,7 @@ impl<'a> Teller<'a> {
             }
             // a builder that another takes over from writes no final message, and none is written before the work
             Kind::Report if self.handed => {
-                one.said = "the last message of this builder, before another takes over".to_owned()
+                one.said = "the last message of this builder, before another takes over".to_owned();
             }
             Kind::Report if self.code && !self.written => {
                 one.said = "reading more of the code".to_owned();

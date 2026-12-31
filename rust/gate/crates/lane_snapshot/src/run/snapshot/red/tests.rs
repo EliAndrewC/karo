@@ -3,11 +3,9 @@
 // pool's line that cannot be written, the batch's own edges, and a preflight's red named. The deciders' own tests sit beside each
 // (`onto`, `hunks`, `candidate::step`, `bisect::gate`); what only git shows is `e2e`'s.
 
-use std::path::Path;
-
 use serde_json::json;
 
-use super::super::super::{Lane, Redden};
+use super::super::super::Redden;
 use super::*;
 use crate::attribute::Verdict;
 use crate::run::bare::{bare, sha, Bare, ID};

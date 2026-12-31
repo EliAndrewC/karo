@@ -689,6 +689,8 @@ mod already_built;
 mod also_elsewhere;
 use already_built::{built, Close};
 mod based;
+// the hand-in passes the changed paths in; only tests read them from a tree
+#[cfg(test)]
 mod changed;
 mod claims_owed;
 mod closed_reviews;

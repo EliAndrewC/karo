@@ -4,7 +4,7 @@
 use serde_json::json;
 
 use super::super::direct;
-use super::direct::{bare_main, handed_in, handed_in_to, stepped, with_origin, world, BLOCKING};
+use super::direct::{bare_main, handed_in, handed_in_to, stepped, world, BLOCKING};
 use super::*;
 
 // Red where the tree lacks the blocking change's `fix.txt` (develop's own red, which only it cures) or holds `bad.txt`.

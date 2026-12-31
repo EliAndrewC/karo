@@ -282,10 +282,15 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
         .iter()
         .flat_map(|m| loaded(root, inputs, m, &files))
         .collect();
-    starts.extend(standing.into_iter().cloned().filter(|m| {
-        let src = format!("{}src/", rel_dir(m, root));
-        taken.iter().any(|f| f.starts_with(&src))
-    }));
+    starts.extend(
+        standing
+            .into_iter()
+            .filter(|&m| {
+                let src = format!("{}src/", rel_dir(m, root));
+                taken.iter().any(|f| f.starts_with(&src))
+            })
+            .cloned(),
+    );
     for up in found.iter().flat_map(|m| depended(root, m, &inputs.all)) {
         let src = format!("{}src/", rel_dir(up, root));
         if !starts.contains(up)

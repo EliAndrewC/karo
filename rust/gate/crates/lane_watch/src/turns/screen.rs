@@ -183,7 +183,11 @@ pub(super) fn read<R: Reads>(
             )))
         }
     };
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a Unix time in whole seconds, long after 1970; one before it would saturate to 0"
+    )]
     let back = karo_os::iso::utc((opens - R::BACK_S) as u64);
     let times = [&back, since, until].map(|t| t.trim_end_matches('Z'));
     // a transcript the harness has deleted holds nothing of the window
@@ -228,7 +232,10 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
             verdict.unwrap_or_default()
         );
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a count of a list's entries, far below 2^52"
+    )]
     let rate = |n: usize| n as f64 / hours;
     let error = |n: usize| scatter::behind(scatter::rate(n, hours));
     // all but the GM's own, which are none of these

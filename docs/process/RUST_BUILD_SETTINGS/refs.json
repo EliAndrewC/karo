@@ -38,6 +38,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/sections/digests.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -143,6 +147,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/served.rs",
     "rust/gate/crates/lane_watch/src/watchdog/served/tests.rs",
+    "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/plan/src/plan/sections/digests.rs",
     "rust/gate/crates/plan/src/plan/sections/digests/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
@@ -175,6 +180,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "rust/gate"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -258,11 +267,19 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S3327"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S3329"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3357"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -506,6 +523,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/tree_paths.rs"
     },
     {
@@ -546,11 +567,19 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S3327"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S3329"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3357"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1641,6 +1670,26 @@
       "name": "S3321"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3326-gate-lint/look.sh",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3326-gate-lint/look.sh",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3326-gate-lint/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3326-gate-lint/results.md",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3326-gate-lint/results.md",
+      "name": "S3357"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh",
       "name": "rust/guard"
     },
@@ -1833,6 +1882,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/served/tests.rs",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections/digests.rs",

@@ -61,7 +61,7 @@ fn task(common: &Path, figure: &str) -> Result<Task, String> {
     let words = ["grep", "-n", "-E", &line, &rev, "--", "specs"];
     let found = git(common, &words).unwrap_or_default();
     let of_line = |l: &str| {
-        let path = l.splitn(3, ':').nth(1)?;
+        let path = l.split(':').nth(1)?;
         let id = path.rsplit('/').next()?.strip_suffix(".md")?;
         is_id(id).then(|| id.to_owned())
     };

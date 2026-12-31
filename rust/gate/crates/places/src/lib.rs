@@ -73,6 +73,7 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<Held, Vec
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 // One of `dir`'s `count` places, held as `who` until it is dropped, and free then at once, whatever child another thread is
 // starting (it has a copy of the open file until its exec); None where the call runs without one.
+#[must_use]
 pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<Held> {
     let began = Instant::now();
     let mut said: Option<Instant> = None;

@@ -298,7 +298,7 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
     let old = ["debug/.fingerprint", alone::DIR].map(|d| world.target.join(d));
     let made = || {
         old.iter()
-            .for_each(|d| std::fs::create_dir_all(d.join("a")).unwrap())
+            .for_each(|d| std::fs::create_dir_all(d.join("a")).unwrap());
     };
     let there = || old.each_ref().map(|d| d.exists());
     made();
@@ -534,7 +534,7 @@ fn promotion(place: &Place, code: i32) -> Held<World> {
         let krate = named.unwrap();
         let at = c.beside.join(format!("debug/deps/lib{krate}-12.rlib"));
         if !at.exists() {
-            library(&c.beside, krate, SystemTime::now(), true);
+            library(c.beside, krate, SystemTime::now(), true);
         }
         // as cargo names them: its link to the library, which has no hash, and the metadata
         let files = [

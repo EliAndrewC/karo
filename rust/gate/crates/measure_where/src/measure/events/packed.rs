@@ -37,6 +37,11 @@ struct Texts {
 // PROCESS: NONE
 const BLOCK: usize = 1 << 16;
 
+// A number read from the kept bytes as a place in memory; one too large for this machine lies past every list's end.
+pub(super) fn index(n: u64) -> usize {
+    usize::try_from(n).unwrap_or(usize::MAX)
+}
+
 impl Texts {
     // The number of `text`, else its free place in `slots`; none where there is no table yet.
     fn find(&self, text: &str) -> Result<u64, Option<usize>> {
@@ -44,9 +49,10 @@ impl Texts {
         if n == 0 {
             return Err(None);
         }
-        let mut at = self.hash.hash_one(text) as usize % n;
+        let mut at = index(self.hash.hash_one(text) % n as u64);
         loop {
-            match self.slots[at] {
+            let slot = self.slots[at];
+            match slot {
                 0 => return Err(Some(at)),
                 i if self.all[i as usize - 1] == text => return Ok(u64::from(i) - 1),
                 _ => at = (at + 1) % n,
@@ -76,7 +82,7 @@ impl Texts {
 
     fn place(&mut self, text: &str, n: usize) {
         if let Err(Some(at)) = self.find(text) {
-            self.slots[at] = n as u32 + 1;
+            self.slots[at] = u32::try_from(n + 1).expect("fewer than 2^32 distinct texts");
         }
     }
 }
@@ -215,10 +221,10 @@ const SHARED_JSON: u8 = 9;
 // `n`, seven bits a byte, the lowest first, each byte but the last with its high bit set.
 pub(super) fn put(out: &mut Vec<u8>, mut n: u64) {
     while n >= 0x80 {
-        out.push((n & 0x7f) as u8 | 0x80);
+        out.push((n.to_le_bytes()[0] & 0x7f) | 0x80);
         n >>= 7;
     }
-    out.push(n as u8);
+    out.push(n.to_le_bytes()[0]);
 }
 
 fn put_bytes(out: &mut Vec<u8>, tag: u8, bytes: &[u8]) {
@@ -403,7 +409,7 @@ impl<'a> Fields<'a> {
     }
 
     pub(super) fn slice(&mut self) -> &'a [u8] {
-        let n = self.number() as usize;
+        let n = index(self.number());
         self.at += n;
         &self.bytes[self.at - n..self.at]
     }
@@ -611,6 +617,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::cmp_owned,
+        reason = "the comparison with an owned String is what this tests"
+    )]
     fn a_word_reads_as_the_text_it_was_made_of() {
         let w = Word::from("s1".to_owned());
         assert!(w == "s1" && w == *"s1" && w == "s1".to_owned() && w != Word::from("s2"));

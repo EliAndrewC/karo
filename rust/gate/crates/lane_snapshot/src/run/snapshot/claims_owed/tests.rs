@@ -2,8 +2,6 @@
 
 use std::cell::{Cell, RefCell};
 
-use karo_os::tempdir::TempDir;
-
 use super::*;
 
 const LANDUSE: &str = "rust/phases/src/field/landuse.rs";

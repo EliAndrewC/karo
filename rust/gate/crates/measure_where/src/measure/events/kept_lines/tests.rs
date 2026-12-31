@@ -33,7 +33,8 @@ fn line(i: u64, long: usize) -> String {
 
 // The lines `ids`, each a hundredth of a block, so a hundred of them fill one.
 fn text(ids: std::ops::Range<u64>) -> String {
-    ids.map(|i| line(i, BLOCK as usize / 100)).collect()
+    ids.map(|i| line(i, usize::try_from(BLOCK).unwrap() / 100))
+        .collect()
 }
 
 // The ids of the lines read, and the bytes of the log read for them.
@@ -105,7 +106,7 @@ fn a_block_outside_the_window_is_passed_over() {
     assert_eq!(ids(&log, before), (want.clone(), 0));
     // the first block damaged: a window without it reads nothing of the log, and one with it reads the log again and mends the file
     let mut bytes = std::fs::read(&kept).unwrap();
-    bytes[blocks[0].1 as usize + 9] ^= 1;
+    bytes[usize::try_from(blocks[0].1).unwrap() + 9] ^= 1;
     std::fs::write(&kept, bytes).unwrap();
     assert_eq!(ids(&log, late), (named(210..350), 0));
     assert_eq!(ids(&log, before), (want.clone(), size(&log)));

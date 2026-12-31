@@ -7,6 +7,7 @@ use super::median;
 
 // The line for `rows`, each its time and its sample's fields; the throttled time is the sum of the rises between two samples no more than
 // `gap_s` apart, one that fell (the machine started again) left out.
+#[must_use]
 pub fn line(rows: &[(f64, &Map<String, Value>)], gap_s: f64) -> String {
     let sorted = |key: &str| {
         let mut v: Vec<f64> = rows

@@ -14,11 +14,6 @@ const D: &str = "0123456789abcdef";
 // A clone's directory with the one feature the gate and the repairs are filed under, and its common directory.
 fn home(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(tag);
-    let put = |p: &str, text: &str| {
-        let at = dir.path().join(p);
-        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-        std::fs::write(at, text).unwrap();
-    };
     karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-z", &["T01 one"]);
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();

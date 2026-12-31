@@ -52,7 +52,7 @@ pub(super) fn command(tree: &Path, target: &str) -> Option<String> {
     let develop = karo_project::text("{branches.develop}");
     let since = of(untested::FROM).unwrap_or(develop);
     // the tree's own launcher, or the running build's told the tree
-    let (program, told, own) = karo_os::listed::begun(&listed);
+    let (program, told, own) = karo_os::listed::begun(listed);
     let told = told.map(|(name, top)| format!("{name}={}", top.display()));
     let mut run: Vec<&str> = told.iter().flat_map(|t| ["env", t]).collect();
     run.push(&program);

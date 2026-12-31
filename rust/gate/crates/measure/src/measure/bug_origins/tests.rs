@@ -121,6 +121,10 @@ fn world(tag: &str) -> World {
 }
 
 // The reader that knows this world: it names the commit that wrote the line, by its letter in the prompt.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "passed as the asker, whose answer may be none"
+)]
 fn knowing(prompt: &str) -> Option<String> {
     let bug = !prompt.contains("THE TASK: the title of S4");
     let writers = [". S1: a total", ". S3: the total adds"];

@@ -77,7 +77,12 @@ pub struct Place {
     pub make: PathBuf,
 }
 
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a Unix time in seconds, held at 0 or later"
+)]
 fn utc(t: f64) -> String {
     karo_os::iso::utc(t.max(0.0) as u64)
 }

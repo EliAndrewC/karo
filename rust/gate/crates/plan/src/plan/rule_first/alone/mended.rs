@@ -20,7 +20,7 @@ use super::super::super::history::History;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::record::{settled, starting_record, store, Stop};
 use super::super::super::rule;
-use super::super::super::sections::{block_digest, blocks, digest, section_blocks};
+use super::super::super::sections::{block_digest, digest, section_blocks};
 use super::super::super::status::text_of;
 use super::super::super::{once, second, today};
 use super::super::{rounds, FOUND};

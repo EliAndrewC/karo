@@ -159,9 +159,8 @@ fn by_entry(
     let mut kept: HashMap<&str, &String> = HashMap::new();
     for key in ours.iter().chain(&theirs).map(|e| heading(e)) {
         let [b, o, t] = [&was, &mine, &yours].map(|side| side.get(key).copied());
-        let one = if o == t || t == b {
-            o
-        } else if t.is_none() && o.is_some_and(|o| untaken.contains(o)) {
+        // ours stands where the two agree, where theirs is unmoved, and where theirs lacks an entry that was never taken
+        let one = if o == t || t == b || (t.is_none() && o.is_some_and(|o| untaken.contains(o))) {
             o
         } else if o == b {
             // the clone rolled over the entry the other side added too

@@ -331,7 +331,7 @@ pub(super) fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> cr
         Err(thin) => return fail(thin, 2),
         Ok(taken) => taken,
     };
-    let top = &karo_records::features::lookup::place_of(&dir).0;
+    let top = &karo_records::features::lookup::place_of(dir).0;
     // A section decided under DEFER_FORM_OK keeps it when its block changes; the guard log is read only for a block that asks, since it is
     // read whole.
     let decided = std::cell::OnceCell::new();

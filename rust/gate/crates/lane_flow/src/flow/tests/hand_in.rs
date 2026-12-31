@@ -605,7 +605,7 @@ fn a_standalone_task_built_here_is_named_by_its_bare_id() {
     for (tag, also) in [("bare", "S2"), ("keyed", "standalone:S2")] {
         let w = World::new(&format!("flow-also-standalone-{tag}"));
         let own = super::standalone::OWN;
-        put(&w.root, FILED, &own);
+        put(&w.root, FILED, own);
         git(&w.root, &["add", "-A"]);
         git(&w.root, &["commit", "-qm", "S2: filed"]);
         git(&w.root, &["update-ref", STAGING, "HEAD"]);

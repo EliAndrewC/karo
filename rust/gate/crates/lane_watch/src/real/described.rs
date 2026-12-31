@@ -31,13 +31,6 @@ impl Drop for Host {
     }
 }
 
-impl Host {
-    // The described `/proc`.
-    pub fn proc(&self) -> PathBuf {
-        proc().unwrap()
-    }
-}
-
 // A host with no process, `step` run at each sleep with its count.
 pub fn host(step: impl Fn(usize) + 'static) -> Host {
     IN_FORCE.set(Some(Described {

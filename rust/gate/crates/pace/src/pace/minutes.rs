@@ -284,6 +284,7 @@ fn code_row(row: &str) -> Option<Lines> {
 }
 
 // Where the file of a `--numstat` row stands now: one that moved is told as `src/{a.rs => b.rs}`, or `a.rs => b.rs` where nothing is shared.
+#[must_use]
 pub fn new_place(path: &str) -> String {
     let Some((old, new)) = path.split_once(" => ") else {
         return path.to_string();
