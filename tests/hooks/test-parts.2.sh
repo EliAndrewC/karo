@@ -321,7 +321,17 @@ check "a red run's time is not kept" 'cmp -s "$O/kept" "$O/g/hooks-test/s.green"
 printf '#!/bin/sh\nsleep 86395\n' > "$O/s.sh"; printf '0.2\n' > "$O/g/hooks-test/s.green"; srun
 check "a hang is told at the suite's own bound, its time not kept" 'grep -q "timed out after 1 s (5x its slowest green run of late" "$O/w/s.log" && [ "$(cat "$O/g/hooks-test/s.green")" = 0.2 ]'
 pkill -KILL -fx "sleep 86395" 2>/dev/null
-check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
+# S3331: the user-level self-test is bounded by its own green times. Catches a time not kept (the bound stays 1200 s), a red run's kept, and a hang not told at it
+T="$O/self.sh"
+trun() { env -u HOOKS_SUITE_TIMEOUT_S HOOKS_SUITE_FLOOR_S=1 timeout -k 2 30 bash "$O/hookrun.sh" --timed "$O/g" self "$T"; }
+printf 'exit 0\n' > "$T"; trun
+check "a green self-test's time is kept" '[ "$(wc -l < "$O/g/hooks-test/self.green")" = 1 ]'
+printf 'exit 3\n' > "$T"; trun; rc=$?
+check "a red one keeps its exit and no time" '[ "$rc" = 3 ] && [ "$(wc -l < "$O/g/hooks-test/self.green")" = 1 ]'
+printf 'sleep 86393\n' > "$T"; printf '0.2\n' > "$O/g/hooks-test/self.green"; out=$(trun); rc=$?
+check "a hang of it is told at its own bound" '[ "$rc" = 124 ] && case $out in *"timed out after 1 s (5x its slowest green run of late"*) : ;; *) false ;; esac'
+pkill -KILL -fx "sleep 86393" 2>/dev/null
+check "make hooks-test runs its user-level self-test so" 'grep -q "hookrun.sh\" --timed \"\$\$gitdir\" missing-program-hook \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # S3116: A NEW GUARD'S SUITE IS LEFT, NOT RED, where the kept guard has no such guard: its line said, nothing stamped or kept. A suite red beside
 # the same line of ANOTHER guard stays red, and so does one that leaves scratch behind.

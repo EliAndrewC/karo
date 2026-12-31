@@ -9,6 +9,7 @@
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
 #        hookrun.sh --swept <work-dir> <gitdir> <guard> <suite> <sha>   a job of a run that has swept: it lists no temp directory
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
+#        hookrun.sh --timed <gitdir> <job> <script>                      run a script that is no suite under the job's bound, a green time kept
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at KARO_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
 #        hookrun.sh --suite <gitdir> <tree store> <guard> [<target>]     run one guard's suite (every shard) into the tree's store, stamped; its lines say <target> (guard-messages, or hooks-test)
@@ -175,6 +176,22 @@ suite_bound() { # [<gitdir> <job>]
 keep_green() { # <gitdir> <job> <seconds>
   local f=$1/hooks-test/$2.green
   mkdir -p "${f%/*}" && { [ ! -f "$f" ] || cat "$f"; printf '%s\n' "$3"; } | tail -n 20 > "$f.$$.part" && mv -f "$f.$$.part" "$f"
+}
+# what set a job's bound, for its TIMEOUT line
+bound_why() { # <gitdir> <job> <bound>
+  if [ "${HOOKS_SUITE_TIMEOUT_S:-}" = "$3" ] || [ ! -s "$1/hooks-test/$2.green" ]; then printf HOOKS_SUITE_TIMEOUT_S
+  else printf '5x its slowest green run of late, between %s s and 1200 s' "${HOOKS_SUITE_FLOOR_S:-150}"; fi
+}
+# A SCRIPT THAT IS NO SUITE, BOUNDED AND TIMED AS ONE (S3331): make hooks-test's user-level self-test, outside tests/hooks, kept no time, so a
+# hang of it was told only at the shared bound
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
+timed() { # <gitdir> <job> <script>
+  local b t0 rc
+  b=$(suite_bound "$1" "$2"); t0=${EPOCHREALTIME/,/.}
+  timeout -k 5 "$b" bash "$3"; rc=$?
+  if [ "$rc" = 0 ]; then keep_green "$1" "$2" "$(awk -v a="$t0" -v z="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.1f", z - a }')"
+  elif [ "$rc" = 124 ]; then printf '\nTIMEOUT: %s timed out after %s s (%s)\n  fix: rerun it alone (bash %s) and find the process that waits (ps -ef --forest); one that is only slow runs under HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test, and its green run raises its own bound\n' "$3" "$b" "$(bound_why "$1" "$2" "$b")" "$3"; fi
+  return "$rc"
 }
 SUITE_GRACE_S=2
 # A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND (527 T07): test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having
@@ -343,6 +360,7 @@ case ${1:-} in
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
 --bound) suite_bound "${2:-}" "${3:-}"; echo; exit 0 ;;
+--timed) timed "${2:?gitdir}" "${3:?job}" "${4:?script}"; exit $? ;;
 --mark) g=${2:?gitdir}; while read -r b k _; do [ -n "${k:-}" ] && mark_attempt "$g" "$b" "$k"; done; exit 0 ;;
 --across) across_of "${2:?gitdir}" "${3:?guard}"; exit $? ;;
 --suite)
@@ -550,8 +568,7 @@ fi
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
 # process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
 BOUND=$(suite_bound "$GITDIR" "$ID")
-BOUND_WHY=HOOKS_SUITE_TIMEOUT_S
-[ "${HOOKS_SUITE_TIMEOUT_S:-}" = "$BOUND" ] || [ ! -s "$GITDIR/hooks-test/$ID.green" ] || BOUND_WHY="5x its slowest green run of late, between ${HOOKS_SUITE_FLOOR_S:-150} s and 1200 s"
+BOUND_WHY=$(bound_why "$GITDIR" "$ID" "$BOUND")
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \

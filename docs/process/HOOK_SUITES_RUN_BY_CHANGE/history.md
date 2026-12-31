@@ -222,3 +222,14 @@
   killed two green runs of 2026-12-30 (125 s and 126 s). Running a killed suite again at the shared bound: a hang would then hold 20 minutes still.
 - **Measurements**: `measurements/2026-12-31/s3299-own-bound/results.md`.
 - **Reopens**: a green suite killed at its own bound.
+
+## The user-level self-test of hooks-test is bounded by its own green times, as a suite is (2026-12-31, S3331, `suites_in_parallel`)
+
+- **Weighed**: a further attempt after S3299, not enough because a case was left: `scripts/make/hooks-test.mk` ran the self-test under
+  `hookrun.sh --bound` with no job named, so it kept the shared 1200 s. No hang of it has been seen (2026-12-31). **The cause**:
+  `keep_green` was reached only by a job under `tests/hooks`.
+- **Taken**: `hookrun.sh --timed <gitdir> <job> <script>` bounds a script by `suite_bound` and keeps its green time; the recipe runs the
+  self-test through it. It was the only other caller of `--bound` (`git grep`, 2026-12-31).
+- **Rejected**: the timing written in the recipe: no suite case could run it.
+- **Measurements**: `measurements/2026-12-31/s3331-self-test-bound/results.md`.
+- **Reopens**: a green self-test killed at its own bound.
