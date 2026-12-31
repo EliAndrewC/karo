@@ -37,9 +37,12 @@ fn red(tests: &[&str]) -> String {
     format!("rust-checks: test FAILED on rust/c\n\nfailures:\n\n{said}\nfailures:\n{list}\ntest result: FAILED. 1 passed; {} failed; 0 ignored\n\nrust-checks: 1 crate(s) failed test - fix it\n", tests.len())
 }
 
+// Appended in place, as a real run writes: a file written whole again is empty for a moment, and a look at it then reads every line
+// twice, so that `develop` is asked twice.
 fn append(attempt: &Path, text: &str) {
-    let had = std::fs::read_to_string(attempt).unwrap_or_default();
-    std::fs::write(attempt, had + text).unwrap();
+    let mut to = std::fs::File::options();
+    let mut file = to.create(true).append(true).open(attempt).unwrap();
+    std::io::Write::write_all(&mut file, text.as_bytes()).unwrap();
 }
 
 // A run by name: each test of `target` as `ends` says, `passed`, `failed` or `lacking`.
