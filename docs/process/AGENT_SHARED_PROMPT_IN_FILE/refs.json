@@ -416,6 +416,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks/S3084.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
       "name": "S1635"
     },
     {
@@ -441,6 +445,14 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
       "name": "S2868"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
+      "name": "S3084"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
+      "name": "S3189"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
