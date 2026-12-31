@@ -90,11 +90,13 @@ running_side() {
 # running_source <clone> <commit>: that commit's Rust code, agents and guides in `source/` of its kept build, made beside and renamed whole: another
 # project's packages name the tools' crates there, and its agents and guides are links to it (F532.T39). In the build that is named alone, being
 # about 100 MB; kept with it while it is kept.
+# The files its crates compile in from outside `rust/` (`tools_outside`) are among them: without `.settings/project` no program of /diagram's, its
+# guards included, compiled on a running build named after 532 T48 began to read it (2026-12-29 on, S2948)
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 running_source() {
   local to=$TOOLS/good.$2 p paths=()
   [ ! -d "$to/source" ] || return 0
-  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$1" ls-tree --name-only "$2" -- rust .cargo clippy.toml .claude docs/instructions docs/process)
+  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$1" ls-tree --name-only "$2" -- rust .cargo clippy.toml .claude docs/instructions docs/process .settings/project scripts/container)
   rm -rf "$to/source.new" && mkdir "$to/source.new" || return 1
   [ -z "${paths[*]}" ] || { git -C "$1" archive "$2" -- "${paths[@]}" | tar -x -C "$to/source.new"; } || return 1
   mv -T "$to/source.new" "$to/source"

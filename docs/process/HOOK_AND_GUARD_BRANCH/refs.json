@@ -143,6 +143,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -315,6 +319,14 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/container"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/gates"
     },
     {
@@ -404,6 +416,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2946"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2948"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -624,6 +640,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2946"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2948"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",

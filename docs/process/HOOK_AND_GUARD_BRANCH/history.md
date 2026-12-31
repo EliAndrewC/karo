@@ -161,3 +161,13 @@
 - **Rejected**: a place for each copy: a scratch copy would compile every program, for calls that its own tree's build answers.
 - **Rejected**: the other 14 calls, 19:10Z to 19:12Z, mended too: they were the map project's before its first build, at the move, which comes once.
 - **Reopens**: `side/build.log` with one commit's program laid twice within minutes, or a program there stamped for another tree than `on` names.
+
+## A project's guards are built first, and the running build's source holds every file its crates read (2026-12-30, S2948, `running_build_named`)
+
+- **Weighed**: a further attempt after S2841 and F532.T39, not enough because the one settled which launcher is asked and not whether the program was built, and the other's
+  source left out what the crates compile in from outside `rust/`. **The cause**: of 33 calls that went unjudged on 2026-12-29, 19 met a program that a copy of the
+  repository had built in its own name (S2967 mends it) and 14 the map project's first build, its guards the sixth program made.
+- **Taken**: `running_build_named`, unchanged: what `guards.toml` names is built before all else, and `source/` holds `.settings/project` and `scripts/container`.
+- **Rejected**: a call held until the guards are built: every tree of a project would stand still for a build that may fail.
+- **Rejected**: the whole tree in `source/`: it is kept with each running build, and `tools_outside` names the few files that are read.
+- **Reopens**: a listed guard unanswered past a project's first build, or a build there that cannot read a file of the running build's source.

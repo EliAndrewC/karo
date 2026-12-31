@@ -116,6 +116,12 @@ is "a source of the running build that the key lacks: run, never stored" "unkept
 is "a build cut off leaves the last kept one" "till6 on tools1 for shop: x" "$(till "$P" x)"; : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 move rust/shop/till/src/main.rs; check; is "...and the next one brings what both commits since hold" "till8 on tools1 for shop: x" "$(till "$P" x)"
 
+# Catches a project's guards built after its other programs, each call there going on unjudged till then: 2.5 minutes of it on 2026-12-29 (S2948)
+order=$(git clone -q "$P" "$TMP/lists" && cd "$TMP/lists" && echo 'Stop = "scripts/gates/karo-gate.sh project rust/shop/watch judge"' > .settings/project/guards.toml \
+  && echo 'dropped = "scripts/gates/karo-gate.sh project rust/shop/watch dropped"' > .settings/project/commands.toml && git add -A && git commit -qm lists \
+  && . "$LIB/tool-source.sh" && tools_side_names . HEAD && echo "${SIDE_NAMES[*]}")
+is "a project's guards are the first built, and each program once" "karo-shop-watch l7r-embed l7r-browser karo-shop-till" "$order"
+
 echo "4. a builder's tree that changed a program runs its own code of it (S2842)"
 running newest; built > /dev/null; B=$P/.worktrees/b1 D=$TMP/target/b1/cheap; git -C "$B" checkout -q develop~0
 echo 'fn s() {}' >> "$B/rust/shop/shared/src/main.rs"; mkdir "$B/rust/shop/till/tests"; echo 'fn t() {}' > "$B/rust/shop/till/tests/a.rs"

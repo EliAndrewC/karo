@@ -31,6 +31,8 @@ echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scr
 # a program the project lists, kept as the search program is (F532.T24)
 mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/karo-gate.sh project rust/shop/stock"' > "$C/.settings/project/checks.toml"
 mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"
+mapfile -t OUTSIDE < <(grep -oP 'TOOLS_OUTSIDE\+=\("\$1/\K[^"]+' "$ROOT/scripts/hooks/lib/tool-command.sh")  # what the tools' crates compile in from outside `rust/`
+for f in "${OUTSIDE[@]}"; do mkdir -p "$C/${f%/*}"; echo in > "$C/$f"; done
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
 stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
@@ -214,6 +216,9 @@ hook PreToolUse; is "...and run" "${S2:0:10} PreToolUse|$M 0" "$OUT $RC"
 has "one is named" "running-build: ${S1:0:10} of " "$(running "$S1")"
 is "...its commit's Rust code, agents and guides kept beside it, for another project to name" "agent guide rust" \
   "$(cat "$TOOLS/running/source/.claude/agents/a.md" "$TOOLS/running/source/docs/instructions/g.md" "$TOOLS/running/source/rust/r.rs" 2>/dev/null | paste -sd' ')"
+# Catches a file that a crate of ours compiles in left out of that source: no program of another project then compiles, its guards too (S2948)
+is "...and each file that code compiles in from outside it" "yes " \
+  "$([ "${#OUTSIDE[@]}" -gt 1 ] && echo yes) $(for f in "${OUTSIDE[@]}"; do [ -s "$TOOLS/running/source/$f" ] || echo "$f"; done)"
 is "...and beside no build that is not named" no "$([ -e "$TOOLS/good.$S2/source" ] && echo yes || echo no)"
 has "...with the newest beside it" "newest good build: ${S2:0:10}, 1 commits on" "$(running)"
 hook PreToolUse; is "a hook runs it, not the newest" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"

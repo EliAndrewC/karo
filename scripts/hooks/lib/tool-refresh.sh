@@ -573,11 +573,17 @@ tools_side_on_base() {
 }
 
 # tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: the two, and what the project's lists at <sha> name, `rust/<a>/<b>` as
-# `karo-<a>-<b>`
+# `karo-<a>-<b>`. Its guards stand first, so they are built first: until they are kept every call there goes on unjudged, 2.5 minutes of it at
+# /diagram's first builds on 2026-12-29, where three other programs were compiled before them (S2948)
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 tools_side_names() {
-  local f
-  SIDE_NAMES=(l7r-embed l7r-browser)
-  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("karo-${f//[\/_]/-}"); done < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+  local at f guards=() more=()
+  while read -r at f; do
+    f=${f#rust/}; f=karo-${f//[\/_]/-}
+    case $at in */guards.toml:*) guards+=("$f") ;; *) more+=("$f") ;; esac
+  done < <(git -C "$1" grep -oE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+  SIDE_NAMES=()
+  for f in "${guards[@]}" l7r-embed l7r-browser "${more[@]}"; do [[ " ${SIDE_NAMES[*]} " == *" $f "* ]] || SIDE_NAMES+=("$f"); done
 }
 
 # tools_side_paths <name>: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
