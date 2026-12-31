@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::super::shape::{asked, told};
-use super::own_file::{file, KIND};
+use super::own_file::{file, AGAIN, KIND};
 use super::questions::laid;
 use crate::tests::env_of;
 
@@ -22,7 +22,7 @@ const LANE: [(&str, &str); 4] = [
 fn a_task_takes_the_shape_the_phase_and_its_question() {
     let (_dir, root) = laid("shape-filed");
     let filed = |env: &[(&str, &str)]| {
-        let (said, wrote) = file(&root, &["9002"], "t", &[&LANE[..], env].concat());
+        let (said, wrote) = file(&root, &["9002"], "t", &[&LANE[..], &[AGAIN], env].concat());
         assert_eq!(said.code, 0, "{}", said.stderr);
         (said.stderr, wrote.moved[0].after.clone().unwrap())
     };

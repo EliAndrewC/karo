@@ -9,6 +9,7 @@ use karo_lane::pool_hold::{self, run};
 
 use super::super::cli_kind_with;
 use super::env_of;
+use super::own_file::AGAIN;
 use super::{common_of, landed, quick_repo, words};
 use crate::Reply;
 
@@ -134,7 +135,8 @@ fn no_is_refused_where_the_title_holds_what_he_called_out_lately() {
     w.refused(&w.filed(&message, "no"), &word);
     ok(&w.filed(&quote, "last: 'not this week', he said"));
     // the two filed as his own go first, and not the one filed as put off, which quotes him too
-    ok(&w.filed(&quote, "first"));
+    let first = [("TASK_PRIORITY", "first"), AGAIN];
+    ok(&w.add(&["9001"], &quote, &first));
     ok(&w.filed(&message, "first"));
     assert_eq!(w.list(), ["9001 T04", "9001 T03", "9001 T02"]);
 }
