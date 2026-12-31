@@ -22,16 +22,17 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   say. Where it has a specific reason not to, the departure and its reason are the item, judged as any other. No escape.
 - `one_off_owed`: a turn that puts a one-off off (`I'll amend X once it lands`) is held until `make owe NOTE= WHEN=` has it on the owed
   list. It passes where a background job or agent, a hand session it started or a task filed that turn carries the work. Already done:
-  `make stop-pass RULE=owed WHY=`, the reason under 100 characters (GUESS). An item past its date holds a Stop, at most once an hour (GUESS), until `make owed-done ID=`; no
-  escape. A filing put off is held too: file it in that turn, since `make owe` refuses it
+  `make stop-pass RULE=owed WHY=`, the reason under 100 characters (GUESS). An item past its date holds one Stop, an hour (GUESS) or more after it was written, and another only once its words or
+  time change; every prompt's lines name it, however many are due, until `make owed-done ID=`; no escape. A filing put off is held too: file it in that turn, since `make owe` refuses it
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner and wakes nobody;
   `GM NOW:`, for work that stands still, is written there and then wakes the session. News on a matter already there, by half (GUESS) of the
   shorter text's words, takes its place. It is told at the GM's next message, whose prompt names all of it, or 4 hours (GUESS) on. It leaves the list by itself, at the Stop of a turn that showed the GM a message with a third (GUESS) of its words or more, and where it
   asks something, a question with a third of that question's: any text of the turn, whoever started it. Told without that question it stays, and says so. News they have answered
   closes by `make owed-done ID= ANSWERED="<their words>"`: two words or more of a message of theirs since it came, or all of one, looked up in the
-  transcripts; or, answered in another session, words of that session's message that name the GM. `NOTE=` alone is refused. Once due it is named
-  first at every prompt, and holds a Stop once an hour.
+  transcripts; or, answered in another session, words of that session's message that name the GM. Said before the item was written, it closes by the same with
+  `WHEN=<utc of their message>`. `NOTE=` alone is refused. Once due it is named first at every prompt, and holds one Stop as any due item. A helper
+  holds a question for the GM against all they wrote in the last 24 hours (GUESS; `make gm-said`) before it writes it, and writes none they have answered.
 - `standing_change_ruled`: a promised lasting change in how the session works (`from now on I ...`) names what holds it, a task, a tool, a setting or
   a written rule, or says that it is an intention and no guarantee. One that does neither wakes the session as a question does. What ends, or
   belongs to one job, is no such promise.

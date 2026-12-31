@@ -282,6 +282,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.asks_nothing_kept"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/kept.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.asks_nothing_kept"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
@@ -1297,6 +1301,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2442a"
     },
     {
@@ -1374,6 +1382,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3139"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3339"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",

@@ -79,3 +79,19 @@
 - **Rejected**: "work that waits for his go" left out in those words: it let two serious questions by, one run in two.
 - **Measurements**: `measurements/2026-12-31/s3340-refusals/results.md`.
 - **Reopens**: over 2 refusals for every ten messages of the GM's, or a question he meets with no reason that the narrower prompt let by.
+
+## An owed item holds one Stop, and an answer older than the item closes it (2026-12-31, S3339, `one_off_owed`, `gm_news_kept`; the GM)
+
+- **Weighed**: a further attempt after 468 T106 and T142 and S2388, not enough because a case was left: 468 T106 cut the holds to the due items and to one an
+  hour, and S2388 let the GM's words close news only where they came after it. Item #862 was written at 2026-12-31T05:00:21Z on what they had answered at 03:42:25Z, so
+  nothing closed it. **The cause**: a hold is repeated by the clock, whether or not the session can end what it names.
+- **Weighed**: the GM: "the stop hooks themselves are ... firing more often than they need to".
+- **Taken**: in `one_off_owed`, one hold for the words and the time an item has, kept as a hash on its row, so that no writer of the list need say what it changed. Every
+  prompt goes on naming it, past the three it names of other due items (the plan's reviewer).
+- **Taken**: in `gm_news_kept`, `WHEN=`, the time of their message, for words older than the item; and `make gm-said`, by which a helper holds a question against their
+  last 24 hours before it writes it.
+- **Rejected**: their words looked for at any time with no `WHEN=`: two words of an old talk ("go ahead") would close a question they never saw.
+- **Rejected**: a program that finds the answer by its words: that answer shares almost none with the question ("overflow feature" for "overhaul"). A helper reads.
+- **Rejected**: the mark that news was told without its question as a change that holds a Stop again: each such telling would hold one more.
+- **Measurements**: from the guard log of 2026-12-24 to 12-31: 30 holds over items, 13 of them over one already held, of three items, all news for the GM.
+- **Reopens**: an item left undone for a day because no second Stop named it, or a question put to the GM that they had answered in the day before.

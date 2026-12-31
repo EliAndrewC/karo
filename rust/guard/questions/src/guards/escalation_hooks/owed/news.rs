@@ -1,7 +1,8 @@
 // News for the GM that a helper handed the session, on the owed list since the runner wrote it there (`karo_lane::owed_due::news`). It is told
 // at their next message or some hours on, and a session that judged it could wait longer let it go: on 2026-12-26 a question for the GM,
 // asleep then, was answered "NOT NEEDED" and stood nowhere after. So it stays till a message to them holds it, which is read here at each
-// Stop, or till the session quotes their answer to it, which is looked up in the transcripts (`make owed-done ID= ANSWERED=`). A reason of
+// Stop, or till the session quotes their answer to it, which is looked up in the transcripts (`make owed-done ID= ANSWERED=`, with
+// `WHEN=` where they gave it before the item was written). A reason of
 // the session's own closes nothing.
 
 use std::path::Path;
@@ -10,9 +11,10 @@ use karo_base::state::field;
 use karo_hooks::protocol::Event;
 use karo_lane::owed_due::{stamp, GM_NEWS};
 use karo_lane_facts::turns::transcripts;
+use karo_os::iso::parse;
 use serde_json::{json, Value};
 
-use super::super::complaint::moment::{holds as quotes, utc};
+use super::super::complaint::moment::{holds as quotes, messages, utc, NEAR_S};
 use super::super::lapse::human;
 use super::super::{backward, backward_where, names, SAID};
 use super::{
@@ -31,7 +33,7 @@ pub(crate) fn how(id: impl std::fmt::Display, row: &Value) -> String {
         "" => "say it to the GM in these words or near them, and it closes by itself".to_owned(),
         at => format!("told at {at} without its question, so it stays: ask the GM that question, and it closes by itself"),
     };
-    format!("{say}; answered already: make owed-done ID={id} ANSWERED=\"<their words>\"")
+    format!("{say}; answered already: make owed-done ID={id} ANSWERED=\"<their words>\", with WHEN=<utc of their message> where they said it before {}", field(row, "utc"))
 }
 
 // The part of the news' words that a message must share to hold it, one in so many. The session may tell it shorter than the helper did, but a
@@ -92,20 +94,30 @@ fn whose(rec: &Value, quote: &str) -> Option<String> {
 }
 
 // The GM's answer to the item `row`, quoted in `quote`: the note it closes with. They may answer in another session, whose message then says
-// so. An answer comes after what it answers, so words older than the item are none.
+// so. With no `said`, the words are looked for since the item was written, so that a phrase of an older talk closes nothing by chance. They
+// may have answered before a helper wrote its question: `said` then names the time of that message, and the words must stand in it.
 //
 // # Errors
-// No message since the item holds the words.
+// No message since the item, or none at `said`, holds the words; or `said` is no time.
 // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
-pub(super) fn answer(clone: &Path, row: &Value, quote: &str) -> Result<String, String> {
+pub(super) fn answer(clone: &Path, row: &Value, quote: &str, said: &str) -> Result<String, String> {
     let since = field(row, "utc");
+    let (from, to) = if said.trim().is_empty() {
+        (parse(since).unwrap_or(0.0), f64::MAX)
+    } else {
+        let at = parse(said.trim()).ok_or_else(|| {
+            format!("WHEN={said} is no time: <YYYY-MM-DDTHH:MMZ>, that of the GM's message")
+        })?;
+        (at - NEAR_S, at + NEAR_S)
+    };
     let keep = |raw: &[u8]| names(raw, r#""human""#) || names(raw, r#""peer""#);
     let mut found = None;
     for path in transcripts(&dir(clone)) {
         let _ = backward_where(&path.to_string_lossy(), &keep, &mut |rec| {
             let at = utc(rec);
-            if at.as_str() < since {
-                return true;
+            let t = parse(&at).unwrap_or(0.0);
+            if t < from || t > to {
+                return t < from;
             }
             let by = whose(rec, quote);
             found = by.map(|by| format!("answered by {by} at {at}: {quote}"));
@@ -115,7 +127,39 @@ pub(super) fn answer(clone: &Path, row: &Value, quote: &str) -> Result<String, S
             break;
         }
     }
-    found.ok_or_else(|| format!("no message since {since} holds ANSWERED=\"{quote}\". Copy two words or more from the GM's own message, a cut marked [...]; answered in another session: from its message to you, the words that name the GM"))
+    let looked = if to < f64::MAX {
+        format!("no message within a minute of WHEN={said}")
+    } else {
+        format!("no message since {since}")
+    };
+    found.ok_or_else(|| format!("{looked} holds ANSWERED=\"{quote}\". Said before the item was written: WHEN=<utc of their message>, which `make gm-said` lists. Copy two words or more from the GM's own message, a cut marked [...]; answered in another session: from its message to you, the words that name the GM"))
+}
+
+// How far back [`day_of_gm`] reads, in seconds.
+// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+const DAY_S: f64 = 86_400.0;
+
+// `make gm-said`: all that the GM wrote in the last day, oldest first, each message under its time: what a helper holds its question for them
+// against before it writes it.
+// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+pub(super) fn day_of_gm(clone: &Path) -> String {
+    #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+    let from = now() as f64 - DAY_S;
+    let mut all = Vec::new();
+    for path in transcripts(&dir(clone)) {
+        messages(&path, (from, f64::MAX), &mut |at, words| {
+            all.push((at, words));
+            false
+        });
+    }
+    // a message sent while a turn ran may stand in the transcript twice, queued and read
+    all.sort();
+    all.dedup_by(|b, a| a.1 == b.1);
+    if all.is_empty() {
+        return "the GM wrote nothing in the last 24 hours".to_owned();
+    }
+    let shown: Vec<String> = all.iter().map(|(at, w)| format!("== {at}\n{w}")).collect();
+    shown.join("\n\n")
 }
 
 // What the GM was told in the turn that `event` ends: each text of it.

@@ -331,7 +331,7 @@ fn the_owed_hold_is_passed_by_a_command_and_not_by_a_line() {
 }
 
 // A Stop names an open item only once its trigger has come, since naming it at every Stop costs a turn each time: a `when` that names an
-// event never, however long it waits (`make owed` lists it); a dated `when` from its date on, then once an interval; closed, nothing.
+// event never, however long it waits (`make owed` lists it); a dated `when` once, from its date on; closed, nothing.
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn an_open_item_is_named_once_its_date_has_come() {
@@ -352,13 +352,16 @@ fn an_open_item_is_named_once_its_date_has_come() {
     ));
     assert!(!refused(&got, "#1") && !refused(&got, "#3"));
     assert!(refused(&got, "make owed-done ID=<n>"));
-    assert!(refused(&got, "named again in 60 minutes"));
+    assert!(refused(
+        &got,
+        "holds no turn again till its words or time change"
+    ));
     assert!(stop(&d, &rows, "Waiting.").is_empty());
     karo_text::env::set("KARO_OWED_HOLD_MINUTES", "1");
     karo_text::env::set("KARO_OWED_NOW", "1058400");
     let got = stop(&d, &rows, "Waiting.");
-    assert!(refused(&got, "#2 add") && refused(&got, "#3 the three-week"));
-    assert!(refused(&got, "named again in 1 minutes") && !refused(&got, "#1"));
+    assert!(refused(&got, "#3 the three-week"));
+    assert!(!refused(&got, "#1") && !refused(&got, "#2"));
     run(&d, &["owed-done", "2"]);
     run(&d, &["owed-done", "3"]);
     karo_text::env::set("KARO_OWED_NOW", "9000000");

@@ -399,13 +399,20 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     assert!(note(&d, &Reads::made(&d, ""), false)
         .unwrap_or_default()
         .contains("#1 first"));
-    // a new pause: named once more, at the Stop this time, and then not at the prompt
+    // a new pause: no Stop is held over them again, and the prompt names them once more
     karo_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
-    assert_eq!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).len(), 2);
-    assert!(remind(&d, 86_400 * 90, "", &Reads::made(&d, "")).is_empty());
-    assert!(!note(&d, &Reads::made(&d, ""), false)
-        .unwrap_or_default()
-        .contains("#1"));
+    assert!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).is_empty());
+    let named = || note(&d, &Reads::made(&d, ""), false).unwrap_or_default();
+    assert!(named().contains("#1 first"));
+    assert!(!named().contains("#1"));
+    // new items of a pause are named at the Stop, and then not at the prompt
+    std::fs::write(
+        d.join(".git/karo-owed.jsonl"),
+        format!("{}\n", row("third")),
+    )
+    .unwrap();
+    assert_eq!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).len(), 1);
+    assert!(!named().contains("#1"));
     karo_text::env::unset("USAGE_CAP_DIR");
 }
 

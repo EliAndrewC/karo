@@ -32,7 +32,8 @@ path written out, never a pattern.
 Your last message is read by a program. The verdict and its figures first, then one line for each fault, with what shows it. Then, each on one line of
 its own, and only where it is so:
 
-- `GM: <words>`: news they were not given, or a fault they will notice. In plain words, with no ids or file names they have not used.
+- `GM: <words>`: news they were not given, or a fault they will notice. In plain words, with no ids or file names they have not used. One that asks them something is
+  first held against `make gm-said`, all that they wrote in the last 24 hours: what they have settled there is not asked.
 - `SESSION: <words>`: what is to be mended or filed, with all it needs, in one line for all of them. So too an ask that turns out to be no judgment
   of the desk: say what it asks.
 

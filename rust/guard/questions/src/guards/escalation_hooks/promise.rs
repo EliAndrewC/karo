@@ -425,7 +425,7 @@ fn retired(event: &Event, session: &Session, clone: &Path) -> Option<String> {
     Some("OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this message, later ones and your notes. A hold that still stands names the command that answers it.".to_owned())
 }
 
-// The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named, once in each hold interval.
+// The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named once.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 fn owed_rule(
     hits: &[Hit],
@@ -468,7 +468,7 @@ fn owed_rule(
         &event.input,
         session,
     );
-    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
+    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open holds no turn again till its words or time change: the prompt names it, `make owed` lists it.", late.join("\n  ")))
 }
 
 // The filter's own dispatch and return, kept for the rule on questions kept for the GM (`super::questions`): the check runs in the background and its return is a task

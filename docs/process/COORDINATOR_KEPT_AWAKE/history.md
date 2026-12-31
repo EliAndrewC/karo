@@ -171,3 +171,10 @@
 - **Taken**: out. An open batch still holds a Stop by `lane_wait_running`, and an owed item by `unwoken_stop`.
 - **Rejected**: the hold turned to an owed fix-up builder: the lane's runner starts that one, and the lane wakes the session where it fails.
 - **Reopens**: work of the lane's left owed to the session over an ended turn, nothing set to wake it.
+
+## News for the GM wakes the session once (2026-12-31, S3339, `asks_nothing_kept`)
+
+- **Weighed**: a further attempt after S2441, not enough because of a plain bug: the rule says once, and the code looked only four hours back for the wake it had made, so
+  item #862 woke the session again. **The cause**: the wake was sought in a stretch of time, not since the news came.
+- **Taken**: the watchdog's log is read back to when the oldest due news came, and news that a turn's end was held over wakes nobody after.
+- **Reopens**: news of which the GM first heard a day late because no second wake said it.

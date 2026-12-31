@@ -3,7 +3,7 @@
 // - A finding may ask nothing of the session ([`silent`]). An [`EVENT`] line of the watchdog's log holds it, as a wake's line would, so that
 //   it is not found again before its time.
 // - News for the GM that stops no work stands on the owed list (`karo_lane::owed_due::news`). The GM's next message has it told, all of it
-//   together; without one the watch wakes the session once the first of it is due.
+//   together; without one the watch wakes the session once the first of it is due, and never twice over the same words.
 // - [`tally`] counts both, for `make watchdog-report`.
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.asks_nothing_kept
@@ -59,7 +59,8 @@ pub fn left(common: &Path, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>
     Ok(rest)
 }
 
-// All the news not told, where some of it is due at `now` and no wake of the last [`news::TELL_S`] said it.
+// All the news not told, where some of it is due at `now` that neither a wake nor a held turn's end has named since it came.
+// PROCESS: COORDINATOR_KEPT_AWAKE.asks_nothing_kept
 #[must_use]
 pub fn due(common: &Path, now: f64) -> Option<Finding> {
     let untold = news::untold(common);
@@ -70,23 +71,24 @@ pub fn due(common: &Path, now: f64) -> Option<Finding> {
     )]
     let at = now as u64;
     let words = |r: &Value| r[owed_due::GM_NEWS].as_str().unwrap_or_default().to_owned();
-    let ripe: Vec<String> = untold
+    let ripe: Vec<&Value> = untold
         .iter()
-        .filter(|(_, r)| owed_due::due(r, at))
-        .map(|(_, r)| words(r))
+        .map(|(_, r)| r)
+        .filter(|r| owed_due::due(r, at) && !owed_due::held_already(r))
         .collect();
-    if ripe.is_empty() {
-        return None;
-    }
-    #[allow(clippy::cast_precision_loss, reason = "four hours in seconds")]
-    let log = state::since(common, now - news::TELL_S as f64);
+    let came = ripe.iter().filter_map(|r| r["at"].as_f64());
+    let since = came.min_by(f64::total_cmp)?;
+    let log = state::since(common, since);
     let woke: Vec<&str> = log
         .iter()
         .filter(|l| l["event"] == "wake")
         .flat_map(|l| l["found"].as_array().into_iter().flatten())
         .filter_map(|f| f["line"].as_str())
         .collect();
-    if ripe.iter().all(|r| woke.iter().any(|l| l.contains(r))) {
+    if ripe
+        .iter()
+        .all(|r| woke.iter().any(|l| l.contains(&words(r))))
+    {
         return None;
     }
     let lines: Vec<String> = untold

@@ -16,7 +16,7 @@ use super::super::names;
 
 // How far from the time given a message may lie, in seconds: a time is given to the minute.
 // PROCESS: GUESS
-const NEAR_S: f64 = 60.0;
+pub(crate) const NEAR_S: f64 = 60.0;
 
 // How much of what they wrote a refusal gives, in characters.
 // PROCESS: GUESS
@@ -35,19 +35,23 @@ pub(crate) fn utc(rec: &serde_json::Value) -> String {
     format!("{at}Z")
 }
 
-// The GM's messages of the transcript `path` near `at`, or all of them without one, last first, each its time and words, until `visit` says stop.
-fn messages(path: &Path, at: Option<f64>, visit: &mut dyn FnMut(String, String) -> bool) {
+// The GM's messages of the transcript `path` from the first to the second of `span`, last first, each its time and words, until `visit` says stop.
+pub(crate) fn messages(
+    path: &Path,
+    span: (f64, f64),
+    visit: &mut dyn FnMut(String, String) -> bool,
+) {
     let human_line = |raw: &[u8]| names(raw, r#""human""#);
     let _ = backward_where(&path.to_string_lossy(), &human_line, &mut |rec| {
         let Some(words) = human(rec) else {
             return false;
         };
         let utc = utc(rec);
-        let off = at.map_or(0.0, |at| parse(&utc).unwrap_or(0.0) - at);
-        if off < -NEAR_S {
+        let at = parse(&utc).unwrap_or(0.0);
+        if at < span.0 {
             return true;
         }
-        off <= NEAR_S && visit(utc, words)
+        at <= span.1 && visit(utc, words)
     });
 }
 
@@ -59,8 +63,9 @@ fn messages(path: &Path, at: Option<f64>, visit: &mut dyn FnMut(String, String) 
 pub(super) fn of(common: &Path, at: Option<&str>, words: &str) -> Result<String, String> {
     let when = at.and_then(parse);
     let (mut held, mut other): (Vec<String>, Vec<String>) = Default::default();
+    let span = when.map_or((0.0, f64::MAX), |at| (at - NEAR_S, at + NEAR_S));
     for path in transcripts(common) {
-        messages(&path, when, &mut |utc, said| {
+        messages(&path, span, &mut |utc, said| {
             if holds(&said, words) {
                 held.push(utc);
                 return when.is_none();

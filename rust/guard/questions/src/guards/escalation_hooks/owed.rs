@@ -4,14 +4,14 @@
 //
 // The list is in the clone's common git directory, one JSON line a row, so writing it is no tracked write and works while a
 // landing's gate runs, which is when items are owed: `karo-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state`
-// (`open` or `done`), `reminded` (the seconds it was last named by a held Stop), and once closed `done` and `done_note`; an
+// (`open` or `done`), `reminded` (the seconds it was last named by a held Stop) and `held_as` (what it said then), and once closed `done` and `done_note`; an
 // item's id is its line number.
 //
 // Only a due item is named, since naming every open item at each Stop and prompt costs a turn and its text each time. An item is
 // due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]), or a condition that holds
 // (`wait_for`). A `when` that names an event in words is the session's to act on when the event comes - the hook cannot see it -
-// and `make owed` lists it; a Stop never names it. A Stop is held over a due item only when it was written, or last named,
-// [`HOLD_MINUTES`] or more ago - once an item an interval, never every turn of a long wait. The prompt's line ([`note`]) names
+// and `make owed` lists it; a Stop never names it. A Stop is held over a due item once, [`HOLD_MINUTES`] or more after it was
+// written, and again only where its words or its time have changed since (`karo_lane::owed_due::held_already`). The prompt's line ([`note`]) names
 // the due items, holding nothing, or is one short count while none is due: a `UserPromptSubmit`'s output is read by the session,
 // where a Stop's word holds the turn.
 
@@ -30,13 +30,15 @@ use karo_base::state::field;
 pub(crate) use karo_lane::owed_due::due;
 use karo_lane::owed_due::news::words;
 use karo_lane::owed_due::stamp;
-use karo_lane::owed_due::{locked, main_wait_said, named, AtWork, GM_NEWS};
+use karo_lane::owed_due::{
+    held_already, locked, main_wait_said, mark_held, named, AtWork, GM_NEWS,
+};
 use karo_lane::wait_for;
 use karo_lane_facts::wait_cond;
 use reads::Reads;
 
 // GUESS knob (no measurement yet; `KARO_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
-// and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
+// and between two holds over one that changed. An hour is the order of a landing's gate, the wait most items are owed across.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const HOLD_MINUTES: u64 = 60;
 // CONVENTION: how many due items the prompt's note names before `and <n> more due`.
@@ -134,7 +136,8 @@ fn running(transcript: &str) -> Vec<String> {
     read.unwrap_or_default()
 }
 
-// The due open items written, or last named, a hold interval or more before `now`, but those a running agent of the session at
+// The due open items written, or last named, a hold interval or more before `now`, but those a Stop was already held over as they now
+// stand, which the prompt's lines go on naming, and those a running agent of the session at
 // `transcript` or a quiet job holds ([`AtWork`]): each is marked named at `now` and returned as its line. The transcript is read only once an
 // item would be named. Which conditions hold is `reads`' to say, so that a Stop waits for no git run and no log.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
@@ -147,6 +150,7 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
     for (i, row) in items.iter().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
         if field(row, "state") != "open"
+            || held_already(row)
             || now < last + hold
             || named_under(row, capped.as_deref())
             || !(due(row, now) || reads.held.contains(&(i + 1)))
@@ -163,7 +167,7 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
         change(clone, |items| {
             for &i in &late {
                 if let Some(row) = items.get_mut(i) {
-                    row["reminded"] = json!(now);
+                    mark_held(row, now);
                     if let Some(utc) = &capped {
                         row[CAP_NAMED] = json!(utc);
                     }
@@ -351,7 +355,9 @@ fn wait_cmd(clone: &Path, what: &str, why: &str, pace: Pace) -> Reply {
 // The prompt's note: one short count while no open item is due; else the due items on one line - [`NOTED`], then a count - and
 // the open count. Nothing while nothing is open. Which conditions hold, and which due items a running agent has in hand and so are not
 // named, is in `reads`.
-// Where the prompt is the GM's own (`his`), all news for them is named, due or not: it is told then, all together.
+// Where the prompt is the GM's own (`his`), all news for them is named, due or not: it is told then, all together. Each due item that a Stop
+// was already held over is named at every prompt, however many they are: no Stop will name it again.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
 fn due_note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
     let open = open_rows(clone);
@@ -366,14 +372,14 @@ fn due_note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
         .filter(|(id, r)| due(r, now) || reads.held.contains(id) || (his && is_news(r)))
         .filter(|(id, _)| !reads.taken.contains(id))
         .collect();
-    // what the GM waits to hear is not counted among the rest
-    dated.sort_by_key(|(_, r)| !is_news(r));
+    // what the GM waits to hear is not counted among the rest, nor what a Stop was held over, which this line alone still names
+    let owed_a_name = |r: &Value| (his && is_news(r)) || held_already(r);
+    dated.sort_by_key(|(_, r)| (!owed_a_name(r), !is_news(r)));
     if let Some(utc) = capped.as_deref().filter(|_| !dated.is_empty()) {
         let ids: Vec<usize> = dated.iter().map(|(id, _)| *id).collect();
         mark_named(clone, &ids, utc);
     }
-    let news = dated.iter().filter(|(_, r)| his && is_news(r)).count();
-    let most = NOTED.max(news);
+    let most = NOTED.max(dated.iter().filter(|(_, r)| owed_a_name(r)).count());
     let due: Vec<String> = dated.into_iter().map(|(id, r)| shown(*id, r)).collect();
     let n = open.len();
     if due.is_empty() {
@@ -578,14 +584,15 @@ fn open_list(clone: &Path) -> Reply {
     ok(open.join("\n"))
 }
 
-// `make owed-done`: closes the open item `id` for `note`, or for the GM's answer to it where `answered` gives their words.
-fn done(clone: &Path, id: &str, note: &str, answered: &str) -> Reply {
+// `make owed-done`: closes the open item `id` for `note`, or for the GM's answer to it where `answered` gives their words and `said` when
+// they wrote them, which words older than the item need.
+fn done(clone: &Path, id: &str, note: &str, (answered, said): (&str, &str)) -> Reply {
     let at = id.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
     // the transcript is read before the list is locked
     let item = at.and_then(|i| list(clone).into_iter().nth(i));
     let answer = item
         .filter(|_| !answered.trim().is_empty())
-        .map(|row| news::answer(clone, &row, answered));
+        .map(|row| news::answer(clone, &row, answered, said));
     let answer = match answer.transpose() {
         Ok(answer) => answer,
         Err(why) => return no(&format!("make owed-done: {why}")),
@@ -725,6 +732,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "owe",
         "owed",
         "owed-done",
+        "gm-said",
         "stop-pass",
         "wait-for",
         "prompt-reads",
@@ -739,7 +747,8 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     Some(match arg(0) {
         "owe" => owe(&clone, (arg(4), arg(2)), arg(3), (arg(5), arg(6))),
         "owed" => open_list(&clone),
-        "owed-done" => done(&clone, arg(2), arg(3), arg(4)),
+        "owed-done" => done(&clone, arg(2), arg(3), (arg(4), arg(5))),
+        "gm-said" => ok(news::day_of_gm(&clone)),
         "prompt-reads" => {
             reads::make(&clone, arg(2));
             ok(String::new())

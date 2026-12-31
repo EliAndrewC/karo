@@ -71,7 +71,8 @@ fn a_guard_no_turn_started_in_an_hour_wakes_the_session() {
     assert_eq!(left(&d, T0 + 3_900.0, at(3_900.0)).unwrap().len(), 1);
 }
 
-// Would catch news that wakes before its time, one wake for each piece, a wake at every check until it is told, and news never said again.
+// Would catch news that wakes before its time, one wake for each piece, a wake at every check, or every four hours, until it is
+// told, one more over news a turn's end was held for, and new news lost behind the old.
 // Asserts COORDINATOR_KEPT_AWAKE.asks_nothing_kept.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
@@ -92,6 +93,22 @@ fn news_wakes_once_all_together_when_the_first_is_due() {
         json!({"t": hours(4.1), "event": "wake", "found": [{"kind": NEWS, "line": found.line}]});
     super::super::record(&d, &wake).unwrap();
     assert!(due(&d, hours(6.5)).is_none());
-    assert!(due(&d, hours(8.2)).is_some());
+    assert!(due(&d, hours(30.0)).is_none());
     assert_eq!(tell, 14_400);
+    list::keep(&d, t0 + 30 * 3600, "the disk is full", true).unwrap();
+    assert!(due(&d, hours(30.1))
+        .unwrap()
+        .line
+        .contains("the disk is full"));
+    // a turn's end held over it told the session already
+    let path = d.join(karo_lane::owed_due::FILE);
+    let text = std::fs::read_to_string(&path).unwrap();
+    let mut rows: Vec<Value> = text
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    karo_lane::owed_due::mark_held(&mut rows[2], t0 + 31 * 3600);
+    let text: Vec<String> = rows.iter().map(ToString::to_string).collect();
+    std::fs::write(&path, text.join("\n") + "\n").unwrap();
+    assert!(due(&d, hours(31.1)).is_none());
 }

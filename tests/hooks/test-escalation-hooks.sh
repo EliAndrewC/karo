@@ -263,7 +263,10 @@ rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "OWED, DUE" "$HOOK_ERR" && grep -q "#2 the three-week check (when: 1970-01-12; owed 1970-01-12T14:46:40Z)" "$HOOK_ERR" && ! grep -q "#1 tag" "$HOOK_ERR" && ok "past the interval a due item holds the Stop, named with its trigger" || no "an hour-old due item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q "make owed-done ID=<n>" "$HOOK_ERR" && grep -q "make owed" "$HOOK_ERR" && ok "...with the two commands" || no "the commands" "$(cat "$HOOK_ERR")"
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "...and ONCE an interval, never every Stop of a long wait" || no "named twice within the interval" "(rc=$rc)"
+[ "$rc" -eq 0 ] && ok "...and once, not at the next Stop" || no "named twice" "(rc=$rc)"
+export KARO_OWED_NOW=1107200
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 0 ] && ok "...nor hours on, its words the same (S3339)" || no "named again hours on" "(rc=$rc)"
 out=$(owe_cmd owed "$FIX"); seen out -q "#1 tag T117" && ok "make owed lists it" || no "make owed" "$out"
 out=$(owe_cmd owed-done "$FIX" 1 "tagged"); seen out -q "closed #1" && ok "make owed-done closes it" || no "make owed-done" "$out"
 owe_cmd owed-done "$FIX" 2 "measured" >/dev/null

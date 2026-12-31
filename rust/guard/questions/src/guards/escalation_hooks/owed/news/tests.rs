@@ -60,8 +60,13 @@ impl World {
 
     // `make owed-done ID=1 NOTE=told`, with `words` as ANSWERED=.
     fn answered(&self, words: &str) -> karo_hooks::protocol::Reply {
+        self.answered_at(words, "")
+    }
+
+    // [`World::answered`] with `when` as WHEN=.
+    fn answered_at(&self, words: &str, when: &str) -> karo_hooks::protocol::Reply {
         let at = self.0.to_string_lossy().into_owned();
-        owed::cli(&["owed-done", &at, "1", "told", words].map(str::to_owned)).unwrap()
+        owed::cli(&["owed-done", &at, "1", "told", words, when].map(str::to_owned)).unwrap()
     }
 
     // The session's transcript, as the count of its turns names it.
@@ -159,6 +164,71 @@ fn the_gm_s_answer_closes_it() {
     assert!(again.contains("no open item ID=1"), "{again}");
 }
 
+// Would catch the item #862 of 2026-12-31, which the GM had answered 78 minutes before it was written and nothing could close; and words
+// taken from another time than the one named.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn an_answer_older_than_the_item_closes_it_by_its_time() {
+    let w = World::new("earlier");
+    w.transcript(&[
+        gm("1970-01-01T00:02:00.000Z", "no, drop the split"),
+        gm(
+            "1970-01-01T00:10:25.000Z",
+            "I am fine with keeping the split.",
+        ),
+        gm(LATER, "What about the split?"),
+    ]);
+    let words = "fine with keeping the split";
+    let said = w.answered(words).stderr;
+    let held = said.contains("Said before the item was written: WHEN=");
+    assert!(held, "{said}");
+    for (words, when, why) in [
+        (words, "yesterday", "WHEN=yesterday is no time"),
+        (
+            words,
+            "1970-01-01T00:02Z",
+            "within a minute of WHEN=1970-01-01T00:02Z",
+        ),
+        (words, LATER, "within a minute of"),
+        ("drop the split", "1970-01-01T00:10Z", "within a minute of"),
+    ] {
+        let said = w.answered_at(words, when);
+        assert!(
+            said.code == 2 && said.stderr.contains(why),
+            "{}",
+            said.stderr
+        );
+    }
+    assert!(w.open());
+    assert_eq!(w.answered_at(words, "1970-01-01T00:10Z").code, 0);
+    let note = "answered by the GM at 1970-01-01T00:10:25Z: fine with keeping the split";
+    assert_eq!(owed::list(&w.0)[0]["done_note"], note);
+}
+
+// Would catch a helper shown half of what the GM said that day, words of another day, or the session's own as theirs.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn a_day_of_the_gm_s_words_is_printed_under_their_times() {
+    let w = World::new("day");
+    karo_text::env::set("KARO_OWED_NOW", "90000");
+    let at = w.0.to_string_lossy().into_owned();
+    let said = || {
+        owed::cli(&["gm-said".to_owned(), at.clone()])
+            .unwrap()
+            .stdout
+    };
+    assert_eq!(said(), "the GM wrote nothing in the last 24 hours\n");
+    w.transcript(&[
+        gm("1970-01-01T00:59:00.000Z", "too old"),
+        gm("1970-01-01T02:00:00.000Z", "keep it"),
+        gm("1970-01-01T02:00:09.000Z", "keep it"),
+        json!({"type": "assistant", "timestamp": "1970-01-01T03:00:00.000Z", "message": {"content": "human"}}),
+        gm("1970-01-02T00:30:00.000Z", "and drop\nthe rest"),
+    ]);
+    let all = "== 1970-01-01T02:00:00Z\nkeep it\n\n== 1970-01-02T00:30:00Z\nand drop\nthe rest\n";
+    assert_eq!(said(), all);
+}
+
 // Would catch a one-word answer refused, which is all that a yes or no question needs.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
@@ -203,7 +273,7 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     let list = w.0.join(".git/karo-owed.jsonl");
     let mut text = String::new();
     for n in 0..4 {
-        text += &json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": format!("chore {n}"), "when": "1970-01-01T00:00", "state": "open", "reminded": 1000}).to_string();
+        text += &json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": format!("chore {n}"), "when": "1970-01-01T00:00", "state": "open", "reminded": 0}).to_string();
         text += "\n";
     }
     std::fs::write(&list, text + &std::fs::read_to_string(&list).unwrap()).unwrap();
@@ -227,6 +297,28 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     };
     assert!(why.contains("OWED, DUE"), "{why}");
     assert!(why.contains("#5 news for the GM"), "{why}");
+    // once: hours on it holds no other, and the prompt names it still
+    karo_text::env::set("KARO_OWED_NOW", "40000");
+    assert!(w.turn(&["Good morning."]).is_empty());
+    let said = w.event(
+        "UserPromptSubmit",
+        json!({"session_id": "s", "prompt": "hi"}),
+    );
+    // each of the five held, past the three that a prompt names of the rest
+    let all = |t: &str| (1..=5).all(|n| t.contains(&format!("#{n} "))) && !t.contains("more due");
+    let held_2 = matches!(&said[..], [Answer::Print(t), ..] if all(t));
+    assert!(held_2, "{said:?}");
+    // new words on the matter are news again
+    keep(
+        &w.0.join(".git"),
+        40_000,
+        &SPLIT.replace("11 KB", "9 KB"),
+        true,
+    )
+    .unwrap();
+    let held = w.turn(&["Good morning."]);
+    assert!(matches!(&held[..], [Answer::Refuse(t)] if t.contains("9 KB")));
+    assert!(w.turn(&["Good morning."]).is_empty());
 }
 
 // Would catch news told in a turn the GM did not start before it is due, or left out of their own prompt, some of it or all.

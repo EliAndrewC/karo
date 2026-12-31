@@ -108,3 +108,13 @@
 - **Rejected**: the words alone: the message check of 2026-12-25 failed them, since they name nothing the session could open.
 - **Taken**: the record's path in `told_once`, as an earlier run's line gives it already.
 - **Reopens**: a session that opened the record and still could not tell what failed.
+
+## A good end opens no turn (2026-12-31, S3339, `told_once`)
+
+- **Weighed**: a first attempt at this trouble: a turn's end kept going to say that a command ended with no error, twice in the main session on 2026-12-31. **The cause**:
+  added context at a Stop opens a turn, whatever it says.
+- **Taken**: in `told_once`, a turn's end that nothing refuses says the runs only where one failed or its result is unknown. Where all ended well it marks none told, and the
+  next prompt says them.
+- **Rejected**: only the failed run said, beside others that ended well: the turn is open by then, and the tree's mark covers every run up to its newest.
+- **Rejected**: an unknown result left for the prompt: it may be a failure.
+- **Reopens**: a session that wrote of a run as still going after it had ended well.

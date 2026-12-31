@@ -11,6 +11,7 @@ use karo_base::state::field;
 use karo_os::iso::gm_utc_offset_hours;
 use karo_os::log::civil;
 use karo_os::os_lock;
+use karo_os::sha1;
 
 pub mod mend;
 pub mod news;
@@ -24,6 +25,31 @@ const LOCK: &str = "karo-owed.lock";
 pub const GM_NEWS: &str = "gm";
 // The field of an item that keeps the reason its wait on main was let through by (`make owe MAIN_OK=`).
 pub const MAIN_WAIT: &str = "main_ok";
+
+// The field of an item that a turn's end was held over: the hash of what it then said.
+const HELD_AS: &str = "held_as";
+
+// What an item says, whose change makes it news again: its words and its time.
+fn says(r: &Value) -> String {
+    sha1::hex(format!("{}\n{}", field(r, "note"), field(r, "when")).as_bytes())
+}
+
+// Whether a turn's end was already held over the item `r` as it now stands. One held before the hash was kept counts as held.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
+#[must_use]
+pub fn held_already(r: &Value) -> bool {
+    match field(r, HELD_AS) {
+        "" => r["reminded"].as_u64().is_some_and(|at| at > 0),
+        as_said => as_said == says(r),
+    }
+}
+
+// Marks the item `r` as one a turn's end was held over at `now`.
+pub fn mark_held(r: &mut Value, now: u64) {
+    let said = says(r);
+    r["reminded"] = serde_json::json!(now);
+    r[HELD_AS] = serde_json::json!(said);
+}
 
 // The reason the item `r` waits on main by, as every line that lists the item says it after its condition; "" for one with none.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.nothing_waits_on_main`

@@ -84,21 +84,27 @@ fn earlier(r: &Run, now: i64) -> Said {
     let when = human(r.at.map_or(0, |at| now - at));
     let run = format!("`make {target}`, an earlier run, finished {when} ago: {result} ({seconds}s). Its record: {path}");
     Said {
+        good: green(r),
         line: format!("finished-run: {run}"),
         beside: format!("Another run, {run}"),
     }
 }
 
+fn green(r: &Run) -> bool {
+    ["green", "already-verified"].contains(&r.result.as_str())
+}
+
 fn newest(r: &Run, now: i64) -> Said {
     let (target, result, seconds, path) = (&r.target, &r.result, &r.seconds, &r.path);
     let when = human(r.at.map_or(0, |at| now - at));
-    let line = if result == "green" || result == "already-verified" {
+    let line = if green(r) {
         format!("finished-run: `make {target}` finished {when} ago: {result} ({seconds}s). It is NOT still running.")
     } else {
         format!("finished-run: `make {target}` finished {when} ago and it is {result} ({seconds}s) - NOT still running. Read its record before you report on it: {path}")
     };
     Said {
         line,
+        good: green(r),
         beside: format!("Another run, `make {target}`, finished {when} ago: {result} ({seconds}s). Read its record before you report on it: {path}"),
     }
 }

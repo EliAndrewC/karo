@@ -284,3 +284,23 @@ fn an_item_that_waits_on_main_is_listed_with_its_reason_wherever_it_wakes() {
     assert_eq!(due_idle(t.path(), 600, &Vec::new), want);
     assert_eq!(held_open(t.path(), 600, &Vec::new), want);
 }
+
+// Would catch an item held at every turn's end, one held before the hash was kept held once more, or a new word or time passed over.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
+#[test]
+fn an_item_is_held_once_till_its_words_or_time_change() {
+    use super::{held_already, mark_held};
+    let mut row = json!({"note": "a", "when": "1970-01-01", "reminded": 0});
+    assert!(!held_already(&row));
+    mark_held(&mut row, 9);
+    assert!(held_already(&row) && row["reminded"] == 9);
+    for (key, was, new) in [("note", "a", "b"), ("when", "1970-01-01", "1970-01-02")] {
+        row[key] = json!(new);
+        assert!(!held_already(&row), "{key}");
+        row[key] = json!(was);
+        assert!(held_already(&row), "{key}");
+    }
+    assert!(held_already(
+        &json!({"note": "a", "when": "x", "reminded": 5})
+    ));
+}

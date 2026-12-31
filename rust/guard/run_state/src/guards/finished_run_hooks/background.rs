@@ -248,8 +248,8 @@ impl Noted {
         )
     }
 
-    // What is said of the run once ended. Its exit code reaches no hook, so the result is make's own error line, or that there is none.
-    fn line(&self, now: i64) -> String {
+    // What is said of the run once ended, and whether it is known to have ended well. Its exit code reaches no hook, so the result is make's own error line, or that there is none.
+    fn line(&self, now: i64) -> (String, bool) {
         let (files, end) = self.words();
         let end = end.unwrap_or(self.at).max(self.at);
         let makes: Vec<String> = self.targets.iter().map(|t| format!("`make {t}`")).collect();
@@ -263,7 +263,9 @@ impl Noted {
         let seconds = end - self.at;
         let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
         let names = names.join(" ");
-        if let Some(error) = files.iter().find_map(|f| make_error(f)) {
+        let error = files.iter().find_map(|f| make_error(f));
+        let good = error.is_none() && !self.overwritten && !files.is_empty();
+        let line = if let Some(error) = error {
             format!("{head} and it failed: {error} ({seconds}s) - NOT still running. Read it before you report on it: {names}")
         } else if self.overwritten {
             format!("{lost}: a later command wrote over its log. It is NOT still running.")
@@ -271,7 +273,8 @@ impl Noted {
             format!("{lost}: no output of it is left. It is NOT still running.")
         } else {
             format!("{head}: no make error in its output ({seconds}s). It is NOT still running. Its output: {names}")
-        }
+        };
+        (line, good)
     }
 }
 
@@ -310,8 +313,9 @@ pub(super) fn report(
         }
         marks.push(json!({"file": run.file}));
         if !recorded {
-            let line = run.line(c.now);
+            let (line, good) = run.line(c.now);
             lines.push(Said {
+                good,
                 beside: format!("Another run, {line}"),
                 line: format!("finished-run: {line}"),
             });

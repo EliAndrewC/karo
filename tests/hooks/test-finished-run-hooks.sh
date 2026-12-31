@@ -73,10 +73,12 @@ check "...nor at turn end" "" "$(say stop)"
 echo "4. a NEW run is surfaced again, and a green one reads differently"
 # Asserts FINISHED_RUN_REPORTED.told_once.
 rec 20260830T120000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done green 47
-OUT=$(say stop)
-check "a turn's end says it as added context, which the model reads" yes "$(has "$OUT" '"additionalContext"')"
-check "a new finished run is surfaced" yes "$(has "$OUT" 'finished-run:')"
-check "...a green one still says it is not running" yes "$(has "$OUT" 'NOT still running')"
+check "a green one opens no turn at a turn's end (S3339)" "" "$(say stop)"
+OUT=$(say prompt)
+check "...and the next prompt surfaces it" yes "$(has "$OUT" 'finished-run:')"
+check "...saying it is not running" yes "$(has "$OUT" 'NOT still running')"
+rec 20260830T120500 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done failed 47
+check "a failed one is said at a turn's end as added context, which the model reads" yes "$(has "$(say stop)" '"additionalContext"')"
 check "...and once told, the turn may end" "" "$(say stop)"
 # 451 T174: a second green run at a prompt, rendered for the budget check
 rec 20260830T121000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" quick green 12

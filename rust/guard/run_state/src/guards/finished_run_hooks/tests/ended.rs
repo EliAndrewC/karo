@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::super::background::{launched, Launch};
-use super::{judge, passed, printed, report, world, World};
+use super::{judge, noticed, passed, printed, report, world, World};
 use karo_hooks::protocol::Answer;
 use karo_hooks::protocol::Event;
 use karo_os::session::Session;
@@ -483,4 +483,34 @@ fn a_later_call_that_writes_dev_null_leaves_a_run_s_log_its_own() {
     w.launch("b1", &command);
     w.call("PostToolUse", "toolu_1", "", "ls x 2> /dev/null");
     assert!(printed(&w.prompt()).contains("`make static` finished 0s ago: no make error"));
+}
+
+// Would catch a turn opened to say that a command ended well, twice on 2026-12-31; a good end then never said; and a failed or unknown one
+// kept from the turn's end.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_good_end_waits_for_the_prompt_and_any_other_is_said_at_the_turn_s_end() {
+    let w = world("ended-good");
+    w.add(9, "bash", 1, &w.clone, &["bash"], None);
+    w.shell(100, "b1", "fine\n");
+    w.launch("b1", "make quick");
+    w.end(100);
+    w.record("a.json", "2001-09-09T01:45:42Z", "already-verified");
+    for _ in 0..2 {
+        assert!(passed(w.run("Stop")).is_empty());
+    }
+    let said = printed(&w.prompt());
+    assert!(
+        said.contains("already-verified") && said.contains("`make quick` finished"),
+        "{said}"
+    );
+    assert!(w.prompt().is_empty());
+    w.shell(101, "b2", "make: *** [Makefile:3: static] Error 2\n");
+    w.launch("b2", "make static");
+    w.end(101);
+    assert!(noticed(&passed(w.run("Stop"))).contains("it failed: make: ***"));
+    // no output of it is left, so how it ended is not known
+    w.launch("b3", "make quick");
+    assert!(noticed(&passed(w.run("Stop"))).contains("its result unknown"));
+    assert!(w.run("Stop").is_empty() && w.prompt().is_empty());
 }

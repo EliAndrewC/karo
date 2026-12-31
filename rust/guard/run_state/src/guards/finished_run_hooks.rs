@@ -1,6 +1,7 @@
 // `finished-run-hooks`: a run that has finished cannot be reported as still going. Three rules:
 // - A finished run that the session was not told about is said at its next prompt or turn end, and marked told only where the line
-//   reaches it: at a Stop that is this guard's refusal or added context, since a line printed there reaches no model.
+//   reaches it: at a Stop that is this guard's refusal or added context, since a line printed there reaches no model. Added context
+//   opens a turn, so there it is said only of a run that did not end well; a good end waits for the prompt.
 // - A turn may not close over a gate, test or check run (`runs::VERDICT_RUNS`) that is still going and that nothing will wake the
 //   session for. It is refused once for each root make, and a second attempt closes the turn. That second attempt is the way out, since a Stop payload carries no
 //   command that could hold an escape.
@@ -148,6 +149,8 @@ pub(crate) struct Report {
     pub line: String,
     // The runs as a refusal over a live run says them: each another run, since both may be of one target.
     pub beside: String,
+    // Whether each of them is known to have ended well.
+    pub good: bool,
     pub mark: Value,
 }
 
@@ -155,6 +158,8 @@ pub(crate) struct Report {
 struct Said {
     line: String,
     beside: String,
+    // Whether it is known to have ended well.
+    good: bool,
 }
 
 // Marks a report told: each file its marks name written, or removed where a mark holds no text. A background run's note is written over
@@ -196,6 +201,7 @@ pub(crate) fn report(clone: &Path, me: Option<&str>, c: &Ctx) -> Option<Report> 
     (!said.is_empty()).then(|| Report {
         line: listed(|s| &s.line),
         beside: listed(|s| &s.beside),
+        good: said.iter().all(|s| s.good),
         mark: Value::Array(marks),
     })
 }
@@ -281,7 +287,8 @@ fn once_passed(mark: Value) -> Answer {
 }
 
 // What a turn's end that nothing refuses says, as added context, the one channel there that the model reads. It keeps the turn going
-// for the session to act on, so each run and each waiter is said once: said at every Stop, it would never let the turn end.
+// for the session to act on, so each run and each waiter is said once: said at every Stop, it would never let the turn end. Runs that all
+// ended well ask for no act, so they are left untold, for the next prompt to say.
 fn at_the_end(
     clone: &Path,
     c: &Ctx,
@@ -291,7 +298,7 @@ fn at_the_end(
     let (mut lines, mut marks) = (Vec::new(), Vec::new());
     // PROCESS: FINISHED_RUN_REPORTED.told_once
     // PROCESS: FINISHED_RUN_REPORTED.report_only
-    if let Some(r) = finished {
+    if let Some(r) = finished.filter(|r| !r.good) {
         fire("reminded", &r.line, "finished-not-running");
         lines.push(r.line);
         marks.push(once_passed(r.mark));
