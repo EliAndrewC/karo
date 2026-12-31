@@ -2569,6 +2569,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "S954"
     },
     {
