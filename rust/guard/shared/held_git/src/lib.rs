@@ -174,6 +174,7 @@ fn placed<'a>(dir: &Path, args: &'a [&'a str]) -> (PathBuf, &'a [&'a str]) {
 
 // `git <args>` in `dir` as this thread's repositories answer it, its last newlines off as a guard's asker leaves them; None where the thread
 // holds none, and the real git is asked.
+#[must_use]
 pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
     let mut said = asked(dir, args)?;
     said.out.truncate(said.out.trim_end_matches('\n').len());
@@ -628,6 +629,11 @@ fn init(mut at: PathBuf, words: &[&str]) {
 // # Panics
 //
 // Where the repository cannot be made, or the command is one this does not know: a test's setup.
+// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a test's setup calls it for what the command does, and reads no answer"
+)]
 pub fn run(repo: &str, args: &[&str]) -> Said {
     let (at, words) = placed(Path::new(repo), args);
     if words.first() == Some(&"init") {

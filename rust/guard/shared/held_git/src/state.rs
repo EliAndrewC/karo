@@ -320,37 +320,12 @@ impl Repo {
             "show" => self.show_change(from, w),
             "rev-list" => self.rev_list(from, args),
             "gc" => self.pruned(),
-            // no commit is reached here by a reflog entry alone, so there is none to let go
-            "reflog" if w.free.first() == Some(&"expire") => fails(0),
-            "reflog" => said(
-                self.logged
-                    .iter()
-                    .rev()
-                    .cloned()
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-            ),
-            "read-tree" => self.read_tree(from, w),
-            "checkout-index" => self.checkout_index(from, w),
-            "update-index" if w.has("--force-remove") => self.off_index(from, w.paths[0]),
-            "update-index" if w.has("--assume-unchanged") => self.mark(from, w, 'h'),
-            "update-index" if w.has("--skip-worktree") => self.mark(from, w, 'S'),
-            "update-index" if w.has("--refresh") => self.refreshed(),
-            "update-index" => self.put_by_id(w.free[0]),
             "for-each-ref" => self.refs_listed(args),
             "grep" => self.grep(from, args),
             "diff-tree" => self.diff_tree(from, w),
             "check-attr" => self.attribute(from, w),
             "check-ignore" => self.ignores(from, w.paths[0]),
             "merge-file" => super::pick::merge_file(&self.top.join(from), args),
-            "commit-tree" => self.commit_tree(from, args),
-            "revert" if w.has("--quit") => self.quit(),
-            "revert" if w.has("--abort") => self.revert_abort(),
-            "revert" => self.revert(w),
-            "cherry-pick" if w.has("-n") || w.has("--no-commit") => self.pick(args),
-            "cherry-pick" if w.has("--continue") => self.pick_on("commit (cherry-pick)"),
-            "cherry-pick" if w.has("--skip") || w.has("--abort") => self.pick_off(w.has("--skip")),
-            "cherry-pick" => self.pick_made(args),
             "merge-tree" => self.merge_tree(from, w),
             "write-tree" => self.write_tree(),
             "blame" => self.blame(from, w.paths[0]),
@@ -368,6 +343,39 @@ impl Repo {
                 self.keep_file(from, w.free.iter().chain(&w.paths).next().unwrap())
             }
             "hash-object" => self.hash_object(from, w.paths[0]),
+            _ => self.written(from, words, w),
+        }
+    }
+
+    // [`Repo::answered`]'s answer to a command that changes the repository, its index or its files.
+    fn written(&mut self, from: &str, words: &[&str], w: &Words) -> Said {
+        let (sub, args) = words.split_first().unwrap();
+        match *sub {
+            // no commit is reached here by a reflog entry alone, so there is none to let go
+            "reflog" if w.free.first() == Some(&"expire") => fails(0),
+            "reflog" => said(
+                self.logged
+                    .iter()
+                    .rev()
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            ),
+            "read-tree" => self.read_tree(from, w),
+            "checkout-index" => self.checkout_index(from, w),
+            "update-index" if w.has("--force-remove") => self.off_index(from, w.paths[0]),
+            "update-index" if w.has("--assume-unchanged") => self.mark(from, w, 'h'),
+            "update-index" if w.has("--skip-worktree") => self.mark(from, w, 'S'),
+            "update-index" if w.has("--refresh") => self.refreshed(),
+            "update-index" => self.put_by_id(w.free[0]),
+            "commit-tree" => self.commit_tree(from, args),
+            "revert" if w.has("--quit") => self.quit(),
+            "revert" if w.has("--abort") => self.revert_abort(),
+            "revert" => self.revert(w),
+            "cherry-pick" if w.has("-n") || w.has("--no-commit") => self.pick(args),
+            "cherry-pick" if w.has("--continue") => self.pick_on("commit (cherry-pick)"),
+            "cherry-pick" if w.has("--skip") || w.has("--abort") => self.pick_off(w.has("--skip")),
+            "cherry-pick" => self.pick_made(args),
             "add" => self.add(from, w),
             "commit" => self.commit(from, args),
             "update-ref" => self.update_ref(&Words::of(&valued(args, "-m").1)),

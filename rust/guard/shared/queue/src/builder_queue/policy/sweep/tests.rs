@@ -41,7 +41,7 @@ fn a_sweep_fills_every_place_from_one_ranking_less_what_it_took() {
     assert_eq!(made.get(), 1);
     // a ranking past its bound is made again, and none outlives its sweep
     SWEEP.with_borrow_mut(|s| {
-        let made = s.as_mut().unwrap().as_mut().unwrap();
+        let made = s.as_mut().unwrap().made.as_mut().unwrap();
         let back = std::time::Duration::from_secs(kept::HELD_SECS);
         made.at = made.at.checked_sub(back).unwrap();
     });

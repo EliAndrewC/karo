@@ -32,7 +32,7 @@ pub fn set_by<T>(cmd: &Command, ask: impl FnOnce() -> T) -> T {
 pub(super) fn told_by(options: &[&str], config: &BTreeMap<String, String>) {
     let names = |key: &str| key.eq_ignore_ascii_case("core.quotePath");
     let own = options.iter().filter_map(|o| o.split_once('='));
-    let own = own.filter(|(k, _)| names(k)).last().map(|(_, v)| v);
+    let own = own.filter(|(k, _)| names(k)).next_back().map(|(_, v)| v);
     let own = own.or(GIVEN_OFF.get().then_some("false"));
     let held = || config.iter().find(|(k, _)| names(k)).map(|(_, v)| &**v);
     QUOTES.set(!matches!(own.or_else(held), Some("false" | "off")));

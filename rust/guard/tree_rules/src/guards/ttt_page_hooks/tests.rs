@@ -78,7 +78,7 @@ fn a_listing_a_mention_and_the_text_form_pass() {
         "python3 - <<'E'\nopen('t.rs','w').write('join(\"karo-ttt-pages/old.html\")')\nE"
             .to_owned(),
         // S3231's refused call: a script that writes Rust tests, their text holding the folder and a page's ending
-        format!("cat > /tmp/t.pl <<'E'\nopen F,'>>form.rs'; print F <<'R';\nlet t = read_to_string(at.replace(\".html\", end));\nassert!(tried.contains(\"/s9-ttt/karo-ttt-pages/\"));\nR\nE\nperl /tmp/t.pl"),
+        "cat > /tmp/t.pl <<'E'\nopen F,'>>form.rs'; print F <<'R';\nlet t = read_to_string(at.replace(\".html\", end));\nassert!(tried.contains(\"/s9-ttt/karo-ttt-pages/\"));\nR\nE\nperl /tmp/t.pl".to_string(),
         format!("python3 - <<'E'\nopen('t.rs','w').write('const P: &str = \"{P}\";')\nE"),
         format!("perl -pi -e 's|OLD|const P: &str = \"{P}\";|' t.rs"),
         format!("bash <<'E'\nls {P}\nE"),

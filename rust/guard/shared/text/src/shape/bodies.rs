@@ -117,7 +117,7 @@ fn opener_command(before: &str) -> &str {
         .map(|(at, _)| at)
         .filter(|at| !closed.iter().any(|(from, to)| from == at || to == at))
         .filter(|&at| run_by_interpreter(&clean[..at]))
-        .last()
+        .next_back()
         .map_or(0, |at| at + 1);
     let from = ENDS
         .find_iter(&clean[open..])

@@ -117,7 +117,7 @@ fn a_sched_ok_naming_a_repair_passes_it_over_and_keeps_no_pass() {
     let (_dir, clone, common) = super::coordinator_with_task("sched-repair");
     let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
         crate::builder_queue::Verdict::Idle(i) => i.tasks,
-        other => format!("{other:?}"),
+        other @ crate::builder_queue::Verdict::Quiet => format!("{other:?}"),
     };
     assert_eq!(
         pick("461 T13 waits on its tooling fix"),

@@ -320,7 +320,8 @@ pub fn as_today(path: &str) -> String {
     let Some(at) = moved else {
         return path.to_owned();
     };
-    match parts[at + 2..] {
+    let after = &parts[at + 2..];
+    match after {
         [] | ["" | "features"] => parts[..=at].join("/"),
         ["features", ..] => [&parts[..=at], &parts[at + 3..]].concat().join("/"),
         _ => path.to_owned(),

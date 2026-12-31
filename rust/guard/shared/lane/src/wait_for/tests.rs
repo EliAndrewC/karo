@@ -50,11 +50,6 @@ fn set(repo: &Path, name: &str, sha: &str) {
     git(repo, &["update-ref", name, sha]);
 }
 
-fn tasks(feature: &str, ids: &[&str]) -> Vec<String> {
-    let _ = feature;
-    ids.iter().map(|s| (*s).to_owned()).collect()
-}
-
 fn done_line(commit: &str, detail: &str) -> String {
     json!({"event": "done", "handed_in": true, "detail": detail, "commit": commit, "utc": "2026-12-12T01:00:00Z"}).to_string() + "\n"
 }

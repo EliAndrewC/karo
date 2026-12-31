@@ -22,7 +22,12 @@ use crate::builder_queue::facts::git_ok;
 thread_local! {
     // The sweep under way on this thread, if any, with the ranking it made and when.
     // PROCESS: NONE
-    static SWEEP: RefCell<Option<Option<Made>>> = const { RefCell::new(None) };
+    static SWEEP: RefCell<Option<Under>> = const { RefCell::new(None) };
+}
+
+// A sweep under way, with the ranking it has made, none before its first pick.
+struct Under {
+    made: Option<Made>,
 }
 
 // The ranking a sweep made: when, over what, and what it is.
@@ -114,7 +119,7 @@ impl Sweep {
     pub fn begin() -> Self {
         let outer = SWEEP.with_borrow(Option::is_none);
         if outer {
-            SWEEP.set(Some(None));
+            SWEEP.set(Some(Under { made: None }));
         }
         Self { outer }
     }
@@ -135,18 +140,19 @@ pub(super) fn ranked(clone: &Path, logs: &Reading, rank: impl FnOnce() -> Rankin
     }
     // read before a ranking is made, so what moves while it is made is seen at the next pick
     let asked = Asked::read(clone, logs);
-    let made = SWEEP.with_borrow(|s| s.as_ref()?.clone());
+    let made = SWEEP.with_borrow(|s| s.as_ref()?.made.clone());
     if let Some(m) = made {
         if m.asked.stands(&asked) && m.at.elapsed().as_secs() < super::kept::HELD_SECS {
             return less(m.ranking, clone, logs);
         }
     }
     let ranking = rank();
-    SWEEP.set(Some(Some(Made {
+    let made = Some(Made {
         at: Instant::now(),
         asked,
         ranking: ranking.clone(),
-    })));
+    });
+    SWEEP.set(Some(Under { made }));
     ranking
 }
 

@@ -132,7 +132,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     let files: Vec<String> = written
         .into_iter()
         .filter(|f| held(f))
-        .filter(|f| !(reasoned && !project_makefile(&real_path(f))))
+        .filter(|f| !reasoned || project_makefile(&real_path(f)))
         .filter(|f| !(made && (budget(f) || karo_text::settings_dir::is_file(f, "switches.toml"))))
         .filter(|f| permit_reason(f, at).is_empty())
         .collect();

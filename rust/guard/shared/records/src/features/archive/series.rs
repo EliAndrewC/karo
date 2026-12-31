@@ -266,7 +266,6 @@ impl Series {
                 self.listed(&text)
                     .into_iter()
                     .chain(self.head.map_or_else(Vec::new, |head| head.parts(&text)))
-                    .into_iter()
                     .map(|p| d.join(p))
                     .filter(|p| p.is_file()),
             )

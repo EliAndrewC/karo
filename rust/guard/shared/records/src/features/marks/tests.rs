@@ -7,7 +7,6 @@ use serde_json::json;
 
 use super::{all, clear, end_in, of_tree, remove, tasks_of, write, LEGACY};
 use karo_os::tempdir::TempDir;
-use karo_os::tool::ask;
 
 fn git(at: &Path, args: &[&str]) {
     let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);

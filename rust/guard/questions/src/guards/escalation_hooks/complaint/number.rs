@@ -92,7 +92,11 @@ pub(super) fn run(clone: &Path, n: &Value, since: &str, until: &str) -> Result<R
 
 // The stretch of number `n` that ends at `until`: when it starts.
 fn before(n: &Value, until: &str) -> String {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "seconds or a count of them: whole ones wanted, and below zero read as zero"
+    )]
     let at = (karo_os::iso::parse(until).unwrap_or(0.0) - figure(n, "hours") * 3600.0) as u64;
     stamp(at)
 }

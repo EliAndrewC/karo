@@ -11,8 +11,6 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-const OPEN_TEXT: &str = "# Tasks - feature 9\n\nA paragraph.\n\n## Phase 1\n\n- [x] T2 second\n      research: rendering\n      verify: DONE. two\n- [ ] T3 open\n      research: rendering\n- [x] T1 first\n      research: physical\n      - [x] research pass  - [x] recorded and cited\n\n      a note in a second paragraph\n\n## Phase 2\n\n- [x] T4 its box open\n      research: physical\n      - [x] research pass  - [ ] recorded and cited\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n      research: rendering\n";
-
 #[test]
 fn joined_puts_a_newline_between_and_none_where_there_is_no_archive() {
     assert_eq!(joined("a\n", ""), "a\n");

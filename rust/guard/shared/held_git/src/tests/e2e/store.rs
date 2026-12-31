@@ -95,6 +95,20 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     // the repository's own index stands
     said.push(git(at, &["ls-files"]).out);
 
+    remade(at, git, &mut said, &new, tree);
+    merged(at, git, &mut said);
+    said
+}
+
+// The commit at HEAD written out again on `tree`, and a file of the store, `new`, committed at a path of the index apart.
+fn remade(
+    at: &str,
+    git: &dyn Fn(&str, &[&str]) -> Said,
+    said: &mut Vec<String>,
+    new: &str,
+    tree: &str,
+) {
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     // the commit written out again on that tree, twice
     let (_, raw) = asked(at, &["cat-file", "commit", "HEAD"], "");
     let own = raw.split_once('\n').unwrap().1;
@@ -148,6 +162,11 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     for words in [&["log", "--format=%s"][..], &["show", "HEAD:d/x.md"]] {
         said.push(asked(at, words, "").1);
     }
+}
+
+// A file two sides changed, as their merge comes to it in the repository at `at`.
+fn merged(at: &str, git: &dyn Fn(&str, &[&str]) -> Said, said: &mut Vec<String>) {
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     // a file two sides changed, which no commit holds, read out of the tree their merge comes to
     let write = |text: &str| std::fs::write(Path::new(at).join("a.md"), text).unwrap();
     let commit = |text: &str| {
@@ -165,7 +184,6 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     let row = asked(at, &["ls-tree", tree.trim(), "--", "a.md"], "").1;
     let id = row.split([' ', '\t']).nth(2).unwrap();
     said.push(asked(at, &["cat-file", "blob", id], "").1);
-    said
 }
 
 // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.

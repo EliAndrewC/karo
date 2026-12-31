@@ -174,20 +174,20 @@ fn answers(root: &Path, program: &Listed, said: &Said) -> Result<Vec<Answer>, St
 
 // What `out`, a program's JSON, says that [`answers`] does not read, so that no verdict in a form unknown here passes for none.
 fn unread(out: &Value) -> Option<String> {
-    let said = |v: &Value, known: &[(&str, Option<&str>)]| {
+    let said = |v: &Value, known: &[(&str, Option<Value>)]| {
         let fits = |k: &str, v: &Value| {
             known
                 .iter()
-                .any(|(n, only)| *n == k && only.is_none_or(|o| v.to_string() == o))
+                .any(|(n, only)| *n == k && only.as_ref().is_none_or(|o| v == o))
         };
         let mut all = v.as_object().into_iter().flatten();
         all.find(|(k, v)| !fits(k, v))
             .map(|(k, v)| format!("{k}: {v}"))
     };
     let top = [
-        ("decision", Some("\"block\"")),
-        ("decision", Some("\"approve\"")),
-        ("continue", Some("true")),
+        ("decision", Some(Value::from("block"))),
+        ("decision", Some(Value::from("approve"))),
+        ("continue", Some(Value::from(true))),
         ("reason", None),
         ("systemMessage", None),
         ("suppressOutput", None),
@@ -195,7 +195,7 @@ fn unread(out: &Value) -> Option<String> {
         ("onPass", None),
     ];
     let more = [
-        ("permissionDecision", Some("\"allow\"")),
+        ("permissionDecision", Some(Value::from("allow"))),
         ("permissionDecisionReason", None),
         ("hookEventName", None),
         ("updatedInput", None),

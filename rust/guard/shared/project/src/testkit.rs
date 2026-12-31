@@ -67,6 +67,10 @@ thread_local! {
 
 // From here to the end of the test's thread, [`super::here`] answers with the shop's names. A thread or a program the test starts is given
 // none of them.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "called for what it sets up, its answer read by the callers that need it"
+)]
 pub fn shop() -> &'static Names {
     OPEN.set(true);
     names()

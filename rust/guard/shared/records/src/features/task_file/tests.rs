@@ -3,7 +3,6 @@
 use super::super::lookup::{feature, At};
 use super::*;
 use karo_os::tempdir::TempDir;
-use karo_os::tool::ask;
 
 const GOOD: &str = "---\nid: F498.T06\ntitle: the task's file: one parser\ntype: mechanism\nwaits-on: F498.T04, S118 F123\ntouches: rust/a, rust/b\nkind: mechanism/tooling\ncolor: red\n---\n\nThe rest.\n---\nmore\n";
 

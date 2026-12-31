@@ -205,6 +205,10 @@ std::thread_local! {
 // put back. It stands here because one verb over the builders' pool reads `git` in several crates, each through [`output`] or
 // [`fed`], and asks its locks through `crate::tool::flock`, so a test that describes the repository gives them all their values at
 // this one place.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "called for what it sets up, its answer read by the callers that need it"
+)]
 pub fn answering(answers: Option<std::rc::Rc<Answers>>) -> Option<std::rc::Rc<Answers>> {
     ANSWERS.with(|a| a.replace(answers))
 }

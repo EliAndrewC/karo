@@ -195,7 +195,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let common = clone.join(".git");
     let tasks = |v: &Verdict| match v {
         Verdict::Idle(i) => (picked(i), i.next.join(" ")),
-        other => panic!("{other:?}"),
+        other @ Verdict::Quiet => panic!("{other:?}"),
     };
     assert_eq!(
         tasks(&idle(&clone, 3)),
@@ -283,7 +283,7 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
             (picked(&i), i.next.join(" ")),
             ("451 T6".to_owned(), "451 T7".to_owned())
         ),
-        other => panic!("{other:?}"),
+        other @ Verdict::Quiet => panic!("{other:?}"),
     }
 }
 
@@ -476,7 +476,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
                 let tree = i.tree.file_name().unwrap_or_default();
                 (picked(&i), tree.to_string_lossy().into_owned())
             }
-            _ => (String::new(), String::new()),
+            Verdict::Quiet => (String::new(), String::new()),
         };
         let session = walk(idle_walk_in(&clone, builders, "", &read, |_| None::<String>).verdict);
         let runner = walk(
@@ -559,7 +559,7 @@ fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
         let read = karo_lane::lane_wake::Reading::new(common.clone());
         match runner_walk_in(&clone, (3, 1), &read, |_| None::<String>).verdict {
             Verdict::Idle(i) => (picked(&i), i.tree.file_name().unwrap().to_owned()),
-            _ => (String::new(), std::ffi::OsString::new()),
+            Verdict::Quiet => (String::new(), std::ffi::OsString::new()),
         }
     };
     // the light count reached: the docs task waits, the free Rust tree no place of its own

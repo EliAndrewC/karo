@@ -161,7 +161,7 @@ pub fn is_home(name: &str) -> bool {
 
 // The names of the files in the closed standalone tasks' folder at `at`; none where it cannot be listed.
 pub(super) fn closed_standalone(at: At) -> Vec<String> {
-    let dirs = at.task_dirs(None).into_iter();
+    let dirs = At::task_dirs(None).into_iter();
     dirs.filter(|(_, folder)| *folder == Some(Folder::Closed))
         .flat_map(|(dir, _)| at.files_of(&dir).unwrap_or_default())
         .collect()

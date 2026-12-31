@@ -84,7 +84,7 @@ pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied
         }
         for run in &walk.gits {
             out.adds |= run.sub == "add";
-            out.diffs.extend(asked(run)?);
+            out.diffs.extend(asked(run).ok()?);
         }
     }
     seen.then_some(out)
@@ -96,11 +96,14 @@ fn moves_first(run: &GitRun) -> bool {
     run.sub != "apply" && unsettles(&run.sub, &run.args, !run.args.iter().any(|a| a == "--"))
 }
 
-// The diff to ask git for `run`'s files: Some(None) where it makes no patch, None where its names cannot be asked. A pathspec the
+// The names of a diff that cannot be asked.
+struct Unnamed;
+
+// The diff to ask git for `run`'s files: none where it makes no patch, [`Unnamed`] where its names cannot be asked. A pathspec the
 // walk cannot read drops them all, which names more files, never fewer.
-fn asked(run: &GitRun) -> Option<Option<DiffRun>> {
+fn asked(run: &GitRun) -> Result<Option<DiffRun>, Unnamed> {
     if run.sub != "diff" && run.sub != "show" {
-        return Some(None);
+        return Ok(None);
     }
     let cut = run.args.iter().position(|a| a == "--");
     let (head, paths) = run.args.split_at(cut.unwrap_or(run.args.len()));
@@ -116,7 +119,7 @@ fn asked(run: &GitRun) -> Option<Option<DiffRun>> {
         "--check",
     ]);
     if blob || (listing && !head.iter().any(|a| a == "-p" || a == "--patch")) {
-        return Some(None);
+        return Ok(None);
     }
     let moved = [
         "--output",
@@ -128,9 +131,13 @@ fn asked(run: &GitRun) -> Option<Option<DiffRun>> {
     ];
     let unread = |a: &String| a.contains(['$', '`']);
     if has(&moved) || head.iter().any(unread) {
-        return None;
+        return Err(Unnamed);
     }
-    let at = run.at.clone().filter(|d| Path::new(d).is_dir())?;
+    let at = run
+        .at
+        .clone()
+        .filter(|d| Path::new(d).is_dir())
+        .ok_or(Unnamed)?;
     let shaping = ["-p", "-u", "--patch", "--binary", "--full-index", "--stat"];
     let mut args: Vec<String> = head
         .iter()
@@ -140,7 +147,7 @@ fn asked(run: &GitRun) -> Option<Option<DiffRun>> {
     if !paths.iter().any(unread) {
         args.extend_from_slice(paths);
     }
-    Some(Some(DiffRun {
+    Ok(Some(DiffRun {
         at,
         sub: run.sub.clone(),
         args,

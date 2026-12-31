@@ -108,6 +108,7 @@ pub fn executing_backticks(text: &str, in_double: bool) -> Vec<String> {
 
 // `text` with the bytes of each of `spans`, in order, replaced by `fill`, an ASCII character, so every byte kept stands where it
 // stood.
+#[must_use]
 pub fn blank(text: &str, spans: &[(usize, usize)], fill: char) -> String {
     let (mut out, mut from) = (String::with_capacity(text.len()), 0);
     for &(start, end) in spans {

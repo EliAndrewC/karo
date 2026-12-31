@@ -93,16 +93,19 @@ fn jobs(cmd: &str) -> Vec<&str> {
     .collect()
 }
 
+// A command that starts a job: the script's text with what the command gives it, none where that cannot be read.
+struct Started(Option<(String, Known)>);
+
 // What the command `cmd` starts as the quiet job `job`: none where it starts no such job, else the script's text with what `cmd` gives it,
 // where that can be read from `cwd`.
-fn started(cmd: &str, job: &str, cwd: &Path) -> Option<Option<(String, Known)>> {
+fn started(cmd: &str, job: &str, cwd: &Path) -> Option<Started> {
     let known = Known::default().and(cmd);
     let words = cmd.split_whitespace();
     let mut scripts = words
         .filter_map(|w| w.strip_prefix("SCRIPT="))
         .map(|w| plain(w, &known.vars));
     let script = scripts.find(|s| Path::new(s).file_stem().is_some_and(|n| n == job))?;
-    Some(known.text(&script, cwd).map(|body| (body, known)))
+    Some(Started(known.text(&script, cwd).map(|body| (body, known))))
 }
 
 // [`started`] of the last command in `from`, a transcript, that started the job.
@@ -119,7 +122,7 @@ fn before(from: impl Read + Seek, job: &str, cwd: &Path) -> Option<(String, Know
         found = blocks.find_map(|b| started(field(&b["input"], "command"), job, cwd));
         found.is_some()
     });
-    found.flatten()
+    found.and_then(|s| s.0)
 }
 
 // Whether the command `cmd`, run in `cwd` by the session whose transcript is at `path`, only waits for filings: sent in the background
@@ -131,7 +134,7 @@ pub(super) fn is(cmd: &str, cwd: &Path, path: &str, back: bool) -> bool {
             let from = std::fs::File::open(path).ok()?;
             before(from, job, cwd)
         };
-        let body = started(cmd, job, cwd).unwrap_or_else(|| back.then(earlier).flatten());
+        let body = started(cmd, job, cwd).map_or_else(|| back.then(earlier).flatten(), |s| s.0);
         // a dispatch that `make hand-fix` prints is the session's to send
         let body = body.filter(|(body, _)| !body.contains("DO=bundle"));
         let made = body.and_then(|(body, known)| makes(&body, cwd, &known, DEEP));

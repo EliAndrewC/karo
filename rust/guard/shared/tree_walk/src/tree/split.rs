@@ -121,6 +121,89 @@ fn closing(chars: &[char], open: usize) -> usize {
     chars.len()
 }
 
+// The pieces pending, then the word in `buf` as a segment, fed by a pipe where `piped`, put on `out`.
+fn flush(buf: &mut String, out: &mut Vec<Piece>, pending: &mut Vec<Piece>, piped: bool) {
+    out.append(pending);
+    let seg = buf.trim().to_owned();
+    buf.clear();
+    if !seg.is_empty() {
+        out.push(Piece::Seg(seg, piped));
+    }
+}
+
+// What [`segments`] has made of a text so far.
+struct Made<'a> {
+    out: Vec<Piece>,
+    buf: String,
+    pending: Vec<Piece>,
+    piped: bool,
+    subs: &'a mut Vec<String>,
+}
+
+// The character at `i` of a text, where nothing quotes it or holds it in a test or an arithmetic: a separator, a group, a
+// substitution or a letter of the word. The place read on from.
+fn plain(chars: &[char], i: usize, made: &mut Made) -> usize {
+    let (ch, next) = (chars[i], chars.get(i + 1).copied());
+    let Made {
+        out,
+        buf,
+        pending,
+        piped,
+        subs,
+    } = made;
+    let mut i = i;
+    if (ch == '&' && next == Some('&')) || (ch == '|' && next == Some('|')) {
+        flush(buf, out, pending, *piped);
+        out.push(Piece::Sep(if ch == '&' { Sep::And } else { Sep::Or }));
+        *piped = false;
+        i += 2;
+    } else if ch == '$' && next == Some('(') {
+        i = substitution(chars, i, buf, pending, subs);
+    } else if let Some(len) = (ch == '`').then(|| tick_pwd(&chars[i..])).flatten() {
+        buf.push('.');
+        i += len;
+    } else if ch == '$' && next == Some('{') {
+        let end = closing(chars, i + 1).min(chars.len() - 1);
+        buf.extend(&chars[i..=end]);
+        i = end + 1;
+    } else if ((ch == '|' || ch == '&') && buf.ends_with('>')) || (ch == '&' && next == Some('>')) {
+        // `>|`, `>&` and `&>` belong to the redirection and are no separator: split at its `&`, `cd /v &> n` would be a `cd` and
+        // a segment `> n` read after it moved
+        buf.push(ch);
+        i += 1;
+    } else if matches!(ch, ';' | '|' | '&' | '\n') {
+        // a pipe at a line's end still feeds the next line's segment
+        if !(ch == '\n' && buf.trim().is_empty()) {
+            flush(buf, out, pending, *piped);
+            if ch != '|' {
+                out.push(Piece::Sep(Sep::List));
+            }
+            *piped = ch == '|';
+        } else if !*piped && matches!(out.last(), Some(Piece::Pop | Piece::Group(false))) {
+            // a line's end right after a `)` or a `}` ends its list too
+            out.push(Piece::Sep(Sep::List));
+        }
+        i += 1;
+    } else if ch == '(' {
+        flush(buf, out, pending, *piped);
+        out.push(Piece::Push);
+        i += 1;
+    } else if ch == ')' {
+        flush(buf, out, pending, *piped);
+        out.push(Piece::Pop);
+        *piped = false;
+        i += 1;
+    } else if (ch == '{' || ch == '}') && brace_group(chars, i, buf) {
+        flush(buf, out, pending, *piped);
+        out.push(Piece::Group(ch == '{'));
+        i += 1;
+    } else {
+        buf.push(ch);
+        i += 1;
+    }
+    i
+}
+
 // The command split at its separators. A word stays whole: a `${...}` and a brace expansion keep their braces, which a brace group's
 // `{` and `}` do not, and a `$(...)` inside a word is walked as a subshell before the word's command. Its text is then the n-th of
 // `subs`, and `$__sub_<n>__` stands in its place, a word the walk cannot resolve, but for a `$(mktemp ...)`, `$(dirname ...)` or
@@ -130,14 +213,6 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
     let chars: Vec<char> = text.chars().collect();
     let (mut out, mut buf, mut i, mut piped) = (Vec::new(), String::new(), 0, false);
     let mut pending = Vec::new();
-    let flush = |buf: &mut String, out: &mut Vec<Piece>, pending: &mut Vec<Piece>, piped: bool| {
-        out.append(pending);
-        let seg = buf.trim().to_owned();
-        buf.clear();
-        if !seg.is_empty() {
-            out.push(Piece::Seg(seg, piped));
-        }
-    };
     // within an arithmetic, its `(` not yet closed; the `]` that ends a `$[ ... ]`; whether a `[[` test is open
     let (mut arith, mut square, mut in_test) = (0_usize, None, false);
     while i < chars.len() {
@@ -186,56 +261,16 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             buf.push(ch);
             buf.push(if hides(c) { stand_in(c) } else { c });
             i += 2;
-        } else if (ch == '&' && next == Some('&')) || (ch == '|' && next == Some('|')) {
-            flush(&mut buf, &mut out, &mut pending, piped);
-            out.push(Piece::Sep(if ch == '&' { Sep::And } else { Sep::Or }));
-            piped = false;
-            i += 2;
-        } else if ch == '$' && next == Some('(') {
-            i = substitution(&chars, i, &mut buf, &mut pending, subs);
-        } else if let Some(len) = (ch == '`').then(|| tick_pwd(&chars[i..])).flatten() {
-            buf.push('.');
-            i += len;
-        } else if ch == '$' && next == Some('{') {
-            let end = closing(&chars, i + 1).min(chars.len() - 1);
-            buf.extend(&chars[i..=end]);
-            i = end + 1;
-        } else if ((ch == '|' || ch == '&') && buf.ends_with('>'))
-            || (ch == '&' && next == Some('>'))
-        {
-            // `>|`, `>&` and `&>` belong to the redirection and are no separator: split at its `&`, `cd /v &> n` would be a `cd` and
-            // a segment `> n` read after it moved
-            buf.push(ch);
-            i += 1;
-        } else if matches!(ch, ';' | '|' | '&' | '\n') {
-            // a pipe at a line's end still feeds the next line's segment
-            if !(ch == '\n' && buf.trim().is_empty()) {
-                flush(&mut buf, &mut out, &mut pending, piped);
-                if ch != '|' {
-                    out.push(Piece::Sep(Sep::List));
-                }
-                piped = ch == '|';
-            } else if !piped && matches!(out.last(), Some(Piece::Pop | Piece::Group(false))) {
-                // a line's end right after a `)` or a `}` ends its list too
-                out.push(Piece::Sep(Sep::List));
-            }
-            i += 1;
-        } else if ch == '(' {
-            flush(&mut buf, &mut out, &mut pending, piped);
-            out.push(Piece::Push);
-            i += 1;
-        } else if ch == ')' {
-            flush(&mut buf, &mut out, &mut pending, piped);
-            out.push(Piece::Pop);
-            piped = false;
-            i += 1;
-        } else if (ch == '{' || ch == '}') && brace_group(&chars, i, &buf) {
-            flush(&mut buf, &mut out, &mut pending, piped);
-            out.push(Piece::Group(ch == '{'));
-            i += 1;
         } else {
-            buf.push(ch);
-            i += 1;
+            let mut made = Made {
+                out: std::mem::take(&mut out),
+                buf: std::mem::take(&mut buf),
+                pending: std::mem::take(&mut pending),
+                piped,
+                subs: &mut *subs,
+            };
+            i = plain(&chars, i, &mut made);
+            (out, buf, pending, piped) = (made.out, made.buf, made.pending, made.piped);
         }
     }
     flush(&mut buf, &mut out, &mut pending, piped);

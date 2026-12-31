@@ -451,7 +451,7 @@ impl Repo {
         let named = named.iter().any(|f| w.has(f));
         // against a commit alone, an unmerged path is asked of its file on disk, as any other is
         let revs = !w.free.is_empty() && !w.has("--cached");
-        if !revs && !(w.has("--cached") && named) {
+        if !(revs || w.has("--cached") && named) {
             self.settled("diff");
         }
         let sides = self.sides(from, w).zip(self.specs(from, &w.paths));

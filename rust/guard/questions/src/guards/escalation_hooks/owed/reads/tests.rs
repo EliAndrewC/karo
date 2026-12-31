@@ -168,7 +168,7 @@ fn each_rule_of_the_stop_is_timed_by_its_name() {
         name: "Stop".to_owned(),
         input: json!({"session_id": "t", "transcript_path": "", "last_assistant_message": "Done."}),
     };
-    parts();
+    let _ = parts();
     judge(&e, &karo_os::session::Session::from_input(&e.input), &d);
     let timed: Vec<&str> = parts().into_iter().map(|(name, _)| name).collect();
     for rule in ["owed", "underway", "unfiled"] {

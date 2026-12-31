@@ -153,6 +153,7 @@ pub(super) fn waits(
 }
 
 // The tasks and features outside its own that a task's line, `title`, waits on and that are open yet, as the line names them.
+#[must_use]
 pub fn outside<'t>(root: &Path, title: &'t str) -> Vec<&'t str> {
     let open = |word: &&str| {
         crate::builder_queue::memo::kept("stands open", &root.join(word), || {

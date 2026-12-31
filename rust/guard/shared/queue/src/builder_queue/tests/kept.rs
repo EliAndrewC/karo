@@ -320,20 +320,8 @@ fn a_test_s_print_holds_no_file_of_the_machine_s() {
     assert!(outside.is_empty(), "{outside:?}");
 }
 
-// The print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
-// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
-// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
-#[test]
-fn a_change_to_any_input_moves_the_print() {
-    let (_dir, clone, common) = print_world();
-    let t = now();
-    let moved = |what: &str, change: &dyn Fn()| {
-        age(&clone);
-        let print = policy::kept::Print::take(&clone, &common, t);
-        assert!(print.still(&clone, &common, t), "{what}: unchanged");
-        change();
-        assert!(!print.still(&clone, &common, t), "{what}: moved");
-    };
+// Each file and ref of the world changed in turn, `moved` asking of each that the print moves with it.
+fn each_input_changed(moved: &dyn Fn(&str, &dyn Fn()), clone: &Path, common: &Path) {
     moved("a task's file, its size kept", &|| {
         let feature = clone.join("specs/open/features/451-x");
         let p = karo_os::testkit::tasks::path(&feature, "T3", true);
@@ -383,7 +371,7 @@ fn a_change_to_any_input_moves_the_print() {
         );
     });
     moved("a setting", &|| {
-        karo_os::testkit::knobs::write(&clone, "{\"a\": 1}\n");
+        karo_os::testkit::knobs::write(clone, "{\"a\": 1}\n");
     });
     moved("a reviewer note", &|| {
         put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n");
@@ -393,11 +381,28 @@ fn a_change_to_any_input_moves_the_print() {
         moved(f, &|| put(&common.join(f), "x y\n"));
     }
     moved("a ref moved", &|| {
-        git(&clone, &["commit", "-q", "--allow-empty", "-m", "two"]);
+        git(clone, &["commit", "-q", "--allow-empty", "-m", "two"]);
     });
     moved("a ref made", &|| {
-        git(&clone, &["branch", "task/451-T3"]);
+        git(clone, &["branch", "task/451-T3"]);
     });
+}
+
+// The print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
+// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
+// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
+#[test]
+fn a_change_to_any_input_moves_the_print() {
+    let (_dir, clone, common) = print_world();
+    let t = now();
+    let moved = |what: &str, change: &dyn Fn()| {
+        age(&clone);
+        let print = policy::kept::Print::take(&clone, &common, t);
+        assert!(print.still(&clone, &common, t), "{what}: unchanged");
+        change();
+        assert!(!print.still(&clone, &common, t), "{what}: moved");
+    };
+    each_input_changed(&moved, &clone, &common);
     // a runner's lock held, then let go
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, t);

@@ -912,7 +912,8 @@ fn another_projects_guard_reads_the_state_as_a_dispatch_now_counts_it() {
     save(
         &kept,
         &json!({"feature": "000-old", "rounds": {"x": 9}, "dispatches": {}}),
-    );
+    )
+    .unwrap();
     let was = state(&root);
     let (path, now) = super::state_now(&json!({"cwd": root})).unwrap();
     assert_eq!(path.canonicalize().unwrap(), kept.canonicalize().unwrap());

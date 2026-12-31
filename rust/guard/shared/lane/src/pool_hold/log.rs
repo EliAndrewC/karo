@@ -14,7 +14,7 @@ pub const EVENT: &str = "hold-lifted";
 // # Errors
 // The log's path and the write's error.
 pub(super) fn lifted(common: &Path, names: &[String], by: &str) -> Result<(), String> {
-    let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+    let utc = karo_os::iso::utc(karo_os::iso::now_secs());
     line(
         common,
         &json!({"utc": utc, "event": EVENT, "names": names, "by": by}),

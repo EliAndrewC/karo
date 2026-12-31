@@ -77,6 +77,10 @@ pub(crate) fn answer(program: &Command, dir: &Path, args: &[&str]) -> Option<Sai
 // # Panics
 //
 // Where the repository cannot be made, or the command is one this does not know: a test's setup.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "called for what it sets up, its answer read by the callers that need it"
+)]
 pub fn run(repo: &str, args: &[&str]) -> Said {
     told(karo_git_seam::run(repo, args))
 }

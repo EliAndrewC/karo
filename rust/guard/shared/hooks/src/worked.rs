@@ -33,6 +33,7 @@ impl Worked {
     }
 
     // The list of the tree at `root`; a tree that is not the tools', a suite's fixture say, works nothing and says nothing.
+    #[must_use]
     pub fn of(root: &Path) -> Self {
         match Projects::of_tree(root) {
             Ok(list) => Self {
@@ -53,12 +54,14 @@ impl Worked {
     }
 
     // `place` as named by the path of the worked project it is in; None for a place in none.
+    #[must_use]
     pub fn named(&self, place: &str) -> Option<String> {
         let (_, named) = self.find(place)?;
         Some(named.to_string_lossy().into_owned())
     }
 
     // The names of `place`, a main checkout say: by a worked project's path and by its folder, or `place` alone.
+    #[must_use]
     pub fn names(&self, place: &str) -> Vec<String> {
         let Some((p, named)) = self.find(place) else {
             return vec![place.to_owned()];

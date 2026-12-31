@@ -132,9 +132,8 @@ fn an_account_whose_cap_is_off_has_none() {
     };
     let lifted = ["a", "c"].map(|a| super::raised(&made(a), &dir).map(super::pct));
     std::fs::remove_dir_all(&dir).unwrap();
-    assert_eq!(
-        got,
-        [f64::INFINITY, f64::INFINITY, 60.0, super::DEFAULT_CAP]
-    );
+    // each is a value written down, never computed, so the bits are asked
+    let want = [f64::INFINITY, f64::INFINITY, 60.0, super::DEFAULT_CAP];
+    assert_eq!(got.map(f64::to_bits), want.map(f64::to_bits));
     assert_eq!(lifted, [Some("off".to_owned()), None]);
 }

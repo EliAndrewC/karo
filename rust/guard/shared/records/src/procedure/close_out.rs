@@ -111,7 +111,7 @@ mod tests {
         let own = |t: &str| title("500", t, "SOME_RULE");
         put("open/features/500-x/spec.md", "**Successors**: 503, 504\n");
         let tasks = |name: &str, list: String| {
-            karo_os::testkit::tasks::put(&dir.join("specs/open/features").join(name), list)
+            karo_os::testkit::tasks::put(&dir.join("specs/open/features").join(name), list);
         };
         tasks("500-x", format!("- [ ] T7 {}\n", own("T1")));
         tasks("504-y", format!("- [ ] T3 {}\n", own("T2")));

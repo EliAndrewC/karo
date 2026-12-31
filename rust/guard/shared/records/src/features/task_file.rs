@@ -277,7 +277,7 @@ impl Listed {
 // The revision that cannot be read.
 pub fn listed(at: At, home: Option<&Feature>) -> Result<Vec<Listed>, String> {
     let mut found = Vec::new();
-    for (dir, folder) in at.task_dirs(home) {
+    for (dir, folder) in At::task_dirs(home) {
         let names = named(at, &dir)?;
         let mut texts = at.texts(&dir, &names);
         // asked once, and only where a file has no type
@@ -382,7 +382,7 @@ pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
 // The revision that cannot be read.
 pub fn ids(at: At, home: Option<&Feature>) -> Result<Vec<String>, String> {
     let mut found = Vec::new();
-    for (dir, _) in at.task_dirs(home) {
+    for (dir, _) in At::task_dirs(home) {
         for rel in named(at, &dir)? {
             let name = rel.rsplit('/').next().unwrap_or_default();
             if astray(name, home).is_none() {

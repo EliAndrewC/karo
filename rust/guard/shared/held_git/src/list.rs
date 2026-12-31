@@ -301,6 +301,79 @@ pub fn most(flag: &str) -> Option<usize> {
     n.parse().ok()
 }
 
+// The rows `grep` says of the files `specs` name in `trees`, in the form its options in `w` ask: `holds` says whether a line is found,
+// and `only` is the pattern whose matches alone are asked (`-o`).
+fn rows(
+    w: &Words,
+    from: &str,
+    trees: &[(Cow<'_, Tree>, String)],
+    specs: &[String],
+    holds: &impl Fn(&str) -> bool,
+    only: Option<&Regex>,
+) -> Vec<String> {
+    let names = w.has("-l") || w.has("-lF") || w.has("-q");
+    let gap = if w.has("-z") { '\0' } else { ':' };
+    let mut out = Vec::new();
+    let files: Vec<_> = trees
+        .iter()
+        .map(|(tree, before)| (limited(tree, specs), before))
+        .collect();
+    for (path, text, before) in files
+        .iter()
+        .flat_map(|(tree, before)| tree.iter().map(move |(p, t)| (p, t, before)))
+    {
+        if w.has("-A1") {
+            with_next(text, holds, &mut out);
+            continue;
+        }
+        let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l)).peekable();
+        if lines.peek().is_none() {
+            continue;
+        }
+        let path = if w.has("--full-name") {
+            path.clone()
+        } else {
+            relative(from, path)
+        };
+        let path = printed(w, &path);
+        // how many lines hold it (`-c`), a row a file that has one
+        if w.has("-c") {
+            let n = lines.count();
+            out.push(format!("{before}{path}:{n}"));
+            continue;
+        }
+        if w.has("-o") {
+            let found = lines.flat_map(|(l, _)| {
+                only.iter()
+                    .flat_map(|re| re.find_iter(l).map_while(Result::ok))
+            });
+            out.extend(found.map(|m| m.as_str().to_owned()));
+            continue;
+        }
+        if names {
+            out.extend(lines.next().map(|_| format!("{before}{path}")));
+            continue;
+        }
+        if text.contains('\0') {
+            // of a file that is no text git tells only that it holds one
+            let told = |_| format!("Binary file {before}{path} matches");
+            out.extend(lines.next().map(told));
+            continue;
+        }
+        for (line, n) in lines {
+            let mut row = String::new();
+            if !w.has("-h") {
+                let _ = write!(row, "{before}{path}{gap}");
+            }
+            if w.has("-n") {
+                let _ = write!(row, "{n}{gap}");
+            }
+            out.push(row + line);
+        }
+    }
+    out
+}
+
 impl Repo {
     // `log`, and `show -s` of one commit: each commit in the format's words, and where its files are asked for, those it changed on its
     // parent under the paths named, one of them at least where a letter or a line is looked for.
@@ -566,22 +639,10 @@ impl Repo {
         let Some(specs) = self.specs(from, paths) else {
             return refused(128, "fatal: a path is outside repository");
         };
-        // each revision named, in turn
-        let mut trees = Vec::new();
-        for rev in words {
-            match self.files_at(from, rev) {
-                Some(tree) => trees.push((tree, format!("{rev}:"))),
-                None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
-            }
-        }
-        if words.is_empty() {
-            let own = if w.has("--untracked") {
-                self.work()
-            } else {
-                self.tracked()
-            };
-            trees.push((Cow::Owned(own), String::new()));
-        }
+        let trees = match self.searched(from, words, w.has("--untracked")) {
+            Ok(trees) => trees,
+            Err(no) => return no,
+        };
         let plain = |p: &&str| !p.contains(['.', '*', '[', ']', '^', '$', '\\']);
         let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
         let known = by != w.has("-E") && !(h && names) && (h || !about);
@@ -604,64 +665,7 @@ impl Repo {
             }
         };
         let only = alone.then(|| extended::built(patterns[0]));
-        let gap = if w.has("-z") { '\0' } else { ':' };
-        let mut out = Vec::new();
-        let files: Vec<_> = trees
-            .iter()
-            .map(|(tree, before)| (limited(tree, &specs), before))
-            .collect();
-        for (path, text, before) in files
-            .iter()
-            .flat_map(|(tree, before)| tree.iter().map(move |(p, t)| (p, t, before)))
-        {
-            if about {
-                with_next(text, &holds, &mut out);
-                continue;
-            }
-            let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l)).peekable();
-            if lines.peek().is_none() {
-                continue;
-            }
-            let path = if w.has("--full-name") {
-                path.clone()
-            } else {
-                relative(from, path)
-            };
-            let path = printed(&w, &path);
-            if count {
-                let n = lines.count();
-                out.push(format!("{before}{path}:{n}"));
-                continue;
-            }
-            if alone {
-                let found = lines.flat_map(|(l, _)| {
-                    only.iter()
-                        .flat_map(|re| re.find_iter(l).map_while(Result::ok))
-                });
-                out.extend(found.map(|m| m.as_str().to_owned()));
-                continue;
-            }
-            if names {
-                out.extend(lines.next().map(|_| format!("{before}{path}")));
-                continue;
-            }
-            if text.contains('\0') {
-                // of a file that is no text git tells only that it holds one
-                let told = |_| format!("Binary file {before}{path} matches");
-                out.extend(lines.next().map(told));
-                continue;
-            }
-            for (line, n) in lines {
-                let mut row = String::new();
-                if !h {
-                    let _ = write!(row, "{before}{path}{gap}");
-                }
-                if w.has("-n") {
-                    let _ = write!(row, "{n}{gap}");
-                }
-                out.push(row + line);
-            }
-        }
+        let out = rows(&w, from, &trees, &specs, &holds, only.as_ref());
         if out.is_empty() {
             return fails(1);
         }
@@ -673,6 +677,37 @@ impl Repo {
             return listed(&w, &out);
         }
         said(out.join("\n"))
+    }
+
+    // The trees `grep` reads, each with what stands before its files' names: each revision in `words` in turn, or with none named the
+    // disk's tracked files, those `untracked` too. Of a revision that is none, the refusal.
+    fn searched(
+        &self,
+        from: &str,
+        words: &[&str],
+        untracked: bool,
+    ) -> Result<Vec<(Cow<'_, Tree>, String)>, Said> {
+        let mut trees = Vec::new();
+        for rev in words {
+            match self.files_at(from, rev) {
+                Some(tree) => trees.push((tree, format!("{rev}:"))),
+                None => {
+                    return Err(refused(
+                        128,
+                        format!("fatal: unable to resolve revision: {rev}"),
+                    ))
+                }
+            }
+        }
+        if words.is_empty() {
+            let own = if untracked {
+                self.work()
+            } else {
+                self.tracked()
+            };
+            trees.push((Cow::Owned(own), String::new()));
+        }
+        Ok(trees)
     }
 
     // `diff-tree`: the files a commit changed on its one parent, nothing of a merge, or of a first commit but with `--root`, or what

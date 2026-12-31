@@ -136,6 +136,18 @@ pub const ONLY: &str = "only_guard";
 // said together, but one that counts the call as it judges it must not count a call that never runs.
 pub const REFUSED: &str = "refused_before";
 
+// What the guards asked of one call answered, by kind.
+#[derive(Default)]
+struct Heard {
+    refusals: Vec<String>,
+    notices: Vec<String>,
+    held: Vec<String>,
+    printed: Vec<String>,
+    shown: Vec<String>,
+    on_pass: Vec<OnPass>,
+    rewritten: bool,
+}
+
 // [`judged`], the rows of its guards' times named with `part_of` before them, and a rewritten call given back as `named` says it was typed.
 fn asked(
     event: &mut Event,
@@ -143,11 +155,13 @@ fn asked(
     part_of: &str,
     named: &Named,
 ) -> (Reply, Vec<OnPass>) {
-    let (mut refusals, mut notices, mut held, mut printed) =
-        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    let mut shown: Vec<String> = Vec::new();
-    let mut on_pass: Vec<OnPass> = Vec::new();
-    let mut rewritten = false;
+    let heard = heard(event, guards, part_of);
+    replied(event, heard, named)
+}
+
+// The guards that take `event` asked in their order, their answers gathered and their times recorded.
+fn heard(event: &mut Event, guards: &[Guard], part_of: &str) -> Heard {
+    let mut heard = Heard::default();
     // which guards decide is fixed by the event's name and tool, which no rewrite changes: chosen before any guard runs
     let takers: Vec<&Guard> = guards.iter().filter(|g| g.takes(event)).collect();
     // the session's facts, read once for every guard
@@ -181,18 +195,18 @@ fn asked(
             }
             match answer {
                 Answer::Refuse(why) => {
-                    refusals.push(why);
+                    heard.refusals.push(why);
                     event.input[REFUSED] = json!(true);
                 }
                 Answer::Rewrite(input) => {
                     event.input["tool_input"] = input;
-                    rewritten = true;
+                    heard.rewritten = true;
                 }
-                Answer::Notice(line) => notices.push(line),
-                Answer::StopBlock(why) => held.push(why),
-                Answer::Print(text) => printed.push(text),
-                Answer::Show(line) => shown.push(line),
-                Answer::OnPass(write) => on_pass.push(write),
+                Answer::Notice(line) => heard.notices.push(line),
+                Answer::StopBlock(why) => heard.held.push(why),
+                Answer::Print(text) => heard.printed.push(text),
+                Answer::Show(line) => heard.shown.push(line),
+                Answer::OnPass(write) => heard.on_pass.push(write),
             }
         }
     }
@@ -202,6 +216,20 @@ fn asked(
         .collect();
     let tool = event.input["tool_name"].as_str().unwrap_or_default();
     timing::record((&event.name, tool), &session, &timings);
+    heard
+}
+
+// The one reply to the call, of what the guards `heard` answered, with what is written where it passes.
+fn replied(event: &mut Event, heard: Heard, named: &Named) -> (Reply, Vec<OnPass>) {
+    let Heard {
+        refusals,
+        mut notices,
+        mut held,
+        mut printed,
+        shown,
+        on_pass,
+        rewritten,
+    } = heard;
     if !refusals.is_empty() {
         let reply = Reply {
             stdout: String::new(),

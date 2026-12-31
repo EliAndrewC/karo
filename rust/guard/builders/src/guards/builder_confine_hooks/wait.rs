@@ -100,7 +100,11 @@ pub(crate) fn held(input: &Value, id: &str, own: &Path, now: f64) -> Option<Held
     }
     let spent = message_began(own, id).map_or(0.0, |at| (now - at).max(0.0));
     // whole seconds, so the figure is one a reader can check
-    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "both are spans of a few hours at most and never below zero"
+    )]
     let (limit, spent_s) = ((MOST_S - spent).max(FLOOR_S) as u64 * 1000, spent as u64);
     let given = named.unwrap_or(DEFAULT_MS);
     if given <= limit {

@@ -66,6 +66,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed"
+    },
+    {
       "file": "rust/guard/shared/project/src/testkit.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -150,6 +154,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
+    "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/project/src/testkit.rs",
     "scripts/gates/karo-gate.sh",
     "scripts/hooks/karo-guard.sh",
@@ -170,6 +175,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -246,6 +255,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3327"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -530,6 +543,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3327"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -1624,6 +1641,22 @@
       "name": "S3321"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh",
+      "name": "S3327"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/results.md",
+      "name": "S3327"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3329-sixteen-lints/results.md",
       "name": "rust/Cargo.toml"
     },
@@ -1832,6 +1865,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
       "file": "rust/guard/shared/project/src/testkit.rs",

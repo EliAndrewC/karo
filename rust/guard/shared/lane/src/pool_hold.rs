@@ -286,7 +286,7 @@ fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
     sound(common)?;
     let was = run::list(common).unwrap_or_default();
     let now = r.map(|r| r.priority.as_slice()).unwrap_or_default();
-    let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+    let utc = karo_os::iso::utc(karo_os::iso::now_secs());
     run::was::kept(common, "run", (&was.priority, &was.joined), now, &utc)?;
     write_full(
         common,

@@ -65,6 +65,7 @@ pub fn undecided(
 }
 
 // The gate's refusal in what it `said`: code 1 with something said. A gate not built (`tool::UNBUILT`) refuses nothing.
+#[must_use]
 pub fn refusal(said: &karo_os::tool::Said) -> Option<String> {
     let out = said.out.trim();
     (said.code == 1 && !out.is_empty()).then(|| out.to_owned())

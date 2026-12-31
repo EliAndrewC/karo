@@ -6,7 +6,6 @@ use serde_json::json;
 
 use super::*;
 use karo_os::tempdir::TempDir;
-use karo_os::tool::ask;
 
 // Where the vocabulary stands in a tree.
 const VOCAB_AT: &str = ".tooling/affects.json";

@@ -360,7 +360,7 @@ fn under_designated_work_what_a_time_or_a_word_starts_is_not_queued_and_what_a_l
         let mut mv =
             serde_json::json!({"move": EARLY, "task": format!("462 {task}"), "why": "early"});
         mv[field] = until.into();
-        let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+        let utc = karo_os::iso::utc(karo_os::iso::now_secs());
         karo_lane::lane_log::write::append(&git, &utc, "move", &mv).unwrap();
     };
     off("T02", "until", "2999-01-01T00:00:00Z");
@@ -402,7 +402,7 @@ fn a_task_a_day_after_a_landing_is_queued_once_the_day_is_over() {
     let feature = "462-efficiency-backlog";
     let log = karo_text::layout::log_path(&clone, feature);
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
-    let now_s = karo_os::iso::now() as u64;
+    let now_s = karo_os::iso::now_secs();
     let mut rows = String::new();
     for (first, ago, is) in [
         (" ", 200_000, false),

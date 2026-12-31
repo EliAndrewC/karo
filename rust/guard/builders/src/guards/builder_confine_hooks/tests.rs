@@ -864,7 +864,11 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
         w.tree.display()
     );
     let call = |message: &str, id: &str, ago: f64| {
-        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a time past the epoch, its whole seconds wanted"
+        )]
         let at = karo_os::iso::utc((karo_os::iso::now() - ago) as u64);
         json!({"type": "assistant", "timestamp": at,
             "message": {"id": message, "content": [{"type": "tool_use", "id": id}]}})

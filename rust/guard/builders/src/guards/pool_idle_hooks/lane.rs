@@ -122,10 +122,8 @@ pub(super) fn judge_lane_in(
             }
             quiet => quiet,
         },
-        _ if waiting() => Lane::Quiet,
-        (Some(_), _) if watched() => Lane::Quiet,
+        _ if waiting() || watched() => Lane::Quiet,
         (Some(s), _) => stalled(s),
-        (None, Some(_)) if watched() => Lane::Quiet,
         (None, Some(why)) => {
             let clone = clone.to_path_buf();
             over(&why.clone(), Lane::Held { why, clone })

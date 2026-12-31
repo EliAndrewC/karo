@@ -254,11 +254,15 @@ fn a_command_is_read_as_the_steps_a_shell_takes() {
 #[test]
 fn a_shell_is_given_what_the_command_prints_to_it() {
     let given = |cmd: &str| {
-        let runs = steps(cmd).into_iter().filter_map(|s| match s {
+        let mut runs = steps(cmd).into_iter().filter_map(|s| match s {
             Step::Run { text, fed } if text.starts_with("sh") => Some(fed),
             _ => None,
         });
-        runs.last().flatten().unwrap_or_default().trim().to_owned()
+        runs.next_back()
+            .flatten()
+            .unwrap_or_default()
+            .trim()
+            .to_owned()
     };
     for (cmd, fed) in [
         ("echo a b | sh", "a b"),

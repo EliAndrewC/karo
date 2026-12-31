@@ -204,30 +204,8 @@ fn source_block_cases() {
     );
 }
 
-// The two routes round the block that are not a plain Edit inside it: an Edit that only partly lies in a block, and the shell's
-// writes. Its name opens as the first table's, so the suite's one filter runs both.
-#[test]
-fn source_block_cases_of_the_two_open_routes() {
-    let dir = karo_os::tempdir::TempDir::new("guard-case-routes");
-    let (doc, none) = (dir.join("doc.md"), dir.join("none.md"));
-    let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
-    let held = ["The col", "our of the sky was gr", "ey."].concat();
-    let block = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\n");
-    std::fs::write(&doc, format!("{block}ours: the color is gray.\n")).unwrap();
-    std::fs::write(&none, "no blocks here\n").unwrap();
-    for (sub, text) in [("held", block.as_str()), ("free", "none\n")] {
-        std::fs::create_dir(dir.join(sub)).unwrap();
-        std::fs::write(dir.join(sub).join("a.md"), text).unwrap();
-    }
-    // a repository tracking both, for the git writes that name no file
-    for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
-        let mut git = std::process::Command::new("git");
-        let done = karo_os::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
-        assert!(done.status.success());
-    }
-    let at = dir.path().display();
-    let path = doc.to_str().unwrap();
-    let token = super::source_block_hooks::TOKEN;
+// The anchors that begin outside a block of the file at `path` and run into it or out of it, `block` its text up to the block's end.
+fn replay_edits_across(path: &str, open: &str, block: &str) {
     replay(
         "source-block-hooks",
         &[
@@ -255,6 +233,15 @@ fn source_block_cases_of_the_two_open_routes() {
                 ),
                 "ok",
             ),
+        ],
+    );
+}
+
+// The shell's writes over one file, `path`, which holds a block, and `none`, which holds none.
+fn replay_shell_writes(path: &str, none: &std::path::Path) {
+    replay(
+        "source-block-hooks",
+        &[
             // the shell's writes
             (
                 "sed -i on a file holding a block",
@@ -281,6 +268,16 @@ fn source_block_cases_of_the_two_open_routes() {
                 cmd(&format!("sed -i s/x/y/ {}", none.display())),
                 "ok",
             ),
+        ],
+    );
+}
+
+// The shell's writes over the directories under `at`, and its escape, asked of the file at `path`.
+fn replay_shell_directories(at: &str, path: &str) {
+    let token = super::source_block_hooks::TOKEN;
+    replay(
+        "source-block-hooks",
+        &[
             (
                 "another revision's text over a directory with a block under it",
                 cmd(&format!("cd {at} && git checkout old -- .")),
@@ -315,6 +312,34 @@ fn source_block_cases_of_the_two_open_routes() {
             ),
         ],
     );
+}
+
+// The two routes round the block that are not a plain Edit inside it: an Edit that only partly lies in a block, and the shell's
+// writes. Its name opens as the first table's, so the suite's one filter runs both.
+#[test]
+fn source_block_cases_of_the_two_open_routes() {
+    let dir = karo_os::tempdir::TempDir::new("guard-case-routes");
+    let (doc, none) = (dir.join("doc.md"), dir.join("none.md"));
+    let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
+    let held = ["The col", "our of the sky was gr", "ey."].concat();
+    let block = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\n");
+    std::fs::write(&doc, format!("{block}ours: the color is gray.\n")).unwrap();
+    std::fs::write(&none, "no blocks here\n").unwrap();
+    for (sub, text) in [("held", block.as_str()), ("free", "none\n")] {
+        std::fs::create_dir(dir.join(sub)).unwrap();
+        std::fs::write(dir.join(sub).join("a.md"), text).unwrap();
+    }
+    // a repository tracking both, for the git writes that name no file
+    for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
+        let mut git = std::process::Command::new("git");
+        let done = karo_os::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
+        assert!(done.status.success());
+    }
+    let at = dir.path().display();
+    let path = doc.to_str().unwrap();
+    replay_edits_across(path, open, &block);
+    replay_shell_writes(path, &none);
+    replay_shell_directories(&at.to_string(), path);
 }
 
 // Every Bash command one real session ran, and one written by hand that plain `bash -n` would refuse, through the guard: its

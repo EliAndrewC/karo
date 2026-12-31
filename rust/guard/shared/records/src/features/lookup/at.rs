@@ -221,10 +221,7 @@ impl At<'_> {
 
     // The directories [`Self::files_of`] finds task files in: feature `home`'s `tasks/`, whose own `closed/` tells the open ones from
     // the closed, or with none the two folders of standalone tasks, each with which it is.
-    pub(in crate::features) fn task_dirs(
-        self,
-        home: Option<&Feature>,
-    ) -> Vec<(String, Option<Folder>)> {
+    pub(in crate::features) fn task_dirs(home: Option<&Feature>) -> Vec<(String, Option<Folder>)> {
         match home {
             Some(f) => vec![(format!("{}/{}", f.path, tasks::DIR), None)],
             None => Folder::ALL

@@ -176,7 +176,7 @@ fn added(text: &str, new: &str) -> Result<(String, String, String), String> {
                 &format!("{w} questions"),
                 &format!("{} questions", word(n)),
                 1,
-            )
+            );
         }
         Some(w) => {
             return Err(format!(

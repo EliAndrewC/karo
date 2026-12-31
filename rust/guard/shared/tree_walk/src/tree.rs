@@ -793,6 +793,118 @@ fn cd_to(
     (to, class)
 }
 
+// What a subshell's opening saves and its close puts back: where the shell stands and how well that is known, what fed a
+// substitution's segment, `PWD` and `OLDPWD`, and the doubt of a `cd` failed.
+type Outer = (
+    Option<String>,
+    &'static str,
+    Option<Option<String>>,
+    (Option<String>, Option<String>),
+    unsure::Unsure,
+);
+
+// A subshell opened or closed by `piece`: `stack` holds what stands outside each one open.
+fn bracket(
+    piece: &Piece,
+    stack: &mut Vec<Outer>,
+    (eff, hint): (&mut Option<String>, &mut &'static str),
+    (unsure, last): (&mut unsure::Unsure, &mut last_word::Last),
+    env: &mut Env,
+    prev: &mut Option<String>,
+) {
+    if matches!(piece, Piece::Push | Piece::SubPush) {
+        let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
+        let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
+        stack.push((eff.clone(), *hint, feeds, dirs, unsure.enter()));
+        *last = last_word::Last::default();
+    } else if let Some((e, h, feeds, (pwd, oldpwd), u)) = stack.pop() {
+        (*eff, *hint) = (e, h);
+        unsure.leave(u);
+        *last = last_word::Last::default();
+        moved(env, pwd, oldpwd);
+        match feeds {
+            Some(p) => *prev = p,
+            None => unsure.subshell(),
+        }
+    }
+}
+
+// The writes of one segment `run`, the shell standing at `at`: what it writes, how many of them are its own words', the Python
+// program it runs, and whether it runs one from stdin that the walk cannot read.
+fn segment_writes(
+    run: (&str, &[&str], Option<&str>),
+    programs: &[Program],
+    env: &Env,
+    written: &mut Vec<(String, Program)>,
+    (home, at): (&str, Option<&str>),
+    judge: Judge,
+) -> (Vec<Write>, usize, Option<String>, bool) {
+    let (seg, toks, _) = run;
+    let mut unread = false;
+    let mut writes = writes_in(seg, programs, env, home, at);
+    let own = writes.len();
+    // the `-c` program's write is the segment's first, as `writes_in` finds it
+    let mut program = c_program(toks, programs);
+    // a Python program run from stdin is judged by the same reader as a `-c` program: a writer is a write where the shell
+    // stands, and a read is no target. One the walk cannot read makes every `-c` read of the command a write where it stands,
+    // since the program may be what writes
+    let (stdin, script) = run_program(run, programs, written, env, (home, at), judge);
+    match stdin {
+        Stdin::Unread => unread = true,
+        Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
+            // one run from stdin writing only through `sys.argv` reads where it stands and writes each word past its `-` that it
+            // names, as a `-c` program does; so does a script file's, each word past its path
+            let after = |d: usize| toks.get(d + 1..).unwrap_or_default();
+            let placed = stdin_dash(toks)
+                .or(script)
+                .and_then(|d| py_c::stdin_argv_places(q, &body, after(d), env, home, at));
+            let how = if placed.is_some() { "read" } else { "shell" };
+            let first = std::iter::once((at.map(str::to_owned), how, Known::Shell));
+            writes.splice(0..0, first.chain(placed.into_iter().flatten()));
+            program = Some(body);
+        }
+        Stdin::None | Stdin::Program(..) => {}
+    }
+    (writes, own, program, unread)
+}
+
+// One segment's writes put among `targets`, the first `own` of them also at each place the shell may stand beside `eff`.
+fn placed(
+    targets: &mut Vec<Target>,
+    (writes, own, program): (Vec<Write>, usize, Option<String>),
+    (seg, toks): (&str, &[&str]),
+    (programs, env, home): (&[Program], &Env, &str),
+    (eff, hint, main): (Option<&str>, &'static str, &str),
+    (showing, elsewhere): (&str, &[String]),
+) {
+    let first_redirect = writes.len() - redirects(seg).len(); // `writes_in` puts them last
+    let program = program.map(|b| with_argv(&b, toks, env, home, eff)); // a root it takes from argv
+    let placing = (first_redirect, program, eff, moves::into(toks));
+    place(targets, writes, placing, showing, hint, main);
+    unsure::mark(targets, own, elsewhere, |at| {
+        let found = writes_in(seg, programs, env, home, Some(at));
+        let lands = |(p, _, known): Write| begins(p.as_deref(), &known).or(p);
+        found.into_iter().map(lands).collect()
+    });
+}
+
+// A segment's `cd`, `pushd` or `popd` taken, with what it may leave in doubt; true where the segment is such a move.
+fn took_a_move(
+    (seg, toks): (&str, &[&str]),
+    (unsure, piped): (&mut unsure::Unsure, bool),
+    env: &mut Env,
+    (home, main): (&str, &str),
+    (eff, hint, cd_into_main): (&mut Option<String>, &mut &'static str, &mut bool),
+    (targets, showing): (&mut Vec<Target>, &str),
+) -> bool {
+    let back = unsure.back(eff.as_deref());
+    unsure.leaving(toks, eff.as_deref());
+    let at = (&mut *eff, hint, cd_into_main);
+    let moves = cd_step((seg, toks), env, (home, main, back), at, targets, showing);
+    unsure.ran((seg, toks), eff.as_deref(), piped);
+    moves
+}
+
 fn walk_text(
     carried: &str,
     programs: Vec<Program>,
@@ -822,24 +934,10 @@ fn walk_text(
     for piece in pieces {
         let (seg, piped) = match piece {
             // a substitution's segments are no upstream of its word's command: the segment before it is
-            Piece::Push | Piece::SubPush => {
-                let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
-                let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
-                stack.push((eff.clone(), hint, feeds, dirs, unsure.enter()));
-                last = last_word::Last::default();
-                continue;
-            }
-            Piece::Pop | Piece::SubPop => {
-                if let Some((e, h, feeds, (pwd, oldpwd), u)) = stack.pop() {
-                    (eff, hint) = (e, h);
-                    unsure.leave(u);
-                    last = last_word::Last::default();
-                    moved(&mut env, pwd, oldpwd);
-                    match feeds {
-                        Some(p) => prev = p,
-                        None => unsure.subshell(),
-                    }
-                }
+            Piece::Push | Piece::SubPush | Piece::Pop | Piece::SubPop => {
+                let at = (&mut eff, &mut hint);
+                let said = (&mut unsure, &mut last);
+                bracket(&piece, &mut stack, at, said, &mut env, &mut prev);
                 continue;
             }
             // a brace group runs in the shell itself, so its opening and close save and restore nothing: a `cd` in it holds after it
@@ -856,57 +954,26 @@ fn walk_text(
         last.read(&mut env, unsure.sep_before());
         bind::read_where_it_stands(&seg, &mut env, home);
         last.ran(&toks, &env, home, (unsure.sep_before(), piped));
-        let back = unsure.back(eff.as_deref());
-        unsure.leaving(&toks, eff.as_deref());
         let at = (&mut eff, &mut hint, &mut cd_into_main);
-        let moves = cd_step(
-            (&seg, &toks),
-            &mut env,
-            (home, main, back),
-            at,
-            &mut targets,
-            &showing,
-        );
-        unsure.ran((&seg, &toks), eff.as_deref(), piped);
-        if moves {
+        let into = (&mut targets, showing.as_str());
+        let doubt = (&mut unsure, piped);
+        if took_a_move((&seg, &toks), doubt, &mut env, (home, main), at, into) {
             continue;
         }
         let at = eff.as_deref();
         let run = (seg.as_str(), &toks[..], upstream.as_deref());
         gits.ran(run, &programs, &env, (home, at));
-        let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
-        let own = writes.len();
-        // the `-c` program's write is the segment's first, as `writes_in` finds it
-        let mut program = c_program(&toks, &programs);
-        // a Python program run from stdin is judged by the same reader as a `-c` program: a writer is a write where the shell
-        // stands, and a read is no target. One the walk cannot read makes every `-c` read of the command a write where it stands,
-        // since the program may be what writes
-        let (stdin, script) = run_program(run, &programs, &mut written, &env, (home, at), judge);
-        match stdin {
-            Stdin::Unread => unread = true,
-            Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
-                // one run from stdin writing only through `sys.argv` reads where it stands and writes each word past its `-` that it
-                // names, as a `-c` program does; so does a script file's, each word past its path
-                let after = |d: usize| toks.get(d + 1..).unwrap_or_default();
-                let placed = stdin_dash(&toks)
-                    .or(script)
-                    .and_then(|d| py_c::stdin_argv_places(q, &body, after(d), &env, home, at));
-                let how = if placed.is_some() { "read" } else { "shell" };
-                let first = std::iter::once((eff.clone(), how, Known::Shell));
-                writes.splice(0..0, first.chain(placed.into_iter().flatten()));
-                program = Some(body);
-            }
-            Stdin::None | Stdin::Program(..) => {}
-        }
-        let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last
-        let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root it takes from argv
-        let placing = (first_redirect, program, eff.as_deref(), moves::into(&toks));
-        place(&mut targets, writes, placing, &showing, hint, main);
-        unsure::mark(&mut targets, own, &elsewhere, |at| {
-            let found = writes_in(&seg, &programs, &env, home, Some(at));
-            let lands = |(p, _, known): Write| begins(p.as_deref(), &known).or(p);
-            found.into_iter().map(lands).collect()
-        });
+        let (writes, own, program, unreadable) =
+            segment_writes(run, &programs, &env, &mut written, (home, at), judge);
+        unread |= unreadable;
+        placed(
+            &mut targets,
+            (writes, own, program),
+            (&seg, &toks),
+            (&programs, &env, home),
+            (eff.as_deref(), hint, main),
+            (&showing, &elsewhere),
+        );
     }
     for t in targets.iter_mut().filter(|t| unread && t.how == "read") {
         t.how = "shell";

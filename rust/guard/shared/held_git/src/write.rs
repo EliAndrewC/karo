@@ -412,18 +412,16 @@ impl Repo {
             }
             // an empty file's id is known, though no commit here holds one
             let empty = (what[1] == blob_id("")).then(String::new);
-            let text = Some(
-                empty
-                    .or_else(|| self.text_of(what[1]))
-                    .expect("a file held in memory"),
-            );
+            let text = empty
+                .or_else(|| self.text_of(what[1]))
+                .expect("a file held in memory");
             match what
                 .get(2)
                 .and_then(|n| n.parse::<usize>().ok())
                 .unwrap_or(0)
             {
-                0 => drop(self.index.insert(path.to_owned(), text.unwrap())),
-                n => self.stages.entry(path.to_owned()).or_default()[n - 1] = text,
+                0 => drop(self.index.insert(path.to_owned(), text)),
+                n => self.stages.entry(path.to_owned()).or_default()[n - 1] = Some(text),
             }
         }
         fails(0)
@@ -531,7 +529,7 @@ impl Repo {
     // branch made first with `-b` or `-B`, or with `--orphan` left for its first commit to make.
     pub fn checkout(&mut self, from: &str, w: &Words) -> Said {
         if !w.free.is_empty() && !w.paths.is_empty() {
-            return self.from_rev(from, w);
+            return self.checkout_rev(from, w);
         }
         if w.has("--detach") {
             let to = w.free.first().unwrap_or(&"HEAD");
@@ -571,7 +569,7 @@ impl Repo {
     }
 
     // `checkout <rev> -- <paths>`: each path as `rev` has it, staged and on disk.
-    fn from_rev(&mut self, from: &str, w: &Words) -> Said {
+    fn checkout_rev(&mut self, from: &str, w: &Words) -> Said {
         let specs = self.specs(from, &w.paths).unwrap();
         let Some(mut back) = self.files_at(from, w.free[0]).map(Cow::into_owned) else {
             return fails(128);

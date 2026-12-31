@@ -94,7 +94,8 @@ fn over_turns(read: impl FnOnce(&Path)) -> (usize, usize) {
         let root = |n: &str| format!("a{n}").repeat(20);
         let file = |n: &str| format!("b{n}").repeat(20);
         let turn = |is: &dyn Fn(&str) -> bool| TURNS.into_iter().find(|(n, _)| is(n)).unwrap();
-        let said = match args[2] {
+        let verb = args[2];
+        let said = match verb {
             "rev-parse" => root(turn(&|n| last == format!("{}:specs", whole(n))).0),
             "ls-tree" => {
                 count.set((lists + 1, reads));

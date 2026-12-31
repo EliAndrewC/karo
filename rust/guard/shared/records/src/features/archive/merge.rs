@@ -450,6 +450,155 @@ fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(
     Ok(())
 }
 
+// What a merge leaves of the feature at `d`'s index: the index to write, the incoming side's, the parts renamed and those folded.
+type Indexes = (Value, Value, BTreeMap<String, String>, Vec<Folded>);
+
+// The indexes of the feature at `d`, read from its stages where its index is among `unmerged`.
+fn indexes(root: &Path, unmerged: &[String], d: &str) -> Result<Indexes, String> {
+    let at = format!("{d}/{INDEX}");
+    let side = |n: u8| -> Result<Value, String> {
+        run(root, &["show", &format!(":{n}:{at}")], true)?.map_or(Ok(json!({})), |t| {
+            serde_json::from_str(&t).map_err(|e| format!("{at} (stage {n} is not JSON: {e})"))
+        })
+    };
+    // a same-name part is judged by the incoming side's index: the merged one names the stopped side's own
+    // unrenamed parts too, so by it a part the incoming side never added would pass for a same-name part, and its
+    // twice-archived tasks would stay in it
+    Ok(if unmerged.contains(&at) {
+        let theirs = side(3)?;
+        let (index, renamed, folded) = merged(&side(1)?, &side(2)?, &theirs);
+        (index, theirs, renamed, folded)
+    } else {
+        let index = side(0)?;
+        (index.clone(), index, BTreeMap::new(), Vec::new())
+    })
+}
+
+// The parts of the feature at `d` that the rule `folded` or `renamed`, each done on disk: what is said of them on `gone`, the paths
+// settled on `kept`.
+fn moved_parts(
+    root: &Path,
+    d: &str,
+    theirs: &Value,
+    (renamed, folded): (&BTreeMap<String, String>, &[Folded]),
+    (gone, kept): (&mut Vec<String>, &mut Vec<String>),
+) -> Result<(), String> {
+    let inside = format!("{d}/{DIR}/");
+    for (part, ids, whole) in folded {
+        if listed(theirs, part) {
+            // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
+            gone.push(format!("{part} ({}, ticked on both sides)", ids.join(", ")));
+        } else {
+            gone.push(fold_part(root, d, part, ids, *whole)?);
+            kept.push(format!("{inside}{part}"));
+        }
+    }
+    for (from, to) in renamed {
+        if listed(theirs, from) {
+            let cut = folded
+                .iter()
+                .find(|(f, _, _)| f == from)
+                .map_or(&[][..], |(_, ids, _)| ids.as_slice());
+            split(root, d, from, to, cut)?;
+        } else {
+            rename(root, d, from, to)?;
+            kept.push(format!("{inside}{from}"));
+        }
+    }
+    Ok(())
+}
+
+// What was done to a path of a feature, said: the rule, then the parts folded, taken out and renumbered.
+fn what_was_done(gone: &[String], away: &[String], renamed: &BTreeMap<String, String>) -> String {
+    let moved: Vec<String> = renamed.iter().map(|(f, t)| format!("{f} -> {t}")).collect();
+    let mut what = RULE.to_owned();
+    if !gone.is_empty() {
+        what = format!(
+            "{what}; folded into the incoming side's {}",
+            gone.join(", ")
+        );
+    }
+    if !away.is_empty() {
+        what = format!(
+            "{what}; taken out, neither side holding it: {}",
+            away.join(", ")
+        );
+    }
+    if !moved.is_empty() {
+        what = format!("{what}; renumbered {}", moved.join(", "));
+    }
+    what
+}
+
+// [`resolve`] of the one feature at `d`: its parts settled, its index and note written and added, and each unmerged path of it that
+// is so resolved added to `done`.
+fn resolve_feature(
+    root: &Path,
+    incoming: Side,
+    unmerged: &[String],
+    d: &str,
+    done: &mut Vec<(String, String)>,
+) -> Result<(), String> {
+    let at = format!("{d}/{INDEX}");
+    // a same-name part is judged by the incoming side's index: the merged one names the stopped side's own
+    // unrenamed parts too, so by it a part the incoming side never added would pass for a same-name part, and its
+    // twice-archived tasks would stay in it
+    let (index, theirs, renamed, folded) = indexes(root, unmerged, d)?;
+    let mut gone = Vec::new();
+    let inside = format!("{d}/{DIR}/");
+    // a stopped side's part the rule moved or folded away is reported resolved with the rest where it was unmerged,
+    // so that the caller stops on nothing the rule settled
+    let mut kept = Vec::new();
+    let mut away = Vec::new();
+    // a part both sides took away, which the merged index names no more
+    let unnamed: Vec<&String> = unmerged
+        .iter()
+        .filter(|p| **p != at && **p != format!("{d}/{NOTE}"))
+        .filter(|p| {
+            p.strip_prefix(&inside)
+                .is_some_and(|part| !listed(&index, part))
+        })
+        .collect();
+    for p in both_deleted(root, &unnamed)? {
+        away.push(p[inside.len()..].to_owned());
+        kept.push(p);
+    }
+    let said = (&renamed, folded.as_slice());
+    moved_parts(root, d, &theirs, said, (&mut gone, &mut kept))?;
+    // each part still unmerged that the merged index names keeps the incoming side's copy, as a same-name part
+    // does. One the incoming side deleted (an eject's revert, say) keeps the stopped side's copy, since the
+    // incoming side has none to take. One with neither side is left unmerged, its caller naming it as a stop
+    for p in unmerged {
+        let part = p.strip_prefix(&inside).filter(|_| *p != at);
+        if let Some(part) = part.filter(|part| listed(&index, part)) {
+            let why = if side_taken(root, incoming, p)? {
+                "the incoming side's copy kept"
+            } else if side_taken(root, OURS, p)? {
+                "the incoming side deleted it: the stopped side's copy kept"
+            } else {
+                continue;
+            };
+            kept.push(p.clone());
+            gone.push(format!("{part} ({why})"));
+        }
+    }
+    let dir = root.join(d);
+    let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
+    io(Path::new(&at), std::fs::write(dir.join(INDEX), pretty))?;
+    let feature = d.rsplit('/').next().unwrap_or(d);
+    let note = format!("{d}/{NOTE}");
+    let text = note_text(&dir, feature, &index);
+    io(Path::new(&note), std::fs::write(dir.join(NOTE), text))?;
+    run(root, &["add", "--", &at, &note], false)?;
+    let what = what_was_done(&gone, &away, &renamed);
+    for p in [at, note].into_iter().chain(kept) {
+        if unmerged.contains(&p) {
+            done.push((p, what.clone()));
+        }
+    }
+    Ok(())
+}
+
 // Every feature's archive index, note and parts, and its flat done files ([`flat`]), among `unmerged` (repository-relative
 // paths of the stopped merge or pick in `root`) resolved by the rule (the module's doc), written and staged: each path
 // resolved, with what was done. A path of none of these is left to its caller.
@@ -476,110 +625,7 @@ pub fn resolve(
         }
     }
     for d in features {
-        let at = format!("{d}/{INDEX}");
-        let side = |n: u8| -> Result<Value, String> {
-            run(root, &["show", &format!(":{n}:{at}")], true)?.map_or(Ok(json!({})), |t| {
-                serde_json::from_str(&t).map_err(|e| format!("{at} (stage {n} is not JSON: {e})"))
-            })
-        };
-        // a same-name part is judged by the incoming side's index: the merged one names the stopped side's own
-        // unrenamed parts too, so by it a part the incoming side never added would pass for a same-name part, and its
-        // twice-archived tasks would stay in it
-        let (index, theirs, renamed, folded) = if unmerged.contains(&at) {
-            let theirs = side(3)?;
-            let (index, renamed, folded) = merged(&side(1)?, &side(2)?, &theirs);
-            (index, theirs, renamed, folded)
-        } else {
-            let index = side(0)?;
-            (index.clone(), index, BTreeMap::new(), Vec::new())
-        };
-        let mut gone = Vec::new();
-        let inside = format!("{d}/{DIR}/");
-        // a stopped side's part the rule moved or folded away is reported resolved with the rest where it was unmerged,
-        // so that the caller stops on nothing the rule settled
-        let mut kept = Vec::new();
-        let mut away = Vec::new();
-        // a part both sides took away, which the merged index names no more
-        let unnamed: Vec<&String> = unmerged
-            .iter()
-            .filter(|p| **p != at && **p != format!("{d}/{NOTE}"))
-            .filter(|p| {
-                p.strip_prefix(&inside)
-                    .is_some_and(|part| !listed(&index, part))
-            })
-            .collect();
-        for p in both_deleted(root, &unnamed)? {
-            away.push(p[inside.len()..].to_owned());
-            kept.push(p);
-        }
-        for (part, ids, whole) in &folded {
-            if listed(&theirs, part) {
-                // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
-                gone.push(format!("{part} ({}, ticked on both sides)", ids.join(", ")));
-            } else {
-                gone.push(fold_part(root, d, part, ids, *whole)?);
-                kept.push(format!("{inside}{part}"));
-            }
-        }
-        for (from, to) in &renamed {
-            if listed(&theirs, from) {
-                let cut = folded
-                    .iter()
-                    .find(|(f, _, _)| f == from)
-                    .map_or(&[][..], |(_, ids, _)| ids.as_slice());
-                split(root, d, from, to, cut)?;
-            } else {
-                rename(root, d, from, to)?;
-                kept.push(format!("{inside}{from}"));
-            }
-        }
-        // each part still unmerged that the merged index names keeps the incoming side's copy, as a same-name part
-        // does. One the incoming side deleted (an eject's revert, say) keeps the stopped side's copy, since the
-        // incoming side has none to take. One with neither side is left unmerged, its caller naming it as a stop
-        for p in unmerged {
-            let part = p.strip_prefix(&inside).filter(|_| *p != at);
-            if let Some(part) = part.filter(|part| listed(&index, part)) {
-                let why = if side_taken(root, incoming, p)? {
-                    "the incoming side's copy kept"
-                } else if side_taken(root, OURS, p)? {
-                    "the incoming side deleted it: the stopped side's copy kept"
-                } else {
-                    continue;
-                };
-                kept.push(p.clone());
-                gone.push(format!("{part} ({why})"));
-            }
-        }
-        let dir = root.join(d);
-        let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
-        io(Path::new(&at), std::fs::write(dir.join(INDEX), pretty))?;
-        let feature = d.rsplit('/').next().unwrap_or(d);
-        let note = format!("{d}/{NOTE}");
-        let text = note_text(&dir, feature, &index);
-        io(Path::new(&note), std::fs::write(dir.join(NOTE), text))?;
-        run(root, &["add", "--", &at, &note], false)?;
-        let moved: Vec<String> = renamed.iter().map(|(f, t)| format!("{f} -> {t}")).collect();
-        let mut what = RULE.to_owned();
-        if !gone.is_empty() {
-            what = format!(
-                "{what}; folded into the incoming side's {}",
-                gone.join(", ")
-            );
-        }
-        if !away.is_empty() {
-            what = format!(
-                "{what}; taken out, neither side holding it: {}",
-                away.join(", ")
-            );
-        }
-        if !moved.is_empty() {
-            what = format!("{what}; renumbered {}", moved.join(", "));
-        }
-        for p in [at, note].into_iter().chain(kept) {
-            if unmerged.contains(&p) {
-                done.push((p, what.clone()));
-            }
-        }
+        resolve_feature(root, incoming, unmerged, d, &mut done)?;
     }
     Ok(done)
 }

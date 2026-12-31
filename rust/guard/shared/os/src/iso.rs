@@ -302,6 +302,14 @@ pub fn now() -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
+// Whole seconds past the epoch: [`now`] with its fraction dropped, for what counts in seconds.
+#[must_use]
+pub fn now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
 static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
     karo_text::regex::build(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2}):(\d{1,2})Z$")
         .unwrap_or_else(|e| unreachable!("{e}"))

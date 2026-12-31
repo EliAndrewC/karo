@@ -52,6 +52,7 @@ pub fn or_tools(home: &Path) -> PathBuf {
 }
 
 // What the processes of its builds are called, as `/proc/<pid>/comm` has them.
+#[must_use]
 pub fn compilers() -> &'static [String] {
     static COMPILERS: Kept<Vec<String>> = Kept::new(|| here().list_kept("compilers"));
     &COMPILERS

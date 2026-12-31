@@ -655,7 +655,7 @@ fn own_build_refused(
             fire("blocked", "OWN_BUILD_OK-no-reason");
             Some(vec![Answer::Refuse(text)])
         }
-        _ => {
+        Escape::None => {
             fire("blocked", "own-build");
             Some(vec![Answer::Refuse(own_build::refusal(&which))])
         }

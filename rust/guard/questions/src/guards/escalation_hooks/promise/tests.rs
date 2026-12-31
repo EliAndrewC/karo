@@ -368,30 +368,6 @@ fn an_open_item_is_named_once_its_date_has_come() {
     assert!(stop(&d, &rows, "Waiting.").is_empty());
 }
 
-fn agent_event(name: &str, input: Value, d: &Path) {
-    let e = Event {
-        name: name.to_owned(),
-        input,
-    };
-    judge(&e, &Session::from_input(&e.input), d);
-}
-
-fn dispatch(d: &Path) {
-    agent_event(
-        "PreToolUse",
-        json!({"tool_name": "Agent", "tool_input": {"subagent_type": "escalation-check", "prompt": "a draft"}}),
-        d,
-    );
-}
-
-fn check_returns(d: &Path) {
-    agent_event(
-        "SubagentStop",
-        json!({"agent_id": "c1", "agent_type": "escalation-check"}),
-        d,
-    );
-}
-
 // Each deferral is recorded as detected once, however often its Stop is held, and each hold and escape is on the guard log. A
 // standing change is held by no Stop: a model reads it after the turn.
 #[test]

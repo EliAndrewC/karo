@@ -1,8 +1,6 @@
 // A running gate's verdict on a shell write: a redirect, a copy, a git write and a Python program's write into the
 // tree.
 
-use std::path::Path;
-
 use serde_json::json;
 
 use super::super::{file_named, own_args};

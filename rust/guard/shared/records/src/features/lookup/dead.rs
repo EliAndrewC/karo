@@ -53,13 +53,13 @@ fn listed_open(at: At, word: &str) -> bool {
     let Some((key, id)) = super::task_file(word) else {
         return false;
     };
-    let Ok(home) = feature(at, &key) else {
+    let Ok(home) = feature(at, key) else {
         return false;
     };
     let texts = at.texts(&home.path, &[OPEN.to_owned()]);
     let text = texts.get(OPEN).cloned().flatten().unwrap_or_default();
     text.lines()
-        .any(|l| line_id(l).is_some_and(|own| id_key(own) == id_key(&id)))
+        .any(|l| line_id(l).is_some_and(|own| id_key(own) == id_key(id)))
 }
 
 // Whether `word`, of a `waits-on` in the tree `root`, names nothing in it or on its `staging`.
@@ -101,7 +101,7 @@ pub fn dead_waits(root: &Path) -> Vec<Dead> {
     let mut out = Vec::new();
     for home in &homes {
         let own = (home.name != standalone_home().name).then_some(home);
-        for (dir, folder) in at.task_dirs(own) {
+        for (dir, folder) in At::task_dirs(own) {
             if folder == Some(Folder::Closed) {
                 continue;
             }

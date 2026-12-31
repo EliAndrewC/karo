@@ -110,120 +110,145 @@ pub fn reads_input(first: Option<&str>) -> bool {
     )
 }
 
+// A reply that is a word on stderr, with its exit code.
+fn say(stderr: String, code: i32) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr,
+        code,
+    }
+}
+
+// `--self-check`: every guard run on a fixed input of each event.
+fn self_check(all: &[Guard]) -> Reply {
+    for name in [
+        "PreToolUse",
+        "PostToolUse",
+        "UserPromptSubmit",
+        "Stop",
+        "SubagentStop",
+        "SubagentStart",
+        "PostToolUseFailure",
+    ] {
+        let mut e = Event {
+            name: name.to_owned(),
+            input: serde_json::json!({"tool_name": "Bash", "tool_input": {"command": "true"}}),
+        };
+        let _ = run(&mut e, all);
+    }
+    Reply {
+        stdout: format!("karo-guard self-check: {} guard(s) answered", all.len()),
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+// `--only <guard> <event>`, its words after `--only` in `args`.
+fn only(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
+    let (Some(name), Some(event)) = (args.get(1), args.get(2)) else {
+        return say("karo-guard: --only <guard> <event>".to_owned(), 1);
+    };
+    let named = |name: &str| -> Vec<Guard> {
+        let one = all.iter().filter(|g| g.name == name);
+        // its own matcher kept: a suite that hands it a tool it never sees in a session is answered as the session is, by nothing
+        one.map(|g| Guard { ..*g }).collect()
+    };
+    let mut one = named(name);
+    // one that is not built in here is a listed program's, which is told which of its guards to ask
+    let mut input = None;
+    if one.is_empty() {
+        one = named(guards::listed_hooks::GUARD.name);
+        input = serde_json::from_str::<serde_json::Value>(stdin).ok();
+    }
+    if let Some(input) = input.as_mut().and_then(serde_json::Value::as_object_mut) {
+        input.insert(protocol::ONLY.to_owned(), name.as_str().into());
+    }
+    if one.is_empty() {
+        return say(format!("karo-guard: no guard named {name}"), 1);
+    }
+    // an event no guard of this binary takes is an unknown mode, an error and not a pass; "" is the payload's own
+    if !event.is_empty() && !all.iter().any(|g| g.events.contains(&event.as_str())) {
+        return say(format!("karo-guard: unknown event {event}"), 1);
+    }
+    let input = input.map_or_else(|| stdin.to_owned(), |i| i.to_string());
+    decide(event, &input, &one)
+}
+
+// `--idle-check`: the background idle check of a Stop, over the hook input on `stdin`.
+fn idle_check(stdin: &str) -> Reply {
+    let input = serde_json::from_str(stdin).unwrap_or_default();
+    // its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
+    let lapsed = std::cell::Cell::new(false);
+    // the message to the GM is read first, within the check's wait (`escalation_hooks/lapse.rs`)
+    let lapse = |stop: &serde_json::Value| {
+        let said = guards::escalation_hooks::lapse::unmended(stop)?;
+        lapsed.set(true);
+        Some(said)
+    };
+    let procs = guards::finished_run_hooks::idle_procs();
+    guards::set_down_hooks::idle_check_after(&input, &procs, &lapse).map_or_else(
+        || say(String::new(), 0),
+        |t| {
+            // a lapse is told, with no call or turn refused
+            if lapsed.get() {
+                protocol::keep_said(
+                    guards::escalation_hooks::GUARD.name,
+                    "Stop",
+                    &Answer::Notice(t.clone()),
+                );
+            } else {
+                protocol::keep_said(
+                    guards::set_down_hooks::GUARD.name,
+                    "Stop",
+                    &Answer::Refuse(t.clone()),
+                );
+            }
+            say(t, 2)
+        },
+    )
+}
+
+// `--builder-status`: each builder of an open task, working or stalled, by the transcript `args` names.
+fn builder_status(args: &[String]) -> Reply {
+    let transcript = std::path::Path::new(args.get(1).map_or("", String::as_str));
+    let input = serde_json::json!({
+        "transcript_path": transcript,
+        "session_id": transcript.file_stem().unwrap_or_default().to_string_lossy(),
+        "cwd": std::env::current_dir().unwrap_or_default(),
+    });
+    Reply {
+        stdout: guards::set_down_hooks::status(&input, &guards::finished_run_hooks::idle_procs())
+            + "\n",
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
 // The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard, its
 // suite's entry point; `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the last good one;
 // `--version`. The other forms are a guard's own command or the suites' tooling. An input that is not JSON runs no guard and lets the
 // call go on.
 #[must_use]
 pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
-    let say = |stderr: String, code: i32| Reply {
-        stdout: String::new(),
-        stderr,
-        code,
-    };
     match args.first().map(String::as_str) {
         Some("--version") => Reply {
             stdout: format!("karo-guard {}", version()),
             stderr: String::new(),
             code: 0,
         },
-        Some("--self-check") => {
-            for name in [
-                "PreToolUse",
-                "PostToolUse",
-                "UserPromptSubmit",
-                "Stop",
-                "SubagentStop",
-                "SubagentStart",
-                "PostToolUseFailure",
-            ] {
-                let mut e = Event {
-                    name: name.to_owned(),
-                    input: serde_json::json!({"tool_name": "Bash", "tool_input": {"command": "true"}}),
-                };
-                let _ = run(&mut e, all);
-            }
-            Reply {
-                stdout: format!("karo-guard self-check: {} guard(s) answered", all.len()),
-                stderr: String::new(),
-                code: 0,
-            }
-        }
-        Some("--only") => {
-            let (Some(name), Some(event)) = (args.get(1), args.get(2)) else {
-                return say("karo-guard: --only <guard> <event>".to_owned(), 1);
-            };
-            let named = |name: &str| -> Vec<Guard> {
-                let one = all.iter().filter(|g| g.name == name);
-                // its own matcher kept: a suite that hands it a tool it never sees in a session is answered as the session is, by nothing
-                one.map(|g| Guard { ..*g }).collect()
-            };
-            let mut one = named(name);
-            // one that is not built in here is a listed program's, which is told which of its guards to ask
-            let mut input = None;
-            if one.is_empty() {
-                one = named(guards::listed_hooks::GUARD.name);
-                input = serde_json::from_str::<serde_json::Value>(stdin).ok();
-            }
-            if let Some(input) = input.as_mut().and_then(serde_json::Value::as_object_mut) {
-                input.insert(protocol::ONLY.to_owned(), name.as_str().into());
-            }
-            if one.is_empty() {
-                return say(format!("karo-guard: no guard named {name}"), 1);
-            }
-            // an event no guard of this binary takes is an unknown mode, an error and not a pass; "" is the payload's own
-            if !event.is_empty() && !all.iter().any(|g| g.events.contains(&event.as_str())) {
-                return say(format!("karo-guard: unknown event {event}"), 1);
-            }
-            let input = input.map_or_else(|| stdin.to_owned(), |i| i.to_string());
-            decide(event, &input, &one)
-        }
+        Some("--self-check") => self_check(all),
+        Some("--only") => only(args, stdin, all),
         // the detached timer and the printed stagger: the guard's two entries that are not a hook event
         Some("--idle-tests") => guards::idle_tests_hooks::cli(&args[1..]),
         // the Stop's background idle check: exit 2 wakes an idle session with the block on stderr, anything else is silent
-        Some("--idle-check") => {
-            let input = serde_json::from_str(stdin).unwrap_or_default();
-            // its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
-            let lapsed = std::cell::Cell::new(false);
-            // the message to the GM is read first, within the check's wait (`escalation_hooks/lapse.rs`)
-            let lapse = |stop: &serde_json::Value| {
-                let said = guards::escalation_hooks::lapse::unmended(stop)?;
-                lapsed.set(true);
-                Some(said)
-            };
-            let procs = guards::finished_run_hooks::idle_procs();
-            guards::set_down_hooks::idle_check_after(&input, &procs, &lapse).map_or_else(
-                || say(String::new(), 0),
-                |t| {
-                    // a lapse is told, with no call or turn refused
-                    if lapsed.get() {
-                        protocol::keep_said(guards::escalation_hooks::GUARD.name, "Stop", &Answer::Notice(t.clone()));
-                    } else {
-                        protocol::keep_said(guards::set_down_hooks::GUARD.name, "Stop", &Answer::Refuse(t.clone()));
-                    }
-                    say(t, 2)
-                },
-            )
-        }
+        Some("--idle-check") => idle_check(stdin),
         // the coordinator's watchdog, run at session start and again at each Stop by `asyncRewake` hook entries, whose exit 2 wakes the
         // session
         Some("--watchdog-start") => guards::pool_idle_hooks::autostart::cli(stdin),
         // its guard, which wakes the session where no watchdog runs, by the same entries
         Some("--watchdog-guard") => guards::pool_idle_hooks::watchdog_guard::cli(stdin),
         // the status probe: each builder of an open task working or stalled, by the idle check's own reading
-        Some("--builder-status") => {
-            let transcript = std::path::Path::new(args.get(1).map_or("", String::as_str));
-            let input = serde_json::json!({
-                "transcript_path": transcript,
-                "session_id": transcript.file_stem().unwrap_or_default().to_string_lossy(),
-                "cwd": std::env::current_dir().unwrap_or_default(),
-            });
-            Reply {
-                stdout: guards::set_down_hooks::status(&input, &guards::finished_run_hooks::idle_procs()) + "\n",
-                stderr: String::new(),
-                code: 0,
-            }
-        }
+        Some("--builder-status") => builder_status(args),
         Some("--agent-stall") => guards::agent_stall_hooks::cli(&args[1..]),
         Some("--escalation") => guards::escalation_hooks::cli(&args[1..]),
         Some("--review-round") => guards::review_round_hooks::cli(&args[1..]),

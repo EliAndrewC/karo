@@ -112,9 +112,9 @@ impl Repo {
             return refused(128, "fatal: bad revision");
         };
         let first = c.parents.first().and_then(|p| self.commit_of(p));
-        let mut names = self.between(first, c, &[]);
+        let mut names = Self::between(first, c, &[]);
         for other in c.parents.iter().skip(1) {
-            let held = self.between(self.commit_of(other), c, &[]);
+            let held = Self::between(self.commit_of(other), c, &[]);
             names.retain(|n| held.contains(n));
         }
         let names = names.iter().map(|n| printed(w, n));
@@ -142,7 +142,7 @@ impl Repo {
             let _ = write!(out, "{}\0", c.id);
             if ask.contains(' ') || c.parents.len() < 2 {
                 let was = named.and_then(|p| self.commit_of(p));
-                for path in self.between(was, c, &[]) {
+                for path in Self::between(was, c, &[]) {
                     let _ = write!(out, "{path}\0");
                 }
             }

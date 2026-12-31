@@ -528,7 +528,7 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
         let read = karo_lane::lane_wake::Reading::new(common.clone());
         match idle_walk_in(&clone, builders, "", &read, |_| None::<String>).verdict {
             Verdict::Idle(i) => (i.pick.repair, i.tasks, i.next),
-            _ => (false, String::new(), Vec::new()),
+            Verdict::Quiet => (false, String::new(), Vec::new()),
         }
     };
     let (repair, tasks, next) = walk(1);

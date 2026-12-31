@@ -554,7 +554,7 @@ fn compared(script: &[Step]) {
                 let told: Vec<&str> = told.lines().collect();
                 let same = plain(&ours, &held) == plain(theirs, &real)
                     && (!read || unnamed(&ours.err).lines().all(|l| told.contains(&l)));
-                if !same && !(is_commit(&ours.out) && is_commit(&theirs.out)) {
+                if !(same || is_commit(&ours.out) && is_commit(&theirs.out)) {
                     wrong.push(format!("{words}\n  held {ours:?}\n  real {theirs:?}"));
                 }
             }
@@ -620,206 +620,235 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     assert_eq!(said[0], said[1]);
 }
 
+// One git command at `at` with `asks` on its stdin, its commit dated `date`: whether it ran, and what it printed.
+fn dated_git(at: &str, date: u64, words: &[&str], asks: &str) -> (bool, String) {
+    let mut cmd = std::process::Command::new("git");
+    cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(words)
+        .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
+    let done = match output(&cmd, asks) {
+        Some(done) => done,
+        None => karo_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+    };
+    let text = String::from_utf8(done.stdout).unwrap();
+    (done.status.success(), text)
+}
+
+// The history the lane's questions are asked of, made at `at`: the ids of its commits, in the order made.
+fn history_of_two_sides(at: &str) -> Vec<String> {
+    let git = |date: u64, words: &[&str]| dated_git(at, date, words, "").1.trim().to_owned();
+    let mut ids: Vec<String> = Vec::new();
+    for (date, name) in [(1000, "a"), (2000, "b"), (3000, "c")] {
+        if name == "c" {
+            git(date, &["checkout", "-q", "-b", "side", &ids[0]]);
+        }
+        git(date, &["commit", "-q", "--allow-empty", "-m", name]);
+        ids.push(git(date, &["rev-parse", "HEAD"]));
+    }
+    git(4000, &["update-ref", "refs/heads/develop", &ids[1]]);
+    git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
+    git(6000, &["update-ref", "refs/karo/done/1-T1", &ids[2]]);
+    git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
+    // a window's seconds are read as seconds by git only past 100,000,000
+    git(9000, &["checkout", "-q", "-b", "late", &ids[1]]);
+    for date in [1_600_000_000, 1_600_000_500, 1_600_001_000] {
+        git(date, &["commit", "-q", "--allow-empty", "-m", "late"]);
+        ids.push(git(date, &["rev-parse", "HEAD"]));
+    }
+    let made = ["update-ref", "--create-reflog", "refs/remotes/origin/new"];
+    git(8000, &[&made[..], &[&ids[1]]].concat());
+    for (name, to) in [("trunk", "trunk"), ("bare", "HEAD")] {
+        let dir = format!("{at}/{name}");
+        let kind = if to == "HEAD" { "--bare" } else { "-q" };
+        assert!(dated_git(at, 1, &["init", "-q", kind, "-b", "trunk", &dir], "").0);
+    }
+    // two changes of one file, dated, with their patches
+    for (date, text) in [(1_600_002_000, "a\n"), (1_600_003_000, "a\nb\n")] {
+        std::fs::write(format!("{at}/f.md"), text).unwrap();
+        git(date, &["add", "f.md"]);
+        let when = format!("--date=@{date} +0000");
+        git(date, &["commit", "-q", &when, "-m", "f"]);
+        ids.push(git(date, &["rev-parse", "HEAD"]));
+    }
+    ids
+}
+
+// What a log says at `at` of its refs, their moves and the commits they reach.
+fn logs_told(at: &str) -> Vec<(bool, String)> {
+    let given = dated_git;
+    let entry = |name| ["log", "-g", "-1", "--format=%ct", name];
+    let dated = ["rev-list", "--first-parent", "--timestamp"];
+    let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
+    let shown = [
+        "log",
+        "-p",
+        "--format=--- %h %ad %cI %s",
+        "--date=iso",
+        "-20",
+    ];
+    let shown = [&shown[..], &["--", "f.md"]].concat();
+    let since = "--since=@1600002500 +0000";
+    vec![
+        given(
+            at,
+            1,
+            &["log", "-1", "--format=%H %ct", "develop", "--"],
+            "",
+        ),
+        given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
+        given(
+            at,
+            1,
+            &["log", "--format=@@commit %cs", "develop", "--"],
+            "",
+        ),
+        given(at, 1, &shown, ""),
+        given(at, 1, &[&["log", since][..], &shown[1..]].concat(), ""),
+        given(at, 1, &moved("refs/heads/develop"), ""),
+        given(at, 1, &moved("refs/remotes/origin/main"), ""),
+        given(at, 1, &moved("refs/remotes/origin/new"), ""),
+        given(at, 1, &entry("refs/remotes/origin/new"), ""),
+        given(at, 1, &entry("refs/heads/none"), ""),
+        given(at, 1, &[&dated[..], &["develop", "--"]].concat(), ""),
+        given(at, 1, &[&dated[..], &["develop..side", "--"]].concat(), ""),
+        given(
+            at,
+            1,
+            &[
+                "log",
+                "--format=at %ct",
+                "--since=@1600000100",
+                "--until=@1600000500",
+                "--ignore-missing",
+                "late",
+                "develop",
+                "none",
+            ],
+            "",
+        ),
+        given(at, 1, &["-C", "trunk", "symbolic-ref", "HEAD"], ""),
+        given(at, 1, &["-C", "bare", "symbolic-ref", "HEAD"], ""),
+        given(at, 1, &moved("refs/heads/none"), ""),
+    ]
+}
+
+// What `rev-list`, `cat-file`, `for-each-ref` and `merge-base` say at `at` of the commits `ids` names, and the moves a ref's log holds.
+fn reach_told(at: &str, ids: &[String]) -> Vec<(bool, String)> {
+    let given = dated_git;
+    let moves = |most, name| {
+        let form = ["--date=unix", "--format=%H %gd", name, "--"];
+        dated_git(at, 1, &[&["log", "-g", most][..], &form].concat(), "")
+    };
+    let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
+    let kinds = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
+    vec![
+        moves("-3", "refs/heads/late"),
+        moves("-1000", "refs/heads/late"),
+        moves("-1000", "refs/heads/none"),
+        given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
+        given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
+        given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),
+        given(at, 1, &kinds, &format!("{}\ndevelop\nnone\n", ids[2])),
+        given(
+            at,
+            1,
+            &["cat-file", "--batch-check=%(objectname)"],
+            &format!("{}^{{commit}}\nnone\n", ids[2]),
+        ),
+        given(
+            at,
+            1,
+            &["log", "-1", "--format=%H%x1f%B%x1e", "develop"],
+            "",
+        ),
+    ]
+}
+
+// What `for-each-ref`, `merge-base` and `rev-list` say at `at` of which commits and refs reach which.
+fn held_told(at: &str, ids: &[String]) -> Vec<(bool, String)> {
+    let given = dated_git;
+    let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
+    let unknown = "0123456789abcdef0123456789abcdef01234567";
+    let common = format!("{at}/.git");
+    vec![
+        given(
+            at,
+            1,
+            &["for-each-ref", format, "refs/karo/done/", "refs/heads"],
+            "",
+        ),
+        given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
+        given(at, 1, &["for-each-ref"], ""),
+        given(
+            at,
+            1,
+            &["merge-base", "--is-ancestor", &ids[2][..10], "develop"],
+            "",
+        ),
+        given(
+            at,
+            1,
+            &["merge-base", "--is-ancestor", &ids[0][..10], "develop"],
+            "",
+        ),
+        given(
+            at,
+            1,
+            &["merge-base", "--is-ancestor", unknown, "develop"],
+            "",
+        ),
+        given(at, 1, &["merge-base", "--is-ancestor", &ids[2], "none"], ""),
+        given(
+            at,
+            1,
+            &[
+                "rev-list",
+                "--no-walk",
+                "--ignore-missing",
+                &ids[2][..10],
+                unknown,
+                &ids[0],
+            ],
+            "",
+        ),
+        given(
+            at,
+            1,
+            &[
+                "rev-list",
+                "--ignore-missing",
+                "--not",
+                "develop",
+                "--not",
+                &ids[2],
+                unknown,
+            ],
+            "",
+        ),
+        given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
+    ]
+}
+
 // The lane's questions: what one branch holds that another lacks, which commits a ref holds, the refs under a prefix, and when a ref
 // last moved, each commit and move at the time its command gives. Asked of both gits on one history of two sides.
 // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
-    use std::process::Command;
-    let given = |at: &str, date: u64, words: &[&str], asks: &str| {
-        let mut cmd = Command::new("git");
-        cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(words)
-            .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
-        let done = match output(&cmd, asks) {
-            Some(done) => done,
-            None => karo_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
-        };
-        let text = String::from_utf8(done.stdout).unwrap();
-        (done.status.success(), text)
-    };
     let told = |at: &str| {
-        let git = |date: u64, words: &[&str]| given(at, date, words, "").1.trim().to_owned();
-        let mut ids: Vec<String> = Vec::new();
-        for (date, name) in [(1000, "a"), (2000, "b"), (3000, "c")] {
-            if name == "c" {
-                git(date, &["checkout", "-q", "-b", "side", &ids[0]]);
-            }
-            git(date, &["commit", "-q", "--allow-empty", "-m", name]);
-            ids.push(git(date, &["rev-parse", "HEAD"]));
-        }
-        git(4000, &["update-ref", "refs/heads/develop", &ids[1]]);
-        git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
-        git(6000, &["update-ref", "refs/karo/done/1-T1", &ids[2]]);
-        git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
-        // a window's seconds are read as seconds by git only past 100,000,000
-        git(9000, &["checkout", "-q", "-b", "late", &ids[1]]);
-        for date in [1_600_000_000, 1_600_000_500, 1_600_001_000] {
-            git(date, &["commit", "-q", "--allow-empty", "-m", "late"]);
-            ids.push(git(date, &["rev-parse", "HEAD"]));
-        }
-        let made = ["update-ref", "--create-reflog", "refs/remotes/origin/new"];
-        git(8000, &[&made[..], &[&ids[1]]].concat());
-        let entry = |name| ["log", "-g", "-1", "--format=%ct", name];
-        let dated = ["rev-list", "--first-parent", "--timestamp"];
-        for (name, to) in [("trunk", "trunk"), ("bare", "HEAD")] {
-            let dir = format!("{at}/{name}");
-            let kind = if to == "HEAD" { "--bare" } else { "-q" };
-            assert!(given(at, 1, &["init", "-q", kind, "-b", "trunk", &dir], "").0);
-        }
-        let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
-        let moves = |most, name| {
-            let form = ["--date=unix", "--format=%H %gd", name, "--"];
-            given(at, 1, &[&["log", "-g", most][..], &form].concat(), "")
-        };
-        // two changes of one file, dated, with their patches
-        for (date, text) in [(1_600_002_000, "a\n"), (1_600_003_000, "a\nb\n")] {
-            std::fs::write(format!("{at}/f.md"), text).unwrap();
-            git(date, &["add", "f.md"]);
-            let when = format!("--date=@{date} +0000");
-            git(date, &["commit", "-q", &when, "-m", "f"]);
-            ids.push(git(date, &["rev-parse", "HEAD"]));
-        }
-        let shown = [
-            "log",
-            "-p",
-            "--format=--- %h %ad %cI %s",
-            "--date=iso",
-            "-20",
-        ];
-        let shown = [&shown[..], &["--", "f.md"]].concat();
-        let since = "--since=@1600002500 +0000";
-        let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
-        let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
-        let unknown = "0123456789abcdef0123456789abcdef01234567";
-        let kinds = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
-        let common = format!("{at}/.git");
-        let said = [
-            given(
-                at,
-                1,
-                &["log", "-1", "--format=%H %ct", "develop", "--"],
-                "",
-            ),
-            given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
-            given(
-                at,
-                1,
-                &["log", "--format=@@commit %cs", "develop", "--"],
-                "",
-            ),
-            given(at, 1, &shown, ""),
-            given(at, 1, &[&["log", since][..], &shown[1..]].concat(), ""),
-            given(at, 1, &moved("refs/heads/develop"), ""),
-            given(at, 1, &moved("refs/remotes/origin/main"), ""),
-            given(at, 1, &moved("refs/remotes/origin/new"), ""),
-            given(at, 1, &entry("refs/remotes/origin/new"), ""),
-            given(at, 1, &entry("refs/heads/none"), ""),
-            given(at, 1, &[&dated[..], &["develop", "--"]].concat(), ""),
-            given(at, 1, &[&dated[..], &["develop..side", "--"]].concat(), ""),
-            given(
-                at,
-                1,
-                &[
-                    "log",
-                    "--format=at %ct",
-                    "--since=@1600000100",
-                    "--until=@1600000500",
-                    "--ignore-missing",
-                    "late",
-                    "develop",
-                    "none",
-                ],
-                "",
-            ),
-            given(at, 1, &["-C", "trunk", "symbolic-ref", "HEAD"], ""),
-            given(at, 1, &["-C", "bare", "symbolic-ref", "HEAD"], ""),
-            given(at, 1, &moved("refs/heads/none"), ""),
-            moves("-3", "refs/heads/late"),
-            moves("-1000", "refs/heads/late"),
-            moves("-1000", "refs/heads/none"),
-            given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
-            given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
-            given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),
-            given(at, 1, &kinds, &format!("{}\ndevelop\nnone\n", ids[2])),
-            given(
-                at,
-                1,
-                &["cat-file", "--batch-check=%(objectname)"],
-                &format!("{}^{{commit}}\nnone\n", ids[2]),
-            ),
-            given(
-                at,
-                1,
-                &["log", "-1", "--format=%H%x1f%B%x1e", "develop"],
-                "",
-            ),
-            given(
-                at,
-                1,
-                &["for-each-ref", format, "refs/karo/done/", "refs/heads"],
-                "",
-            ),
-            given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
-            given(at, 1, &["for-each-ref"], ""),
-            given(
-                at,
-                1,
-                &["merge-base", "--is-ancestor", &ids[2][..10], "develop"],
-                "",
-            ),
-            given(
-                at,
-                1,
-                &["merge-base", "--is-ancestor", &ids[0][..10], "develop"],
-                "",
-            ),
-            given(
-                at,
-                1,
-                &["merge-base", "--is-ancestor", unknown, "develop"],
-                "",
-            ),
-            given(at, 1, &["merge-base", "--is-ancestor", &ids[2], "none"], ""),
-            given(
-                at,
-                1,
-                &[
-                    "rev-list",
-                    "--no-walk",
-                    "--ignore-missing",
-                    &ids[2][..10],
-                    unknown,
-                    &ids[0],
-                ],
-                "",
-            ),
-            given(
-                at,
-                1,
-                &[
-                    "rev-list",
-                    "--ignore-missing",
-                    "--not",
-                    "develop",
-                    "--not",
-                    &ids[2],
-                    unknown,
-                ],
-                "",
-            ),
-            given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
-        ];
+        let ids = history_of_two_sides(at);
+        let said = [logs_told(at), reach_told(at, &ids), held_told(at, &ids)].concat();
         // the ids differ between the two gits: each is named by its commit; a patch's two header lines are the real one's alone
-        said.map(|(ok, mut text)| {
-            for (n, id) in ids.iter().enumerate() {
-                let name = format!("<{n}>");
-                text = text.replace(id, &name).replace(&id[..7], &name);
-            }
-            let kept = |l: &&str| !l.starts_with("index ") && !l.starts_with("new file mode ");
-            let text: String = text.split_inclusive('\n').filter(kept).collect();
-            (ok, text.replace(at, "<top>"))
-        })
+        said.into_iter()
+            .map(|(ok, mut text)| {
+                for (n, id) in ids.iter().enumerate() {
+                    let name = format!("<{n}>");
+                    text = text.replace(id, &name).replace(&id[..7], &name);
+                }
+                let kept = |l: &&str| !l.starts_with("index ") && !l.starts_with("new file mode ");
+                let text: String = text.split_inclusive('\n').filter(kept).collect();
+                (ok, text.replace(at, "<top>"))
+            })
+            .collect::<Vec<_>>()
     };
     let (real, held) = (top("reach-real"), top("reach-held"));
     let made = ask(

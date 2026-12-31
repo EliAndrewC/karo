@@ -60,13 +60,13 @@ impl World {
         let (root, made) = (w.d.to_path_buf(), w.made.clone());
         testkit::program("make", move |_, args| {
             made.borrow_mut().push(args.join(" "));
-            match args[0].as_ref() {
+            match args[0] {
                 "task-add" => testkit::says(0, "S90 filed"),
                 "file-staged" if !takes => testkit::says(2, "the lane is held"),
                 _ => testkit::says(0, ""),
             }
         });
-        testkit::program("git", move |_, args| match args[0].as_ref() {
+        testkit::program("git", move |_, args| match args[0] {
             "diff" => testkit::says(i32::from(args.last().is_some_and(|p| **p == *dirty)), ""),
             _ if takes => {
                 let rel = args[1].trim_start_matches("HEAD:").to_owned();
@@ -301,7 +301,7 @@ fn a_question_reworded_twice_goes_to_the_session() {
         w.put(
             &format!("specs/{rel}/standalone-tasks/S8.md"),
             &format!("---\nid: S8\ntitle: reword it\ntype: Rule text\n{more}---\n"),
-        )
+        );
     };
     // a task still open, or withdrawn, has reworded nothing
     task("open", "");

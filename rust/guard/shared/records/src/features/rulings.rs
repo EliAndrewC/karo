@@ -114,7 +114,7 @@ fn held(at: At, home: &Feature) -> Vec<(String, String)> {
         named(format!("{}/{FOLDER}", home.path), ".jsonl"),
     ];
     let alone = lookup::is_home(&home.name);
-    let tasks = at.task_dirs((!alone).then_some(home));
+    let tasks = At::task_dirs((!alone).then_some(home));
     dirs.extend(tasks.into_iter().map(|(dir, _)| named(dir, ".md")));
     let mut out = Vec::new();
     for (dir, names) in dirs.iter().filter(|(_, names)| !names.is_empty()) {

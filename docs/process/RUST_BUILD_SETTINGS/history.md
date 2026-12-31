@@ -116,3 +116,13 @@
 - **Rejected**: `wrong_self_convention` kept, as the one a builder must mend: it judges a method's name.
 - **Measurements**: `measurements/2026-12-31/s3329-sixteen-lints/results.md`.
 - **Reopens**: a wrong result that one of the sixteen would have named, or the GM's word on one of them.
+
+## The guard crates' lint findings are mended at their sites, by the rules that stay (2026-12-31, S3327, `few_lints_allowed`)
+
+- **Weighed**: a first attempt at mending these findings: S3321 left them by plan. **The cause**: validation is switched off, so no lint
+  runs on a change (F534.T04).
+- **Taken**: `make lint-fix` over the crates of `rust/guard`, the rest mended by hand, each read first as a possible bug; a function over
+  100 lines split by its steps; an exception at its site with its reason.
+- **Rejected**: more kinds allowed: the GM kept these (S3321).
+- **Measurements**: `measurements/2026-12-31/s3327-guard-lints/results.md`.
+- **Reopens**: a wrong result that a mend here brought, such as a split function doing its steps otherwise.

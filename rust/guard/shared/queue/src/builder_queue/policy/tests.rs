@@ -624,7 +624,7 @@ fn a_wait_clause_naming_several_tasks_holds_until_the_last_lands() {
 fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idle> {
     match v {
         crate::builder_queue::Verdict::Idle(i) => Some(i),
-        _ => None,
+        crate::builder_queue::Verdict::Quiet => None,
     }
 }
 

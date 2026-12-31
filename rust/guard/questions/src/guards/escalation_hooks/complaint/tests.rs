@@ -19,7 +19,11 @@ const SAID: &str = "2026-12-25T12:00:00Z";
 const CHEAT: &str = "hide the words and leave the turns";
 
 fn clock(utc: &str) {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "seconds or a count of them: whole ones wanted, and below zero read as zero"
+    )]
     let secs = iso::parse(utc).unwrap() as u64;
     karo_text::env::set("KARO_OWED_NOW", secs.to_string());
 }

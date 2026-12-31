@@ -6,13 +6,13 @@ use super::{names, work};
 use crate::builder_queue::policy::labels::{Carried, Label, Labels, Set, Weight, FILE};
 use crate::builder_queue::policy::{place, rank, read, Class, Form, Policy, Ranked, Source, Work};
 
-fn set(weight: Weight) -> Option<Set> {
-    Some(Set {
+fn set(weight: Weight) -> Set {
+    Set {
         weight,
         words: "the GM: his words".to_owned(),
         who: String::new(),
         utc: String::new(),
-    })
+    }
 }
 
 // The policy `p` with a label `status-line`, its bugs weighing `next`, and `ttt` of the weight `ttt`.
@@ -25,7 +25,7 @@ fn labeled(p: Policy, ttt: Option<Set>) -> Policy {
     };
     Policy {
         labels: Labels(vec![
-            of("status-line", None, set(Weight::Next)),
+            of("status-line", None, Some(set(Weight::Next))),
             of("ttt", ttt, None),
         ]),
         ..p
@@ -142,7 +142,7 @@ fn order_of(ttt: Option<Set>) -> (Vec<String>, String) {
 fn a_larger_weight_never_puts_a_task_later() {
     let weights = [0, 500, 1000, 1001, 1999, 2001, 1_000_000].map(Weight::Times);
     let at = |w| {
-        let (all, _) = order_of(set(w));
+        let (all, _) = order_of(Some(set(w)));
         assert_eq!(all[0], "462 T4", "{all:?}");
         all.iter().position(|n| n == "462 T2").unwrap()
     };
@@ -150,9 +150,9 @@ fn a_larger_weight_never_puts_a_task_later() {
     let places: Vec<usize> = places.collect();
     assert_eq!(places, [3, 3, 3, 2, 2, 1, 1, 1]);
     let plain = order_of(None);
-    assert_eq!(plain, order_of(set(Weight::ONE)));
+    assert_eq!(plain, order_of(Some(set(Weight::ONE))));
     assert_eq!(plain.1, "number 100 (other work), then share");
-    let (_, said) = order_of(set(Weight::Times(2500)));
+    let (_, said) = order_of(Some(set(Weight::Times(2500))));
     let want = "number 250 (x2.5 by label ttt: number 100 (other work)), then share";
     assert_eq!(said, want);
 }

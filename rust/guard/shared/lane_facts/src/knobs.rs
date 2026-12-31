@@ -109,6 +109,7 @@ pub fn number(common: &Path, name: &str, unread: f64) -> f64 {
 }
 
 // The count the knob `name` records, `unread` where the record does not read.
+#[must_use]
 pub fn count(common: &Path, name: &str, unread: usize) -> usize {
     let state = value(&clone_of(common), name).ok();
     state.and_then(|v| v.parse().ok()).unwrap_or(unread)

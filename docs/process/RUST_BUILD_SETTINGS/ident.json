@@ -11,7 +11,8 @@
     {
       "kind": "event",
       "case": "the Rust toolchain moves, or a build setting or a lint level is proposed for change"
-    }
+    },
+    {"kind": "looks", "task": "S3327", "rule": "few_lints_allowed", "figures": {"works": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "exceptions without a reason ([0-9.]+)", "above": 0, "before": 6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "reverts of S3327 ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "guard crates on the full rules ([0-9.]+)", "below": 24, "clock": false}}}
   ],
   "enforcement": [
     {

@@ -76,6 +76,7 @@ pub fn reading(common: &Path) -> Rc<karo_lane::lane_wake::Reading> {
 // Whether the knob `name` reads `word` in the switch record that the repository whose git common directory is `common` reads
 // ([`karo_lane_facts::knobs::clone_of`]); false where it cannot be read. Kept a ranking, since one ranking asks for a knob many
 // times, each a read of the record.
+#[must_use]
 pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
     let clone = kept("switch home", common, || {
         karo_lane_facts::knobs::clone_of(common)

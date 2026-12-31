@@ -306,7 +306,7 @@ fn a_tree_made_by_hand_answers_as_the_real_one_does() {
         // the repository's list has no such tree, and it goes with its directory
         std::fs::remove_dir_all(by).unwrap();
         told.push((
-            git(at, &["worktree", "list"], "").1.lines().count() as i32,
+            i32::try_from(git(at, &["worktree", "list"], "").1.lines().count()).unwrap(),
             String::new(),
         ));
         told

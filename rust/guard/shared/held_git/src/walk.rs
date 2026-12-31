@@ -219,7 +219,7 @@ impl Repo {
             if !left.insert(&c.id) {
                 continue;
             }
-            let alike = |p: &&Commit| self.between(Some(p), c, specs).is_empty();
+            let alike = |p: &&Commit| Self::between(Some(p), c, specs).is_empty();
             let mut parents: Vec<&Commit> =
                 c.parents.iter().filter_map(|p| self.commit_of(p)).collect();
             if w.has("--first-parent") {
@@ -233,10 +233,10 @@ impl Repo {
             // with `--full-history` a merge is named where any one parent holds the paths otherwise, and every parent is followed
             let full = w.has("--full-history");
             let differs = same.is_none() || (full && !parents.iter().all(alike));
-            let shows = differs && !(bare && self.between(None, c, specs).is_empty());
+            let shows = differs && !(bare && Self::between(None, c, specs).is_empty());
             let joins = c.parents.len() > 1;
             let root = c.parents.is_empty() || !w.has("--max-parents=0");
-            if root && shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins) {
+            if root && shows && !(w.has("--no-merges") && joins) && (joins || !w.has("--merges")) {
                 out.push(c);
             }
             // where a parent holds the paths as they are, git follows that one alone
@@ -247,7 +247,7 @@ impl Repo {
     }
 
     // The files `c` changes on `parent` under `specs`, or everywhere where none is named, a moved one by its new path.
-    pub fn between(&self, parent: Option<&Commit>, c: &Commit, specs: &[String]) -> Vec<String> {
+    pub fn between(parent: Option<&Commit>, c: &Commit, specs: &[String]) -> Vec<String> {
         let was = parent.map_or_else(Tree::new, |p| p.tree.clone());
         let found = changes(&was, &c.tree, specs.is_empty())
             .into_iter()

@@ -315,14 +315,14 @@ fn python(lang: &str, body: &str, calls: bool) -> String {
         } else if word(c) {
             let len = word_len(rest);
             let (name, after) = rest.split_at(len);
-            if !DECLARES.contains(&name) {
+            if DECLARES.contains(&name) {
+                at += rest.len() - after.trim_start().len();
+            } else {
                 let call = calls
                     .then(|| called(lang, name, after).or_else(|| changed(lang, &out, name, after)))
                     .flatten();
                 out.push_str(call.as_deref().unwrap_or(name));
                 at += len;
-            } else {
-                at += rest.len() - after.trim_start().len();
             }
         } else if perl && matches!(c, '$' | '@') {
             // a name behind its sigil is a variable, whatever it spells

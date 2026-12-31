@@ -58,7 +58,7 @@ impl Reader<'_, '_> {
             .loops
             .iter()
             .filter(|l| l.scope.0 <= at && at < l.scope.1 && l.targets.contains(&text))
-            .last();
+            .next_back();
         if let Some(held) = held {
             return self.turned(held, text, depth);
         }

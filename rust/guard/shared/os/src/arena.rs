@@ -81,10 +81,6 @@ pub fn trim() -> bool {
 
 // Called before a wait: this process's freed memory given back where [`SLACK`] or more of it is still resident; true where it was.
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back
-#[expect(
-    clippy::must_use_candidate,
-    reason = "called for its effect, whether it trimmed of no use to its caller"
-)]
 pub fn settle() -> bool {
     let resident = anonymous(&std::fs::read_to_string("/proc/self/statm").unwrap_or_default());
     if resident < FLOOR {

@@ -368,7 +368,7 @@ pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passe
     };
     let at = |w: &Work| match w.source {
         Source::Repair(_) => None,
-        _ => place(run, w),
+        Source::Unlisted(_) => place(run, w),
     };
     let end = pick
         .and_then(at)
@@ -576,7 +576,7 @@ pub fn taken_said(taken: &[String]) -> Vec<String> {
 pub fn runner_name(w: &Work) -> String {
     match &w.source {
         Source::Repair(id) => format!("{} (repair {id})", w.name()),
-        _ => w.name(),
+        Source::Unlisted(_) => w.name(),
     }
 }
 

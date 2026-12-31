@@ -483,28 +483,14 @@ fn form_tier(form: Form, holds: usize) -> (usize, String) {
     }
 }
 
-// The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
-fn rank_of(
-    p: &Policy,
-    mut w: Work,
-    (held, newest): (&BTreeMap<String, usize>, usize),
-    prefer: &str,
-) -> Ranked {
-    let label = p.labels.heaviest(&w.labels);
-    let next = label.as_ref().filter(|(_, w)| *w == labels::Weight::Next);
-    w.next = next.map(|(l, _)| l.clone());
-    // a feature's own perf tasks are never under the line where its form is `first`: the form outranks both classes
-    let first = p.form(&w.key) == Form::First;
-    let small = w.perf
-        && !first
-        && w.benefit
-            .as_ref()
-            .is_some_and(|(m, _)| benefit::under_line(*m));
+// The slot of `w` above the number and the class it ranks by there, none where no slot and no class of the record takes it. `first` says its
+// feature's form is, and `small` that it is a perf task under the line.
+fn slot(p: &Policy, w: &Work, first: bool, small: bool) -> Option<(usize, Class)> {
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
     // the slots: detection 0, blocking 1, a label that weighs `next` 2, a feature `first` 3 (its measurements among its tasks), a measurement 4
     // where the record names the class; the record's classes at 2i + 5 for its i-th, so every other slot stands empty and the one after bugfix's can hold a
     // perf task under the line
-    let class = if w.detection {
+    if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
@@ -529,12 +515,61 @@ fn rank_of(
                     None => (2 * perf + 5, Class::Perf),
                 })
             })
+    }
+}
+
+// Why a work ranks where it does, said long and short: an `owed` repair before all, then its `class`'s slot, its number where that alone
+// places it (`ranked_so`), or its feature's form (`said`).
+fn reasons(
+    w: &Work,
+    (owed, class): (Option<&str>, Option<(usize, Class)>),
+    (worth, said): (&str, String),
+    ranked_so: bool,
+) -> (String, String) {
+    let class_word = |c: Class| match &w.next {
+        Some(label) if c == Class::Next => format!("label {label}, its weight next,"),
+        _ => format!("class {}{worth}", c.word()),
     };
-    let form = p.form(&w.key);
-    let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
-    // the number, where the record names no class: of all work that no slot above the classes takes, and of a feature `first`'s own
-    let number = p
-        .points
+    match (owed, class) {
+        (Some(id), _) => (
+            format!(
+                "an owed repair ({id}) of the lane, its batch's critical path, first of all, then feature {} ({said})",
+                w.key
+            ),
+            format!("an owed repair ({id}) first of all, then {said}"),
+        ),
+        (None, Some((_, Class::First))) => (
+            format!("feature {} {said}{worth}", w.key),
+            format!("first: ahead of every class{worth}"),
+        ),
+        (None, Some((_, c))) => (
+            format!(
+                "{} first, then feature {} ({said})",
+                class_word(c),
+                w.key
+            ),
+            format!("{} first, then {said}", class_word(c)),
+        ),
+        (None, None) if ranked_so => {
+            let number = worth.trim_start_matches(", ");
+            (
+                format!("{number}, then feature {} ({said})", w.key),
+                format!("{number}, then {said}"),
+            )
+        }
+        (None, None) => (format!("feature {} ({said})", w.key), said),
+    }
+}
+
+// The number of `w` and how it is said, where the record names no class: of all work that no slot above the classes takes, and of a
+// feature `first`'s own, by the form's `tier`, its age behind `newest` and its `label`'s weight.
+fn numbered(
+    p: &Policy,
+    w: &Work,
+    (class, tier, newest): (Option<(usize, Class)>, usize, usize),
+    label: Option<&(String, labels::Weight)>,
+) -> Option<(u64, String)> {
+    p.points
         .as_ref()
         .filter(|_| matches!(class, None | Some((_, Class::First))))
         .map(|points| {
@@ -543,11 +578,35 @@ fn rank_of(
                 .worth
                 .of_form(tier)
                 .number(points, behind.min().map_or(0, |n| newest - n));
-            match &label {
+            match label {
                 Some((name, labels::Weight::Times(by))) => place::weighed(number, name, *by),
                 _ => number,
             }
-        });
+        })
+}
+
+// The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
+fn rank_of(
+    p: &Policy,
+    mut w: Work,
+    (held, newest): (&BTreeMap<String, usize>, usize),
+    prefer: &str,
+) -> Ranked {
+    let label = p.labels.heaviest(&w.labels);
+    let next = label.as_ref().filter(|(_, w)| *w == labels::Weight::Next);
+    w.next = next.map(|(l, _)| l.clone());
+    // a feature's own perf tasks are never under the line where its form is `first`: the form outranks both classes
+    let first = p.form(&w.key) == Form::First;
+    let small = w.perf
+        && !first
+        && w.benefit
+            .as_ref()
+            .is_some_and(|(m, _)| benefit::under_line(*m));
+    let at = |c: Class| p.classes.iter().position(|x| *x == c);
+    let class = slot(p, &w, first, small);
+    let form = p.form(&w.key);
+    let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
+    let number = numbered(p, &w, (class, tier, newest), label.as_ref());
     // whether the number alone places it, no slot above; its class is then a label for the readers that ask what the work is
     let ranked_so = number.is_some() && class.is_none();
     let kind = if w.perf || w.worth.kind == place::Kind::Saving {
@@ -584,41 +643,9 @@ fn rank_of(
     // an owed repair or fix-up of the lane ranks first of all, its task's class kept beside it
     let owed = match &w.source {
         Source::Repair(id) => Some(id.as_str()),
-        _ => None,
+        Source::Unlisted(_) => None,
     };
-    let class_word = |c: Class| match &w.next {
-        Some(label) if c == Class::Next => format!("label {label}, its weight next,"),
-        _ => format!("class {}{worth}", c.word()),
-    };
-    let (why, short) = match (owed, class) {
-        (Some(id), _) => (
-            format!(
-                "an owed repair ({id}) of the lane, its batch's critical path, first of all, then feature {} ({said})",
-                w.key
-            ),
-            format!("an owed repair ({id}) first of all, then {said}"),
-        ),
-        (None, Some((_, Class::First))) => (
-            format!("feature {} {said}{worth}", w.key),
-            format!("first: ahead of every class{worth}"),
-        ),
-        (None, Some((_, c))) => (
-            format!(
-                "{} first, then feature {} ({said})",
-                class_word(c),
-                w.key
-            ),
-            format!("{} first, then {said}", class_word(c)),
-        ),
-        (None, None) if ranked_so => {
-            let number = worth.trim_start_matches(", ");
-            (
-                format!("{number}, then feature {} ({said})", w.key),
-                format!("{number}, then {said}"),
-            )
-        }
-        (None, None) => (format!("feature {} ({said})", w.key), said),
-    };
+    let (why, short) = reasons(&w, (owed, class), (&worth, said), ranked_so);
     Ranked {
         class: class.map(|(_, c)| c).or(kind.filter(|_| ranked_so)),
         form,

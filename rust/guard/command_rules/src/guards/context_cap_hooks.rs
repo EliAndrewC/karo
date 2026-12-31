@@ -147,6 +147,48 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     answer(event, session, &here, &|k| std::env::var(k).ok())
 }
 
+// The answer to a builder's split or spawn of a claims agent, logged by `log`.
+fn answer_split(split: Split, log: &dyn Fn(&str, &str, &str)) -> Vec<Answer> {
+    match split {
+        Split::Refused(kind) => {
+            log("blocked", &kind, "builder-split");
+            vec![Answer::Refuse(split::refusal(&kind))]
+        }
+        Split::Spawned(kind) => {
+            log("blocked", &kind, "builder-spawn");
+            vec![Answer::Refuse(split::spawn_refusal(&kind))]
+        }
+        Split::Escaped(why) => {
+            log("escaped", &why, "split-ok");
+            Vec::new()
+        }
+        Split::NoReason(text) => {
+            log("blocked", "SPLIT_OK with no reason", "SPLIT_OK-no-reason");
+            vec![Answer::Refuse(text)]
+        }
+    }
+}
+
+// A call let through, `kind` of `rule` logged with `detail` by `log`.
+fn passed(log: &dyn Fn(&str, &str, &str), kind: &str, detail: &str, rule: &str) -> Vec<Answer> {
+    log(kind, detail, rule);
+    Vec::new()
+}
+
+// The refusal to resume the builder `agent`, `stale` past its cap or its task landed, logged by `log`.
+fn refused_resume(
+    (agent, stale, handoff): (&str, &Stale, &Path),
+    cap: u64,
+    log: &dyn Fn(&str, &str, &str),
+) -> Vec<Answer> {
+    let (detail, rule) = match stale {
+        Stale::PastCap(n) => (format!("resume {agent}: {n} tokens"), "resume-past-cap"),
+        Stale::Landed(t) => (format!("resume {agent}: {t} landed"), "resume-landed"),
+    };
+    log("blocked", &detail, rule);
+    vec![Answer::Refuse(resume_refusal(agent, stale, cap, handoff))]
+}
+
 // The answers to one call, its environment read through `env`, and each firing recorded.
 fn answer(
     event: &Event,
@@ -161,14 +203,8 @@ fn answer(
     let cap = karo_lane_facts::knobs::context_cap_at(here);
     match judge(&event.input, here, env, cap, &clone) {
         None => Vec::new(),
-        Some(Said::Handoff(path)) => {
-            log("passed", &path, "handoff");
-            Vec::new()
-        }
-        Some(Said::Escaped(why)) => {
-            log("escaped", &why, "context-ok");
-            Vec::new()
-        }
+        Some(Said::Handoff(path)) => passed(&log, "passed", &path, "handoff"),
+        Some(Said::Escaped(why)) => passed(&log, "escaped", &why, "context-ok"),
         Some(Said::NoReason(text)) => {
             log(
                 "blocked",
@@ -186,10 +222,7 @@ fn answer(
             log("blocked", &format!("{agent}: {tokens} tokens"), "past-cap");
             vec![Answer::Refuse(refusal(tokens, cap, &handoff, code))]
         }
-        Some(Said::Band(what)) => {
-            log("passed", &what, "wrap-up");
-            Vec::new()
-        }
+        Some(Said::Band(what)) => passed(&log, "passed", &what, "wrap-up"),
         Some(Said::BandRefused {
             agent,
             tokens,
@@ -203,22 +236,7 @@ fn answer(
             );
             vec![Answer::Refuse(band_refusal((tokens, cap), &handoff, &what))]
         }
-        Some(Said::Split(Split::Refused(kind))) => {
-            log("blocked", &kind, "builder-split");
-            vec![Answer::Refuse(split::refusal(&kind))]
-        }
-        Some(Said::Split(Split::Spawned(kind))) => {
-            log("blocked", &kind, "builder-spawn");
-            vec![Answer::Refuse(split::spawn_refusal(&kind))]
-        }
-        Some(Said::Split(Split::Escaped(why))) => {
-            log("escaped", &why, "split-ok");
-            Vec::new()
-        }
-        Some(Said::Split(Split::NoReason(text))) => {
-            log("blocked", "SPLIT_OK with no reason", "SPLIT_OK-no-reason");
-            vec![Answer::Refuse(text)]
-        }
+        Some(Said::Split(split)) => answer_split(split, &log),
         Some(Said::Unedited(look)) => {
             let mut said = vec![unedited::marked(&look.mark)];
             if let Some(tree) = &look.bare {
@@ -228,40 +246,20 @@ fn answer(
             }
             said
         }
-        Some(Said::Permitted(why)) => {
-            log("escaped", &why, "context-ok-permit");
-            Vec::new()
-        }
+        Some(Said::Permitted(why)) => passed(&log, "escaped", &why, "context-ok-permit"),
         Some(Said::ResumeNoTask(agent)) => {
-            log(
-                "passed",
-                &format!("resume, no task: {agent}"),
-                "resume-no-task",
-            );
-            Vec::new()
+            let detail = format!("resume, no task: {agent}");
+            passed(&log, "passed", &detail, "resume-no-task")
         }
         Some(Said::ResumeNoMeta(agent)) => {
-            log(
-                "passed",
-                &format!("resume, no meta file: {agent}"),
-                "resume-no-meta",
-            );
-            Vec::new()
+            let detail = format!("resume, no meta file: {agent}");
+            passed(&log, "passed", &detail, "resume-no-meta")
         }
         Some(Said::Resume {
             agent,
             stale,
             handoff,
-        }) => {
-            let (detail, rule) = match &stale {
-                Stale::PastCap(n) => (format!("resume {agent}: {n} tokens"), "resume-past-cap"),
-                Stale::Landed(t) => (format!("resume {agent}: {t} landed"), "resume-landed"),
-            };
-            log("blocked", &detail, rule);
-            vec![Answer::Refuse(resume_refusal(
-                &agent, &stale, cap, &handoff,
-            ))]
-        }
+        }) => refused_resume((&agent, &stale, &handoff), cap, &log),
     }
 }
 

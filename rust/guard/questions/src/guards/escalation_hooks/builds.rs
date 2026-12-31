@@ -16,8 +16,8 @@ pub(crate) fn matched(pattern: &Lazy, texts: &[&str]) {
     }
 }
 
-#[test]
-fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
+// The patterns of an ask and of what negates, excepts or measures it.
+fn words_of_an_ask() {
     matched(&super::FENCE, &["```\nx\n```"]);
     matched(&super::CODE, &["a `b` c"]);
     matched(&super::QUOTED, &["a \"b\"", "a \u{201c}b\u{201d}"]);
@@ -84,6 +84,10 @@ fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
     matched(&super::MEASURED, &["minutes of ", "spent "]);
     matched(&super::SENTENCE_START, &["", "Done. ", "| "]);
     matched(&super::NAME_OF, &["** is", " was", " were"]);
+}
+
+// The patterns of a kind, a list, a figure set apart and a question reported.
+fn words_of_a_list() {
     matched(
         &super::KIND,
         &[
@@ -140,6 +144,10 @@ fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
         ],
     );
     matched(&super::ITEM, &["- a", "* a", "1. a", "12) a", "\u{663}. a"]);
+}
+
+// The patterns of a checklist, a message cut off and an offer.
+fn words_of_an_offer() {
     matched(
         &super::CHECKLIST,
         &[
@@ -192,6 +200,13 @@ fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
     );
     matched(&super::SAY_IF, &["Say if it helps", "Done. Say if not"]);
     matched(&super::ADDRESSED, &["you", "your", "I"]);
+}
+
+#[test]
+fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
+    words_of_an_ask();
+    words_of_a_list();
+    words_of_an_offer();
 }
 
 // The two letters beyond ASCII that `(?i)` reads as ASCII ones pass a word check, as the pattern would match them.

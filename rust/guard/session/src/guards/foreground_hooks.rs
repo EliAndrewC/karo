@@ -83,7 +83,7 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         // most calls end in the turn, and their end asks nothing here
         let held = event.name == "PostToolUse" && bash && kept::held(&event.input);
         if let Some(clone) = clone.filter(|c| held && coordinating(&event.input, c)) {
-            let now = karo_os::iso::now() as i64;
+            let now = i64::try_from(karo_os::iso::now_secs()).unwrap_or(i64::MAX);
             kept::moved(&common_of(clone), &event.input, now);
         }
         return ended_jobs(event, clone);
@@ -94,7 +94,10 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let Some(clone) = clone.filter(|c| coordinating(&event.input, c)) else {
         return Vec::new();
     };
-    let (common, now) = (common_of(clone), karo_os::iso::now() as i64);
+    let (common, now) = (
+        common_of(clone),
+        i64::try_from(karo_os::iso::now_secs()).unwrap_or(i64::MAX),
+    );
     let cmd = field(input, "command");
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("foreground", kind, detail, rule, &event.input, session);

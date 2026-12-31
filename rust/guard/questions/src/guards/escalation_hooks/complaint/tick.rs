@@ -29,7 +29,11 @@ const LEFT: u64 = 172_800;
 const WEEK: u64 = 604_800;
 
 fn secs(utc: &str) -> u64 {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "seconds or a count of them: whole ones wanted, and below zero read as zero"
+    )]
     let at = karo_os::iso::parse(utc).unwrap_or(0.0) as u64;
     at
 }
@@ -59,7 +63,11 @@ fn take(clone: &Path, id: usize, row: &Value) -> Result<(), String> {
     let (live, now) = (field(row, "live"), now());
     let numbers = list(row, "numbers");
     let hours = numbers.iter().filter_map(|n| n["hours"].as_f64());
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "seconds or a count of them: whole ones wanted, and below zero read as zero"
+    )]
     let most = (hours.fold(0.0, f64::max) * 3600.0) as u64;
     if now < secs(live) + most {
         return Ok(());

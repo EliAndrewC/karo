@@ -195,7 +195,7 @@ fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
         put(&git.join("builder-pool.log"), &line);
     };
     // just briefed, its builder is being started
-    let now = karo_os::iso::utc(karo_os::iso::now() as u64);
+    let now = karo_os::iso::utc(karo_os::iso::now_secs());
     brief(&now, "");
     assert!(names(&ranked(&clone, "").work).is_empty());
     brief("2026-12-27T01:00:01Z", "");

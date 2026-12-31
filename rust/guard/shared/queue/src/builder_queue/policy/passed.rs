@@ -220,7 +220,7 @@ pub(super) fn unlisted_aside(work: &mut Vec<super::Work>) -> Vec<Unsized> {
     work.retain(|w| {
         let why = match w.source {
             super::Source::Unlisted(_) => command_refusal(&w.command),
-            _ => None,
+            super::Source::Repair(_) => None,
         };
         let kept = why.is_none();
         out.extend(why.map(|why| Unsized {
