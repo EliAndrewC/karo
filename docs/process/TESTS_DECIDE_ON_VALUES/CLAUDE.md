@@ -13,6 +13,9 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
   (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
+- `slow_new_test_named`: a builder's own green test run names each test that their change adds and that takes 10 ms or more, by its bar: its time in that
+  run, then the least of up to three alone. From 500 ms the run is red, `make rust-test` as `make builder-checks`, and no green of the crate is kept. Neither: a test of an `e2e` module, and one with a row in the lists
+  that gives its reason.
 - `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case
   and not a sweep, two directions and not four, one axis of a table and not the product.
 - `property_still_proved`: the smaller form drops size and repetition, never what the test asserts.
@@ -21,4 +24,4 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-No check holds the first rule outside a described world, or those from the fourth on; whoever writes or reviews the test does. No escape for any rule.
+No check holds the first rule outside a described world, `slow_test_rewritten` for a test that already stood, or those from `cheaper_form_sought` on; whoever writes or reviews the test does. No escape for any rule.

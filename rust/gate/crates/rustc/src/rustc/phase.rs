@@ -239,7 +239,7 @@ pub(super) fn wrote<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None, None),
+        (None, None, None, &[]),
         &Compiled::default(),
     );
 }
@@ -295,7 +295,7 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None, None),
+        (None, None, None, &[]),
         compiled,
     );
 }
@@ -318,6 +318,15 @@ pub(super) fn wrote_lint(
     wrote_with(world, "lint", (began, code), fields);
 }
 
+// What a test run's line says of it: the record, the kept output and the starts of git that `wrote_alive` names, and its new tests of 100 ms or
+// more (`new_slow.rs`).
+type Tested<'a> = (
+    Option<&'a Path>,
+    Option<&'a Path>,
+    Option<usize>,
+    &'a [String],
+);
+
 // `wrote`, naming the record of a test run caught past its bound (`alive`, `alive.rs`) and the kept output of a red one (`failed`,
 // `failed.rs`) where there is one, and how many real `git` its tests started where they were counted (`git_starts.rs`).
 pub(super) fn wrote_alive<P: AsRef<Path>>(
@@ -325,7 +334,7 @@ pub(super) fn wrote_alive<P: AsRef<Path>>(
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    ran: (Option<&Path>, Option<&Path>, Option<usize>),
+    ran: Tested,
 ) {
     write(
         world,
@@ -391,7 +400,7 @@ fn write<P: AsRef<Path>>(
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    (alive, failed, git): (Option<&Path>, Option<&Path>, Option<usize>),
+    (alive, failed, git, slow): Tested,
     compiled: &Compiled,
 ) {
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
@@ -421,6 +430,9 @@ fn write<P: AsRef<Path>>(
     }
     if let Some(git) = git {
         row.insert("git_starts".into(), json!(git));
+    }
+    if !slow.is_empty() {
+        row.insert("slow_new".into(), json!(slow));
     }
     compiled.write(&mut row);
     if let Some(cpu) = spent::since(began) {

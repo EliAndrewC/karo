@@ -46,6 +46,7 @@ mod lint;
 mod listed;
 mod manifests;
 mod named;
+mod new_slow;
 mod nice;
 mod once;
 mod only;
@@ -343,7 +344,7 @@ fn stepped(
             step,
             &[manifest],
             (began, done.code),
-            (caught.as_deref(), failed.as_deref(), starts),
+            (caught.as_deref(), failed.as_deref(), starts, &[]),
         );
     }
     done

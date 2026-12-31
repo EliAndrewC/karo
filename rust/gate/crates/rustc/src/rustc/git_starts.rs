@@ -34,7 +34,7 @@ use crate::Reply;
 // The variable that names the file, as `karo_os`'s test build reads it.
 pub(super) const TO: &str = "KARO_GIT_STARTS";
 // The make goals of a builder's own run.
-const BUILDERS: [&str; 2] = ["builder-checks", "rust-test"];
+pub(super) const BUILDERS: [&str; 2] = ["builder-checks", "rust-test"];
 // What opens promotion's line of a crate past its number; its JSON record follows.
 const SAID: &str = "rust-checks: GIT TESTS ";
 // The flag of `rust test-times` that asks for the list's rows.

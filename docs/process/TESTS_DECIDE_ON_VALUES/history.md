@@ -87,3 +87,19 @@
 - **Rejected**: the recipe test by `make -n` alone: nothing would then show a coverage run following the tests.
 - **Measurements**: `measurements/2026-12-31/s3073-lane-tier-rest/results.md` - 618 to 28 git starts a run, 11.7 to 8.3 processor seconds.
 - **Reopens**: a test of the crate on the real git outside `e2e`, or an order of the git in memory's that git's own does not give.
+
+## A slow new test is named to its builder (2026-12-31, S1638, `slow_new_test_named`)
+
+- **Weighed**: a further attempt after 491 T24, not enough because nothing enforced its bars: S2345 found a test of 5.7 s added two days after they were
+  met, and 122 of the 1,323 unit tests added since 2026-12-28 take 100 ms or more. **The cause**: whoever writes a test is not shown its
+  time. The later mends of slow tests (491 D1, T37 and T58, S2313, S2314, S2324, S2333 to S2457) took on tests that stood. At the builder's own run, at promotion, or at validation; and
+  named, or refused.
+- **Taken**: `slow_new_test_named`, at the builder's own run. A slow test breaks nothing, so by RN-213 it would wait for a later stage, but each run of its crate
+  pays for it from then on, which is that note's exception, and later nobody is writing it (S2428). By RN-242 its cost was weighed: no build
+  and no whole run more, about 0.8% of builders' test time by a GUESS of four runs a test.
+- **Taken**: red from 500 ms, named below it: at a load of 60 to 80 the least of three passed that for 3 of 507 sound tests, and the 31 new ones past it hold 65% of the time.
+- **Rejected**: a refusal at 100 ms: under that load 142 of the 507 would have been stopped.
+- **Rejected**: naming alone, as first planned: the GM asked on 2026-12-16 for the smart thing "in an enforced way", and a line on a green run can be passed over.
+- **Rejected**: the third bar of RN-201, 1 ms: he wanted it weighed and not added then.
+- **Measurements**: `measurements/2026-12-31/new-slow-tests/results.md`.
+- **Reopens**: over half of the tests it named at 100 ms still that slow in their task's last run, or two sound tests refused in a week. Answers RN-195. Answers RN-223.

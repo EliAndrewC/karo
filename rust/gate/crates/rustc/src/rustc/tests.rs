@@ -58,6 +58,7 @@ mod lint_rewrite;
 mod lint_undo;
 mod lint_wide;
 mod named;
+mod new_slow;
 mod nice;
 mod ninth;
 mod only;

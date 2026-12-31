@@ -26,8 +26,14 @@ decisions they checked take microseconds once what `git` said is a value.
   GM's ruling.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.
   - The named lists are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
-  - Whether slow tests should run at a later stage is held for the GM's ruling, and whether a check should time a test as it is
-    written is the process reviewer's to weigh. Until then a new slow test is found only by timing them all again.
+  - Whether slow tests should run at a later stage is held for the GM's ruling.
+- `slow_new_test_named`: with the rule in writing alone, 122 of the 1,323 unit tests that three days added took 100 ms or more, 81% of the time of them
+  all (measured 2026-12-31). The one who writes a test can still rewrite it, and each run of its crate pays for it afterward.
+  - The GM asked for the smart thing by default and "in an enforced way" (2026-12-16). It is not refused at the bars themselves, because a time moves with the
+    load: at a load of 60 to 80, 142 of 507 sound tests passed 100 ms, and 3 passed 500 ms. The new tests from there up held 65% of the time.
+  - A row with its reason lets a test by at any time: he allows for "extremely special circumstances" (2026-12-21).
+  - Promotion says nothing: nobody is writing a test there.
+  - Where it falls short: a test that a macro writes, one run through `cargo test`, and one that bears the name of a test the change removes.
 - **`shell_suite_real`: a mock hides the fault that only the real program shows**, and its price is fair where it is paid only when called for.
 - **`heavy_test_one_off`: memory is shared by every tree**, so one heavy test can end another builder's work, which a slow one cannot. Nothing
   refuses such a test; `BUILDER_MEMORY_WARNED.warned_at_next_call` tells a builder of its own only as it runs.

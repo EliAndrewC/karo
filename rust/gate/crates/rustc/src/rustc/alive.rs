@@ -221,16 +221,21 @@ pub(super) fn slow(
 // PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const SLOWEST: usize = 3;
 
-// The `SLOW` line naming the slowest of a run's per-test `lines` (`split`) in full, slowest first; none where it printed none.
-pub(super) fn slowest(lines: &[String]) -> String {
-    let mut timed: Vec<(f64, &str)> = lines
+// The seconds and the name of each of a run's per-test `lines` (`split`) that has a time.
+pub(super) fn timed(lines: &[String]) -> Vec<(f64, &str)> {
+    lines
         .iter()
         .filter_map(|l| {
             let (head, time) = l.rsplit_once(" <")?;
             let name = head.strip_prefix("test ")?.split(" ... ").next()?;
             Some((time.strip_suffix("s>")?.parse().ok()?, name))
         })
-        .collect();
+        .collect()
+}
+
+// The `SLOW` line naming the slowest of a run's per-test `lines` (`split`) in full, slowest first; none where it printed none.
+pub(super) fn slowest(lines: &[String]) -> String {
+    let mut timed = timed(lines);
     if timed.is_empty() {
         return String::new();
     }

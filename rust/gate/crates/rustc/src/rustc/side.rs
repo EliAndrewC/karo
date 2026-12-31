@@ -25,7 +25,8 @@ use super::cover::{next, package_name, side_by_side};
 use super::kept::Verdict;
 use super::once::{self, Built, Part};
 use super::{
-    again, alive, family, git_starts, leak_checked, only, own, run_seen, tests_tmp, Ran, World,
+    again, alive, family, git_starts, leak_checked, new_slow, only, own, run_seen, tests_tmp, Ran,
+    World,
 };
 
 // A crate's test run as the workers are given it: its manifest, its built test binaries and its tree-reading tests (`Verdict`'s `exes`
@@ -213,6 +214,29 @@ fn run_built(world: &World, job: &Job) -> Ran {
     run_told(world, job).0
 }
 
+// After a green run of a crate's test program, whose per-test lines are `tests`: the rest of the modules counted whole where only the tests a
+// builder's change reaches ran (`git_starts.rs`), then its new tests that are slow, named (`new_slow.rs`). `program` runs it again with the
+// words it is given, `slow` takes what the crate's line and its end need, and the file `git` keeps no start of the tests that are timed again.
+fn after_green(
+    world: &World,
+    manifest: &Path,
+    (git, tests): (&Path, &[String]),
+    program: &dyn Fn(&[String]) -> Ran,
+    slow: &mut new_slow::Slow,
+) -> String {
+    if !world.only_of(manifest).is_empty() && world.each.contains_key(manifest) {
+        let of = super::shown(world, manifest);
+        git_starts::others((&world.root, &of), git, tests, program);
+    }
+    let alone = |words: &[String]| {
+        let told = std::fs::read(git).unwrap_or_default();
+        let ran = program(words);
+        let _ = std::fs::write(git, told);
+        ran
+    };
+    new_slow::named(world, manifest, tests, &alone, slow)
+}
+
 // [`run_built`], and the real `git` its tests started, a line each (`git_starts.rs`).
 pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
     let (manifest, exes, readers) = (job.manifest.as_path(), &job.exes, &job.readers);
@@ -223,7 +247,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
     let _held = super::phase::opened(world, "test", &[manifest], began);
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
-    let mut caught = None;
+    let (mut caught, mut slow) = (None, new_slow::Slow::default());
     let told = karo_os::tempdir::TempDir::new("rust-git-starts");
     let git = told.path().join("git");
     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
@@ -279,15 +303,15 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
                 all.stderr.push_str(&alive::slowest(&tests));
             }
             caught = caught.take().or(got);
-            // the tests a builder's change reaches, their modules counted whole (`git_starts.rs`)
-            if ran.code == 0
-                && !world.only_of(manifest).is_empty()
-                && world.each.contains_key(manifest)
-            {
-                let of = super::shown(world, manifest);
-                git_starts::others((&world.root, &of), &git, &tests, &|words| {
-                    program(tmp, words).0
-                });
+            if ran.code == 0 {
+                let ask = |words: &[String]| program(tmp, words).0;
+                all.stderr.push_str(&after_green(
+                    world,
+                    manifest,
+                    (&git, &tests),
+                    &ask,
+                    &mut slow,
+                ));
             }
             all.stdout.push_str(&ran.stdout);
             if ran.code != 0 {
@@ -299,6 +323,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
         }
         all
     });
+    ran.code = ran.code.max(i32::from(slow.refused));
     let starts = std::fs::read_to_string(&git).unwrap_or_default();
     let git = git_starts::judged(world, manifest, &git, &mut ran);
     // a red run's output kept and named (`failed.rs`)
@@ -311,7 +336,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
         if old { "test-standing" } else { "test" },
         &[manifest],
         (began, ran.code),
-        (caught.as_deref(), failed.as_deref(), Some(git)),
+        (caught.as_deref(), failed.as_deref(), Some(git), &slow.high),
     );
     (ran, starts)
 }

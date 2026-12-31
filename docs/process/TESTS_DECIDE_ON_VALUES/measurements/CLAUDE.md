@@ -9,3 +9,5 @@
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/`.
 - The programs that two tests of `lane` start, before and after S2347:
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-child-programs/`.
+- The tests that three days added, each timed, and how many of those the check named were left slow:
+  `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/new-slow-tests/`.
