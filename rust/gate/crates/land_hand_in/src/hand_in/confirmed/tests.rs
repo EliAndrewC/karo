@@ -44,6 +44,11 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
             "fn first() {}\n",
         );
     }
+    put(
+        &root,
+        karo_project::build::FILE,
+        karo_project::testkit::BUILD,
+    );
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     write_executable(&root.join(WRITER), "#!/bin/sh\n");
     git(&root, &["add", "-A"]);
@@ -88,6 +93,39 @@ fn a_project_with_no_scripts_is_asked_for_its_green_by_the_running_build() {
     has(&why(&t01), "(none stands in this tree)");
     green(&t01, &[]);
     assert_eq!(why(&t01), "");
+}
+
+// Catches a project's code in a language that no setting knows handed in with the green of the checks that compile nothing, a repair's too,
+// and code of a known kind in no package.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn code_that_nothing_would_test_is_refused_whatever_green_stands() {
+    let (_dir, _root, t01, _t02) = world("confirmed-kinds");
+    let repair = || {
+        super::repair_refused(&t01, None)
+            .unwrap()
+            .unwrap_or_default()
+    };
+    put(&t01, "shop/till.py", "x = 1\n");
+    green(&t01, &[]);
+    has(&why(&t01), "nothing done: shop/till.py is of a kind");
+    has(&repair(), "nothing done: shop/till.py is of a kind");
+    std::fs::rename(t01.join("shop/till.py"), t01.join("shop/till.rs")).unwrap();
+    green(&t01, &[]);
+    has(&why(&t01), "shop/till.rs is code by [kinds]");
+    // another language's code in a package of cargo's, whose tests say nothing of it
+    std::fs::remove_file(t01.join("shop/till.rs")).unwrap();
+    let snakes = karo_project::testkit::BUILD.replace("[\".rs\"]", "[\".rs\", \".py\"]");
+    put(&t01, karo_project::build::FILE, &snakes);
+    put(&t01, "rust/one/src/till.py", "x = 1\n");
+    green(&t01, &["one"]);
+    has(&why(&t01), "rust/one/src/till.py is code by [kinds]");
+    std::fs::remove_file(t01.join("rust/one/src/till.py")).unwrap();
+    // a document, and a file of a known kind that is no code
+    put(&t01, "shop/till.toml", "x = 1\n");
+    put(&t01, "docs/plot.py", "x = 1\n");
+    green(&t01, &[]);
+    assert_eq!((why(&t01), repair()), (String::new(), String::new()));
 }
 
 #[test]

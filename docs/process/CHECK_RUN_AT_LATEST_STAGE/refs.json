@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/project/build.toml",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
     },
@@ -50,6 +54,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -68,6 +76,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/untested.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "scripts/gates/builder-green.sh",
@@ -104,6 +120,7 @@
   ],
   "named_by": [
     ".settings/knobs.json",
+    ".settings/project/build.toml",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
@@ -113,6 +130,7 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -127,6 +145,7 @@
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
@@ -177,13 +196,21 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/untested.rs",
+    "rust/gate/crates/rustc/src/rustc/untested.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+    "rust/guard/shared/project/src/build.rs",
+    "rust/guard/shared/project/src/build/tests.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": ".settings/project/build.toml"
+    },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "name": "rust/gate/crates/core/make-forms.json"
@@ -202,6 +229,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/builder-dependents-tests.md"
     },
     {
@@ -211,6 +242,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1260"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -254,7 +289,15 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2035"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S2092"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2186"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -294,6 +337,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "496 T35"
     },
     {
@@ -311,6 +358,14 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "525 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "532 T13"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "532 T35"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -434,7 +489,19 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/untested.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/guard/shared/project/src/build.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "532 T35"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -969,6 +1036,14 @@
       "name": "532 T10"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/f532-t35-kinds/kinds.py",
+      "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/f532-t35-kinds/kinds.py",
+      "name": "532 T35"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1095,6 +1170,10 @@
   ],
   "rules": [
     {
+      "file": ".settings/project/build.toml",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
       "file": "docs/instructions/builder/common.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
@@ -1117,6 +1196,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
@@ -1187,8 +1270,16 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
@@ -1279,8 +1370,24 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/untested.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/untested.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
       "file": "scripts/gates/builder-green.sh",

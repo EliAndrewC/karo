@@ -80,14 +80,26 @@ impl Listed {
 // checkout's or that checkout's coordinator's; none where none of them has it.
 //
 // # Errors
-// The file cannot be read, or is missing from a tree of this project.
-pub(crate) fn text(root: &Path, rel: &str) -> Result<Option<(PathBuf, String)>, String> {
+// The file cannot be read.
+pub(crate) fn kept(root: &Path, rel: &str) -> Result<Option<(PathBuf, String)>, String> {
     for top in std::iter::once(root.to_path_buf()).chain(super::trees(root)) {
         match std::fs::read_to_string(top.join(rel)) {
             Ok(text) => return Ok(Some((top, text))),
             Err(e) if e.kind() == ErrorKind::NotFound => {}
             Err(e) => return Err(format!("{} cannot be read: {e}", top.join(rel).display())),
         }
+    }
+    Ok(None)
+}
+
+// [`kept`], for a file that every tree of this project has.
+//
+// # Errors
+// The file cannot be read, or is missing from a tree of this project.
+pub(crate) fn text(root: &Path, rel: &str) -> Result<Option<(PathBuf, String)>, String> {
+    let found = kept(root, rel)?;
+    if found.is_some() {
+        return Ok(found);
     }
     super::settings::missing(root, rel).map_or(Ok(None), Err)
 }

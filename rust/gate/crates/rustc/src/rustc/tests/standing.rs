@@ -48,6 +48,9 @@ fn a_crate_picked_for_a_file_it_reads_is_tested_on_the_program_that_stands() {
     assert_eq!(ran(&world, from), ["b"]);
     let said = "rust-checks: test on rust/b: only files its tests read moved - all its tests passed on the test program that stands, nothing compiled: ";
     assert!(done.stdout.contains(said), "{}", done.stdout);
+    // the answer counts it with the one that was built
+    let told = "answer: test passed\trust/b\trust/a\nanswer: test done 2\n";
+    assert!(done.stdout.ends_with(told), "{}", done.stdout);
     // no green of it is kept, since the program is behind in `a`: a whole run builds it
     let from = calls(&world).len();
     let whole = world.map(|w| World { own: None, ..w });

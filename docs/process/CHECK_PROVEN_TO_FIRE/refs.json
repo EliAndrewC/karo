@@ -42,6 +42,8 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -242,6 +244,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
     {
       "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"

@@ -30,6 +30,10 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   green for exactly this tree, an open task's own file and a task filed since aside, and for the code of each crate the work changes. A batch's or a lane's repair is asked for its crates' green
   alone, a tree too old to keep greens for none. One that goes on after a stop is asked for the code edited since, and refused while the
   tree's last check is red over exactly what it holds. Instead: run the command the refusal names, hand in again. No escape.
+- `untested_code_refused`: a changed file of a kind that the project's `.settings/project/build.toml` does not know, and code that stands in no
+  package the tools test, is refused at the hand-in, and turns promotion's test run red; so is a whole test run that finds no package in a
+  project with code. Never passed as nothing to test. Instead: name the file's ending or folder there, under `code` or `other`, or put the
+  code in a package. No escape.
 - `documents_moved_keep_green`: where only documents under `specs/` or `docs/` changed while `make builder-checks` ran, the crates keep
   their green, and it asks the checks that compile nothing again by itself, three more times at most. Code or a setting that
   changed leaves no green.

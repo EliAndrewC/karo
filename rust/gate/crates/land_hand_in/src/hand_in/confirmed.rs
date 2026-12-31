@@ -19,6 +19,9 @@
 // A repair - a batch's fix-up, an integrate repair - is asked for its crates' green alone ([`repair_refused`]), which `make crate-checks`
 // keeps too: what reads the whole delta its own first pass asks, or the tiers.
 //
+// Before either, a file of a kind the project's `build.toml` does not know is refused, and code in no package ([`unknown`]): no green could
+// be of it.
+//
 // A tree whose base is older than the script keeps no greens, so it is asked for none: promotion tests its work whole. A project that holds
 // none of the tools' scripts is asked for its greens by those of the running build ([`script`]).
 
@@ -136,6 +139,17 @@ fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<Str
     crates
 }
 
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
+// Why the code `changed` may not go in whatever greens stand: nothing tests a file of a kind the project does not know, or code in no package.
+fn unknown(tree: &Path, changed: &[String]) -> Option<String> {
+    // the greens are of cargo's tests, so of Rust alone
+    let tested = |p: &str| p.ends_with(".rs") && !crates_of(tree, std::iter::once(p)).is_empty();
+    let why = karo_project::build::refused(tree, changed.iter().map(String::as_str), tested)?;
+    Some(format!(
+        "hand-in: refused - nothing done: {why}; then this again\n"
+    ))
+}
+
 fn untested(crates: &[String]) -> String {
     let crates = crates.join(" ");
     format!("hand-in: refused - nothing done: no green make builder-checks stands for {crates} as this tree holds it, and a hand-in tests nothing itself (516 T01) - run `make builder-checks CRATE=\"{crates}\"` to its green, then this again\n")
@@ -157,7 +171,11 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
         return Ok(None);
     };
     let (greens, now) = (greens(tree)?, kept_work::tree_of(tree, kept)?);
-    let crates = owed(tree, &code(tree, "HEAD", &now)?, &now, &greens);
+    let changed = code(tree, "HEAD", &now)?;
+    if let Some(why) = unknown(tree, &changed) {
+        return Ok(Some(why));
+    }
+    let crates = owed(tree, &changed, &now, &greens);
     if !crates.is_empty() {
         return Ok(Some(untested(&crates)));
     }
@@ -186,6 +204,9 @@ pub(super) fn repair_refused(tree: &Path, main: Option<&str>) -> Result<Option<S
     if let Some(main) = main {
         let theirs = code(tree, main, &now)?;
         changed.retain(|p| theirs.contains(p));
+    }
+    if let Some(why) = unknown(tree, &changed) {
+        return Ok(Some(why));
     }
     let crates = owed(tree, &changed, &now, &greens(tree)?);
     Ok((!crates.is_empty()).then(|| untested(&crates)))
@@ -255,6 +276,9 @@ pub(super) fn edited(hand: &Hand, kept: Option<&str>) -> Result<Option<String>, 
     }
     let now = kept_work::tree_of(&hand.tree, kept)?;
     let changed = code(&hand.tree, &left, &now)?;
+    if let Some(why) = unknown(&hand.tree, &changed) {
+        return Ok(Some(why));
+    }
     let crates = owed(&hand.tree, &changed, &now, &greens(&hand.tree)?);
     if crates.is_empty() {
         return Ok(red(&hand.tree));

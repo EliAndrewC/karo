@@ -509,6 +509,11 @@ fn the_lanes_head_start_is_asked_the_first_pass() {
 fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
     let (_dir, root, tree, base) = awaiting("fixup-green");
     put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+    put(
+        &tree,
+        karo_project::build::FILE,
+        karo_project::testkit::BUILD,
+    );
     put(&tree, "rust/x/Cargo.toml", "[package]\n");
     put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
     let said = unready(&tree, MSG).unwrap();

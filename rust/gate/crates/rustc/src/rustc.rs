@@ -18,6 +18,7 @@ use std::sync::LazyLock;
 use crate::Reply;
 use fancy_regex::Regex;
 use karo_gate_core::measure::time_kind;
+use karo_project::answer::{self, End};
 
 mod across;
 mod again;
@@ -52,6 +53,7 @@ mod phase;
 mod reaching;
 mod run;
 mod runlock;
+mod said;
 mod shared;
 mod side;
 mod slot;
@@ -63,6 +65,7 @@ mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;
+mod untested;
 mod unwired;
 mod words;
 use cover::{covered_each, uncovered_each};
@@ -77,6 +80,7 @@ use run::{
     cargo, cargo_call, cargo_current, cargo_in, cargo_small, leak_checked, run, run_in, run_seen,
     tested, tests_tmp, Ran,
 };
+use said::{step, Said};
 use words::{fix_for, parse, COMMANDS};
 
 // The name each run is recorded under for `make tool-yield` (`usage_log`).
@@ -476,74 +480,6 @@ fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Repl
     kept::readers_refused(&world.root, found)
 }
 
-// What a run has said so far, and its crates red and left to the coverage run after it.
-struct Said {
-    stdout: String,
-    stderr: String,
-    bad: usize,
-    left: usize,
-}
-
-impl Said {
-    // A crate whose kept result stands.
-    fn stood(
-        &mut self,
-        world: &World,
-        (cmd, manifest, shown): (&str, &Path, &str),
-        verdict: &Verdict,
-        inputs: Option<&Kept>,
-    ) {
-        let line = verdict.line(world.only_of(manifest), cmd, shown);
-        self.stdout.push_str(&line);
-        if verdict.left {
-            self.left += 1;
-        } else {
-            across::mark(world, cmd, manifest, inputs);
-        }
-    }
-
-    // A crate's run ended: its lines, and its green kept or its red counted.
-    fn ended(
-        &mut self,
-        world: &World,
-        (cmd, manifest, shown): (&str, &Path, &str),
-        (verdict, mut done): (Verdict, Ran),
-        (inputs, formatting_check): (Option<&Kept>, bool),
-    ) {
-        if cmd == "hamlet" {
-            self.stdout.push_str(&done.stdout);
-        }
-        let only = world.only_of(manifest);
-        if only::by_name(only) {
-            self.stdout
-                .push_str(&only::answered(only, shown, &done.stdout).unwrap_or_default());
-        } else {
-            test_line(only, cmd, shown, &mut done, &mut self.stdout);
-        }
-        if done.code == 0 {
-            // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
-            self.stdout.push_str(&alive::slow_lines(&done.stderr));
-            // a run that left a process holding its pipe is red, and its HELD line shown with the red output below, so a green crate has
-            // none to say
-            // a pass that only a rerun gave is kept as no green, so the next run that asks for the crate runs the test
-            if let Some(line) = again::passed(&done) {
-                let _ = writeln!(self.stdout, "{line}");
-                return;
-            }
-            keep_green(world, cmd, manifest, verdict, inputs, formatting_check);
-            across::mark(world, cmd, manifest, inputs);
-            return;
-        }
-        kept::after_red(world, cmd, manifest, inputs);
-        self.bad += 1;
-        let _ = writeln!(
-            self.stderr,
-            "rust-checks: {cmd} FAILED on {shown}\n{}{}",
-            done.stdout, done.stderr
-        );
-    }
-}
-
 // The run's answer. A lint's passes go `wide` at once in one wide slot, where `wide` is not 0 (`lint/wide.rs`).
 fn answer_wide(
     world: &World,
@@ -553,6 +489,11 @@ fn answer_wide(
     wide: usize,
 ) -> Reply {
     let (found, mut stdout) = held_crates::kept(&world.root, crates(&world.root, named));
+    // no crate at all, and not for one held back
+    let none = found.is_empty() && stdout.is_empty();
+    if let Some(refused) = untested::refused(world, cmd, none) {
+        return refused;
+    }
     if found.is_empty() && world.beside.is_empty() {
         return held_crates::nothing(&stdout, cmd);
     }
@@ -584,13 +525,16 @@ fn answer_wide(
     });
     let inputs = inputs.as_ref();
     // under `--own`, only the crates whose own files changed, not those built on them (`changed.rs`)
-    let found = match changed::pick(world, cmd, inputs, found) {
+    let (found, stood) = match changed::pick(world, cmd, inputs, found) {
         Ok(picked) => {
             stdout.push_str(&picked.line);
             // a crate tested only for a file it reads is tried on the program that stands (`standing.rs`)
+            let all = picked.found.clone();
             let (left, said) = standing::passed(world, picked.found, &picked.reading, inputs);
             stdout.push_str(&said);
-            left
+            let stood = all.iter().filter(|m| !left.contains(m));
+            let stood = stood.map(|m| (shown(world, m), End::Passed)).collect();
+            (left, stood)
         }
         Err(why) => {
             return Reply {
@@ -628,12 +572,12 @@ fn answer_wide(
             built.done.extend(ran);
             (built, each.next())
         });
-    let mut reply = finished(world, tests, &mut built, formatting_check, stdout);
+    let mut reply = finished(world, tests, &mut built, formatting_check, (stdout, stood));
     if cmd == "test" && reply.code == 0 {
         reply.stdout.push_str(&fill::filled(world));
     }
     if let Some((part, mut built)) = compiled.zip(compiles_built) {
-        let compiled = finished(world, part, &mut built, false, left_out);
+        let compiled = finished(world, part, &mut built, false, (left_out, Vec::new()));
         reply.stdout.push_str(&compiled.stdout);
         reply.stderr.push_str(&compiled.stderr);
         reply.code = reply.code.max(compiled.code);
@@ -642,18 +586,19 @@ fn answer_wide(
 }
 
 // A part of a run once its builds and the tests run together are done (`built`): each crate's line, what is still to run a crate at a
-// time, and the closing lines. `stdout` is what the run has said already.
+// time, and the closing lines. `stdout` is what the run has said already, `ends` the crates it has passed already.
 fn finished(
     world: &World,
     part: Part<'_, '_>,
     built: &mut Built<'_>,
     formatting_check: bool,
-    stdout: String,
+    (stdout, ends): (String, Vec<(String, End)>),
 ) -> Reply {
     let (cmd, inputs) = (part.cmd, part.inputs);
     let mut said = Said {
         stdout,
         stderr: String::new(),
+        ends,
         bad: 0,
         left: 0,
     };
@@ -664,11 +609,13 @@ fn finished(
                 said.stdout,
                 "rust-checks: test-counters passes over {shown} - no counters feature, so its counting build is its default one"
             );
+            said.ends.push((shown, End::NotRun));
             continue;
         };
         let at = (cmd, manifest.as_path(), shown.as_str());
         if let Some(line) = built.across.get(manifest) {
             said.stdout.push_str(line);
+            said.ends.push((shown, End::Passed));
             continue;
         }
         if stands {
@@ -685,7 +632,10 @@ fn finished(
         said.ended(world, at, (verdict, done), (inputs, formatting_check));
     }
     let counts = (part.found.len() - said.left, said.bad);
-    summed(world, cmd, counts, said.stdout, said.stderr)
+    let ends = said.ends;
+    let mut reply = summed(world, cmd, counts, said.stdout, said.stderr);
+    reply.stdout.push_str(&answer::told(step(cmd), &ends));
+    reply
 }
 
 // The run's closing lines: red with the fix where a crate failed, else the clean count.
@@ -966,8 +916,15 @@ fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock:
         ..here()
     };
     let then = |w: &World, a: &[String]| locked_dispatch(w, a, taker);
-    let reply = reaching::routed(&world, cmd, args, &part, &then)
+    let mut reply = reaching::routed(&world, cmd, args, &part, &then)
         .unwrap_or_else(|| locked_dispatch(&world, args, taker));
+    // a run that owed nothing answers so, in the one form too
+    if reply.code == 0
+        && karo_project::build::STEPS.contains(&step(cmd))
+        && !reply.stdout.contains("answer: ")
+    {
+        reply.stdout.push_str(&answer::told(step(cmd), &[]));
+    }
     crate::stamp::record_for(
         &world.root,
         USAGE_LOG_TOOL,

@@ -102,7 +102,7 @@ fn a_green_part_leaves_the_whole_run_to_the_coverage_after_it() {
     assert!(left.stdout.contains("rust-checks: test on rust/a left to the coverage run after it, which runs every test of it - a filtered run was green on this code (kept "), "{}", left.stdout);
     assert!(
         left.stdout
-            .ends_with("rust-checks: test clean on 0 crate(s)\n"),
+            .ends_with("rust-checks: test clean on 0 crate(s)\nanswer: test not-run\trust/a\nanswer: test done 1\n"),
         "{}",
         left.stdout
     );

@@ -132,3 +132,18 @@
   no recipe, and three days are few (the plan review).
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md`.
 - **Reopens**: a promotion red on a verb's lists that `check make-lists` was asked of and passed.
+
+## Code that nothing would test is refused, by the kinds a project names (2026-12-31, 532 T35, `untested_code_refused`)
+
+- **Weighed**: a further attempt after 162, 491 T30, S1260, S2186 and S2035 (`CHECK_PROVEN_TO_FIRE.subjects_counted`), not enough because nothing
+  enforced that rule outside the checks each mended, and S2186's was a plain bug. **The cause**: the hand-in and promotion's test run knew code by cargo's packages alone, so where
+  there were none they found nothing owed and passed (532 T13, read in the code; no such project has been worked yet).
+- **Taken**: a project says in `.settings/project/build.toml` which endings, names and folders are code and which are not. A file on neither
+  list is refused, and so is code in no package. A project with no such file has all but its documents refused.
+- **Rejected**: a list of languages in the tools: they would know the ones someone thought of, and pass the next (FR-027).
+- **Rejected**: a warning in place of the refusal: a builder's run with no session reading it would go on.
+- **Rejected**: promotion alone, by S1747, which kept four questions out of the hand-in: those were of faults promotion found. Here the hand-in
+  vouches for a green of the changed code and there was none to ask for, so it puts right what that stage already asks. It starts no program.
+- **Rejected**: asking it in `make builder-checks` too: the hand-in asks it minutes later, and the mend is one line.
+- **Reopens**: a change let into `develop` whose code no command of its project tested; or more than 3 lines a look added to `other` for files
+  that were never code, each of them a builder stopped for nothing.

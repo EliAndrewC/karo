@@ -141,3 +141,55 @@ fn a_record_past_its_cap_keeps_its_head_and_the_output_s_end() {
     says_what_failed(&text);
     assert!(text.contains("... the output's first "), "{}", &text[..400]);
 }
+
+// Catches a red whose failed tests are not all known told as one that names them all, which would charge one change with another's red.
+#[test]
+fn a_red_run_names_its_failed_tests_only_where_it_names_them_all() {
+    use crate::rustc::failed::end;
+    use karo_project::answer::End;
+    let one = || vec!["tests::broken".to_owned()];
+    assert_eq!(end("test", &red()), End::Failed(one()));
+    assert_eq!(end("lint", &red()), End::Broke);
+    let said = |stdout: String| Ran { stdout, ..red() };
+    // a run cut short before its result, a name lost among a test's own output, and a build that failed
+    let cut = RED.split("test result").next().unwrap_or_default();
+    for text in [cut, &RED.replace("1 failed", "2 failed"), ""] {
+        assert_eq!(end("test", &said(text.to_owned())), End::Broke, "{text}");
+    }
+    // the same name in two of the crate's programs, one of them of a test that should panic
+    let twice = format!(
+        "{RED}{}",
+        RED.replace("broken ...", "broken - should panic ...")
+    );
+    assert_eq!(end("test", &said(twice)), End::Failed(one()));
+    assert_eq!(end("test", &Ran { code: 0, ..red() }), End::Passed);
+}
+
+// Catches a crate's red or its failed tests' names lost from the answer, or a crate that was not run answered as passed.
+#[test]
+fn each_check_answers_for_each_crate_in_the_one_form() {
+    use karo_project::answer::{read, Answer, End};
+    let (root, ..) = two_crates();
+    let world = world_with(&root, "exit 0");
+    let ends = |cmd: &str| -> Vec<(String, End)> {
+        let done = answer(&world, cmd, &[], false);
+        let all = read(&done.stdout).unwrap();
+        let step = |a: &Answer| a.step.clone();
+        assert!(all.iter().all(|a| step(a) == step(&all[0])), "{all:?}");
+        all.into_iter().map(|a| (a.package, a.end)).collect()
+    };
+    let both = |end: &End| {
+        vec![
+            ("rust/a".to_owned(), end.clone()),
+            ("rust/b".to_owned(), end.clone()),
+        ]
+    };
+    assert_eq!(ends("dead"), both(&End::Passed));
+    // neither has the counters
+    assert_eq!(ends("test-counters"), both(&End::NotRun));
+    let world = world_with(&root, "exit 1");
+    let done = answer(&world, "lint", &[], false);
+    let red = read(&done.stdout).unwrap();
+    assert!(red.iter().all(|a| a.end == End::Broke), "{red:?}");
+    assert_eq!(red.len(), 2);
+}

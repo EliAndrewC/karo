@@ -36,6 +36,17 @@ settings-moved = ["rust/shop/claims-deferred.json", "rust/shop/budgets.json"]
 tree-records = ["shop-searched.json"]
 "#;
 
+// The `build.toml` of a made-up project in Rust, for a test's scratch repository whose checks ask what its files are.
+pub const BUILD: &str = r#"
+[package]
+marker = "Cargo.toml"
+line = "[package]"
+
+[kinds]
+code = [".rs"]
+other = ["docs/", "specs/", ".md", ".json", ".toml", ".tsv", ".txt", ".lock", ".sh", "Makefile"]
+"#;
+
 thread_local! {
     static OPEN: Cell<bool> = const { Cell::new(false) };
 }

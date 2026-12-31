@@ -93,6 +93,7 @@ mod times;
 mod tmpfs;
 mod twice;
 mod under_load;
+mod untested;
 
 // `dirname` and `basename` as the shell's own functions: as programs, each start costs about a millisecond, several in a fake call
 // and a dozen fake calls in a test.

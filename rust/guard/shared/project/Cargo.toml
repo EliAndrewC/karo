@@ -12,6 +12,7 @@ publish = false
 reads = [".settings/project/", "scripts/gates/", ".settings/split/elsewhere.json", "rust/names-in-tests.toml"]
 readers = [
   "projects::tests::this_repository_s_own_list_holds_the_tools",
+  "build::tests::this_repository_s_own_file_knows_every_file_it_holds",
   "here",
   "testkit::tests::",
   "text::given",

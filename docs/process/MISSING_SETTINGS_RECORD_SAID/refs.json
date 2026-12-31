@@ -126,6 +126,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/guard/shared/project/src/build.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/guard/shared/project/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -161,6 +165,7 @@
   "named_by": [
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
@@ -231,6 +236,8 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/os/src/listed.rs",
     "rust/guard/shared/os/src/listed/tests.rs",
+    "rust/guard/shared/project/src/build.rs",
+    "rust/guard/shared/project/src/build/tests.rs",
     "rust/guard/shared/project/src/lib.rs",
     "rust/guard/shared/project/src/listed.rs",
     "rust/guard/shared/project/src/listed/tests.rs",
@@ -608,6 +615,10 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -874,6 +885,14 @@
     {
       "file": "rust/guard/shared/os/src/listed/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "rust/guard/shared/project/src/lib.rs",

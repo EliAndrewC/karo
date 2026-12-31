@@ -17,6 +17,10 @@ use std::sync::OnceLock;
 
 use serde_json::{Map, Value};
 
+// The one form in which a project's listed commands answer.
+pub mod answer;
+// How a project is built, tested and linted.
+pub mod build;
 mod elsewhere;
 // The programs it hands over, a list a kind.
 pub mod listed;

@@ -40,6 +40,7 @@ use super::super::run::{cargo_fix, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use super::undo::{loud, sources, Files, Wrote};
 use crate::Reply;
+use karo_project::answer::{told, End};
 
 // What clippy is told beside each pass to make it fix: without the last two it refuses to edit a tree that an earlier pass or crate
 // already changed.
@@ -353,6 +354,8 @@ fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
 struct Out {
     stdout: String,
     stderr: String,
+    // how each crate ended, for the answer
+    ends: Vec<(String, End)>,
     bad: usize,
 }
 
@@ -374,6 +377,7 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
         found.len(),
         out.bad
     );
+    out.stdout.push_str(&told("lint-fix", &out.ends));
     Reply {
         stdout: out.stdout,
         stderr: out.stderr,
@@ -408,6 +412,8 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
         *inputs = Kept::read(world, "lint", Reads::Source, found);
     }
     let done = done(stands, &count);
+    let end = if code == 0 { End::Passed } else { End::Broke };
+    out.ends.push((dir.clone(), end));
     if kept {
         let _ = writeln!(
             out.stdout,

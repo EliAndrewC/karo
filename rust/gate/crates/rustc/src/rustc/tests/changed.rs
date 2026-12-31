@@ -30,6 +30,11 @@ fn marked(root: &Path, world: Held<World>) -> Held<World> {
     .unwrap();
     std::fs::create_dir_all(root.join("scripts")).unwrap();
     std::fs::write(root.join("scripts/x.sh"), "one\n").unwrap();
+    karo_gate_core::ci::fixtures::put(
+        root,
+        karo_project::build::FILE,
+        karo_project::testkit::BUILD,
+    );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "base"]);
     git(root, &["branch", "base"]);

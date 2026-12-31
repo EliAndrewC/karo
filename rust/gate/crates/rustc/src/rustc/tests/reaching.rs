@@ -322,7 +322,7 @@ fn a_crate_with_no_test_to_run_is_compiled_beside_the_others_tests() {
     let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
     assert_eq!((done.code, compiled), (0, 1), "{}", done.stderr);
     assert_eq!(exes, ["b-lib tests::owns"]);
-    let ends = "rust-checks: test clean on 1 crate(s)\nrust-checks: check clean on 1 crate(s)\n";
+    let ends = "rust-checks: test clean on 1 crate(s)\nanswer: test part\trust/b\nanswer: test done 1\nrust-checks: check clean on 1 crate(s)\nanswer: compile passed\trust/a\nanswer: compile done 1\n";
     assert!(done.stdout.ends_with(ends), "{}", done.stdout);
     let (_, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
     assert_eq!((exes.len(), compiled), (0, 0));
@@ -798,6 +798,9 @@ fn a_change_of_comments_alone_builds_and_tests_nothing() {
             done.stdout.contains("nothing is built or tested here"),
             code == 0
         );
+        // a run that owed nothing answers so, and a red one that ran nothing gives no answer
+        let owed_none = done.stdout.ends_with("answer: test done 0\n");
+        assert_eq!(owed_none, code == 0, "{}", done.stdout);
         let made = calls(&world).split_off(before);
         assert!(
             !made

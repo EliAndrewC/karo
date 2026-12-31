@@ -81,6 +81,8 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
     assert!(done
         .stdout
         .contains("rust-checks: lint --fix ran on 2 crate(s)"));
+    let answer = "answer: lint-fix passed\trust/a\trust/b\nanswer: lint-fix done 2\n";
+    assert!(done.stdout.ends_with(answer), "{}", done.stdout);
 }
 
 #[test]

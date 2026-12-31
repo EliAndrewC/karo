@@ -278,7 +278,9 @@ fn a_test_run_is_kept_and_an_unchanged_binary_runs_no_test() {
         [
             "rust-checks: test unchanged on rust/a - its last green result stands",
             "rust-checks: test unchanged on rust/b - its last green result stands",
-            "rust-checks: test clean on 2 crate(s)"
+            "rust-checks: test clean on 2 crate(s)",
+            "answer: test passed\trust/a\trust/b",
+            "answer: test done 2"
         ]
     );
     // only the compiler's version

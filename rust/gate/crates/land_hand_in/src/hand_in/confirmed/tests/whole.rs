@@ -66,6 +66,9 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     nothing_done(&root, &said, 2, "CRATE=\"rust/one\"");
     // the refused run is not taken for the stop: what was edited since it is asked for again
     has(&still(&t01), "CRATE=\"rust/one\"");
+    put(&t01, "tool.py", "x = 1\n");
+    has(&still(&t01), "tool.py is of a kind");
+    std::fs::remove_file(t01.join("tool.py")).unwrap();
     green(&t01, &["one"]);
     put(&t01, "docs/since.md", "a\n");
     let said = handed(&t01, &clear);

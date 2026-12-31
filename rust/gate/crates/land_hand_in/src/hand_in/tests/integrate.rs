@@ -862,11 +862,16 @@ fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
     ] {
         let (_dir, root, tree, staging, _main) = main_world(tag, true);
         // the crate's manifest and the script stand in the tree and are no part of the work
-        let beside = "/rust/Cargo.toml\n/scripts/\n";
+        let beside = "/rust/Cargo.toml\n/scripts/\n/.settings/\n";
         std::fs::create_dir_all(root.join(".git/info")).unwrap();
         std::fs::write(root.join(".git/info/exclude"), beside).unwrap();
         put(&tree, "rust/Cargo.toml", "[package]\n");
         put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+        put(
+            &tree,
+            karo_project::build::FILE,
+            karo_project::testkit::BUILD,
+        );
         put(&tree, "rust/lib.rs", text);
         git(&tree, &["add", "-A"]);
         if own {
