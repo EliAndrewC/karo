@@ -157,6 +157,8 @@ printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "sinc
 for d in "$C" "$B"; do
   mkdir -p "$d/specs/open/features/$F" "$d/.claude/agents" "$d/.settings"
   printf -- '- [ ] T84 the stop\n' > "$d/specs/open/features/$F/tasks.md" && task_files "$d/specs/open/features/$F"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/open/features/$F/spec.md"
+  # for a tool built before 534 T02, which promotion runs the suites on: without it such a tool reads develop-to-main and asks no review (534 T05 takes it out)
+  printf '[review-tier]\nstate = "builder"\n' > "$d/.settings/switches.toml"
 done
 S="$T/proj/sess"; mkdir -p "$S/subagents"; TR=$(jq -nc --arg p "$S.jsonl" '{transcript_path: $p}'); : > "$S.jsonl"
 A1=$(jq -c '. + {agent_id: "a1", agent_type: "builder"}' <<< "$TR")

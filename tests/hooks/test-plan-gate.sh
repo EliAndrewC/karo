@@ -17,7 +17,9 @@ g() { git -C "$FIX/repo" -c user.name=t -c user.email=t@example.com "$@"; }
 run() { ( cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$@" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 run_with() { ( cd "$FIX/repo" && PLAN_REVIEW_OK="$1" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 
-mkdir -p "$FIX/repo" && g init -q
+mkdir -p "$FIX/repo/.settings" && g init -q
+# for a tool built before 534 T02, which promotion runs the suites on: without it such a tool reads develop-to-main and asks no review (534 T05 takes it out)
+printf '[review-tier]\nstate = "builder"\n' > "$FIX/repo/.settings/switches.toml"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
 D="$FIX/repo/specs/open/features/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }

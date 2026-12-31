@@ -149,7 +149,7 @@ setup; any "$T/none"
 ok "no file that bash reads: exit 0, nothing said, none made" '[ "$RC" = 0 ] && [ ! -s "$T/out" ] && [ ! -e "$T/none" ]'
 echo 'export KEPT=1' > "$T/every-bash"; any "$T/every-bash"; any "$T/every-bash"
 ok "a bash started after it has the variable, what stood there kept" \
-   '[ "$(BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
+   '[ "$(MAKEFILES= BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
 ok "a second run adds nothing" '[ "$(wc -l < "$T/every-bash")" = 2 ]'
 # red before 534 T07: a test of ours that gave `make` its own rules found `No rule to make target`
 ok "a caller that names its own makefile keeps it" \
