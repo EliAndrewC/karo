@@ -7,6 +7,7 @@
 # SubagentStart and SubagentStop the same agent_id) inside a throwaway clone with a `.tooling/feature.json`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 # feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `karo-guard --only event-log-hooks`
 HOOK="$HERE/event-log-hooks.sh"
 T=$(mktemp -d)
@@ -20,11 +21,12 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 CLONE="$T/clone"
 git init -q "$CLONE"
 mkdir -p "$CLONE/.tooling" "$CLONE/sub/dir"
+names_in_tests "$HERE/../.." "$CLONE" || exit 1
 printf '{"feature_directory": "specs/open/features/999-a-feature"}\n' > "$CLONE/.tooling/feature.json"
 LOG="$CLONE/.git/karo-events/999-a-feature.jsonl"
 
 fire() { # fire <json payload> -> the hook's exit code; its stdout+stderr to $T/out
-  printf '%s' "$1" | "$HOOK" >"$T/out" 2>&1
+  ( cd "$CLONE" && printf '%s' "$1" | "$HOOK" ) >"$T/out" 2>&1
 }
 last() { tail -n1 "$LOG" 2>/dev/null; }
 field() { last | jq -r --arg k "$1" '.[$k] // "" | if type == "boolean" then (tostring | sub("^t"; "T") | sub("^f"; "F")) else . end'; }

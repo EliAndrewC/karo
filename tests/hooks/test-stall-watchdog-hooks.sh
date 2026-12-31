@@ -7,6 +7,7 @@
 # files and records `send-keys`. One fixture per branch of spec SC-004, and one per exemption of FR-005a.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/stall-watchdog-hooks.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d)
@@ -37,7 +38,9 @@ EOF
 chmod +x "$T/tmux"
 screen() { printf 'some output\n────────────────────\n%s\n────────────────────\n  status line\n' "$2" > "$T/screen-$1"; }
 
-git init -q -b main "$T/mirror" && git -C "$T/mirror" -c user.email=t@t -c user.name=t commit -q --allow-empty -m one
+git init -q -b main "$T/mirror" && names_in_tests "$HERE/../.." "$T/mirror" && git -C "$T/mirror" add -A \
+  && git -C "$T/mirror" -c user.email=t@t -c user.name=t commit -q -m one || exit 1
+cd "$T/mirror" || exit 1  # the hook reads its project's names, the folder of the reading runs, where it is started
 for c in dirty clean lone; do git clone -q "$T/mirror" "$T/$c" 2>/dev/null; done
 touch "$T/dirty/work.txt" "$T/lone/work.txt"
 
