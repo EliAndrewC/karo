@@ -36,7 +36,7 @@ use crate::Reply;
 const STARTS: &str = ".config/l7r/key-starts.log";
 // How many hours after a start on a key a builder may still run on it.
 // PROCESS: GUESS (few builders' tasks take over two hours)
-const KEYED_H: f64 = 3.0;
+pub(super) const KEYED_H: f64 = 3.0;
 // How many days before the end of the stretch the tokens a point are read over.
 // PROCESS: GUESS (a week and a half, so that one week's reset leaves the rest)
 const DAYS: u32 = 10;
@@ -54,7 +54,7 @@ const LEFT_OUT: &str = "In no figure here: a short read of `claude -p` stopped a
 type Start = (f64, String);
 
 // The starts on a key that both records name.
-fn starts(common: &Path, home: &Path) -> Vec<Start> {
+pub(super) fn starts(common: &Path, home: &Path) -> Vec<Start> {
     let read = |path: &Path| std::fs::read_to_string(path).unwrap_or_default();
     let by_hand = read(&home.join(STARTS));
     let by_hand = by_hand.lines().filter_map(|l| {

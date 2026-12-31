@@ -74,3 +74,17 @@
   template stands in `.settings/`. A page of before this has no make in its name, and goes within seven days.
 - **Measurements**: `measurements/2026-12-31/s3380-both-forms/results.md`.
 - **Reopens**: a report whose page came with no text form, or a look's miss on any of the three figures of the S3380 trigger.
+
+## The report on usage names each type of agent and says what it does in plain words (2026-12-31, S3379, `no_line_asked_about`)
+
+- **Weighed**: a first attempt at telling the week's use by type of agent. The GM saw a table that the session made by hand and asked for it as a report of its own. **The
+  cause**: `make token-spend` gives five sources and no type, and an agent's name (`pace-look`, `step-sentence`) says nothing to a reader who does not know our processes.
+- **Taken**: `make usage-report`. Each type has a line saying what it does, in `.settings/usage-report.toml`, so a new agent needs no build; one with no line is shown as not
+  described yet, and `CHECK=1` names it.
+- **Taken**: shares and points are dealt out in tenths by the largest remainder, so that the rows add up as they are shown.
+- **Taken**: `make token-spend`'s count and weights. The hand-made table read 117.81 million weighted tokens for six hours in which that counts 87.39: it took a cache read
+  at a tenth of a fresh token, where the listed price is a twentieth, and Sonnet at 0.6 of Opus, where it is half.
+- **Taken**: what two templates make alike, for this report and the one on promotions, in `as_page.rs`, as S3354's `Reopens` foresaw.
+- **Rejected**: a builder on an API key left out of the points: no record says which run was one. The report says how many there may be.
+- **Rejected**: a stretch older than the transcripts told from the usage log's hour lines: they hold no type.
+- **Reopens**: the GM asks what a line of it means; or its total and `make token-spend`'s part over the same whole hours.

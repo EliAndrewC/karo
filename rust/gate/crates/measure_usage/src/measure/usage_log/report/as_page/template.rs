@@ -1,8 +1,8 @@
-// THE WORDS, THE ORDER AND THE LOOK of the report stand in two templates under `.settings/`, one of the page and one of the short text, read each
-// time the report is made: a change of either builds nothing. The program hands them plain values with names ([`super::report`]).
+// THE WORDS, THE ORDER AND THE LOOK of a report stand in two templates under `.settings/`, one of the page and one of the short text, read each
+// time the report is made: a change of either builds nothing. The program hands them plain values with names.
 //
 // The syntax is Jinja's, as that of the status line. A template that does not read, or fails as it is filled, gives way to the last one that
-// did, kept in the lane's directory, and the command says so. `make promotion-report CHECK=1` refuses it at once ([`faults`]), a misspelt name too.
+// did, kept in the lane's directory, and the command says so. `CHECK=1` of the report's command refuses it at once ([`faults`]), a misspelt name too.
 // PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
 
 use std::path::Path;
@@ -13,8 +13,8 @@ use super::super::super::super::shared::iso_of;
 use super::super::ttt::clock;
 use crate::measure::template::value;
 
-pub const PAGE: &str = "promotion-report.html.jinja";
-pub const TEXT: &str = "promotion-report.txt.jinja";
+// How the name of a page's template ends, whose values are escaped for it.
+const PAGE: &str = ".html.jinja";
 pub const DIR: &str = ".settings";
 
 // `text` with its tags leaving no blank of their own, as Jinja's `trim_blocks` and `lstrip_blocks` have it, which this build of the library
@@ -46,7 +46,7 @@ pub fn fill(
         UndefinedBehavior::Lenient
     });
     env.set_auto_escape_callback(|name| {
-        if name == PAGE {
+        if name.ends_with(PAGE) {
             AutoEscape::Html
         } else {
             AutoEscape::None
@@ -98,10 +98,10 @@ pub fn filled(
     }
 }
 
-// What is wrong with the two templates of the tree `root`, each filled with every one of `samples`.
-pub fn faults(root: &Path, samples: &[serde_json::Value]) -> Vec<String> {
+// What is wrong with the templates `names` of the tree `root`, each filled with every one of `samples`.
+pub fn faults(root: &Path, names: [&str; 2], samples: &[serde_json::Value]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for name in [PAGE, TEXT] {
+    for name in names {
         let read = std::fs::read_to_string(root.join(DIR).join(name)).map_err(|e| e.to_string());
         for sample in samples {
             let why = read

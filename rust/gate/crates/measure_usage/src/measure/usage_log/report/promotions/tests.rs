@@ -249,8 +249,8 @@ fn a_test_step_has_the_slowest_tests_that_its_own_log_names() {
 
 fn write(dir: &Path, page: &str, text: &str) {
     std::fs::create_dir_all(dir.join(template::DIR)).unwrap();
-    std::fs::write(dir.join(template::DIR).join(template::PAGE), page).unwrap();
-    std::fs::write(dir.join(template::DIR).join(template::TEXT), text).unwrap();
+    std::fs::write(dir.join(template::DIR).join(FORM.page), page).unwrap();
+    std::fs::write(dir.join(template::DIR).join(FORM.text), text).unwrap();
 }
 
 // Would catch a page lost to a fault in its template, a fault that nobody is told of, and a name escaped in the text or not in the page.
@@ -267,20 +267,20 @@ fn a_template_that_does_not_read_gives_way_to_the_last_that_did() {
     );
     let fill = |name| template::filled(root, &kept, name, &values);
     assert_eq!(
-        fill(template::PAGE),
+        fill(FORM.page),
         Ok(("&lt;b&gt; 1 min 5 s 4".to_owned(), None))
     );
     assert_eq!(
-        fill(template::TEXT).unwrap().0,
+        fill(FORM.text).unwrap().0,
         "<b> 00:00:00 1970-01-01T00:00:00Z"
     );
     write(root, "{{ a ", "x");
-    let (said, note) = fill(template::PAGE).unwrap();
+    let (said, note) = fill(FORM.page).unwrap();
     assert!(
         said.starts_with("&lt;b&gt;")
             && note.is_some_and(|n| n.contains("the last one that did is used"))
     );
-    let none = template::filled(root, &tmp.path().join("other"), template::PAGE, &values);
+    let none = template::filled(root, &tmp.path().join("other"), FORM.page, &values);
     assert!(none.is_err_and(|e| e.contains("none that did is kept")));
 }
 
@@ -303,7 +303,7 @@ fn the_check_refuses_a_name_that_there_is_not() {
     write(tmp.path(), "{{ cuont }}", "{{ sum|clock }}");
     let red = ask(&["--root", &root, "--check"], tmp.path());
     assert!(
-        red.code == 1 && red.stderr.contains(template::PAGE),
+        red.code == 1 && red.stderr.contains(FORM.page),
         "{}",
         red.stderr
     );

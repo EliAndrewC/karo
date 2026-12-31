@@ -1,0 +1,89 @@
+{# THE PAGE OF `make usage-report` (S3379): its every word, order, table and color. A change here builds nothing; it shows on the next page made in
+   the tree that holds it. `make usage-report CHECK=1` says at once whether it reads. A file that does not read gives way to the last one that did.
+   What each type of agent does is in `usage-report.toml`.
+
+   Jinja, with the filter `date` (2026-12-31T01:02:03Z). Shares are percentages, tokens millions weighed by price. What there is:
+     from, to, hours, asked (when the stretch asked for began, where that is before the oldest transcript kept, else none)
+     points, rate (an hour), why (why the points are unknown, else none)
+     keyed (builders on an API key that may have run), tokens, runs, unseen (hour, why), unpriced (a sentence for each model with no price)
+     lines: kind (builders, main, group, outside), name (a group's title), share, points, runs, each (share a run), tokens, types
+       types: name, words (none where the file has none), share, points, runs, each, tokens
+     kinds: name (reread, written, new, output), share, tokens      models: name, share, tokens #}
+{% set names = {"builders": "Builders", "main": "The main session", "outside": "Sessions outside the container"} %}
+{% set about = {"builders": "each builds one task; split here by the kind of task", "main": "the session that the GM talks to",
+  "outside": "the GM's other Claude sessions whose records are kept here, all together"} %}
+{% set kinds_of = {"reread": "Context read again", "written": "Context written", "new": "New input", "output": "Output"} %}
+{% set kinds_about = {"reread": "what an agent already had in its conversation, sent again with each turn", "written": "what was added to a conversation, stored so that it can be read again",
+  "new": "input that was not stored", "output": "what the models wrote, their thinking with it"} %}
+{% macro tenth(n, runs) %}{% if n is none %}not known{% elif n == 0 and runs %}under 0.1{% else %}{{ n|round(1) }}{% endif %}{% endmacro %}
+{% macro percent(n, runs) %}{{ tenth(n, runs) }}%{% endmacro %}
+{% macro each(r) %}{% if not r.runs %}-{% elif r.each < 0.01 %}under 0.01%{% else %}{{ r.each|round(2) }}%{% endif %}{% endmacro %}
+{% macro cells(r) %}<td class="n">{{ percent(r.share, r.runs) }}</td><td class="n">{{ tenth(r.points, r.runs) }}</td><td class="n">{{ r.runs }}</td><td class="n">{{ each(r) }}</td>{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What each type of agent used</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; font: 15px/1.5 system-ui, sans-serif;
+    color: light-dark(#1f2328, #e6e6e6); background: light-dark(#fff, #16181c); }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #8886; padding: 3px 10px; text-align: left; }
+  .n { text-align: right; white-space: nowrap; }
+  .line td { font-weight: 700; background: light-dark(#eceef1, #2a2f37); }
+  .line .about { font-weight: 400; }
+  .type td:first-child { padding-left: 28px; }
+  .about { color: light-dark(#5a5a5a, #a8a8a8); }
+  .bad { color: light-dark(#a01414, #ffaca6); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>What each type of agent used, {{ from|date }} to {{ to|date }}</h1>
+{% if asked is not none %}
+<p class="bad">The report was asked for from {{ asked|date }}. Claude Code has deleted its records from before {{ from|date }}, so nothing before then is known or counted here.</p>
+{% endif %}
+{% if points is none %}
+<p>How far the weekly usage rose in these {{ hours|round(1) }} hours is not known: {{ why }}.</p>
+{% else %}
+<p><b>The weekly usage rose by {{ points|round(1) }} points in {{ hours|round(1) }} hours: {{ rate|round(2) }} points an hour.</b> A point is one percent of the week's allowance.</p>
+{% endif %}
+{% for u in unseen %}
+<p class="bad">Not everything used in the hour from {{ u.hour }} is counted: {{ u.why }}.</p>
+{% endfor %}
+<table>
+<tr><th>who</th><th>what they do</th><th class="n">share</th><th class="n">points</th><th class="n">runs</th><th class="n">share a run</th></tr>
+{% for l in lines %}
+<tr class="line"><td>{% if l.kind == "group" %}{{ l.name }}</td><td>{% else %}{{ names[l.kind] }}</td><td class="about">{{ about[l.kind] }}{% endif %}</td>{{ cells(l) }}</tr>
+{% if l.kind in ["builders", "group"] %}
+{% for r in l.types %}
+<tr class="type"><td>{{ r.name }}</td><td class="about">{{ r.words or "not described yet" }}</td>{{ cells(r) }}</tr>
+{% endfor %}
+{% endif %}
+{% endfor %}
+<tr class="line"><td>All</td><td></td><td class="n">{{ "100.0%" if runs else "0.0%" }}</td><td class="n">{{ tenth(points, 0) }}</td><td class="n">{{ runs }}</td><td></td></tr>
+</table>
+<p>The share is of all tokens used, each counted at its price. The points of each row are an estimate: the points risen, divided by share. A run is one agent
+or session that was at work at some time in these hours, and the share a run is their average. An agent that another agent started counts in its own row alone.{% if keyed %} {{ keyed }} builder{{ "" if keyed == 1 else "s" }} started in or shortly before these hours
+{{ "was" if keyed == 1 else "were" }} paid for by an API key, which does not count toward the week, so the builders' points are too high and all others' too low.{% endif %}</p>
+{% if runs %}
+<h2>By kind of token</h2>
+<table>
+<tr><th>kind</th><th>what it is</th><th class="n">share</th></tr>
+{% for k in kinds %}
+<tr><td>{{ kinds_of[k.name] }}</td><td class="about">{{ kinds_about[k.name] }}</td><td class="n">{{ percent(k.share, k.tokens) }}</td></tr>
+{% endfor %}
+</table>
+<h2>By model</h2>
+<table>
+<tr><th>model</th><th class="n">share</th></tr>
+{% for m in models %}
+<tr><td>{{ m.name }}</td><td class="n">{{ percent(m.share, m.tokens) }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+{% for u in unpriced %}
+<p>{{ u }}</p>
+{% endfor %}
+</body>
+</html>

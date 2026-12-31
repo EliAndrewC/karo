@@ -42,6 +42,7 @@ use crate::Reply;
 pub(super) use week::weigh;
 use week::{by_source, read_at, week, Week, SOURCES};
 
+mod as_page;
 pub mod busy_spend;
 mod hand_ins;
 mod held;
@@ -54,6 +55,7 @@ pub mod spend;
 pub mod throttle_spend;
 pub mod token_spend;
 pub mod ttt;
+pub mod usage;
 mod week;
 
 type Row = Map<String, Value>;

@@ -4,30 +4,33 @@
 // PROMOTIONS WITH A PROBLEM STAND APART from those without: one has a problem where a check of it was red or a repair was made for it. Of each
 // kind the 10th percentile, the middle, the 90th and the longest are told step by step ([`told`]), which are promotions that ran, by rank.
 //
-// THE PROGRAM ONLY COUNTS. Every word, order, table and color is of two templates under `.settings/` ([`template`]), so that a change of wording
+// THE PROGRAM ONLY COUNTS. Every word, order, table and color is of two templates under `.settings/` ([`super::as_page`]), so that a change of wording
 // needs no build. The page is written, named and kept as that of `make ttt` is ([`super::ttt::page`]), which also tells the repair's builder.
 
 use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::super::events::ts;
-use super::super::super::reply;
-use super::super::super::shared::{iso_of, since_of};
-use super::super::secs;
+use super::super::super::shared::iso_of;
+use super::as_page::{self, template, Form};
 use super::ttt::{page, repairs, Recompiled, Repaired};
 use super::{common_of, BACK_S};
 use crate::Reply;
-use karo_gate_core::record::args::{parse_with, Spec};
 use read::{Promotion, Step};
 use told::Part;
 
 mod idle;
 mod read;
-mod template;
 mod told;
+
+// The report's command and its two templates.
+const FORM: Form = Form {
+    command: "promotion-report",
+    page: "promotion-report.html.jinja",
+    text: "promotion-report.txt.jinja",
+    whole: "The report, every step told",
+};
 
 // The four promotions of each kind that are told, by the tenths of the way through the shortest first.
 // PROCESS: NONE (the GM's own four ranks, quoted in S3354)
@@ -320,19 +323,7 @@ fn run(
     again: Recompiled,
 ) -> Result<String, String> {
     let common = common_of(root)?;
-    let hi = if until.is_empty() {
-        secs(now)
-    } else {
-        ts(until)?
-    };
-    let lo = ts(&since_of(since, secs(now))?)?;
-    if lo >= hi {
-        return Err(format!(
-            "SINCE={} is not before its end, {}",
-            iso_of(lo),
-            iso_of(hi)
-        ));
-    }
+    let (lo, hi) = as_page::span(since, until, now)?;
     let lane = common.join("karo-lane");
     let lines = std::fs::read_to_string(lane.join("lane.jsonl"));
     let lines = lines.map_err(|e| format!("the lane's log: {e}"))?;
@@ -348,67 +339,16 @@ fn run(
     let first = |p: &Promotion| first.get(&p.id).copied();
     let mend = |ids: &[String], from: f64| repairs(root, &common, home, ids, from);
     let values = report((&lines, &steps), (lo, hi), &first, &mend);
-    let (said, note) = template::filled(root, &lane, template::PAGE, &values)?;
-    let (text, other) = template::filled(root, &lane, template::TEXT, &values)?;
-    let dir = page::dirs(root, &common).swap_remove(0);
     let of = page::name((&iso_of(lo), &iso_of(hi)));
-    let forms = page::Forms {
-        page: &said,
-        text: &text,
-    };
-    let (at, name) = page::put(&dir, ("promotion-report", &of), &forms)?;
-    // the lines above the first empty one are what the command prints
-    let mut out = format!("{}\n", text.split("\n\n").next().unwrap_or_default());
-    for note in [note, other].into_iter().flatten() {
-        let _ = writeln!(out, "\n{note}");
-    }
-    let _ = writeln!(
-        out,
-        "\nFor a model, never the page: make promotion-report TEXT={name}"
-    );
-    let _ = writeln!(out, "\nThe report, every step told: {}", page::link(&at));
-    Ok(out)
-}
-
-// The short text kept beside the page `name`.
-fn kept(root: &Path, name: &str) -> Result<String, String> {
-    let dirs = page::dirs(root, &common_of(root)?);
-    let (name, found) = page::kept(&dirs, name);
-    let none = || {
-        format!("no page `{name}` is kept: make promotion-report SINCE= prints the name of the one it makes")
-    };
-    found.ok_or_else(none)
+    as_page::write(&FORM, root, &common, (&of, &values), None)
 }
 
 // `karo-gate measure promotion-report [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page>`, or `--check` of the templates.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, again: Recompiled) -> Reply {
-    let [since, until, root, text] = ["--since", "--until", "--root", "--text"].map(Spec::value);
-    let p = match parse_with(args, &[since, until, root, text, Spec::flag("--check")], 0) {
-        Ok(p) => p,
-        Err(why) => {
-            let usage = format!("usage: karo-gate measure promotion-report [--root <tree>] --since 24h|ISO [--until ISO] | --text <page> | --check\n{why}\n");
-            return reply(String::new(), usage, 2);
-        }
-    };
-    let root = Path::new(p.text("--root", "."));
-    let window = (p.text("--since", "24h"), p.text("--until", ""));
-    let said = if p.on("--check") {
-        let faults = template::faults(root, &samples());
-        if faults.is_empty() {
-            Ok("promotion-report: its two templates read and fill\n".to_owned())
-        } else {
-            Err(faults.join("\n"))
-        }
-    } else if p.text("--text", "").is_empty() {
-        run(root, window, home, now, again)
-    } else {
-        kept(root, p.text("--text", ""))
-    };
-    match said {
-        Ok(said) => reply(said, String::new(), 0),
-        Err(why) => reply(String::new(), format!("promotion-report: {why}\n"), 1),
-    }
+    let faults = |root: &Path| template::faults(root, [FORM.page, FORM.text], &samples());
+    let run = |root: &Path, window: (&str, &str)| run(root, window, home, now, again);
+    as_page::answer(&FORM, args, &faults, &run)
 }
 
 #[cfg(test)]

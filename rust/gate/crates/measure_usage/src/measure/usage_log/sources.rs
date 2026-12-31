@@ -73,11 +73,13 @@ pub const NAMES: [&str; 6] = [
     "output",
 ];
 
-struct Message {
-    at: f64,
-    source: &'static str,
-    model: String,
-    counts: Counts,
+pub struct Message {
+    pub at: f64,
+    pub source: &'static str,
+    pub model: String,
+    pub counts: Counts,
+    // The place in the index of the transcript that it was first met in; none of a short read, which leaves none.
+    pub run: Option<usize>,
 }
 
 // The start of the hour that holds `t`.
@@ -257,6 +259,7 @@ fn asked(common: &Path) -> Vec<Message> {
             source: SHORT_READS,
             model,
             counts: NAMES.map(|k| n[k].as_i64().unwrap_or(0)),
+            run: None,
         })
     };
     short_reads::kept(common).into_iter().flat_map(of).collect()
@@ -269,11 +272,19 @@ pub fn within(dir: &Path, (from, to): (f64, f64)) -> Vec<(String, Counts)> {
     mine.map(|m| (m.model, m.counts)).collect()
 }
 
+// Every message that the transcripts under `projects` written since `from` and the short reads kept under `common` hold, once, and those transcripts.
+pub fn every((common, projects): (&Path, &[PathBuf]), from: f64) -> (Index, Vec<Message>) {
+    let index = Index::every(projects, from);
+    let mut all = spent(&index);
+    all.extend(asked(common));
+    (index, all)
+}
+
 // Every message of `index`'s transcripts, once.
 fn spent(index: &Index) -> Vec<Message> {
     let heads: HashMap<&Path, &Head> = index.all.iter().map(|(p, h)| (p.as_path(), h)).collect();
     let mut seen = HashMap::<String, Message>::new();
-    for (path, head) in &index.all {
+    for (run, (path, head)) in index.all.iter().enumerate() {
         let theirs = theirs(path).then_some(OTHER_PROJECTS);
         let mut source = theirs.or_else(|| of_agent(index, &heads, path, head));
         let lines = std::fs::File::open(path).map(|f| BufReader::new(f).lines());
@@ -309,6 +320,7 @@ fn spent(index: &Index) -> Vec<Message> {
                     source,
                     model: model.to_owned(),
                     counts: Counts::default(),
+                    run: Some(run),
                 });
                 one.at = one.at.min(at);
                 for (most, n) in one.counts.iter_mut().zip(counts(usage)) {

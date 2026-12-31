@@ -1,0 +1,37 @@
+{# THE SHORT TEXT of `make usage-report` (S3379), which a model reads: the figures of the page, one line a type, no prose. The lines above the first empty
+   one are what the command prints. The values are those named at the top of `usage-report.html.jinja`; `make usage-report CHECK=1` tries both. #}
+{% set names = {"builders": "builders", "main": "main session", "outside": "sessions outside the container"} %}
+{% macro row(r) %}{{ r.share|round(1) }}%  {% if r.points is not none %}{{ r.points|round(1) }}{% else %}?{% endif %}  {{ r.runs }}  {{ r.each|round(3) }}%  {{ r.tokens|round(2) }}{% endmacro %}
+usage {{ from|date }} to {{ to|date }}: {{ hours|round(1) }} h, {% if points is none %}points not known ({{ why }}){% else %}{{ points|round(1) }} points of the week, {{ rate|round(2) }} an hour{% endif %}, {{ tokens|round(2) }} M weighted tokens
+{% if asked is not none %}
+asked from {{ asked|date }}: transcripts before {{ from|date }} are deleted, not counted
+{% endif %}
+{% for u in unseen %}
+not all seen, hour {{ u.hour }}: {{ u.why }}
+{% endfor %}
+{% if keyed %}
+builders on an API key that may have run: {{ keyed }}; they raise no points, so the builders' points are too high
+{% endif %}
+{% for l in lines %}
+{{ l.name or names[l.kind] }}: {{ l.share|round(1) }}%{% if l.points is not none %}, {{ l.points|round(1) }} points{% endif %}, {{ l.runs }} run{{ "" if l.runs == 1 else "s" }}
+{% endfor %}
+
+share  points (estimated)  runs  share a run  M tokens  who
+{% for l in lines %}
+{{ row(l) }}  {{ l.name or names[l.kind] }}
+{% if l.kind in ["builders", "group"] %}
+{% for r in l.types %}
+  {{ row(r) }}  {{ r.name }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+{% for k in kinds %}
+{{ k.share|round(1) }}%  {{ k.tokens|round(2) }}  {{ {"reread": "cache read", "written": "cache write", "new": "fresh input", "output": "output"}[k.name] }}
+{% endfor %}
+{% for m in models %}
+{{ m.share|round(1) }}%  {{ m.tokens|round(2) }}  {{ m.name }}
+{% endfor %}
+{% for u in unpriced %}
+{{ u }}
+{% endfor %}

@@ -62,6 +62,9 @@ never taking the setting as unset.
 - `promotion-report.html.jinja`, `promotion-report.txt.jinja` - `make promotion-report`'s page and its short text for a model: every word, the order and
   the look, over the fields `rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs` fills. Edited directly, no build;
   `make promotion-report CHECK=1` says whether they read.
+- `usage-report.html.jinja`, `usage-report.txt.jinja`, `usage-report.toml` - the same two of `make usage-report`, over the fields that
+  `rust/gate/crates/measure_usage/src/measure/usage_log/report/usage.rs` fills, and the list of the kinds of builder and the types of agent: the group each
+  stands in and what it does, in plain words. A new agent gets its line there; `make usage-report CHECK=1` names those that lack one.
 - `ttt/` - the page of `make ttt`: `report.jinja` its order, table, headings and sentences, `page.jinja` its look, `words.toml` what each step and each
   `make` command is called. Edited directly, no Rust; `make ttt CHECK=1` says in a second what is wrong with them, and one that does not read gives way to
   the last that did. A new key or field is a change of `rust/gate/crates/measure_usage/`, whose `ttt/built_in/` holds the words for a file that lacks one.

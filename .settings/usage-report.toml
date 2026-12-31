@@ -1,0 +1,75 @@
+# What `make usage-report` says of each kind of builder and each type of agent, in plain words, and the groups that the agents stand in, in the
+# order of the table. The GM reads these lines: each says alone what the agent does, with no word of ours that needs explaining. A change here
+# builds nothing; `make usage-report CHECK=1` says at once whether the file reads and which agent of `.claude/agents/` it lacks. A type named
+# nowhere here stands in the last group, shown as not described yet.
+
+# By the first word of the `type:` line of the builder's task; the last three are of builders whose task's line does not tell.
+[builders]
+Check = "tasks on the checks that code and documents must pass"
+Hook = "tasks on the guards that watch each command an agent gives"
+Lane = "tasks on how work is started, tested together and put onto the main branches"
+Map = "tasks on the maps"
+Measurement = "tasks on reports and counts, such as this one"
+Move = "tasks that move or rename code and files"
+Review = "tasks on how agents review work"
+"Rule text" = "tasks on the written rules that agents follow"
+"Speed-up" = "tasks that make something faster"
+"Task handling" = "tasks on how tasks are filed, ordered and closed"
+"Token-efficiency" = "tasks that make something use fewer tokens"
+documents = "tasks that change documents and no code"
+repair = "mending finished work that failed its tests when it was put together with other work"
+"type not found" = "builders whose task does not say what kind it is"
+
+[[group]]
+title = "Agents for specs and plans"
+[group.types]
+plan-review = "checks a builder's plan against what was asked"
+spec-amend = "writes a change to a feature's spec from the GM's words"
+spec-cycle = "takes one spec change from its draft until its review passes"
+spec-fidelity = "checks that a spec says what the GM asked for"
+spec-fidelity-verify = "checks again a spec that was corrected after its first check"
+
+[[group]]
+title = "Agents that review"
+[group.types]
+analysis-read = "checks a finished measurement by working out its main figure again"
+builder-step-check = "checks a step proposed for every builder before it is added"
+complaint-read = "tests whether a complaint of the GM's is really fixed"
+decision-quiz-grader = "grades how well a written decision could be understood"
+decision-quiz-reader = "answers questions from a written decision alone, to test whether it can be understood"
+decision-quiz-writer = "writes the questions that test whether a written decision can be understood"
+desk-read = "checks the work of the agent that answers for the main session"
+escalation-check = "checks a message to the GM before it is sent"
+fix-reader = "looks up the facts that a correction to a document needs"
+message-check = "checks the wording of a message that a guard shows an agent"
+note-mark-check = "checks that a reviewer's note was really acted on"
+process-assessor = "judges from measured figures whether a way of working does its job"
+process-drift = "checks that our tools still do what the written decisions say"
+process-format = "checks that a written decision follows the GM's format"
+process-measurer = "takes the figures by which a way of working is judged"
+process-review = "goes daily through a short checklist on where the time went"
+process-review-cause = "looks into what the daily checklist on where the time went called wrong"
+question-miss = "works out which question on our checklists should have caught what the GM had to correct"
+restart-review = "decides whether a task whose builders stopped three times should be tried again"
+round-arbiter = "decides what happens when a review goes on for too many rounds"
+rule-check = "checks that a change to how we work takes account of what was tried before"
+verdict-apply = "makes the corrections that a review of a written decision asked for"
+
+[[group]]
+title = "Background helpers"
+[group.types]
+claude-code-guide = "answers questions about Claude Code itself"
+close-out = "helps to close a finished task"
+close-out-runner = "runs the commands that close a finished task"
+complaint-count = "counts what a complaint of the GM's is made up of"
+Explore = "searches the code for another agent"
+general-purpose = "does whatever job another agent hands it"
+measure-reader = "counts or times something in the logs for another agent"
+pace-look = "looks every four hours at whether builders have become slower"
+Plan = "plans a change for another agent"
+session-desk = "answers alarms and builders' messages so that the main session is not interrupted"
+"short question" = "a single question that one of our programs asks a model"
+"started as no agent" = "sessions with no agent type, mostly trials that compare models or settings"
+step-estimate = "estimates how long a step of our tools should take"
+step-sentence = "describes a step of our tools in one sentence, for the agent that estimates its time"
+workflow-subagent = "one part of a scripted job that several agents share"

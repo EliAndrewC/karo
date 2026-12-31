@@ -311,6 +311,12 @@ fn unread(weeks: &[Course], hi: f64) -> Option<String> {
     })
 }
 
+// The points that `make week-usage` counts over the stretch `lo` to `hi`, and why they are unknown where they are.
+pub(super) fn risen(rows: &[Row], (lo, hi): (f64, f64)) -> Result<f64, String> {
+    let weeks = courses(rows, (lo, hi));
+    unread(&weeks, hi).map_or_else(|| Ok(weeks.iter().map(Course::risen).sum()), Err)
+}
+
 // The mean of the `n` largest of `each`.
 fn mean_of_most(each: impl Iterator<Item = f64>, n: usize) -> f64 {
     let mut each: Vec<f64> = each.collect();
