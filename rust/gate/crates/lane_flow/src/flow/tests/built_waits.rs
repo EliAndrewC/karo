@@ -12,6 +12,7 @@ use serde_json::json;
 
 use super::World;
 use crate::dispatch::builder::{FIELD, SHELL};
+use crate::dispatch::run::spent::OPENS;
 use crate::dispatch::run::{early, ends, handouts, DISPATCHED, ENDED};
 use crate::dispatch::PROGRAM;
 use crate::{log, moves};
@@ -78,7 +79,10 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
             .count()
     };
     assert_eq!(ended(), 1);
-    assert!(!karo_lane::lane_wake::owes(&w.common));
+    // of the end itself nothing wakes; that nothing is left to start is said beside it (S3310)
+    let woke = karo_lane::lane_wake::take_unread_split(&w.common);
+    let quiet = |(l, info): &(String, bool)| *info || l.starts_with(OPENS);
+    assert!(woke.iter().all(quiet), "{woke:?}");
     // read once, and still held a sweep later
     assert_eq!(sent(), Vec::<serde_json::Value>::new());
     assert_eq!(ended(), 1);
