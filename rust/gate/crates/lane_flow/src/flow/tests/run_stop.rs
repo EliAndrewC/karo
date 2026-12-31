@@ -11,6 +11,7 @@ use serde_json::Value;
 
 use super::World;
 use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::spent::OPENS;
 use crate::dispatch::run::{next, sweep, DISPATCHED, ENDED};
 use crate::dispatch::PROGRAM;
 use crate::log;
@@ -113,6 +114,8 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     assert!(f.moved("restart-review").is_empty());
     assert_eq!(f.moved(ENDED)[0]["stopped"], "the GM set it aside");
     let woke = karo_lane::lane_wake::take_unread_split(&w.common);
-    assert!(woke.iter().all(|(_, info)| *info), "{woke:?}");
+    // but that nothing is left to start (S3310), which is no word of the stop
+    let quiet = |(l, info): &(String, bool)| *info || l.starts_with(OPENS);
+    assert!(woke.iter().all(quiet), "{woke:?}");
     assert_eq!(pool_hold::read(&w.common)[0].name, "900 T01");
 }

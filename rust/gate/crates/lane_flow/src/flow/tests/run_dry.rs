@@ -1,11 +1,13 @@
 // What the runner's sweep does with a listed task held until a time.
 
+use karo_gate_task_brief::pool_hold::goals::{self, Goals};
 use karo_lane::pool_hold;
 use karo_lane::tiers::{set, By, RUN_DISPATCH};
 use karo_text::builder_pool::{self, Tree};
 
 use super::World;
 use crate::dispatch::run::handouts;
+use crate::dispatch::run::spent::OPENS;
 
 // A listed task held until a time still ahead (`make pool-hold UNTIL=`) is handed to no builder, and is not said to wait on
 // the GM's word. On 2026-12-21 501 T24 and T40, their dates in prose, were handed out for a builder to stop on.
@@ -35,7 +37,17 @@ fn a_listed_task_held_until_a_time_is_handed_out_to_no_builder() {
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
+    // the check of the goals is asked first, and the notice for the GM comes with its answer (S3310)
     let made = handouts(&w.common, &|_| None, now);
+    let asked = made[0]["line"].as_str().unwrap();
+    assert!(asked.starts_with(OPENS), "{asked}");
+    let answer = Goals {
+        checked: "2026-12-21T05:10:00Z".to_owned(),
+        none: "T02 waits for its day".to_owned(),
+        ..Goals::default()
+    };
+    goals::write(&w.common, &answer).unwrap();
+    let made = handouts(&w.common, &|_| None, "2026-12-21T05:20:00Z");
     let line = made[0]["line"].as_str().unwrap();
     let said = line.contains(" - 0 task(s) it can start") && line.contains("; 0 more task(s)");
     assert!(said, "{line}");
