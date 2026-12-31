@@ -13,15 +13,7 @@ file for a build, the one form of answer, and code of a kind no setting knows re
 these are six, T35 and T54 to T58 (both GUESS); a builder who finds a row too large files the rest of it. The sample does not wait for T59, the build
 folders, since a project that names none has none to sweep.
 
-### D13 What is left to a count (T12, T30; FR-021)
-
-How many lookups assume one project is T12's to say. Those a script can change, the path `/diagram` and the names of branches first, go through T48's script
-in the same batches, so no file is gone through twice; the others are T53's. Where T12's estimate gives more than one task can hold, T12's builder
-files the rest, and T39 waits for it.
-
-**Mended.** D13 optional decisions: the third sort of process decision, one that a project pulls in only if it wants it, stays optional, as the
-spec's Scope says. No task here builds it and nothing waits on it; a later amendment takes it up if the GM asks for it.
-
+<!-- plan-archive: T12 to T30 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
 ### D14 The move is tried whole on a copy, and takes the whole history (T38 to T41; FR-029 to FR-031)
 
 `karo`'s repository gets a copy of this one's history as it is, and one commit there removes what is on the map project's side; here one commit

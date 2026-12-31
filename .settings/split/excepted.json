@@ -1,0 +1,117 @@
+[
+  {
+    "reason": "a task's id with no project is its tree's (F532's D9), and a pattern reads the ids of the tree it is asked in",
+    "names": ["task id", "id pattern"]
+  },
+  {
+    "reason": "a branch in a text for people or in a record's subject, or a default a lookup of the project's branches stands beside (Q15)",
+    "names": ["branch"],
+    "paths": [
+      "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs", "rust/gate/crates/measure/src/measure/bug_origins/fixes.rs",
+      "rust/gate/crates/measure_lane/src/measure/tool_builds/kept.rs", "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+      "rust/gate/crates/task_tree/src/builder_tree/start.rs", "rust/guard/shared/lane/src/repair_type.rs", "rust/guard/src/suite_tools/bench.rs",
+      "scripts/hooks/karo-guard.sh", "scripts/hooks/karo-hook", "scripts/hooks/lib/tool-refresh.sh", "scripts/land-tooling.sh",
+      "scripts/make/builders.mk", "scripts/sync-with-main.sh"
+    ]
+  },
+  {
+    "reason": "a text for people, a record's subject or a prompt, which the reading by Rust's strings does not tell as one (Q15)",
+    "paths": [
+      ".claude/workflows/close-out.js", "rust/gate/crates/measure_session/src/measure/stepback_bundle.rs", "rust/gate/crates/plan/src/plan/lint.rs",
+      "rust/gate/crates/plan/src/plan/template.rs", "rust/guard/questions/src/guards/escalation_hooks/lapse/read.txt",
+      "rust/guard/session/src/guards/agent_model_rule.txt", "scripts/make/rust.mk", "scripts/make/upkeep.mk"
+    ]
+  },
+  {
+    "reason": "a kind of red, `develop`, the key of a repair and no branch",
+    "names": ["branch develop"],
+    "paths": ["rust/gate/crates/lane_base/src/tier.rs"]
+  },
+  {
+    "reason": "a made-up world that a suite or a bench lays",
+    "paths": ["rust/gate/crates/review_worlds/src/lib.rs", "rust/guard/src/suite_tools/messages/worst.rs", "rust/gate/crates/land_run/src/inproc.rs"]
+  },
+  {
+    "reason": "a baseline, ledger, sample or description of files as they were, which no program acts on a map name of",
+    "paths": [
+      "rust/gate/crates/checks/builder-steps.json", "rust/gate/crates/checks/ledger-readers.jsonl", "rust/gate/crates/checks/md-rolling.jsonl",
+      "rust/gate/crates/checks/md-size-baseline.jsonl", "rust/gate/crates/checks/tool-registry.json",
+      "rust/gate/crates/process_checks/process-citation-baseline.jsonl", "rust/gate/crates/review_ledger/src/reviews/calibration/upheld.jsonl",
+      "rust/gate/crates/tree/ratchets.json"
+    ]
+  },
+  {
+    "reason": "Claude Code's own settings of the project whose folder holds them, which reads no name from elsewhere",
+    "names": ["/karo/.worktrees/", "path /karo/.worktrees/"],
+    "paths": [".claude/settings.json"]
+  },
+  {
+    "reason": "research as a kind of task or work, a field of a task, a switch, or a feature's research.md: the factory's own word in any project",
+    "names": ["research", "map work", "map engine"],
+    "paths": [
+      "Makefile", "rust/gate/crates/checks/src/checks/spec_figures.rs", "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "rust/gate/crates/checks/src/checks/spec_lint/appended.rs", "rust/gate/crates/lane_tier/src/snapshot/again.rs",
+      "rust/gate/crates/measure_sampler/src/measure/sampler/kinds.rs", "rust/gate/crates/measure_where/src/measure/filing_look.rs",
+      "rust/gate/crates/plan/src/plan/bundle/cited.rs", "rust/gate/crates/plan/src/plan/questions.rs",
+      "rust/gate/crates/process_checks/src/checks/process_idents/named.rs", "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+      "rust/gate/crates/round_marks/src/lib.rs", "rust/gate/crates/task_add/src/", "rust/gate/crates/task_tick/src/",
+      "rust/gate/crates/trials/src/measure/how_sure/", "rust/gate/crates/trials/src/measure/setting_trials/",
+      "rust/guard/questions/src/guards/escalation_hooks/miss.rs", "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "rust/guard/shared/lane/src/tiers.rs", "rust/guard/shared/lane_facts/src/", "rust/guard/shared/os/src/change_kind.rs",
+      "rust/guard/shared/records/src/", "scripts/make/measure.mk",
+      "scripts/make/switches.mk"
+    ]
+  },
+  {
+    "reason": "the factory's crate `cohort`, the landings that go together, and the log and knob of them",
+    "names": ["cohort"],
+    "paths": [
+      "Makefile", "rust/gate/crates/checks/Cargo.toml", "rust/gate/crates/checks/src/checks/audit_register/detect.rs", "rust/gate/crates/cohort/Cargo.toml",
+      "rust/gate/crates/core/src/measure/tool_inventory.rs", "rust/gate/crates/measure/src/measure/audit/runs.rs", "rust/guard/shared/records/src/records.rs",
+      "scripts/hooks/lib/tool-command.sh"
+    ]
+  },
+  {
+    "reason": "the key of the code's content, by the paths each project names as its engine's",
+    "names": ["engine key", "engine path", "engine code", "merged engine"],
+    "paths": [
+      "rust/gate/crates/ci/src/ci/gated.rs", "rust/gate/crates/tree/src/delta.rs", "rust/gate/crates/tree/src/state.rs", "scripts/gates/review-gate.sh",
+      "scripts/make/gate.mk", "scripts/sync-with-main.sh"
+    ]
+  },
+  {
+    "reason": "the count's own name of a side",
+    "names": ["map project"],
+    "paths": ["rust/gate/crates/split/src/sides.rs"]
+  },
+  {
+    "reason": "a command, target or script that a project hands over in its own lists, asked for by its verb and doing nothing where a project has none",
+    "paths": [
+      "rust/gate/crates/checks/src/checks/documents/derived_quick.rs", "rust/gate/crates/cohort/src/open_features/report.rs",
+      "rust/gate/crates/core/make-forms.json", "rust/gate/crates/core/src/via_make.rs", "rust/gate/crates/land_run/src/lib.rs",
+      "rust/gate/crates/land_run/src/long_runs.rs", "rust/gate/crates/measure/src/preflight.rs", "rust/gate/programs/rest/src/lib.rs",
+      "rust/guard/command_rules/src/guards/make_only_hooks.rs", "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rust/guard/upkeep/src/guards/clone_sync_hooks.rs", "scripts/gates/karo-gate.sh", "scripts/gates/review-gate.sh", "scripts/make/gate.mk",
+      "scripts/make/hooks-test.mk", "scripts/make/reviews.mk", "scripts/make/tasks.mk", "scripts/make/tiers.mk", "scripts/sync-with-main.sh"
+    ]
+  },
+  {
+    "reason": "a store, mark or variable that a project's own check or run writes and the factory reads, empty where a project has none",
+    "paths": [
+      "rust/gate/crates/core/src/checks_door.rs", "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "rust/gate/crates/review_ledger/src/reviews/ledger_passes/trace.rs", "rust/gate/crates/task_tree/src/builder_tree/layout/cutover.rs",
+      "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs", "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
+      "rust/guard/shared/check_rounds/src/checks/arbiter/queues.rs", "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs", "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "rust/guard/shared/event_log/src/own.rs", "scripts/state-sync.sh"
+    ]
+  },
+  {
+    "reason": "a label by which a measure sorts the time and the reviews that the logs already hold",
+    "paths": [
+      "rust/gate/crates/measure/src/measure/docs_audit.rs", "rust/gate/crates/measure/src/measure/spec/counts.rs",
+      "rust/gate/crates/measure_time/src/measure/task_time/beside.rs", "rust/gate/crates/measure_where/src/",
+      "rust/guard/shared/event_log/src/guards/event_log_hooks.rs", "rust/guard/shared/lane_facts/src/builder_brief.rs"
+    ]
+  }
+]

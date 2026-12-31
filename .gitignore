@@ -24,43 +24,17 @@ development-secrets.ini
 
 # the old folder of session clones, which still holds the session claim map until 503 T53
 .clones/
-# the working trees, /diagram/.worktrees/<role>
+# the working trees, .worktrees/<role>
 .worktrees/
 # PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount
 # the shared cargo target cache and the tool binaries' build, which CLAUDE.md's container-mounts line mounts under ~/.cache
 .cargo-cache/
 .tools-cache/
 
-# THE MAPS' RENDERS: none is tracked, since `make map` draws a live map's again. A frozen map's (pool/legacy/) nothing can draw
-# again: pool/CLAUDE.md says what follows. The last line is a stamp nothing writes now; four stand in /diagram.
-# PROCESS: RENDERS_DERIVED_NOT_TRACKED.render_untracked, RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked
-pool/*/*/*.svg
-pool/*/*/*.png
-# A hand-drawn sheet's .svg is its source, so it is tracked: a line for each tier that map-data/buildings/types.json declares
-# hand-drawn, and below the magistracies' line the two of its sheets that the engine draws.
-!pool/magistracies/*/*.svg
-pool/magistracies/county-magistracy-example/county-magistracy-example.svg
-pool/magistracies/ochiba-roundtrip-test/ochiba-roundtrip-test.svg
-!pool/country-shrines/*/*.svg
-pool/*/*/*.html
-pool/*/*/*.driver.svg
-pool/*/*/*.driver.json
-pool/legacy/*/*/*.svg
-pool/legacy/*/*/*.png
-pool/legacy/*/*/*.html
-pool/index.html
-pool/*/*/.*.render-cache
-# a roll's staging directory beside its map: nothing makes one now, four stand in /diagram
-.roll-*/
-
-# the research record's pages, which `make record` builds, and the folder it builds them in
-research/site/
-research/.site-*/
-
 # HOST STATE under the main checkout's .tooling/, shared by every tree and never committed
 # each tree's active feature: tracked once, it sent one session's writes into another's feature
 .tooling/feature.json
-# the feature numbers `make claim` has given out, and the reserved footnote prefixes
+# the feature numbers `make claim` has given out, and the prefixes it has reserved
 .tooling/feature-numbers.jsonl
 .tooling/prefixes.jsonl
 # the sources consulted, and the pages fetched by URL
@@ -71,14 +45,12 @@ research/.site-*/
 # the one working copy of the private source archive, and its count of bytes not yet pushed
 .tooling/source-archive
 .tooling/source-archive.unpushed
-# the download list's numbers, and the sources a research search has shown already
+# the download list's numbers, and the sources a search has shown already
 .tooling/download-ids.jsonl
 .tooling/search-seen
 # the session claim map (503 T53): one file a session, naming the tree it works in, in the main checkout's .tooling/, never committed
 .tooling/session-claims
 
-# the maps' generation cache (rust/gate/crates/pool/src/cache.rs)
-.gencache/
 # cargo's output from a build outside the shared cache, and a coverage run's profiles
 target/
 *.profraw

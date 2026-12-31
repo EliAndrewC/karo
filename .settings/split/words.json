@@ -17,7 +17,7 @@
     "rokugani", "samurai", "sawada", "shrine", "tokugawa", "ubame", "village"
   ],
   "own names": ["diagram", "l7r"],
-  "root": ["/diagram"],
+  "root": ["/diagram", "/karo"],
   "not": ["compound command", "compound shell", "compound statement", "needs research", "research claimed"],
   "not files": [
     ".gitattributes", ".gitignore", "S2.md", "S81.md", "cases.json", "check.md", "checklist.md", "choices.json", "ft.sh", "handoff.md", "ledger.md",

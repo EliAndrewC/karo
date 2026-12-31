@@ -158,8 +158,6 @@
     "rust/gate/crates/archive/",
     "rust/gate/crates/bundle/",
     "rust/gate/crates/claims/",
-    "rust/gate/crates/core/src/record/effect.rs",
-    "rust/gate/crates/core/src/record/testkit.rs",
     "rust/gate/crates/downloads/",
     "rust/gate/crates/owed/",
     "rust/gate/crates/pages/",

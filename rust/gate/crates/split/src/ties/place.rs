@@ -19,6 +19,8 @@ pub enum Place {
     Name,
     // in a text for people
     Message,
+    // in code, and read by a person: no tie, or one that the spec excepts (`.settings/split/excepted.json`)
+    Excepted,
 }
 
 // How many words a string has from which it is a message, unless something is compared with it. A command and its words, `record check
@@ -129,6 +131,8 @@ fn test(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     let folders = ["tests", "testkit", "fixtures"];
     name.starts_with("test-")
+        // the names that the packages' tests compare with
+        || name == "names-in-tests.toml"
         || name.ends_with("tests.rs")
         || name == "testkit.rs"
         || path.split('/').any(|part| folders.contains(&part))

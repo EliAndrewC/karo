@@ -118,8 +118,8 @@ pub const LISTS: &[List] = &[
         }),
         shown: None,
     },
-    list("Map", "docs/process/question-lists/maps.md"),
-    list("Research", "docs/process/question-lists/research.md"),
+    list("Map", "{files.questions-on-drawings}"),
+    list("Research", "{files.questions-on-facts}"),
     List {
         of: SPEED,
         page: "docs/process/question-lists/speed-ups.md",
@@ -160,7 +160,7 @@ pub const AIM: List = List {
 // of the work it does, and the tools' own repository none on maps.
 pub fn every(root: &Path) -> impl Iterator<Item = &'static List> + '_ {
     let all = std::iter::once(&AIM).chain(LISTS);
-    all.filter(|l| root.join(l.page).is_file())
+    all.filter(|l| root.join(l.page()).is_file())
 }
 
 // The header field of a task's file that names the lists it was filed with.
@@ -356,14 +356,14 @@ impl Page {
 
 impl List {
     #[must_use]
-    pub const fn page(&self) -> &'static str {
-        self.page
+    pub fn page(&self) -> &'static str {
+        karo_project::text(self.page)
     }
 
     fn read(&self, root: &Path) -> Result<Page, String> {
-        let text = std::fs::read_to_string(root.join(self.page))
-            .map_err(|e| format!("{}: {e}", self.page))?;
-        let mut page = page(&text).ok_or_else(|| format!("{}: its table and its questions do not read as a question list's (docs/process/question-lists/CLAUDE.md)", self.page))?;
+        let text = std::fs::read_to_string(root.join(self.page()))
+            .map_err(|e| format!("{}: {e}", self.page()))?;
+        let mut page = page(&text).ok_or_else(|| format!("{}: its table and its questions do not read as a question list's (docs/process/question-lists/CLAUDE.md)", self.page()))?;
         page.sorts.extend(self.light.as_ref().map(|l| Sort {
             name: l.name.to_owned(),
             asked: l.asks.to_vec(),
@@ -397,7 +397,7 @@ impl List {
             "{}: {} ({})",
             self.of,
             names.join(" | "),
-            self.page
+            self.page()
         )))
     }
 
@@ -449,7 +449,7 @@ impl List {
         let shown = self.shown.as_ref();
         let shown = shown.map(|s| if has(types, s.by) { s.with } else { s.without });
         if let Some(sort) = shown.filter(|s| page.asked(s).is_none()) {
-            return Err(format!("{}: its table has no column `{sort}`", self.page));
+            return Err(format!("{}: its table has no column `{sort}`", self.page()));
         }
         let sorts: Vec<&str> = shown.map_or_else(|| sorts.to_vec(), |s| vec![s]);
         let found: Vec<_> = sorts.iter().filter_map(|s| page.asked(s)).collect();
@@ -464,7 +464,7 @@ impl List {
         let mut out = format!(
             "\n### {{T}} Questions: {}, {sort} ({})\n\nHow to answer: {RULES}. What settles each: `make plan-section T={{T}} LISTS=1`. Asked: {}.",
             self.of,
-            self.page,
+            self.page(),
             numbers.join(", ")
         );
         if found.is_empty() {

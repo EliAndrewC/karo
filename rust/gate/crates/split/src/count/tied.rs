@@ -4,7 +4,9 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use super::excepted::Excepted;
 use crate::sides::{Lists, Matter, Side};
+use crate::source::Source;
 use crate::ties::place::Place;
 use crate::ties::{single, Kind, Reader, Tie};
 
@@ -12,20 +14,27 @@ use crate::ties::{single, Kind, Reader, Tie};
 pub struct Ties<'t> {
     all: Vec<(&'t str, Tie)>,
     unread: usize,
+    // each reason that ties are excepted for, with their number, a place that assumes one project once
+    excepted: Vec<(String, usize)>,
 }
 
 impl<'t> Ties<'t> {
     // The ties of the files `paths`, or of those among them that can hold the one kind `only`.
+    //
+    // # Errors
+    // The list of those excepted is refused ([`Excepted::from`]).
     pub fn of(
         reader: &mut Reader,
         root: &Path,
         paths: &'t [String],
         lists: &Lists,
         only: Option<Kind>,
-    ) -> Self {
+    ) -> Result<Self, String> {
+        let excepted = Excepted::from(&Source(root.to_owned()))?;
         let mut out = Self {
             all: Vec::new(),
             unread: 0,
+            excepted: excepted.reasons().map(|r| (r.to_owned(), 0)).collect(),
         };
         let sided = |p: &&String| match lists.side(p) {
             None | Some(Side::Settings) => false,
@@ -40,7 +49,17 @@ impl<'t> Ties<'t> {
                 Err(_) => out.unread += 1,
             }
         }
-        out
+        let asked = [Kind::Paths, Kind::Words, Kind::OneProject];
+        for (path, tie) in &mut out.all {
+            if tie.place != Place::Code || !asked.contains(&tie.kind) {
+                continue;
+            }
+            if let Some(row) = excepted.row(path, &tie.name) {
+                tie.place = Place::Excepted;
+                out.excepted[row].1 += 1;
+            }
+        }
+        Ok(out)
     }
 
     fn of_kind(&self, kind: Kind) -> impl Iterator<Item = &(&'t str, Tie)> {
@@ -62,23 +81,24 @@ impl<'t> Ties<'t> {
                 Place::Record => " (record)",
                 Place::Name => " (name)",
                 Place::Message => " (message)",
+                Place::Excepted => " (excepted)",
             };
             let _ = writeln!(out, "{path}:{}: {}{place}", tie.line, tie.name);
         }
         out
     }
 
-    // A row a kind, the six places apart, then how far the candidates are marked.
+    // A row a kind, the seven places apart, then for what reasons ties are excepted and how far the candidates are marked.
     pub fn table(&self, lists: &Lists) -> String {
         let mut out = String::from(
-            "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing and in messages apart, the last two excepted:\n",
+            "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing, in messages and by the list of those excepted apart, the last three excepted:\n",
         );
-        out.push_str("   ties  files  plain comment   test record   name message\n");
+        out.push_str("   ties  files  plain comment   test record   name message excepted\n");
         for kind in Kind::ALL {
             let at = |place| self.of_kind(*kind).filter(|t| t.1.place == place).count();
             let _ = writeln!(
                 out,
-                "{:>7} {:>6} {:>6} {:>7} {:>6} {:>6} {:>6} {:>7}  {}: {}",
+                "{:>7} {:>6} {:>6} {:>7} {:>6} {:>6} {:>6} {:>7} {:>8}  {}: {}",
                 self.of_kind(*kind).count(),
                 self.files(*kind).len(),
                 at(Place::Code),
@@ -87,6 +107,7 @@ impl<'t> Ties<'t> {
                 at(Place::Record),
                 at(Place::Name),
                 at(Place::Message),
+                at(Place::Excepted),
                 kind.name(),
                 kind.what()
             );
@@ -100,12 +121,16 @@ impl<'t> Ties<'t> {
             };
             let all = self.of_kind(Kind::OneProject).filter(of);
             let (tests, code): (Vec<_>, Vec<_>) = all.partition(|t| t.1.place == Place::Test);
+            let said = code.iter().filter(|t| t.1.place == Place::Excepted).count();
             let _ = writeln!(
                 out,
-                "{:>7} {sort}, and {} in tests",
-                code.len(),
+                "{:>7} {sort}, {said} excepted and {} in tests",
+                code.len() - said,
                 tests.len()
             );
+        }
+        for (reason, n) in &self.excepted {
+            let _ = writeln!(out, "{n:>7} excepted: {reason}");
         }
         let files = self.files(Kind::Candidates);
         let marked = files

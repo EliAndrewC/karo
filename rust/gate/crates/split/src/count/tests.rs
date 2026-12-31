@@ -160,22 +160,22 @@ fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
         "cakes/held.md",
         "cakes/more.md",
     ];
-    let table = "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing and in messages apart, the last two excepted:
-   ties  files  plain comment   test record   name message
-      0      0      0       0      0      0      0       0  dependencies: factory code built on the map project's code
-      1      1      1       0      0      0      0       0  paths: factory code naming the map project's folders and files
-      5      2      1       1      1      0      1       1  words: factory code naming maps, research or the setting otherwise
-      1      1      0       0      0      1      0       0  documents: factory decisions and documents naming any of these
-      2      2      2       0      0      0      0       0  candidates: the map project's files naming the factory's, which may hold its rules or code
-      0      0      0       0      0      0      0       0  needs: the map project's code built on factory code, not to be removed
-      0      0      0       0      0      0      0       0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
-      3      2      2       0      1      0      0       0  one-project: left out of the ties: places in factory code that take it there is one project
+    let table = "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests, in records of work done, in what the code calls a thing, in messages and by the list of those excepted apart, the last three excepted:
+   ties  files  plain comment   test record   name message excepted
+      0      0      0       0      0      0      0       0        0  dependencies: factory code built on the map project's code
+      1      1      1       0      0      0      0       0        0  paths: factory code naming the map project's folders and files
+      5      2      1       1      1      0      1       1        0  words: factory code naming maps, research or the setting otherwise
+      1      1      0       0      0      1      0       0        0  documents: factory decisions and documents naming any of these
+      2      2      2       0      0      0      0       0        0  candidates: the map project's files naming the factory's, which may hold its rules or code
+      0      0      0       0      0      0      0       0        0  needs: the map project's code built on factory code, not to be removed
+      0      0      0       0      0      0      0       0        0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
+      3      2      2       0      1      0      0       0        0  one-project: left out of the ties: places in factory code that take it there is one project
 one-project by sort, a path being one of `paths` too:
-      0 path, and 0 in tests
-      0 git directory, and 0 in tests
-      0 branch, and 0 in tests
-      2 task id, and 1 in tests
-      0 id pattern, and 0 in tests
+      0 path, 0 excepted and 0 in tests
+      0 git directory, 0 excepted and 0 in tests
+      0 branch, 0 excepted and 0 in tests
+      2 task id, 0 excepted and 1 in tests
+      0 id pattern, 0 excepted and 0 in tests
 the candidates' files marked as holding factory matter: 1; not marked: 1
 files of either side that hold no text, not read for ties: 1
 ";
@@ -213,4 +213,39 @@ fn the_count_names_each_of_its_steps() {
         "split-count:table",
     ];
     assert_eq!(*told.lock().unwrap(), own);
+}
+
+// Would catch a tie that a person excepted counted with those left, one of another file taken with it, an excepted tie told nowhere, one
+// in a comment or a test taken for one in code, and a list that cannot be read passed over.
+// Asserts MAP_DECISIONS_MARKED_APART.one_project_counted.
+#[test]
+fn an_excepted_tie_is_counted_apart_with_its_reason() {
+    let tree = tree("[]");
+    let write = |path: &str, text: &str| {
+        let at = tree.path().join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    let list = r#"[{"reason": "a label", "paths": ["tools/a.sh"], "names": ["icing"]}, {"reason": "its tree's", "names": ["task id"]}]"#;
+    write(".settings/split/excepted.json", list);
+    write("tools/a.sh", "icing T1\n# icing\n");
+    write("tools/b.sh", "icing\n");
+    let files = ["tools/a.sh", "tools/b.sh"];
+    let lines =
+        "tools/a.sh:1: icing (excepted)\ntools/a.sh:2: icing (comment)\ntools/b.sh:1: icing\n";
+    assert_eq!(said(&["--ties", "words"], tree.path(), &files), lines);
+    let out = said(&[], tree.path(), &files);
+    for row in [
+        "      3      2      1       1      0      0      0       0        1  words: ",
+        "      0 task id, 1 excepted and 0 in tests\n",
+        "      1 excepted: a label\n      1 excepted: its tree's\n",
+    ] {
+        assert!(out.contains(row), "{out}");
+    }
+    write(".settings/split/excepted.json", "[{}]");
+    for args in [&[][..], &["--ties", "words"]] {
+        let reply = answer(&words(args), tree.path(), Some(words(&files)));
+        assert_eq!(reply.code, 1);
+        assert!(reply.stderr.contains("excepted.json"), "{}", reply.stderr);
+    }
 }

@@ -83,6 +83,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/task/src/tests.rs",
+      "why": "the verbs dispatched, and a tree taken, listed and freed in the project asked (SC-010 of F532): no rule of this card"
+    },
+    {
       "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
       "why": "the knobs' values, their list and where the record is found, with the record present or in a scratch tree"
     },

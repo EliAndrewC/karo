@@ -107,3 +107,14 @@
 - **Taken**: `page-check-crates` of `names.toml`, read by `project_list`, so a project that gives none has the tools' own, as S3254 took it; no crate named writes no stamp.
 - **Rejected**: the step left out by `WHERE_LISTED`: `page-check` would pass with nothing tested and no stamp, and the push would still ask for one.
 - **Reopens**: a `make page-check` of the map project that stops for want of the list, 1 at a look.
+
+## A tie judged to be none, or excepted, is told apart with its reason (2026-12-31, F532.T30, `one_project_counted`)
+
+- **Weighed**: a further attempt at ties told that are not real. F532.T08 passed over made-up names, and F532.T14 and F532.T18 put phrases under `not` in `words.json`: not enough because other: each drops a name from
+  the count with no reason or number told, and speaks for it everywhere. F532.T12 made this count and gave no way to say which of its places are none. S3292 took out real names, and left what does nothing in another project.
+  **The cause**: the count reads words, and only a person can say whether a word there acts on another project.
+- **Taken**: `.settings/split/excepted.json`, rows of a reason, paths and names. An excepted tie stands in its own column and under its reason, and `TIES=` prints it, so that nothing is dropped.
+- **Taken**: a row speaks for files and names, and one with only paths or only names for all of either: a later tie that fits it is excepted unread. Line numbers would move with every edit, and the count goes with S2919.
+- **Rejected**: the 1,641 task ids and patterns listed one by one: D9 of F532 says for all of them that an id is its tree's.
+- **Measurements**: `make split-count`, 2026-12-31: 0 left in code that runs, 225 words, 8 paths and 39 branches excepted.
+- **Reopens**: an excepted tie found to act on a map name in another project, 1 at a look.

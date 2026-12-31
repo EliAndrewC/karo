@@ -18,6 +18,7 @@ use crate::source::Source;
 use crate::tasks;
 use crate::ties::{Kind, Reader};
 
+mod excepted;
 mod tied;
 use tied::Ties;
 
@@ -79,9 +80,9 @@ fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, Stri
     karo_os::steps::at("split-count:ties");
     Ok(match wanted {
         Wanted::Unplaced => unplaced(&reader, &lists, paths, root),
-        Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind)).lines(kind),
+        Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind))?.lines(kind),
         _ => {
-            let ties = Ties::of(&mut reader, root, paths, &lists, None);
+            let ties = Ties::of(&mut reader, root, paths, &lists, None)?;
             karo_os::steps::at("split-count:table");
             counts(&lists, paths, &open) + &ties.table(&lists)
         }

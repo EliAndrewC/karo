@@ -29,6 +29,10 @@ research tools too.
   A text that the project's code writes and a file of the factory's reads, or the other way, does need one in `kept names`: it is renamed on one side alone else.
 - `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
   names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
+- `excepted.json` - ties in code that runs which someone has read and found to be none, or to be excepted by the spec of F532: rows of a `reason`, the `paths`
+  (patterns as in `sides.json`) and the `names` they speak for. A row with no `paths` speaks for its names everywhere, one with no `names` for every tie of its files.
+  `make split-count` tells them in a column of their own and by reason, never leaves them out. A row speaks for whole files, so read a file's other lines before you
+  add it: a new tie of a name it lists there is excepted with the rest. Mend a tie that acts on a map name; list it here only where it does nothing in another project.
 - `elsewhere.json` - names that the factory's code still spells though the thing stands in the map project, by kind (make targets, the gate's verbs,
   agents, settings, question lists). A test that holds a list of the factory's against its own tree lets these alone be missing, so it passes in the
   factory's repository by itself (`karo_project::testkit::elsewhere`). A name that the code no longer spells goes out of it.

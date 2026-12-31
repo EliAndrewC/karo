@@ -219,7 +219,7 @@ tools_shell() {
   p=$TOOLS_SHELL_WHY
   if [ -r "$TOOLS/good/main-checkout" ] && [ ! "$TOOLS/good" -ef "$to" ]; then
     TOOLS_SHELL_WHY=
-    ( cd "$TOOLS/good" && for f in scripts Makefile research tests .settings; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
+    ( cd "$TOOLS/good" && for f in scripts Makefile tests .settings; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
       && tools_shell_passes "$to" && : > "$to/shell-of" && printf '%s\n' "$main" > "$to/main-checkout" || tools_shell_none "$to"
   fi
   TOOLS_SHELL_WHY=$p
@@ -236,7 +236,7 @@ tools_shell_linked() {
 }
 
 # tools_shell_none <directory>: the scripts kept there removed, the file that offers them first
-tools_shell_none() { rm -f "${1:?}/main-checkout" "$1/shell-of"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/research" "${1:?}/tests" "${1:?}/.settings"; }
+tools_shell_none() { rm -f "${1:?}/main-checkout" "$1/shell-of"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/tests" "${1:?}/.settings"; }
 
 # tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
 # hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main

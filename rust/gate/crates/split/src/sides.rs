@@ -272,7 +272,7 @@ impl<T: Copy + PartialEq> Patterns<T> {
 }
 
 // Whether `path` fits the pattern that `parts` are, a `*` standing between each two.
-fn fits(parts: &[String], path: &str) -> bool {
+pub(crate) fn fits(parts: &[String], path: &str) -> bool {
     let (head, rest) = (&parts[0], &parts[1..]);
     let Some(next) = rest.first() else {
         return path == head || (head.ends_with('/') && path.starts_with(head.as_str()));

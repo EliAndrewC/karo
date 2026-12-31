@@ -134,6 +134,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
+      "file": "rust/gate/crates/split/src/count/excepted.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
       "file": "rust/gate/crates/split/src/rename.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
     },
@@ -246,6 +250,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
     "rust/gate/crates/spec_files/Cargo.toml",
     "rust/gate/crates/split/src/count.rs",
+    "rust/gate/crates/split/src/count/excepted.rs",
+    "rust/gate/crates/split/src/count/excepted/tests.rs",
     "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/split/src/rename.rs",
     "rust/gate/crates/split/src/rename/tests.rs",
@@ -279,6 +285,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": ".settings/split/excepted.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
       "name": ".settings/split/renaming.json"
     },
     {
@@ -299,6 +309,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split/excepted.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "tests/hooks/makefile.sh"
     },
     {
@@ -312,6 +326,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2912"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2919"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -367,6 +385,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T08"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T09"
     },
     {
@@ -376,6 +398,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T12"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T14"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T18"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1127,6 +1157,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/split/excepted.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "docs/process"
     },
     {
@@ -1196,6 +1230,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S2919"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -2092,8 +2130,20 @@
       "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
+      "file": "rust/gate/crates/split/src/count/excepted.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
+      "file": "rust/gate/crates/split/src/count/excepted/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
       "file": "rust/gate/crates/split/src/count/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "rust/gate/crates/split/src/count/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
     {
       "file": "rust/gate/crates/split/src/rename.rs",
