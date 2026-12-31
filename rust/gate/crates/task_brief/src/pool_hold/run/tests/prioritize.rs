@@ -1,5 +1,5 @@
-// `make prioritize T= F=`: the task goes first with what it waits on pulled ahead of it, each one's own waits ahead of that one, and its
-// open follow-ups beside it. A wait is its line's `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002
+// `make prioritize T= F=`: the task goes onto the list with what it waits on ahead of it, each one's own waits ahead of that one, and its
+// open follow-ups with it; the list's order: `order/tests.rs`. A wait is its line's `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002
 // T01`), or a line that `lands before` it; one with no open box is said. A list set again later keeps the
 // task at the head and says one it drops; with no run standing it is the policy's priority, and `CLEAR=1` ends it.
 
@@ -64,13 +64,13 @@ fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     let r = pool_hold::run::read(&common).unwrap();
     let want = [
-        "9001 T07", "9001 T08", "9001 T06", "9002 T01", "9001 T05", "9001 T10", "9002 T03",
+        "9001 T05", "9001 T08", "9001 T06", "9001 T07", "9001 T10", "9002 T01", "9002 T03",
         "9001 T04", "9001 T11", "9002 T02", "9001 T01", "9001 T02", "9001 T03",
     ];
     assert_eq!(r.tasks, want);
     assert_eq!(r.priority, want[..10]);
     for line in [
-        "prioritize: 9001 T04 put first on the run list, 9 pulled with it - 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T10, 9002 T03, 9001 T04, 9001 T11, 9002 T02",
+        "prioritize: 9001 T04 stands at place 8 of the run list (by its number 100 (other work), behind the GM's own; make prioritize NAMED=\"<the GM's words>\" marks one of his), 9 pulled with it - 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T10, 9002 T03, 9001 T04, 9001 T11, 9002 T02",
         "prioritize: 9001 T07 ahead - 9001 T04 waits on it ((waits: T07 lands))",
         "prioritize: 9001 T08 ahead - 9001 T06 waits on it (after T08)",
         "prioritize: 9002 T01 ahead - 9001 T04 waits on it (after 9002 T01)",
@@ -78,8 +78,8 @@ fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_
         "prioritize: 9001 T09 named as a wait of 9001 T05 (after T09) - no open box (ticked, or no such task), not pulled",
         "prioritize: 9001 T10 ahead - 9001 T04 waits on it (its line: lands before T04)",
         "prioritize: 9002 T03 ahead - 9001 T04 waits on it (9002 T03's line: lands before 9001 T04)",
-        "prioritize: 9001 T11 beside it - a follow-up of 9001 T04",
-        "prioritize: 9002 T02 beside it - a follow-up of 9001 T04",
+        "prioritize: 9001 T11 with it - a follow-up of 9001 T04",
+        "prioritize: 9002 T02 with it - a follow-up of 9001 T04",
     ] {
         assert!(got.stdout.contains(line), "{line}\n{}", got.stdout);
     }
@@ -92,7 +92,7 @@ fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_
     );
     for line in [
         "pool-run: 9001 T04, 9001 T11 kept at the head - prioritized (make prioritize)",
-        "pool-run: 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T10, 9002 T03, 9002 T02 prioritized and left off the new list",
+        "pool-run: 9001 T05, 9001 T08, 9001 T06, 9001 T07, 9001 T10, 9002 T01, 9002 T03, 9002 T02 prioritized and left off the new list",
     ] {
         assert!(set.stdout.contains(line), "{line}\n{}", set.stdout);
     }
@@ -114,11 +114,15 @@ fn with_no_run_standing_the_priority_is_the_policy_s_and_a_run_set_later_keeps_i
     let got = prioritize(&root, "T06", "9001");
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert!(
-        got.stdout.contains("prioritize: 9001 T06 put first in the scheduling policy's order, 1 pulled with it - 9001 T08, 9001 T06; no run list stands, so nothing is passed over"),
+        got.stdout.contains(
+            "prioritize: 9001 T06 stands at place 2 of the priority's list (by its number"
+        ) && got.stdout.contains(
+            "1 pulled with it - 9001 T08, 9001 T06; no run list stands, so nothing is passed over"
+        ),
         "{}",
         got.stdout
     );
-    // a second goes ahead of the first
+    // of two alike the older goes ahead
     prioritize(&root, "T02", "9001");
     assert_eq!(
         pool_hold::run::standing_priority(&common),
@@ -165,7 +169,8 @@ fn a_ticked_unknown_or_unnamed_task_is_refused() {
     let got = prioritize(&root, "T01", "9001");
     assert!(
         got.stdout
-            .contains("prioritize: 9001 T01 put first on the run list, 0 pulled with it"),
+            .contains("prioritize: 9001 T01 stands at place 1 of the run list")
+            && got.stdout.contains("0 pulled with it"),
         "{}",
         got.stdout
     );
@@ -212,7 +217,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
         "{}",
         got.stdout
     );
-    assert!(!got.stdout.contains("9001 T04 beside it"), "{}", got.stdout);
+    assert!(!got.stdout.contains("9001 T04 with it"), "{}", got.stdout);
     assert!(
         got.stdout.contains(
             "prioritize: 9003 T01 named as a wait of 9001 T01 (after 9003 T01) - no open box"
@@ -465,6 +470,6 @@ fn a_standalone_task_goes_first_with_what_its_file_waits_on() {
     let r = pool_hold::run::read(&common_of(&root)).unwrap();
     assert_eq!(
         r.tasks,
-        ["standalone S3", "9001 T01", "standalone S2", "9001 T02"]
+        ["9001 T01", "standalone S3", "standalone S2", "9001 T02"]
     );
 }

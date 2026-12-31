@@ -1,6 +1,7 @@
 // A refused step's task goes to the head of the list, behind the removals that take more minutes and what the GM called a priority.
 
 use karo_gate_core::ci::fixtures::git;
+use karo_lane::pool_hold;
 use serde_json::json;
 
 use super::super::super::file_staged::tests::{World, UNSET};
@@ -58,9 +59,9 @@ fn a_refused_step_s_task_goes_ahead_of_every_speed_up() {
     };
     let said = refuse("one");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let want = named_so(&["S5", "S2", "S1", "S4", "S3", "S6"]);
+    let want = named_so(&["S5", "S6", "S2", "S1", "S3", "S4"]);
     assert_eq!(run::standing_priority(&common), want, "{}", said.stdout);
-    let at = "standalone S1, which takes it out, stands at place 3 of the priority's list";
+    let at = "standalone S1, which takes it out, stands at place 4 of the priority's list";
     assert!(said.stdout.contains(at), "{}", said.stdout);
     assert!(pool_hold::holding(&pool_hold::read(&common), "standalone S6").is_some());
     for (step, words) in [
@@ -69,18 +70,10 @@ fn a_refused_step_s_task_goes_ahead_of_every_speed_up() {
             "gone",
             "standalone S77, which its row names, was not put first (prioritize:",
         ),
-        ("called for", "heads the list on the GM's word already"),
+        ("called for", "is on the list on the GM's word already"),
     ] {
         let said = refuse(step);
         assert!(said.code == 0 && said.stdout.contains(words), "{said:?}");
         assert_eq!(run::standing_priority(&common), want);
     }
-}
-
-// Would catch a feature's task looked for among the standalone ones.
-// Asserts BUILDER_STEP_WEIGHED.refused_taken_out_next
-#[test]
-fn a_row_s_task_is_named_as_the_lists_name_it() {
-    let names = ["S9", "F529.T05", "529.T05"].map(listed);
-    assert_eq!(names, ["standalone S9", "529 T05", "529 T05"]);
 }

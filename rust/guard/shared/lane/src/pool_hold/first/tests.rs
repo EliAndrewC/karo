@@ -33,6 +33,9 @@ fn the_first_eight_open_names_are_first_and_a_ticked_one_is_none() {
     // the ticked one gives its place to the ninth
     landed(&common, &done("T2"), "u").unwrap();
     assert!(!holds(&common, "477-the-slug", "T2") && holds(&common, "477-the-slug", "T9"));
+    // and one that is held to the tenth: it starts nothing
+    super::super::set(&common, &["477 T3".to_owned()], "later", "u").unwrap();
+    assert!(!holds(&common, "477", "T3") && holds(&common, "477", "T10"));
 }
 
 // Asserts BUILDER_SCHEDULING_POLICY.first_at_every_wait.

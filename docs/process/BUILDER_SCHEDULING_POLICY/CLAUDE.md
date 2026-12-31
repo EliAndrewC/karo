@@ -8,7 +8,9 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   number, the higher first (where the record names classes, those instead); the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
   lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair,
   `[blocking]` work and those bugs, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks
-  and those bugs first where it holds a prioritized one. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
+  and those bugs first where it holds a prioritized one. Those tasks stand in this order: the GM's own (marked by `NAMED=`, filed
+  `PRIORITY=first`, or quoting him in title or description), the last put first; the removals of refused steps (`BUILDER_STEP_WEIGHED.refused_taken_out_next`); the rest by the number;
+  what one waits on ahead of it. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: a task's number is the points of what it is - critical bug 400, measurement 350, a saving of time or tokens 300, other bug that happened 200,
   the rest 100, theoretical bug 0 - plus its `[benefit: ...]` in proportion, 20 for each percent of a week's spend (`%/week`),
@@ -20,7 +22,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   `make task-add` files it as critical, whatever lesser severity was given, and says so. Filed or tagged while `make designate` stands, it is in that work.
 - `departure_refused`: `make builder-brief` by hand refuses work below the pick, `make task-start` below the class pick, light
   work held to the first light work and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each
-  refusal names the pick's command and `make prioritize`, the one way to put a task first. `make builders-start` is not ranked: its
+  refusal names the pick's command and `make prioritize`, the one way to put a task ahead of the queue. `make builders-start` is not ranked: its
   `REASON=` is required and logged.
 - `wait_never_passed`: `make builder-brief` refuses, before a tree is taken, a task whose line's `(waits: ...)` names a task of its
   feature still open and outside the brief, or a time still ahead; no escape passes it, `SCHED_OK` neither. A lane repair is not asked.
@@ -29,11 +31,11 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   lifted by `CLEAR=1 CATEGORY=`. A builder at work on one hands in and is not started again where it stops short, unless
   `RUNNING=goes-on`. A brief by hand takes one, the category standing.
 - `pass_kept`: nothing records a pass now; one already kept passes its pick over to its end.
-- `first_at_every_wait`: the first 8 names (a GUESS) of `make prioritize`'s list wait for no promotion of their filing, and their long
+- `first_at_every_wait`: the first 8 names (a GUESS) of `make prioritize`'s list that no hold keeps wait for no promotion of their filing, and their long
   builds take the next compiler place, behind critical and short ones (`COMPILER_PLACES_SHARED`). A ninth keeps its place in the ranking
   alone.
 - `priority_asked`: `make task-add` refuses a filing that does not say whether the GM's words call it a priority: `PRIORITY=first` heads
-  the list, `last: <reason>` ends it, `no` gives no place and is refused where title, description or details quote him saying so, or hold any words or
+  the list, `last: <reason>` puts it on by its number whatever it quotes, `no` gives no place and is refused where title, description or details quote him saying so, or hold any words or
   named message of his of the last 7 days (a GUESS). `make queue` names such a task behind other work. No escape: answer `first`, or
   `last: <reason>` where he put it off or its kind is on hold.
 - `ruled_priority_given_unasked`: work that meets what was already ruled high priority (a class of the record, `[blocking]`) is

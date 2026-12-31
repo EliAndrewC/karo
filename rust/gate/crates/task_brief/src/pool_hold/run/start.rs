@@ -95,6 +95,10 @@ fn started(p: &Pool, words: &str, gm: &str, utc: &str) -> Result<String, String>
             lifted.join(", ")
         );
     }
+    // his own on the priority's list too, at every later write of it
+    for n in &names {
+        pool_hold::named::set(&p.common, n, gm, utc)?;
+    }
     taken_in(p, &names, utc)?;
     log_in(
         &p.common,
@@ -134,7 +138,8 @@ fn taken_in(p: &Pool, names: &[String], utc: &str) -> Result<(), String> {
         .into_iter()
         .map(|(n, d)| (n, d.unwrap_or(depth)))
         .collect();
-    pool_hold::run::prioritize(&p.common, &given, &kinds).map(|_| ())
+    // at the head as they are named, by no number: the runner starts them now, on the GM's words
+    pool_hold::run::prioritize(&p.common, &given, &kinds, &|l| l).map(|_| ())
 }
 
 // Why the lane's runner would start `name` in no tree though the ranking offers it: its walk (`offer.rs` of the runner's crate) leaves research

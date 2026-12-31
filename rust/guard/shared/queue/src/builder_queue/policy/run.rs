@@ -288,13 +288,8 @@ fn own_types(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>>
 }
 
 // What the number of task `id` of the feature keyed `key` under `clone` is made of, `title` its line after the id ([`super::place`]).
-pub(super) fn worth_of(
-    clone: &Path,
-    key: &str,
-    id: &str,
-    title: &str,
-    perf: bool,
-) -> super::place::Worth {
+#[must_use]
+pub fn worth_of(clone: &Path, key: &str, id: &str, title: &str, perf: bool) -> super::place::Worth {
     let types = feature_dir(clone, key).map(|d| own_types(&d));
     let id = karo_records::features::tasks::id_key(id);
     let types = types.as_ref().and_then(|t| t.get(&id));

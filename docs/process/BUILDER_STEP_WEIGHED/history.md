@@ -105,3 +105,11 @@
 - **Taken**: a tree with neither the tools' launcher nor a list passes and says why; its builders take the tools' steps, judged where the tools promote.
 - **Rejected**: the tools' list judged again at each project's promotion: it is the same list, and a red there would hold a change that did not make it.
 - **Reopens**: a project that adds steps of its own to what its builders pay.
+
+## 2026-12-30: a refused step's removal keeps its place on the list at every write (S3186)
+
+- **Weighed**: a first attempt at this trouble: `refused_taken_out_next` placed the removals once, as a verdict was filed, and the list's new order by number
+  (`BUILDER_SCHEDULING_POLICY.rank_order`) would have moved them at the next write.
+- **Taken**: they are a slot of that order, behind the GM's own names and by their minutes a day, read from `staging`'s rows at each write.
+- **Rejected**: by their number like the rest: a removal says no saving in its title and would stand behind every measurement.
+- **Reopens**: a refused step still run a day after its verdict with its removal behind work that is not the GM's own.

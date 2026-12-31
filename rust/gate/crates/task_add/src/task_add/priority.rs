@@ -3,10 +3,10 @@
 // and waited as plain work. No reading of the title would have caught that, so every `make task-add` says it (`PRIORITY=`), and its task
 // takes its place as it is filed:
 //
-// - `first`: at the head of the priority's list, as `make prioritize` puts it;
-// - `last: <reason>`: at its end, where the word in his quote is said of something else, where he put the work off himself, or where its kind
-//   is on hold. A name on the list already is not moved;
-// - `no`: his words do not call it a priority, and it gets no place. Refused where the title quotes him (`the GM, <date>: '...'`) and
+// - `first`: at the head of the priority's list, as one of the GM's own names, which stay ahead of the rest;
+// - `last: <reason>`: on it by its number, whatever its line quotes, where the word in his quote is said of something else, where he put the
+//   work off himself, or where its kind is on hold. One a note is folded into that is on the list already is not moved;
+// - `no`: his words do not call it a priority, and it gets no place; one that joined the list as a follow-up goes by its number. Refused where the title quotes him (`the GM, <date>: '...'`) and
 //   the quote holds one of [`WORDS`], and where it quotes him of the last days or names a message of his of then, whatever the words
 //   ([`called_out::fresh`]): what he noticed enough to call out goes first, behind owed repairs and `[blocking]` work alone.
 //
@@ -89,7 +89,7 @@ pub(super) fn asked(title: &str, env: Env, need: bool) -> Result<Place, Reply> {
         ("last", why) => Ok(Place::Last(why.to_owned())),
         ("no", "") => not_no(title, karo_os::iso::now())
             .map_or(Ok(Place::No), |why| Err(refusal(&why))),
-        _ => Err(refusal("say whether the GM's words call this a priority: PRIORITY=first (the head of make prioritize's list), PRIORITY=\"last: <reason>\" (its end: the word is said of something else) or PRIORITY=no (they do not)")),
+        _ => Err(refusal("say whether the GM's words call this a priority: PRIORITY=first (the head of make prioritize's list), PRIORITY=\"last: <reason>\" (on it by its number: the word is said of something else) or PRIORITY=no (they do not)")),
     }
 }
 
@@ -104,9 +104,15 @@ pub(super) fn put(
     if said.code != 0 {
         return said;
     }
+    let dir = d.file_name().unwrap_or_default().to_string_lossy();
+    let number = karo_text::names::key_of(&dir);
     let (last, why) = match place {
         Place::First => (false, String::new()),
         Place::Last(why) => (true, format!(" (last: {why})")),
+        // a prioritized task's follow-up joined the list beside it as it was filed
+        Place::No if !title.is_empty() && prioritize::stands(root, &format!("{number} {tid}")) => {
+            (true, " (PRIORITY=no, a follow-up)".to_owned())
+        }
         Place::No => {
             said.stdout
                 .push_str("task-add: given no place on the priority's list (PRIORITY=no)\n");
@@ -114,8 +120,6 @@ pub(super) fn put(
         }
         Place::Unasked => return said,
     };
-    let dir = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = karo_text::names::key_of(&dir);
     let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
     if put.code == 0 {
         let _ = write!(said.stdout, "task-add: its place{why} - {}", put.stdout);

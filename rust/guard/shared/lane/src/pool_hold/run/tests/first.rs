@@ -30,7 +30,9 @@ fn a_block_put_first_moves_to_the_head_and_is_carried() {
         ("477 T9".to_owned(), 1),
         ("477 T2".to_owned(), 2),
     ];
-    let r = prioritize(&common, &block, &kinds).unwrap().unwrap();
+    let r = prioritize(&common, &block, &kinds, &|l| l)
+        .unwrap()
+        .unwrap();
     assert_eq!(
         names(&r),
         ["477 T4", "477 T9", "477 T2", "477 T1", "477 T3", "477 T5"]
@@ -41,9 +43,14 @@ fn a_block_put_first_moves_to_the_head_and_is_carried() {
     assert_eq!(r.kind["477 T9"], "local");
     assert_eq!(read(&common).unwrap(), r);
     // a second priority goes before the first, the first kept prioritized behind it
-    let r = prioritize(&common, &[("477 T5".to_owned(), 2)], &BTreeMap::new())
-        .unwrap()
-        .unwrap();
+    let r = prioritize(
+        &common,
+        &[("477 T5".to_owned(), 2)],
+        &BTreeMap::new(),
+        &|l| l,
+    )
+    .unwrap()
+    .unwrap();
     assert_eq!(names(&r)[..4], ["477 T5", "477 T4", "477 T9", "477 T2"]);
     assert_eq!(r.priority, ["477 T5", "477 T4", "477 T9", "477 T2"]);
     // a re-set keeps the prioritized names it lists, and only those
@@ -57,7 +64,7 @@ fn a_block_put_first_moves_to_the_head_and_is_carried() {
     assert_eq!(read(&common).unwrap().priority, ["477 T5", "477 T4"]);
     // no run standing: nothing written, none answered
     clear(&common).unwrap();
-    assert_eq!(prioritize(&common, &block, &kinds).unwrap(), None);
+    assert_eq!(prioritize(&common, &block, &kinds, &|l| l).unwrap(), None);
     assert_eq!(read(&common), None);
 }
 
@@ -65,7 +72,13 @@ fn a_block_put_first_moves_to_the_head_and_is_carried() {
 #[test]
 fn a_prioritized_task_s_follow_up_joins_beside_it_not_at_the_end() {
     let (_d, common) = five("beside");
-    prioritize(&common, &[("477 T3".to_owned(), 2)], &BTreeMap::new()).unwrap();
+    prioritize(
+        &common,
+        &[("477 T3".to_owned(), 2)],
+        &BTreeMap::new(),
+        &|l| l,
+    )
+    .unwrap();
     let by = |p: &str| [p.to_owned()];
     let line = hold_filed_by(&common, "477 T40", "u", (&by("477 T3"), None))
         .unwrap()
@@ -154,9 +167,9 @@ fn a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error() {
 fn a_name_put_last_goes_behind_the_prioritized_ones_and_one_listed_stays() {
     let (_d, common) = five("first-last");
     // ahead of every plain task while none is prioritized
-    assert_eq!(last(&common, "477 T5", "u"), Ok(1));
-    assert_eq!(last(&common, "477 T9", "u"), Ok(2));
-    assert_eq!(last(&common, "477 T5", "u"), Ok(1));
+    assert_eq!(last(&common, "477 T5", (&|l| l, "u")), Ok(1));
+    assert_eq!(last(&common, "477 T9", (&|l| l, "u")), Ok(2));
+    assert_eq!(last(&common, "477 T5", (&|l| l, "u")), Ok(1));
     let r = read(&common).unwrap();
     let order = ["477 T5", "477 T9", "477 T1", "477 T2", "477 T3", "477 T4"];
     assert_eq!(names(&r), order);
@@ -164,7 +177,7 @@ fn a_name_put_last_goes_behind_the_prioritized_ones_and_one_listed_stays() {
     // with no run standing, the standing list
     clear(&common).unwrap();
     write_priority(&common, &["477 T2".to_owned()], "u").unwrap();
-    assert_eq!(last(&common, "477 T1", "u"), Ok(2));
+    assert_eq!(last(&common, "477 T1", (&|l| l, "u")), Ok(2));
     assert_eq!(standing_priority(&common), ["477 T2", "477 T1"]);
 }
 
@@ -177,7 +190,7 @@ fn a_block_put_first_keeps_a_name_added_meanwhile_and_the_list_read_back_says_wh
     let own = |names: &[&str]| -> Vec<String> { names.iter().map(|&n| n.to_owned()).collect() };
     write_priority(&common, &own(&["477 T8", "477 T1", "477 T2"]), "u").unwrap();
     let ticked = std::iter::once("477 T2".to_owned()).collect();
-    let list = put_first(&common, &own(&["477 T3", "477 T1"]), &ticked, "u").unwrap();
+    let list = put_first(&common, &own(&["477 T3", "477 T1"]), &ticked, (&|l| l, "u")).unwrap();
     assert_eq!(list, ["477 T3", "477 T1", "477 T8"]);
     assert_eq!(standing_priority(&common), list);
     assert_eq!(stands(&common, "477 T3"), Ok(()));
@@ -186,6 +199,37 @@ fn a_block_put_first_keeps_a_name_added_meanwhile_and_the_list_read_back_says_wh
     let (_d, common) = five("put-first-run");
     write_priority(&common, &own(&["477 T1"]), "u").unwrap();
     assert!(stands(&common, "477 T1").is_err());
-    last(&common, "477 T1", "u").unwrap();
+    last(&common, "477 T1", (&|l| l, "u")).unwrap();
     assert_eq!(stands(&common, "477 T1"), Ok(()));
+}
+
+// Would catch: a caller's order given to the standing list alone, or a name last placed counted where it was put and not where it stands.
+// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn the_caller_s_order_is_what_stands_on_either_list() {
+    let sorted = |mut l: Vec<String>| {
+        l.sort();
+        l
+    };
+    let own = |names: &[&str]| -> Vec<String> { names.iter().map(|&n| n.to_owned()).collect() };
+    let (_d, common) = five("ordered-run");
+    prioritize(
+        &common,
+        &[("477 T4".to_owned(), 2)],
+        &BTreeMap::new(),
+        &sorted,
+    )
+    .unwrap();
+    assert_eq!(last(&common, "477 T2", (&sorted, "u")), Ok(1));
+    let r = read(&common).unwrap();
+    assert_eq!(r.priority, ["477 T2", "477 T4"]);
+    assert_eq!(
+        names(&r),
+        ["477 T2", "477 T4", "477 T1", "477 T3", "477 T5"]
+    );
+    let (_d, common) = super::common("ordered");
+    let list = put_first(&common, &own(&["477 T9"]), &BTreeSet::new(), (&sorted, "u")).unwrap();
+    assert_eq!(list, ["477 T9"]);
+    assert_eq!(last(&common, "477 T3", (&sorted, "u")), Ok(1));
+    assert_eq!(standing_priority(&common), ["477 T3", "477 T9"]);
 }

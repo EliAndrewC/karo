@@ -394,6 +394,7 @@ pub fn ended(verb: &str, common: &Path, r: &Run) -> String {
 }
 
 mod carried;
+pub mod order;
 pub mod prioritize;
 pub mod start;
 

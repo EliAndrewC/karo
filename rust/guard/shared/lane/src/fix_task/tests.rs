@@ -96,7 +96,7 @@ fn a_fix_is_worked_where_its_open_task_is_prioritized_and_not_where_it_is_only_l
     run::set(root, &listed, ("r", "now"), (false, 0, 0)).unwrap();
     assert!(!is());
     let block = [("495 T21".to_owned(), 0)];
-    run::prioritize(root, &block, &BTreeMap::new()).unwrap();
+    run::prioritize(root, &block, &BTreeMap::new(), &|l| l).unwrap();
     assert!(is());
 }
 

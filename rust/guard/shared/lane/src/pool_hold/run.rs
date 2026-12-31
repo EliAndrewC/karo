@@ -305,6 +305,18 @@ pub fn set(
     super::write_run(common, Some(&r))
 }
 
+// How the names of a priority are ordered as it is written: given them as they stood, a name just put on it among them. The number a task goes by
+// is read above this crate, so the caller brings the order (the gate's `pool_hold/run/order.rs`), its facts read before the lists are locked.
+// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
+pub type Order<'a> = &'a dyn Fn(Vec<String>) -> Vec<String>;
+
+// The names `priority` made `r`'s, at the head of its list, the rest of the list kept in order behind them.
+fn headed(r: &mut Run, priority: Vec<String>) {
+    r.tasks.retain(|t| !priority.contains(t));
+    r.tasks.splice(0..0, priority.iter().cloned());
+    r.priority = priority;
+}
+
 // The priority: `block` - a task with what it waits on ahead of it and its follow-ups behind, as the gate's `make prioritize` reads
 // them, each with its depth - moved to the head of `r` in its order, the rest of the list kept in theirs; a name new to the list
 // takes its depth and its kind from `kinds`, a listed one keeps its own; the block's names prioritized, ahead of any prioritized
@@ -494,8 +506,8 @@ pub fn beside(
     Ok(Some(parent))
 }
 
-// `block` put at the head of the standing priority at `utc`, ahead of the names on it now but those `ticked`: the list as it now stands. The
-// list is read again here, so a name another put on it while the caller looked its block up is kept.
+// `block` put on the standing priority at `utc`, ahead of the names on it now but those `ticked`, and all of them then ordered by `order`: the
+// list as it now stands. The list is read again here, so a name another put on it while the caller looked its block up is kept.
 //
 // # Errors
 // The file's path and the write's error, where it cannot be written.
@@ -503,13 +515,13 @@ pub fn put_first(
     common: &Path,
     block: &[String],
     ticked: &BTreeSet<String>,
-    utc: &str,
+    (order, utc): (Order<'_>, &str),
 ) -> Result<Vec<String>, String> {
     let _lists = super::lock::taken(common)?;
     let rest = standing_priority(common)
         .into_iter()
         .filter(|n| !block.contains(n) && !ticked.contains(n));
-    let list: Vec<String> = block.iter().cloned().chain(rest).collect();
+    let list = order(block.iter().cloned().chain(rest).collect());
     write_priority(common, &list, utc).map(|()| list)
 }
 
@@ -528,7 +540,7 @@ pub fn stands(common: &Path, name: &str) -> Result<(), String> {
     ))
 }
 
-// [`first`] on the run standing under `common`, written back: the run as it now stands, none where no run stands (nothing written).
+// [`first`] on the run standing under `common`, its prioritized names then ordered by `order`, written back: the run as it now stands, none where no run stands (nothing written).
 //
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
@@ -536,43 +548,39 @@ pub fn prioritize(
     common: &Path,
     block: &[(String, u64)],
     kinds: &BTreeMap<String, String>,
+    order: Order<'_>,
 ) -> Result<Option<Run>, String> {
     let _lists = super::lock::taken(common)?;
     let Some(mut r) = worked(common) else {
         return Ok(None);
     };
     first(&mut r, block, kinds);
+    let priority = order(std::mem::take(&mut r.priority));
+    headed(&mut r, priority);
     super::write_run(common, Some(&r))?;
     Ok(Some(r))
 }
 
-// `name` put at the end of the priority at `utc`: the run list's own where one stands, behind the last prioritized task on it, else the
-// standing one. A name that is prioritized already is not moved. Its place, from 1.
+// `name` put on the priority at `utc` behind the names on it, where it is not on it, and all of them then ordered by `order`: the run list's own
+// where one stands, else the standing one. Its place, from 1.
 //
 // # Errors
 // The file's path and the write's error, where it cannot be written.
-pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
+pub fn last(common: &Path, name: &str, (order, utc): (Order<'_>, &str)) -> Result<usize, String> {
     let _lists = super::lock::taken(common)?;
     let run = worked(common);
     let mut names = run
         .as_ref()
         .map_or_else(|| standing_priority(common), |r| r.priority.clone());
-    if let Some(at) = names.iter().position(|n| n == name) {
-        return Ok(at + 1);
+    if !names.iter().any(|n| n == name) {
+        names.push(name.to_owned());
     }
-    names.push(name.to_owned());
-    let place = names.len();
+    let names = order(names);
+    let place = names.iter().take_while(|n| *n != name).count() + 1;
     let Some(mut r) = run else {
         return write_priority(common, &names, utc).map(|()| place);
     };
-    r.tasks.retain(|t| t != name);
-    let at = r
-        .tasks
-        .iter()
-        .rposition(|t| r.priority.contains(t))
-        .map_or(0, |i| i + 1);
-    r.tasks.insert(at, name.to_owned());
-    r.priority = names;
+    headed(&mut r, names);
     super::write_run(common, Some(&r)).map(|()| place)
 }
 

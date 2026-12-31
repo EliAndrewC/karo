@@ -37,7 +37,7 @@ fn each_change_of_the_standing_list_logs_the_list_before_it() {
     // the same names again change nothing
     write_priority(&common, &own(&["477 T1", "477 T2"]), "u2").unwrap();
     beside(&common, "477 T9", &own(&["477 T1"]), "u3").unwrap();
-    last(&common, "477 T5", "u4").unwrap();
+    last(&common, "477 T5", (&|l| l, "u4")).unwrap();
     let left = |n: &str| (n != "477 T2").then(|| n.to_owned());
     turned(&common, &left, "u5").unwrap();
     write_priority(&common, &[], "u6").unwrap();
@@ -67,8 +67,14 @@ fn each_change_of_a_run_list_s_own_priority_logs_it_and_a_run_s_other_writes_do_
     set(&common, &names, ("a set", "u"), (true, 2, 10)).unwrap();
     kinds(&common, &BTreeMap::new()).unwrap();
     assert!(lines(&common).is_empty());
-    prioritize(&common, &[("477 T2".to_owned(), 1)], &BTreeMap::new()).unwrap();
-    last(&common, "477 T3", "u").unwrap();
+    prioritize(
+        &common,
+        &[("477 T2".to_owned(), 1)],
+        &BTreeMap::new(),
+        &|l| l,
+    )
+    .unwrap();
+    last(&common, "477 T3", (&|l| l, "u")).unwrap();
     turned(&common, &|n| (n != "477 T2").then(|| n.to_owned()), "u").unwrap();
     clear(&common).unwrap();
     let want = [

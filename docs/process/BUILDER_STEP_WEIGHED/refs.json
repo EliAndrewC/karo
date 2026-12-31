@@ -314,6 +314,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/order.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked"
     },
@@ -351,6 +355,8 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
@@ -442,6 +448,8 @@
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/run/order.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/run/order/tests.rs",
     "rust/guard/shared/lane_facts/src/call_time.rs",
     "rust/guard/shared/lane_facts/src/call_time/tests.rs",
     "scripts/make/CLAUDE.md",
@@ -586,6 +594,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S3179"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3186"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -2530,6 +2542,10 @@
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
@@ -2852,6 +2868,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/order.rs",
+      "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run/order/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",

@@ -133,8 +133,10 @@ fn no_is_refused_where_the_title_holds_what_he_called_out_lately() {
     let message = format!("the line goes, by the GM's message of {today}");
     w.refused(&w.filed(&message, "no"), &word);
     ok(&w.filed(&quote, "last: 'not this week', he said"));
+    // the two filed as his own go first, and not the one filed as put off, which quotes him too
+    ok(&w.filed(&quote, "first"));
     ok(&w.filed(&message, "first"));
-    assert_eq!(w.list(), ["9001 T03", "9001 T02"]);
+    assert_eq!(w.list(), ["9001 T04", "9001 T03", "9001 T02"]);
 }
 
 // Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
@@ -145,9 +147,9 @@ fn first_and_last_place_the_task_as_it_is_filed() {
     ok(&r);
     // what it waits on ahead of it, read from its line, which no branch holds yet
     assert_eq!(w.list(), ["9001 T01", "9001 T02"]);
-    assert!(r
-        .stdout
-        .contains("task-add: its place - prioritize: 9001 T02 put first"));
+    assert!(r.stdout.contains(
+        "task-add: its place - prioritize: 9001 T02 stands at place 2 of the priority's list"
+    ));
     ok(&w.filed("another", "last: his word is of the lane"));
     ok(&w.filed("a third", "first"));
     assert_eq!(w.list(), ["9001 T04", "9001 T01", "9001 T02", "9001 T03"]);

@@ -20,8 +20,8 @@ fn writers_at_once_lose_no_name() {
             s.spawn(move || {
                 for i in 0..5 {
                     let name = |k: u32| format!("90{w} T{}", k * 10 + i);
-                    run::put_first(c, &[name(1)], &BTreeSet::new(), "u").unwrap();
-                    run::last(c, &name(2), "u").unwrap();
+                    run::put_first(c, &[name(1)], &BTreeSet::new(), (&|l| l, "u")).unwrap();
+                    run::last(c, &name(2), (&|l| l, "u")).unwrap();
                     run::beside(c, &name(3), &["900 T1".to_owned()], "u").unwrap();
                     set(c, &[name(4)], "why", "u").unwrap();
                     named::set(c, &name(5), "words", "u").unwrap();
@@ -71,5 +71,7 @@ fn a_lock_that_cannot_be_had_changes_nothing() {
     std::fs::create_dir(c.join(FILE)).unwrap();
     assert!(clear(c, &one, "a test").unwrap_err().contains(FILE));
     assert_eq!(read(c).len(), 1);
-    assert!(run::last(c, "900 T2", "u").unwrap_err().contains(FILE));
+    assert!(run::last(c, "900 T2", (&|l| l, "u"))
+        .unwrap_err()
+        .contains(FILE));
 }

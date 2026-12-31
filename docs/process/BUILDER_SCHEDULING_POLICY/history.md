@@ -131,3 +131,14 @@
 - **Rejected**: age (each weight tried lost more minutes or as many), so tasks that are neither bug nor saving wait as they did, 702 not started where 677 were; measurements
   behind savings (76 and 18 minutes) or behind bugs too, against that ruling, which is the GM's to change; the size with no class points (critical bugs wait 431 at the middle).
 - **Reopens**: critical bugs waiting over 10 tasks at the middle, or tasks that save and were filed since waiting over 50 in more than 1 of 20, at 700 tasks finished.
+
+## The priority list is ordered by the number behind the GM's own names (2026-12-30, S3186, `rank_order`)
+
+- **Weighed**: a further attempt after S2451, not enough because other: it built the number and left the list, whose last name put on stood first whatever it
+  saves. **The cause**: the list was ordered by who wrote it last, the number being read above the crate that writes it.
+- **Taken**: the order made at each write that puts a name on: the GM's own (marked, filed `PRIORITY=first`, or quoting him), the removals of refused steps, the rest by the number, what a
+  name waits on ahead of it. `priority_asked`: `last` places by the number too, its quote not counting; a filing that must stay behind is held (`make pool-hold`).
+- **Taken**: `first_at_every_wait` passes over a held name: by number, measurements held to a date would fill its 8 places.
+- **Rejected**: the order made at each read: the first 8 names are read below the crate that knows a number, at every compile that waits. Follow-ups kept right
+  behind their task: most of the list's head on 2026-12-30 was follow-ups that save little.
+- **Reopens**: a name of the GM's found behind another's, or a task he named in words that carries neither quote, mark nor `PRIORITY=first` found low on the list.

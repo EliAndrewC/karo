@@ -3,7 +3,8 @@
 // places (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`, `build-slot-pool.sh`). The ranking itself reads the whole list.
 //
 // They are the first [`FIRST`] names of the priority: the run list's own where one stands, else the standing one (`make prioritize`).
-// The list can hold over a hundred names, and a class that everyone is in puts nobody first.
+// The list can hold over a hundred names, and a class that everyone is in puts nobody first. A name that `make pool-hold` holds is passed over
+// here: it starts nothing, and ordered by number the held ones may stand at the head for days.
 //
 // The names are taken as open: a hand-in that ticks a task takes its name off ([`landed`]), so that finished ones do not fill the
 // places. A name ticked in another way, moved or lost is mended by the watchdog's look (`lane_watch`'s `watchdog/line/gone.rs`).
@@ -22,6 +23,8 @@ pub const FIRST: usize = 8;
 #[must_use]
 pub fn names(common: &Path) -> Vec<String> {
     let mut all = run::read(common).map_or_else(|| run::standing_priority(common), |r| r.priority);
+    let held = super::read(common);
+    all.retain(|n| super::holding(&held, n).is_none());
     all.truncate(FIRST);
     all
 }
@@ -44,7 +47,7 @@ pub fn held(common: &Path, tree: &Path) -> bool {
             .any(|name| first.contains(&name))
 }
 
-// The tasks `done`, each its feature and id, taken off both lists' priority. The run list itself keeps them: it reads a ticked one as
+// The tasks `done`, each its feature and id, taken off both lists' priority, and what their filings said of it with them. The run list itself keeps them: it reads a ticked one as
 // done.
 //
 // # Errors
@@ -52,6 +55,7 @@ pub fn held(common: &Path, tree: &Path) -> bool {
 pub fn landed(common: &Path, done: &[(String, String)], utc: &str) -> Result<(), String> {
     let gone: Vec<String> = done.iter().map(|(f, id)| named(f, id)).collect();
     let left = |n: &str| (!gone.iter().any(|g| g == n)).then(|| n.to_owned());
+    super::named::landed(common, &gone)?;
     run::turned(common, &left, utc).map(|_| ())
 }
 
