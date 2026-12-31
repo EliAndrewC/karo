@@ -35,7 +35,7 @@
     },
     {
       "file": "docs/process/question-lists/aim.md",
-      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/checks.md",
@@ -47,6 +47,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/fix.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -103,6 +104,22 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S2305"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S2697"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S3051"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S3178"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "502 T22"
     },
     {
@@ -154,6 +171,58 @@
       "name": "530 T20"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "docs/process/question-lists/aim.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S1873"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S2305"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S2375"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S2411"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S2697"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S2949"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S3051"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "S3163"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
+      "name": "530 T20"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/CLAUDE.md",
+      "name": "S2697"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/CLAUDE.md",
+      "name": "530 T20"
+    },
+    {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
       "name": "docs/process/question-lists"
     },
@@ -194,6 +263,10 @@
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",

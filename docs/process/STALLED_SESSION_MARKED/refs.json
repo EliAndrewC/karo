@@ -131,7 +131,6 @@
     "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/output.txt",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/audits/citation-trials/526-T49.md",
-    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",

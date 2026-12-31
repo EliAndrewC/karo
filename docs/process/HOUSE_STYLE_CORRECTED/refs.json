@@ -454,10 +454,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "HOUSE_STYLE_CORRECTED.fix_warned"
     },
     {

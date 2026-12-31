@@ -170,3 +170,17 @@
   - `measurements/results/2026-12-28T14-04-48Z/` (`measurements.jsonl` line 8, base `a63f79007d`): 24 reviewers, none too harsh or
     too lenient, four under 20 runs; 7 marks, 6 untied; 3 of 376 capped-round rulings that say read `overturned`, all
     `spec-fidelity`'s; 194 accepts silent, 702 `ask` rulings unread.
+
+## The trigger fallen due again: the lines kept, the old rulings gone with the move (2026-12-31, S3009)
+
+- **Weighed**: the lines left as they are, against moving one on a run owed at 547 landed tasks to the 100.
+- **Taken**: all left: every reviewer over 20 runs reads within. Two marks are tied: S2174's to `spec-fidelity`, read above, and
+  532 T83's to `plan-review`, which passes 0.339 of its runs, far under the 0.9.
+- **Rejected**: reading the fall in capped rounds (`modal-depiction` 48 to 2, `source-reader` 133 to 1, accepts that say neither
+  194 to 35) as reviewers changed: `d96f2db62bb` (F532.T40) took the map project's rulings out of this tree, so the overturn
+  share now reads what stayed.
+- **Reopens**: a mark tied to a run that judged the very change at fault.
+- **Measurements**:
+  - `measurements/results/2026-12-31T03-22-00Z/` (`measurements.jsonl`'s last line, base `8e9ef3ffda`): 26 reviewers, none too harsh or too
+    lenient, four under 20 runs; 13 marks, 11 untied; 3 of 167 capped-round rulings that say read `overturned`, all
+    `spec-fidelity`'s; 35 accepts silent, 407 `ask` rulings unread.

@@ -22,6 +22,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
   a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+- Before it changes what a task under way is for, it answers question 3 of `docs/process/question-lists/aim.md` of the new aim, in the message or file
+  that changes it: does this take the cause away, or go round it?
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make open-features` lists what is open.
 <!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.told_on_course, WORK_PRICED_BEFORE_START.stop_past_price -->
@@ -31,6 +34,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   builder follows its brief and `docs/instructions/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+- Before you propose a trial, a count or a wait for figures, in a message or a filing: would the change itself be cheap, soon seen and undone in
+  one step? Then make it and watch it (question 1 of `docs/process/question-lists/measurements.md`).
 - Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing: asked for X, build X,
   never "X except where Y".
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
@@ -44,7 +50,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   `run_in_background` end wakes it, a quiet job's never does. So an alarm it sets itself is `WAKE_OK="<why>" bash <script>` with
   `run_in_background`. A hook runs its filings and landings as quiet jobs, and a wait on one; a step that needs its result goes in the same command.
 - Review checks run on their occasion (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call
-  where it takes the type (the WAVE JOBS list), else Agent calls.
+  where it takes the type (the WAVE JOBS list), else Agent calls. Before you plan one by hand or propose
+  one to the GM, answer question 3 of `docs/process/question-lists/reviews.md`: what it could find there. Nothing: do not plan it.
 
 ## Writing to the GM
 
@@ -59,6 +66,10 @@ Models read each message once it is sent, and one that misses these wakes you (`
   you next time: this one case mended is no answer.
 - A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
 - "Done" is said only of what was measured or looked at.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+- A time you call a goal, or reasonable, for a step or a task stands beside its sum, here and in what you file: each thing the work must read, start,
+  compute or write, with its size or count and its rate (`docs/process/question-lists/speed-ups.md`, question 12). Today's steps trimmed and added up are no sum,
+  nor is a time the GM said they expect: quote that as theirs. With no sum yet, name no time and say what is missing.
 
 <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about -->
 A table, list or page you show them has no line they must ask about: one thing a line, clear to a reader who does not know our processes, no figure

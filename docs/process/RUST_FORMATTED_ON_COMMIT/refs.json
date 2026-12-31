@@ -329,10 +329,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
     },
     {

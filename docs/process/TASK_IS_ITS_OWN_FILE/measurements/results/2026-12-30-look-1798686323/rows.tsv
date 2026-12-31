@@ -1,0 +1,101 @@
+id	filed by	types filed	types read blind	ruled
+F503.T100	paperwork tree	Move	Lane, Task handling	incomplete
+F503.T101	paperwork tree	Move	Lane, Task handling	incomplete
+F503.T102	paperwork tree	Move	Lane, Task handling	incomplete
+F503.T103	paperwork tree	Move	Move, Task handling	incomplete
+F503.T104	paperwork tree	Move	Lane, Move, Task handling	incomplete
+F503.T105	paperwork tree	Move	Check, Move	incomplete
+F503.T106	paperwork tree	Move	Move	right
+F503.T107	paperwork tree	Move	Move	right
+F503.T108	paperwork tree	Move	Move	right
+F503.T109	another commit	Move	Lane, Move	incomplete
+F503.T110	another commit	Check	Check, Move	reader
+F525.T09	another commit	Lane, Speed-up	Lane, Speed-up	right
+S1643	another commit	Hook	Review	incomplete
+S1728	another commit	Speed-up	Measurement, Speed-up, Task handling	incomplete
+S1729	another commit	Measurement, Speed-up	Measurement, Speed-up	right
+S1736	another commit	Speed-up	Check, Speed-up	incomplete
+S1737	another commit	Hook, Speed-up	Hook, Speed-up	right
+S1738	another commit	Rule text	Map, Task handling	reader
+S1740	another commit	Map	Map	right
+S1742	another commit	Move	Move, Rule text	incomplete
+S1743	another commit	Hook, Lane	Lane, Task handling	reader
+S1744	another commit	Lane	Lane, Task handling	incomplete
+S1745	coordinator	Check	Check	right
+S1746	another commit	Measurement	Hook, Measurement	incomplete
+S1747	coordinator	Lane, Speed-up	Check, Lane	incomplete
+S1748	coordinator	Lane	Check, Lane	incomplete
+S1749	another commit	Speed-up	Check, Measurement, Speed-up	incomplete
+S1750	another commit	Speed-up	Check, Measurement	wrong
+S1751	coordinator	Lane, Speed-up	Speed-up, Task handling	wrong
+S1752	another commit	Review	Review	right
+S1753	another commit	Speed-up	Check, Speed-up	incomplete
+S1755	coordinator	Check	Check	right
+S1756	another commit	Speed-up	Check, Move	wrong
+S1757	another commit	Speed-up	Check, Speed-up	incomplete
+S1758	coordinator	Map	Map	right
+S1759	coordinator	Task handling	Task handling	right
+S1760	another commit	Hook	Hook	right
+S1762	another commit	Check	Check, Review	incomplete
+S1763	another commit	Speed-up	Measurement, Speed-up	incomplete
+S1764	another commit	Lane, Speed-up	Lane, Speed-up	right
+S1765	coordinator	Task handling	Lane, Task handling	incomplete
+S1766	another commit	Review	Review	right
+S1767	another commit	Move	Move, Task handling	incomplete
+S1768	another commit	Speed-up	Measurement, Speed-up, Task handling	incomplete
+S1769	another commit	Task handling	Check, Lane	wrong
+S1770	another commit	Lane	Check, Move	wrong
+S1771	coordinator	Lane	Check, Measurement	wrong
+S1772	coordinator	Lane	Lane, Move	incomplete
+S1773	coordinator	Lane	Lane, Move	incomplete
+S1774	coordinator	Lane	Move, Task handling	wrong
+S1775	coordinator	Lane	Lane, Move	incomplete
+S1776	coordinator	Lane	Lane, Move	incomplete
+S1777	coordinator	Lane	Lane	right
+S1778	another commit	Measurement	Lane, Measurement	incomplete
+S1779	coordinator	Task handling	Lane	wrong
+S1780	coordinator	Lane	Hook, Lane, Token-efficiency	incomplete
+S1781	another commit	Speed-up	Check, Lane, Speed-up	incomplete
+S1782	another commit	Speed-up	Lane, Measurement, Speed-up	incomplete
+S1783	coordinator	Rule text	Review, Rule text, Task handling	incomplete
+S1784	coordinator	Hook	Hook, Rule text	incomplete
+S1785	coordinator	Lane	Lane, Task handling	incomplete
+S1786	another commit	Rule text	Rule text	right
+S1787	another commit	Check	Check	right
+S1788	coordinator	Lane	Lane	right
+S1790	another commit	Speed-up	Measurement, Speed-up, Task handling	incomplete
+S1791	coordinator	Hook	Hook, Token-efficiency	incomplete
+S1792	another commit	Task handling	Review	wrong
+S1793	another commit	Lane	Lane, Token-efficiency	incomplete
+S1794	another commit	Hook	Hook, Token-efficiency	incomplete
+S1795	another commit	Check, Speed-up	Check, Speed-up	right
+S1796	another commit	Measurement, Speed-up	Measurement, Speed-up	right
+S1797	another commit	Lane	Lane	right
+S1798	another commit	Lane, Speed-up	Lane, Speed-up	right
+S1799	another commit	Check	Check	right
+S1991a	another commit	Lane	Check, Measurement, Speed-up	wrong
+S1992a	another commit	Lane	Measurement	wrong
+S1994a	another commit	Check	Check	right
+S2000	coordinator	Lane	Measurement	wrong
+S2001	another commit	Review	Review	right
+S2002	another commit	Lane, Speed-up	Measurement, Token-efficiency	incomplete
+S2003	another commit	Check	Check	right
+S2004	coordinator	Check, Hook	Check, Hook	right
+S2005	another commit	Lane	Measurement	wrong
+S2006	another commit	Check	Review	incomplete
+S2007	another commit	Hook	Hook	right
+S2008	another commit	Check	Check	right
+S2009	another commit	Review	Review	right
+S2010	another commit	Review	Review	right
+S2011	another commit	Review	Review	right
+S2012	another commit	Check	Check	right
+S2013	another commit	Measurement	Measurement	right
+S2014	another commit	Move, Task handling	Move, Task handling	right
+S2015	another commit	Task handling	Move	wrong
+S2016	coordinator	Hook	Hook, Review	incomplete
+S2017	another commit	Review	Review	right
+S2118a	another commit	Lane	Measurement, Speed-up	wrong
+S2286a	another commit	Lane, Speed-up	Measurement	wrong
+S2286b	another commit	Lane, Speed-up	Measurement	wrong
+S2288a	another commit	Lane, Speed-up	Check, Measurement, Speed-up	wrong
+S2312a	another commit	Check, Speed-up	Check, Measurement	reader

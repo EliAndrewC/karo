@@ -122,7 +122,10 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
@@ -139,6 +142,8 @@
     "docs/process/audits/test-mends-on-sonnet.md",
     "docs/process/feature-work/part-2.md",
     "docs/process/for-other-projects.md",
+    "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/reviews.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
@@ -2018,8 +2023,16 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
@@ -2044,6 +2057,18 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.judgment_on_opus"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/question-lists/reviews.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",

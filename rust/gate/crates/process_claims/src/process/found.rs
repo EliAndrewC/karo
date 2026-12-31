@@ -7,6 +7,7 @@
 // above it, to the next heading of its level or higher, else the whole file. In a script, a Makefile or TOML it is the run of non-blank
 // lines around it. A unit renamed or moved is a new claim, owed a fresh check.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::{json, Map, Value};
@@ -177,15 +178,22 @@ fn pages(root: &Path, names: &[String]) -> Map<String, Value> {
     out
 }
 
-// The claims of one file's text at `path`, read at `root`.
-pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
+// The claims of one file's text at `path`, read at `root`. A decision of `elsewhere`, those another project holds, is left out of what a
+// claim cites; one citing no other names nothing, and is kept only to say that its file was read.
+pub fn of_file(
+    root: &Path,
+    path: &str,
+    text: &str,
+    elsewhere: &BTreeMap<String, Vec<String>>,
+) -> Vec<Claim> {
     let mut out: Vec<Claim> = Vec::new();
     let lines: Vec<&str> = text.lines().collect();
-    for c in cite::of(path, text) {
+    for mut c in cite::of(path, text) {
         if c.names.is_empty() {
             // a citation naming nothing is `check process-idents`' refusal, no claim
             continue;
         }
+        c.names.retain(|n| !elsewhere.contains_key(n));
         let (unit, first, body) = unit_of(path, text, c.line);
         let base = format!("{path}::{unit}#{}", c.names.join("+"));
         let n = out
@@ -216,12 +224,13 @@ pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
 
 // Every process claim at `root`, by key.
 pub fn all(root: &Path) -> Vec<Claim> {
+    let elsewhere = super::elsewhere::read(root);
     let mut out: Vec<Claim> = cite::files(root)
         .iter()
         .filter_map(|p| {
             std::fs::read_to_string(root.join(p))
                 .ok()
-                .map(|t| of_file(root, p, &t))
+                .map(|t| of_file(root, p, &t, &elsewhere))
         })
         .flatten()
         .collect();

@@ -1375,10 +1375,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
     },
     {

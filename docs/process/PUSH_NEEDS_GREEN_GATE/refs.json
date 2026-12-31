@@ -477,10 +477,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
     },
     {

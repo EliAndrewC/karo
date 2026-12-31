@@ -1,0 +1,2 @@
+make reviewer-calibration JSON=1 > calibration.json   (over the records of pool tree light8 at 8e9ef3ffda, an ancestor of develop, 2026-12-31T03-22-00Z)
+make reviewer-calibration > calibration.txt   (the same build and records)

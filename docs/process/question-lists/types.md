@@ -95,6 +95,7 @@ The agents that judge work, what they are given to read, when a review is owed, 
 
 A verdict that is lost or misread, a check owed to the wrong hands and a self-assessment of a process decision are Review, not Task
 handling or Measurement (S1711: the type most often missed).
+A hook or a program that asks for a review, holds one back or reads its verdict is Review too, beside Hook or Check (S2689: missed again). <!-- PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at -->
 
 - **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/maps/reviews`,
   `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
@@ -156,6 +157,7 @@ What the engine draws, and the claims in its code about why.
 The result is a figure someone will rely on, or a change to a tool that produces such figures. A figure quoted only as a reason for
 the task does not make it one. Nor does work that reads and sorts, as notes gone through one by one:
 that is the type of what is read (S1711).
+A fault in a tool that counts or times (`make pace`) is Measurement, though what it counts happens in the lane (S2689).
 
 - **Signs**: `[measurement]` or `[measure]` on the line, `rust/gate/crates/measure`, `task-time`, `task-progress`,
   `after-measurement`, "MEASURED" in capitals, "measure" followed by what is measured ("measure where", "measure it").

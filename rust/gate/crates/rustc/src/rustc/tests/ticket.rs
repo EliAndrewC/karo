@@ -212,10 +212,13 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
         let began = standing(&dir)[0].display().to_string();
         // raised: the later build, which looks oftener, stands in one line with it, the ticket's start as it was
         lay("9");
-        start("younger", 1);
-        assert!(stands("wait-0-4-2-9-", 2));
+        // the older is in the new line before the younger comes: a look of the younger's that began while the older still stood in
+        // the old one could take the token freed below
+        assert!(stands("wait-0-4-2-9-", 1));
         let moved = began.replace("wait-0-4-2-5-", "wait-0-4-2-9-");
         assert!(standing(&dir).contains(&PathBuf::from(moved)));
+        start("younger", 1);
+        assert!(stands("wait-0-4-2-9-", 2));
         // a token past the count it began with is free: the longest waiter's
         drop(held.pop());
         assert_eq!(told.recv().unwrap(), ("older", Some("token-8".to_owned())));

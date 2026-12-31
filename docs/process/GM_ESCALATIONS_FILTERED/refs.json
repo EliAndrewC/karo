@@ -35,6 +35,18 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered, GM_ESCALATIONS_FILTERED.offer_significant -->"
     },
     {
@@ -44,6 +56,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->"
+    },
+    {
+      "file": "docs/process/question-lists/aim.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/aim.md",
@@ -62,11 +78,27 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": "docs/process/question-lists/lane.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
       "file": "docs/process/question-lists/measurements.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/reviews.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/reviews.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out, GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
@@ -532,6 +564,7 @@
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -545,8 +578,10 @@
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
@@ -564,6 +599,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
     "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
@@ -574,6 +610,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials/522-T07.md",
@@ -592,6 +629,7 @@
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/reviews.md",
+    "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
     "docs/process/question-lists/token-efficiency.md",
     "docs/process/reviewer-notes/part-21.md",
@@ -692,7 +730,31 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/instructions/main-session.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/question-lists/measurements-tried.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/question-lists/reviews.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -700,15 +762,35 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "rust/guard/shared/lane_facts/src/transcripts.rs"
+      "name": "S1030"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1842"
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2116"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2164"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2303"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2584"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2644"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -732,6 +814,18 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2759"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2761"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2762"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2780"
     },
     {
@@ -744,15 +838,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2874"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2877"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2916"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -760,39 +846,23 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2926"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2928"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2939"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2945"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2960"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2989"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3019"
+      "name": "S3014"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3015"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3016"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3082"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3100"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -808,7 +878,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "532 T40"
+      "name": "S3183"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "530 T14"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -1255,6 +1329,74 @@
       "name": "526 T81"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "rust/guard/shared/lane_facts/src/transcripts.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2584"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2733"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2780"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2823"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2874"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2916"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2926"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2928"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2939"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S2960"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "S3100"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/08.md",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": ".claude/agents/escalation-check.md"
     },
@@ -1268,7 +1410,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "docs/process/question-lists/speed-ups.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1444,6 +1594,18 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2759"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2761"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2762"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2780"
     },
     {
@@ -1489,6 +1651,18 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2960"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3014"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3015"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3016"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1894,6 +2068,10 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
@@ -1953,6 +2131,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -1977,12 +2159,20 @@
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "docs/process/audits/complaints.md",
@@ -2025,10 +2215,6 @@
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
@@ -2054,6 +2240,10 @@
     },
     {
       "file": "docs/process/question-lists/reviews.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {

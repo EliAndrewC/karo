@@ -115,7 +115,6 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/502-T59.md",
-    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",

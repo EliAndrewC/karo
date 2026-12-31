@@ -131,3 +131,11 @@
 - **Taken**: a failure that names no feature refuses the push, logged as `gate-unanswered`; the removal is mended too, in `tools_prune`.
 - **Rejected**: `PLAN_REVIEW_OK` passing it: its record names what was held, and here nobody knows. Running the push again asks anew.
 - **Reopens**: a `gate-unanswered` row that a second push did not clear.
+
+## 2026-12-31: the bundles searched for a cited task told NOT FOUND (S3009, S1766's date trigger)
+
+- **Weighed**: the search that S1766 set for 2026-12-29 (`history/09.md`).
+- **Taken**: none of 2202 bundles built since S1766 landed says it, so its date trigger is taken out, as that entry says.
+- **Reopens**: a bundle that search names.
+- **Measurements**:
+  - `measurements/results/2026-12-31T03-22-00Z/results.md` (`measurements.jsonl` line 2): no bundle of 2202 says it.

@@ -804,6 +804,10 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },

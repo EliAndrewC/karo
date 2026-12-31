@@ -3,6 +3,7 @@
   "summary": "The build caches are kept in folders of the main checkout on the host, so a rebuilt container starts with them",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3048", "rule": "outside_by_setting", "figures": {"works": {"clock": false, "by_hand": "the session: the last line of measurements/by-turns.sh with the write limit off; 1.02 and outside slower in 6 of 10 on 2026-12-30, slower in 9 or 10 with a middle ratio of 1.10 or more is a miss", "no_command": "it compiles under a compiler place, in hours chosen by the write limit"}, "unbroken": {"clock": false, "by_hand": "the session: builders' builds since the landing that failed on a folder of the external drive for the drive's sake; 0 on 2026-12-30, above 0 is a miss", "no_command": "the words stand in the builders' transcripts alone", "ongoing": true}, "used": {"clock": false, "by_hand": "the session: sets of builds-inside since the landing (make trials SET=builds-inside) whose reason names none of the sheet's six questions; 0 on 2026-12-30, above 0 is a miss", "no_command": "whether a reason names a figure of the sheet is read, not counted"}}},
     {
       "kind": "event",
       "case": "a new container is created: whether each cache is mounted, and holds files older than the container"

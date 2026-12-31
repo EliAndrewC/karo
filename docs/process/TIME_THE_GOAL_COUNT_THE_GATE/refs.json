@@ -15,7 +15,15 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",
@@ -63,7 +71,7 @@
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
-      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
@@ -147,6 +155,7 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -163,6 +172,7 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/feature-work/part-1.md",
     "docs/process/hand-edit-checklist.md",
     "docs/process/performance-checklist.md",
     "docs/process/question-lists/checks.md",
@@ -2568,6 +2578,14 @@
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
@@ -2590,6 +2608,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",

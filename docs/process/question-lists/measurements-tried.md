@@ -1,7 +1,7 @@
 # The measurement list tried on five past cases
 
 Load this file when: you change a question of [measurements.md](measurements.md), or ask what the list has been seen to catch. Whoever
-answers the list need not read it. A later trial, of the runs of a task's own tool, is at the end. It was moved here from that page on 2026-12-27 (S2116), its words unchanged.
+answers the list need not read it. Two later trials, of question 2 and of the opening of question 1, are at the end. It was moved here from that page on 2026-12-27 (S2116), its words unchanged.
 
 This was done on paper, from the records. All five are figures that were wrong or said the wrong thing. The first two were named in the
 task, and question 3 was partly written from the second, which proves little. The other three were chosen because no question was
@@ -49,6 +49,20 @@ five measurements that had waited over 10 minutes on runs of their own, and two 
 | **S2551**, steps by load | 3 of 10 | Not stopped, rightly: some 40 s a run, under ten runs. |
 
 Caught 4 of 5, stopped 0 of 2. The miss is a guess that was never timed again, so question 2 now asks for the first run to be timed.
+
+# The opening of question 1, tried on five proposals (2026-12-31, S3016)
+
+The first three are rows of `make question-misses`: each stood in a message to the GM, with no task yet, so no list was asked.
+
+| Case | What it waited for | Would the opening have stopped it? |
+|---|---|---|
+| **Row 35**, plan reviews to a cheaper model | three more trials, after one that had shown it basically fine | **Yes**: the rule's trial had been run, and going back is one command. |
+| **Row 51**, more places to compile at once | a separate test of 9, 12 and 15 places | **Yes**: it is a setting, set by one command and watched by its own page. |
+| **Row 58**, hooks that stopped the session wrongly | two more hours of counting | **Yes**: the fault had been seen, and a hook taken out is put back by one commit. |
+| **RN-227**, some 100 decisions converted to a new form | a trial of a few first | Not stopped, rightly: a fault found afterward is mended a hundred times. |
+| **S3100**, new words for the reader of each message to the GM | a run over 192 recorded messages | Not stopped, rightly: a serious case let through would reach the GM unseen. |
+
+Caught 3 of 3, stopped 0 of 2, on paper, by the one who wrote the words.
 
 # What was left out, and where it went
 

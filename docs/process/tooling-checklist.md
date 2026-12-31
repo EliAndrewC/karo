@@ -115,6 +115,7 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
 - **DEEPER WHEN**: no command prints it. Then build the command where that is small. Only where none could print it is it left to a person
   (`by_hand`). It counts what is so on the day of the look, never what one saved reading says; a script with dates written in it is named with
   "its dates moved".
+  A figure a person reads says how its cases are drawn and each is judged; over records that carry only a date it starts the day after the landing.
 - The change writes the three once, in its own commit, as the `looks` trigger whose form `make plan-section` prints without `LISTS=1`; an audit
   entry it owes points to them.
 - The first figure counts what this change can move, and little else: of a total with several causes, the part that is its own (`make screen-turns`

@@ -314,10 +314,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
     },
     {

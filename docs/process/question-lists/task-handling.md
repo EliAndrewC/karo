@@ -5,13 +5,13 @@ come first. The trial of the first lists (S1092) has not run, so nothing here is
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 Task handling is how a task is filed, kept, ranked and given to a builder, up to the hand-in ([types.md](types.md)). The list is for
-work that changes how that is done, not for every task that is filed. There are ten questions, in order: if the first answer is "not
+work that changes how that is done, not for every task that is filed. There are eleven questions, in order: if the first answer is "not
 needed", the work stops there.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
 review nobody asked for. The rules are in [answering.md](answering.md). No question here starts an agent. A bar marked GUESS has not
-been measured.
+been measured. The list was tried on seven past cases: [task-handling-tried.md](task-handling-tried.md).
 
 The three columns are the kinds of work. **A step or a brief** changes what is done when a task is filed, briefed or closed, or what a
 builder is given. **An order or a limit** changes which task goes next, how many run, or what keeps one waiting. **A fault mended**
@@ -29,6 +29,7 @@ puts right something that did not do what it was meant to, and changes no rule. 
 | 8 | Does the work that matters most go first, all the way through? | no | yes | no |
 | 9 | Can it stand still, or happen twice, with nobody noticing? | yes | yes | yes |
 | 10 | What will show whether it worked, and when do we look? | yes | yes | no |
+| 11 | What would someone who sees only its words take to be so? | yes | yes | yes |
 
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
 
@@ -193,31 +194,20 @@ A rule may keep tasks apart, or a limit may say how many run at once, how long s
 - **From**: RN-001, RN-002, RN-013, RN-020, RN-048, RN-067, RN-068, RN-075, RN-112, RN-136, RN-150, RN-171. Answers RN-067.
   Answers RN-075.
 
-# Tried on seven past cases
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+## 11. What would someone who sees only its words take to be so?
 
-This was done on paper, from the records, on 2026-12-25. The first two are examples [types.md](types.md) gives of this type. Its
-third, 486 T04, records a choice and no failure, so it is not here. The other five are the next failures in the
-record that holds the first (`docs/process/POOL_TREES_KEPT_BUSY/history/03.md`). No question names any of them as its source. But whoever wrote the list had read
-all seven before finishing it, so this shows that it can catch them, not that it would have.
+This is about any words a tool shows a person: the status line, a notice, a report.
 
-| Case | What went wrong | Caught by |
-|---|---|---|
-| **The five idle trees** (477 T453) | One brief was refused, and nothing tried again until a tree came free. Five trees stood empty with 26 tasks listed. | **9**: what starts it again? |
-| **The tree without the work** (468 T49) | A task that mended work not yet promoted was given a tree that lacked that work. | **6**: does the tree hold the code? |
-| **The builder that did not end** (477 T509) | A builder's session went on for 4 hours 46 minutes after its report, and kept its tree. | **9**: what tells someone? |
-| **The work left half done** (477 T522) | Two builders stopped with work not handed in, and the next one had to be sent by hand each time. | **9**: what starts it again? |
-| **Two builders in one tree** (477 T556) | One repair was started twice and ran as two programs in the same tree. | **9**: the test for two at once |
-| **The wakes that asked nothing** (477 T546) | About 15% of the main session's turns over two days were wakes with nothing to do. | **4** |
-| **The count of two** (489 T98) | A task's builder could be started again only twice. One was stopped by that with its work built and a short list left. | **7**, in part |
-
-What the trial shows:
-
-- **Question 9 does the most work**, with four of the seven. It is also the longest to answer.
-- **The count of two** is caught only in part. Question 7 would have shown that the number was a guess, which was already written
-  down. It does not ask what becomes of work that is nearly done when a limit is reached.
-- **Questions 1, 2, 3, 5, 8 and 10 caught none of the seven.** They stand on the incidents under them. The trial in real use will show
-  whether they earn their place: one that never catches anything is dropped.
-- **It does not show** whether someone in a hurry would answer honestly, or how long ten answers take.
+- **SETTLED BY**: the words as they come out, quoted, for each state they are shown in, a stop and a wait among them. For each, one sentence:
+  what someone who sees only these words would take to be the case, and whether it is so. Where something is wrong, also whether they say
+  what it is, and whether the reader has to do anything. Work that shows nobody any words says so, and that is all.
+- **DEEPER WHEN**: a reader would take something that is not so, two states read the same, or they would have to ask. Then mend the words,
+  and lay them beside each state again. A report for the GM is also held to [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md).
+- **What happened**: on 2026-12-29 the status line said that builder place b7 was empty, which read as a free place. It held a task whose
+  builder had stopped to wait for another landing, and the GM asked what the line was telling them (S2848 mended it).
+- **It would have caught**: that line, if a builder that stops to wait was among the states looked at.
+- **From**: row 46 of `make question-misses` (S3015), after the trial.
 
 # What was left out, and where it went
 

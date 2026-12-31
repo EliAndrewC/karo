@@ -101,6 +101,8 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
@@ -441,6 +443,10 @@
     {
       "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
       "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

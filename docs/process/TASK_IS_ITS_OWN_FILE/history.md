@@ -192,3 +192,17 @@
 - **Rejected**: an escape: a title can always be shortened, and what is taken out has two places to go.
 - **Rejected**: the other header fields, whose colons GitHub refuses as well, and the files that stand: another task's, as the GM's words are on titles.
 - **Reopens**: a finding of a program's lost to the refusal; or, of ten tasks filed, over 2 whose title, cut or not, does not tell what the task is (a GUESS).
+
+## The second look at how rightly new tasks are typed (2026-12-30, S2689, `labels_looked_at`)
+
+- **Taken**: 100 tasks read blind: 37 right, 41 incomplete, 18 wrong, 4 the reader's miss (`measurements.jsonl`), against 74, 24, 32 and
+  51 of 181 at the first look. The two do not compare well. The reader now ruled for the filing in 4 of 63 differences against 51 of 107
+  then, and 6 of the 18 wrong are late notes that carry their host's types.
+- **Weighed**: a further attempt after S1711, not enough because its words in `types.md` reach no filing. Whether its changes helped: `subject_asked` did: every Move or Speed-up filed alone is of 2026-12-25 or a feature's own
+  list, none among the later standalone tasks of the sample. The words added to `types.md` did less: a missed Review, a builder's
+  start filed as Lane and a removal with no Move were all seen again. No tool reads that page, so its words do not reach a filing.
+- **Taken**: of the causes seen twice, a late note split off at a tick takes its host's types (filed as code). A Review missed beside a Hook or a
+  Check, and a fault of `make pace` filed as Lane: one line each in `types.md`. Token-efficiency missed on fewer wakes: mended since by
+  `tokens_asked`. A removal with no Move: the words stand already, and those in the sample were filed on 2026-12-25.
+- **Measurements**: about 10 minutes, and about 150,000 tokens read and written (a GUESS from the sizes of the sample and the differences).
+  - `measurements/results/2026-12-30-look-1798686323/`: the 100 tasks' rows. Conclusion: the figures and causes above.

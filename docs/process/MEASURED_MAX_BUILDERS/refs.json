@@ -1410,10 +1410,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "MEASURED_MAX_BUILDERS.count_recorded"
     },
     {

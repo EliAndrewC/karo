@@ -12,11 +12,14 @@
   ],
   "named_by": [
     "docs/instructions/main-session.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
-    "docs/process/question-lists/measurements.md"
+    "docs/process/question-lists/lane.md",
+    "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/task-handling.md"
   ],
   "names": [
     {

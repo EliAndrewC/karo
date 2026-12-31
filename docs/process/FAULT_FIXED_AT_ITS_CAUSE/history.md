@@ -93,3 +93,12 @@
 - **Taken**: `load_kept_until_mended` says whose rule such load is, and no longer what it asks. No behavior changes.
 - **Rejected**: the words kept here and taken out of `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`: whoever lowers a limit reads that card.
 - **Reopens**: load that only slowed the work kept on by someone who read this card alone.
+
+## The load reading was not taken by every fix (2026-12-30, S2697)
+
+- **Weighed**: a further attempt after 530 T20, read and not built: its figure `works` could not be read at look 2. **The cause**: the ask stands
+  in question 3 of `aim.md`, which a small change is not put, and `fix.md`, which the card names, holds no word of it.
+- **Taken**: the figure stands as a miss, at least 2 (S2305, S3051); the mend is S3178.
+- **Rejected**: `fix.md` changed inside this reading: a change to the rule's enforcement is judged by its own figures.
+- **Measurements**: `measurements/2026-12-30/S2697-called-done-under-load/results.md`.
+- **Reopens**: S2305 or S3051 found to have had a reading under load that its report did not name.

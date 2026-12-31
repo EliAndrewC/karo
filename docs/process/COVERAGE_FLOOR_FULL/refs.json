@@ -192,6 +192,7 @@
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
     "docs/process/process-decisions/part-7.md",
@@ -1006,6 +1007,10 @@
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
@@ -1016,14 +1021,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -65,7 +65,7 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
   follow-up, a question that one measurement answers. It has no spec and no task cap, and needs no approval from the GM. Never open a
   feature, or a successor of one, to gather such tasks.
 - **A new feature** is right where the work needs a spec: a goal several tasks reach together, or a choice to be judged against the GM's
-  words before anything is built. It is filed only with their approval ("A feature is filed only with the GM's approval", above).
+  words before anything is built. It is filed only with their approval (above).
 
 **What of it needs a compiler.** Ask two things of every task as it is filed, which `make task-add` asks too (the GM, 2026-12-25):
 
@@ -76,6 +76,8 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 
 **Is it a speed-up?** Work that makes something faster or cheaper has the type Speed-up beside its others. Where the title or the benefit
 speaks of time, processor or memory and the types lack it, `make task-add` writes nothing until told: the type, or `SPEEDUP=no:"<why>"`.
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+A time given as a goal has its sum beside it ([speed-ups.md](../question-lists/speed-ups.md), question 12).
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
 A Speed-up names the figure it is to lower: `FIGURE=`, a name in `.settings/pace.json`, or `none:"<why no figure counts it>"`.
 <!-- PROCESS: TASK_IS_ITS_OWN_FILE.need_asked -->
@@ -98,16 +100,16 @@ aim it is names the tag `token-efficiency` in its spec's `**Affects**:` line.
 | its id | `F498.T06` | `S118` |
 | its file | in the feature's `tasks/` | in `specs/open/standalone-tasks/` |
 
-The file opens with a header between two `---` lines: `id`, `title`, `kind`, `research` (`RESEARCH=`), and where they apply `purpose` (`PURPOSE=`), `type` (`TYPE=`), `waits-on` (`WAITS=`)
+The file opens with a header: `id`, `title`, `kind`, `research` (`RESEARCH=`), and where they apply `purpose` (`PURPOSE=`), `type` (`TYPE=`), `waits-on` (`WAITS=`)
 `touches` (`FILES=`) and `rule` (`RULE=`), the process rule that a tooling task serves, changes or adds
-(`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/`). Its plan section stands under the header. `make task-files` lists every such file, a malformed one with what is wrong.
+(`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/`). Its plan section stands under the header. `make task-files` lists every such file and what is malformed.
 
 **Working one.** The same commands work both, given the id: `make builder-brief`, `make plan-section`, `make decide`, `make builder-done`,
 `make tick`, `make task-withdraw`. For a standalone task give `T=S118` and no `F=`. Closing moves the file to its `closed/` folder in the same
-change. Who works a task, what is held and the order of the queue are never written in its file.
+change. Who works a task, what is held and the queue's order are never written in its file.
 
 **References are ids.** Write `S118` for a standalone task, `F123.T118` for a feature's, `F123` for a feature and `F123/spec.md` for a file in
-one, never a path, since closing moves the file. In a header a bare number or a lone `T118` is malformed; in prose "498 T06" is understood too.
+one, never a path, since closing moves the file. In a header a bare number or a lone `T118` is malformed; in prose "498 T06" will do.
 `scripts/gates/karo-gate.sh find <id>` prints the path to open.
 
 **What goes straight onto `develop`.** `make file-staged` decides it, and its reply says which way a filing went.
@@ -121,5 +123,5 @@ one, never a path, since closing moves the file. In a header a bare number or a 
 ## The trial form, dropped (438; dropped by 502 T20)
 
 A question a measurement answers is a measurement task, whose list ([measurements.md](../question-lists/measurements.md)) opens by
-asking what will be decided from it. The form's three last trials (456, 457, 458) were withdrawn unmeasured on 2026-12-22 on the GM's
-sign-off (`F495/question-lists/checklists-in-use.md`, "Trial"). For where the time is before a performance measurement, `make work-budget` reads each stage's counted operations by function.
+asking what will be decided from it. The last three trials (456 to 458) were withdrawn on 2026-12-22
+(`F495/question-lists/checklists-in-use.md`, "Trial"). Before a performance measurement, `make work-budget` counts each stage's operations by function.

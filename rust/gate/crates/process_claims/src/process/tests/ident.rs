@@ -2,6 +2,7 @@
 // process-drift, a triage-only one left to the triage. And a Makefile citation's unit is named by its rule's target alone, so that no
 // key carries a recipe's help text, whose commas would break `UNITS=`.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::{has, in_step, put, run, world, P, WAIT, WAITS};
@@ -115,7 +116,7 @@ fn a_makefile_citation_is_keyed_by_its_target_alone() {
     let mk = format!(
         "# The gate.\n# {P} SLOW_RULE - builders wait\ndone:          ## [tests] tier 3, the whole gate: lint, every test   FULL=1\n\t@echo done\n\n# {P} SLOW_RULE\n_quick:\n\t@true\n\n# {P} SLOW_RULE\nbuild test: deps\n\t@true\n\n# {P} SLOW_RULE\nWAIT := 4\n"
     );
-    let keys: Vec<String> = super::super::found::of_file(&root, "Makefile", &mk)
+    let keys: Vec<String> = super::super::found::of_file(&root, "Makefile", &mk, &BTreeMap::new())
         .into_iter()
         .map(|c| c.key)
         .collect();
@@ -132,11 +133,16 @@ fn a_makefile_citation_is_keyed_by_its_target_alone() {
         &root,
         "scripts/rules.mk",
         &format!("# {P} SLOW_RULE\nlint:: ## twice, once\n\t@true\n"),
+        &BTreeMap::new(),
     );
     assert_eq!(inc[0].key, "scripts/rules.mk::lint#SLOW_RULE");
     // a script's run is named by its first line that is no comment, a colon in it or not
-    let sh =
-        super::super::found::of_file(&root, "scripts/a.sh", &format!("# {P} SLOW_RULE\nx: y\n"));
+    let sh = super::super::found::of_file(
+        &root,
+        "scripts/a.sh",
+        &format!("# {P} SLOW_RULE\nx: y\n"),
+        &BTreeMap::new(),
+    );
     assert_eq!(sh[0].key, "scripts/a.sh::x: y#SLOW_RULE");
 }
 
