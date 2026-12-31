@@ -49,6 +49,7 @@ use std::process::{Command, Stdio};
 use karo_gate_core::Reply;
 use karo_lane_facts::builds_outside::{self, Share};
 use karo_queue::builder_queue::light;
+use karo_queue::builder_queue::policy::cover;
 use karo_records::features::marks;
 use karo_text::builder_pool::{self, Tree};
 use karo_text::layout::Layout;
@@ -584,13 +585,18 @@ fn take(
     }
     let mut notes = landed_held(p, &trees);
     // a light tree where the tasks' tags say they compile nothing, whatever asks: a brief, a repair's, a close-out's
-    let light = light::Lights::at(&p.clone, &p.common, env.lights).takes(feature, tasks);
+    let lights = light::Lights::at(&p.clone, &p.common, env.lights);
+    let light = lights.takes(feature, tasks);
     if let Some(refusal) = counted(p, env, &trees, (tasks, feature), light, &notes) {
         return refusal;
     }
     let mut blocked = false;
     let mut busy = false;
-    for i in 0..trees.len() {
+    // PROCESS: BUILDER_TREES_FROM_POOL.coverage_kept_in_one
+    // the lane's repair of a coverage task (`at`) and a close-out's fix round are held to no one tree
+    let kept = cover::kept(&p.common, &trees).filter(|_| !light);
+    let bound = at.is_none() && !env.close_out && lights.covers(feature, tasks);
+    for i in cover::order(&trees, kept.as_deref(), bound) {
         let tree = trees[i].tree.clone();
         if passed_over(p, (&trees[i], light), env, &mut notes, &mut busy) {
             continue;
@@ -649,6 +655,10 @@ fn take(
     }
     if blocked {
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
+        return refused(notes);
+    }
+    if let Some(tree) = kept.filter(|_| bound) {
+        let _ = writeln!(notes, "builder-tree: refused - no tree handed out: coverage work goes to {} alone, whose coverage build is kept, one task at a time ({}, make tiers), and it is not free", tree.display(), cover::TREE);
         return refused(notes);
     }
     // beside the busy trees one more is made under the cap, a light one always: it has no cache to lose

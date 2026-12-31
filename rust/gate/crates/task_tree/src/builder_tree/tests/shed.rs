@@ -298,3 +298,18 @@ fn a_project_that_names_no_build_folder_drops_none() {
     assert_eq!(shed::for_floor(&root, &var), Vec::<PathBuf>::new());
     assert_eq!(names(&root).len(), 8);
 }
+
+// Would catch: the tree whose coverage build is kept dropped with its cache for standing past the count.
+// Asserts BUILDER_TREES_FROM_POOL.coverage_kept_in_one.
+#[test]
+fn the_tree_kept_for_coverage_work_is_never_dropped() {
+    let (_dir, root, e) = pool("pool-shed-cover", 3, 1);
+    let home = karo_lane_facts::knobs::clone_of(&common_of(&root));
+    karo_os::testkit::knobs::write(&home, r#"{"coverage-tree": {"state": "b3"}}"#);
+    let row = serde_json::json!({ "coverage-tree": { "takes": "trees", "default": "none" } });
+    let list = home.join(karo_lane_facts::knobs::list::LIST);
+    std::fs::write(list, row.to_string()).unwrap();
+    release(&root, "T03", &e);
+    release(&root, "T02", &e);
+    assert_eq!(names(&root), ["b1", "b3"]);
+}

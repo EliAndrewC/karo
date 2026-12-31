@@ -32,6 +32,13 @@
     "why": "Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still frees trees.",
     "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
+  "coverage-tree": {
+    "takes": "trees",
+    "default": "none",
+    "sets": "the one pool tree, by name, whose coverage build is kept: a task tagged [coverage] (make task-tag TAG=coverage) is handed it and no other, one at a time, and any other task takes it only where no other tree is free; none lets a coverage task take any tree",
+    "why": "The GM, 2026-12-31: 'would it help to maintain a build environment for validation specifically and then use only that for this work?' A tree's first coverage build compiled 113 crates in 339 s (S3324), a later one there only what had changed (S3408).",
+    "place": "never moved: it names a tree, and moves only where that tree is dropped"
+  },
   "builders-light": {
     "takes": "whole",
     "default": "2",

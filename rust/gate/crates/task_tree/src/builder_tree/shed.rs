@@ -23,6 +23,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_lane_facts::builds_outside::real;
+use karo_queue::builder_queue::policy::cover;
 use karo_text::builder_pool::{self, Tree};
 
 use super::base::DEVELOP;
@@ -41,11 +42,14 @@ fn clean(tree: &Path) -> bool {
 
 // The trees of `trees` this rule drops, the longest idle first (the module's doc).
 fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
+    // the tree whose coverage build is kept stays, wherever it stands in the order
+    let kept = cover::kept(&p.common, trees);
     let mut out: Vec<Tree> = trees
         .iter()
         // a light tree has no build cache and no place in the count, so it stays
         .filter(|t| !t.reserved() && !t.light() && t.tree.is_dir())
         .skip(env.cap)
+        .filter(|t| kept.as_ref() != Some(&t.tree))
         .filter(|t| t.free() && clean(&t.tree))
         // a tree held for a close-out stays
         .filter(|t| super::close_out::holding(&p.common, &t.tree).is_none())

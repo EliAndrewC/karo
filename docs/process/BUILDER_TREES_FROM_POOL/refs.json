@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
@@ -104,6 +108,10 @@
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/cover.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
       "file": "rust/guard/shared/text/src/builder_pool.rs",
@@ -228,6 +236,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
+    "rust/gate/crates/task_add/src/task_tag/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
     "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
@@ -244,6 +253,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/cover.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/launched.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/left_out.rs",
@@ -256,6 +266,8 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/cover.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/cover/tests.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
     "rust/guard/shared/text/src/given_times.rs",
     "scripts/gates/last-run.sh",
@@ -346,6 +358,14 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S3324"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S3408"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "477 T248"
     },
     {
@@ -355,6 +375,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "502 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "519 T77"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -679,6 +703,14 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "tests/hooks/test-builder-pool-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "S3324"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "S3408"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -1939,6 +1971,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.same_bytes_keep_time"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_tag/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -1949,6 +1985,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
@@ -2019,6 +2059,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/cover.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
@@ -2041,6 +2085,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
       "rule": "BUILDER_TREES_FROM_POOL.working_tree_not_released"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
@@ -2077,6 +2125,14 @@
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/cover.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/cover/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
       "file": "rust/guard/shared/text/src/builder_pool.rs",

@@ -161,8 +161,8 @@ task-move:      ## [project] with T=, one named task moved from a feature to the
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-move $(if $(T),--one "$(T)" "$(or $(F),standalone)" "$(TO)","$(F)" $(if $(TO),"$(TO)",))
 
 # PROCESS: BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked
-task-tag:       ## [project] rank an EXISTING open box in the scheduling policy's class: its `[blocking]` (ranked above every class, its hand-in landed by the direct route) or `[bugfix]` tag written among its leading tags, as make task-add's BLOCKING=1 and BUGFIX= write a new one; an already tagged box left alone; a ticked or missing box refused, naming make task-add; nothing committed (461 T236)   F=461 T=T236 TAG=blocking|bugfix
-	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TAG)" ]; then printf 'make task-tag: F=<feature>, T=<task id> and TAG=blocking|bugfix are required\n' >&2; exit 2; fi
+task-tag:       ## [project] rank an EXISTING open box in the scheduling policy's class: its `[blocking]` (ranked above every class, its hand-in landed by the direct route) or `[bugfix]` tag written among its leading tags, as make task-add's BLOCKING=1 and BUGFIX= write a new one; TAG=coverage marks coverage work instead, handed the one tree whose coverage build is kept; an already tagged box left alone; a ticked or missing box refused, naming make task-add; nothing committed (461 T236)   F=461 T=T236 TAG=blocking|bugfix|coverage
+	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TAG)" ]; then printf 'make task-tag: F=<feature>, T=<task id> and TAG=blocking|bugfix|coverage are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-tag "$(F)" "$(T)" "$(TAG)"
 
 approach-withdraw: export APPROACH_WHY = $(WHY)

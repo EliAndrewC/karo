@@ -35,6 +35,9 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   `builder-done` and more) run with no `T=` or no `F=` takes them from the registry, every task of the hold, and says which it took. A
   `T=` or `F=` given is never replaced; a `T=` of another task is read in the tree's feature, unless `SPECIFY_FEATURE` names another. Where the registry settles nothing, the target refuses as it does anywhere else.
 
+- `coverage_kept_in_one`: a task tagged `[coverage]` (`coverage: yes` in its header, `make task-tag TAG=coverage`) is handed the one tree the
+  setting `coverage-tree` names, whose coverage build is kept, and waits while another task holds it. Any other task takes that tree only
+  where no other is free, and `shed_past_count` never drops it. A lane's repair or a close-out's fix round may take any tree.
 - `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
   is refused and the runner's next pass asks again. A repair's take is held to that cap here too.
 

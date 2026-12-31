@@ -181,3 +181,18 @@ fn a_standalone_task_is_tagged_in_its_header() {
     let why = "S13 has no open box in specs/open/standalone-tasks.";
     assert!(missing.stderr.contains(why), "{}", missing.stderr);
 }
+
+// Would catch: a task that cannot say it is coverage work, and so is handed a tree with no coverage build.
+// Asserts BUILDER_TREES_FROM_POOL.coverage_kept_in_one.
+#[test]
+fn a_task_is_marked_as_coverage_work() {
+    let dir = repo("task-tag-coverage");
+    let root = root_of(&dir);
+    let said = ask(&root, &["9001", "T02", "coverage"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let to = "the one tree whose coverage build is kept";
+    assert!(said.stdout.contains(to), "{}", said.stdout);
+    let path = root.join("specs/open/features/9001-x/tasks/F9001.T02.md");
+    let text = std::fs::read_to_string(path).unwrap();
+    assert!(text.contains("\ncoverage: yes\n---\n"), "{text}");
+}

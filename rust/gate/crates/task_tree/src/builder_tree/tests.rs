@@ -561,6 +561,7 @@ mod built_times;
 mod check;
 mod close_out;
 mod count;
+mod cover;
 mod credentials;
 mod designated;
 mod develop;

@@ -22,7 +22,7 @@ use std::time::Instant;
 
 use karo_lane::lane_wake::Reading;
 
-use super::{held, Ranking, Tree};
+use super::{cover, held, Ranking, Tree};
 use crate::builder_queue::facts::git_ok;
 
 thread_local! {
@@ -334,6 +334,7 @@ fn less(mut r: Ranking, now: Vec<Tree>, clone: &Path, logs: &Reading) -> Ranking
     let reads = crate::builder_queue::Reads::over(clone, logs);
     let mut work = r.work.iter().map(|w| w.work.clone()).collect();
     held::unclash(&mut work, clone, &reads, &new, &mut r.passed);
+    cover::held_back(&mut work, clone, &reads, &new, &mut r.passed);
     let left: HashSet<String> = work.iter().map(super::Work::name).collect();
     r.work.retain(|w| left.contains(&w.work.name()));
     r

@@ -116,6 +116,8 @@ pub use departure::{asked, departs, departs_from, handout};
 pub mod ahead;
 pub mod awaits;
 pub mod count;
+// coverage work, handed one tree whose coverage build is kept
+pub mod cover;
 pub mod designated;
 pub mod forms;
 pub mod goal;
@@ -925,6 +927,7 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
         .cloned()
         .collect();
     held::unclash(&mut out, g.clone, g.reads, &met, &mut passed);
+    cover::held_back(&mut out, g.clone, g.reads, g.held, &mut passed);
     // work whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
     // lane's own entry, answered by its own hand-in
     let done = |w: &Work| {

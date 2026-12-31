@@ -110,3 +110,13 @@
 - **Rejected**: every target that takes `T=`: for some it is another task's, and for some its absence has a meaning.
 - **Measurements**: `measurements/2026-12-29/standalone-s2903-left-out/results.md`.
 - **Reopens**: a command found to have worked on a task its caller did not mean.
+
+## Coverage work goes to one tree, whose coverage build is kept (2026-12-31, S3408, `coverage_kept_in_one`)
+
+- **Weighed**: a first attempt at this trouble: S3324's first coverage build compiled 113 crates in 339 s. **The cause**: a coverage build stands
+  in each tree's own folder, and a handout gave the first free tree, whatever the task compiles.
+- **Taken**: one tree named by the setting `coverage-tree`, asked alone by tasks marked `coverage: yes`, and last by every other.
+- **Rejected**: a coverage build made ahead in every tree: the pre-warm, taken out by 519 T77.
+- **Rejected**: validation's check in the same folder: its `land` tree keeps one of its own. Only 31 of 204 units, 53 of 2,311 s of processor,
+  are libraries that two trees could share, and cargo judges our crates by the times of one tree's files.
+- **Reopens**: coverage tasks found waiting long for the tree, or validation checked out in a builder's tree.

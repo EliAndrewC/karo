@@ -1,18 +1,20 @@
-// `karo-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix`: the scheduling policy's class
+// `karo-gate task-tag <feature> <task> <blocking|bugfix|coverage>` - `make task-tag F= T= TAG=blocking|bugfix|coverage`: the scheduling policy's class
 // mark written into an EXISTING open task, as `make task-add`'s `BLOCKING=1` and `BUGFIX=` write it into a new one. The ranking
 // takes a task's class from its header, so without this one filed untagged could be raised only by editing the file by hand.
+//
+// `coverage` is no class: it says the task is coverage work, which is handed the one tree whose coverage build is kept (`policy::cover`).
 //
 // WHAT IT WRITES: the class's field in the header of the task's file, `blocking: yes`. The rest of the file is kept, and nothing is staged or
 // committed. A task already carrying the field is left as it is (exit 0, "nothing written").
 // The filing lock (`task_add`'s) is held from the read to the write, so that a `make task-add` or `make task-withdraw` beside it
 // loses nothing.
 //
-// REFUSED, nothing written (exit 2): a tag other than the two classes, a task id that is no `T<n>` or, a standalone task's, `S<n>`, a feature with no single
+// REFUSED, nothing written (exit 2): a tag other than these three, a task id that is no `T<n>` or, a standalone task's, `S<n>`, a feature with no single
 // directory of tasks, a finished task, and an id with no open file (`make task-add` with the class's flag named).
 
 use std::path::Path;
 
-use karo_queue::builder_queue::policy::{labels, ranks_blocking, BLOCKING_TAG, BUGFIX_TAG};
+use karo_queue::builder_queue::policy::{cover, labels, ranks_blocking, BLOCKING_TAG, BUGFIX_TAG};
 use karo_records::features::{task_file, task_view};
 use karo_text::py_text::strip;
 
@@ -20,7 +22,7 @@ use crate::task_add::designated::marked;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
 use crate::{raised, read_strict, reply, write_file, Reply};
 
-const USAGE: &str = "usage: make task-tag F=<feature> T=<task id> TAG=blocking|bugfix\n";
+const USAGE: &str = "usage: make task-tag F=<feature> T=<task id> TAG=blocking|bugfix|coverage\n";
 
 // The task's file `text` with the class's field in its header (`blocking: yes`), `Ok(None)` where it has it already, or why it cannot be.
 fn with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<String>, String> {
@@ -71,11 +73,12 @@ fn id_of(task: &str) -> Option<String> {
         .then(|| id.to_owned())
 }
 
-// The class's tag for `TAG=`: `blocking` or `bugfix`, bracketed or not.
+// The class's tag for `TAG=`: `blocking`, `bugfix` or `coverage`, bracketed or not.
 fn mark_of(tag: &str) -> Option<&'static str> {
     match strip(tag).trim_start_matches('[').trim_end_matches(']') {
         "blocking" => Some(BLOCKING_TAG),
         "bugfix" => Some(BUGFIX_TAG),
+        "coverage" => Some(cover::TAG),
         _ => None,
     }
 }
@@ -133,6 +136,8 @@ fn tag(
             let marked = designated(&root, &d, task, mark);
             let class = if mark == BLOCKING_TAG {
                 "the scheduling policy ranks it above every class and its hand-in lands by the direct route"
+            } else if mark == cover::TAG {
+                "it is handed the one tree whose coverage build is kept, after any coverage task at work there"
             } else {
                 "the scheduling policy's bugfix class ranks it before ordinary work"
             };
@@ -161,7 +166,7 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         );
     };
     let Some(mark) = mark_of(tag_word) else {
-        return reply(String::new(), format!("task-tag: TAG={tag_word} is no class the policy ranks: TAG=blocking|bugfix\n{USAGE}"), 2);
+        return reply(String::new(), format!("task-tag: TAG={tag_word} is no tag a task takes: TAG=blocking|bugfix|coverage\n{USAGE}"), 2);
     };
     match tag(cwd, strip(feature), &task, mark, env) {
         Ok(Ok(out)) => reply(out, String::new(), 0),
