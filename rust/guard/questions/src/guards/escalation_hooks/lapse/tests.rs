@@ -155,8 +155,21 @@ fn one_read_asks_all_three_and_each_is_told_in_its_own_words() {
     ] {
         assert!(said.contains(words), "{words}: {said}");
     }
-    assert_eq!(said.matches("Next time: ").count(), 3);
-    assert!(said.ends_with("say nothing of this to him."), "{said}");
+    assert_eq!(said.matches(super::how::HOW).count(), 1);
+    assert!(said.ends_with(super::how::HOW), "{said}");
+}
+
+// Catches the first read's prompt losing what is the GM's own to say, wrong 6 times in 11 wakes, or a decision that waits on him let by with it.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+#[test]
+fn what_the_gm_kept_for_himself_is_no_question() {
+    for words in [
+        "which tasks go on their own list of work",
+        "a pause of theirs told as standing until they lift it",
+        "a decision listed as waiting on them, or an offer to do or add something: list those.",
+    ] {
+        assert!(READ.contains(words), "{words}");
+    }
 }
 
 // Catches a lapse let by because the one case it speaks of was mended, one the second read is not told the kind of, and a wake that says not what
@@ -484,7 +497,7 @@ fn a_view_on_a_setting_is_told_beside_the_rest_and_logged() {
     let _calls = model(vec!["{}".to_owned(), views, second("HOLD")]);
     let words = unmended(&stop(&d, said)).unwrap();
     assert!(words.starts_with("SETTING'S PAGE UNREAD"), "{words}");
-    assert!(words.ends_with("say nothing of this to him."), "{words}");
+    assert!(words.ends_with(super::how::HOW), "{words}");
     assert!(logged("compiler-places: More"));
     let again = format!("{said} Not now.");
     let _calls = model(vec!["{}".to_owned()]);

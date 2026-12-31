@@ -177,7 +177,7 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
-    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
@@ -3761,7 +3761,7 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {

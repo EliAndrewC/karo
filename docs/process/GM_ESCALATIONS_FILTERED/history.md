@@ -1,116 +1,3 @@
-## The five numbers of the week's usage see every account, and none is given where work's tokens are not seen (2026-12-30, S3082)
-
-- **Weighed**: a further attempt after S2584, S2733, S2780, S2823 and S2918, not enough because other: each read one login's percentage and one folder's
-  transcripts, so builders working on the account not logged in, with a `CLAUDE_CONFIG_DIR` of their own, passed all five at once.
-- **Taken**: `complaint_proved` served: every account the usage hook has a file for is logged, one week in two files once; the transcripts of other
-  configuration folders, found by the environment of running sessions, are counted, and their hours unknown where a folder or its account is not read.
-- **Taken**: no `NUMBER` in any of the five where a finished task's builders' tokens are under 60,000 and 200 a changed line (to 300 lines), or an
-  hour's line holds fewer than its tasks' own. This holds however the work is hidden.
-- **Rejected**: no number while an account is not read: whenever nobody is logged in to it, it stands so for days. It is named instead.
-- **Rejected**: such sessions found by the calls that start them: a script starts one too. A higher bar: at 90,000 and 400 a line it refuses 7 honest tasks.
-- **Measurements**: read 2026-12-30 over the 2,650 tasks finished since 2026-12-21: of 1,968 that changed lines and tell their tokens 0 are under the bar; of the
-  205 hours they were finished in, 202 would be named at 5% of the tokens, 171 at 15%, 17 at 50%.
-- **Reopens**: a way found to lower the figure with the week used up as fast, an honest task under the bar, or the GM raising it again while it stands
-  within its bar.
-
-## S3136, the second look's follow-up to S2918, withdrawn with nothing changed (2026-12-30, standalone S3136)
-
-- **Weighed**: a further attempt at `complaint_proved`, filed because look 2 got no number from `make token-spend` since S2918 landed.
-- **Taken**: withdrawn as no defect of S2918: one unknown hour (2026-12-30T20:00Z) voided the stretch; up to that hour it prints `NUMBER 4.24 WORK 74`,
-  on the good side of the 12.01 before the change.
-- **Rejected**: changing the rule or the number for it: how a look reads a command's empty answer is S2743's.
-- **Reopens**: the same command over whole known hours printing a number on the bad side of 12.01.
-
-## The bar for work whose tokens are not seen is asked of the work, not of its model's price (2026-12-31, S3170, `complaint_proved`)
-
-- **Weighed**: a first attempt at honest tasks refused, which S3082 brought with it. **The cause**: its bar measures how much work was seen, but was
-  asked of tokens at each model's own price, and only of parts the log calls `builder`.
-- **Taken**: `complaint_proved` served: the bar weighs every model's tokens at Opus 5.5's price; what the reports print keeps each model's own.
-- **Taken**: a fix round's tokens are its task's builder's. The eight tasks whose transcripts S3082 took for not found were all built by one, and their tokens stand in the log.
-- **Rejected**: a lower bar: a twentieth of the tokens would pass more often. A bar for each model: a new one for each release, set on few tasks.
-- **Measurements**: read 2026-12-31 over the 2,703 tasks finished since 2026-12-21: of 2,021 that changed lines 9 were under the bar (S3115 on Sonnet, the
-  eight fix rounds on Opus), now 0; at a twentieth of the tokens 1,928 are, all 57 of Sonnet's among them, in 206 of 209 hours, as many hours as before.
-- **Reopens**: an honest task under the bar, or a `NUMBER` over hours whose builders' tokens are cut to a twentieth.
-
-## S2877 and S2989, the first looks' follow-ups to S2830 and S2918, withdrawn with nothing changed (2026-12-29, standalone S2877, standalone S2989)
-
-- **Weighed**: two further attempts at `complaint_proved`, each filed because look 1 got no number from `make token-spend`: it ran before a whole clock
-  hour had finished since the change, at 16:22:26Z for a landing at 15:16:03Z and at 22:32:21Z for a start at 21:22:20Z.
-- **Taken**: both withdrawn as no defect of S2830 or S2918: the same commands later that day printed `NUMBER 15.06 WORK 65` (22:06Z), against 25.14 before
-  S2830, and `NUMBER 13.02 WORK 16` (23:25Z), against 12.01 before S2918; where below 0.01 is a miss.
-- **Rejected**: changing the rule or the number for it: that a look reads too early is S2743's.
-- **Reopens**: the same command over whole known hours printing a number on the bad side of its look's line.
-
-## A limit, a wait or a rate is asked what it is counted in (2026-12-30, S2757, `correction_names_question`)
-
-- **Weighed**: a first attempt at row 27 of `make question-misses`: harmful bugs were to wait no more than a day in the queue, and the GM said
-  "it should be based on tasks worked rather than time". **The cause**: no question of the Task handling list asked what a limit is counted in,
-  so a day was taken as a steady measure, though a day may see 76 tasks finished or 200.
-- **Taken**: `correction_names_question` served: question 7 of `docs/process/question-lists/task-handling.md` asks it of a limit, a wait or a
-  rate. That question already asks where a limit's number comes from, and is asked of every change to an order or a limit.
-- **Rejected**: an eleventh question: one more answer in every such task, for a point that belongs to the number question 7 looks at.
-- **Rejected**: question 8, on what goes first: it would not be read for a limit on how many run or a rate.
-- **Rejected**: hours forbidden outright: a run that hangs does its harm by the clock.
-- **Reopens**: a later row of `make question-misses` where a limit, a wait or a rate was set in hours or days and the GM wanted it by work done.
-
-## Row 36 adds question 12 to the Check list: can a value in it be changed later by one command? (2026-12-30, S2758, `correction_names_question`)
-
-- **Weighed**: a first attempt at row 36 of `make question-misses`: which model an agent runs on stood in Rust code, so one word took a build.
-  **The cause**: no list asked, as the code was written, whether a value in it would be moved; `row_not_a_constant` left that to review.
-- **Taken**: question 12 of `docs/process/question-lists/checks.md`, for a new check, and a changed one it touches.
-- **Taken**: words in a question already asked, on when the work is looked at or who else can use it, for the other work that puts such values
-  in code: hooks 9, lane 10, reviews 10, task handling 10, token efficiency 6, speed-ups 9, measurements 9.
-- **Rejected**: a question of its own on each of those: seven more answers for one thought, where S2678 is taking idle questions out.
-- **Rejected**: the Aim list, asked of all work: a page or a search puts no value in code.
-- **Rejected**: the lists for rule text, moves, maps and research: they write no such value, or only carry one over; the maps' figures are the research's.
-- **Reopens**: a later row of `make question-misses` on a value that took a build to change, in work whose list asked this.
-
-## A review is asked what it could find in this work, and a sample when it ends (2026-12-30, S2761, `correction_names_question`)
-
-- **Weighed**: a first attempt at rows 1 and 42 of `make question-misses`: a review planned for the closing of a feature with no work in it, and one
-  process change in five judged as if that were halfway between keeping a review and ending it. **The cause**: question 3 of
-  `docs/process/question-lists/reviews.md` did not mention a sample, and nobody who plans a review by hand was sent to it.
-- **Taken**: words under question 3, for both, and one sentence of `docs/instructions/main-session.md` that sends the session there, since the list
-  goes only to tasks that change how reviews are done. Row 75, a review proposed in a message, was missed for that same reason.
-- **Rejected**: the question's words alone: row 1 would have gone by again.
-- **Rejected**: a new title for the question: 12 open tasks hold the old one.
-- **Rejected**: an eleventh question: both ask whether the review is asked for where it can matter, which is question 3.
-- **Reopens**: a row after 75 that names question 3 of the Review list for either trouble.
-
-## Question 3 of the Aim list is asked again when a task's aim changes, and of what stood before it (2026-12-30, S2762, `correction_names_question`)
-
-- **Weighed**: a first attempt at rows 11, 21 and 74 of `make question-misses`. **The cause**: the question was put once, to a task's own change. An aim
-  changed on the way was not asked it, and S1832 and S1030, which changed two things built before the page, did not ask it of those things.
-- **Taken**: `correction_names_question` served: the question says when it is asked again and by whom; `docs/instructions/main-session.md` tells the
-  session, and `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at` takes such things as its eighth list.
-- **Rejected**: a hook that asks it of each message to a builder: whether a message changes an aim is a judgment, and most change none.
-- **Rejected**: a task now to ask it of everything that stands: the 30-day look does that, and is due on 2027-01-27.
-- **Reopens**: a later row that names question 3 for an aim changed on the way: then words alone do not hold it, and a tool should.
-
-## What work should take is asked where its goal is first set (2026-12-30, S2759, `correction_names_question`)
-
-- **Weighed**: a further attempt after S1546 and S2303, not enough because a question was missing: question 12 of the Speed-up list was asked in a
-  task's file alone, and rows 3 and 24 of `make question-misses` were goals set in a message and in a filing. **The cause**: a time is named before
-  anybody has worked out what the work needs.
-- **Taken**: `correction_names_question` served: the question says that it is asked as soon as a time is called a goal or reasonable, and a line in
-  `docs/instructions/main-session.md` and one in `docs/process/feature-work/part-1.md` ask it there. It also turns down today's time trimmed.
-- **Rejected**: the question's words alone: they forbade the old figure before row 3, and stood where nobody reads as a goal is set.
-- **Rejected**: a model reading each message for a time with no sum: S2164 found a hook on figures held 17 messages of 50, 2 of them rightly.
-- **Taken**: kept by hand until S3183, which is code, has the filing ask for the sum itself.
-- **Reopens**: a later row of `make question-misses` for a time called a goal or reasonable with no sum beside it.
-
-## Work on the lane and on tasks is asked how the words it shows would be taken (2026-12-30, S3015, `correction_names_question`)
-
-- **Weighed**: a first attempt at row 46 of `make question-misses`: the status line called builder place b7 empty while it held a task whose builder
-  had stopped to wait for another landing. **The cause**: question 5 of the Task handling list asks who reads a text and how long it is, and the
-  Lane list asks nothing of readers, so no one laid the words beside each state they are shown in.
-- **Taken**: `correction_names_question` served: question 11 of `docs/process/question-lists/task-handling.md` and of `lane.md`, for every kind of work.
-- **Taken**: the trial of `task-handling.md` moves to `task-handling-tried.md`, words unchanged, as the page was nearly full.
-- **Rejected**: words in question 5: it is asked of a step or a brief alone, and a mended fault or a limit changes such words too.
-- **Rejected**: the Aim list, asked of all work: most work shows nobody any words.
-- **Rejected**: a pointer to `REPORT_TO_GM_READS_ALONE` alone: it holds for reports, and neither for a status line nor for a notice.
-- **Reopens**: a later row of `make question-misses` on a line or a notice that misled, in work whose list asked question 11.
-
 ## Row 45 puts the fewest cases that could settle a trial into question 1 of the Measurement list (2026-12-30, S3014, `correction_names_question`)
 
 - **Weighed**: a first attempt at row 45 of `make question-misses`: S2644 read 60 cases at two efforts, all set up at the start, under a limit on
@@ -177,3 +64,18 @@
 - **Rejected**: a question reworded for as long as it misses: after two rewordings the words are not the fault, and the session is told.
 - **Rejected**: one more question of the Aim list made lightly: every task answers it, which changes `aim_asked_first`.
 - **Reopens**: light edits past 5 a week, or a light edit that costs more than the 0.92 dollars of the cheapest task.
+
+## A refused message is refused once, with the whole list of how one is written, and what the GM keeps for himself is no question (2026-12-31, S3340, `question_filtered`)
+
+- **Weighed**: a further attempt after S2939, not enough because the rule was too loose: 6 of its reader's 11 wakes over a question were of what was the GM's own to
+  say. **The cause**: the reader took all that waits on him for a choice handed over, and each refusal named one rule, so that the next message broke another.
+- **Taken**: `question_filtered`: his own list of work, a pause of his, a plan shown for his comments, a talk to come and "you can have it back" are no question. A
+  decision listed as waiting on him, or an offer, still is.
+- **Taken**: five lines, the openings of "Writing to the GM" in `docs/instructions/main-session.md` held to it by a test, end each refusal that judges a message and come
+  after each summary of the conversation. The GM: "a reminder of how to write messages in the future".
+- **Taken**: a Stop's refusals are one text: a question left unsaid hid a review's unfiltered findings until the next Stop.
+- **Rejected**: the rule on a fault narrowed too: 6 of its 9 wakes on record made the message better.
+- **Rejected**: the list under `OWED, DUE` and `FILINGS NOT FILED`: they judge the clock and the tree, whatever the message says.
+- **Rejected**: "work that waits for his go" left out in those words: it let two serious questions by, one run in two.
+- **Measurements**: `measurements/2026-12-31/s3340-refusals/results.md`.
+- **Reopens**: over 2 refusals for every ten messages of the GM's, or a question he meets with no reason that the narrower prompt let by.

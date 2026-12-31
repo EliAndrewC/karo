@@ -42,8 +42,15 @@ use words::said;
 
 pub const GUARD: Guard = Guard {
     name: "escalation-hooks",
-    // a prompt is an event here because it is told the due owed items and the owed arbiter triggers
-    events: &["PreToolUse", "SubagentStop", "Stop", "UserPromptSubmit"],
+    // a prompt is an event here because it is told the due owed items and the owed arbiter triggers; a session's start, for the list of
+    // `how.rs` after a summary
+    events: &[
+        "PreToolUse",
+        "SubagentStop",
+        "Stop",
+        "UserPromptSubmit",
+        "SessionStart",
+    ],
     matcher: "Agent",
     decide,
 };
@@ -740,13 +747,17 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
     vec![Answer::Refuse(text)]
 }
 
+// What the final message owes, all of it at once.
+fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
+    let mut answers = part("questions", || questions::stop_now(event, session, clone));
+    answers.extend(unfiltered(event, session, clone));
+    answers
+}
+
+// The refusal over a review that has returned with its findings neither filtered nor disposed of.
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 // PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
-fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    let unsaid = part("questions", || questions::stop_now(event, session, clone));
-    if !unsaid.is_empty() {
-        return unsaid;
-    }
+fn unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let state = read_state(clone);
     let armed = get(&state, "armed_by");
     if armed.is_empty() {
@@ -793,7 +804,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
         answers.extend(promise::stop(event, session, &clone));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
-        answers
+        how::refused_once(how::judges(&answers), answers)
+    } else if event.name == "SessionStart" {
+        how::at_start(event)
     } else if event.name == "SubagentStop" {
         // the filter's return ends that Stop's wait
         if field(&event.input, "agent_type") == FILTER {
@@ -920,6 +933,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
 
 mod complaint;
 mod gm_ready;
+mod how;
 pub mod lapse;
 mod miss;
 pub(crate) mod owed;

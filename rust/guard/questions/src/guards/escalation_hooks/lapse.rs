@@ -24,7 +24,8 @@ use serde_json::Value;
 
 use super::promise::{self, CHANGE};
 use super::{
-    backward, complaint, filtered_since_gm, judge_ask, kept_ids, message_key, miss, setting, top_of,
+    backward, complaint, filtered_since_gm, how, judge_ask, kept_ids, message_key, miss, setting,
+    top_of,
 };
 use karo_base::state::field;
 use karo_lane_facts::knobs::{clone_of, value};
@@ -63,7 +64,7 @@ const KINDS: [Kind; 4] = [
         rule: QUESTION,
         told: [
             "QUESTION WITHOUT ITS REASON: your last message leaves this to the GM and says not why you could not decide it",
-            "Decide it if you can, and tell him it is decided. If you cannot, tell him why: the decision or rule you looked up (its name) that does not cover it, or what he authorized that does not reach it.\nNext time: the reason stands beside the question, and no \"I'd say yes\" or \"if you'd rather\" ends a decision you made.",
+            "Decide it if you can, and tell him it is decided. If you cannot, tell him why: the decision or rule you looked up (its name) that does not cover it, or what he authorized that does not reach it.",
         ],
     },
     Kind {
@@ -73,7 +74,7 @@ const KINDS: [Kind; 4] = [
         rule: "promise-unheld",
         told: [
             "PROMISE WITH NOTHING TO HOLD IT: your last message promises the GM a lasting change in how you work",
-            "Tell him in a line what holds it: the task, the tool, the setting or the written rule. Nothing does: file one, or say that it is an intention and no guarantee.\nNext time: name what holds it in the same sentence.",
+            "Tell him in a line what holds it: the task, the tool, the setting or the written rule. Nothing does: file one, or say that it is an intention and no guarantee.",
         ],
     },
     Kind {
@@ -83,7 +84,7 @@ const KINDS: [Kind; 4] = [
         rule: LAPSE,
         told: [
             "NO FIX NAMED: your last message to the GM states this and says nothing that mends it",
-            "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\" DESCRIPTION=\"<to know a duplicate>\"`.\nNext time: the fix stands beside the fault.",
+            "Tell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\" DESCRIPTION=\"<to know a duplicate>\"`.",
         ],
     },
     Kind {
@@ -93,7 +94,7 @@ const KINDS: [Kind; 4] = [
         rule: REPEAT,
         told: [
             "IT CAN HAPPEN AGAIN: your last message to the GM owns this, and names nothing that will do it for you next time",
-            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\" DESCRIPTION=\"<to know a duplicate>\"`.\nNext time: name it beside the lapse.",
+            "This one case mended is no answer: you will forget again. Tell him in a line what will do it: a task, a tool, a setting or a written rule, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what will do it>\" DESCRIPTION=\"<to know a duplicate>\"`.",
         ],
     },
 ];
@@ -292,6 +293,7 @@ fn told(flags: &[Flag], views: &[setting::View]) -> Option<String> {
         "A model read the message. Where it is wrong, do nothing and say nothing of this to him."
             .to_owned(),
     );
+    parts.push(how::HOW.to_owned());
     Some(parts.join("\n\n"))
 }
 

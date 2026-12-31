@@ -314,6 +314,14 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/how.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/how.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -742,6 +750,7 @@
     "rust/guard/questions/src/guards/escalation_hooks/complaint/number.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/how.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/miss.rs",
@@ -791,15 +800,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/feature-work/part-1.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/feature-work/part-2.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/question-lists/checks.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -811,19 +812,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/question-lists/reviews.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/task-handling.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1030"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1546"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -835,10 +824,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1832"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2116"
     },
     {
@@ -847,71 +832,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2303"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2584"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2644"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2678"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2733"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2743"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2757"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2758"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2759"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2761"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2762"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2780"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2823"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2830"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2877"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2918"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2989"
+      "name": "S2939"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -919,31 +844,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3015"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3016"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3082"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3100"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3115"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3136"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3170"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -955,11 +860,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3183"
+      "name": "S3201"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3201"
+      "name": "S3340"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1482,6 +1387,130 @@
       "name": "532 T40"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "docs/instructions/main-session.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "docs/process/question-lists/reviews.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "docs/process/question-lists/task-handling.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S1030"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2164"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2303"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2584"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2678"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2733"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2743"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2757"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2758"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2759"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2761"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2762"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2780"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2823"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2830"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2877"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S2989"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3015"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3115"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3136"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3170"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
+      "name": "S3183"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": ".claude/agents/escalation-check.md"
     },
@@ -1766,6 +1795,10 @@
       "name": "S3201"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3340"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -1792,6 +1825,22 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-11-26/escalation-levers/m14-results.md",
       "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-12-31/s3340-refusals/results.md",
+      "name": "S2916"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-12-31/s3340-refusals/results.md",
+      "name": "S2939"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-12-31/s3340-refusals/results.md",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-12-31/s3340-refusals/results.md",
+      "name": "S3340"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
@@ -2630,6 +2679,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/how.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.question_filtered"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",

@@ -10,8 +10,10 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   its name, that does not cover it, or what they authorized that does not reach it. "I'd say yes" is no reason. A final message that asks with none
   wakes the session some seconds after the turn's end, once a message, and is not held back. A message that answers the GM is read, and of the
   others one whose words may ask, offer or promise. Not read for it: a question `escalation-check` read this turn, or one named by the id of a kept
-  or an `urgent` question. A model reads. No
-  escape: where they are wrong, do nothing and say nothing of it.
+  or an `urgent` question. A model reads. What
+  the GM keeps for himself, told as his, is no question (what goes on his list of work, a pause of his, a plan for his comments, a talk to come). Each refusal that
+  judges a message, and each summary of the conversation, is followed by the five lines on how one is written. No escape: where they are wrong, do nothing and say
+  nothing of it.
 - `offer_significant`: an offer to undo or change what is decided is read as a question is, and says why the session could not settle it; else tell the
   decision as made. A line on the usage cap that asks for a new number is no offer. No escape.
 - `required_fix_cut`: the filter cuts an item whose only choice is whether to carry out a fix the work cannot move on without;

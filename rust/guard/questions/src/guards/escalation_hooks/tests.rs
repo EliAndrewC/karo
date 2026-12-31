@@ -5,9 +5,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli};
+use super::{classify, cli, decide, filtered_since_gm, how, judge, judge_ask, read_state, run_cli};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
+use karo_records::gm_questions::{ask, keep, Level, New};
 
 fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     karo_os::log::quiet();
@@ -814,4 +815,44 @@ fn a_line_that_leaves_nothing_to_decide_is_no_offer() {
     ));
     assert!(offers("I'm happy to leave them open."));
     assert!(offers("If you want to keep it, I'd save the example."));
+}
+
+// Catches a message refused for one fault and then, mended, for the next: a question left unsaid hid a review's unfiltered findings until the
+// Stop after it. Catches the list of how a message is written left out of that refusal, or of the start after a summary.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+#[test]
+fn a_message_with_two_faults_is_refused_once_for_both() {
+    let d = world("both");
+    ledger(&d, "");
+    let common = d.join(".git");
+    let new = New {
+        question: "which wall is his?",
+        source: "s",
+        level: Level::Normal,
+        about: "",
+        waits: "",
+    };
+    let then = "2026-12-18T15:00:00Z";
+    let id = ask(&common, &new, then).unwrap();
+    keep(&common, &id, "his", None, then).unwrap();
+    let go = Event {
+        name: "UserPromptSubmit".to_owned(),
+        input: json!({"session_id": "t", "prompt": "go"}),
+    };
+    judge(&go, &Session::from_input(&go.input), &d);
+    agent("building-review", "go", &d);
+    assert!(back("building-review", "r1", 1, &d).is_empty());
+    let got = stop(&d);
+    assert!(refused(&got, "QUESTIONS WAIT ON THE GM"), "{got:?}");
+    let held = refused(&got, "FINDINGS UNFILTERED: building-review");
+    assert!(held, "{got:?}");
+    assert!(refused(&got, how::HOW), "{got:?}");
+    assert!(stop(&d).is_empty(), "once");
+    let e = Event {
+        name: "SessionStart".to_owned(),
+        input: json!({"source": "compact"}),
+    };
+    let said = judge(&e, &Session::from_input(&e.input), &d);
+    assert_eq!(said, [Answer::Print(how::HOW.to_owned())]);
 }

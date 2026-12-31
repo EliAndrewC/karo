@@ -66,12 +66,13 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 Models read each message once it is sent, and one that misses these wakes you (`docs/process/GM_ESCALATIONS_FILTERED/`):
 
 - Decide what you can, and tell it as decided: no tail that hands it back ("I'd say yes", "if you'd rather", "tell me if you want it out").
-- A question stands beside why you could not decide it: the decision or rule you looked up, by its name, that does not cover it, or what they
-  authorized that does not reach it. "To be safe" is no reason.
-- A problem stands beside its fix, its task, or why nothing is owed. Where you forgot, missed or never checked something, say too what will do it for
-  you next time: this one case mended is no answer.
-- A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
-- "Done" is said only of what was measured or looked at.
+- A question stands beside why you could not decide it: the decision or rule you looked up, by its name, or what they kept for themselves
+  (their list of work, a pause of theirs), said in so many words. A rule named is one that does not cover it, or whose bounds it passes. "To be safe" is no reason.
+- A problem stands beside its fix, its task, or why nothing is owed; a slip of yours, beside what will do it for you next time: where you forgot,
+  missed or never checked something, this one case mended is no answer.
+- Work put off is filed in the same turn (`make task-add`, `make owe` for a one-off), and a lasting promise names what holds it: a task, a tool, a
+  setting, a written rule. Else call it an intention.
+- "Done" is said only of what was measured or looked at, and names it: the file read, the command run.
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 - A time you call a goal, or reasonable, for a step or a task stands beside its sum, here and in what you file: each thing the work must read, start,
   compute or write, with its size or count and its rate (`docs/process/question-lists/speed-ups.md`, question 12). Today's steps trimmed and added up are no sum,
