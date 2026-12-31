@@ -83,7 +83,7 @@ The GM, 2026-12-31, 3:36 PM ET, on "the changes that we made that didn't work ou
 were they? What might have prevented them? And do they have anything in common that we need to tweak? And then maybe that's a fourth thing that we run on a daily basis".
 
 - **FR-018**: The run has a fourth report: of the changes to our process judged in the last day and in the last three days, how many fell short and what share, against the days before. Each is listed
-  with its task, its rule, the figure that fell short and what became of it: mended, taken out or still open. A change that made nothing better counts as one that made things worse does:
+  with its task, its rule, the figure that fell short and what became of it: mended, taken out, let go as small or still open. A change that made nothing better counts as one that made things worse does:
   "whether it made things worse or failed to make things better".
 - **FR-019**: Its checklist asks what might have prevented them, what they have in common, and whether the right thing was measured. A finding goes the way of every other (FR-012, FR-013), under the same limit on tasks filed.
 - **FR-020**: The report reads what the looks back at our changes have already recorded and judges no figure again. The tasks the run itself filed are in it like any other, their share said apart: "maybe that kind of covers the whole checking the reviewer itself thing".
@@ -99,8 +99,8 @@ were they? What might have prevented them? And do they have anything in common t
   estimate was raised without a thing accomplished beside it.
 - **SC-006** (FR-015): no figure or step stands in both agents' pages.
 - **SC-007** (FR-016): a test runs the program on a small made-up project with its own logs and settings.
-- **SC-008** (FR-018 to FR-021): made-up records with a known number of changes that fell short, three of them alike: the counts, the shares and what became of each are right, and what the three share is named.
-  On our own records of the last three days, five listed changes checked by hand (GUESS) are listed rightly.
+- **SC-008** (FR-018 to FR-021): made-up records with a known number of changes that fell short, three of them alike and one a miss let go as `small`: the counts, the shares and what became of each are right, and what the three share is named.
+  On our own records of the last three days, five listed changes checked by hand (GUESS) are listed rightly. A made-up task with 11 compiles for 50 changed lines is called `WRONG` by the checklist for tasks, and one with 3 is not.
 
 ## Choices
 
@@ -114,9 +114,11 @@ Ours, not the GM's words:
 - When most of what the runs filed did not help, the runs stop filing and the GM is told.
 
 - "The last couple of days" is read as three. The days before are the seven before those; the records begin on 2026-12-26, so at first there are fewer, and the page says how many.
-- A change that fell short already has its own task from its look back. The fourth report files only for what several have in common, or for what would have prevented them.
+- A change that fell short and is worth a task has one from its look back. The fourth report files only for what several have in common, for what would have prevented them, or for one that is open with no task,
+  such as a setting's trial.
 - The first real run does not wait for the fourth report. Until it stands, it is skipped as any other missing report is (FR-011).
 
 ## Review history
 
 - 2026-12-31, round 1: FAITHFUL, 1 mended (validation's steps named in Scope).
+- 2026-12-31, the fourth subject, round 1: CHANGES REQUIRED, 5 items (small misses count as short; which misses have a task; the cause reader told of changes; compiles tested in SC-008; figures of T09, T10 labeled), applied.

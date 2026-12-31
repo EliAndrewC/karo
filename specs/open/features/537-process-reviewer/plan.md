@@ -112,19 +112,20 @@ on its page only, and files no task. Each page shows the points of the run and o
 
 - **The report**: `make changes-short`, a program in the crate T01 makes, called by D4 item 2 as the other reports are. It reads two records and runs none of their commands: `docs/process/*/measurements/looks.jsonl` as `staging` holds
   them, and `.tooling/logs/setting-trials.jsonl`. Both places stand in the run's settings file (FR-016).
-- **Judged** is a change with a figure recorded `good`, `missed` or `damage` at a look in the window; it **fell short** where one is `missed` or `damage`. A change is counted once a window, however many figures or looks. A setting's trial is
-  judged where its word is BETTER, WORSE or THE SAME, and fell short at the last two. Told apart and in no share: a miss no agent has checked yet (`checked` is false), one let go as `small`, and what nobody could tell.
+- **Judged** is a change with a figure recorded `good`, `missed`, `damage` or `small` at a look in the window; it **fell short** where one is `missed`, `damage` or `small` (a true miss, let go as not worth a task of its own); how many were `small` is said beside the share. A change is counted once a window, however many figures or looks. A setting's trial is
+  judged where its word is BETTER, WORSE or THE SAME, and fell short at the last two. Told apart and in no share: a miss no agent has checked yet (`checked` is false), and what nobody could tell.
 - **What it prints**: the counts and shares for the last day, the last three days and the seven before those (GUESSES), the same for the tasks this run filed, and by which look it was. Then a numbered line a change: task and title, rule, figure with its line and value, and
-  what became of it: **mended** (a later change is recorded as having mended it, or the task its look filed has landed), **taken out** (that task or the cause reader's `OUT` removed it), or **open**, with the task's id, or that there is none.
+  what became of it: **mended** (a later change is recorded as having mended it, or the task its look filed has landed), **taken out** (that task or the cause reader's `OUT` removed it), **let go** (`small`), or **open**, with the task's id, or that there is none.
   `NUMBER` is the share, and `SINCE=<time>` counts only changes landed after it.
 - **The checklist**, `docs/process/question-lists/review-changes.md`, seven questions at the most (GUESS), four to begin with:
   1. Is the share higher than before by more than chance gives: twice its standard error (GUESS)?
   2. Do three or more (GUESS) have something in common: the rule, the kind of work, the program, the way they fell short, a number that was a guess?
   3. What might have prevented each: a trial on past cases, an earlier attempt that a search would have found, a question on a list the builder answers, or nothing? `WRONG` where one answer fits three or more.
   4. Was the change at fault, or its figure: the wrong thing counted, a line too strict, too few cases? `WRONG` where three or more are the figure's fault.
-- **Its reader** is the `process-review` agent with this checklist. A numbered line here is `FINE` where a task holds the change or it was mended or taken out, and `WRONG` where it is open with no task.
+- **Its reader** is the `process-review` agent with this checklist. A numbered line here is `FINE` where a task holds the change or it was mended, taken out or let go, and `WRONG` where it is open with no task. Questions 2 to 4 count those let go with the others.
 - **What is filed**: findings go to the one cause reader and count toward the three tasks of D4 item 5. The loss of such a finding is the tokens and minutes spent on the changes it names and on their mends, a day of the window. Its task names
   `make changes-short` as its command and lowers the share among changes landed since.
+  T11 tells the cause reader how to look into such a finding: the changes' records and commits, not a step's time.
 - **Not judged twice**: whether one filed task helped stays with D4 item 6. `unmeasured_asked_daily` asks of a change what nobody measured; this asks what several that fell short share.
 - **The checklist for tasks**: it asks what share of the time went to compiling (T2) and how a task's time stands to its lines (T4), and nowhere how often a task compiled for them. T11 adds that as T7, from the compiles and lines
   that `make ttt` gives: `WRONG` where a told task compiled more than 5 times for up to 50 lines, and one more for each 50 beyond (GUESS, set right by T11 on the last seven days). `builds-without-an-edit` stays with `pace-look`: it asks whether a build
