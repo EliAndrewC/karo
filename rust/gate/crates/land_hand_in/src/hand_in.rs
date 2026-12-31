@@ -250,6 +250,10 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
 // What is asked of the applied tree before its commit, each reason with its fixing command. A pass that cannot be asked - no spec
 // directory for the feature in the tree, or an error - is a reason too, never a clear.
 pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
+    // `main` holds no task, so there is no feature, plan section or task line to ask about: what the commit itself owes is asked
+    if asked.feature == repairs::staged::MAIN_KEY {
+        return reasons_of(asked);
+    }
     let found = karo_gate_task_base::place::spec_dir(asked.tree, asked.feature)
         .filter(|d| karo_records::features::spec_dir::has_tasks(d));
     let Some(d) = found else {

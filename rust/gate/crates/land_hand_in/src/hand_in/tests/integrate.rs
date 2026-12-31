@@ -23,6 +23,7 @@ use super::phases::{named, steps};
 use super::{commit, held, holds, pool};
 
 mod e2e;
+mod unbriefed;
 
 const STAGING: &str = "refs/heads/staging";
 const SCRATCH: &str = "refs/karo/hand-in/main-r1";

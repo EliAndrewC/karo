@@ -71,10 +71,10 @@ fn serves(r: &Repair) -> bool {
         || r.key == MAIN_KEY
 }
 
-// Whether the tree's builder was briefed for an integrate repair this module hands in: held under [`MAIN_KEY`], or briefed for an
-// open entry it serves.
+// Whether the tree's builder was briefed for an integrate repair this module hands in: for an open entry it serves, or, held under
+// [`MAIN_KEY`], for any entry, so that [`ready`] says one is no longer open. A tree held so with no repair briefed is none.
 pub(super) fn is(f: &Found) -> bool {
-    f.feature() == MAIN_KEY || entry(f).is_some()
+    entry(f).is_some() || (f.feature() == MAIN_KEY && f.repair().is_some())
 }
 
 // The open entry the tree's brief names, where this module serves it.
