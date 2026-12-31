@@ -153,6 +153,21 @@ mod tests {
         holds_after(settled, root, &paths)
     }
 
+    // Returns once the file system's clock has passed the last change of `of`, so that a write made after it leaves another stamp:
+    // that clock moves in ticks of some milliseconds, and two writes within one are given the same time. A kept answer of the tests'
+    // zero `settled` has no other guard against it.
+    fn past_the_tick_of(of: &Path) {
+        let changed = |p: &Path| {
+            let m = std::fs::metadata(p).unwrap();
+            (m.ctime(), m.ctime_nsec())
+        };
+        let (was, probe) = (changed(of), of.with_extension("tick"));
+        std::iter::repeat_with(|| std::fs::write(&probe, "x").map(|()| changed(&probe)))
+            .find(|t| *t.as_ref().unwrap() > was)
+            .unwrap()
+            .unwrap();
+    }
+
     // Catches every source read again at each run (S2286), an answer kept past an edit or an old time put back, and one kept that
     // another reader's code gave.
     // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
@@ -180,6 +195,7 @@ mod tests {
         // another text of the same size at the old time: the time of its last change tells
         let file = std::fs::File::options().write(true).open(root.join("b.rs"));
         let was = std::fs::metadata(root.join("b.rs")).unwrap().modified();
+        past_the_tick_of(&root.join("b.rs"));
         std::fs::write(root.join("b.rs"), "// include NOTHING\n").unwrap();
         file.unwrap().set_modified(was.unwrap()).unwrap();
         let moved = asked(&root, NONE, &["b.rs"]);
