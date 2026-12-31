@@ -96,6 +96,14 @@ fn a_filing_may_name_its_rule_and_go_first() {
     assert!(said.contains(&("TASK_PRIORITY", "first".to_owned())));
     // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
     assert!(said.contains(&("TASK_TYPE", "Lane, Token-efficiency".to_owned())));
+    // Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+    let no_size = ("BENEFIT_OK", "the finding gives no size".to_owned());
+    assert!(!said.contains(&no_size));
+    let bare = Filing {
+        benefit: String::new(),
+        ..own
+    };
+    assert!(bare.answers().contains(&no_size));
     let mut old = one("k", "n").json();
     old.as_object_mut()
         .unwrap()

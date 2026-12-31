@@ -101,3 +101,49 @@ fn a_finding_is_filed_once_though_the_runner_stopped_and_every_change_is_promote
     batch(&w, 9_000.0, "rust/c/f.rs", "");
     assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
 }
+
+// Would catch a builders' step filed with no word on what taking it out saves, though its row counts it, and the whole of a row given for a
+// step that is only cut back.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn a_step_taken_out_gives_its_row_s_minutes_and_one_cut_back_says_no_size_is_known() {
+    let w = World::new("ruled-saves");
+    let filer = filer(&w);
+    let row = |step: &str, minutes: f64, verdict: &str| serde_json::json!({"step": step, "minutes_day": minutes, "judged": {"verdict": verdict}});
+    let rows = [
+        row("a refused", 22.4, "refuse"),
+        row("b ended", 3.0, "adopt"),
+        row("c cut", 9.0, "adopt"),
+    ];
+    let list = serde_json::json!({"steps": rows}).to_string();
+    let path = karo_gate_checks::checks::builder_steps::readers::PATH;
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    on_staging(&w.root, path, Some(&list));
+    let ended = serde_json::json!({"step": "b ended", "what": "x", "ended": "S7"});
+    let page = said("a refused", &["x"])
+        + &format!("check-builder-steps: TO FILE {ended}\n")
+        + &said("c cut", &["x"])
+        + &said("d gone", &["x"]);
+    batch(&w, 100.0, "rust/c/a.rs", &page);
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    assert_eq!(filer.count(), 4);
+    let mut all: Vec<_> = (0..4)
+        .map(|n| {
+            let told = |key| filer.told(n, key);
+            (told("TASK_TITLE"), told("TASK_BENEFIT"), told("BENEFIT_OK"))
+        })
+        .collect();
+    all.sort();
+    let unknown = Some("the finding gives no size");
+    let want = [
+        (Some("22.4 min/day, the row of a refused"), None),
+        (Some("3 min/day, the row of b ended"), None),
+        (None, unknown),
+        (None, unknown),
+    ];
+    let got: Vec<_> = all
+        .iter()
+        .map(|(_, saves, ok)| (saves.as_deref(), ok.as_deref()))
+        .collect();
+    assert_eq!(got, want);
+}

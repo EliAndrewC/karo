@@ -45,6 +45,8 @@ remember them. So the order is written down, every handout reads it, and a depar
   unknown>"` files it `[benefit: unknown, GUESS]`, ranked as unestimated). Under `PERF_OVER_BUGFIX_MIN`, 5
   min/day (a GUESS no count sized), a performance task ranks just after class bugfix: below the line a bugfix that stops work outranks a small
   saving.
+  The other kinds save too, and the number takes their saving in proportion, so a filing that names a cost is asked for it: two tasks had their minutes
+  in their titles and no benefit. A cost named is mostly what a fault took, so `no` with its reason is an answer.
 - **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** A bugfix that
   refused every landing was filed with no `[blocking]` tag, and its brief was refused as a departure. The line is read for a
   stop word within 3 words (`NEAR_WORDS`) of `lane`, `runner` or `landing` or a batch's name; the lists and the window are

@@ -8,6 +8,7 @@
 
 use std::collections::BTreeMap;
 
+use karo_gate_checks::checks::builder_steps::readers::saving;
 use karo_gate_land_base::branches::STAGING;
 use karo_lane_facts::watch_filing::Filing;
 use karo_text::layout::Layout;
@@ -80,7 +81,13 @@ pub(super) fn kept(
 // # Errors
 // A filing that could not be kept.
 pub(super) fn steps(t: &Files, nth: usize) -> Result<(), String> {
-    kept(t, nth, &STEPS, &step)
+    kept(t, nth, &STEPS, &|name, id, records| {
+        let whole = records.iter().any(|r| r["ended"].is_string());
+        Filing {
+            benefit: saving(t.common, STAGING, name, whole),
+            ..step(name, id, records)
+        }
+    })
 }
 
 // The filing of the builders' step `step`, as the batch `id` said it in `records`. `develop` compares a row no more once it holds it, so the task

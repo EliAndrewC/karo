@@ -133,6 +133,24 @@ pub fn held(repo: &Path, rev: &str, step: &str, key: &str) -> Option<String> {
     held_of(&at(repo, rev)?, step, key)
 }
 
+// What the task that takes `step` off the builders saves, as `make task-add BENEFIT=` takes it: its row's minutes a day in the list at `rev`.
+// "" where the row gives none, and where the step may only be cut back (`whole` false) and no reader refused it: that saving is a part of
+// the row's which nobody has counted.
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+#[must_use]
+pub fn saving(repo: &Path, rev: &str, step: &str, whole: bool) -> String {
+    at(repo, rev).map_or_else(String::new, |rows| saving_of(&rows, step, whole))
+}
+
+fn saving_of(rows: &[Value], step: &str, whole: bool) -> String {
+    let mut named = rows.iter().filter(|r| list::name(r) == step);
+    let row = named.find(|r| whole || r["judged"]["verdict"] == "refuse");
+    let minutes = row.and_then(|r| r["minutes_day"].as_f64());
+    minutes
+        .filter(|n| *n > 0.0)
+        .map_or_else(String::new, |n| format!("{n} min/day, the row of {step}"))
+}
+
 fn held_of(rows: &[Value], step: &str, key: &str) -> Option<String> {
     let r = rows.iter().find(|r| list::name(r) == step)?;
     let stands = !list::out(r) && list::key(r) == key;

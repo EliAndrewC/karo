@@ -3275,6 +3275,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {

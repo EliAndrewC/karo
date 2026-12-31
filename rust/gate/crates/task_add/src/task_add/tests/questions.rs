@@ -467,6 +467,13 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
             "{filed}"
         );
         assert!(filed.contains(&one.note), "{filed}");
+        // Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+        let unknown = filed.contains("\nbenefit: unknown, GUESS\n");
+        assert_eq!(
+            unknown,
+            one.saves_tokens && one.benefit.is_empty(),
+            "{filed}"
+        );
     }
     // and its next figures are a note in that task
     let env = env_of(&[("TASK_FOLD_INTO", "S1"), ("TASK_PRIORITY", "no")]);

@@ -23,7 +23,8 @@ pub struct Filing {
     pub note: String,
     // What the task's text asks of its builder.
     pub asks: String,
-    // What mending a hook saves, as a speed task says it (`2.5 min/day, <source>`); "" where it is no hook.
+    // What its task saves, as a filing says it (`2.5 min/day, <source>`): of a hook, or of a step taken off the builders; "" where nobody
+    // has counted it.
     pub benefit: String,
     // The process rule its task serves or changes, as `make task-add RULE=` takes it; "" where none is named.
     pub rule: String,
@@ -152,6 +153,9 @@ impl Filing {
         out.extend(fixed.map(|(k, v)| (k, v.to_owned())));
         if !self.benefit.is_empty() {
             out.push(("TASK_BENEFIT", self.benefit.clone()));
+        } else if self.saves_tokens {
+            // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+            out.push(("BENEFIT_OK", "the finding gives no size".to_owned()));
         }
         // the builder's start settles a rule that the finding does not name
         let rule = Some(self.rule.as_str()).filter(|r| !r.is_empty());

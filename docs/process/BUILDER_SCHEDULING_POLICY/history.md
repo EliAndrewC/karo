@@ -158,3 +158,20 @@
 - **Rejected**: a weight that adds points: the same points would outweigh a small task's number and vanish beside a large saving's.
 - **Rejected**: a weight for the classes, where the record names them: they give no number to multiply, and `next` alone acts there.
 - **Reopens**: a weight set that did not move its tasks as `make labels` showed, or a wish of the GM about an order that no weight can say.
+
+## A filing that names a cost is asked what it saves, and the open tasks were given theirs once (2026-12-31, S3189, `perf_by_benefit`)
+
+- **Weighed**: a further attempt after S2451, not enough because nothing enforced the rule outside `[perf]` work: the number takes every task's saving, and only
+  performance filings were asked for one. **The cause**: a filer writes the cost in the text, where no ranking reads it, and is asked nothing.
+- **Taken**: any filing whose words give minutes, hours or tokens, or name a refused step of the builders, or whose type is Speed-up or Token-efficiency, is asked `BENEFIT=`.
+  It asks 61 of the last 500, and all 6 that S2456 read a saving from by hand. `no:"<why>"` answers it, since 26 of the 30 asked by their words alone save nothing.
+- **Taken**: a program's filing answers for itself: one that takes a builders' step out gives its row's minutes, and any other that saves says that the size is unknown.
+  Left unasked, the watchdog's filing of a refused step carried no benefit though its row counts one.
+- **Taken**: 26 open tasks of the two types and 10 others given a benefit by one reader, nearly all GUESS; the rows of refused steps named no open task.
+- **Taken**: what came is compared by the look at this change, over 20 finished tasks, and not by a field each builder fills: S2456 found the builder's own word written
+  before the work was live, and a question more in each hand-in costs every task.
+- **Rejected**: the figure read from the text and written by the tool: it is mostly what a fault took and not what the task saves. A refused step's minutes alone are put
+  in the line to run again, for the filer to let stand.
+- **Rejected**: seconds asked too: `TASK_IS_ITS_OWN_FILE.speed_up_asked` asks of them already.
+- **Measurements**: `measurements/2026-12-31/s3189-saving-asked/results.md`.
+- **Reopens**: over 1 in 4 of the tasks that say a saving say over 3 times what came; or over half of 20 noes, read by another, are of tasks that save.

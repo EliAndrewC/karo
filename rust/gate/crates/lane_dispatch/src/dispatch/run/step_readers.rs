@@ -13,7 +13,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_gate_checks::checks::builder_steps::readers::{
-    held, moves as told, notes, reading, shown, unread, verdicts, Reading, ASKED, JUDGED, PATH,
+    held, moves as told, notes, reading, saving, shown, unread, verdicts, Reading, ASKED, JUDGED,
+    PATH,
 };
 use karo_lane_facts::watch_filing::Filing;
 use karo_text::names::lane_dir;
@@ -204,8 +205,8 @@ fn narrower(step: &str, key: &str, noted: &[String]) -> Filing {
     }
 }
 
-// The task for a step that `develop` took and that its reader refused, or that nobody could be got to read.
-fn task(step: &str, key: &str, refused: bool) -> Filing {
+// The task for a step that `develop` took and that its reader refused, or that nobody could be got to read; `saves` is what the first saves.
+fn task((step, key): (&str, &str), refused: bool, saves: String) -> Filing {
     let (what, asks) = if refused {
         ("is taken out, since its reader refused it", "Its reader refused it once develop held it. It is done when no builder runs the step, or a reader has adopted a row with other answers.")
     } else {
@@ -224,6 +225,7 @@ fn task(step: &str, key: &str, refused: bool) -> Filing {
         asks: asks.to_owned(),
         rule: "serves BUILDER_STEP_WEIGHED.row_judged".to_owned(),
         saves_tokens: refused,
+        benefit: saves,
         // every builder pays for it until this is done
         first: true,
         ..Filing::default()
@@ -256,7 +258,13 @@ fn settled(at: At<'_>, lines: &[Value]) -> Vec<Value> {
         .filter_map(|(row, refused)| {
             let (step, key) = &row;
             held(at.common, DEVELOP, step, key)?;
-            task(step, key, refused).keep(at.common).ok()?;
+            let saves = if refused {
+                saving(at.common, DEVELOP, step, true)
+            } else {
+                String::new()
+            };
+            let own = task((step, key), refused, saves);
+            own.keep(at.common).ok()?;
             wrote(at, json!({"move": SETTLED, "step": step, "key": key}))
         });
     filed.collect()

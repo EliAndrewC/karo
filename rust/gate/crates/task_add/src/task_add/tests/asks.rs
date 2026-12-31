@@ -39,7 +39,7 @@ pub(super) fn last(said: &crate::Reply) -> &str {
 }
 
 // What a filing by hand is asked for a title that names a hook and a time, less its home.
-const ASKED: [&str; 11] = [
+const ASKED: [&str; 12] = [
     "KIND='<",
     "PRIORITY='<",
     "BLOCKING='<",
@@ -51,10 +51,11 @@ const ASKED: [&str; 11] = [
     "SPEEDUP='<",
     "RULE='<",
     "DESCRIPTION='<",
+    "BENEFIT='<",
 ];
 
 // The answers that file it.
-pub(super) const ANSWERS: [(&str, &str); 11] = [
+pub(super) const ANSWERS: [(&str, &str); 12] = [
     ("TASK_KIND", "local/tooling"),
     ("TASK_PRIORITY", "no"),
     ("TASK_BLOCKING", "0"),
@@ -66,6 +67,7 @@ pub(super) const ANSWERS: [(&str, &str); 11] = [
     ("TASK_SPEEDUP", "no: it tells what a fault cost"),
     ("TASK_RULE", "none: a test's own task"),
     ("TASK_DESCRIPTION", "why"),
+    ("TASK_BENEFIT", "no: it tells what a fault cost"),
 ];
 
 // Would catch: a filing refused once for each field it lacks, and one that is asked for a field only after another is given.
@@ -82,7 +84,7 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let homes = "make task-add F='<feature, or standalone>' KIND='<";
     assert!(line.starts_with(homes), "{line}");
     let places = ASKED.iter().filter(|p| line.contains(*p)).count();
-    assert_eq!((places, line.matches("='<").count()), (11, 14), "{line}");
+    assert_eq!((places, line.matches("='<").count()), (12, 15), "{line}");
     assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
     let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
     assert!(said.stderr.starts_with(all), "{}", said.stderr);
@@ -91,8 +93,8 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
         "{}",
         said.stderr
     );
-    // the fourteen places are told by ten refusals: a type with its sort, the code with its minutes, and a speed-up with its figure and its need
-    assert_eq!(said.stderr.matches("\n- ").count(), 10, "{}", said.stderr);
+    // the fifteen places are told by eleven refusals: a type with its sort, the code with its minutes, and a speed-up with its figure and its need
+    assert_eq!(said.stderr.matches("\n- ").count(), 11, "{}", said.stderr);
     assert_eq!(changed(&root), before);
     // any one left out is the one that is asked for
     for (at, (var, _)) in ANSWERS.iter().enumerate() {

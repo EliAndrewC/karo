@@ -261,6 +261,7 @@ fn a_filing_on_time_and_tokens_is_asked_both_and_given_the_questions_on_tokens()
     let noes = [
         ("TASK_SPEEDUP", "no: a run's length alone"),
         ("TASK_TOKENS", "no: a run's size alone"),
+        ("TASK_BENEFIT", "no: a run's size alone"),
     ];
     let (said, _) = file(&root, &[], title, &[&lane[..], &noes].concat());
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));

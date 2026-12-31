@@ -98,3 +98,19 @@ fn a_row_that_asks_more_wants_a_reader_and_one_that_asks_less_none() {
     // its own figures refuse it: no reader is spent on it
     assert!(unread_of(&row(11), &row(2), &read).is_empty());
 }
+
+// Would catch a saving of 0 minutes given for a step whose cost nobody has counted.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn a_row_with_no_minutes_gives_no_saving() {
+    let rows = [
+        json!({"step": "none", "minutes_day": 0}),
+        json!({"step": "some", "minutes_day": 2.5}),
+    ];
+    assert_eq!(saving_of(&rows, "none", true), "");
+    assert_eq!(saving_of(&rows, "some", false), "");
+    assert_eq!(
+        saving_of(&rows, "some", true),
+        "2.5 min/day, the row of some"
+    );
+}

@@ -111,7 +111,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // unestimated, and nobody would know why. Performance work is `PERF=1` or a title the queue reads as such. Such a filing has its benefit
 // in the title already, or gives `BENEFIT=` (`TASK_BENEFIT`), written after the title's leading tags, or, where the benefit is unknown,
 // `BENEFIT_OK="<reason>"`, recorded and written `[benefit: unknown, GUESS]`. With none of the three it is refused and nothing is
-// written. A `BENEFIT=` on any other task is written too.
+// written. A `BENEFIT=` on any other task is written too, and its `BENEFIT=no:"<why>"` is read by [`saving`], which asks it.
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     use karo_queue::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
@@ -125,6 +125,10 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     let given = env("TASK_BENEFIT")
         .map(|w| strip(&w).to_owned())
         .unwrap_or_default();
+    let perf = performance || karo_queue::builder_queue::perf::performance("", title, "");
+    if !perf && speed_up::said_no(&given) {
+        return Ok(title.to_owned());
+    }
     if !given.is_empty() {
         return match value(&given) {
             Ok(_) if title.contains(OPEN) => refuse(format!(
@@ -134,7 +138,6 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("BENEFIT={why}")),
         };
     }
-    let perf = performance || karo_queue::builder_queue::perf::performance("", title, "");
     if !perf {
         return Ok(title.to_owned());
     }
@@ -155,19 +158,27 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("the title's benefit field {why}")),
         };
     }
-    let unknown = env("BENEFIT_OK")
+    if unknown(env)? {
+        return Ok(tagged(title, UNKNOWN));
+    }
+    refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\", of tokens BENEFIT=\"<n> %/week, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"))
+}
+
+// Whether the filing says that its benefit is unknown, `BENEFIT_OK="<reason>"`, recorded; refused where it gives no reason.
+fn unknown(env: Env) -> Result<bool, Reply> {
+    let why = env("BENEFIT_OK")
         .map(|w| strip(&w).to_owned())
         .unwrap_or_default();
-    if unknown.is_empty() {
-        return refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\", of tokens BENEFIT=\"<n> %/week, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"));
+    if why.is_empty() {
+        return Ok(false);
     }
-    if !enough(&unknown) {
-        record("blocked", &unknown, "BENEFIT_OK-no-reason");
-        return refuse("BENEFIT_OK needs a REASON, not just a value - two words and eight characters: why the benefit is unknown (461 T220)".to_owned());
+    if !enough(&why) {
+        record("blocked", &why, "BENEFIT_OK-no-reason");
+        return Err(own_file::refusal("BENEFIT_OK needs a REASON, not just a value - two words and eight characters: why the benefit is unknown (461 T220)"));
     }
     // ESCAPE RECORDED HERE: BENEFIT_OK
-    record("escaped", &unknown, "BENEFIT_OK");
-    Ok(tagged(title, UNKNOWN))
+    record("escaped", &why, "BENEFIT_OK");
+    Ok(true)
 }
 
 // `title` with the mark `make task-time` and `make feature-report` count a regression by: `REGRESSES=<commit or task>`
@@ -636,6 +647,7 @@ mod rank;
 mod released;
 mod research;
 mod rule;
+mod saving;
 mod setting_trial;
 mod severity;
 mod shape;

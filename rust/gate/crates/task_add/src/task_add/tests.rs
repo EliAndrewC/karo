@@ -21,6 +21,9 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
     // a speed-up says what needs its step; a test that asks of that names it, "" for none
     let types = given("TASK_TYPE").unwrap_or_default();
     let needed = speed && !typed || types.to_lowercase().contains("speed-up");
+    // one typed as work that saves says what it saves; a test of that asks with an environment of its own
+    let saves = needed || types.to_lowercase().contains("token-efficiency");
+    let sized = saves && !speed && !has("BENEFIT_OK");
     move |k| {
         given(k).or_else(|| {
             if k == "TASK_RULE" {
@@ -32,6 +35,9 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
             }
             if k == "TASK_PURPOSE" {
                 return Some("no: a test's own filing".to_owned());
+            }
+            if k == "BENEFIT_OK" {
+                return sized.then(|| "a test's own size".to_owned());
             }
             if k == "TASK_NEEDED" {
                 return needed.then(|| "a test's step is not run; for good".to_owned());
@@ -615,6 +621,7 @@ mod regresses;
 mod released;
 mod research;
 mod rule;
+mod saving;
 mod severity;
 mod shape;
 mod speed_up;

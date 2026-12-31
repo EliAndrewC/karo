@@ -16,6 +16,9 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   the rest 100, theoretical bug 0 - plus its `[benefit: ...]` in proportion, 20 for each percent of a week's spend (`%/week`),
   10 for each 100 min/day. No saving is cut off, and one not said keeps the 300. Of two alike the older goes first. By classes: the larger benefit first, one under 5 min/day after bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
   `[blocking]`, `[perf]` or neither. A bug is asked neither: its severity says it (`TASK_IS_ITS_OWN_FILE.severity_said`).
+  Any filing, a bug's too, that names a cost in minutes, hours or tokens or a refused step of the builders, or is typed Speed-up or Token-efficiency,
+  says what it will save: `BENEFIT=`, a refused step's own minutes standing in the line to run again, or `BENEFIT=no:"<why>"` where it saves nothing and has neither type;
+  a size not known, `BENEFIT_OK="<why>"`. A program's filing gives what it knows, a refused step's row, or says that the size is unknown.
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
 - `status_line_bug_next`: the label `status-line` starts with the weight `next` for its bugs, by the GM's words: a `[bugfix]` that carries it
   ranks right after `[blocking]` work. `make task-add` files a bug whose label weighs `next` as critical, whatever lesser severity was

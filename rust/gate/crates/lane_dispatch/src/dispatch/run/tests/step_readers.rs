@@ -140,6 +140,8 @@ fn a_step_refused_after_develop_took_it_is_filed_as_a_task_once() {
     // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
     let filed = karo_lane_facts::watch_filing::waiting(&w.common);
     assert!(filed[0].saves_tokens);
+    // Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+    assert_eq!(filed[0].benefit, "3 min/day, the row of it's one");
     assert!(w.at("2026-12-28T13:07:00Z").is_empty());
 }
 

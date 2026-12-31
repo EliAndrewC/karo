@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]) and a speed-up has named the figure it is to lower ([`super::figure`]) and what needs the step, and until when ([`super::needed`]), and one that comes of the GM's words what they want it for ([`super::purpose`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]) and a speed-up has named the figure it is to lower ([`super::figure`]), one that names a cost what it will save ([`saving`]), and what needs the step, and until when ([`super::needed`]), and one that comes of the GM's words what they want it for ([`super::purpose`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -39,7 +39,7 @@ use super::id::{free, next_id, next_standalone, release, reserve};
 use super::needed::FIELD as NEEDED;
 use super::purpose::FIELD as PURPOSE;
 use super::wrote::{Moved, Wrote};
-use super::{checked, flags, in_flight, lock, marked, speed_up, Put, USAGE};
+use super::{checked, flags, in_flight, lock, marked, saving, speed_up, Put, USAGE};
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
 
@@ -523,6 +523,14 @@ pub(super) fn cli(
         said: answers,
         asked,
     } = types_of(asks, &home, (&root, performance), of);
+    // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+    let own = task_file::split(&given).map_or(Vec::new(), |(fields, _)| fields);
+    let perf = performance || karo_queue::builder_queue::perf::performance("", &line, "");
+    let has = perf
+        || tags.iter().any(|(k, _)| k == saving::FIELD)
+        || own.iter().any(|(k, _)| *k == saving::FIELD);
+    let worded = format!("{line} {asked_of} {given}");
+    let saved = saving::asked(&root, (title, &worded), (&types, has), asks);
     // by the types and not the lists attached, so that a filing refused for its sort is not asked for the checklist beside it
     let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
@@ -588,6 +596,9 @@ pub(super) fn cli(
     }
     if !labeled.is_empty() {
         tags.push((LABELS.to_owned(), labeled));
+    }
+    if !saved.is_empty() {
+        tags.push((saving::FIELD.to_owned(), saved));
     }
     // ahead of the rest: a builder reads the head of the file
     if !purpose.is_empty() {

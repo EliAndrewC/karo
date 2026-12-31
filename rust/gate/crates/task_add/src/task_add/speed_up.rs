@@ -134,6 +134,11 @@ pub(super) fn by_program(env: Env) -> bool {
     speaks(env, &[CLOSE_OUT, FAILED_TEST])
 }
 
+// Is it the watchdog's ([`WATCHDOG`])?
+pub(super) fn by_watchdog(env: Env) -> bool {
+    speaks(env, &[WATCHDOG])
+}
+
 // Is the filing's word on time one of `noes`?
 fn speaks(env: Env, noes: &[&str]) -> bool {
     let given = env(SPOKEN).unwrap_or_default();
@@ -170,7 +175,7 @@ pub(super) fn asked(
     {
         return Ok(Answer::Yes);
     }
-    if by_program(env) || speaks(env, &[WATCHDOG]) {
+    if by_program(env) || by_watchdog(env) {
         return Ok(Answer::Program);
     }
     let given = one_line(&env(ask.var).unwrap_or_default()).into_owned();

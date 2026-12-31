@@ -9,3 +9,5 @@
 - `2026-12-28/s2456-order-weighed/` - the queue of 2026-12-25 to 28 replayed in other orders: which parts of an order earn their place, and how
   far a saving said at filing stands from what came. `replay.py` prints the minutes lost to waiting for 100 tasks finished.
 - `2026-12-30/s2451-number/` - the same replay over two windows, judged by minutes and tokens side by side: a number against five classes, and its weights.
+- `2026-12-31/s3189-saving-asked/` - how many filings are asked what they will save, and the open tasks given theirs. `benefits.py` prints the open savings with
+  none, how many filings say one, and the finished ones to lay beside what came.
