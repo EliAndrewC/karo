@@ -164,3 +164,11 @@
 - **Rejected**: a tool that guesses the shape from a plan's words: one case in 19 is too few to tune it on.
 - **Rejected**: the shape asked at every filing, which the GM ruled out as a cost on every task.
 - **Reopens**: a feature called `none` that turns out an overhaul or a changeover.
+
+## The line on the rules cited voids no verdict either (2026-12-30, S3197, `later_answers_void_nothing`, `answers_checked`)
+
+- **Weighed**: `PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked` prints its question beside the dispatch of the plan review, so its answer comes after the text the
+  reviewer reads.
+- **Taken**: the line is put back as the reviewed text has it, by the function that does so for the answers due after the work.
+- **Rejected**: the answer asked before the dispatch: it would add a turn to every task asked.
+- **Reopens**: a decision of the plan found written on that line, where no review saw it.

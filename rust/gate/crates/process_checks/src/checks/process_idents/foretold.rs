@@ -10,8 +10,8 @@ use std::path::Path;
 
 use karo_gate_plan::plan::questions::{aims_refusal, refusal};
 use karo_gate_plan::plan::{
-    approach_refusal, builds, not_small, replaces_plan_review, says_small_change, size_note,
-    small_change, task_section,
+    approach_refusal, builds, cited_rules_unanswered, not_small, replaces_plan_review,
+    says_small_change, size_note, small_change, task_section,
 };
 use karo_records::features::task_view;
 use karo_text::names::{own, STANDALONE};
@@ -38,6 +38,9 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
     for inside in builds(dir, task) {
         out.extend(of(&inside, Some(task)));
     }
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+    let cited = || cited_rules_unanswered(root, dir, task);
+    out.extend((planned && !procedure).then(cited).flatten());
     // the size first, since it is why the rest is asked
     let size = not_small(root, &section).filter(|_| planned && !procedure);
     if let Some(size) = size.filter(|_| !out.is_empty()) {

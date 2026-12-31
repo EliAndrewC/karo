@@ -100,3 +100,20 @@
 - **Measurements**:
   - `measurements/results/2026-12-31T03-22-00Z/results.md` (`measurements.jsonl` line 1): the reading's figures, set beside the first twenty's; no reply was read by hand.
 - **Reopens**: a block that a later entry finds wrong, or the six past 10% of the tokens.
+
+## A builder is asked in one line whether the other rules its altered functions cite still hold (2026-12-30, S3197, `cited_rules_asked`)
+
+- **Weighed**: a further attempt after 483 T19, not enough because other: `DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in` asks only of an altered
+  refusal or numeric setting, and names the decision without the rule's sentence. It stays, since it wants a record. **The cause**: a task answers for the rule it
+  names, and the others that its functions cite are shown to nobody.
+- **Weighed**: 16 of the last 50 landed commits of tasks would have been asked by their Rust alone, and of the 50 up to an hour later, shell with it, 8. The question is
+  about 300 tokens. S3160's random sample found 0 of 10 cited places wrong, so the trial may well end with nothing found.
+- **Taken**: a question that a program raises, only where there is such a rule, printed where `make decide` prints already. The answer voids no
+  verdict, so it may be written after the review.
+- **Taken**: refused at the hand-in alone. `make decide` often runs before the code is written, and a refusal there would add a turn.
+- **Taken**: a trial that ends itself at forty answers with no rule named. The figures and the end are read from the lines in the task files.
+- **Rejected**: an agent that checks each: the GM, "adds a huge amount of overhead in time, turns, and tokens that is disproportionate to what we think we would gain".
+- **Taken**: functions of shell too. They were left out at first, and the plan review counted 81 citations over them.
+- **Rejected**: rules cited over a whole file, a constant or a make target: only a function's own citation says that its body carries the rule out.
+- **Measurements**: `measurements/2026-12-30/s3197-would-be-asked/results.md`.
+- **Reopens**: a cited rule found untrue whose change had answered `none`, or one made untrue by a change that was not asked.

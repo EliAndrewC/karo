@@ -56,10 +56,11 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   What more a speed-up's question 12 must say is
   `TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next`. A list the work turned out not to need goes by a line `Questions taken out: <list> - <why>`, its reason held as an answer is. A task built inside another's section has
   its lists copied and answered there. There is no escape. A green `make builder-checks` says beforehand, as a line and no red, what the
-  hand-in of the tree's tasks would refuse for: these answers, the approach's items and a process change's record.
+  hand-in of the tree's tasks would refuse for: these answers, the approach's items, a process change's record and the line on the rules cited.
 - `reviewer_judges`: where the task has a plan review, its reviewer judges the answers and opens what one or two of them name; an
   answer that is not borne out blocks. No agent is started for it.
 - `later_answers_void_nothing`: an answer due after the work, or a trial note or a list's cost in a task that still has a place for one, written after the plan review, does not void it.
+  Nor does the line on the rules cited (`PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked`), which no review reads.
 - `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
   each phase ends. A changeover replaces the way something works while work goes on: settle the new way, build it, move over,
   delete the old. A task answers its own types' questions and what the phase adds.

@@ -598,6 +598,18 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             karo_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
             why
         },
+        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+        // asked of a hand-in's tree alone, and once: a task built inside another's section is answered for by its host's line
+        if ask.changed.is_none()
+            || host.is_some()
+            || later
+            || procedure
+            || ask.section == Section::Closing
+        {
+            String::new()
+        } else {
+            karo_gate_plan::plan::cited_rules_unanswered(root, dir, task).unwrap_or_default()
+        },
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
             None => String::new(),

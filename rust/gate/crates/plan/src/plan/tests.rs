@@ -714,6 +714,7 @@ fn decide_names_each_of_its_steps() {
         "decide:approach",
         "decide:questions",
         "decide:change",
+        "decide:cited",
         "decide:checklist",
         "decide:rule",
         "decide:bundle",

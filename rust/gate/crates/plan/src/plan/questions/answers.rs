@@ -470,8 +470,8 @@ fn unanswered(
     whys
 }
 
-// What no plan review reads, as `now` holds it, put back as `was` has it: the answers due after the work, the trial's notes and what a list
-// cost. A section that differs from its reviewed text in these alone is that text.
+// What no plan review reads, as `now` holds it, put back as `was` has it: the answers due after the work, the trial's notes, what a list
+// cost and the line on the rules cited (`cited_rules.rs`). A section that differs from its reviewed text in these alone is that text.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
 pub(in crate::plan) fn with_later(was: &str, now: &str) -> String {
     let later = |text: &str| -> Vec<((String, usize, &'static str), Range<usize>)> {
@@ -489,6 +489,7 @@ pub(in crate::plan) fn with_later(was: &str, now: &str) -> String {
         out
     };
     let before = later(was);
+    let now = &super::super::cited_rules::with_line_of(was, now);
     let mut out = now.to_owned();
     // from the end, so that a place's offsets hold until it is reached
     let mut places = later(now);

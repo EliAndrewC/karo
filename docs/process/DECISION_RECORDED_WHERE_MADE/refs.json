@@ -676,6 +676,10 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },

@@ -42,6 +42,11 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `preference_becomes_rule`: such a task whose file quotes the GM is asked an eighth: do their words settle a case it does not touch? Then they
   are a short named rule, written in the same change, their words in that decision's `why.md`. It is answered `rule: <IDENT>.<rule>`, with which question
   of `docs/process/placement-checklist.md` placed it, or `detail: "<their words>"`. `make decide` and the hand-in refuse it open; `rule-check` judges it.
+- `cited_rules_asked`: a builder whose change alters the body of a function, of Rust or shell, that cites a rule its task does not name says, in one line of its
+  section, whether the change makes that rule untrue: `**Cited rules.** none`, or the rule and what was put right. Tests, moves, renames and formatting
+  are no change, and a new function is left out. `make decide` prints the rules with their sentences, by name alone past five; `make
+  builder-checks` tells it again; the hand-in refuses it unanswered, but not a build half's, one past the builder's review tier or a procedure task's. No agent is started and no review reads the answer. A trial: once
+  forty others than S3197 have answered and none named a rule, it is asked no more (`make cited-rules`).
 - `first_tasks_say_what_changed`: under them, the first twenty tasks say which answers changed what was done, by number, or `none`.
   `make decide` asks for the line until twenty have it.
 - `block_cost_logged`: a finished task's line in the usage log says how many of its builders' turns and tokens the six questions took: a call

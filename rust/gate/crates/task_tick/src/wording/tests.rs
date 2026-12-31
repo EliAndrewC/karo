@@ -265,6 +265,45 @@ fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     assert!(!said.contains("changed in what runs"), "{said}");
 }
 
+// Would catch: a hand-in let go with no word on the rules that its altered functions cite; one asked it once its section answers, and a tick by
+// hand or of a build half asked it at all.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked.
+#[test]
+fn a_hand_in_is_asked_of_the_rules_its_altered_functions_cite() {
+    let (_dir, root) = started_before("wording-tick-cited");
+    let d = root.join("specs/open/features/9001-x");
+    let card = "docs/process/ONE_RULE/CLAUDE.md";
+    commit_at(&root, card, "sum\n\n- `first`: The first.\n");
+    let code = |n: usize| {
+        format!(
+            "// {}: ONE_RULE.first\nfn a() {{\n    b({n});\n}}\n",
+            "PROCESS"
+        )
+    };
+    commit_at(&root, "rust/a.rs", &code(1));
+    put(&root, "rust/a.rs", &code(2));
+    let tree = karo_text::builder_pool::Tree {
+        tree: root.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    karo_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+    let asked = |changed: bool, section, answer: &str| {
+        plan_files(&d, format!("{SECTION}\n{answer}\n"));
+        let mut ask = crate::ask::ask(&root, &d, "T01", "n");
+        ask.changed = changed.then(|| vec!["rust/a.rs".to_owned()]);
+        ask.section = section;
+        let said = crate::tick::refusal::refusal(&ask, false, false).unwrap().0;
+        said.contains("ONE_RULE.first: The first.")
+    };
+    use crate::tick::Section;
+    assert!(asked(true, Section::Owed, ""));
+    assert!(!asked(true, Section::Owed, "**Cited rules.** none"));
+    assert!(!asked(false, Section::Owed, ""));
+    assert!(!asked(true, Section::Closing, ""));
+}
+
 // Catches a standalone task, whose section stands in its own file and whose home has no plan.md, ticked with its section unread.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]

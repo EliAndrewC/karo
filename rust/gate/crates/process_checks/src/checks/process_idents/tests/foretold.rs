@@ -9,6 +9,7 @@ use crate::checks::tests::{based, commit, put};
 // Also a change past the bound whose section says small change, told what it owes and not that its size is why.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked.
 #[test]
 fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     let root = world("foretold", "serves NEW_RULE.bites");
@@ -78,6 +79,23 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         "{out}"
     );
     assert!(at("block") < usize::MAX, "{out}");
+    // a rule cited at a function that stood before and is altered now
+    let cited = |n: usize| {
+        format!(
+            "// {}: NEW_RULE.wakes\nfn a() {{\n    b({n});\n}}\n",
+            "PROCESS"
+        )
+    };
+    let card = "sum\n\n- `bites`: it bites.\n- `wakes`: it wakes.\n";
+    put(&root, "docs/process/NEW_RULE/CLAUDE.md", card);
+    put(&root, CODE, &cited(1));
+    commit(&root);
+    based(&root);
+    put(&root, CODE, &cited(2));
+    let run = super::run(&root, &["--delta"]);
+    let out = run.stdout + &run.stderr;
+    assert!(out.contains("NEW_RULE.wakes: it wakes."), "{out}");
+    put(&root, CODE, &"fn f() {}\n".repeat(400));
     // a section nobody has begun
     let stub = karo_gate_plan::plan::template::section_for("- [ ] T01 a slow check");
     plan_files(&root.join(HOME), format!("# Plan\n\n{stub}"));

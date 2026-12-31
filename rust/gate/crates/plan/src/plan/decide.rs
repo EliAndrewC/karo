@@ -130,6 +130,10 @@ pub(super) fn decide(
     let within = within.iter().filter(|(_, t, _)| !members.contains(t));
     checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(&lead))));
     let shown = members.join(", ");
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+    karo_os::steps::at("decide:cited");
+    let cited = cited_rules::unanswered(&top, &dir, &lead);
+    let cited = cited.map_or_else(String::new, |q| format!("decide: {q}\n"));
     karo_os::steps::at("decide:checklist");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
@@ -148,7 +152,7 @@ pub(super) fn decide(
             .then(|| size_told(&top, &section))
             .unwrap_or_default();
         let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
-        return fail(format!("decide: refused - {size}{why}\n{told}"), 2);
+        return fail(format!("decide: refused - {size}{why}\n{told}{cited}"), 2);
     }
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let Some(reason) = &taken {
@@ -244,7 +248,11 @@ pub(super) fn decide(
                 .map(|t| questions::change_note(&top, &dir, t))
                 .collect();
             let also = size_told(&top, &section) + &delta_told(&dir, &section);
-            reply(text + "\n", settled + &tried + &also + &owed + kept, 0)
+            reply(
+                text + "\n",
+                settled + &tried + &also + &cited + &owed + kept,
+                0,
+            )
         }
         Err(why) => fail(why + "\n", 1),
     }

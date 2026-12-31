@@ -40,7 +40,7 @@ pub(super) const UNDER: usize = 10;
 const COUNTED: &str =
     "the added or the removed, whichever are more; tests, comments, blank lines and `specs/` apart";
 
-static TESTS: LazyLock<Regex> =
+pub(super) static TESTS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:^|/)(?:tests?|benches|fixtures)/|(?:^|/|_)tests?\.(?:rs|sh)$"));
 static HUNK: LazyLock<Regex> = LazyLock::new(|| re(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@"));
 
