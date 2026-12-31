@@ -14,12 +14,12 @@ TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the pr
 if [ -n "$HOOKRUN" ]; then shift; else ONLY=${2:-}; fi
 say() { printf 'hooks-test: %s\n' "$*"; }
 gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
-# each run is recorded as it ends, whichever way it ends
+# each run is recorded as it ends, whichever way it ends; a `--hookrun` is a step of `make guard-messages`, which takes two and records its own run
 W=
 ended() {
   local rc=$? outcome=passed
   [ "$rc" = 0 ] || outcome=refused
-  gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
+  [ -n "$HOOKRUN" ] || gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
   [ -z "$W" ] || rm -rf "$W"
   exit "$rc"
 }
