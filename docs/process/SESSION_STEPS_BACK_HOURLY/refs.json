@@ -90,7 +90,6 @@
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/claims-blocks.json",
     "docs/process/reviews/part-1.md",
     "docs/process/reviews/round-arbiter-hour.md",
     "rust/gate/crates/checkpoint/src/checkpoint.rs",

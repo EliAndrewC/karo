@@ -83,7 +83,6 @@
     "docs/process/TARGET_TIME_RATCHETED/history/01.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/citation-trials/502-T76.md",
-    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/gate/crates/land_hand_in/src/hand_in.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
@@ -296,10 +295,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/claims-blocks.json",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"

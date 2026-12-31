@@ -4785,10 +4785,6 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
-      "name": "specs/open/standalone-tasks/S2451.md"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
       "name": "S2277"
     },
     {
@@ -5066,10 +5062,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
-      "name": "specs/open/standalone-tasks/S2451.md"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
