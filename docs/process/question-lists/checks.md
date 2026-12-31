@@ -5,7 +5,7 @@ first lists (S1092) will tune it. `make task-add` writes its questions
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 A check is a test, the build that runs it, or any program that passes or fails the work ([types.md](types.md)). If an agent gives the
-answer it is a Review, and if it steps in by itself while someone is working it is a Hook. These eleven questions are for a **new**
+answer it is a Review, and if it steps in by itself while someone is working it is a Hook. These twelve questions are for a **new**
 check, a **changed** one, a **standing** one that is being looked at again, and a **test** that is written or mended. They go in
 order: if the first answer is "not needed", the check is removed and the rest are not asked.
 
@@ -26,6 +26,7 @@ you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Y
 | 9 | Does the test need the real thing, and does it always answer the same? | no | no | no | yes |
 | 10 | If it breaks or is cut off, can its own fix still land? | yes | if touched | no | no |
 | 11 | If a limit is moved, why was it being passed, and does it still fit what it works with? | no | if touched | no | no |
+| 12 | Will someone want to change a value in it later, and can one command do that? | yes | if touched | no | no |
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A small change to a check** answers questions 1 and 5 and those the change touches, and names them. That is a GUESS at the right
@@ -182,6 +183,22 @@ A limit is a time, a size or a count at which something stops, waits or goes on.
   once: the 45 had been set for another purpose, and nobody looked at it again when that changed.
 - **It would have caught**: the first. The second only if whoever changed the purpose saw that this moved the limit too.
 - **From**: Answers RN-257. Answers RN-025.
+
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->
+
+## 12. Will someone want to change a value in it later, and can one command do that?
+
+A value is a model's name, a count, a time, a size, a switch or a choice of the tooling. It should change with nothing compiled.
+
+- **SETTLED BY**: each value the work puts in code, or leaves in the code it changes, that someone may want otherwise, with the one command that
+  changes it and compiles nothing; or that there is none, naming the files looked at. One that no other value could take the place of, as a
+  file format's number, is left out.
+- **DEEPER WHEN**: a value has no such command. Then it is made a setting in this task: a row of `.settings/knobs.json`, which `make tiers SET=`
+  changes (`SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant`). Or say why nobody will want it changed.
+- **What happened**: which model each agent runs on stood in a table in the Rust code. Changing one word took an edit of code, a build and its
+  tests, and the GM asked why it was not a setting (2026-12-28; S2635 made it one).
+- **It would have caught**: that table, when it was written.
+- **From**: row 36 of `make question-misses` (S2758), after the trial below.
 
 # Tried on five past cases
 

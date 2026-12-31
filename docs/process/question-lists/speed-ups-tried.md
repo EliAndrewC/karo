@@ -85,3 +85,6 @@ On paper, 2026-12-29 (S2907), on the run it came from: the first tier's steps as
 
 So formatting and tests, which the GM's message names as a pair, cannot start together, and the size check can. S2905 has the rest of these steps.
 **Turns**: the four asks of `make decide` were two refusals, a repeat and a pass. The repeat waited for nothing. One run proves little.
+
+Question 9's case, moved here on 2026-12-30 (S2758): the GM says that a report ranked by size drops savings of 3%. The question would have caught
+little of that by itself; question 4 needs it.

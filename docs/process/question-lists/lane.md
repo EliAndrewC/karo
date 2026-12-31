@@ -157,10 +157,15 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 - **It would have caught**: both, months of small additions at a time, if any lane task had been asked it on the way.
 - **From**: RN-022, RN-023, RN-024, RN-061, RN-074, RN-084, RN-090, RN-192, RN-193; reversed: cover-one-wide-slot. Answers RN-074.
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+
 ## 10. What will show whether it works, and when do we look?
 
 - **SETTLED BY**: its entry in the audit register: the figure as it is today, the figure that would mean "take it out", and the date
   someone looks. For a standing part, what was found the last time, and how often it has caught anything.
+  Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
+  command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
+  will want it changed (question 12 of `checks.md`).
 - **DEEPER WHEN**: that date has passed; nobody has ever looked; or it has never caught anything. Then take the figure again with the
   entry's own command, and judge it on what it costs. If it has no command, that is a task of its own and is filed.
 - **What happened**: when the GM went back to check, some safeguards had caught nothing and slowed everything.

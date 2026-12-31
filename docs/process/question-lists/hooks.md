@@ -146,10 +146,15 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
 - **It would have caught**: the second and third times.
 - **From**: RN-070. Answers RN-070.
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+
 ## 9. What will show whether it works, and when do we look?
 
 - **SETTLED BY**: its entry in the audit register: the figure as it is today, the figure that would mean "take it out", and the
   date someone looks. For a standing hook, what was found the last time.
+  Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
+  command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
+  will want it changed (question 12 of `checks.md`).
 - **DEEPER WHEN**: that date has passed, or nobody has ever looked. Then take the figure again with the entry's own command. If it
   has none, that is a task of its own and is filed.
 - **What happened**: a hook was built to ask for a written handover and a restart. The GM chose another way that same week. In 17

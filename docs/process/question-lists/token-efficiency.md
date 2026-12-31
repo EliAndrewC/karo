@@ -77,10 +77,15 @@ marked GUESS has not been measured.
 - **It would have caught**: that refusal, had one builder's start been tried under the bar.
 - **From**: S1506. Answers RN-134.
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+
 ## 6. Are the tokens gone, or spent somewhere else?
 
 - **SETTLED BY**: the reader's whole beside the part that shrank: the turns, the further reads and the agents started, before and after, over
   like work. Then where the figures and the decision are written, and the date someone looks again.
+  Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
+  command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
+  will want it changed (question 12 of `checks.md`).
 - **DEEPER WHEN**: the part shrank and the whole did not, or there is a turn, a read or an agent more. Then count that too, and take it off
   the saving. If nothing is left, take the change back.
 

@@ -50,11 +50,35 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/lane.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
       "file": "docs/process/question-lists/measurements.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": "docs/process/question-lists/reviews.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
       "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/token-efficiency.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
@@ -563,8 +587,13 @@
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-1.md",
     "docs/process/question-lists/aim.md",
+    "docs/process/question-lists/checks.md",
+    "docs/process/question-lists/hooks.md",
+    "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/reviews.md",
     "docs/process/question-lists/task-handling.md",
+    "docs/process/question-lists/token-efficiency.md",
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
@@ -663,6 +692,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/task-handling.md"
     },
     {
@@ -679,6 +712,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2678"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2733"
     },
     {
@@ -688,6 +725,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2757"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2758"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1223,6 +1264,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": ".settings/knobs.json"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "docs/process/question-lists/measurements.md"
     },
     {
@@ -1392,6 +1437,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2757"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2758"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1928,6 +1977,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
@@ -1984,11 +2037,31 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/lane.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/question-lists/measurements.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": "docs/process/question-lists/reviews.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/question-lists/task-handling.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/token-efficiency.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {

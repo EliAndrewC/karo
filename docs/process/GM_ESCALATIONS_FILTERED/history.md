@@ -168,3 +168,15 @@
 - **Rejected**: question 8, on what goes first: it would not be read for a limit on how many run or a rate.
 - **Rejected**: hours forbidden outright: a run that hangs does its harm by the clock.
 - **Reopens**: a later row of `make question-misses` where a limit, a wait or a rate was set in hours or days and the GM wanted it by work done.
+
+## Row 36 adds question 12 to the Check list: can a value in it be changed later by one command? (2026-12-30, S2758, `correction_names_question`)
+
+- **Weighed**: a first attempt at row 36 of `make question-misses`: which model an agent runs on stood in Rust code, so one word took a build.
+  **The cause**: no list asked, as the code was written, whether a value in it would be moved; `row_not_a_constant` left that to review.
+- **Taken**: question 12 of `docs/process/question-lists/checks.md`, for a new check, and a changed one it touches.
+- **Taken**: words in a question already asked, on when the work is looked at or who else can use it, for the other work that puts such values
+  in code: hooks 9, lane 10, reviews 10, task handling 10, token efficiency 6, speed-ups 9, measurements 9.
+- **Rejected**: a question of its own on each of those: seven more answers for one thought, where S2678 is taking idle questions out.
+- **Rejected**: the Aim list, asked of all work: a page or a search puts no value in code.
+- **Rejected**: the lists for rule text, moves, maps and research: they write no such value, or only carry one over; the maps' figures are the research's.
+- **Reopens**: a later row of `make question-misses` on a value that took a build to change, in work whose list asked this.

@@ -176,11 +176,15 @@ A rule may keep tasks apart, or a limit may say how many run at once, how long s
 - **From**: RN-021, RN-064, RN-115, RN-138, RN-177, RN-188, RN-200. Answers RN-138. Answers RN-200.
 
 <!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 ## 10. What will show whether it worked, and when do we look?
 
 - **SETTLED BY**: the figure as it is today, the figure that would mean "take it back", and the date someone looks, in the decision's
   own files or the audit register. If the figure counts tasks, the kinds it mixes: a fault newly made, an old one found, and planned
   work are three different things.
+  Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
+  command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
+  will want it changed (question 12 of `checks.md`).
 - **DEEPER WHEN**: the figure could get better with nothing improved, as when less is filed, tasks are cut smaller or work is mended by
   hand and not counted. Then name the second figure that would show it, and take both.
 - **What happened**: one night 94 tasks were filed and 175 closed. That looks like progress, but fewer may be open because less

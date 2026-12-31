@@ -42,6 +42,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher -->"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
+    },
+    {
       "file": "docs/process/question-lists/measurements.md",
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value -->"
     },
@@ -251,6 +255,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/setting-trials.md",
+    "docs/process/question-lists/checks.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
@@ -999,6 +1004,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
@@ -1029,6 +1038,10 @@
     {
       "file": "docs/process/audits/setting-trials.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "docs/process/question-lists/checks.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
     },
     {
       "file": "docs/process/question-lists/measurements.md",

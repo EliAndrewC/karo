@@ -181,11 +181,11 @@ another step, at another time, or under another name.
 ## 9. What was decided, and where is it written?
 
 - **SETTLED BY**: the entry, by its path: a process decision's `history.md` or a page of `docs/process/audits/`. It holds the
-  figures, what was turned down, what would change our mind, and the date someone looks again. And who is told if the thing gets
-  slower again, by which count.
+  figures, what was turned down, what would change our mind, and the date someone looks again. And who is told if it gets slower
+  again, by which count; and each value in its code that may be changed later, with the one command that does it
+  (question 12 of `checks.md`).
 - **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving.
-- **What happened**: the GM says that 3% here and 3% there add up, and that a report ranked by size drops them.
-- **It would have caught**: little by itself; question 4 needs it.
+- **What happened**: the GM says that 3% here and 3% there add up.
 - **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question. Answers RN-136.
   Answers RN-216.
 
