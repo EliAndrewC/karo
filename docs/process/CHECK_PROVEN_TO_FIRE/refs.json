@@ -224,6 +224,10 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "S2706"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "S2850"
     },
     {
@@ -237,6 +241,18 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "S3071"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "532 T26"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",

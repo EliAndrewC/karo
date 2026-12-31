@@ -229,11 +229,19 @@
     },
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
       "name": "specs/closed/features"
     },
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
       "name": "specs/open"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "specs/open/features"
     },
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
