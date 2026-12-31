@@ -77,6 +77,27 @@ fn without_rust(name: &str, root: &Path) -> bool {
     RUST_SOURCE.contains(&name) && !karo_project::build::lists_rust(root)
 }
 
+// Whether the tree at `root` is the tools' own: the one that holds the source of these scans.
+fn tools_tree(root: &Path) -> bool {
+    root.join("rust/gate/crates/checks/src/checks").is_dir()
+}
+
+// Whether the tree scan `name` asks for the tools' own documents and records and the project at `root` has none of what it reads. The
+// tools' own tree is asked every one, so that a file it loses is still said.
+fn without_what_it_reads(name: &str, root: &Path) -> bool {
+    let has = |file: &str| root.join(file).is_file();
+    let lacking = match name {
+        "agent-models" => !has(".settings/agent-models.json"),
+        "docs-mechanism" => !has("docs/instructions/main-session.md"),
+        // the floor is tried on the two dry runs in the tools' own run records, which no other project holds
+        "dry-run-floor" => true,
+        "one-root-claude-md" => !std::fs::read_to_string(root.join(".claude/settings.json"))
+            .is_ok_and(|text| text.contains("\"claudeMdExcludes\"")),
+        _ => false,
+    };
+    lacking && !tools_tree(root)
+}
+
 // What the `agent-models` scan of `make static` says of the tree at `root`, for a filing that puts agents' tiers onto `develop` unrun.
 #[must_use]
 pub fn agent_tiers(root: &Path) -> Vec<String> {

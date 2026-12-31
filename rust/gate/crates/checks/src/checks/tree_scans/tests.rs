@@ -92,6 +92,40 @@ fn a_project_that_lists_no_rust_is_asked_no_scan_of_it() {
     );
 }
 
+// Would catch a project asked for the tools' own documents and records, one that has what a scan reads not asked it, and the tools' own
+// tree let off a scan because it lost the file.
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+#[test]
+fn another_project_is_asked_only_the_scans_it_has_the_reading_for() {
+    let dir = repo("tree-scans-another");
+    let red: fn(&std::path::Path) -> Vec<String> = |_| vec!["wrong".to_owned()];
+    let names = [
+        "agent-models",
+        "docs-mechanism",
+        "dry-run-floor",
+        "one-root-claude-md",
+    ];
+    let scans: Vec<Scan> = names.iter().map(|name| (*name, red)).collect();
+    let asked = || {
+        let said = both(&scans, &dir).stderr;
+        let red = |name: &&str| said.contains(&format!("tree-scans: {name}: wrong\n"));
+        names.iter().copied().filter(red).collect::<Vec<_>>()
+    };
+    put(&dir, ".claude/settings.json", "{}");
+    assert_eq!(asked(), Vec::<&str>::new());
+    put(&dir, ".settings/agent-models.json", "{}");
+    put(&dir, "docs/instructions/main-session.md", "");
+    put(&dir, ".claude/settings.json", "{\"claudeMdExcludes\": []}");
+    assert_eq!(asked(), [names[0], names[1], names[3]]);
+    let tools = repo("tree-scans-tools");
+    put(
+        &tools,
+        "rust/gate/crates/checks/src/checks/tree_scans.rs",
+        "",
+    );
+    assert_eq!(both(&scans, &tools).stderr.matches(": wrong\n").count(), 4);
+}
+
 #[test]
 fn the_command_line_takes_a_root_alone() {
     let words = |list: &[&str]| list.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();

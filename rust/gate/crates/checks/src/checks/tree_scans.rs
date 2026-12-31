@@ -47,7 +47,9 @@ pub(super) const SCANS: &[Scan] = &[
 fn both(scans: &[Scan], root: &Path) -> Outcome {
     let scans: Vec<Scan> = scans
         .iter()
-        .filter(|(name, _)| !super::without_rust(name, root))
+        .filter(|(name, _)| {
+            !super::without_rust(name, root) && !super::without_what_it_reads(name, root)
+        })
         .copied()
         .collect();
     let scans = scans.as_slice();

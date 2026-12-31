@@ -110,10 +110,14 @@ fn deferred(root: &Path) -> Vec<String> {
 
 // The scan: the operative documents stand, and none tells the coverage floor wrong.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    [|at: &Path| missing(at, &*OPERATIVE), prescribed, deferred]
-        .iter()
-        .flat_map(|ask| ask(root))
-        .collect()
+    let mut bad = Vec::new();
+    // another project holds only some of these documents, and is held to what those it has say
+    // one that holds none at all is told so, never passed with nothing read
+    if crate::checks::tools_tree(root) || operative(root).is_empty() {
+        bad.extend(missing(root, &*OPERATIVE));
+    }
+    bad.extend([prescribed, deferred].iter().flat_map(|ask| ask(root)));
+    bad
 }
 
 #[cfg(test)]

@@ -92,6 +92,9 @@ fn problems(excludes: &[String], layout: &Layout) -> Vec<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let excludes = excludes(&read(&root.join(".claude/settings.json")));
     let mut bad = problems(&excludes, &layout_at(root));
+    if !crate::checks::tools_tree(root) {
+        return bad;
+    }
     let checkout = problems(&excludes, &checkout_layout());
     let more: Vec<String> = checkout.into_iter().filter(|c| !bad.contains(c)).collect();
     bad.extend(more);
