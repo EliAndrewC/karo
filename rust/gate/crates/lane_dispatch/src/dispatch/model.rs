@@ -10,8 +10,9 @@
 //   last binary digit, odd or even, is the effort trial's (`super::effort`), so neither trial's arms lean to one of the other's.
 // - `small-on-sonnet`: every such task on Sonnet, for when the trial says so.
 //
-// A builder whose whole work is to mend failing tests is started on Sonnet by a setting of its own, whatever this one says ([`mends`]).
-// Any other that mends a red (a repair; a batch's fix-up, which `super::builder` starts) is given none. A plain
+// A builder whose whole work is to mend failing tests, lint findings or untested lines is started on Sonnet by a setting of its own,
+// whatever this one says ([`mends`]). Any other that mends a red (a repair; a batch's fix-up, which `super::builder` starts) is given
+// none. A plain
 // measurement that [`STOPS`] Sonnet builders have worked on goes to the session's model, a small change or a marked task after one builder. The
 // dispatch line keeps the model in its field [`FIELD`], and a trial task's arm in [`ARM`]: its file may read otherwise by the time the trial is read.
 // A Sonnet builder runs at the knob [`EFFORT_KNOB`]'s effort, whatever `builder-effort` says.
@@ -58,8 +59,8 @@ const STOPS: usize = 2;
 pub struct Start {
     pub model: Option<&'static str>,
     pub arm: Option<&'static str>,
-    // Whether it mends failing tests, and is told when to give them back ([`mends::GIVE_BACK`]).
-    pub mends: bool,
+    // What it is told of when to give the work back, where it mends failing tests, lint findings or untested lines ([`mends`]).
+    pub mends: Option<&'static str>,
 }
 
 // The effort a Sonnet builder is started at in the clone whose git common directory is `common` ([`EFFORT_KNOB`]); the default where
@@ -80,11 +81,11 @@ fn effort_by(common: &Path, knob: &str, default: &'static str) -> &'static str {
 // clone whose git common directory is `common`, the lane's log being `lines`.
 #[must_use]
 pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
-    if mends_tests(common, tree, lines, name) {
+    if let Some(told) = mending(common, tree, lines, name) {
         return Start {
             model: Some(SONNET),
             arm: None,
-            mends: true,
+            mends: Some(told),
         };
     }
     let state = value(&clone_of(common), KNOB).unwrap_or_default();
@@ -103,7 +104,7 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
         return Start {
             model: Some(SONNET),
             arm: None,
-            mends: false,
+            mends: None,
         };
     }
     // before the trial's arms are dealt, so that a marked task is in neither
@@ -111,7 +112,7 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
         return Start {
             model: Some(SONNET),
             arm: None,
-            mends: false,
+            mends: None,
         };
     }
     // one builder before it, on either model, leaves a small change on the session's: a task's price then belongs to its first one's arm
@@ -122,28 +123,30 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
         Start {
             model: Some(SONNET),
             arm: Some(SONNET),
-            mends: false,
+            mends: None,
         }
     } else {
         Start {
             model: None,
             arm: Some(SESSION),
-            mends: false,
+            mends: None,
         }
     }
 }
 
-// Whether `name` is a repair of tests alone, or tasks that each mend tests and have had no builder, where the setting starts such on Sonnet.
-fn mends_tests(common: &Path, tree: &Path, lines: &[Value], name: &str) -> bool {
+// What the builder of `name` is told where the setting starts it on Sonnet: a repair [`mends::repair`] takes, or tasks that each mend
+// tests and have had no builder.
+fn mending(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Option<&'static str> {
     if let Some(r) = repair_of(name) {
         return mends::repair(common, lines, r);
     }
     let (feature, ids) = feature_ids(name);
-    mends::on(common)
+    let tasks = mends::on(common)
         && ids.split(',').all(|id| {
             read(tree, &format!("{feature} {id}")).is_some_and(|t| mends::mends_tests(&t))
                 && builders(lines, (feature, id), None) == 0
-        })
+        });
+    tasks.then_some(mends::GIVE_BACK)
 }
 
 // Whether the second binary digit of the first of `ids` is 1. No decimal digit but the last alternates fast enough: tasks filed in one

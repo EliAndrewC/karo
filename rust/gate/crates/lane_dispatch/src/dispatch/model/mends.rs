@@ -1,15 +1,18 @@
-// The builders whose whole work is to mend failing tests, started on Sonnet by the setting [`KNOB`], ahead of a trial at the GM's word
-// (S2860). There are two kinds:
+// The builders whose whole work is to mend failing tests, lint findings or untested lines, started on Sonnet by the setting [`KNOB`], ahead of a trial at the GM's word
+// (S2860). There are three kinds:
 //
 // - A REPAIR whose red is in tests alone ([`in_tests`]): promotion's output names each failing test, no other check of it is red, everything
 //   compiled, and no change it ejected touched code in a crate whose test failed. A change that did may have broken what the test holds.
 // - A TASK filed to mend tests ([`mends_tests`]): one that promotion filed for a test that fails now and then, or one whose title opens on
 //   the tests that fail.
+// - A REPAIR whose red units are lint, lines no test reaches, or both and nothing else ([`lint_or_untested`]), a batch's fix-up among
+//   them.
 //
-// The output cannot say for certain that no behavior broke, so the builder is told to give such a red back ([`GIVE_BACK`]). Any builder
-// before it, on either model, leaves the work on the session's model. A batch's fix-up is no such work, nor is a red promotion's repair:
-// its builder mends all that `staging` holds, and has nobody to give a red back to.
+// The output cannot say for certain that no behavior broke, so the builder is told when to give such a red back ([`GIVE_BACK`],
+// [`GIVE_BACK_LINT`]). Any builder before it, on either model, leaves the work on the session's model. A batch's fix-up of failing tests
+// is no such work, nor is a red promotion's repair: its builder mends all that `staging` holds, and has nobody to give a red back to.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
+// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial
 
 use std::path::Path;
 
@@ -37,6 +40,8 @@ pub const EFFORT_KNOB: &str = "test-mends-effort";
 const EFFORT: &str = "low";
 // What such a builder is told after its brief.
 pub const GIVE_BACK: &str = "\nTHIS RED IS READ AS ONE OF TESTS: mend the test, its fixture or its list. Never make a test pass by asking less of it. Where the red shows broken behavior, so that code outside tests must change what it does, change nothing and hand nothing in: end with `STATE: stopped before building: the red shows broken behavior, not before <the time now, YYYY-MM-DDTHH:MMZ>` and what you found; a builder on the session's model takes it.\n";
+// What the builder of a red of lint and untested lines is told after its brief.
+pub const GIVE_BACK_LINT: &str = "\nTHIS RED IS READ AS ONE OF LINT AND UNTESTED LINES: a test asserts what the answer should be, and no finding is silenced to pass. Where a finding shows wrong behavior you cannot settle, or you cannot tell a line's right answer, hand nothing in: end with `STATE: stopped before building: <the finding or line>, not before <the time now, YYYY-MM-DDTHH:MMZ>` and what you found; a builder on the session's model takes it.\n";
 // What opens the line of promotion's output that names a crate's failing tests (`SAID` in
 // `rust/gate/crates/lane_tier/src/snapshot/again.rs`).
 const NAMED: &str = "rust-checks: AGAIN ";
@@ -52,18 +57,39 @@ pub fn effort(common: &Path) -> &'static str {
     super::effort_by(common, EFFORT_KNOB, EFFORT)
 }
 
-// Whether the open repair `id` is one of tests alone that no builder of `lines`, the lane's log, was started on.
+// What the builder of the open repair `id` is told, where it is one of tests alone, or of lint and untested lines alone, that no
+// builder of `lines`, the lane's log, was started on; none where it starts on the session's model.
 #[must_use]
-pub fn repair(common: &Path, lines: &[Value], id: &str) -> bool {
+pub fn repair(common: &Path, lines: &[Value], id: &str) -> Option<&'static str> {
     let sent = |l: &Value| {
         (is(l, DISPATCH) && l["repair"] == id)
             || (is(l, DISPATCHED) && l["task"].as_str().and_then(repair_of) == Some(id))
     };
-    on(common)
-        && !lines.iter().any(sent)
-        && repairs::open(common)
-            .iter()
-            .any(|r| r.id == id && r.kind != FIXUP && !r.promotion() && of_tests(common, r))
+    if !on(common) || lines.iter().any(sent) {
+        return None;
+    }
+    let r = repairs::open(common)
+        .into_iter()
+        .find(|r| r.id == id && !r.promotion())?;
+    if lint_or_untested(&r.units) {
+        return Some(GIVE_BACK_LINT);
+    }
+    (r.kind != FIXUP && of_tests(common, &r)).then_some(GIVE_BACK)
+}
+
+// Whether the red `units` are each a crate's red lint line or a file with lines no test reaches. A crate's red `cover-run` line is a
+// failed run and no untested line, and names a directory, not a file. A first-pass row, a suite or a guard message may end in either
+// word and is neither.
+fn lint_or_untested(units: &[String]) -> bool {
+    let one = |u: &String| {
+        let other = ["first-pass ", "hooks ", "guard-message ", "land-stamp"];
+        let file =
+            |f: &str| !f.contains(' ') && f.rsplit('/').next().is_some_and(|l| l.contains('.'));
+        !other.iter().any(|o| u.starts_with(o))
+            && u.rsplit_once(' ')
+                .is_some_and(|(of, step)| step == "lint" || (step == "cover-run" && file(of)))
+    };
+    !units.is_empty() && units.iter().all(one)
 }
 
 // Whether the red of `r` is in tests alone, by its output and the files its ejected changes touched.

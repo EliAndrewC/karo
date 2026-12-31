@@ -215,7 +215,7 @@ fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
     let marked = super::Start {
         model: Some("sonnet"),
         arm: None,
-        mends: false,
+        mends: None,
     };
     let none = super::Start::default();
     let rule = "title: a\nrule: changes A.b";

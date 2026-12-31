@@ -113,7 +113,7 @@ pub(super) fn started(
     argv.extend(super::super::builder::flags(env("HOME").as_deref(), &tree));
     let on = model::of(common, &tree, &log::read(common), name);
     let effort = match on.model {
-        Some(_) if on.mends => Some(model::mends::effort(common)),
+        Some(_) if on.mends.is_some() => Some(model::mends::effort(common)),
         Some(_) => Some(model::effort(common)),
         None => effort::of(common, name),
     };
@@ -127,11 +127,7 @@ pub(super) fn started(
             .iter()
             .flat_map(|m| ["--model".to_owned(), (*m).to_owned()]),
     );
-    let told = if on.mends {
-        model::mends::GIVE_BACK
-    } else {
-        ""
-    };
+    let told = on.mends.unwrap_or_default();
     let about = handed::about(&block, &tree);
     let fed = format!("{}{about}{told}{then}", prompt(&block, name));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree

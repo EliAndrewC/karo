@@ -58,6 +58,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -68,6 +72,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
@@ -161,6 +169,7 @@
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
     "rust/gate/crates/lane/src/lane/tests/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
@@ -317,6 +326,10 @@
       "name": "S3284"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3325"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -471,6 +484,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S3284"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3325"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -2219,6 +2236,10 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -2237,6 +2258,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",

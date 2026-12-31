@@ -20,4 +20,6 @@ failing unit tests is a relatively straightforward task?" To end it at once: `ma
   test that fails now and then, or whose title opens on the tests that fail.
 - **Taken**: low effort, by the setting `test-mends-effort`. Low answered as medium did on the five past reds that both settled, and both failed the largest.
 - **Taken**: settings of its own, so that it ends without ending the trial of `builder-model`.
+- **Taken** (S3325, the GM 2026-12-31): a repair, a batch's fix-up among them, whose red steps are lint, lines no test reaches or both and
+  nothing else, by the same settings; it is told when to give the work back. S2876's look counts these too.
 - **Turned down**: a repair whose red is `builder-steps`: 3 of 13 were mended in paperwork alone, and its output does not tell which.

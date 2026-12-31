@@ -5,7 +5,9 @@ use std::path::Path;
 use karo_lane::lane_log::write::{file, Entry};
 use serde_json::json;
 
-use super::{effort, in_tests, repair, EFFORT_KNOB, GIVE_BACK, KNOB};
+use super::{
+    effort, in_tests, lint_or_untested, repair, EFFORT_KNOB, GIVE_BACK, GIVE_BACK_LINT, KNOB,
+};
 use crate::dispatch::model::of;
 use crate::dispatch::run::DISPATCHED;
 use crate::dispatch::stand::{git, repo};
@@ -43,6 +45,29 @@ pub(in crate::dispatch) fn filed(root: &Path, common: &Path, (kind, said): (&str
     let eject =
         json!({"repair": id, "change": e.ejected[0], "branch": "staging", "batch": "check-7"});
     crate::log::append(common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
+    id
+}
+
+// Files a batch's fix-up of the red `unit` that stands open: its batch, its `fixup` line, and its ref at the HEAD of `root`; its id.
+pub(in crate::dispatch) fn fixup(root: &Path, common: &Path, unit: &str) -> String {
+    let base = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
+    let name = "refs/karo/batch/lane-9";
+    git(root, &["update-ref", name, &base]);
+    let e = Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        kind: "fixup".to_owned(),
+        ejected: Vec::new(),
+        batch: "lane-9".to_owned(),
+        why: "fixup".to_owned(),
+        units: vec![unit.to_owned()],
+        attempt: root.join("attempt.log").to_string_lossy().into_owned(),
+    };
+    let id = file(common, "2026-12-03T10:00:00Z", &e).unwrap();
+    let batch = json!({"batch": "lane-9", "changes": [base]});
+    crate::log::append(common, "2026-12-03T10:00:01Z", "batch", &batch).unwrap();
+    let asked = json!({"batch": "lane-9", "n": 1, "repair": id, "base": base, "ref": name, "units": [unit], "carried": [base]});
+    crate::log::append(common, "2026-12-03T10:00:02Z", "fixup", &asked).unwrap();
     id
 }
 
@@ -87,17 +112,17 @@ fn a_repair_of_tests_has_its_first_builder_alone_on_sonnet() {
     let root = t.path();
     let id = filed(root, &common, TESTS_RED);
     // fails with: a clone that does not list the setting
-    assert!(!repair(&common, &[], &id));
+    assert!(repair(&common, &[], &id).is_none());
     assert_eq!(effort(&common), "low");
     set(root, "session");
     assert_eq!(effort(&common), "high");
-    assert!(!repair(&common, &[], &id));
+    assert!(repair(&common, &[], &id).is_none());
     set(root, "sonnet");
-    assert!(repair(&common, &[], &id));
+    assert_eq!(repair(&common, &[], &id), Some(GIVE_BACK));
     let start = of(&common, root, &[], &format!("468 T5 (repair {id})"));
     assert_eq!(
         (start.model, start.arm, start.mends),
-        (Some("sonnet"), None, true)
+        (Some("sonnet"), None, Some(GIVE_BACK))
     );
     let earlier =
         |mv: &str, key: &str, of: String| json!({"event": moves::MOVE, "move": mv, key: of});
@@ -105,14 +130,15 @@ fn a_repair_of_tests_has_its_first_builder_alone_on_sonnet() {
         earlier(DISPATCH, "repair", id.clone()),
         earlier(DISPATCHED, "task", format!("468 T5 (repair {id})")),
     ] {
-        assert!(!repair(&common, &[line.clone()], &id), "{line}");
+        assert!(repair(&common, &[line.clone()], &id).is_none(), "{line}");
     }
     assert!(repair(
         &common,
         &[earlier(DISPATCH, "repair", "r99".to_owned())],
         &id
-    ));
-    assert!(!repair(&common, &[], "r99"));
+    )
+    .is_some());
+    assert!(repair(&common, &[], "r99").is_none());
     // a red promotion's repair, of tests alone too: its builder mends the whole
     let e = Entry {
         feature: String::new(),
@@ -128,10 +154,43 @@ fn a_repair_of_tests_has_its_first_builder_alone_on_sonnet() {
     assert!(karo_queue::builder_queue::repairs::open(&common)
         .iter()
         .any(|r| r.id == whole));
-    assert!(!repair(&common, &[], &whole));
+    assert!(repair(&common, &[], &whole).is_none());
     // the output gone
     std::fs::remove_file(root.join("attempt.log")).unwrap();
-    assert!(!repair(&common, &[], &id));
+    assert!(repair(&common, &[], &id).is_none());
+}
+
+// Catches a fix-up of lint and untested lines left on the session's model, and one of a failed cover run, a test or a row sent to
+// Sonnet.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_red_of_lint_and_untested_lines_alone_is_started_on_sonnet() {
+    let units =
+        |u: &[&str]| lint_or_untested(&u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
+    assert!(units(&["rust/a lint"]));
+    assert!(units(&["rust/a/src/x.rs cover-run"]));
+    assert!(units(&[
+        "rust/a rust/b (+2 more) lint",
+        "rust/a/src/x.rs cover-run"
+    ]));
+    for more in [
+        "rust/a cover-run",
+        "rust/a test",
+        "rust/a format",
+        "hooks x.sh",
+        "first-pass push-checks: lint",
+        "x",
+    ] {
+        assert!(!units(&["rust/a lint", more]), "{more}");
+    }
+    assert!(!units(&[]));
+    let (t, common) = repo("s3325-fixup");
+    let root = t.path();
+    set(root, "sonnet");
+    let id = fixup(root, &common, "rust/a lint");
+    assert_eq!(repair(&common, &[], &id), Some(GIVE_BACK_LINT));
+    let sent = json!({"event": moves::MOVE, "move": DISPATCH, "repair": id});
+    assert!(repair(&common, &[sent], &id).is_none());
 }
 
 // Catches a task filed to mend tests that starts on the session's model, one of other work on Sonnet, and its second builder there.
@@ -149,7 +208,8 @@ fn a_task_filed_to_mend_tests_has_its_first_builder_on_sonnet() {
         );
         std::fs::write(dir.join("S1.md"), text).unwrap();
     };
-    let on = |lines: &[serde_json::Value]| of(&common, tree, lines, "standalone S1").mends;
+    let on =
+        |lines: &[serde_json::Value]| of(&common, tree, lines, "standalone S1").mends.is_some();
     let local = "kind: local/tooling";
     for (title, more, want) in [
         (

@@ -256,11 +256,11 @@ fn owe_in(
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
-    // a red of tests alone is started on Sonnet, its first builder only
+    // a red of tests, or of lint and untested lines, alone is started on Sonnet, its first builder only
     let mends = model::mends::repair(common, &log::read(common), &repair);
     let at = model::mends::effort(common);
-    let on = mends.then_some((model::SONNET, at));
-    let told = if mends { model::mends::GIVE_BACK } else { "" };
+    let on = mends.map(|_| (model::SONNET, at));
+    let told = mends.unwrap_or_default();
     let sent = cmd.as_deref().map_or(Err(None), |c| {
         // while its brief is under way, the tree it makes ready stays outside the builder count until this line is written
         if let Some(t) = turn {
@@ -291,7 +291,7 @@ fn owe_in(
     log::append(common, &now, "owed", &v)?;
     if let Some(b) = &built {
         let mut mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
-        if mends {
+        if mends.is_some() {
             mv[model::FIELD] = json!(model::SONNET);
             mv[effort::FIELD] = json!(at);
         }

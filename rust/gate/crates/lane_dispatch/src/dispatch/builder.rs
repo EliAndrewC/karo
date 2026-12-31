@@ -256,8 +256,16 @@ pub fn send(
     brief_cmd: &str,
     mend: &[String],
 ) -> Result<Built, Option<(PathBuf, Unstarted)>> {
-    send_as(common, env, batch, brief_cmd, None, |block| {
-        prompt(block, (batch, repair), mend)
+    // a red of lint and untested lines alone is started on Sonnet, its first builder only
+    // PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial
+    let told = super::model::mends::repair(common, &log::read(common), repair);
+    let on = told.map(|_| (super::model::SONNET, super::model::mends::effort(common)));
+    send_as(common, env, batch, brief_cmd, on, |block| {
+        format!(
+            "{}{}",
+            prompt(block, (batch, repair), mend),
+            told.unwrap_or_default()
+        )
     })
 }
 
@@ -396,6 +404,7 @@ pub fn owe_with(
     if let Some(t) = &turn {
         t.briefs();
     }
+    let mends = super::model::mends::repair(common, &log::read(common), repair).is_some();
     let sent = send(common, env, (batch, repair), brief_cmd, &items);
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),
@@ -413,7 +422,11 @@ pub fn owe_with(
     let now = karo_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &fields)?;
     if let Some(b) = &built {
-        let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        let mut mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        if mends {
+            mv[super::model::FIELD] = json!(super::model::SONNET);
+            mv[super::effort::FIELD] = json!(b.effort);
+        }
         log::append(common, &now, moves::MOVE, &mv)?;
     }
     Ok(built)

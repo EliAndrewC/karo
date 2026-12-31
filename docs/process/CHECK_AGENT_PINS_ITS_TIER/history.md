@@ -164,3 +164,13 @@
 - **Rejected**: passing over every linked file: one linked from elsewhere is held by no scan, and still owes its row.
 - **Measurements**: `measurements/2026-12-31/s3284-linked-agents/results.md`.
 - **Reopens**: a linked agent running at another effort than its file says.
+
+## A repair of lint findings or untested lines alone starts on Sonnet at low effort (2026-12-31, S3325, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2860, not enough because left by plan: it took only a red in named tests, so a red of lint or coverage alone stayed on
+  the session's model (`builder-model`). **The cause**: `mends::repair` passed over a batch's fix-up, where those reds go.
+- **Taken**: the same settings, `test-mends-model` and `test-mends-effort`, for a repair whose units are lint or untested files alone, at the
+  GM's word (2026-12-31) ahead of a trial; S2876 reads them with the tests'. The first builder alone, told when to give it back.
+- **Rejected**: a setting of its own: the GM asks the same of both, and `session` already ends it.
+- **Rejected**: taking a crate's red `cover-run` line: it is a failed run, a test failing under coverage, not an untested line.
+- **Reopens**: a finding silenced or a test asking less to pass, or a finished repair that costs no less, its second builder counted.

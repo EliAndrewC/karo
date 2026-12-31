@@ -44,7 +44,7 @@ move alone: lower beside something plainly worse is a trade, written with both f
    once and run the same cases again. Then the dearer tier for that place, size or type alone; for everything last.
 4. **Was one thing changed?** Model or effort, never both at once. Name what else moved in those hours (`make trials`).
 5. **Moved ahead of its trial?** Allowed. Its reason says so, and names the task that reads it and at what count of tasks or runs.
-6. **Is it a repair, or work that others wait on?** Weigh it apart: a slip there costs everyone. A builder that mends a red keeps the session's tier, but the first one of a red in tests alone (S2860).
+6. **Is it a repair, or work that others wait on?** Weigh it apart: a slip there costs everyone. A builder that mends a red keeps the session's tier, but the first one of a red in tests alone (S2860), or in lint and untested lines alone (S3325).
 7. **Was it tried before, and under what conditions?** The list below, and `make agent-model`, which shows each agent's last.
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->

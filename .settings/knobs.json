@@ -162,7 +162,7 @@
       "small-on-sonnet"
     ],
     "default": "small-on-sonnet",
-    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count, and for a task its own file marks `mechanical: yes`; those and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at the effort sonnet-builder-effort names. A builder that mends a red, a plain measurement two Sonnet builders stopped on, and a small change or a marked task one builder stopped on are always on the session's",
+    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count, and for a task its own file marks `mechanical: yes`; those and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at the effort sonnet-builder-effort names. A builder that mends a red (but one test-mends-model takes), a plain measurement two Sonnet builders stopped on, and a small change or a marked task one builder stopped on are always on the session's",
     "why": "Plain measurements moved ahead of their trial at the GM's word (S2591, `docs/process/audits/builder-model.md`), and so were the tasks marked mechanical (S2864; S2868 reads them); small changes went to Sonnet on 2026-12-29 after a trial by turns, a finished one costing about half (S2606, `docs/process/audits/small-changes-on-sonnet.md`; S2951 reads the late bugs). To put them back: `measurements-on-sonnet`; to try them by turns again: `small-by-turns`; all of it: `session`.",
     "place": "sheet: model-and-effort"
   },
@@ -172,7 +172,7 @@
       "sonnet"
     ],
     "default": "sonnet",
-    "sets": "the model the lane's runner starts the first builder on whose whole work is to mend failing tests: Sonnet (sonnet), or the session's (session). Such work is a repair whose red is in named tests alone, no change it ejected touching code of their crates, and a task filed by promotion for a test that fails now and then or whose title opens on the tests that fail. It runs at the effort test-mends-effort names; a red that shows broken behavior is given back, and a second builder is on the session's",
+    "sets": "the model the lane's runner starts the first builder on whose whole work is to mend failing tests, lint findings or untested lines: Sonnet (sonnet), or the session's (session). Such work is a repair whose red is in named tests alone, no change it ejected touching code of their crates, a repair (a batch's fix-up among them) whose red steps are lint, coverage's untested lines or both and nothing else, and a task filed by promotion for a test that fails now and then or whose title opens on the tests that fail. It runs at the effort test-mends-effort names; a red that shows broken behavior, or a line whose right answer cannot be told, is given back, and a second builder is on the session's",
     "why": "Moved ahead of its trial at the GM's word (S2860, `docs/process/audits/test-mends-on-sonnet.md`); S2876 reads it after ten builders. To end it at once: `session`.",
     "place": "sheet: model-and-effort"
   },
@@ -185,7 +185,7 @@
       "max"
     ],
     "default": "low",
-    "sets": "the effort the lane's runner starts a Sonnet builder at that mends failing tests (test-mends-model), whatever sonnet-builder-effort and builder-effort say",
+    "sets": "the effort the lane's runner starts a Sonnet builder at that mends failing tests, lint findings or untested lines (test-mends-model), whatever sonnet-builder-effort and builder-effort say",
     "why": "The GM's thought, 2026-12-29, borne out on past repairs: low answered as medium did wherever both were tried (S2860, `docs/process/audits/test-mends-on-sonnet.md`); S2876 reads the live runs.",
     "place": "sheet: model-and-effort"
   },

@@ -688,3 +688,40 @@ fn a_refused_account_briefs_nothing_and_starts_none() {
     assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), Err(None));
     assert!(!marker.exists());
 }
+
+// Catches a fix-up of lint alone started on the session's model, untold of when to give it back, or whose dispatch line does not
+// keep what it ran on.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_fix_up_of_lint_alone_is_started_on_sonnet_and_its_dispatch_line_keeps_it() {
+    use crate::dispatch::model::mends::tests::{fixup, set as list};
+    let (t, common, _) = repo("s3325-fixup-launch");
+    list(t.path(), "sonnet");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let id = fixup(t.path(), &common, "rust/a lint");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("claude");
+    stand::script(&stub, "#!/bin/sh\necho \"given $*: $(cat)\"\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let built = owe(
+        &common,
+        &env,
+        ("lane-9", &id),
+        &block_of(&tree),
+        "lane: red",
+    )
+    .unwrap()
+    .unwrap();
+    stand::end(built.sent.pid);
+    let said = std::fs::read_to_string(&built.sent.log).unwrap();
+    assert!(said.contains(" --effort high --model sonnet"), "{said}");
+    let held = said.contains("READ AS ONE OF LINT AND UNTESTED LINES");
+    assert!(held, "{said}");
+    let mv = log::read(&common).to_vec().pop().unwrap();
+    assert_eq!(
+        (&mv["model"], &mv["effort"]),
+        (&json!("sonnet"), &json!("high"))
+    );
+}
