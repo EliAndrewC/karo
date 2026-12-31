@@ -81,3 +81,12 @@
 - **Taken**: the container's setup installs what the project worked in lists, by that project's own installers.
 - **Rejected**: the `modal-*` make targets deleted here at once: the map project takes them from the running build and has none of its own yet (S3273).
 - **Reopens**: a landing of the map project whose first pass did not ask its two gates, 1 at a look.
+
+## The main checkout is asked of the resolver, never written into the code (2026-12-31, S3293, `one_project_counted`)
+
+- **Weighed**: a first attempt at removing these lines. F532.T12 counted such places and mended none; S3020 mends the count's root, which left `/karo` unseen. **The cause**: the tools were written for one project, so they name its path as if it were always there.
+- **Taken**: `karo_text::layout::checkout`: the repository of `KARO_GUARD_TREE` or of the working directory, else the told path, else the checkout the running build serves. The projects' trees are read from `projects.toml`.
+- **Rejected**: the factory's row of `projects.toml` as every default: another project's run would look in karo's checkout, the fault named.
+- **Rejected**: `/home/eli/l7r` taken from settings in `ttt/page.rs`: it is the GM's machine, one value for every project.
+- **Measurements**: `measurements/2026-12-31/S3293-karo-written-out/results.md`.
+- **Reopens**: `count.sh written` above 0, or a guard that finds no main checkout.

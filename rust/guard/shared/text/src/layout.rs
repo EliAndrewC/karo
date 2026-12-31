@@ -220,6 +220,39 @@ impl Layout {
     }
 }
 
+// The file of a kept tools build that holds the path of the main checkout it serves (`karo_base::kept_tree`).
+pub const MARK: &str = "main-checkout";
+
+// The main checkout that the running program's kept tools build serves; None for a program that stands in no kept build.
+#[must_use]
+pub fn served_checkout() -> Option<PathBuf> {
+    served_from(&std::env::current_exe().ok()?)
+}
+
+fn served_from(exe: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(exe.parent()?.join(MARK)).ok()?;
+    Some(PathBuf::from(text.trim_end()))
+}
+
+// The main checkout of the project a program works in, where no hook or recipe named it outright: that of the repository holding
+// `told` (the caller's `KARO_GUARD_TREE`), else holding the working directory. With no repository there: `told`, else the checkout
+// the running build serves, else the working directory. No path is written here, so another project's run never looks in the tools'.
+// PROCESS: MAP_DECISIONS_MARKED_APART.one_project_counted
+#[must_use]
+pub fn checkout(told: Option<&str>) -> PathBuf {
+    let told = told.map(PathBuf::from);
+    let here = std::env::current_dir().ok();
+    told.as_deref()
+        .or(here.as_deref())
+        .and_then(|p| Layout::project_of(p).or_else(|| Layout::of(p)))
+        .filter(|l| l.common().is_dir())
+        .map(|l| l.main_checkout())
+        .or(told)
+        .or_else(served_checkout)
+        .or(here)
+        .unwrap_or_default()
+}
+
 // The git common directory of the tree holding `path`, from the files alone: the nearest `.git` above the path's real form. A
 // directory is the answer. A file names its git directory (`gitdir:`, relative to the file or absolute), whose `commondir`
 // (relative to it, `../..`) names the common one, or, with no `commondir`, is the answer. None where no `.git` stands above, or a

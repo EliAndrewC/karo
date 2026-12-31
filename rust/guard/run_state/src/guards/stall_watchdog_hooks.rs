@@ -52,8 +52,10 @@ impl Config {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300.0),
             passes: set("STALL_PASSES").and_then(|v| v.parse().ok()),
-            tree: set("KARO_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/karo"), karo_base::kept_tree::files),
+            tree: karo_base::kept_tree::files(
+                set("KARO_GUARD_TREE")
+                    .map_or_else(|| karo_text::layout::checkout(None), PathBuf::from),
+            ),
             exe: std::env::current_exe().unwrap_or_default(),
             bash: "bash",
             off: set("KARO_SELF_CHECK").is_some(),

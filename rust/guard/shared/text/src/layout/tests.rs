@@ -435,3 +435,25 @@ fn the_project_is_the_one_around_a_scratch_repository() {
     std::fs::create_dir_all(apart.join(".git")).unwrap();
     assert_eq!(Layout::project_of(&apart), None);
 }
+
+// Catches another project's run sent to the tools' checkout: the answer is the repository's own, and with none, what was told.
+// Asserts MAP_DECISIONS_MARKED_APART.one_project_counted.
+#[test]
+fn the_checkout_is_that_of_the_repository_told_and_no_path_written_in_the_code() {
+    let t = TempDir::new("layout-checkout");
+    let root = t.path().canonicalize().unwrap();
+    let other = root.join("other");
+    std::fs::create_dir_all(other.join(".git")).unwrap();
+    let text = |p: &Path| p.to_str().unwrap().to_owned();
+    assert_eq!(checkout(Some(&text(&other))), other);
+    let bare = root.join("bare");
+    assert_eq!(checkout(Some(&text(&bare))), bare);
+    let here = Layout::project_of(Path::new(env!("CARGO_MANIFEST_DIR"))).map(|l| l.main_checkout());
+    assert!(here.is_none_or(|h| checkout(None) == h));
+    std::fs::write(root.join(MARK), "/served\n").unwrap();
+    assert_eq!(
+        served_from(&root.join("karo-guard")),
+        Some(PathBuf::from("/served"))
+    );
+    assert_eq!(served_from(&other.join("karo-guard")), None);
+}

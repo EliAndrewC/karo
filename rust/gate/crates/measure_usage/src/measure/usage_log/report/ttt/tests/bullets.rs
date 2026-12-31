@@ -631,6 +631,12 @@ fn each_step_has_a_turn_a_name_and_the_turns_add_up() {
     assert_eq!(ids_of("S1,S2"), ["S1", "S2"]);
     let whole = page::link(Path::new("/karo/.git/a.html"));
     assert_eq!(whole, "file:///home/eli/l7r/karo/.git/a.html");
+    let other = page::link(Path::new("/diagram/.git/a.html"));
+    assert_eq!(other, "file:///home/eli/l7r/diagram/.git/a.html");
+    assert_eq!(
+        page::link(Path::new("/elsewhere/a.html")),
+        "file:///elsewhere/a.html"
+    );
     // the first step stands with the next where no turn began in it
     assert_eq!(by_turn(vec![0, 2, 0, 1], |n| *n), [vec![0, 2, 0], vec![1]]);
     // every step that a make's own code names

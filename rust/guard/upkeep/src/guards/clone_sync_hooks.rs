@@ -398,7 +398,7 @@ fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<A
         return vec![Answer::Refuse(format!(
             "BLOCKED: the mirror {m} is carrying a commit GitHub main does not have ({last}), so this clone cannot be judged against it - and \
 `sync-in` will NOT fix it: it reports success.\n\
-That is a STRAY COMMIT in main's tree, almost always a bare `cd /karo` that leaked into the next command (docs/process/worktrees.md, \
+That is a STRAY COMMIT in main's tree, almost always a bare `cd {m}` that leaked into the next command (docs/process/worktrees.md, \
 'Name the tree in the command').\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \

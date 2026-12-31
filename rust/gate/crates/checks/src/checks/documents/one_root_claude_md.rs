@@ -9,17 +9,24 @@
 
 use std::path::{Path, PathBuf};
 
+use karo_project::projects::Projects;
 use karo_text::layout::{Layout, WORKTREES};
 
 use super::super::rust_tooling::fnmatches;
 use super::read;
 
-// The checkout that a tree with no `.git` above it, such as a scratch copy of the files, is checked as.
-const CHECKOUT: &str = "/karo";
+// The checkout that a tree with no `.git` above it, such as a scratch copy of the files, is checked as: the path the tree's list of
+// projects gives the tools' own, else the tree itself.
+fn listed_checkout(at: &Path) -> PathBuf {
+    Projects::of_tree(at)
+        .ok()
+        .and_then(|p| p.worked().first().map(|p| p.path.clone()))
+        .unwrap_or_else(|| at.to_path_buf())
+}
 
 // The checkout's own layout, its coordinator's tree at `.worktrees/coordinator`, the registry not read.
-fn checkout_layout() -> Layout {
-    let checkout = Path::new(CHECKOUT);
+fn checkout_layout(at: &Path) -> Layout {
+    let checkout = listed_checkout(at);
     Layout::moving_in(
         &checkout.join(".git"),
         &checkout.join(WORKTREES).join("coordinator"),
@@ -28,7 +35,7 @@ fn checkout_layout() -> Layout {
 
 // The layout of the tree at `at`, else the checkout's.
 fn layout_at(at: &Path) -> Layout {
-    Layout::of(at).unwrap_or_else(checkout_layout)
+    Layout::of(at).unwrap_or_else(|| checkout_layout(at))
 }
 
 // The copies of the ROOT file a session must not load twice - the coordinator's tree's and a builder's tree's - and the files it
@@ -95,7 +102,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     if !crate::checks::tools_tree(root) {
         return bad;
     }
-    let checkout = problems(&excludes, &checkout_layout());
+    let checkout = problems(&excludes, &checkout_layout(root));
     let more: Vec<String> = checkout.into_iter().filter(|c| !bad.contains(c)).collect();
     bad.extend(more);
     bad
@@ -155,8 +162,11 @@ mod tests {
     fn a_seeded_exclusion_is_caught() {
         assert_eq!(excludes("{}"), Vec::<String>::new());
         assert_eq!(excludes("not json"), Vec::<String>::new());
-        // a path with no `.git` above it is checked as the checkout `/karo`
-        let checkout = layout_at(Path::new("/nonexistent-463-t042"));
+        // a tree is checked as the checkout its list of projects names; with no list and no `.git` above it, as itself
+        let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        let checkout = checkout_layout(&top);
+        let bare = Path::new("/nonexistent-463-t042");
+        assert_eq!(layout_at(bare).main_checkout(), bare);
         let real = excludes(r#"{"claudeMdExcludes": ["/karo/.worktrees/*/CLAUDE.md"]}"#);
         assert_eq!(problems(&real, &checkout), Vec::<String>::new());
         assert_eq!(problems(&[], &checkout), ["a tree's root CLAUDE.md loads beside the checkout's - add \"/karo/.worktrees/*/CLAUDE.md\" to claudeMdExcludes in .claude/settings.json"]);

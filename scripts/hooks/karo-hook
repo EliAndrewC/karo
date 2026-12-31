@@ -49,7 +49,14 @@
 # (F451/measurements/2026-11-27/hook-floor/t456-launcher.txt). `bash` by PATH, as the setup line runs its script: dash's PATH search is
 # a few stats and no fork, and no fixed path is assumed (here /bin/bash and /usr/bin/bash are one file, but a container need not be).
 # The choice still asks the exec bit, so a copy not executable is passed over as before.
-d=${0%/*} m=${CLONE_MAIN:-/karo} t=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
+d=${0%/*}
+# m: the main checkout, that of the repository this file stands in: a worktree's `.git` file names it, no process started
+m=${CLONE_MAIN:-}
+if [ -z "$m" ]; then
+  m=${d%/scripts/hooks}
+  if [ -f "$m/.git" ]; then read -r _ m < "$m/.git"; m=${m%/.git/worktrees/*}; fi
+fi
+t=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
 # k: the kept copy, where it may be used. No process, on every hook call
 serves() { # <kept build>: it has scripts, of the tools' own tree, for this main checkout
   [ -x "$1/scripts/hooks/karo-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \

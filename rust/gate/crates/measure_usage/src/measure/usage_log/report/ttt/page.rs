@@ -121,8 +121,19 @@ pub fn html(text: &str, look: &Look) -> String {
     out + "</body>\n</html>\n"
 }
 
-// Where the project's folder stands on the GM's own machine, whose browser opens the page, and where it stands here.
-const HOST: (&str, &str) = ("/karo/", "/home/eli/l7r/karo/");
+// Where the folder that holds the projects stands on the GM's own machine, whose browser opens the page.
+const HOST: &str = "/home/eli/l7r";
+
+// `at` as the GM's machine names it, where it stands in a listed project.
+fn on_host(at: &Path) -> Option<String> {
+    let tools =
+        karo_text::layout::served_checkout().unwrap_or_else(|| karo_text::layout::checkout(None));
+    let projects = karo_project::projects::Projects::of_tree(&tools).ok()?;
+    let (project, named) = projects.find(at)?;
+    let folder = project.folder.file_name()?.to_string_lossy();
+    let rest = named.strip_prefix(&project.path).ok()?;
+    Some(format!("{HOST}/{folder}/{}", rest.display()))
+}
 
 // The name of the page of the stretch `from` to `to`.
 pub fn name((from, to): (&str, &str)) -> String {
@@ -131,11 +142,11 @@ pub fn name((from, to): (&str, &str)) -> String {
 
 // The page `at` as the GM opens it.
 pub fn link(at: &Path) -> String {
-    let at = at.display().to_string();
-    let host = at
-        .strip_prefix(HOST.0)
-        .map(|rest| format!("{}{rest}", HOST.1));
-    format!("file://{}", host.unwrap_or(at))
+    let host = on_host(at);
+    format!(
+        "file://{}",
+        host.unwrap_or_else(|| at.display().to_string())
+    )
 }
 
 // The folders that the pages asked for in the tree `root` stand in, where a new one goes first: of a builder's tree its task's scratch, then the

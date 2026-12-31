@@ -146,6 +146,13 @@ impl Projects {
         &self.all
     }
 
+    // Every place that is a project's: the shared folder and each project's path.
+    #[must_use]
+    pub fn places(&self) -> Vec<PathBuf> {
+        let paths = self.all.iter().map(|p| p.path.clone());
+        std::iter::once(self.shared.clone()).chain(paths).collect()
+    }
+
     // The projects worked: the tools' own, then the other one where one is named.
     #[must_use]
     pub fn worked(&self) -> Vec<&Project> {

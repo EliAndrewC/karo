@@ -268,13 +268,13 @@ fresh-tally:      ## [performance] seeds nobody has used: the failed share poole
 guard:           ## [static] {internal} refuse to run in main's tree - main is the integration point, never a workspace
 	@top=$$(git rev-parse --show-toplevel 2>/dev/null); \
 	[ -n "$$top" ] && [ "$$KARO_ALLOW_MAIN" != 1 ] || exit 0; \
-	: "MAIN IS THE RESOLVER'S MAIN-CHECKOUT (463 T069, plan D2; the old shape's arms - a tree holding .clones/ is main, a path under .clones/ never is - removed by 476 T54, step 11; asked alone since 476 T96: it waited on layout shape answering layout, the old shape's distinction, so an unanswered shape - the command dropped - left main empty and refused nothing): asked unbuilt as builder-done asks it; no answer (no binary: a fixture's stub, a tree not yet built) refuses nothing, and /karo always has develop's shared tools build (KARO_GATE_TOOLS)"; \
+	: "MAIN IS THE RESOLVER'S MAIN-CHECKOUT (463 T069, plan D2; the old shape's arms - a tree holding .clones/ is main, a path under .clones/ never is - removed by 476 T54, step 11; asked alone since 476 T96: it waited on layout shape answering layout, the old shape's distinction, so an unanswered shape - the command dropped - left main empty and refused nothing): asked unbuilt as builder-done asks it; no answer (no binary: a fixture's stub, a tree not yet built) refuses nothing, and the main checkout always has develop's shared tools build (KARO_GATE_TOOLS)"; \
 	g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; \
 	main=$$(KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 "$$g" layout main-checkout 2>/dev/null); \
 	if [ "$$top" = "$$main" ]; then \
 	    echo "ERROR: this ran from the MAIN tree ($$top). Main is the integration point, never a workspace."; \
 	    echo "Check docs/instructions/main-session.md, section 'Worktrees' (reload it if it has fallen out of your context"; \
-	    echo "window): work in your tree under /karo/.worktrees/<role> - the coordinator's, or the pool tree your"; \
+	    echo "window): work in your tree under $$main/.worktrees/<role> - the coordinator's, or the pool tree your"; \
 	    echo "brief names - and run this same command there. (GM override: KARO_ALLOW_MAIN=1)"; \
 	    exit 1; \
 	fi

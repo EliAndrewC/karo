@@ -114,7 +114,7 @@ impl Session {
                 // no work tree: the tree the guard runs from (`karo_text::env`: a test reads its own environment, never the tree that a
                 // session exports)
                 None => karo_text::env::opt("KARO_GUARD_TREE")
-                    .map_or_else(|| PathBuf::from("/karo"), PathBuf::from),
+                    .map_or_else(|| karo_text::layout::checkout(None), PathBuf::from),
             }
         })
     }

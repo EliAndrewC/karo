@@ -59,10 +59,16 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
 // of a session clone (`/karo/.clones/<name>`), which older recorded runs name.
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
-        r#"(?:/tmp/|/karo/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
+        r#"(?:/tmp/|{}/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
+        main_pattern(),
         fancy_regex::escape(karo_text::layout::CLONES)
     ))
 });
+// The main checkout as a pattern: the recorded runs a trial reads are those of the project it is run in.
+fn main_pattern() -> String {
+    let main = karo_text::layout::checkout(None).display().to_string();
+    fancy_regex::escape(&main).into_owned()
+}
 static REFLOG: LazyLock<Regex> = LazyLock::new(|| compiled(r"@\{(\d+)\}"));
 
 // Where a trial looks and what it starts.

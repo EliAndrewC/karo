@@ -414,7 +414,7 @@ echo "==> verifying"
 if check_all; then
     echo
     echo "dev environment ready. Next: make quick"
-    echo "(from your tree under /karo/.worktrees/, never main; \`make map\` first in a fresh tree so"
+    echo "(from your tree under the main checkout's .worktrees/, never main; \`make map\` first in a fresh tree so"
     echo "the reference hamlet has a render for the pool-artifact tests to check)"
 else
     echo

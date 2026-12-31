@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 
 // The file of a kept build that says its scripts passed their check. It holds the path of the main checkout they serve.
-pub const MARK: &str = "main-checkout";
+pub use karo_text::layout::MARK;
 
 // The tree whose files are read for a guard started for `tree`.
 // PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop

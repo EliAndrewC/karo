@@ -182,3 +182,15 @@ fn this_repository_s_own_list_holds_the_tools() {
     let tools = projects.worked()[0];
     assert!(projects.same(&tools.path, &tools.folder));
 }
+
+// Catches a project left out of the places a guard takes for project trees.
+// Asserts NO_MACHINE_PATH_IN_CODE.no_machine_constant.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn every_listed_path_and_the_shared_folder_are_places() {
+    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let projects = Projects::of_tree(&top).unwrap();
+    let places = projects.places();
+    assert_eq!(places.len(), projects.all().len() + 1);
+    assert!(projects.all().iter().all(|p| places.contains(&p.path)));
+}

@@ -96,7 +96,10 @@ impl Paths {
             projects: under("STALL_PROJECTS_DIR", ".claude/projects"),
             state: under("STALL_STATE_DIR", ".claude/stall-watchdog"),
             clones: set("STALL_CLONES_MAP").map(PathBuf::from),
-            mirror: or("STALL_MIRROR", "/karo"),
+            mirror: set("STALL_MIRROR").map_or_else(
+                || karo_text::layout::checkout(set("KARO_GUARD_TREE").as_deref()),
+                PathBuf::from,
+            ),
             proc: or("STALL_PROC", "/proc"),
             tmux: set("STALL_TMUX")
                 .unwrap_or_else(|| "tmux".to_owned())

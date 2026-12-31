@@ -410,13 +410,29 @@ fn asked_at_hand_in(file: &str) -> bool {
 // A guard file by its name alone, wherever it stands.
 pub(crate) use karo_paths::guard_files::named;
 
-// The project's trees: the checkout with the trees nested in it, and the karo mount. `CLONE_MAIN` adds a test's own
-// world.
-const TREES: [&str; 2] = ["/karo", "/host-l7r-repo"];
+// The projects' trees: each listed project's checkout with the trees nested in it, the shared folder that holds them all, and the
+// main checkout (a test's own by `CLONE_MAIN`), which stands alone where the list cannot be read.
+fn project_trees() -> Vec<String> {
+    let main = main_checkout();
+    let tools = karo_text::layout::served_checkout().unwrap_or_else(|| PathBuf::from(&main));
+    let listed = karo_project::projects::Projects::of_tree(&tools)
+        .map(|p| p.places())
+        .unwrap_or_default();
+    listed
+        .iter()
+        .map(|p| p.display().to_string())
+        .chain([main])
+        .collect()
+}
 
-// The main checkout, or a test's own.
+// The main checkout, or a test's own (`CLONE_MAIN`).
 pub(crate) fn main_checkout() -> String {
-    karo_text::env::opt("CLONE_MAIN").unwrap_or_else(|| TREES[0].to_owned())
+    karo_text::env::opt("CLONE_MAIN").unwrap_or_else(|| {
+        let told = karo_text::env::opt("KARO_GUARD_TREE");
+        karo_text::layout::checkout(told.as_deref())
+            .display()
+            .to_string()
+    })
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.scratch_free
@@ -440,10 +456,9 @@ pub(crate) fn scratch(file: &str) -> bool {
         .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .filter(|t| t.as_path() != Path::new("/") && !Path::new(&home).starts_with(t));
-    let trees: Vec<PathBuf> = TREES
-        .iter()
-        .map(|t| (*t).to_owned())
-        .chain(karo_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
+    let trees: Vec<PathBuf> = project_trees()
+        .into_iter()
+        .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .collect();
     let kept = real.ancestors().find(|a| a.ends_with(".git/karo-tmp-kept"));

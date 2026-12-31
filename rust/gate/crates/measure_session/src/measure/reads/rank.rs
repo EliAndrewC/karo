@@ -46,8 +46,13 @@ use crate::measure::events::re;
 use crate::measure::reply;
 use crate::Reply;
 
-static TREE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^/karo/(?:\.worktrees/[^/]+/|\.clones/[^/]+/)?"));
+static TREE: LazyLock<Regex> = LazyLock::new(|| {
+    let main = karo_text::layout::checkout(None).display().to_string();
+    re(&format!(
+        r"^{}/(?:\.worktrees/[^/]+/|\.clones/[^/]+/)?",
+        fancy_regex::escape(&main)
+    ))
+});
 static MDPATH: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:(?<=\s)|(?<=^)|(?<=['"=<]))([\w./@+-]*[\w-]\.md)\b"#));
 static READERS: LazyLock<Regex> =

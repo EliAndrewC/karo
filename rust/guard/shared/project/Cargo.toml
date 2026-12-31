@@ -12,6 +12,7 @@ publish = false
 reads = [".settings/project/", "scripts/gates/", "scripts/git-hooks/post-checkout", "scripts/hooks/lib/", "scripts/hooks/karo-guard.sh", ".settings/split/elsewhere.json", "rust/names-in-tests.toml"]
 readers = [
   "projects::tests::this_repository_s_own_list_holds_the_tools",
+  "projects::tests::every_listed_path_and_the_shared_folder_are_places",
   "build::tests::this_repository_s_own_file_knows_every_file_it_holds",
   "builds::tests::",
   "here",

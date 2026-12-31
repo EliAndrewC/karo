@@ -13,8 +13,8 @@ use serde_json::{json, Value};
 
 use super::fair;
 use super::{
-    at, bundle_root, compiled, newest, outside_paths, read, records_of, text_of, Run, Trial, Words,
-    REFLOG, SONNET,
+    at, bundle_root, compiled, main_pattern, newest, outside_paths, read, records_of, text_of, Run,
+    Trial, Words, REFLOG, SONNET,
 };
 use crate::measure::text_err;
 use crate::plan::pretty;
@@ -23,11 +23,11 @@ const SNAP_SUFFIXES: [&str; 5] = [".json", ".svg", ".png", ".html", ".notes.md"]
 const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
-// A tree a recorded run names: a session clone, `/karo/.clones/<name>`, or a worktree, `/karo/.worktrees/<role>`. The recorded text
-// names the real machine's paths, so `/karo` stays literal.
+// A tree a recorded run names: a session clone, `<checkout>/.clones/<name>`, or a worktree, `<checkout>/.worktrees/<role>`.
 static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
-        r"/karo/({}|{})/([\w-]+)",
+        r"{}/({}|{})/([\w-]+)",
+        main_pattern(),
         fancy_regex::escape(CLONES),
         fancy_regex::escape(WORKTREES)
     ))
@@ -38,19 +38,21 @@ static CHECKOUT: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
 // A dispatch recorded before 2026-12-25 names the map data under `karo/`.
 static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
-    compiled(karo_project::pattern(
-        r"(?<![\w.-])/karo(?=/(?:\.claude|specs|scripts|docs|{folders.facts}|karo|{folders.data}|{folders.made}|tests|dev)\b)",
-    ))
+    let below = karo_project::pattern(
+        r"(?=/(?:\.claude|specs|scripts|docs|{folders.facts}|karo|{folders.data}|{folders.made}|tests|dev)\b)",
+    );
+    compiled(&format!(r"(?<![\w.-]){}{below}", main_pattern()))
 });
 // Every root in a dispatch that the case's own clone stands in for: a session clone, a worktree, and the main checkout where its git
 // directory follows.
 static ANY_CLONE: LazyLock<Regex> =
-    LazyLock::new(|| compiled(&format!(r"{}|/karo(?=/\.git/)", any_tree())));
+    LazyLock::new(|| compiled(&format!(r"{}|{}(?=/\.git/)", any_tree(), main_pattern())));
 
-// The pattern of a session clone, `/karo/.clones/<name>`, or a worktree, `/karo/.worktrees/<role>`.
+// The pattern of a session clone or a worktree.
 fn any_tree() -> String {
     format!(
-        r"/karo/(?:{}|{})/[\w-]+",
+        r"{}/(?:{}|{})/[\w-]+",
+        main_pattern(),
         fancy_regex::escape(CLONES),
         fancy_regex::escape(WORKTREES)
     )
@@ -59,7 +61,8 @@ fn any_tree() -> String {
 // The pattern of `unit`'s review snapshot (`unit` a regex), in a session clone's git directory or the main checkout's.
 fn snapshot_of(unit: &str) -> String {
     format!(
-        r"/karo/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
+        r"{}/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
+        main_pattern(),
         fancy_regex::escape(CLONES)
     )
 }

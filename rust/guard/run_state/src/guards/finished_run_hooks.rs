@@ -61,8 +61,10 @@ impl Ctx {
             },
             // `karo_text::env`, where a test sets its own: a test of the real process table must run its own tree's
             // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
-            tree: karo_text::env::opt("KARO_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/karo"), karo_base::kept_tree::files),
+            tree: karo_base::kept_tree::files(
+                karo_text::env::opt("KARO_GUARD_TREE")
+                    .map_or_else(|| karo_text::layout::checkout(None), PathBuf::from),
+            ),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),

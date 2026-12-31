@@ -52,7 +52,7 @@ pub(crate) struct Config {
     pub cargo: PathBuf,
     // Where the session clones are (`/karo/.clones`): a clone's build directory is never removed whole.
     pub clones: PathBuf,
-    // The mirror (`/karo`), whose build directory holds the guard hook's kept binary, never removed whole.
+    // The mirror (the main checkout), whose build directory holds the guard hook's kept binary, never removed whole.
     pub mirror: PathBuf,
     // Claude Code's registry of running sessions (`~/.claude/sessions`), read so a live session's scratch is never swept.
     pub sessions: PathBuf,
@@ -138,7 +138,10 @@ impl Config {
         let cache_hours = knob("KARO_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
         // the main checkout alone: its own trees in the develop branch layout, `<mirror>/.worktrees`, are asked of the layout
         // resolver where a sweep reads them
-        let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base("/karo"), PathBuf::from);
+        let main = karo_text::layout::checkout(set("KARO_GUARD_TREE").as_deref())
+            .display()
+            .to_string();
+        let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base(&main), PathBuf::from);
         Self {
             root: set("SCRATCH_SWEEP_ROOT")
                 .map_or_else(|| base(&format!("/tmp/claude-{uid}")), PathBuf::from),
@@ -147,7 +150,7 @@ impl Config {
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| builds::or_nowhere(&home), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
-                || base("/karo").join(karo_text::layout::CLONES),
+                || base(&main).join(karo_text::layout::CLONES),
                 PathBuf::from,
             ),
             mirror,

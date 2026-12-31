@@ -933,3 +933,12 @@ fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
         assert_eq!(read_context(gone), None);
     }
 }
+
+// Catches another project's checkout taken for scratch ground, or the main checkout read as the tools' whatever a hook told.
+#[test]
+fn every_listed_project_is_a_project_tree_and_the_main_checkout_is_the_told_one() {
+    let trees = super::project_trees();
+    assert!(trees.iter().any(|t| t == "/diagram"), "{trees:?}");
+    karo_text::env::set("KARO_GUARD_TREE", "/nowhere/told");
+    assert_eq!(super::main_checkout(), "/nowhere/told");
+}
