@@ -64,6 +64,14 @@ four crates, before its change and after, and waited 35 minutes on the builds, a
 - A report of a task of 5 minutes 20 listed the document size check, the cited rules and the formatting one after another, and `make decide`
   asked four times. It did not say what could go together; the GM asked. Question 13 would have caught both.
 
+# Cases of questions 2 and 7, moved here to make room (2026-12-30, S2680)
+
+- Plan reviews were said to cost 10 to 14 hours a day, in one figure that did not say what waited. Most of it was two commands and not the
+  reviews. A builder sat waiting for a review about a minute each time. And until the GM asked, on 2026-11-25, builders waited out each plan
+  review before they began. Question 2 would have caught that figure, before a change was proposed on it; and that wait.
+- Building before a review came back was worth it, as 5 of 69 blocked reviews undid any work. Starting a fix before the fault was shown was
+  not: the first idea of the fault was wrong in 8 of 42. Question 7 would have caught the second, which was measured and not taken up.
+
 # Question 13, tried on one run
 
 On paper, 2026-12-29 (S2907), on the run it came from: the first tier's steps as `scripts/make/builder-checks.mk` starts them.

@@ -62,10 +62,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   step, and whether the step could start sooner or run beside it.
 - **DEEPER WHEN**: it runs beside the work, or was not measured. Then name what else it saves (memory, processor time, tokens) and how
   much. If it saves none of these, the work is not done. Or it could start sooner or run beside: weigh that first, by question 7.
-- **What happened**: plan reviews were said to cost 10 to 14 hours a day, in one figure that did not say what waited. Most of it was two
-  commands and not the reviews. A builder sat waiting for a review about a minute each time. And until the GM asked, on 2026-11-25,
-  builders waited out each plan review before they began.
-- **It would have caught**: that figure, before a change was proposed on it; and that wait.
+- **What happened**: its cases stand in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-036, RN-037, RN-040, RN-090, RN-122, RN-243; the performance checklist's first question. Answers RN-122. Answers RN-124.
   Answers RN-243.
 
@@ -141,16 +138,15 @@ another step, at another time, or under another name.
 - **DEEPER WHEN**: a kept result depends on something that would not be noticed, or the early work would be thrown away more than one
   time in ten (GUESS). For the first, write a test in which that thing changes, or do not keep the result. For the second, set the
   minutes thrown away against those saved.
-- **What happened**: building before a review came back was worth it, as 5 of 69 blocked reviews undid any work. Starting a fix before
-  the fault was shown was not: the first idea of the fault was wrong in 8 of 42.
-- **It would have caught**: the second, which was measured and not taken up.
+- **What happened**: its cases stand in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet. Answers RN-082. Answers RN-124.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart, TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out -->
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.deeper_for_a_listed_reason -->
 
 ## 8. Did the whole get faster?
 
-- **SETTLED BY**: one of three. **A small change is counted, not timed**: under ten lines of code (the larger of those added and those
+- **SETTLED BY**: one of four. **A small change is counted, not timed**: under ten lines of code (the larger of those added and those
   taken out; tests, comments and blank lines apart), where a count on the old code and the new, by its own test or a counter, shows whole
   pieces of work gone (programs started, files read, listings, builds) and question 6 found nothing that does more. Give the two counts and
   write `not timed`: no old program is built or run against the new, and what question 5 expected stays a guess.
@@ -166,6 +162,8 @@ another step, at another time, or under another name.
   its instructions, old and new, on the builds there are (`make callgrind`), or run the debug build of both sides.
   Past 10 minutes of waiting (GUESS) on all of the task's trials, over all its builders, their builds, processor seconds and callgrind runs too, or where only clock time would tell and the load (`/proc/loadavg`) is above the
   cores (`nproc`), leave it: write `not timed: <the load, or the minutes>` and give the figure to the change's `looks` trigger or to a task of its own.
+  **What works only once it stands on `develop`** (promotion, the runner or the built tool runs it), where no count above settles it: write
+  `not shown yet: <what runs it there>`, the figure before, and the look that will read the one after (the change's `looks` trigger, or a task). Go no deeper.
 - **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less came than
   question 5 expected. Then find what the time went to, in this order. First each part of what was asked for, against the words: one never
   built is built, or filed. Then each part's count: one built and not at work is a bug, mended or filed. Only with both whole was the

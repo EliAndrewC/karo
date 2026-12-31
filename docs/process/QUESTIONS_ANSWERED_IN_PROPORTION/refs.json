@@ -90,6 +90,10 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
     },
     {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.deeper_for_a_listed_reason -->"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
@@ -284,6 +288,7 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/overhaul.md",
     "docs/process/question-lists/shapes.md",
+    "docs/process/question-lists/speed-ups.md",
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
@@ -352,6 +357,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1839"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1847"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -484,6 +493,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S3061"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3085"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -723,6 +736,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S1092"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S1344"
     },
     {
@@ -776,6 +793,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2229"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2680"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
@@ -1474,6 +1495,10 @@
     {
       "file": "docs/process/question-lists/shapes.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.deeper_for_a_listed_reason"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",

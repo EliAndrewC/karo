@@ -131,3 +131,15 @@
 - **Rejected**: a row in each type's list, as in S1783; and the question written into the open tasks: the review rules on `Aim 4` without it.
 - **Rejected**: a tool that refuses an answer with no example: it could only count words.
 - **Reopens**: the GM says again that a number of ours was followed past its use, though question 4 was answered.
+
+## A speed-up that works only on `develop` is answered `not shown yet` (2026-12-30, S2680, `deeper_for_a_listed_reason`)
+
+- **Weighed**: a first attempt at this trouble; S1092's trial found it. Question 8 of `speed-ups.md` went deeper and changed nothing in 8 of 17
+  tasks, past the bar of 5. **The cause**: its cheap look had no answer for a gain that nothing in a builder's tree can show, so 7 of the 8 went on
+  to look for what was not there yet.
+- **Taken**: a fourth way to settle it: `not shown yet`, with what runs it on `develop`, the figure before and the look that will read the one
+  after. Read against the 8 answers, it settles those 7; the eighth, S1847, timed its change and is not of this kind.
+- **Taken**: only where no count settles it, so that it is no way round the count, which came after the trial (S3085).
+- **Rejected**: the question left out for such a change: nobody would then name who reads the gain.
+- **Rejected**: the same line on question 6 of `measurements.md`: that list went deeper for nothing in 5 of 103 answers, in all its questions.
+- **Reopens**: `not shown yet` written where a count could be had in the tree, or with no look that reads it.
