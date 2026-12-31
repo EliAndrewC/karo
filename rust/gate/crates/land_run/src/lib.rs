@@ -545,7 +545,7 @@ impl Land {
     // code. The line the landing prints, "" for none.
     fn fresh_block_after(&self, engine: bool, counter: bool) -> Result<String, String> {
         if engine && counter {
-            return Ok("land: the delta is counter-only (feature 446): no fresh block owed - a counter block changes no map".to_owned());
+            return Ok(karo_project::text("land: {landing-run.counter-only}").to_owned());
         }
         // no cohort is owed while the port switch stands at rust-only
         if engine && self.port()? == "rust-only" {
@@ -553,7 +553,12 @@ impl Land {
         }
         if engine {
             let log = self.start_fresh_block()?;
-            return Ok(format!("land: the cohort's fresh block started after the push - a rate, never a refusal; its log {}", log.display()));
+            return Ok(format!(
+                "land: the {}'s {} started after the push - a rate, never a refusal; its log {}",
+                karo_project::text("{landing-run.name}"),
+                karo_project::text("{landing-run.fresh}"),
+                log.display()
+            ));
         }
         Ok(String::new())
     }
@@ -576,7 +581,7 @@ impl Land {
             &lock,
             &self.make,
             "--no-print-directory",
-            "cohort",
+            karo_project::text("{landing-run.fresh-target}"),
             "N=0",
         ];
         std::os::unix::process::CommandExt::process_group(&mut self.command(&cmd), 0)

@@ -69,12 +69,18 @@ impl Land {
             && self.port()? != "rust-only"
             && self.run(&[&gate, "cohort", "check"], &[])?.0 != 0
         {
-            self.say("land: no landing cohort on this engine - make cohort-landing");
-            if self.phase("cohort", || self.make("cohort-landing"))? != 0 {
-                self.warn("land: the landing cohort refused - nothing landed (above)");
+            self.say(karo_project::text(
+                "land: no landing {landing-run.name} on this engine - make {landing-run.target}",
+            ));
+            let name = karo_project::text("{landing-run.name}");
+            let target = karo_project::text("{landing-run.target}");
+            if self.phase(name, || self.make(target))? != 0 {
+                self.warn(karo_project::text(
+                    "land: the landing {landing-run.name} refused - nothing landed (above)",
+                ));
                 return Ok(1);
             }
-            self.file_regenerated("cohort")?;
+            self.file_regenerated(name)?;
         }
         let why = self.budget_run()?;
         if !why.is_empty() {
@@ -110,7 +116,7 @@ impl Land {
         let ran = self.gates_and_cohort(&targets, &mut cohort);
         // the cohort's phase line, whether it was waited on or stopped: from its start beside the gate to its end
         if let Some(code) = stop_cohort(cohort.as_mut().map(|(c, _)| c)) {
-            self.phase_line("cohort", began, code);
+            self.phase_line(karo_project::text("{landing-run.name}"), began, code);
         }
         if ran? != 0 {
             return Ok(1);
@@ -139,22 +145,21 @@ impl Land {
             }
         }
         if let Some((child, log)) = cohort.as_mut() {
-            self.say("land: the gate is green - waiting for the landing cohort beside it");
+            self.say(karo_project::text(
+                "land: the gate is green - waiting for the landing {landing-run.name} beside it",
+            ));
             let status = child.wait().map_err(super::io)?;
             let text =
                 String::from_utf8_lossy(&std::fs::read(&*log).unwrap_or_default()).into_owned();
             let shown: Vec<&str> = splitlines(&text)
                 .into_iter()
-                .filter(|l| {
-                    l.contains("passed the whole gate")
-                        || l.contains("fresh block")
-                        || l.to_uppercase().contains("REGRESS")
-                })
+                .filter(|l| shown_of_run(l))
                 .collect();
             self.say(&shown.join("\n"));
             if !status.success() {
                 self.warn(&format!(
-                    "land: the landing cohort refused - nothing landed ({})",
+                    "land: the landing {} refused - nothing landed ({})",
+                    karo_project::text("{landing-run.name}"),
                     log.display()
                 ));
                 return Ok(1);
@@ -188,17 +193,19 @@ impl Land {
         Ok(super::code_of(status.map_err(super::io)?))
     }
 
-    // `make cohort-landing` in its own process group, beside the gate, its output to a log under the git dir.
+    // `make {landing-run.target}` in its own process group, beside the gate, its output to a log under the git dir.
     fn start_cohort(&self) -> Result<(Child, PathBuf), String> {
         let (jobs, avail) = self.cohort_jobs()?;
-        let log = self.git_dir()?.join("land-cohort.log");
-        self.say(&format!("land: make cohort-landing JOBS={jobs} beside the gate ({avail} MB free to the container; its log {})", log.display()));
+        let target = karo_project::text("{landing-run.target}");
+        let file = karo_project::text("land-{landing-run.name}.log");
+        let log = self.git_dir()?.join(file);
+        self.say(&format!("land: make {target} JOBS={jobs} beside the gate ({avail} MB free to the container; its log {})", log.display()));
         let sink = std::fs::File::create(&log).map_err(super::io)?;
         let err = sink.try_clone().map_err(super::io)?;
         let jobs = format!("JOBS={jobs}");
         // the process's environment, then what the landing exported
         let mut cmd = Command::new(&self.make);
-        cmd.args(["--no-print-directory", "cohort-landing", &jobs])
+        cmd.args(["--no-print-directory", target, &jobs])
             .current_dir(&self.root)
             .envs(self.exported.borrow().iter().cloned());
         karo_os::kept_build::under_make(&mut cmd, &self.root);
@@ -243,14 +250,14 @@ impl Land {
             &[
                 &self.make,
                 "--no-print-directory",
-                "work-budget-review",
+                karo_project::text("{landing-run.review-target}"),
                 "ROUTE=GATED",
             ],
             &[],
         )?;
         if rc == 0 {
             // a review skipped while the map work is off is said, with the switch it names
-            if out.contains("map-work off:") {
+            if out.contains(karo_project::text("{landing-run.review-skipped}")) {
                 self.say(strip(&out));
             }
             return Ok(String::new());
@@ -261,6 +268,14 @@ impl Land {
             stage_times = karo_project::text("{checks.stage-times}")
         ))
     }
+}
+
+// Is `line` of the run beside the gate one the landing shows: it holds a text of the project's `landing-run-shown`, whatever
+// the case of its letters.
+fn shown_of_run(line: &str) -> bool {
+    let line = line.to_lowercase();
+    let shown = karo_project::here().list_or_own("landing-run-shown");
+    shown.iter().any(|s| line.contains(&s.to_lowercase()))
 }
 
 // The cohort's whole process group ended - a red gate voids what it would record, and no exit leaves it running; its exit code (a

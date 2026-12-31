@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, tool};
-use super::{gate_machinery, stop_cohort};
+use super::{gate_machinery, shown_of_run, stop_cohort};
 
 fn stamp() -> String {
     format!("{} stamp --check origin/main", tool("gates/karo-gate.sh"))
@@ -337,4 +337,18 @@ fn the_machinery_is_python_s() {
             "scripts/gates/x.sh"
         ])
     );
+}
+
+// Would catch a line of the run beside the gate that the project lists being dropped, in either case of its letters.
+// Asserts PUSH_NEEDS_GREEN_GATE.landing_runs_named.
+#[test]
+fn the_run_s_listed_lines_are_the_ones_shown() {
+    for line in [
+        "seed 7 passed the whole gate",
+        "the fresh block: 3",
+        "REGRESSION in x",
+    ] {
+        assert!(shown_of_run(line), "{line}");
+    }
+    assert!(!shown_of_run("noise"));
 }

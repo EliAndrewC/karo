@@ -18,45 +18,23 @@ use crate::Reply;
 // The name each `push-gate` run is recorded under in the `usage_log`, which `make tool-yield` reads.
 const USAGE_LOG_TOOL: &str = "push_gates";
 
-// What each gate judges: the paths its own code reads, pinned by this file's tests.
+// What each gate judges: the paths its own code reads, pinned by this file's tests, and what they hold. Both are lists of the
+// project's `names.toml`: a gate is a `<gate> = <what>` line of `push-gate-holds`, and its paths are `push-gate-<gate>`.
 #[must_use]
 pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
-    let project = |key| karo_project::here().file(key);
-    let (paths, what) = match gate {
-        "claims" => (
-            vec![
-                Some(karo_text::data_dir::path("")),
-                // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
-                // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
-                Some("rust/"),
-                Some("docs/buildings/"),
-                Some(karo_project::text("{folders.facts}/questions/")),
-                Some(karo_project::text("{files.claims-index}")),
-                project("deferred"),
-                Some(karo_project::text("{files.claims-pages}")),
-                // a procedure section's kept words, which the triage reads
-                project("section-words"),
-                Some("specs/"),
-            ],
-            "engine code, building-map procedure, cited page, claims record or task row",
-        ),
-        "entry" => (
-            vec![
-                Some(karo_project::text("{folders.facts}/")),
-                Some(karo_text::data_dir::path("interactive/")),
-            ],
-            "research record or pop-up",
-        ),
-        "cohort" => (
-            vec![
-                Some(karo_text::data_dir::path("")),
-                Some(karo_project::text("{folders.made}/")),
-            ],
-            "engine code",
-        ),
-        _ => return None,
+    let names = karo_project::here();
+    let holds = names.list_or_own("push-gate-holds");
+    let what = holds.into_iter().find_map(|l| {
+        let (name, what) = l.split_once(" = ")?;
+        (name == gate).then_some(what)
+    })?;
+    let paths = names.list_or_own(&format!("push-gate-{gate}"));
+    // the data folder is asked as every reader of it asks, the other names as a text is given them
+    let filled = |p: &'static str| match p.strip_prefix("{folders.data}/") {
+        Some(rest) => karo_text::data_dir::path(rest),
+        None => karo_project::text(p),
     };
-    Some((paths.into_iter().flatten().collect(), what))
+    Some((paths.into_iter().map(filled).collect(), what))
 }
 
 fn split(text: &str) -> impl Iterator<Item = String> + '_ {

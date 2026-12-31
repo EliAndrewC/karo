@@ -22,13 +22,10 @@ use crate::tier::lines;
 const LAST: usize = 20;
 
 // The words that a command which compiles, or runs crates' tests, holds one of: cargo itself, and the `karo-gate` commands that start it.
-static COMPILING: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
-    [
-        "cargo",
-        "rust",
-        karo_project::text("{checks.drawn-maps}"),
-        "hamlet",
-    ]
+static COMPILING: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    let mut words = vec!["cargo", "rust", karo_project::text("{checks.drawn-maps}")];
+    words.extend(karo_project::here().list_or_own("launcher-programs"));
+    words
 });
 
 // The tool's launcher. Its text names cargo, but the tier's tree compiles no tool: it runs `develop`'s kept ones.

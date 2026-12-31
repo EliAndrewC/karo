@@ -49,10 +49,18 @@ static SUITE_RUN: LazyLock<Regex> = LazyLock::new(|| {
 static SCRATCH: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:karo-handoffs/\S*-scratch|/tmp/t\d+[a-z]?)/\S*run\.sh"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?:^|[\s;&|(`{/])(cargo|l7r-building-maps|karo-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert)\b",
-    )
+    let own: String = own_binaries()
+        .map(|(name, _)| fancy_regex::escape(name).into_owned() + "|")
+        .collect();
+    let words = r"karo-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert";
+    re(&format!(r"(?:^|[\s;&|(`{{/])(cargo|{own}{words})\b"))
 });
+
+// The project's own binaries that a command may call and what each is booked as: the `<binary> = <what>` lines of its list.
+fn own_binaries() -> impl Iterator<Item = (&'static str, &'static str)> {
+    let lines = karo_project::here().list_or_own("binaries-booked");
+    lines.into_iter().filter_map(|l| l.split_once(" = "))
+}
 
 // The class a command's run is booked to when it runs no booked make target, and the label it is listed by in the per-target table.
 #[must_use]
@@ -84,9 +92,11 @@ pub fn class(command: &str) -> (&'static str, String) {
         return (SHELL, "shell (grep, sed, cat, ls, ...)".to_owned());
     };
     let w = c[1].to_owned();
+    if let Some((_, what)) = own_binaries().find(|(name, _)| *name == w) {
+        return (what, w);
+    }
     let cat = match w.as_str() {
         "cargo" => "cargo, called directly",
-        "l7r-building-maps" => "the hamlet binary (l7r-building-maps)",
         "karo-gate" | "karo-gate.sh" => "the gate binary, called directly",
         "python3" | "python" => "python3",
         "git" => "git",

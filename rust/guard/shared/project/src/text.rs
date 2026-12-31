@@ -67,7 +67,7 @@ fn given() -> &'static Names {
     &GIVEN
 }
 
-// The branches and the lists of the tools' own project, as they were built, for a project that does not give its own.
+// The branches, the landing's long run and the lists of the tools' own project, as they were built, for a project that does not give its own.
 pub fn own() -> &'static Names {
     static OWN: OnceLock<Names> = OnceLock::new();
     const FILE: &str = include_str!("../../../../../.settings/project/names.toml");
@@ -75,7 +75,7 @@ pub fn own() -> &'static Names {
         let mut names = Names::read(FILE).unwrap_or_default();
         names
             .tables
-            .retain(|table, _| table == "branches" || table == "lists");
+            .retain(|table, _| ["branches", "landing-run", "lists"].contains(&table.as_str()));
         names
     })
 }

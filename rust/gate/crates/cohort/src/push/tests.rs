@@ -52,6 +52,19 @@ fn covered(gate: &str, path: &str) -> bool {
     !judged(&judges(gate).unwrap().0, &[probe]).is_empty()
 }
 
+// Would catch a gate's line lost from `names.toml`, or a name in one of its paths left unfilled.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_gate_is_one_the_project_s_lists_name() {
+    karo_project::testkit::shop();
+    assert!(judges("nothing").is_none());
+    for gate in ["claims", "entry", "cohort"] {
+        let (paths, what) = judges(gate).unwrap();
+        let held = !what.is_empty() && paths.iter().all(|p| !p.contains('{'));
+        assert!(held, "{paths:?}");
+    }
+}
+
 #[test]
 fn each_gate_judges_every_path_its_own_constants_name() {
     karo_project::testkit::shop();
