@@ -40,6 +40,14 @@
     {
       "file": "rust/gate/crates/lane/src/segment/why.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.empty_says_why"
+    },
+    {
+      "file": "scripts/statusline-segment",
+      "citation": "# PROCESS: STATUS_SEGMENT_KEPT.kept_line_shown"
+    },
+    {
+      "file": "scripts/statusline-segment",
+      "citation": "# PROCESS: STATUS_SEGMENT_KEPT.stale_not_shown"
     }
   ],
   "named_by": [
@@ -54,7 +62,8 @@
     "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/kept.rs",
     "rust/gate/crates/lane/src/segment/tests/script.rs",
-    "rust/gate/crates/lane/src/segment/why.rs"
+    "rust/gate/crates/lane/src/segment/why.rs",
+    "scripts/statusline-segment"
   ],
   "names": [
     {
@@ -80,6 +89,10 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "S2238"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S2378"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
@@ -128,6 +141,22 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
       "name": "scripts/statusline-segment"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S2378"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/count.sh",
+      "name": "S2378"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/results.md",
+      "name": "S1248"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/results.md",
+      "name": "S2378"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
@@ -290,6 +319,14 @@
     {
       "file": "rust/gate/crates/lane/src/segment/why.rs",
       "rule": "STATUS_SEGMENT_KEPT.empty_says_why"
+    },
+    {
+      "file": "scripts/statusline-segment",
+      "rule": "STATUS_SEGMENT_KEPT.kept_line_shown"
+    },
+    {
+      "file": "scripts/statusline-segment",
+      "rule": "STATUS_SEGMENT_KEPT.stale_not_shown"
     }
   ]
 }

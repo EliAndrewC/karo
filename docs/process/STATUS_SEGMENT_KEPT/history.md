@@ -81,3 +81,15 @@
 - **Measurements**: the new reading over every report in `.git/l7r-reports`
   - `2026-12-29`: of 4,829 whose STATE holds `handed in:`, one is now held off, S2839's, and no finished task is. 49 said in words that they
     had not handed in and were read as if they had; all 49 are read right
+
+## An old line shown with its age, or nothing till a new one is made (2026-12-31, S2378, `kept_line_shown`, `stale_not_shown`)
+
+- **Weighed**: a further attempt after 470 T162, S1248 and S2031, not enough because each left the redraw waiting 0.2 s for a new line where the
+  kept one was past `STALE`. **The cause**: a redraw that waits for work whose time it cannot bound. After a pause in redraws the line is always
+  old, and making one took 4 to 17 s, so each return showed nothing.
+- **Taken**: the script prints the old line with its age before it, `(23 min old)`, and starts the refresh beside it. The age does what
+  hiding the line was for: it is not taken for the state of now. A refresh that keeps failing now shows as an age that grows.
+- **Rejected**: a longer wait: the status program ends the script at 0.5 s. The line kept fresh by a program that always runs: rejected by 470
+  T162, and it would cost 3 s of processor time or more at each making. Making it faster alone: it would need to be 20 times faster under load.
+- **Measurements**: `measurements/2026-12-31/s2378-old-line/results.md`.
+- **Reopens**: a blank redraw while a line is kept, or the GM reading an old line as the state of now.

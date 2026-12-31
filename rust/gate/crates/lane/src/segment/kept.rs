@@ -11,12 +11,12 @@
 // So the redraw (`lane segment --cached`) reads one file and starts nothing but a refresh. It prints the line last made and,
 // where that is older than [`FRESH`], starts `lane segment --refresh` as a detached process, which makes the line under a lock
 // (one refresh at a time, any other ends at once) and puts it in place by a rename. The line shown is therefore usually up to one
-// redraw old, about 15 s. Where no line is kept yet, or the one kept is older than [`STALE`], the redraw waits up to [`WAIT`] for
-// its refresh. A line older than [`STALE`] is never shown, so a refresh that keeps failing gives no segment rather than an old
-// one.
+// redraw old, about 15 s. Where no line is kept yet, or the one kept is older than [`STALE`], `--cached` waits up to [`WAIT`] for
+// its refresh, and never shows a line older than [`STALE`], since it does not say how old it is.
 //
-// The script reads the kept file itself and starts no `--cached` while the line may be shown (S1248): under builder load the start
-// of this binary and of its refresh alone took 507 and 642 ms (2026-12-26). The file therefore holds a second line, the time its
+// The script reads the kept file itself and starts no `--cached` while a line is kept (S1248), one older than [`STALE`] shown with its
+// age before it (S2378): making a line took 4 to 17 s under load (2026-12-31), so no wait a redraw can afford would end with one.
+// Under builder load the start of this binary and of its refresh alone took 507 and 642 ms (2026-12-26). The file therefore holds a second line, the time its
 // first was made in seconds since 1970, since the shell cannot ask a file's age without a process. The script's `fresh` and
 // `stale` are [`FRESH`] and [`STALE`], held equal by a test; `--cached` still answers where there is no line to show.
 //

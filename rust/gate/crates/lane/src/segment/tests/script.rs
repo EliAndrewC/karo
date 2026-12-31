@@ -68,7 +68,7 @@ fn a_build_with_cached_shows_its_line_alone() {
     assert!(!tools.join("plain-ran").exists());
 }
 
-// A kept line past its age prints nothing (`kept.rs`'s `STALE`), and the script shows nothing either: no blank line, no plain run.
+// Where the gate has no line to give, as for an untimed one past `STALE`, the script shows nothing either: no blank line, no plain run.
 // Asserts STATUS_SEGMENT_KEPT.stale_not_shown.
 #[test]
 fn an_empty_cached_answer_prints_nothing() {
@@ -129,18 +129,42 @@ fn a_kept_line_is_shown_without_asking_the_gate_and_an_older_one_starts_a_refres
     assert_eq!(id, group);
 }
 
-// It catches a stale line shown, and a line of a build that kept no time under it taken for a fresh one.
+// It catches a redraw after a pause that waits for the gate, and so shows nothing, and an old line shown as if it were of now.
+// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
 // Asserts STATUS_SEGMENT_KEPT.stale_not_shown.
 #[test]
-fn a_line_past_stale_or_with_no_time_under_it_is_left_to_the_gate() {
+fn a_line_past_stale_is_shown_at_once_with_its_age_and_a_refresh_beside_it() {
     let dir = scratch("statusline-kept-stale");
     let root = dir.path();
     refreshing_build(root);
-    let asked = (0, "asked\n".to_owned());
-    keep(root, "ancient", 600);
-    assert_eq!(run(root), asked);
+    let refreshed = root.join("refreshed");
+    // each age is half a unit past its figure, so that a slow run reads the same
+    for (age, said) in [
+        (150, "2 min"),
+        (23 * 60 + 30, "23 min"),
+        (5 * 3600 + 1800, "5 h"),
+        (3 * 86400 + 43200, "3 days"),
+    ] {
+        keep(root, "ancient", age);
+        assert_eq!(run(root), (0, format!("({said} old) ancient\n")));
+        assert!(karo_base::poll::until(
+            Duration::from_secs(20),
+            Duration::from_millis(20),
+            || refreshed.exists()
+        ));
+        std::fs::remove_file(&refreshed).unwrap();
+    }
+}
+
+// It catches a line of a build that kept no time under it taken for a fresh one.
+// Asserts STATUS_SEGMENT_KEPT.stale_not_shown.
+#[test]
+fn a_line_with_no_time_under_it_is_left_to_the_gate() {
+    let dir = scratch("statusline-kept-untimed");
+    let root = dir.path();
+    refreshing_build(root);
     put(root, ".git/karo-lane/segment.txt", "of an older build\n");
-    assert_eq!(run(root), asked);
+    assert_eq!(run(root), (0, "asked\n".to_owned()));
 }
 
 // It catches a worktree, the coordinator's own among them, that does not find the line its clone keeps.
