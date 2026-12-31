@@ -13,6 +13,7 @@ use serde_json::{json, Map, Value};
 use super::{map_mut, resolved, text};
 use karo_os::plan_text::blocks;
 use karo_records::features::lookup;
+use karo_tree_walk::tree::{command_head, steps, Step};
 
 mod own;
 
@@ -38,6 +39,10 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
         r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*(?:plan(?:\.md|/\S+\.md)|[ST]\d+[a-z]?\.md)|\btee\b"#,
     )
 });
+// How a command names a plan: `plan.md`, or its `plan/` with a part, a glob or a variable after it, or nothing. A source folder named
+// `plan` (`crates/plan/src/`) is none (S3044).
+static PLAN_NAMED: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"plan\.md|/plan/(?:[^\s/'"]*(?:\.md|[*?$])|[\s;'"]|$)"#));
 // How the refusal of a write to held text ends, and how the message of a write-back does. No escape passes either, so
 // `handle::blocked_text` knows them by it and offers none (385 T85).
 pub(crate) const HELD_END: &str = "an edit now voids its verdict; wait for it to return";
@@ -644,18 +649,55 @@ fn outside(body: &str, spans: &[(usize, usize)]) -> String {
     rest
 }
 
+// Whether the simple command `step` only reads the files it names. One that prints their names is none, since what takes them may write
+// them (`sed -i ... $(grep -l ...)`), nor is one that writes by a redirect [`WRITE`] knows.
+fn only_reads(step: &str) -> bool {
+    let head = command_head(step);
+    let mut words = head.split_whitespace();
+    let program = words.next().unwrap_or("");
+    let flagged = |short: char, long: &str| {
+        words.clone().any(|w| {
+            w.starts_with(long) || (w.starts_with('-') && !w.starts_with("--") && w.contains(short))
+        })
+    };
+    let reads = match program {
+        "cat" | "head" | "tail" | "wc" | "cut" | "diff" | "cmp" => true,
+        "grep" | "egrep" | "fgrep" => {
+            !flagged('l', "--files-with") && !flagged('L', "--files-with")
+        }
+        "sed" => !flagged('i', "--in-place"),
+        _ => false,
+    };
+    reads && !WRITE.is_match(step).unwrap_or(true)
+}
+
+// The command less each part that only reads: a file named in no other part is not written by it (S3044). A part that does not stand in
+// `cmd` as the walk gives it stays, so the command is judged whole there.
+fn unread(cmd: &str) -> String {
+    steps(cmd)
+        .into_iter()
+        .fold(cmd.to_owned(), |rest, step| match step {
+            Step::Run { text, .. } if only_reads(&text) => rest.replacen(&text, "", 1),
+            _ => rest,
+        })
+}
+
 // Whether a shell command writes the plan through held text: a held heading, a held line of 16 or more bytes, or a quoted string of 12 or
 // more characters that held text contains; with `rest` (the file outside the held text), only one that `rest` does not hold too.
+// A file only reading commands name is not written, whatever else the command writes.
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
 fn bash_hits(cmd: &str, feature: &str, s: &Stand, rest: Option<&str>) -> bool {
     let texts = s.texts();
     // a task's own file by its name, which no other file has; else plan.md, or a rolled-over part under `plan/`
-    let named = if s.own {
-        let name = s.path.file_name().unwrap_or_default();
-        cmd.contains(&*name.to_string_lossy())
-    } else {
-        (cmd.contains("plan.md") || cmd.contains("/plan/")) && cmd.contains(feature)
+    let named = |cmd: &str| {
+        if s.own {
+            let name = s.path.file_name().unwrap_or_default();
+            cmd.contains(&*name.to_string_lossy())
+        } else {
+            PLAN_NAMED.is_match(cmd).unwrap_or(true) && cmd.contains(feature)
+        }
     };
-    if !(named && WRITE.is_match(cmd).unwrap_or(false)) {
+    if !(named(cmd) && WRITE.is_match(cmd).unwrap_or(false)) {
         return false;
     }
     let held_only = |s: &str| rest.is_none_or(|r| !r.contains(s));
@@ -678,11 +720,12 @@ fn bash_hits(cmd: &str, feature: &str, s: &Stand, rest: Option<&str>) -> bool {
         .flatten()
         .map(|g| g.as_str().to_owned())
         .collect();
-    heads.iter().any(|h| cmd.contains(h))
+    let held = heads.iter().any(|h| cmd.contains(h))
         || lines.iter().any(|l| cmd.contains(l))
         || quoted
             .iter()
-            .any(|q| held_only(q) && texts.iter().any(|t| t.contains(q)))
+            .any(|q| held_only(q) && texts.iter().any(|t| t.contains(q)));
+    held && named(&unread(cmd))
 }
 
 // Whether the write `ti` by `tool`, called in `root`, would change what hold `h` holds in the file `s`.

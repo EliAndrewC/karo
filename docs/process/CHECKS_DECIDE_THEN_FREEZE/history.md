@@ -167,3 +167,16 @@
 - **Rejected**: asking the plan hold alone: the rest of that call is this decision's and the arbiter's, and would stay unasked.
 - **Reopens**: a `make plan-verdict` refused for a section changed under review.
 - **Measurements**: none of its own.
+
+## A file that only reading commands name is not written by the call (2026-12-30, S3044, `plan_text_held`)
+
+- **Weighed**: a further attempt after S2968, not enough because a plain bug it brought back with the hold: a call that wrote
+  `scripts/make/CLAUDE.md` and ran `grep` on the held `S2874.md` was refused. **The cause**: a write, the file's name and held words were each
+  looked for anywhere in the command, never whether the part that writes names the file.
+- **Taken**: the parts that only read are left out before the file's name is asked for, and a source folder named `plan` is no plan's part. No
+  rule's text changed. Of the 18 shell refusals on record from 2026-12-12 to 2026-12-29, 4 were wrong and 2 of them now pass; the 14 right ones
+  stand.
+- **Rejected**: following where a script writes: its text names files it may only quote, and a write let through costs a review. The two wrong
+  refusals left, one call tried twice, are of that kind.
+- **Rejected**: leaving all to the write-back: a review not yet launched and a call in the background have none.
+- **Reopens**: a held section changed by a call whose only naming of its file is in a reading command.

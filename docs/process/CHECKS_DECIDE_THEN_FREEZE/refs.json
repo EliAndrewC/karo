@@ -70,6 +70,10 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen"
     },
@@ -190,6 +194,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1309"
     },
     {
@@ -218,7 +226,15 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S2874"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S2968"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S3044"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -399,6 +415,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S2968"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S3044"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",

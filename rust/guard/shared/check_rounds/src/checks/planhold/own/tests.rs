@@ -181,3 +181,38 @@ fn a_features_task_file_is_held_while_it_is_open() {
     let state = reviewed(&root, "plan-900-a-T02-0123abcd", &[]);
     assert_eq!(edit(&state, &root, &done, "held body"), "");
 }
+
+// A held file that only reading commands name is not written, though the same call writes another file. Would catch a hold that joins
+// one command's `sed -i` to another's `grep` of the held file, as it refused the first case on 2026-12-29 (S3044).
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
+#[test]
+fn a_call_that_writes_another_file_may_read_the_held_one() {
+    let root = TempDir::new("planhold-own-read");
+    put(
+        &root,
+        &format!("{HOME}/S7.md"),
+        &format!("{HEADER}{SECTION}"),
+    );
+    let state = reviewed(&root, "plan-standalone-tasks-S7-0123abcd", &[]);
+    let refused = |cmd: &str| !shell(&state, &root, cmd).is_empty();
+    let other = "sed -i '/^| `measure.mk`/s/ a/ b/' scripts/make/CLAUDE.md";
+    for read in [
+        "grep -n 'held body of the section stands here' S7.md | cut -c1-120",
+        "sed -n '/held body of the section stands here/,/^$/p' S7.md 2>/dev/null",
+        "head -20 S7.md; grep -c 'held body of the section stands here' CLAUDE.md",
+        "x=$(grep 'held body of the section stands here' S7.md)",
+    ] {
+        assert!(!refused(&format!("{other}; {read}")), "{read}");
+    }
+    for write in [
+        "sed -i 's/held body of the section stands here/x/' S7.md; grep x S7.md",
+        "sed -ni '/held body of the section stands here/p' S7.md; echo x | tee /tmp/y",
+        "f=S7.md; sed -i 's/held body of the section stands here/x/' $f",
+        "grep 'held body of the section stands here' S7.md | tee S7.md",
+        "cat <<< 'held body of the section stands here' > S7.md",
+        "sed -i 's/held body of the section stands here/x/' $(grep -l held S7.md)",
+        "sed -i 's/held body of the section stands here/x/' $(grep --files-with-matches held S7.md)",
+    ] {
+        assert!(refused(write), "{write}");
+    }
+}

@@ -961,3 +961,29 @@ fn the_review_recording_a_verdict_is_the_one_running_on_its_blocks() {
     assert_eq!(changed("aid", json!("")), None);
     assert_eq!(super::reviewer(&json!({}), &root, "900-a", &[], 10.0), None);
 }
+
+// A source folder named `plan` is no part of a plan, and each way to name one is. Would catch the refusal of 2026-12-24, of a script that
+// wrote `rust/gate/crates/plan/src/plan/task/` and named the feature and the held heading beside it.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
+#[test]
+fn a_source_folder_named_plan_is_no_plan() {
+    let root = clone_at("folder");
+    feature(&root);
+    let state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
+    let refused = |file: &str| {
+        let ti = json!({"command": format!("cd specs/open/features/900-a; sed -i 's/## T01 the bath/x/' {file}")});
+        !refusal(&state, Some(&root), "Bash", &ti, 1000.0).is_empty()
+    };
+    for other in ["crates/plan/src/plan/task/tests.rs", "src/plan/task.rs"] {
+        assert!(!refused(other), "{other}");
+    }
+    for plan in [
+        "plan.md",
+        "./plan/01-t01.md",
+        "./plan/*",
+        "\"./plan/$f\"",
+        "$(ls ./plan/)/x ./plan/",
+    ] {
+        assert!(refused(plan), "{plan}");
+    }
+}
