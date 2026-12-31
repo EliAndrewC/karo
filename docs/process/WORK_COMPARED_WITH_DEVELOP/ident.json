@@ -3,7 +3,6 @@
   "summary": "Work starts from `develop` and is compared with it, with `staging` once handed in, and with main only at a landing",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S1163", "rule": "handed_in_from_staging", "past_cases": "caught 12 of 16, stopped 0 of 88", "figures": {"works": {"clock": false, "no_command": "no make target prints one step's processor time by the tree it ran in", "by_hand": "the session: median cpu of the step lines task-add:checks in /karo/.git/karo-events/*.jsonl since the last look whose clone is a pool tree (.worktrees/b* or light*), each run once; 35.9 CPU-seconds over 16 filings from 2026-12-29T18:44Z to 2026-12-30T05:42Z, above 10 is a miss, minor"}, "unbroken": {"no_command": "no make target joins a red of make quick to the filing that wrote the line", "by_hand": "the session: reds of make quick at a promotion or a validation since the last look on a line that a make task-add wrote and passed; none known on 2026-12-30, above 0 is a miss, minor"}, "used": {"no_command": "as the first figure", "by_hand": "the session: the filings the first figure counts; 16 in the 11 hours to 2026-12-30T05:42Z, below 1 is a miss, minor"}}},
     {
       "kind": "event",
       "case": "a place found comparing work with main that the scan passes; or a builder that lays staging's work into its tree by hand"

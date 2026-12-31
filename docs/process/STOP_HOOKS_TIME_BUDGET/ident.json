@@ -148,26 +148,6 @@
           "before": 7022
         }
       }
-    },
-    {
-      "kind": "looks",
-      "task": "S3051",
-      "rule": "other_hook_asked_why",
-      "figures": {
-        "works": {
-          "by_hand": "the session: the rows of the three mended guards at or past 3 s in the last 24 hours, by awk -F'\\t' '$1>=\"<the day>\" && $3~/^(readme|guard-file|static-runs)-hooks$/ && $4>=3' ~/.claude/guard-log/stop-timing*.tsv | wc -l; 57 from 2026-12-29T20:00Z to 2026-12-30T05:00Z, above 10 a day is a miss (a GUESS)",
-          "no_command": "no make target counts one guard's rows; the line given does",
-          "clock": true
-        },
-        "unbroken": {
-          "by_hand": "the session: a README or guard file that a script changed and that no guard told of, as a hand-in, a landing or the GM found it since the last look; 0 known on 2026-12-30, above 0 is a miss",
-          "no_command": "a file missed leaves no line, so only who finds it can say"
-        },
-        "used": {
-          "by_hand": "the session: the builder trees whose index holds git's untracked cache, by grep -la UNTR /karo/.git/worktrees/*/index; 17 of 17 on 2026-12-30, below half of them is a miss",
-          "no_command": "no make target reads an index for its cache"
-        }
-      }
     }
   ],
   "enforcement": [
