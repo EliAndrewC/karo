@@ -19,7 +19,7 @@ use karo_queue::builder_queue::policy::goal::{open_to, serving, Serving};
 use karo_queue::handout::idle::outside::designated_over;
 use serde_json::{json, Value};
 
-use super::{dry, said_once, WHY};
+use super::{dry, never, said_once, WHY};
 use crate::{log, moves};
 
 // The moves the two log.
@@ -55,7 +55,8 @@ pub fn said(common: &Path, now: &str, (lights, keyed): (usize, bool), moved: boo
     // the end of the whole set is said by `super::landing`
     if !told && startable < slots && !set.members.is_empty() {
         let line = format!(
-            "lane: the designated work runs short - {startable} task(s) of it can start for {slots} builders, so places will stand empty; {}",
+            "lane: {}the designated work runs short - {startable} task(s) of it can start for {slots} builders, so places will stand empty; {}",
+            never::first(&clone),
             offered(d.goal.as_ref(), &open)
         );
         let mv = json!({"move": SHORT, "run": d.utc, "set": names, "startable": startable, "builders": slots, "open": open.len()});

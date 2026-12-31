@@ -64,6 +64,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/lookup/tests.rs",
+    "rust/guard/shared/records/src/features/lookup/tests/dead.rs",
     "rust/guard/shared/records/src/features/shelf.rs",
     "rust/guard/shared/records/src/features/shelf/astray.rs",
     "rust/guard/shared/records/src/features/shelf/astray/tests.rs",
@@ -334,6 +335,10 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/lookup/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup/tests/dead.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
     },
     {

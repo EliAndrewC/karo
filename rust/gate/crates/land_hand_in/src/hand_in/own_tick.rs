@@ -67,6 +67,8 @@ pub(super) fn in_commit(
     hand.f.part("index", began_index);
     let ticks = if staged::build_half(hand.f) {
         Ok(String::new())
+    } else if let Some(why) = dead_wait(&hand.tree, &hand.base, staged) {
+        Err(why)
     } else if let Some(why) = unfiled_rest(&hand.tree, hand.f.feature(), message) {
         Err(why)
     } else {
@@ -100,6 +102,35 @@ pub(super) fn in_commit(
     };
     // the last question, of a task id written twice, staged all that the ticks wrote, and nothing is written after it
     Ok(Ok(said_ticks))
+}
+
+// The refusal of a changed task file whose `waits-on` gained a task that is nowhere: the task would wait for ever (S3306). A wait
+// that stood at `base` is not this hand-in's.
+fn dead_wait(tree: &Path, base: &str, staged: &[String]) -> Option<String> {
+    let own_file = |p: &&String| {
+        let name = p.rsplit('/').next().unwrap_or_default();
+        p.starts_with(lookup::SPECS) && name.strip_suffix(".md").is_some_and(lookup::is_task_id)
+    };
+    let dead: Vec<String> = staged
+        .iter()
+        .filter(own_file)
+        .flat_map(|p| {
+            let text = std::fs::read_to_string(tree.join(p)).unwrap_or_default();
+            let stood = must(tree, &["show", &format!("{base}:{p}")]).unwrap_or_default();
+            let stood = lookup::waited_on(&stood);
+            let new = lookup::waited_on(&text)
+                .into_iter()
+                .filter(|w| !stood.contains(w) && lookup::nowhere(tree, w));
+            new.map(|on| format!("{p} waits on {on}"))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    (!dead.is_empty()).then(|| {
+        format!(
+            "{}, which no task file of this repository holds, open or closed: the task could never start - name a task or feature filed here (another project's queue cannot be waited on)",
+            dead.join("; ")
+        )
+    })
 }
 
 // The refusal of a `Leaves open: T<n> -> T<m>` line of `message` none of whose rests is an open task in `tree`, each rest read in its own

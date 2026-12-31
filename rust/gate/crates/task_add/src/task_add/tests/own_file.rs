@@ -87,7 +87,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "a general improvement",
         &[
             kind,
-            ("TASK_WAITS", "S4 F9001.T01"),
+            ("TASK_WAITS", "F9001 F9001.T01"),
             ("TASK_FILES", "rust/a rust/b"),
         ],
     );
@@ -105,7 +105,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     let asked = ["**Done, measured.**", "**The search smell.**"].map(|q| task.text.contains(q));
     assert_eq!(asked, [true, false]);
     assert_eq!(task.work_type.as_deref(), Some("Lane"));
-    assert_eq!(task.waits_on, ["S4", "F9001.T01"]);
+    assert_eq!(task.waits_on, ["F9001", "F9001.T01"]);
     assert_eq!(task.touches, ["rust/a", "rust/b"]);
     let others: Vec<String> = task
         .others
@@ -199,7 +199,7 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
     // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     let (_dir, root) = world("own-file-draft");
     let kind = [("TASK_KIND", "mechanism/tooling")];
-    let draft = "---\ntouchs: rust/a\nwaits-on: S3\ncolor: red\nresearch: none\n---\n\n### {T} Approach\n\n6. **The exits.** Green: done.\n";
+    let draft = "---\ntouchs: rust/a\nwaits-on: F9001\ncolor: red\nresearch: none\n---\n\n### {T} Approach\n\n6. **The exits.** Green: done.\n";
     put(&root, "draft.md", draft);
     let (said, _) = file(&root, &["--section", "draft.md"], "drafted", &kind);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -207,7 +207,7 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
     assert!(said.stderr.contains("checklist item 6 routes no red exit"));
     assert!(!said.stderr.contains("color"), "{}", said.stderr);
     let task = read(&root, &format!("{STANDALONE}/S1.md"));
-    assert_eq!(task.waits_on, ["S3"]);
+    assert_eq!(task.waits_on, ["F9001"]);
     assert!(task.touches.is_empty());
     assert!(task
         .others
@@ -378,6 +378,7 @@ fn a_file_another_writer_edited_while_quick_ran_is_left() {
 
 // A filing's end: the task's waits read from the title, the hint of a task over the same files, and the hold of a paused
 // pool or of a close-out's fix round.
+// Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
 #[test]
 fn a_filing_gets_its_waits_the_hint_and_the_hold() {
     let (_dir, root) = world("own-file-ends");
@@ -388,7 +389,7 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
     let common = karo_text::layout::common_dir(&root).unwrap();
     let env = [
         KIND,
-        ("TASK_WAITS", "S4"),
+        ("TASK_WAITS", "F9001"),
         ("TASK_FILES", "rust/a/b.rs"),
         ("TASK_CLOSE_OUT", "T01"),
         ("TASK_PRIORITY", ""),
@@ -400,7 +401,7 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
     // its plan.md holds T09
     let task = read(&root, "specs/open/features/9001-x/tasks/F9001.T10.md");
     assert_eq!(task.title, "mend it");
-    assert_eq!(task.waits_on, ["F9001.T01", "S4"]);
+    assert_eq!(task.waits_on, ["F9001.T01", "F9001"]);
     for told in [
         "task-add: T10 and open T01 both name rust/a/b.rs",
         "task-add: 9001 T10 is held from the run list for T01's close-out",
@@ -653,4 +654,23 @@ fn a_title_that_an_open_task_bears_is_refused_unless_the_filer_says_it_is_anothe
     refused("on staging alone");
     let (other, _) = file(&root, &[], title, &[KIND, AGAIN]);
     assert_eq!(other.code, 0, "{}", other.stderr);
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+// Would catch a task filed to wait on one that is nowhere here, as F532.T36 waited on S2909 (S3306).
+#[test]
+fn a_wait_on_nothing_is_not_filed() {
+    let (_dir, root) = world("own-file-dead-wait");
+    put_lists(&root);
+    let before = changed(&root);
+    let env = [("TASK_KIND", "mechanism/tooling"), ("TASK_WAITS", "S2909")];
+    let (said, _) = file(&root, &[], "a sample project", &env);
+    assert_eq!(said.code, 2);
+    assert!(
+        said.stderr
+            .contains("WAITS= names S2909, which no task file"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(changed(&root), before);
 }

@@ -671,6 +671,18 @@ fn filed(
     free(root, &id).map_err(|why| refusal(&why))?;
     let (text, mut warned) = composed(said, (&own, &id), env)
         .map_err(|why| refusal(&format!("the task's file would be malformed: {why}")))?;
+    // a wait on nothing would hold the task for ever (S3306)
+    let waits = karo_records::features::lookup::waited_on(&text);
+    let dead: Vec<String> = waits
+        .into_iter()
+        .filter(|w| karo_records::features::lookup::nowhere(root, w))
+        .collect();
+    if !dead.is_empty() {
+        return Err(refusal(&format!(
+            "WAITS= names {}, which no task file of this repository holds, open or closed: the task could never start - name a task or feature filed here (another project's queue cannot be waited on)",
+            dead.join(", ")
+        )));
+    }
     if !said.section.is_empty() && super::lacks_red_exit(&said.text) {
         warned.push_str(&super::red_exit_note(said.section));
     }

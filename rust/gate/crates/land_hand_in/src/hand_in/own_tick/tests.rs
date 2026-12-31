@@ -248,3 +248,34 @@ fn a_task_withdrawn_while_it_was_built_is_opened_again_and_no_other() {
         assert!(d.join(format!("tasks/closed/F9001.{left}.md")).exists());
     }
 }
+
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+// Would catch a hand-in that writes a wait on a task that is nowhere (S3306), or one refused for a wait that stood before it.
+#[test]
+fn a_dead_wait_that_stood_before_is_not_refused() {
+    let t = karo_os::tempdir::TempDir::new("own-tick-dead-wait");
+    let file = "specs/open/standalone-tasks/S1.md";
+    let waits = |on: &str| {
+        karo_gate_core::ci::fixtures::put(
+            &t,
+            file,
+            &format!("---\nid: S1\ntitle: t\nwaits-on: {on}\n---\n"),
+        );
+    };
+    let git = |words: &[&str]| {
+        let mut all = vec!["-c", "user.name=t", "-c", "user.email=t@t"];
+        all.extend(words);
+        assert!(karo_os::testkit::git::run(&t.to_string_lossy(), &all).ok());
+    };
+    waits("S8");
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "s"]);
+    let staged = [file.to_owned(), "notes.md".to_owned()];
+    let asked = || super::dead_wait(&t, "HEAD", &staged);
+    assert_eq!(asked(), None);
+    waits("S8, S9");
+    let why = asked().unwrap_or_default();
+    let held = why.starts_with(&format!("{file} waits on S9, which no task file"));
+    assert!(held, "{why}");
+}

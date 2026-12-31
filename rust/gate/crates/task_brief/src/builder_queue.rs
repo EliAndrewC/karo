@@ -479,7 +479,13 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
             let _ = write!(out, "builder-next: {held}");
         }
     }
-    reply(out, unknown, 0)
+    // a task that waits on nothing that exists is said first, each by name (S3306)
+    let dead = karo_records::features::lookup::dead_waits(&p.clone);
+    let dead: String = dead
+        .iter()
+        .map(|d| format!("{verb}: FAULT - {}\n", d.said()))
+        .collect();
+    reply(dead + &out, unknown, 0)
 }
 
 mod in_flight;

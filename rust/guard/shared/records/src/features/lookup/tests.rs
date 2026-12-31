@@ -5,6 +5,7 @@ use super::*;
 use crate::features::numbered::{numbered, Reader};
 use karo_os::tempdir::TempDir;
 
+mod dead;
 mod e2e;
 
 const OPEN_SPEC: &str = "# A\n\n**Status**: Open\n";

@@ -581,6 +581,7 @@
     "docs/process/reviewer-notes/part-16.md",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/lane/src/lane/tests.rs",
     "rust/gate/crates/lane/src/pool_run.rs",
     "rust/gate/crates/lane/src/pool_run/tests.rs",
@@ -661,6 +662,7 @@
     "rust/gate/crates/task_add/src/task_add/task_move.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
     "rust/gate/crates/task_add/src/task_add/waits.rs",
     "rust/gate/crates/task_add/src/task_tag/tests/designated.rs",
@@ -3604,6 +3606,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.unread_wait_refused"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.unread_wait_refused"
+    },
+    {
       "file": "rust/gate/crates/lane/src/lane/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
@@ -4014,6 +4020,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.unread_wait_refused"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/waits.rs",

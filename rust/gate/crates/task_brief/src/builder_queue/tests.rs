@@ -355,3 +355,20 @@ mod owed_tick;
 mod run_passed;
 mod said;
 mod walk;
+
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+// Would catch a task waiting on one that is nowhere passed over as any wait, with nobody told which (S3306).
+#[test]
+fn a_task_waiting_on_nothing_is_said_first_by_name() {
+    let (_dir, root) = layout_world("queue-dead-wait");
+    put(
+        &root,
+        "specs/open/standalone-tasks/S1.md",
+        "---\nid: S1\ntitle: t\nwaits-on: S2909\n---\n",
+    );
+    for verb in ["queue", "builder-next"] {
+        let said = ask(verb, &[], &root).stdout;
+        let want = format!("{verb}: FAULT - S1 waits on S2909, which no task file");
+        assert!(said.starts_with(&want), "{said}");
+    }
+}

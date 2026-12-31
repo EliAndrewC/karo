@@ -606,6 +606,8 @@ fn handed(
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
+    // ahead of every stop below: a wait that can never end is a fault under a pause or a wind-down too
+    made.extend(never::said(common, now));
     if let Some(why) = karo_lane::lane_hold::winding(common) {
         made.extend(empty::said(common, now, (&why, 0), keyed));
         return (made, why);
@@ -739,6 +741,7 @@ pub use beside::{with_beside, with_beside_as, Env};
 pub mod built;
 // the list running dry, said once
 pub mod dry;
+mod never;
 // the designated work running short, and a later task that serves its goal
 pub mod short;
 // a builder that stopped before building, its task held off

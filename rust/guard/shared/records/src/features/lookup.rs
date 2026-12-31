@@ -18,9 +18,11 @@ pub use karo_text::py_text::is_standalone;
 use super::{py_name, py_parent};
 
 mod at;
+mod dead;
 mod task;
 mod words;
 
+pub use dead::{dead_waits, nowhere, waited_on, Dead};
 pub use task::{task, Place, Task};
 pub use words::{
     in_numbered, is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead,
