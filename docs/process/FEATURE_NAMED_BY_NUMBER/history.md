@@ -112,3 +112,13 @@
 - **Rejected**: the line left by an exemption in `task_readers.rs`: the scan's message did not fit it, but the fault above would have stayed.
 - **Taken**: `whole_id_read` as it stands; the pattern reads both forms. That the scan takes a count before a task for a feature is S3344.
 - **Reopens**: the scan naming a pattern that has no fault of this kind again, before S3344 is done.
+
+## A count before a task is no feature's number to the scan (2026-12-31, S3344, `whole_id_read`)
+
+- **Weighed**: a first attempt at this trouble: S2290's scan named `every_case.rs` for the count in `3 filed as S7` (S3334). **The cause**:
+  `SPACED` took any number with a space after it for a feature's.
+- **Taken**: no match starts at a number that `filed as`, `mended` or `found by` follows; a later number on the line is still asked.
+- **Rejected**: every gap that holds those words ended: a feature named after a count, `(\d+) mended, (\d{3}) T`, would pass.
+- **Rejected**: only `\d{3}` taken for a feature: `(\d+|standalone)\s+` is a form the scan must refuse.
+- **Measurements**: `measurements/2026-12-31/s3344-counts/results.md`.
+- **Reopens**: the scan naming a count again, or a reader of a feature passed for one of the three phrases.

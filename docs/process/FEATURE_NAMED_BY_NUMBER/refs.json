@@ -14,6 +14,10 @@
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/task_readers.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.left_as_written"
     },
@@ -223,6 +227,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "S3344"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "498 T13"
     },
     {
@@ -252,6 +260,14 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3334-task-readers/named.sh",
       "name": "S3334"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3344-counts/probe.sh",
+      "name": "S3344"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3344-counts/results.md",
+      "name": "S3344"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",

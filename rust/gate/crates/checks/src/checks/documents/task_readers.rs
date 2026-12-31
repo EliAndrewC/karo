@@ -56,9 +56,13 @@ static EXEMPT: karo_project::Kept<Vec<(&str, &str, &str)>> = karo_project::Kept:
 // In a pattern's source: a feature's number and the space that must follow it, then, as group 1, what is allowed up to a task's id.
 // The number is `\d{3}`, `[0-9]{3}`, `\d{3,4}`, `\d+`, or `\d{{3}}` in a `format!`; what may stand between it and the space
 // is another word in its place (`|standalone`), a group's end, or one optional group (`(?:'s)?`).
+// A number that the words of a count follow (`9 mended`, `3 filed as S7`) says how many and is no feature's, so no match starts
+// at it; a later number on the line is still asked.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read
 static SPACED: LazyLock<Regex> = LazyLock::new(|| {
     re(concat!(
         r"(?:\\d|\[0-9\])(?:\+|\{\{?\d(?:,\d?)?\}\}?)(?:\|[a-z]+)?\)*(?:\(\?:[^()]*\)\?)?(?:\(\?[:=])?",
+        r"(?!(?: |\\s\+?)(?:filed as|mended|found by)\b)",
         r#"((?: |\\s|\[[^\]"]*(?: |\\s)[^\]"]*\])[^"]{0,60}?)"#,
         r"T[A-Z\]]*(?:\|[a-z ]*S)?\)?\(?(?:\\d|\[0-9\])",
     ))
@@ -104,7 +108,7 @@ pub(in crate::checks) fn scan(top: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
-    // Would catch a spaced form let through: each is a pattern S1935 found, or one of its forms.
+    // Would catch a spaced form let through, after a count too: each is a pattern S1935 found, or one of its forms.
     // Asserts FEATURE_NAMED_BY_NUMBER.whole_id_read.
     #[test]
     fn a_pattern_of_the_spaced_form_alone_is_refused_with_its_fix() {
@@ -120,6 +124,7 @@ mod tests {
             r"\bafter (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b",
             r"\b(\d+|standalone)\s+[ST]\d+[a-z]?\b",
             r"^(?:[0-9]{3} T|standalone S)[0-9]+",
+            r"(\d+) mended, (\d{3}) T\d+",
         ] {
             let got = of_source("x.rs", &format!("\nre(r\"{pattern}\")\n"));
             assert_eq!(got.len(), 1, "{pattern}");
@@ -127,7 +132,7 @@ mod tests {
         }
     }
 
-    // Would catch a pattern that knows both forms refused, or one that reads no feature's task.
+    // Would catch a pattern that knows both forms refused, one that reads no feature's task, or a count taken for a feature's number.
     // Asserts FEATURE_NAMED_BY_NUMBER.whole_id_read.
     #[test]
     fn a_pattern_of_both_forms_or_of_no_task_passes() {
@@ -138,6 +143,9 @@ mod tests {
             r"\bF?(\d{3})(?:'s)?(?=\.T\d| (?:[TDR]\d|FR-))",
             r"\b\d{8}T\d{6}Z?\b|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?",
             r"pass \d+ of the round",
+            r"(\d+) filed as .{0,40}?\b[ST]\d+",
+            r"(\d+)\s+filed as S\d+",
+            r"every case: (\d+) found by (.+?), (\d+) mended(?:, (\d+) filed as .{0,40}?\b[ST]\d+)?",
         ] {
             let got = of_source("x.rs", &format!("re(r\"{pattern}\")"));
             assert!(got.is_empty(), "{got:?}");

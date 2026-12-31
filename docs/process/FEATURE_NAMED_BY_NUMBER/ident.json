@@ -3,6 +3,7 @@
   "summary": "A feature or a task is referred to by its number, never by its path, so that it can stand in the folder of its state",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3344", "rule": "whole_id_read", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3344-counts/probe.sh", "figure": "COUNTS NAMED ([0-9]+)", "above": 0, "before": 1, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3344-counts/probe.sh", "figure": "SPACED NAMED ([0-9]+)", "below": 1, "before": 1, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3344-counts/probe.sh", "figure": "COUNT PATTERNS ([0-9]+)", "below": 1, "before": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "the one move of the features into the open and closed folders (498 T13); or 2 of the last 50 landed tasks refused for a line the check should have left (a GUESS); or more than half of them in a batch red by it (a GUESS, a bound from above)"
