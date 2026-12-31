@@ -194,13 +194,14 @@ tools_files() (
 )
 
 # what of a commit the hooks run
-TOOLS_SHELL=(scripts Makefile tests/hooks research/blocked-domains.json)
+TOOLS_SHELL=(scripts Makefile tests/hooks research/blocked-domains.json .settings/project/names.toml)
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
 # (`scripts/hooks/karo-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/` whole, the recipes of another
 # project starting its scripts from here (S2838), and
-# the two files a guard reads, and `tests/hooks`, whose runner and helpers another project's suites stand beside (S2839). `main-checkout`, the path of the checkout they serve, is written last and only
+# the two files a guard reads, and `tests/hooks`, whose runner and helpers another project's suites stand beside (S2839), and the names its scripts ask (`project_row`, engines.sh; S3256):
+# a checkout stands at an older commit for a while, whose tables lack a row the kept launcher asks for. `main-checkout`, the path of the checkout they serve, is written last and only
 # where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
 # those either every hook runs the main checkout's copy. TOOLS_SHELL_WHY says what failed; the build itself is kept either way. A commit that holds no dispatcher (a suite's fixture) keeps none, and says nothing.
 tools_shell() {
@@ -218,7 +219,7 @@ tools_shell() {
   p=$TOOLS_SHELL_WHY
   if [ -r "$TOOLS/good/main-checkout" ] && [ ! "$TOOLS/good" -ef "$to" ]; then
     TOOLS_SHELL_WHY=
-    ( cd "$TOOLS/good" && for f in scripts Makefile research tests; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
+    ( cd "$TOOLS/good" && for f in scripts Makefile research tests .settings; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
       && tools_shell_passes "$to" && : > "$to/shell-of" && printf '%s\n' "$main" > "$to/main-checkout" || tools_shell_none "$to"
   fi
   TOOLS_SHELL_WHY=$p
@@ -235,7 +236,7 @@ tools_shell_linked() {
 }
 
 # tools_shell_none <directory>: the scripts kept there removed, the file that offers them first
-tools_shell_none() { rm -f "${1:?}/main-checkout" "$1/shell-of"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/research" "${1:?}/tests"; }
+tools_shell_none() { rm -f "${1:?}/main-checkout" "$1/shell-of"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/research" "${1:?}/tests" "${1:?}/.settings"; }
 
 # tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
 # hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main

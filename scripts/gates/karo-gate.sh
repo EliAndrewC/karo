@@ -86,25 +86,22 @@ if [ "${1:-}" = rust ]; then
   SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory
     "$TREE"/scripts/container/sccache.pin "$TREE"/.settings/project/names.toml)
 fi
-# THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
-# drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `karo-gate` nor `karo-guard` depends
-# on it, so their builds never compile it. The gate reaches it as a program (`record archive`'s fetch, `record modal-bundle`'s crop).
-if [ "${1:-}" = browser ]; then
-  shift; BIN="$TARGET/tool/l7r-browser"; PKG=(-p l7r_browser --bin l7r-browser)
-  SOURCES=("$TREE"/rust/browser "$TREE"/scripts/container/chromium.pin)
-  GUARD_SRC=()  # it builds on no guard crate but in its tests
-fi
-# THE EMBEDDER IS ITS OWN PROGRAM (feature 449 T138, `ask:449-phase4-slices` Q11): `embed <cmd>` runs `l7r-embed`, the one crate that
-# runs BGE-M3 through ONNX Runtime (`rust/embed/`), built alone from its own sources and the runtime's pin; neither `karo-gate` nor
-# `karo-guard` depends on it, so their builds never compile the runtime's bindings or the tokenizer. The gate's `record semantic` and
-# `record search` reach it as a program.
-if [ "${1:-}" = embed ]; then
-  shift; BIN="$TARGET/tool/l7r-embed"; PKG=(-p l7r_embed --bin l7r-embed)
-  SOURCES=("$TREE"/rust/embed "$TREE"/scripts/container/onnxruntime.pin)
-  GUARD_SRC=()  # it builds on no guard crate but in its tests
-  # ONE ARCHIVE SEARCH AT A TIME ON THE MACHINE (501 T97, `rust/embed/src/places.rs`): the places stand in the account's own home, whatever
-  # HOME a caller has, so every tree's search meets the same ones
-  export KARO_EMBED_PLACES_DIR=${KARO_EMBED_PLACES_DIR:-$real/.cache/l7r-embed-places}
+# A PROGRAM THE PROJECT LISTS BY A WORD (S3256; feature 449 T138, T146): `[kept-programs]` of `.settings/project/names.toml`, `<word> =
+# "<folder> <package> <binary> <more>..."`, each of <more> a path it builds from beside its folder, or `<VARIABLE>=<folder>`, a place in the
+# account's own home, whatever HOME a caller has, so that every tree's run meets the same one. It is built alone from what its row names, so no build of
+# `karo-gate` or `karo-guard` compiles it, and kept with develop's tools (`tools_side_build`).
+# KEPT and KEPT_FOLDER: its word and its folder, empty for any other call
+# GUARD_EDIT_OK: S3256 - one launcher arm for the programs a project lists by a word, in place of an arm each; no refusal changed
+. "$HERE/../hooks/lib/engines.sh"
+KEPT= KEPT_FOLDER=
+if [ "$BIN" = "$TARGET/tool/karo-gate" ] && [[ ${1:-} =~ ^[a-z][a-z-]*$ ]] && project_row kept-programs "${KARO_PROJECT_TREE:-$TREE}" "$1" '([^" ]+) ([^" ]+) ([^" ]+)([^"]*)'; then
+  KEPT=$1 KEPT_FOLDER=${BASH_REMATCH[1]}; shift
+  BIN="$TARGET/tool/${BASH_REMATCH[3]}"; PKG=(-p "${BASH_REMATCH[2]}" --bin "${BASH_REMATCH[3]}")
+  SOURCES=("$TREE/$KEPT_FOLDER"); read -ra more <<< "${BASH_REMATCH[4]}"
+  for at in "${more[@]}"; do
+    case $at in *=*) name=${at%%=*}; export "$name=${!name:-$real/${at#*=}}" ;; *) SOURCES+=("$TREE/$at") ;; esac
+  done
+  GUARD_SRC=()  # a guard crate it built on would stand in its row
 fi
 # A PROJECT'S OWN PROGRAM (F532.T24): `project rust/<folder>/<package> <word>...` runs `karo-<folder>-<package>`, built from that package and
 # what it builds on. The lines of `.settings/project/` name it, so no program of a project's is named here. It is kept as the two above are
@@ -125,9 +122,6 @@ fi
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07;
 # and the measurements, `measure agent-census` being one of the heavy commands, S2826)
 case ${1:-} in record|measure|page-session|arbiter|push-checks) export KARO_RECORD_PLACES_DIR=${KARO_RECORD_PLACES_DIR:-$real/.cache/karo-record-places} ;; esac
-# THE PROJECT'S DRAWING ENGINES: `engine_of`, the reader of `[engines]` that the tool store's libraries share
-# GUARD_EDIT_OK: S3269 - the reader of the engines' table moved to a library; no refusal changed
-. "$HERE/../hooks/lib/engines.sh"
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
@@ -143,7 +137,7 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/karo-gate" ]; then
     # GUARD_EDIT_OK: S2843 - a project's drawing engine is built and run where it was refused; no other refusal changed
     engine_there() { shift; [ -z "$HOOK" ] || export KARO_GATE_HOOK=$HOOK; KARO_GATE_ENGINE_TREE=$at exec "$HERE/karo-gate.sh" "$@"; }
     engine=engine_there
-    case ${BIN##*/} in l7r-browser|l7r-embed|"${FOLDER:+${BIN##*/}}")
+    case $KEPT$FOLDER in ?*)
       . "$HERE/../hooks/lib/tool-source.sh"; TOOLS=${TREE%/*}
       # a builder's tree that changed the program builds and runs its own, as one of the tools' own project does (S2842), by the way below
       # GUARD_EDIT_OK: S2842 - which copy of a project's program runs in a builder's tree; no refusal changed
@@ -170,8 +164,7 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/karo-gate" ]; then
     tools_closure "$TREE" "${SIDE_PATHS[0]}"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
   else
     case ${side:+kept}${BIN##*/}:${1:-} in
-      l7r-browser:*) exec "$at/scripts/gates/karo-gate.sh" browser "$@" ;;
-      l7r-embed:*) exec "$at/scripts/gates/karo-gate.sh" embed "$@" ;;
+      *) [ -z "$KEPT" ] || [ -n "$side" ] || exec "$at/scripts/gates/karo-gate.sh" "$KEPT" "$@" ;;&
       *) [ -z "$FOLDER" ] || [ -n "$side" ] || exec "$at/scripts/gates/karo-gate.sh" project "$FOLDER" "$@" ;;&
       karo-gate:*) ! engine_of "${1:-}" "$at" || $engine "$at/scripts/gates/karo-gate.sh" "$@" ;;
     esac
@@ -339,14 +332,14 @@ own_detached() {
 # query, spawn and exec) in any tree run it, print-fresh among them. None of them compiles: with none kept a call waits for develop's
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). KARO_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. KARO_GATE_STALE_OK and KARO_GATE_TOOLS are needed by no caller there and change nothing but the
-# wait. The search and browser programs (embed, browser) and a project's own are kept the same way, in a place of their own (`tools_side_build`). The drawing
+# wait. The programs of `[kept-programs]` and a project's own are kept the same way, in a place of their own (`tools_side_build`). The drawing
 # programs (`[engines]`) are engines: until S1416 each tree that runs them builds its own, an exception to the one place, and a
 # light tree is refused them (497 T09, 501 T23). A call with the target or cargo seam and no `KARO_TOOLS_DIR` is a test's fixture.
 # PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 # PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through
 SEAM= TOOLS_OWED=; [ -n "${KARO_TOOLS_DIR:-}" ] || [ -z "${KARO_GATE_TARGET:-}${KARO_GATE_CARGO:-}" ] || SEAM=1
-TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser|"${FOLDER:+$SHARED}") SIDE=1 ;; esac
+TOOLS_WHICH=own SIDE=; [ -z "$KEPT$FOLDER" ] || SIDE=1
 if [ -z "$SEAM" ]; then
   declare -F tools_which > /dev/null || { [ -r "$HERE/../hooks/lib/tool-source.sh" ] && . "$HERE/../hooks/lib/tool-source.sh"; }
   case $SHARED in
@@ -504,7 +497,7 @@ stale() {
 # about 1,400 paths, every path a line of the read recorder's log (975,624 of its 1,260,877 lines, 2026-11-19). Under the
 # recorder the walk is also what ties a suite to the Rust sources, so the call writes those roots to its log as `c-tree`
 # lines, which tests/hooks/hookrun.sh expands to every path under them before `trace stamp`, as the walk recorded them.
-# Another binary - a variant (rust, browser, embed, an engine) or another target - walks as before.
+# Another binary - a variant (rust, a program of `[kept-programs]`, an engine) or another target - walks as before.
 # THE SHARED BUILD NAMED FRESH (feature 461 T215): where this tree's sources matched a kept good build at the run's start, print-fresh
 # (below) names that build (`<tools>/good.<sha>/<name>`, a path a later refresh never rewrites) and a call handed it runs it the
 # same way, unwalked, its roots written as c-tree lines - a lane's or check tree's make done built its own karo-gate here before
@@ -774,7 +767,7 @@ elif stale; then
     case ${BIN##*/} in
       karo-gate) own=$TREE/rust/gate/src ;; karo-gate-*) own=$TREE/rust/gate/programs/${BIN##*/karo-gate-}/src ;;
       karo-rust) own=$TREE/rust/gate/crates/rustc/src ;;
-      l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own=${FOLDER:+$TREE/$FOLDER/src} ;;
+      *) own=$KEPT_FOLDER$FOLDER; own=${own:+$TREE/$own/src} ;;
     esac
     # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)
     if [ -e "$BIN.served" ]; then BUILD_SLOT_TOLD= BUILD_SLOT_WHY="the last build was another tree's"

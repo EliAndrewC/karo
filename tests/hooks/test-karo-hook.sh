@@ -33,6 +33,7 @@ mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/karo-gate.sh proje
 mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"; ln -s r.rs "$C/rust/l.rs"
 mapfile -t OUTSIDE < <(grep -oP 'TOOLS_OUTSIDE\+=\("\$1/\K[^"]+' "$ROOT/scripts/hooks/lib/tool-command.sh")  # what the tools' crates compile in from outside `rust/`
 for f in "${OUTSIDE[@]}"; do mkdir -p "$C/${f%/*}"; echo in > "$C/$f"; done
+cp "$ROOT/.settings/project/names.toml" "$C/.settings/project/"  # the programs the launcher runs by a word
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
 stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
@@ -63,6 +64,8 @@ echo "1. the scripts are kept with the build, and a hook runs them"
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
 is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/karo-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && [ -e "$G/tests/hooks/seen.sh" ] && echo yes)"
+# red where the kept scripts ask a checkout's older names: a launcher given a new table knew none of its words until the checkout moved (S3256)
+is "...and the names the scripts ask, those of the same commit, alone of the settings" "names.toml" "$(cmp -s <(git -C "$C" show "$S1:.settings/project/names.toml") "$G/.settings/project/names.toml" && ls "$G/.settings/project")"
 # Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop: red where a symbolic link in the commit stops the copy, as `tar` did here from S2839 on (S3212)
 is "...a symbolic link as a link, a program as one that runs, and nothing said" "seen.sh yes " \
   "$(readlink "$G/tests/hooks/linked.sh") $([ -x "$G/scripts/hooks/karo-guard.sh" ] && [ ! -x "$G/Makefile" ] && echo yes) $(cat "$TMP/kept.log")"

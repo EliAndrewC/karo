@@ -74,6 +74,8 @@ LAUNCHER="$(cd "$HERE/../../scripts/gates" && pwd)/karo-gate.sh"
 mkdir -p "$T/project/scripts/gates" "$T/project/scripts/hooks"; cp "$GATE" "$HERE/../../scripts/gates/work-range.sh" "$T/project/scripts/gates/"
 # (the library copied, not linked: its log writer asks the launcher two folders up, which by a link is the real one)
 cp -r "$HERE/../../scripts/hooks/lib" "$T/project/scripts/hooks/lib"
+# (and the names its settings give, for a tree that gives none)
+mkdir -p "$T/project/.settings/project"; cp "$HERE/../../.settings/project/names.toml" "$T/project/.settings/project/"
 cat > "$T/project/scripts/gates/karo-gate.sh" <<SH
 #!/bin/sh
 [ ! -d ../../.git/answers ] || case "\$1 \${2:-}" in
@@ -303,6 +305,7 @@ answer drawn
 mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"
 # (the library copied, not linked: its log writer asks the launcher two folders up, which by a link is the real one, with no build for $T)
 mkdir -p "$T/oldtool/scripts/hooks"; cp -r "$HERE/../../scripts/hooks/lib" "$T/oldtool/scripts/hooks/lib"
+mkdir -p "$T/oldtool/.settings/project"; cp "$HERE/../../.settings/project/names.toml" "$T/oldtool/.settings/project/"
 printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit "$(cat ../../.git/fails-by 2>/dev/null || echo 2)" ;; esac\nexec "%s" "$@"\n' "$(dirname "$GATE")/karo-gate.sh" > "$T/oldtool/scripts/gates/karo-gate.sh"
 chmod +x "$T/oldtool/scripts/gates/karo-gate.sh"
 failing() { # repo, the ask that fails: refused, the ask named and its own words shown
@@ -392,6 +395,15 @@ has "...recorded as not known" d3 'grep -q -- "--unknown pool/hamlets/m" "$LOG"'
 undrawn d4 'touch ../../.git/redrawn'; answer port rust-only
 check "a hamlet still not current after its redraw at rust-only: ships" d4 ok
 has "...redrawn, and recorded as not known" d4 '[ -f "$G/redrawn" ] && grep -q -- "--unknown pool/hamlets/m" "$LOG"'
+# Catches the gate holding to one project's kind, record and redraw where another's settings name their own (S3256).
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
+undrawn d6 'exit 1'; answer port rust-only; answer owed "$(owed $UNIT sketch)"; answer undrawn $'sketch\tart/m'
+printf 'sketch:\n\t@touch ../../.git/redrawn; exit 1\n' >> Makefile; mkdir -p .settings/project
+printf '[review-gate]\nredraw = "sketch AT="\nwaits-kind = "sketch"\nwaits-log = ".tooling/logs/waits.jsonl"\n' > .settings/project/names.toml; git add -A; git commit -qm named
+check "a project that names its own kind and redraw: its review waits, ships" d6 ok
+has "...redrawn by the target it names" d6 '[ -f "$G/redrawn" ]'
+answer owed "$(owed $UNIT hamlet)"; answer undrawn
+check "...another kind does not wait there: refused" d6 blocked
 # Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
 mkrepo d5; mapped; echo "set aside before" > "$LOG"; echo "# spec" > specs/open/features/900-x/spec.md; git add -A; git commit -qm "a row open, and a spec with no verdict"
 answer owed "$(owed $UNIT hamlet PASS k)"

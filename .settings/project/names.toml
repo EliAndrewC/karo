@@ -245,6 +245,20 @@ kinds-for-maps = [
 building-maps = "rust/building_maps l7r_building_maps l7r-building-maps"
 hamlet = "rust/phases l7r_phases hamlet"
 
+# The project's programs that are built alone and kept with develop's tools, `<word> = "<folder> <package> <binary> <more>..."`: the gate's launcher
+# runs one by its word. Each of <more> is a path it builds from beside its folder, or `<VARIABLE>=<folder>`, a place in the account's own
+# home told to the program. A project that names no table is served by this one, as by the next (`scripts/hooks/lib/engines.sh`).
+[kept-programs]
+browser = "rust/browser l7r_browser l7r-browser scripts/container/chromium.pin"
+embed = "rust/embed l7r_embed l7r-embed scripts/container/onnxruntime.pin KARO_EMBED_PLACES_DIR=.cache/l7r-embed-places"
+
+# What `scripts/gates/review-gate.sh` is told of the project's drawings: `redraw`, the make target and variable that draw one again, given its
+# folder; `waits-kind`, the kind whose reviews wait while the port switch stands at rust-only; `waits-log`, the record of those that wait.
+[review-gate]
+redraw = "map MAP="
+waits-kind = "hamlet"
+waits-log = ".tooling/logs/deferred-reviews.jsonl"
+
 # The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
 # here, built into the tools (`rust/guard/shared/project/src/text.rs`).
 [branches]

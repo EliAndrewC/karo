@@ -12,6 +12,7 @@ for v in $(compgen -e | grep -E '^KARO_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset
 M="$TMP/main" B="$TMP/main/.worktrees/b1" L="$TMP/main/.worktrees/light1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools" H="$TMP/home"
 mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/.settings" "$M/.cargo" "$M"/rust/{gate,gate/crates/rustc,guard,embed,browser}/src "$H/.rustup/update-hashes"
 echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"  # the toolchain the store's key names
+mkdir -p "$M/.settings/project"; cp "$ROOT/.settings/project/names.toml" "$M/.settings/project/"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/karo-guard.sh" "$M/scripts/hooks/"
 pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n' "$1" "$2"; }
 for c in gate gate/crates/rustc guard embed browser; do n=karo_${c##*/}; [ "$n" != karo_rustc ] || n=karo_gate_rustc; echo 'fn a() {}' > "$M/rust/$c/src/main.rs"; printf '[package]\nname = "%s"\n' "$n" > "$M/rust/$c/Cargo.toml"; done

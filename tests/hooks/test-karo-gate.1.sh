@@ -321,6 +321,17 @@ listed() { KARO_GATE_TARGET="$HK/target" KARO_GATE_CARGO="$TMP/cargo" KARO_GATE_
 OUT=$(listed sketch x); [ "$OUT" = "l7r-sketch x" ]; check "a listed engine: its word runs its binary ($OUT)" 0 $?
 OUT=$(listed hamlet x); [ "$OUT" = "karo-gate hamlet x" ]; check "a word the project's table lacks is no engine ($OUT)" 0 $?
 
+# A PROGRAM KEPT WITH THE TOOLS IS WHAT THE PROJECT LISTS (S3256): catches a word of `[kept-programs]` run as karo-gate's verb, its place in the
+# account's home not told to it, or a file its row names beside its folder that an edit of leaves the old build running
+mkdir -p "$HK/rust/lens/src" "$HK/rust/pins"; touch "$HK/rust/lens/src/lib.rs" "$HK/rust/pins/lens.pin"; find "$HK/rust/lens" "$HK/rust/pins" -exec touch -d '2000-01-01' {} +
+printf '[kept-programs]\nlens = "rust/lens l7r_lens l7r-lens rust/pins/lens.pin LENS_PLACES=.cache/lens"\n[other]\nhamlet = "x y z"\n' > "$HK/.settings/project/names.toml"
+printf '#!/usr/bin/env bash\necho "l7r-lens $* $LENS_PLACES"\n' > "$HK/target/tool/l7r-lens"; chmod +x "$HK/target/tool/l7r-lens"
+OUT=$(unset LENS_PLACES; listed lens x); [[ $OUT == "l7r-lens x /"*"/.cache/lens" ]]; check "a listed program: its word runs its binary, told its place ($OUT)" 0 $?
+OUT=$(LENS_PLACES=/mine listed lens x); [ "$OUT" = "l7r-lens x /mine" ]; check "...a place the caller names stands ($OUT)" 0 $?
+OUT=$(listed browser x); [ "$OUT" = "karo-gate browser x" ]; check "...a word the table lacks is karo-gate's, whatever another table lists ($OUT)" 0 $?
+touch -d '2000-01-01' "$HK/rust/Cargo.lock"; touch -d '2010-01-01' "$HK/target/tool/l7r-lens"; hamlet_fresh lens; check "...fresh while nothing it is built from moves" 0 $?
+touch -d '2020-01-01' "$HK/rust/pins/lens.pin"; hamlet_fresh lens; check "...stale once the file its row names beside its folder moves" 1 $?
+
 # ---- the build an answer was judged by (feature 451 T197): a build writes its id beside the binary - the tree's HEAD and each uncommitted
 # file it is built from at its blob - and every run hands it to the binary in KARO_GATE_BUILD, so a recorded answer can say what judged it --
 BT="$TMP/build-target"; mkdir -p "$BT/tool"

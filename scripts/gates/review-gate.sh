@@ -229,6 +229,11 @@ fi
 # tree's checkout had moved rust/guard/shared past both engine binaries - and the redraw rebuilt the building-map engine and drew the two
 # compounds, 23.6 of the hand-in's 42 s. The redraw is asked only for a path an engine is built from or a map's spec
 # (`karo-gate pool drawn-from`, `rust/gate/crates/pool/src/cache/engine.rs`'s `DRAWN_FROM`); a map left not current is a problem line.
+# WHAT WAITS, AND HOW A DRAWING IS REDRAWN, ARE THE PROJECT'S TO SAY (S3256): `[review-gate]` of `.settings/project/names.toml`
+# GUARD_EDIT_OK: S3256 - the kind of map whose reviews wait, their record and the redraw's target read from the settings; no refusal changed
+. "$RG_HERE/../hooks/lib/engines.sh"
+gate_name() { ! project_row review-gate "$ROOT" "$1" '([^"]+)' || printf '%s' "${BASH_REMATCH[1]}"; }
+waits_kind="$(gate_name waits-kind)" waits_log="$(gate_name waits-log)" redraw="$(gate_name redraw)"
 port=""
 undrawn=""
 mapfile -t delta_paths <<<"$changed"
@@ -244,16 +249,16 @@ if [ -n "$undrawn" ]; then
   redrawn=""
   while IFS=$'\t' read -r kind at; do
     [ -n "$at" ] || continue
-    if drew="$(cd "$ROOT" && make -s map MAP="$at" </dev/null 2>&1)"; then
+    if drew="$(cd "$ROOT" && make -s $redraw"$at" </dev/null 2>&1)"; then
       redrawn="$redrawn $at"
-    elif [ "$kind" = hamlet ] && [ "$port" = "rust-only" ]; then
+    elif [ "$kind" = "$waits_kind" ] && [ "$port" = "rust-only" ]; then
       printf 'review-gate: %s did not draw (%s) - at rust-only that refuses nothing (444 FR-023); it is recorded, and the throw back owes what it draws new
 ' "$at" "$(printf '%s\n' "$drew" | tail -n 1)"
       unknown+=(--unknown "$at")
     else
       printf '\n\033[1mREVIEW GATE: %s is not drawn as it stands, and its redraw failed - the reviews it owes are not known.\033[0m\n' "$at"
       printf '%s\n' "$drew" | tail -n 8
-      printf 'Fix what the draw names, then `make map MAP=%s` until it says REGENERATED or CACHED, and push again.\n' "$at"
+      printf 'Fix what the draw names, then `make %s%s` until it says REGENERATED or CACHED, and push again.\n' "$redraw" "$at"
       fail="$fail $at"; rules="$rules map-redraw-failed"
     fi
   done <<<"$undrawn"
@@ -262,13 +267,13 @@ if [ -n "$undrawn" ]; then
     while IFS=$'\t' read -r kind at; do
       [ -n "$at" ] || continue
       case " $redrawn " in *" $at "*) ;; *) continue ;; esac
-      if [ "$kind" = hamlet ] && [ "$port" = "rust-only" ]; then
+      if [ "$kind" = "$waits_kind" ] && [ "$port" = "rust-only" ]; then
         printf 'review-gate: %s is still not current after its redraw - at rust-only that refuses nothing (444 FR-023); it is recorded\n' "$at"
         unknown+=(--unknown "$at"); continue
       fi
-      printf '\n\033[1mREVIEW GATE: %s is still not current after `make map MAP=%s` drew it.\033[0m\n' "$at" "$at"
+      printf '\n\033[1mREVIEW GATE: %s is still not current after `make %s%s` drew it.\033[0m\n' "$at" "$redraw" "$at"
       printf 'The generation cache does not serve the drawing it just made, so the reviews it owes are not known. Run\n'
-      printf '`make map MAP=%s` and read its REGENERATED line; drawn under another DIAGRAM_SKIP_RENDER than this push, draw it\n' "$at"
+      printf '`make %s%s` and read its REGENERATED line; drawn under another DIAGRAM_SKIP_RENDER than this push, draw it\n' "$redraw" "$at"
       printf 'under this one; else the cache'"'"'s currency check and its draw disagree (rust/gate/crates/pool/src/cache.rs).\n'
       fail="$fail $at"; rules="$rules map-redraw-not-current"
     done <<<"$ANSWER"
@@ -308,9 +313,9 @@ asked --landing --verdicts; owed_rows="$ANSWER"
 # and the push lands HEAD, so the record is committed here (as `make land` commits its escape records, feature 408)
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 record_commit() {
-  [ -n "$(git status --porcelain -- .tooling/logs/deferred-reviews.jsonl 2>/dev/null)" ] || return 0
-  git add -- .tooling/logs/deferred-reviews.jsonl && git commit -q -m "$1" -- .tooling/logs/deferred-reviews.jsonl \
-    && printf 'review-gate: .tooling/logs/deferred-reviews.jsonl committed - %s\n' "$1"
+  [ -n "$waits_log" ] && [ -n "$(git status --porcelain -- "$waits_log" 2>/dev/null)" ] || return 0
+  git add -- "$waits_log" && git commit -q -m "$1" -- "$waits_log" \
+    && printf 'review-gate: %s committed - %s\n' "$waits_log" "$1"
 }
 # GUARD_EDIT_OK: feature 449 T233 - AT RUST-ONLY EVERY PUSH RECORDS THE HAMLETS THE PORT MOVED (444 FR-019: "its moved pool hamlets
 # owing their settlement-reviews"): a hamlet already in the pool owes no settlement-review the delta detects, so a Rust stage that moved
@@ -323,8 +328,8 @@ if [ "$port" = "rust-only" ]; then
   while IFS=$'\t' read -r unit kind rest; do
     [ -n "$unit" ] || continue
     # GUARD_EDIT_OK: feature 449 T220 - a hamlet is what the one pool walk classifies as one (its spec), not a folder name's tier
-    if [ "$kind" = hamlet ]; then
-      printf 'review-gate: %s waits for the port switch thrown back to integrated (FR-023), recorded in .tooling/logs/deferred-reviews.jsonl\n' "$unit"
+    if [ "$kind" = "$waits_kind" ]; then
+      printf 'review-gate: %s waits for the port switch thrown back to integrated (FR-023), recorded in %s\n' "$unit" "$waits_log"
       aside+=("$unit")
     else
       kept+="$unit"$'\t'"$kind"$'\t'"$rest"$'\n'
@@ -338,7 +343,7 @@ if [ "$port" = "rust-only" ]; then
     printf 'Without the record they are owed by nothing once this push lands (449 T232): fix what the line above names and push again.\n'
     fail="$fail deferred-record"; rules="$rules deferred-not-recorded"
   fi
-  record_commit "the review gate's set-aside hamlet reviews (444 FR-023, 449 T232)" || { fail="$fail deferred-record"; rules="$rules deferred-not-recorded"; }
+  record_commit "the review gate's set-aside $waits_kind reviews (444 FR-023, 449 T232)" || { fail="$fail deferred-record"; rules="$rules deferred-not-recorded"; }
 fi
 if [ -n "$owed_rows" ]; then
   tree_key="$( cd "$ROOT" 2>/dev/null && make -s engine-key REF=worktree 2>/dev/null | tr -d '[:space:]' )"
@@ -388,9 +393,9 @@ done 3<<<"$owed_rows"
 # says it was reviewed, in the push, and no other clone owes it again; `reviews deferred reviewed` writes only the record's open units.
 # Only on a push that ships: a review cleared on a refused one would stand for a hamlet edited again before it lands
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
-if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/.tooling/logs/deferred-reviews.jsonl" ]; then
+if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/$waits_log" ]; then
   "$RG_HERE/karo-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
-  record_commit "the review gate's reviewed set-aside hamlet reviews (444 FR-023, 449 T232)" || true
+  record_commit "the review gate's reviewed set-aside $waits_kind reviews (444 FR-023, 449 T232)" || true
 fi
 
 # GUARD_EDIT_OK: feature 449 T232 - the escape's one effect: no refusal (and no landing mark), once everything is recorded
