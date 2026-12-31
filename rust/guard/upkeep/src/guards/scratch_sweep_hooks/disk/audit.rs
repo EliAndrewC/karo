@@ -23,6 +23,7 @@ use super::super::{sweep, Config};
 use super::{gb, hours};
 use karo_hooks::protocol::Reply;
 use karo_lane_facts::transcripts;
+use karo_text::builder_pool::cache_name;
 use karo_text::layout::WORKTREES;
 
 const GB: u64 = 1_000_000_000;
@@ -350,13 +351,13 @@ fn owner(c: &Config, name: &str) -> String {
     if let Some(tree) = std::iter::once(c.clones.clone())
         .chain(sweep::layout_trees(c))
         .map(|d| d.join(name))
-        .find(|t| t.is_dir())
+        .find(|t| t.is_dir() && cache_name(t) == name)
     {
         return format!("the tree {}", tree.display());
     }
     if let Some(w) = sweep::worktrees(c)
         .into_iter()
-        .find(|w| w.tree.file_name().is_some_and(|n| n == name))
+        .find(|w| cache_name(&w.tree) == name)
     {
         return format!("the worktree {} of {}", w.tree.display(), w.repo.display());
     }

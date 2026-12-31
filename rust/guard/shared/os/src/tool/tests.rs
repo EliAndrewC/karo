@@ -471,7 +471,7 @@ fn the_gate_binary_named_is_the_one_the_launcher_runs() {
     karo_text::env::unset("KARO_GATE_TARGET");
     let text = std::fs::read_to_string(&launcher).unwrap();
     assert!(
-        text.contains("TARGET=${KARO_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}")
+        text.contains("build_name \"$TREE\"; TARGET=$real/.cache/l7r-cargo-target/$BUILD_NAME; }")
             && text.contains("BIN=\"$TARGET/tool/karo-gate\"")
     );
     let home = ask(
@@ -490,10 +490,32 @@ fn the_gate_binary_named_is_the_one_the_launcher_runs() {
         .unwrap();
     let default = Path::new(&home)
         .join(".cache/l7r-cargo-target")
-        .join(tree.file_name().unwrap())
+        .join(karo_text::builder_pool::cache_name(tree))
         .join("tool/karo-gate");
     assert_eq!(gate_binary(&launcher), Some(default));
     assert_eq!(gate_binary(Path::new("scripts/gates/karo-gate.sh")), None);
+}
+
+// Catches a tree whose folder our programs and the launchers name differently: a program would be built in one and looked for in the other,
+// or two projects' trees of one name would share one (S2896).
+#[test]
+fn a_build_folder_has_one_name_for_the_launchers_and_the_programs() {
+    let lib =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/hooks/lib/build-folder.sh");
+    let line = r#". "$1" && build_name "$2" && echo "$BUILD_NAME""#;
+    for (tree, name) in [
+        ("/karo/.worktrees/b1", "b1"),
+        ("/diagram/.worktrees/b1", "diagram.b1"),
+        ("/host-l7r-repo/diagram/.worktrees/b1", "diagram.b1"),
+        ("/diagram", "diagram"),
+        ("/ext/builds/scratch/532-t9-copy", "532-t9-copy"),
+        ("/.worktrees/b1", "b1"),
+    ] {
+        let args = ["-c", line, "-", &lib.to_string_lossy(), tree];
+        let shell = ask(Path::new("/"), "bash", &args, "").out;
+        assert_eq!(shell.trim(), name, "{tree}");
+        assert_eq!(karo_text::builder_pool::cache_name(Path::new(tree)), name);
+    }
 }
 
 // A hook's state query through the real launcher, its binary stale (older than every source), runs that binary and builds nothing:

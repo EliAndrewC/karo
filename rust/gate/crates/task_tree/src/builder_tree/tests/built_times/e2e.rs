@@ -25,8 +25,8 @@ fn a_tree_parked_and_handed_out_again_keeps_the_times_its_build_read() {
     asks(&["take", "T01", "9001"]);
     let old = aged(&b1.join("rust/same.rs"), 3600);
     aged(&b1.join("rust/moved.rs"), 3600);
-    put(&dir, "cache/b1/debug/libx.rlib", "");
-    aged(&dir.join("cache/b1/debug/libx.rlib"), 1800);
+    put(&dir, "cache/repo.b1/debug/libx.rlib", "");
+    aged(&dir.join("cache/repo.b1/debug/libx.rlib"), 1800);
     // parked where both sources say something else, and handed out where one is as it was built
     commit(&root, "rust/same.rs", "two\n");
     commit(&root, "rust/moved.rs", "two\n");

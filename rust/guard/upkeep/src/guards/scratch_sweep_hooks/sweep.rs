@@ -343,7 +343,7 @@ pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {
     trees::remove_clean(c, cutoff, &live)
 }
 
-// The build directories of the trees just removed, each named for its tree's basename and taken once proven dead (another tree of that
+// The build directories of the trees just removed, each by its tree's name (`cache_name`) and taken once proven dead (another tree of that
 // name keeps it), none in use. A build elsewhere holds none of them: one into it is `in_use`, and [`take`] asks again.
 pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
@@ -355,8 +355,7 @@ pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
     let names = cargo::trees(c);
     let found = removed
         .iter()
-        .filter_map(|t| t.file_name())
-        .map(|n| n.to_string_lossy().into_owned())
+        .map(|t| karo_text::builder_pool::cache_name(t))
         .map(|n| (c.cargo.join(&n), n))
         .filter(|(t, n)| {
             t.is_dir() && !cargo::in_use(t, &live, &c.proc) && cargo::dead(t, n, names.as_deref())

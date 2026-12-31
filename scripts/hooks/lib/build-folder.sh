@@ -3,6 +3,17 @@
 # (`scripts/gates/karo-gate.sh`, `scripts/gates/rust-compiles.sh`, `scripts/hooks/karo-guard.sh`) and for the shared tools' refresh. The rule
 # is `rust/guard/shared/lane_facts/src/builds_outside.rs`'s, which moves a folder that is there; this makes one that is not.
 
+# build_name <tree>: BUILD_NAME, the name of <tree>'s folder in the build cache - its directory's, and before it, for a tree under the `.worktrees/`
+# of another project than the tools' own, that project's and a dot (`diagram.b1`), since two projects each have a `b1` (S2896). It starts no
+# process. `cache_name` (`rust/guard/shared/text/src/builder_pool.rs`) is the same rule, for our programs.
+build_name() {
+  local at=${1%/*}
+  BUILD_NAME=${1##*/}
+  [ "${at##*/}" = .worktrees ] || return 0
+  at=${at%/*}; at=${at##*/}
+  case $at in ''|karo) ;; *) BUILD_NAME=$at.$BUILD_NAME ;; esac
+}
+
 # build_folder_drive <tree>: BUILDS_AT, the external drive's folder by <tree>'s settings, and BUILDS_INSIDE, the trees kept off it; false
 # where the settings are not there or the drive is not
 build_folder_drive() {
@@ -27,7 +38,7 @@ build_folder() {
   [ "${at%/*}" = "$home/.cache/l7r-cargo-target" ] || return 0
   rm -f "$at"  # a link to a drive that is away, or to a folder that a sweep took
   if build_folder_drive "$tree"; then
-    case " $BUILDS_INSIDE " in *" all "*|*" $name "*) ;; *)
+    case " $BUILDS_INSIDE " in *" all "*|*" $name "*|*" ${name##*.} "*) ;; *)
       case $name in scratch|l7r-tools|lost+found) ;; *)
         rm -rf "${BUILDS_AT:?}/$name"  # half written, it may be, as an unplugged drive left it
         mkdir -p "$BUILDS_AT/$name" "${at%/*}" && ln -sn "$BUILDS_AT/$name" "$at" 2>/dev/null ;;

@@ -5,7 +5,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); OWN=/tmp/999-t$$-copy
 CACHE=$(getent passwd "$UID" | cut -d: -f6)/.cache/l7r-cargo-target; IN=999-t$$-kept
-trap 'rm -rf "$TMP" "$OWN"; rm -f "$CACHE/$IN" "$CACHE/$IN-wt"' EXIT
+trap 'rm -rf "$TMP" "$OWN"; rm -f "$CACHE/$IN" "$CACHE/$IN.$IN-wt"' EXIT
 FAILED=0
 is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
 has() { case "$3" in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted [%s] in\n      [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac; }
@@ -36,10 +36,12 @@ for v in CARGO_TARGET_DIR KARO_GATE_TARGET; do
 done
 ask "$TMP/tree" KARO_GATE_TARGET="$TMP/t"; case $OUT in *"in /tmp"*) said=1 ;; *) said=0 ;; esac; is "a fixture's target passes" 0 "$said"
 
-# 3. a copy in the large scratch, and a worktree inside it, build in the same scratch under the copy's name
+. "$ROOT/scripts/hooks/lib/build-folder.sh"
+# 3. a copy in the large scratch, and a worktree inside it, build in the same scratch under the copy's name; the worktree's folder names the copy too
 for at in "$IN" "$IN/.worktrees/$IN-wt"; do
   copy "$TMP/ext/scratch/$at"; ask "$TMP/ext/scratch/$at"
-  is "${at##*/} builds beside the copy" "$TMP/ext/scratch/$IN-target/${at##*/}-build" "$(readlink "$CACHE/${at##*/}")"
+  build_name "$TMP/ext/scratch/$at"
+  is "${at##*/} builds beside the copy" "$TMP/ext/scratch/$IN-target/${at##*/}-build" "$(readlink "$CACHE/$BUILD_NAME")"
 done
 rm -f "$CACHE/$IN" "$CACHE/$IN-wt"; K="$TMP/main/.git/karo-tmp-kept/builders/$IN"; copy "$K"; ask "$K"
 is "the same in the repository's own folder" "$K-target/$IN-build" "$(readlink "$CACHE/$IN")"

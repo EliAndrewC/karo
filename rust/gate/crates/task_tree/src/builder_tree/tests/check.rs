@@ -113,7 +113,7 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
     let tree_text = tree.to_string_lossy().into_owned();
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     // gone from disk: made again at its path, its cache kept
-    std::fs::create_dir_all(e.cache.join("check/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.check/debug")).unwrap();
     std::fs::remove_dir_all(&tree).unwrap();
     let remade = run(&words(&["check"]), &root, &e);
     assert_eq!(remade.code, 0, "{}", remade.stderr);
@@ -124,7 +124,7 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
         "{}",
         remade.stderr
     );
-    assert!(e.cache.join("check/debug").is_dir());
+    assert!(e.cache.join("repo.check/debug").is_dir());
     // a file in its way: refused, saying so
     std::fs::remove_dir_all(&tree).unwrap();
     std::fs::write(&tree, "in the way\n").unwrap();

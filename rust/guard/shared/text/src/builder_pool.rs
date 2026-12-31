@@ -440,15 +440,47 @@ fn across(clones: &Path, reader: fn(&Path) -> Vec<Tree>) -> Vec<Tree> {
     commons.iter().flat_map(|c| reader(c)).collect()
 }
 
-// The build cache of `tree` under the cache's root: named for the tree's directory.
+// The project whose trees' build folders bear the tree's name alone: the tools' own (`factory` in `.settings/project/projects.toml`).
+const FACTORY: &str = "karo";
+
+// The build cache of `tree` under the cache's root.
 #[must_use]
 pub fn cache(root: &Path, tree: &Path) -> PathBuf {
-    root.join(tree.file_name().unwrap_or_default())
+    root.join(cache_name(tree))
+}
+
+// The name of `tree`'s build folder: its directory's, and before it, for a tree under the `.worktrees/` of another project than the tools'
+// own, that project's and a dot (`diagram.b1`). Two projects each have a `b1`, and all build under one root, where a folder shared by two
+// trees gives one the programs of the other (S2896). It is read from the path alone, so a tree that is gone has its name still.
+// `build_name` (`scripts/hooks/lib/build-folder.sh`) is the launchers'.
+#[must_use]
+pub fn cache_name(tree: &Path) -> String {
+    let named = |p: &Path| {
+        p.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    };
+    let name = named(tree);
+    let project = tree
+        .parent()
+        .filter(|p| p.ends_with(crate::layout::WORKTREES))
+        .and_then(Path::parent)
+        .map(named)
+        .filter(|p| !p.is_empty() && p != FACTORY);
+    project.map_or(name.clone(), |p| format!("{p}.{name}"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Catches the tools' own project named otherwise in its settings than here, which would move every build folder of its trees.
+    #[test]
+    fn the_plain_names_are_the_factorys() {
+        let list = include_str!("../../../../../.settings/project/projects.toml");
+        assert!(list.contains(&format!("\nfactory = \"{FACTORY}\"\n")));
+    }
 
     // Catches a registry parsed again for the text it was just parsed from, and a kept one that answers for a changed, a broken or a
     // missing file.
@@ -524,7 +556,10 @@ mod tests {
                 "T285,T286".to_owned()
             )
         );
-        assert_eq!(cache(Path::new("/c"), &held.tree), PathBuf::from("/c/b1"));
+        assert_eq!(
+            cache(Path::new("/c"), Path::new("/karo/.worktrees/b1")),
+            PathBuf::from("/c/b1")
+        );
         // the lane's tree: in the registry whole, out of the builders' reading, named by its holder
         let lane = Tree {
             tree: dir.join(".worktrees/land"),

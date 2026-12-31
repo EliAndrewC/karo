@@ -22,7 +22,8 @@ case "$here" in /*) ;; *) here="$(cd "$here" && pwd)" ;; esac
 # part, about 90 failing in six). The real home, from the password database, pins both.
 real=$(getent passwd "$(id -u)" | cut -d: -f6)
 tree=${here%/tests/hooks}
-export KARO_GUARD_TARGET="${KARO_GUARD_TARGET:-$real/.cache/l7r-cargo-target/${tree##*/}}"
+[ -n "${KARO_GUARD_TARGET:-}" ] || { . "$tree/scripts/hooks/lib/build-folder.sh"; build_name "$tree"; }
+export KARO_GUARD_TARGET="${KARO_GUARD_TARGET:-$real/.cache/l7r-cargo-target/$BUILD_NAME}"
 [ -x "$real/.cargo/bin/cargo" ] && export KARO_GUARD_CARGO="${KARO_GUARD_CARGO:-$real/.cargo/bin/cargo}"
 # A LIGHT TREE'S SUITE RUNS DEVELOP'S KEPT GUARD (500 T18, the GM 2026-12-21): the two seams above made the wrapper read a fixture and
 # build the guard in a tree where nothing compiles (500 T04: 119 of 128 context-cap-hooks cases red, a build started); the tools named

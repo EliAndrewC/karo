@@ -30,6 +30,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs::a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept", "why": "that a lane tree gone from disk is made again at its path, its cache left as it was, which no rule of the card states"},
     {
       "tests": "rust/gate/crates/lane_base/src/ask/tests.rs::a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept",
       "why": "which variables a make of the lane never inherits, which no rule of the card states"

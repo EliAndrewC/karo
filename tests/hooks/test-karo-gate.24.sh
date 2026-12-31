@@ -24,8 +24,14 @@ rm -r "$X/old"; is "a link to a folder that is gone: made again" "$X/old" "$(at 
 printf '[a]\nstate = "all"\n\n[builds-inside]\nstate = "b1 land"\nwhy = "w"\n' > "$T/.settings/switches.toml"
 is "kept inside by the record" "plain $X/b10" "$(at land) $(at b10)"
 printf '[builds-inside]\nstate = "all"\n' > "$T/.settings/switches.toml"; is "all kept inside" plain "$(at b2)"
+printf '[builds-inside]\nstate = "b5 land"\n' > "$T/.settings/switches.toml"; is "another project's tree kept inside, by the name its settings give" "plain $X/diagram.b6" "$(at diagram.b5) $(at diagram.b6)"
 rm "$T/.settings/switches.toml" "$X/.karo-drive-present"; is "no drive" plain "$(at b3)"
 rm -r "$X/b10"; is "a link to a drive that is away gives way" plain "$(at b10)"
 rm "$T/.settings/knobs.json"; is "no settings" plain "$(at b4)"
+# Would catch: two projects' trees of one name given one folder, or a folder of ours renamed, a full rebuild of each (S2896)
+named() { build_name "$1"; echo "$BUILD_NAME"; }
+is "two projects' b1: two folders" "b1 diagram.b1" "$(named /karo/.worktrees/b1) $(named /diagram/.worktrees/b1)"
+is "...and by the laptop's folder" "diagram.b1" "$(named /host-l7r-repo/diagram/.worktrees/b1)"
+is "main checkouts and copies: their own names" "karo diagram 532-t9-copy" "$(named /karo) $(named /diagram) $(named /ext/builds/scratch/532-t9-copy)"
 [ "$FAILED" = 0 ] && echo "test-karo-gate.24: all passed"
 exit "$FAILED"

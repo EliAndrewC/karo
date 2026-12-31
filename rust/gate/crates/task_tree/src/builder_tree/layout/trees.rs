@@ -275,7 +275,7 @@ fn remove_tree(w: &World, role: &str, standing: &[PathBuf], u: &mut Undone) -> b
     gone
 }
 
-// A removed tree's build cache removed, never one a kept entry's tree shares (a cache is named by its tree's last component) nor
+// A removed tree's build cache removed, never one a kept entry's tree shares (`cache_name`) nor
 // the cache root itself.
 fn remove_cache(at: &Path, gone: bool, kept: &[Tree], env: &Env, u: &mut Undone) {
     let cache = builder_pool::cache(&env.cache, at);

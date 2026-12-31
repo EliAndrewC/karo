@@ -235,7 +235,8 @@ if [ "$(cat "$log.lint.rc")" = 0 ]; then
   # SOURCES GOES FIRST, where there is one: its suites were written with it. Develop's newest over a main three days behind it had 11 of
   # the first 30 suites red, on wording and rules main had not taken (2026-12-24)
   # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-  kept=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/karo-guard target=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${WT##*/}}
+  . "$ROOT/scripts/hooks/lib/build-folder.sh"; build_name "$WT"
+  kept=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/karo-guard target=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/$BUILD_NAME}
   if [ -z "${LAND_TOOLING_CHECKS:-}" ] && [ -x "$WT/scripts/hooks/karo-guard.sh" ]; then
     own=$(bash "$ROOT/scripts/hooks/lib/tool-source.sh" kept-at "$WT" karo-guard HEAD 2>/dev/null) && [ -x "$own" ] && kept=$own
     [ -x "$kept" ] && mkdir -p "$target" && cp "$kept" "$target/karo-guard.good.new" && touch "$target/karo-guard.good.new" \

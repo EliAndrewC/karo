@@ -131,10 +131,10 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
 
     // a warmed cache of one tree, a link to the external drive, removed with it and its folder there; another tree's cache kept
     // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
-    let outside = dir.join("ext/builds/b1");
+    let outside = dir.join("ext/builds/repo.b1");
     std::fs::create_dir_all(outside.join("debug")).unwrap();
     std::fs::create_dir_all(&e.cache).unwrap();
-    std::os::unix::fs::symlink(&outside, e.cache.join("b1")).unwrap();
+    std::os::unix::fs::symlink(&outside, e.cache.join("repo.b1")).unwrap();
     std::fs::create_dir_all(e.cache.join("repo-b1")).unwrap();
     let back = layout(&root, &dir, "restore", "trees");
     assert_eq!(back.code, 0, "{}{}", back.stdout, back.stderr);
@@ -143,7 +143,7 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
         assert!(!root.join(".worktrees").join(role).exists(), "{role}");
     }
     assert_eq!(worktrees(&root), 1);
-    assert!(!e.cache.join("b1").is_symlink() && !outside.exists());
+    assert!(!e.cache.join("repo.b1").is_symlink() && !outside.exists());
     assert!(e.cache.join("repo-b1").exists());
     has(
         &back.stdout,
@@ -219,12 +219,12 @@ fn a_restore_of_a_world_never_moved_removes_nothing_and_leaves_a_stranger() {
     let (dir, root) = world("layout-restore-none");
     let stranger = root.join(".worktrees/b4");
     std::fs::create_dir_all(&stranger).unwrap();
-    // the stranger's namesake cache, and one of another registry entry's tree named like a role: no cache of the move's, both kept
+    // the stranger's namesake cache, and one that another registry entry's tree shares with a role's: no cache of the move's, both kept
     let e = env(&dir);
-    std::fs::create_dir_all(e.cache.join("b4/debug")).unwrap();
-    std::fs::create_dir_all(e.cache.join("check/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.b4/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.check/debug")).unwrap();
     let theirs = Tree {
-        tree: dir.join("elsewhere/check"),
+        tree: dir.join("elsewhere/repo.check"),
         feature: "9001".to_owned(),
         tasks: vec!["T03".to_owned()],
         since: String::new(),
@@ -235,8 +235,8 @@ fn a_restore_of_a_world_never_moved_removes_nothing_and_leaves_a_stranger() {
     let left = format!("{} is no worktree of", stranger.display());
     has(&r.stdout, &[&left, "0 entries dropped"]);
     assert!(stranger.exists());
-    assert!(e.cache.join("b4/debug").is_dir(), "{}", r.stdout);
-    assert!(e.cache.join("check/debug").is_dir(), "{}", r.stdout);
+    assert!(e.cache.join("repo.b4/debug").is_dir(), "{}", r.stdout);
+    assert!(e.cache.join("repo.check/debug").is_dir(), "{}", r.stdout);
     assert_eq!(builder_pool::read_all(&root.join(".git")), vec![theirs]);
     assert_eq!(layout_lines(&root)[0]["left"].as_array().unwrap().len(), 1);
 }
@@ -365,7 +365,7 @@ fn a_restore_git_cannot_finish_says_each_failure_and_removes_the_rest() {
     let b1 = root.join(".worktrees/b1");
     git(&root, &["worktree", "lock", &b1.to_string_lossy()]);
     // b2's cache holds a directory it may not empty (a permission: root would remove it)
-    let sealed = e.cache.join("b2/sealed");
+    let sealed = e.cache.join("repo.b2/sealed");
     put(&sealed, "x", "cached\n");
     std::fs::set_permissions(&sealed, std::fs::Permissions::from_mode(0o555)).unwrap();
     std::fs::create_dir_all(common.join(format!("{}.tmp", builder_pool::FILE))).unwrap();
@@ -387,7 +387,7 @@ fn a_restore_git_cannot_finish_says_each_failure_and_removes_the_rest() {
     if !root_uid {
         let cache = format!(
             "layout-restore: its build cache {}: ",
-            e.cache.join("b2").display()
+            e.cache.join("repo.b2").display()
         );
         has(&r.stderr, &[&cache]);
     }

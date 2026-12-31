@@ -375,7 +375,7 @@ fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_b
         &[entry(b1.clone(), "T02"), entry(land.clone(), "T03")],
     )
     .unwrap();
-    std::fs::create_dir_all(e.cache.join("b1")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.b1")).unwrap();
     let r = run(&words(&["layout", "check", "trees"]), &clone, &e);
     let (c, k) = (
         clone.join(".git/builder-pool.json"),
@@ -392,8 +392,8 @@ fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_b
     let caches = format!(
         "3 the build caches:\n    the clone's trees': {}: none\n    the checkout's trees': {}: present; {}: none\n",
         e.cache.join("repo-b1").display(),
-        e.cache.join("b1").display(),
-        e.cache.join("land").display()
+        e.cache.join("repo.b1").display(),
+        e.cache.join("repo.land").display()
     );
     has(&r.stdout, &[&trees, &caches]);
 }

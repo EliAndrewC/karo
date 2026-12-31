@@ -41,7 +41,8 @@ if [ -r "$TREE/main-checkout" ]; then
   [ -z "${KARO_PROJECT_TREE:-}" ] || KARO_GUARD_TREE=$KARO_PROJECT_TREE
   exec "$TREE/karo-guard" "$@"
 fi
-TARGET=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TREE##*/}}
+. "$HERE/lib/build-folder.sh"; build_name "$TREE"
+TARGET=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/$BUILD_NAME}
 GOOD="$TARGET/karo-guard.good" CHEAP= PROFILE=tool OUT=tool
 # a builder's own guard, the cheap profile's (below, where it is stale): the detached build is told so, a run's fresh guard named so
 [ -z "${KARO_GUARD_CHEAP:-}" ] && [ "${KARO_GUARD_FRESH:-}" != "$TARGET/karo-guard.cheap" ] || CHEAP=1; unset KARO_GUARD_CHEAP
@@ -111,7 +112,7 @@ if [ -n "$past" ]; then INPUT=$(cat); past_bound; fi
 # a call with a target or cargo of its own and no `KARO_TOOLS_DIR` is a test's fixture; the suites' shim names this tree's own and the real cargo
 SEAM= TOOLS_WHICH=own CRASHED=
 if [ -z "${KARO_TOOLS_DIR:-}" ]; then
-  case ${KARO_GUARD_TARGET:-} in ''|*/.cache/l7r-cargo-target/"${TREE##*/}") ;; *) SEAM=1 ;; esac
+  case ${KARO_GUARD_TARGET:-} in ''|*/.cache/l7r-cargo-target/"$BUILD_NAME") ;; *) SEAM=1 ;; esac
   case ${KARO_GUARD_CARGO:-} in ''|*/.cargo/bin/cargo) ;; *) SEAM=1 ;; esac
 fi
 # spare: GOOD, the guard that answers in place of develop's that crashed or is not there: the kept build nearest this tree's HEAD (main's,

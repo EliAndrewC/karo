@@ -25,6 +25,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use karo_lane_facts::builds_outside::SCRATCH;
+use karo_text::builder_pool::cache_name;
 use karo_text::layout;
 
 use super::{children, Config};
@@ -190,22 +191,16 @@ pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
     names.extend(tooling);
     // the same landing trees made at their roles under `.worktrees/` (`land`, `tooling`, `land-tooling`), whether or not on disk
     names.extend(layout.iter().flat_map(|l| {
-        LANDING.iter().filter_map(|s| {
-            l.role_tree(s.trim_start_matches('-'))
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-        })
+        LANDING
+            .iter()
+            .map(|s| cache_name(&l.role_tree(s.trim_start_matches('-'))))
     }));
     names.extend(
         c.mirror
             .file_name()
             .map(|n| n.to_string_lossy().into_owned()),
     );
-    names.extend(
-        worktrees(c)
-            .into_iter()
-            .filter_map(|w| w.tree.file_name().map(|n| n.to_string_lossy().into_owned())),
-    );
+    names.extend(worktrees(c).into_iter().map(|w| cache_name(&w.tree)));
     Some(names)
 }
 

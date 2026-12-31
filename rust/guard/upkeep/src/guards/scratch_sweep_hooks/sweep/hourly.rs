@@ -415,9 +415,7 @@ impl<'a> Round<'a> {
             }
             self.reached.push(name.clone());
             let was = self.freed();
-            let builder = builders
-                .iter()
-                .any(|t| t.file_name().is_some_and(|n| n == &*name));
+            let builder = builders.iter().any(|t| builder_pool::cache_name(t) == name);
             self.tree(&target, &name, builder);
             let freed = self.freed() - was;
             if freed > 0 {

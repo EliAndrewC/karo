@@ -332,7 +332,7 @@ fn trees_actions(w: &World) -> Vec<String> {
                     at.display(),
                     w.checkout.display(),
                     at.display(),
-                    w.cache.join(r).display()
+                    builder_pool::cache(&w.cache, &at).display()
                 )
             }
         })
@@ -500,7 +500,7 @@ fn caches(w: &World) -> String {
             trees
                 .iter()
                 .map(|t| {
-                    let cache = w.cache.join(t.tree.file_name().unwrap_or_default());
+                    let cache = builder_pool::cache(&w.cache, &t.tree);
                     let state = if cache.is_dir() { "present" } else { "none" };
                     format!("{}: {state}", cache.display())
                 })

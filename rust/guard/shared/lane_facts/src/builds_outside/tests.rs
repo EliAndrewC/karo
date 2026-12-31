@@ -359,3 +359,15 @@ fn a_run_in_a_tree_nobody_hands_out_places_its_folder() {
     assert_eq!(run(&w, "c", false), "");
     assert!(caches.join("c").is_symlink());
 }
+
+// Would catch: another project's tree that its settings keep inside sent out, its folder being named for the project too (S2896).
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn another_projects_tree_is_kept_inside_by_its_own_name() {
+    let share = Share {
+        at: PathBuf::from("/ext"),
+        inside: vec!["land".to_owned()],
+    };
+    assert!(!share.sends("land") && !share.sends("diagram.land"));
+    assert!(share.sends("diagram.b1"));
+}

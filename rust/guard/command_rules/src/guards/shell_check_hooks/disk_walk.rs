@@ -50,7 +50,7 @@ fn walk_refusal(program: &str) -> String {
     format!(
         "BLOCKED: this `{program}` walks the whole container, which pushes every session's programs out of memory. Search the folder \
 that holds the file:
-- a test program `make rust-test` built: `ls -t ~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name
+- a test program `make rust-test` built: `ls -t ~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name, in another project than karo `<project>.<name>`
 - a tool's build (`karo-gate`, `karo-guard`): `~/.cache/l7r-cargo-target/<tree>/{{tool,debug}}/`; the shared copies, `~/.cache/l7r-tools/good/`
 - a log or state file (`lane.jsonl`, `builder-pool.log`, a plan review's): `find /karo/.git/[bl]* -maxdepth 3 -name '<name>'`; the \
 hooks', `~/.claude/guard-log/`

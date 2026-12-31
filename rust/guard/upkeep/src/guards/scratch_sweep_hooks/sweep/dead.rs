@@ -163,7 +163,7 @@ fn lock_path(c: &Config, name: &str) -> Option<PathBuf> {
         .into_iter()
         .map(|w| w.tree)
         .chain([c.mirror.clone(), c.clones.join(name)])
-        .filter(|t| t.is_dir() && t.file_name().is_some_and(|n| n == name))
+        .filter(|t| t.is_dir() && karo_text::builder_pool::cache_name(t) == name)
         .collect();
     let mut trees = trees.into_iter();
     match (trees.next(), trees.next()) {

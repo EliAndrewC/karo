@@ -87,7 +87,9 @@ impl Share {
     // Whether the folder of this name belongs on the external drive.
     // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
     fn sends(&self, name: &str) -> bool {
-        let kept = |t: &String| t == ALL || t == name;
+        // another project's folder is `<project>.<tree>` (`cache_name`), and its settings name its trees
+        let tree = name.rsplit('.').next();
+        let kept = |t: &String| t == ALL || t == name || Some(t.as_str()) == tree;
         !NO_TREES.contains(&name) && !self.inside.iter().any(kept)
     }
 }

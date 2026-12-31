@@ -58,14 +58,15 @@ if [ -z "$HOOK" ] && [ "${1:-}" != layout ]; then
     */scratch/*) [ ! -f "${TREE%%/scratch/*}/.karo-drive-present" ] || place=${TREE%%/scratch/*}/scratch ;;
   esac
   cache=$real/.cache/l7r-cargo-target
-  if [ -n "$place" ] && [ -z "${KARO_GATE_TARGET:-}" ] && [ ! -e "$cache/${TREE##*/}" ]; then
+  if [ -n "$place" ] && [ -z "${KARO_GATE_TARGET:-}" ] && . "$HERE/../hooks/lib/build-folder.sh" && build_name "$TREE" && [ ! -e "$cache/$BUILD_NAME" ]; then
     # the copy's own name opens the folder's, a worktree inside the copy too
     copy=${TREE#"$place"/}; to=$place/${copy%%/*}-target/${TREE##*/}-build
     find "$cache" -maxdepth 1 -xtype l \( -lname '*/scratch/*' -o -lname '*/karo-tmp-kept/builders/*' \) -delete 2>/dev/null
-    mkdir -p "$to" "$cache" && ln -sfn "$to" "$cache/${TREE##*/}"
+    mkdir -p "$to" "$cache" && ln -sfn "$to" "$cache/$BUILD_NAME"
   fi
 fi
-TARGET=${KARO_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}
+TARGET=${KARO_GATE_TARGET:-}
+[ -n "$TARGET" ] || { . "$HERE/../hooks/lib/build-folder.sh"; build_name "$TREE"; TARGET=$real/.cache/l7r-cargo-target/$BUILD_NAME; }
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with karo-rust and karo-guard, into `tool/`
 BIN="$TARGET/tool/karo-gate"
 # THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `karo-rust`, built from
@@ -161,7 +162,8 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/karo-gate" ]; then
     esac
   fi
   if [ -n "$mine" ]; then
-    TREE=$at TARGET=${KARO_GATE_TARGET:-$real/.cache/l7r-cargo-target/${at##*/}}; BIN=$TARGET/tool/${BIN##*/}
+    . "$HERE/../hooks/lib/build-folder.sh"; build_name "$at"
+    TREE=$at TARGET=${KARO_GATE_TARGET:-$real/.cache/l7r-cargo-target/$BUILD_NAME}; BIN=$TARGET/tool/${BIN##*/}
     tools_closure "$TREE" "${SIDE_PATHS[0]}"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
   else
     case ${side:+kept}${BIN##*/}:${1:-} in

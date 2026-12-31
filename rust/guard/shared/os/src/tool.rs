@@ -259,7 +259,7 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
 }
 
 // The `karo-gate` of the tree whose launcher `script` is, named by its absolute path, as the launcher itself names it:
-// `${KARO_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/karo-gate`. The launcher runs a
+// `${KARO_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<`cache_name`>}/tool/karo-gate`. The launcher runs a
 // subcommand that belongs to an area's own program (`karo-gate-<area>`) from beside it.
 fn gate_binary(script: &Path) -> Option<std::path::PathBuf> {
     gate_binary_in(script, karo_text::env::opt("KARO_GATE_TARGET"))
@@ -278,7 +278,7 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
         Some(t) => std::path::PathBuf::from(t),
         None => account_home()?
             .join(".cache/l7r-cargo-target")
-            .join(tree.file_name()?),
+            .join(karo_text::builder_pool::cache_name(tree)),
     };
     Some(target.join("tool/karo-gate"))
 }

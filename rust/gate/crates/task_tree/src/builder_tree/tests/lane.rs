@@ -127,7 +127,7 @@ fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
     let land_text = land.to_string_lossy().into_owned();
     worktree(&root, &land);
     assert_eq!(run(&words(&["adopt", &land_text]), &root, &e).code, 0);
-    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.land/debug")).unwrap();
     // a batch open, and the tree removed by hand with git's own record of it left (no prune)
     lane_log(&root, &[r#"{"event":"batch","batch":"b1"}"#]);
     std::fs::remove_dir_all(&land).unwrap();
@@ -138,7 +138,7 @@ fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
     assert!(again.stderr.contains("is at origin/main"));
     let main = git(&root, &["rev-parse", "origin/main"]);
     assert_eq!(git(&land, &["rev-parse", "HEAD"]), main);
-    assert!(e.cache.join("land/debug").is_dir());
+    assert!(e.cache.join("repo.land/debug").is_dir());
     assert!(registry(&root).contains("\"lane\""));
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
@@ -290,7 +290,7 @@ fn adopted_to_drop(dir: &Path, root: &Path) -> (PathBuf, super::Env) {
     worktree(root, &land);
     let adopted = run(&words(&["adopt", &land.to_string_lossy()]), root, &e);
     assert_eq!(adopted.code, 0, "{}", adopted.stderr);
-    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.land/debug")).unwrap();
     e.reason = "the lane retires".to_owned();
     (land, e)
 }
@@ -410,7 +410,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let done = asked(&e);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("are removed (the lane retires)"));
-    assert!(!land.exists() && !e.cache.join("land").exists());
+    assert!(!land.exists() && !e.cache.join("repo.land").exists());
     assert!(!registry(&root).contains("\"lane\""), "{}", registry(&root));
     // adopted again, and gone from disk: the drop takes it
     worktree(&root, &land);

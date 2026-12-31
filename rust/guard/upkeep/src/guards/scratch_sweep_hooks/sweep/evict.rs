@@ -123,9 +123,7 @@ fn kept(c: &Config) -> Vec<String> {
         let land_tree = Layout::from_common(&common).role_tree("land");
         // the registry whole: `read` leaves the lane's tree out
         for t in karo_text::builder_pool::read_all(&common) {
-            let Some(name) = t.tree.file_name().map(|n| n.to_string_lossy().into_owned()) else {
-                continue;
-            };
+            let name = karo_text::builder_pool::cache_name(&t.tree);
             let lane = name.ends_with("-land")
                 || t.tree == land_tree
                 || t.feature == "lane"
@@ -178,7 +176,7 @@ fn active(c: &Config, name: &str, cutoff: SystemTime, held: &[PathBuf]) -> bool 
         super::worktrees(c)
             .into_iter()
             .map(|w| w.tree)
-            .filter(|t| t.file_name().is_some_and(|n| n == name)),
+            .filter(|t| karo_text::builder_pool::cache_name(t) == name),
     );
     trees.iter().filter(|t| t.is_dir()).any(|t| {
         held.iter().any(|h| h.starts_with(t)) || head_moved(t).is_some_and(|m| m >= cutoff)

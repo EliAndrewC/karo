@@ -13,7 +13,7 @@ export GUARD_LOG_DIR="$W/log" HOME="$W/h"
 unset CLONE_MAIN
 mkdir -p "$W/h"
 g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
-N="$W/n"; D="$N/.worktrees"; K="$D/coordinator"
+N="$W/karo"; D="$N/.worktrees"; K="$D/coordinator"
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$K"
 # the checkout's one registry: the coordinator's tree, one builder's tree (free) and the lane's (461 T13's reserved holder `lane`)
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}, {"tree": "%s", "feature": "", "tasks": ["lane"], "since": ""}]}\n' "$K" "$D/b1" "$D/land" > "$N/.git/builder-pool.json"

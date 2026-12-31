@@ -17,7 +17,7 @@ unset KARO_GATE_FRESH KARO_GATE_PRINT_FRESH KARO_GATE_TOOLS KARO_GATE_STALE_OK K
 
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/.settings" "$M/docs"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
 for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
@@ -147,13 +147,13 @@ is "a refresh has what later builds replaced removed from its target, a link nam
   "$(grep '^swept by' "$TOOLS/build.log" | tail -1)"
 
 # 3b. A BUILD A LIVE TREE NAMES OUTLASTS THE KEPT BUILDS (461 T217): a tree's `.tools-same.*` stamp, under its own target
-# (KARO_TOOLS_TARGETS/<the tree's name>), and a tree's HEAD each keep the build they name past KARO_TOOLS_KEEP; a removed tree's
+# (KARO_TOOLS_TARGETS/<its build_name, `main.b1` here>), and a tree's HEAD each keep the build they name past KARO_TOOLS_KEEP; a removed tree's
 # stamp keeps nothing
 export KARO_TOOLS_TARGETS="$TMP/targets"
 dev5=$(git -C "$C" rev-parse develop)
 tree; echo b > "$L/docs/x.md"; git -C "$L" commit -qam docs   # HEAD names no build, its tool sources dev5's
-is "a tree past develop by a docs commit: shared" "develop v5 karo-gate x" "$(LT="$TMP/targets/b1" lgate x)"
-is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/b1/tool/.tools-same.karo-gate" 2>/dev/null)"
+is "a tree past develop by a docs commit: shared" "develop v5 karo-gate x" "$(LT="$TMP/targets/main.b1" lgate x)"
+is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/main.b1/tool/.tools-same.karo-gate" 2>/dev/null)"
 git -C "$C" worktree add -q --detach "$M/.worktrees/b2" "$dev5" 2>/dev/null   # HEAD names dev5's build; no stamp
 KARO_TOOLS_KEEP=2 develop v6 rust/gate/lib.rs f; KARO_TOOLS_KEEP=2 refresh
 dev6=$(git -C "$C" rev-parse develop)
@@ -162,7 +162,7 @@ KARO_TOOLS_KEEP=2 develop v7 rust/gate/lib.rs g; KARO_TOOLS_KEEP=2 refresh
 KARO_TOOLS_KEEP=2 develop v8 rust/gate/lib.rs h; KARO_TOOLS_KEEP=2 refresh
 is "a build a live tree's stamp names: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev5" ] && echo yes)"
 is "a build a live tree's HEAD names: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev6" ] && echo yes)"
-is "the stamped tree, three tools changes on: still shared" "develop v5 karo-gate x" "$(LT="$TMP/targets/b1" lgate x)"
+is "the stamped tree, three tools changes on: still shared" "develop v5 karo-gate x" "$(LT="$TMP/targets/main.b1" lgate x)"
 is "the stamped tree: no build of its own" 0 "$(owns)"
 git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$M/.worktrees/b2"
 KARO_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs i; KARO_TOOLS_KEEP=2 refresh
@@ -249,7 +249,7 @@ is "no develop: its own" "own x" "$(lgate x)"
 # forever. A scratch copy of the wrapper whose tool-source library asks `layout` the way a careless edit would.
 is "layout: reaches the binary with its words" "own layout role-tree b1" "$(lgate layout role-tree b1)"
 P=$TMP/loop; mkdir -p "$P/scripts/gates" "$P/scripts/hooks/lib"
-cp "$ROOT/scripts/gates/karo-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$P/scripts/hooks/lib/"
+cp "$ROOT/scripts/gates/karo-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$P/scripts/hooks/lib/"
 cat > "$P/scripts/hooks/lib/tool-source.sh" <<'LIB'
 tools_at() { echo ask >> "$LOOP_CALLS"; "$HERE/karo-gate.sh" layout shape > /dev/null 2>> "$LOOP_ERR"; }
 tools_clone_of() { TOOLS_CLONE=; }

@@ -16,8 +16,9 @@ root=${KARO_COMPILES_ROOT:-$top}
 cargo=${KARO_GATE_CARGO:-cargo}
 build_slot_cargo "$cargo"; home=$BUILD_SLOT_HOME
 [ -z "${KARO_GATE_CARGO:-}" ] && [ -x "$home/.cargo/bin/cargo" ] && { cargo=$home/.cargo/bin/cargo; build_slot_cargo "$cargo"; }
-target=${KARO_GATE_TARGET:-$home/.cache/l7r-cargo-target/${top##*/}}
-[ -d "$target" ] || { . "$here/../hooks/lib/build-folder.sh" && build_folder "$top" "$target"; }
+. "$here/../hooks/lib/build-folder.sh"; build_name "$top"
+target=${KARO_GATE_TARGET:-$home/.cache/l7r-cargo-target/$BUILD_NAME}
+[ -d "$target" ] || build_folder "$top" "$target"
 cd "$top" || exit 2
 BUILD_SLOT_TARGET=$target/debug HOME=$home build_slot_take "${root##*/} (pid $$): cargo check --all-targets ($*)" "" "$root" rust-compiles check
 t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}") rc=0

@@ -758,11 +758,7 @@ fn world_here(make: String) -> World {
 fn world_in(tree: PathBuf, make: String) -> World {
     let began = karo_event_log::guards::event_log_hooks::began();
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-    let name = tree
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
+    let name = karo_text::builder_pool::cache_name(&tree);
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = karo_text::env::Rooted::process(tree.clone());

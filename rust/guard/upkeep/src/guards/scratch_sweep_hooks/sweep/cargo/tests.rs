@@ -481,3 +481,27 @@ fn a_linked_build_directory_is_swept_by_the_same_rules_and_the_drive_s_marker_st
     std::os::unix::fs::symlink(&drive, c.cargo.join("b1")).unwrap();
     assert!(c.outside().is_empty());
 }
+
+// Would catch: another project's live tree whose build folder is swept as dead, its folder being named for the project too, or a folder of
+// the plain name kept for that tree (S2896).
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
+#[test]
+fn another_projects_trees_are_live_under_that_projects_name() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    let main = base.join("maps");
+    std::fs::rename(&c.mirror, &main).unwrap();
+    c.mirror = main;
+    c.clones = c.mirror.join(".clones");
+    let mut registry = karo_text::builder_pool::read_all(&c.mirror.join(".git"));
+    registry[0].tree = c.mirror.join(".worktrees/coordinator");
+    karo_text::builder_pool::write(&c.mirror.join(".git"), &registry).unwrap();
+    tree(&c, "b1");
+    for name in ["maps.b1", "maps.land", "b1", "maps.b2"] {
+        built_from(&k, &k.join(name), &base.join("nowhere").join(name), 9);
+    }
+    assert_eq!(
+        names(&plan(&c, cutoff(), &[], within()), &c),
+        ["b1", "maps.b2"]
+    );
+}

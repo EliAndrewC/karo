@@ -10,7 +10,8 @@ tree=${here%/tests/hooks}
 # A suite may move HOME; the real home, from the password database, pins cargo and its target directory, as `guard-shim.sh` does.
 real=$(getent passwd "$(id -u)" | cut -d: -f6)
 export RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}"
-export CARGO_TARGET_DIR="${KARO_GUARD_TARGET:-$real/.cache/l7r-cargo-target/${tree##*/}}"
+[ -n "${KARO_GUARD_TARGET:-}" ] || { . "$tree/scripts/hooks/lib/build-folder.sh"; build_name "$tree"; }
+export CARGO_TARGET_DIR="${KARO_GUARD_TARGET:-$real/.cache/l7r-cargo-target/$BUILD_NAME}"
 cargo=${KARO_GUARD_CARGO:-cargo}; [ -z "${KARO_GUARD_CARGO:-}" ] && [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo"
 # A WIDE BUILD SLOT, waited for in the wide queue (470 T44, `scripts/hooks/lib/build-slot.sh`): this compile took none - 12-15 runs of
 # 30 s or more from 2026-12-01T12Z to 12-02T10Z, up to 175 s, 73.5 min together (470 T42). The slot's file stays open across the exec,

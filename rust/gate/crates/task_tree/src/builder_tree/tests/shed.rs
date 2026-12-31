@@ -29,7 +29,7 @@ fn pool(tag: &str, n: usize, count: usize) -> (Told, PathBuf, Env) {
             tasks: vec![format!("T0{i}")],
             since: e.now.clone(),
         });
-        std::fs::create_dir_all(e.cache.join(format!("b{i}/debug"))).unwrap();
+        std::fs::create_dir_all(e.cache.join(format!("repo.b{i}/debug"))).unwrap();
     }
     builder_pool::write(&common_of(&root), &trees).unwrap();
     for r in ["refs/heads/staging", "refs/heads/develop"] {
@@ -93,9 +93,9 @@ fn a_release_drops_the_free_clean_trees_past_the_count_the_longest_idle_first() 
     assert!(said.contains("b4 and its build cache"), "{said}");
     for n in 3..=5 {
         assert!(!dir.join(format!("repo/.worktrees/b{n}")).exists());
-        assert!(!e.cache.join(format!("b{n}")).exists());
+        assert!(!e.cache.join(format!("repo.b{n}")).exists());
     }
-    assert!(e.cache.join("b1/debug").is_dir() && e.cache.join("b2/debug").is_dir());
+    assert!(e.cache.join("repo.b1/debug").is_dir() && e.cache.join("repo.b2/debug").is_dir());
 }
 
 // Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
@@ -107,10 +107,10 @@ fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
     put(&at(2), "scripts/new.py", "y = 1\n");
     // b5's cache is a link to the external drive: a process there is named in /proc by the drive's own path
     // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
-    let outside = dir.join("ext/builds/b5");
+    let outside = dir.join("ext/builds/repo.b5");
     std::fs::create_dir_all(outside.join("debug")).unwrap();
-    std::fs::remove_dir_all(e.cache.join("b5")).unwrap();
-    std::os::unix::fs::symlink(&outside, e.cache.join("b5")).unwrap();
+    std::fs::remove_dir_all(e.cache.join("repo.b5")).unwrap();
+    std::os::unix::fs::symlink(&outside, e.cache.join("repo.b5")).unwrap();
     for (pid, place) in [("41", at(3)), ("42", outside.join("debug"))] {
         std::fs::create_dir_all(e.proc.join(pid)).unwrap();
         std::os::unix::fs::symlink(place, e.proc.join(pid).join("cwd")).unwrap();
@@ -127,7 +127,7 @@ fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
     std::fs::remove_dir_all(&e.proc).unwrap();
     release(&root, "T01", &e);
     assert_eq!(names(&root), ["b1", "b2", "b6"]);
-    assert!(!outside.exists() && !e.cache.join("b5").is_symlink());
+    assert!(!outside.exists() && !e.cache.join("repo.b5").is_symlink());
 }
 
 // A tree git will not remove (locked, or a change written since it was read) stays in the pool with its cache.
@@ -139,7 +139,7 @@ fn a_tree_git_will_not_remove_stays_with_its_cache() {
     git(&root, &["worktree", "lock", &b2.to_string_lossy()]);
     release(&root, "T02", &e);
     assert_eq!(names(&root), ["b1", "b2"]);
-    assert!(b2.is_dir() && e.cache.join("b2/debug").is_dir());
+    assert!(b2.is_dir() && e.cache.join("repo.b2/debug").is_dir());
     assert_eq!(dropped(&root), []);
 }
 
@@ -155,7 +155,7 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     // a runner's environment names HOME alone, its cache under it
     let home = dir.path().to_string_lossy().into_owned();
     let var = |k: &str| (k == "HOME").then(|| home.clone());
-    let cached = dir.join(".cache/l7r-cargo-target/b8");
+    let cached = dir.join(".cache/l7r-cargo-target/repo.b8");
     std::fs::create_dir_all(cached.join("debug")).unwrap();
     // the count is recorded nowhere here, so the pool's own default, 4 builders and 3 spare trees, stands
     assert_eq!((builder_pool::CAP, builder_pool::SPARE), (4, 3));
@@ -181,7 +181,7 @@ fn the_drop_takes_a_tree_s_bare_name() {
     let done = run(&words(&["drop", "b2"]), &root, &e);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(names(&root), ["b1"]);
-    assert!(!dir.join("repo/.worktrees/b2").exists() && !e.cache.join("b2").exists());
+    assert!(!dir.join("repo/.worktrees/b2").exists() && !e.cache.join("repo.b2").exists());
 }
 
 // A light tree holds no build cache and no place of the count's: past the count it stays, and it pushes no Rust tree past it.
@@ -236,13 +236,14 @@ fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
     let home = dir.path().to_string_lossy().into_owned();
     let var = |k: &str| (k == "HOME").then(|| home.clone());
     for n in 5..=7 {
-        std::fs::create_dir_all(dir.join(format!(".cache/l7r-cargo-target/b{n}/debug"))).unwrap();
+        std::fs::create_dir_all(dir.join(format!(".cache/l7r-cargo-target/repo.b{n}/debug")))
+            .unwrap();
     }
     assert_eq!(shed::for_floor(&root, &var), Vec::<PathBuf>::new());
     assert_eq!(names(&root), ["b1", "b2", "b3", "b4", "b5", "b6", "b7"]);
     assert_eq!(dropped(&root), []);
     for n in 1..=7 {
-        assert!(e.cache.join(format!("b{n}/debug")).is_dir(), "b{n}");
+        assert!(e.cache.join(format!("repo.b{n}/debug")).is_dir(), "b{n}");
     }
     // no spare recorded: the cap is the builder count, and the floor drops the three
     record(r#"{"builders": {"state": "4"}, "tree-spare": {"state": "0"}}"#);
@@ -276,11 +277,11 @@ fn a_handout_puts_its_tree_on_the_external_drive_and_a_drop_takes_it_off() {
     let took = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
     assert!(took.stderr.contains("build folder: "), "{}", took.stderr);
-    let cache = e.cache.join("b1");
-    assert_eq!(std::fs::read_link(&cache).unwrap(), drive.join("b1"));
+    let cache = e.cache.join("repo.b1");
+    assert_eq!(std::fs::read_link(&cache).unwrap(), drive.join("repo.b1"));
     release(&root, "T02", &e);
     e.reason = "the test is done".to_owned();
     let gone = run(&words(&["drop", "b1"]), &root, &e);
     assert_eq!(gone.code, 0, "{}", gone.stderr);
-    assert!(!cache.is_symlink() && !drive.join("b1").exists());
+    assert!(!cache.is_symlink() && !drive.join("repo.b1").exists());
 }

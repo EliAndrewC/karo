@@ -146,7 +146,7 @@ preflight:      ## [tests] the gate's first phase, in seconds: a probe test left
 # PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 quick:           ## [tests] tier 2: the fast tree checks (no Python test remains since feature 449 T211; pytest is gone since T213, ruff since T158)
 	$(eval QUICK_T0 := $(shell date +%s))@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)
-	$(if $(FROM_PREFLIGHT),,@root=$$(git rev-parse --show-toplevel); "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure ratchet quick "$$(( $$(date +%s) - $(QUICK_T0) ))" --built "$${KARO_GATE_TARGET:-$$HOME/.cache/l7r-cargo-target/$${root##*/}}" "$(QUICK_T0)")
+	$(if $(FROM_PREFLIGHT),,@name=$$(bash -c '. "$$1" && build_name "$$2" && echo "$$BUILD_NAME"' - "$(TOOLS_AT)/scripts/hooks/lib/build-folder.sh" "$$(git rev-parse --show-toplevel)"); "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure ratchet quick "$$(( $$(date +%s) - $(QUICK_T0) ))" --built "$${KARO_GATE_TARGET:-$$HOME/.cache/l7r-cargo-target/$$name}" "$(QUICK_T0)")
 	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
 	@$(STATE_WRITE) green-local quick
 

@@ -28,11 +28,11 @@ fn register(main: &Path, trees: &[Tree]) {
     write(&main.join(".git"), &all).unwrap();
 }
 
-// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache. Its
+// A main checkout `karo`, whose trees' build folders bear their names alone, whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache. Its
 // `.clones/` holds a tools directory and no clone.
 fn world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let dir = karo_os::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
-    let main = dir.join("m");
+    let main = dir.join("karo");
     std::fs::create_dir_all(main.join(".git")).unwrap();
     std::fs::create_dir_all(main.join(".worktrees/coordinator")).unwrap();
     std::fs::create_dir_all(main.join(".clones/.tools")).unwrap();

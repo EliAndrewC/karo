@@ -409,7 +409,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
             park.clone.display(),
             o.tree.display(),
             short(&o.head),
-            w.cache.join(o.tree.file_name().unwrap_or_default()).display()
+            builder_pool::cache(&w.cache, &o.tree).display()
         ));
     }
     out.push(format!(

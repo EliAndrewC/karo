@@ -28,7 +28,7 @@ W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
 settle() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/karo-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
 T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$T/scripts/hooks/"
-cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
 # the guard log's entry is the gate's `log guard` (feature 449 T143), reached through the tree's `karo-gate.sh`: here the real one, as the
 # other suites' fixture trees stand it in, with this machine's tools and never a case's (KARO_TOOLS_DIR), which hold no gate
 mkdir -p "$T/scripts/gates"
@@ -754,7 +754,7 @@ if [ -n "$CARGO_BIN" ]; then
   # 449 T94 a copy of `rust/` was built here into a second `-guard` target: cargo keys a build on the package's path as well as its
   # sources, so the copy recompiled the guard crate on every run (54.9 s and 60.0 s under landings, 2026-11-10/11)
   R="$ROOT"
-  RT="$HOME/.cache/l7r-cargo-target/$(basename "$ROOT")"
+  . "$ROOT/scripts/hooks/lib/build-folder.sh"; build_name "$ROOT"; RT="$HOME/.cache/l7r-cargo-target/$BUILD_NAME"
   t0=${EPOCHREALTIME/,/.}
   # the build's own limit (45 s) is case 1's subject; here a cold target on a loaded machine outran it (2026-11-10 54.9 s, 2026-11-11
   # 60.0 s, both landings), so this case gives the real build room and judges only what it answers

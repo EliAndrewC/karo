@@ -45,11 +45,11 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     put(&root, "scripts/a.py", "x = 2\n");
     put(&root, "scripts/new.py", "y = 1\n");
     commit(&root, "scripts/landed.py", "z = 1\n");
-    std::fs::create_dir_all(e.cache.join("b1/tool")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.b1/tool")).unwrap();
     let landed = run(&words(&["landed", "9001", "T01", "T02"]), &root, &e);
     assert_eq!(landed.code, 0);
     assert!(landed.stdout.contains("is free (9001 T01 released), the tree and its build cache left in place, at the clone's HEAD"), "{}", landed.stdout);
-    assert!(b1.join("scripts/landed.py").exists() && e.cache.join("b1/tool").is_dir());
+    assert!(b1.join("scripts/landed.py").exists() && e.cache.join("repo.b1/tool").is_dir());
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
     // a task that holds none: quiet
     let none = run(&words(&["release", "T07"]), &root, &e);
@@ -179,7 +179,7 @@ fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
     let b1 = dir.join("repo/.worktrees/b1");
     let b1_text = b1.to_string_lossy().into_owned();
     run(&words(&["take", "T01", "9001"]), &root, &e);
-    std::fs::create_dir_all(e.cache.join("b1/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("repo.b1/debug")).unwrap();
     assert!(run(&words(&["drop", &b1_text]), &root, &e)
         .stderr
         .contains("REASON needs two words"));
@@ -206,7 +206,7 @@ fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
         "{}",
         done.stdout
     );
-    assert!(!b1.exists() && !e.cache.join("b1").exists() && pool_of(&root).is_empty());
+    assert!(!b1.exists() && !e.cache.join("repo.b1").exists() && pool_of(&root).is_empty());
     // one already gone from disk drops too
     run(&words(&["take", "T02", "9001"]), &root, &e);
     run(&words(&["release", "T02"]), &root, &e);
