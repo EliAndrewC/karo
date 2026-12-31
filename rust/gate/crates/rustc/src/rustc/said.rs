@@ -55,7 +55,7 @@ impl Said {
         (verdict, mut done): (Verdict, Ran),
         (inputs, formatting_check): (Option<&Kept>, bool),
     ) {
-        if cmd == "hamlet" {
+        if cmd == super::words::run_verb() {
             self.stdout.push_str(&done.stdout);
         }
         let only = world.only_of(manifest);

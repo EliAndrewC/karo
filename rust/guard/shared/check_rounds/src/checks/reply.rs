@@ -282,11 +282,11 @@ mod tests {
         assert!(!unread_edits("- EDIT karo/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
     }
 
-    // A real modal-form reply, byte for byte, with three findings ending `EDIT: none - <why>` beside three real blocks: it reads whole,
+    // A reply of the shape a real check gave, made up in its words: three findings ending `EDIT: none - <why>` beside three real blocks: it reads whole,
     // its three blocks found.
     #[test]
-    fn the_p7_modal_form_reply_is_read_whole() {
-        let reply = include_str!("reply_p7_modal_form.txt");
+    fn a_reply_with_no_edit_lines_beside_its_blocks_is_read_whole() {
+        let reply = include_str!("reply_none_beside_blocks.txt");
         assert_eq!(unread_edits(reply), Vec::<String>::new());
         assert_eq!(blocks(reply).len(), 3);
         assert_eq!(reply.matches("\nEDIT: none - ").count(), 3);

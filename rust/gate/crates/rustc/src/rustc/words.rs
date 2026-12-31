@@ -8,7 +8,6 @@ pub(super) const COMMANDS: &[&str] = &[
     "test",
     "test-counters",
     "test-no-counters",
-    "hamlet",
     "cover",
     "dead",
     "uncovered",
@@ -16,11 +15,18 @@ pub(super) const COMMANDS: &[&str] = &[
     "check",
 ];
 
+// The command that runs a program of the crate's own, beside `COMMANDS`: the project's word for it, which also opens the names of the
+// variables it reads (`<WORD>_BIN`) and names the program run where none is given. Empty, so no command, where the project has none.
+pub(super) fn run_verb() -> &'static str {
+    let given = karo_project::here().list_or_own("run-verb");
+    given.first().copied().unwrap_or_default()
+}
+
 pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
     let cmd = args
         .first()
         .map(String::as_str)
-        .filter(|c| COMMANDS.contains(c))?;
+        .filter(|c| COMMANDS.contains(c) || (!c.is_empty() && *c == run_verb()))?;
     let (mut named, mut flag, mut rest) = (Vec::new(), false, args[1..].iter());
     while let Some(word) = rest.next() {
         match word.as_str() {
@@ -67,7 +73,7 @@ pub(super) fn fix_for(cmd: &str) -> &'static str {
         "test" => "fix the failing test cargo names",
         "cover" => "test the lines llvm-cov names, from the crate's tests; a crate whose build, tests or report failed says its own fix on its line above",
         "dead" => "delete the pub fn it names, or call it",
-        "hamlet" => "fix the stage or the spec the driver names above",
+        c if c == run_verb() => "fix the stage or the spec the driver names above",
         "test-no-counters" => "fix the test whose result hangs on the counters",
         "check" => "a crate you changed no longer compiles: fix the line the compiler names, in this task (477 T281)",
         _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",

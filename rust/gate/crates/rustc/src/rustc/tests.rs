@@ -132,11 +132,11 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         path_dir: target.to_path_buf(),
         target_override: None,
         no_reuse: false,
-        hamlet_features: String::new(),
-        hamlet_bin: "hamlet".to_owned(),
-        hamlet_dev: false,
-        hamlet_args: String::new(),
-        hamlet_spec: "spec.json".to_owned(),
+        run_features: String::new(),
+        run_bin: "hamlet".to_owned(),
+        run_dev: false,
+        run_args: String::new(),
+        run_spec: "spec.json".to_owned(),
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,
@@ -279,8 +279,8 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
     let (root, a, _) = two_crates();
     let world =
         fakes::world_of(&root, |c| fakes::says(0, c.var("CARGO_TARGET_DIR"))).map(|w| World {
-            hamlet_features: "counters".to_owned(),
-            hamlet_args: "--budget x".to_owned(),
+            run_features: "counters".to_owned(),
+            run_args: "--budget x".to_owned(),
             target_override: Some("/t".to_owned()),
             ..w
         });
@@ -292,8 +292,8 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
     );
     // another binary of the crate, in the dev profile, as the review's counts of the building maps ask it
     let other = world.map(|w| World {
-        hamlet_bin: "l7r-building-maps".to_owned(),
-        hamlet_dev: true,
+        run_bin: "l7r-building-maps".to_owned(),
+        run_dev: true,
         ..w
     });
     check(&other, "hamlet", &a, false);
@@ -651,11 +651,11 @@ fn the_real_cargo_tests_a_real_crate() {
         path_dir: target.to_path_buf(),
         target_override: None,
         no_reuse: true,
-        hamlet_features: String::new(),
-        hamlet_bin: "hamlet".to_owned(),
-        hamlet_dev: false,
-        hamlet_args: String::new(),
-        hamlet_spec: "spec.json".to_owned(),
+        run_features: String::new(),
+        run_bin: "hamlet".to_owned(),
+        run_dev: false,
+        run_args: String::new(),
+        run_spec: "spec.json".to_owned(),
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,

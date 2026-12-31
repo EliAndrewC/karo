@@ -101,11 +101,11 @@ pub struct World {
     path_dir: PathBuf,
     target_override: Option<String>,
     no_reuse: bool,
-    hamlet_features: String,
-    hamlet_bin: String,
-    hamlet_dev: bool,
-    hamlet_args: String,
-    hamlet_spec: String,
+    run_features: String,
+    run_bin: String,
+    run_dev: bool,
+    run_args: String,
+    run_spec: String,
     cover_work: Option<PathBuf>,
     // The run's make target, which each step's phase line names (`phase.rs`).
     make: String,
@@ -208,23 +208,23 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
         // goes through `stepped`, which hands the ids on (`lint.rs`).
         "lint" => lint::linted(world, manifest, None).0,
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
-        "hamlet" => {
-            // `HAMLET_BIN` runs another of the crate's binaries, and `HAMLET_DEV` runs it in the dev profile: the work-budget review counts
+        c if c == words::run_verb() => {
+            // `<WORD>_BIN` runs another of the crate's binaries, and `<WORD>_DEV` runs it in the dev profile: the work-budget review counts
             // a building map's work with `l7r-building-maps`, whose dev build shares the test builds' dependencies where a release build would
             // start from nothing.
             let mut args = vec!["run"];
-            if !world.hamlet_dev {
+            if !world.run_dev {
                 args.push("--release");
             }
             args.push("--quiet");
-            if !world.hamlet_features.is_empty() {
-                args.extend(["--features", world.hamlet_features.as_str()]);
+            if !world.run_features.is_empty() {
+                args.extend(["--features", world.run_features.as_str()]);
             }
-            args.extend(["--bin", world.hamlet_bin.as_str()]);
-            let after: Vec<&str> = if world.hamlet_args.is_empty() {
-                vec![world.hamlet_spec.as_str()]
+            args.extend(["--bin", world.run_bin.as_str()]);
+            let after: Vec<&str> = if world.run_args.is_empty() {
+                vec![world.run_spec.as_str()]
             } else {
-                world.hamlet_args.split_whitespace().collect()
+                world.run_args.split_whitespace().collect()
             };
             cargo(world, &args, manifest, &after)
         }
@@ -711,6 +711,8 @@ fn world_in(tree: PathBuf, make: String) -> World {
     let name = karo_text::builder_pool::cache_name(&tree);
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
+    let word = words::run_verb().to_uppercase().replace('-', "_");
+    let run_var = |k: &str| var(&format!("{word}_{k}"));
     let root = karo_text::env::Rooted::process(tree.clone());
     nice::at_start(&root, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &home);
@@ -729,13 +731,13 @@ fn world_in(tree: PathBuf, make: String) -> World {
         // Set by the make escape `FRESH=1 REASON="..."`, which records why, and by `make done FULL=1`, which has a logged path of its
         // own. A person asks for a fresh run through one of those, so that reuse is not turned off without a word.
         no_reuse: !var("KARO_RUST_FRESH").is_empty(),
-        hamlet_features: var("HAMLET_FEATURES"),
-        hamlet_bin: Some(var("HAMLET_BIN"))
+        run_features: run_var("FEATURES"),
+        run_bin: Some(run_var("BIN"))
             .filter(|b| !b.is_empty())
-            .unwrap_or_else(|| "hamlet".to_owned()),
-        hamlet_dev: !var("HAMLET_DEV").is_empty(),
-        hamlet_args: var("HAMLET_ARGS"),
-        hamlet_spec: var("HAMLET_SPEC"),
+            .unwrap_or_else(|| words::run_verb().to_owned()),
+        run_dev: !run_var("DEV").is_empty(),
+        run_args: run_var("ARGS"),
+        run_spec: run_var("SPEC"),
         cover_work: std::env::var_os("KARO_RUST_COVER_WORK").map(PathBuf::from),
         unsaid: phase::unsaid(&make),
         make,
@@ -796,7 +798,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
                 "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\"\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust fn-length --base REV | --held | --all\n",
-                COMMANDS.join(",")
+                [COMMANDS, &[words::run_verb()]].concat().join(",")
             )),
             code: 2,
         };

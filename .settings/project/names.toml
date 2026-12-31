@@ -76,6 +76,12 @@ run-through-make = [
   "record uncited stands = uncited",
   "record uncited retire-cited = uncited",
 ]
+# The word of the Rust checks' command that runs a program of the crate's own, `karo-gate rust <word>`; its variables are `<WORD>_BIN`
+# and the like.
+run-verb = ["hamlet"]
+# The project's own programs, which only make may start, and those of them that the gate's launcher starts by a word of its own.
+programs = ["l7r-building-maps", "hamlet"]
+launcher-programs = ["building-maps", "hamlet"]
 # The project's make targets that compile, which a light builder's tree refuses.
 compiling-targets = [
   "cohort",

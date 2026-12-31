@@ -182,7 +182,7 @@ thread_local! {
 // which tells the launcher not to walk its sources for that binary. The launcher honors it only where it names the very binary the call
 // would run, so for a verb of an area's program (`karo-gate-<area>`), or for a binary named wrongly here, it changes nothing. The binary
 // may be stale; that is no harm, since a hook's query runs a stale binary in any case (`KARO_GATE_STALE_OK`), and so makes no walk where
-// the binary stands. A variant (`rust`, `browser`, `embed`, `building-maps`, `hamlet`) runs another binary from other sources, so its call
+// the binary stands. A variant (`rust`, `browser`, `embed`, or one of the project's `launcher-programs`) runs another binary from other sources, so its call
 // neither keeps the name nor is given it.
 #[must_use]
 pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
@@ -235,10 +235,12 @@ pub fn ask_gate_within(dir: &Path, tree: &Path, args: &[&str], limit: Duration) 
 
 // The gate launcher's call made by `run` (the `bash` command and its arguments), `KARO_GATE_FRESH` passed and kept as [`ask_gate`] says.
 fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -> Said) -> Said {
-    let plain = !matches!(
-        args.first().copied(),
-        Some("rust" | "browser" | "embed" | "building-maps" | "hamlet")
-    );
+    let plain = !matches!(args.first().copied(), Some("rust" | "browser" | "embed"))
+        && !args.first().is_some_and(|a| {
+            karo_project::here()
+                .list_or_own("launcher-programs")
+                .contains(a)
+        });
     let mut bash = gate_command();
     let exported = !karo_text::env::opt("KARO_GATE_FRESH")
         .unwrap_or_default()

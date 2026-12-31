@@ -80,11 +80,10 @@ pub(in crate::rustc) enum Takes {
 pub(in crate::rustc) fn takes(cmd: &str, fresh: bool) -> Option<Takes> {
     match cmd {
         "format" => None,
-        "test" | "test-times" | "test-counters" | "test-no-counters" | "check" | "hamlet"
-            if !fresh =>
-        {
+        "test" | "test-times" | "test-counters" | "test-no-counters" | "check" if !fresh => {
             Some(Takes::Code)
         }
+        c if !fresh && c == crate::rustc::words::run_verb() => Some(Takes::Code),
         _ => Some(Takes::Text),
     }
 }

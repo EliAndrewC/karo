@@ -1,0 +1,74 @@
+page-form: 3 pages - 6 findings (2 FIX, 4 NOTE)
+
+---
+
+unit: page-form:docs/shelves f24f7ce5c768b8e9
+
+page-form: shelves - 2 findings (0 FIX, 2 NOTE)
+
+This is a later round, so I judged only the two pairs changed since round 2. Round 2's APPLIED M16 fix still holds: "one shelf has brackets as it stands today".
+
+NOTE M2 - The changed sentence now runs "A tall shelf could be braced, as the first was, and so was a low one built last year, and a side rail painted". After "and so was ...", the short "and a side rail painted" can be read as part of the "so was" clause. Putting the verb back makes it read as its own clause.
+EDIT docs/shelves.md
+<<<
+and a side rail painted; one shelf has brackets as it stands today
+===
+and a side rail could be painted; one shelf has brackets as it stands today
+>>>
+
+NOTE M5/D1 - The new size sentence says "The shelves measured ran about 80 to 300 cm long". Two problems:
+- M5.3 asks for a typical figure with an ordinary low and high, not the records.
+- The drawing still shows a shelf no longer than about 145 cm ("shelf-length-ceiling"). A reader is told nothing of that.
+
+EDIT: none - the size sentence is held wording, and adding the ceiling adds a fact. That is for the session to decide.
+
+---
+
+unit: page-form:docs/counter 3675c38b00e70eb0
+
+page-form: counter - 3 findings (2 FIX, 1 NOTE)
+
+The prepass's 361 words are within the band.
+
+FIX M2 - The first paragraph never says what the thing on the page is. It opens "The clerk, the 'front desk', took the orders". A reader who stops there pictures the person, not the counter. Naming the counter in the opening clause fixes this without adding a fact.
+EDIT docs/counter.md
+<<<
+About: The clerk, the "front desk", took the orders.
+===
+About: The counter was the place of the clerk, the "front desk", who took the orders.
+>>>
+
+FIX M18 - "(till)" is a term the reader never meets again, and "cash drawers" already says what it is.
+EDIT docs/counter.md
+<<<
+behind the screen, in cash drawers (tills) and lockers,
+===
+behind the screen, in cash drawers and lockers,
+>>>
+
+NOTE M18 - This page calls the rail a "guard bar" throughout. The other pages call it a "rail". A reader moving between the pages meets two names for one thing.
+
+EDIT: none - "guard bars inside the door" is held wording. Changing only the other occurrences would leave the page inconsistent with itself, so the session should decide.
+
+---
+
+unit: page-form:docs/back-room da2a586347378304
+
+page-form: back room - 1 finding (0 FIX, 1 NOTE)
+
+This is a later round, so I judged only the four changed pairs. Round 2's applied fix holds.
+
+NOTE M2/D2 - The added clause "the oldest stock seemingly in a bin of just two drawers" causes two problems:
+- It puts a shape and size detail into the paragraph about where the stock was kept.
+- It sits awkwardly with "long and narrow, never a square bin".
+
+A reader may take the two paragraphs as contradicting each other.
+
+EDIT: none - the sentence is held wording, so it is for the session.
+
+---
+
+Bundles judged:
+- /tmp/shop-check/01-shelves/MANIFEST.md
+- /tmp/shop-check/02-counter/MANIFEST.md
+- /tmp/shop-check/03-back-room/MANIFEST.md

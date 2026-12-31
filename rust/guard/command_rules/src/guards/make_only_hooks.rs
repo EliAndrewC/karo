@@ -163,12 +163,21 @@ lazy!(
 // Every program the workspace builds, the gate's one an area (`karo-gate-land`, as `karo_text::names::is_gate` reads them) by their form, and so a
 // project's own (`karo-<folder>-<package>`, F532.T24), a folder of such a name let through;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
-const BINARIES: &str = r"(?:(?:karo-guard|karo-gate(?:-[a-z]+)?|l7r-pool|karo-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)|karo-[a-z]+-[a-z-]+(?:[^\w./-]|$))";
-lazy!(BINARY, format!(r"{POS}{DIRS}{BINARIES}"));
+// The project's own programs by name, which they keep when the tooling's names change (F532.T38).
+fn own_programs() -> Vec<&'static str> {
+    karo_project::here().list_or_own("programs")
+}
+static BINARIES: LazyLock<String> = LazyLock::new(|| {
+    let own: String = own_programs().iter().flat_map(|n| ["|", n]).collect();
+    format!(
+        r"(?:(?:karo-guard|karo-gate(?:-[a-z]+)?|l7r-pool|karo-rust|l7r-browser|l7r-embed{own})(?:[^\w.-]|$)|karo-[a-z]+-[a-z-]+(?:[^\w./-]|$))"
+    )
+});
+lazy!(BINARY, format!(r"{POS}{DIRS}{}", *BINARIES));
 // a name bound to a binary's path; `bound_run` asks whether it is run at a command position
 lazy!(
     BOUND,
-    format!(r"(?<![\w$])([A-Za-z_]\w*)=(?:[^\s;&|()]*/)?{BINARIES}")
+    format!(r"(?<![\w$])([A-Za-z_]\w*)=(?:[^\s;&|()]*/)?{}", *BINARIES)
 );
 // the words after a make, in the first group or the second; a make with none is no match, having no variable to double
 lazy!(
@@ -263,16 +272,11 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
-    // the project's own programs are told by words of their own, since they keep their names when the tooling's change (F532.T38)
-    let named = [
-        "karo-",
-        "l7r-pool",
-        "l7r-browser",
-        "l7r-embed",
-        "-maps",
-        "hamlet",
-    ];
-    if named.iter().any(|n| cmd.contains(n))
+    let named = ["karo-", "l7r-pool", "l7r-browser", "l7r-embed"];
+    if named
+        .into_iter()
+        .chain(own_programs())
+        .any(|n| cmd.contains(n))
         && judged("bare-binary")
         && (hit(&BINARY, &clean) || bound_run(&clean, bare))
     {

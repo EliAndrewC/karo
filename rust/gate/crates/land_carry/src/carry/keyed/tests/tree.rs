@@ -143,7 +143,7 @@ const BY_HAND: &[&str] = &[
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/harness.js",
     "rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json",
     "rust/guard/shared/base/src/difflib_cases.json",
-    "rust/guard/shared/check_rounds/src/checks/reply_p7_modal_form.txt",
+    "rust/guard/shared/check_rounds/src/checks/reply_none_beside_blocks.txt",
 ];
 
 // Whether a rule of the carry merges `path`, or writes it again: the blocks both sides added to prose or Rust, records by key or by line.
