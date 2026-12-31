@@ -153,9 +153,29 @@ across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps
 # main until the session killed it. A suite past the bound is failed, its name and "timed out after N s" in its log, and its whole
 # process tree killed - TERM, then after SUITE_GRACE_S (2 s, a GUESS: a suite's EXIT trap removes its scratch in well under it) KILL
 # to whatever is left. 1200 s is 2.8x the slowest green suite in the event log's 28,508 suite runs since 2026-11-22 (house-style-hooks.sh
-# 432.0 s in a loaded land run of 2026-11-28; every suite's 99th percentile under 243 s); the audit is docs/process/audits/hook-suite-timeout.md.
+# 432.0 s in a loaded land run of 2026-11-28; every suite's 99th percentile under 243 s) - now the bound of a job never timed; the audit is docs/process/audits/hook-suite-timeout.md.
 # A value that is no positive count keeps the default: no setting turns the bound off.
-suite_bound() { local b=${HOOKS_SUITE_TIMEOUT_S:-1200}; case $b in '' | *[!0-9]* | 0) b=1200 ;; esac; printf '%s' "$b"; }
+# A SUITE THAT HAS GONE GREEN IS BOUNDED BY ITS OWN TIMES (S3299): an 11 s suite that hung held promotion 20 minutes, twice
+# (check-5110, check-5111, 2026-12-31). Its bound is 5x the slowest of its last 20 green runs, at least 150 s, at most the shared one
+# (all GUESSes, weighed on the event log's suite runs, the audit above). A job never green keeps the shared bound, and a
+# HOOKS_SUITE_TIMEOUT_S that is a count is the bound as given: the way past for a suite that has truly grown slower, whose green
+# run then raises its own.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
+suite_bound() { # [<gitdir> <job>]
+  local b=${HOOKS_SUITE_TIMEOUT_S:-} f=${1:-}/hooks-test/${2:-}.green floor=${HOOKS_SUITE_FLOOR_S:-150}
+  case $b in '' | *[!0-9]* | 0) b= ;; esac
+  case $floor in '' | *[!0-9]* | 0) floor=150 ;; esac
+  if [ -z "$b" ]; then
+    b=1200
+    [ -z "${1:-}" ] || [ ! -s "$f" ] || b=$(awk -v lo="$floor" -v hi="$b" '$1 + 0 > m { m = $1 + 0 } END { t = int(5 * m); if (t < 5 * m) t++; if (t < lo) t = lo; print (t < hi ? t : hi) }' "$f")
+  fi
+  printf '%s' "$b"
+}
+# the green run's seconds, its waits for a compiler place taken off as the bound takes them off; the last 20 are kept
+keep_green() { # <gitdir> <job> <seconds>
+  local f=$1/hooks-test/$2.green
+  mkdir -p "${f%/*}" && { [ ! -f "$f" ] || cat "$f"; printf '%s\n' "$3"; } | tail -n 20 > "$f.$$.part" && mv -f "$f.$$.part" "$f"
+}
 SUITE_GRACE_S=2
 # A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND (527 T07): test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having
 # only stood in line for a token behind other trees' builds, and passed when run again. Each such wait is a file of KARO_SUITE_WAITS
@@ -322,7 +342,7 @@ case ${1:-} in
   exit 0 ;;
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
---bound) suite_bound; echo; exit 0 ;;
+--bound) suite_bound "${2:-}" "${3:-}"; echo; exit 0 ;;
 --mark) g=${2:?gitdir}; while read -r b k _; do [ -n "${k:-}" ] && mark_attempt "$g" "$b" "$k"; done; exit 0 ;;
 --across) across_of "${2:?gitdir}" "${3:?guard}"; exit $? ;;
 --suite)
@@ -529,7 +549,9 @@ exit $rc' sh "$SUITE_TMP" "$WORK/$ID.left" "$(id -u)" "$(id -g)")
 fi
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
 # process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
-BOUND=$(suite_bound)
+BOUND=$(suite_bound "$GITDIR" "$ID")
+BOUND_WHY=HOOKS_SUITE_TIMEOUT_S
+[ "${HOOKS_SUITE_TIMEOUT_S:-}" = "$BOUND" ] || [ ! -s "$GITDIR/hooks-test/$ID.green" ] || BOUND_WHY="5x its slowest green run of late, between ${HOOKS_SUITE_FLOOR_S:-150} s and 1200 s"
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \
@@ -560,7 +582,7 @@ if [ -e "$WORK/$ID.timedout" ]; then
   # the waits left out, and the builds that waited, named
   [ "${waited:-0}" = 0 ] || waited=", $waited s of waiting for a compiler place not counted: $(sed -n '1s/^[0-9]* //p' -s "$WORK/$ID.waits"/* | sort -u | paste -sd ';' | sed 's/;/; /g')"
   [ "${waited:-0}" != 0 ] || waited=
-  printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S)%s; its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host may raise the bound, HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test\n' "$SUITE" "$BOUND" "$waited" "$SUITE" >> "$WORK/$ID.log"
+  printf '\nTIMEOUT: %s timed out after %s s (%s)%s; its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host, or has grown slower, runs under HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test, and its green run raises its own bound\n' "$SUITE" "$BOUND" "$BOUND_WHY" "$waited" "$SUITE" >> "$WORK/$ID.log"
 fi
 # karo-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
 # SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; karo-tmp is the TempDirs' own subdirectory
@@ -568,6 +590,7 @@ fi
 # (on the tmpfs, read from the listing the wrap wrote inside it, 473 T08)
 if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/karo-tmp" 2>/dev/null | sed 's|^|karo-tmp/|'; }; fi
 left=$(listed | grep -vx -e 'karo-test-scratch' -e 'karo-tmp' | tr '\n' ' ')
+waited_all=$(waited_us "$WORK/$ID.waits" "${EPOCHREALTIME/[.,]/}")
 rm -rf "$WORK/$ID.waits"; rm -f "$WORK/$ID.left" "$WORK/$ID.bin/claude"; rmdir "$WORK/$ID.bin" 2>/dev/null   # the stub claude goes with the run (468 T158); its calls file, written only on a call, stays
 if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
   printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds a karo_os::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
@@ -600,6 +623,7 @@ if [ "$rc" -ne 0 ] && [ -z "$TIMED_OUT$left" ] && unhad=$(grep -m1 -oF -e "karo-
   printf 'ok' > "$WORK/$ID.rc"; : > "$WORK/other-build"; exit 0
 fi
 if [ "$rc" -eq 0 ]; then
+  keep_green "$GITDIR" "$ID" "$(awk -v s="$(cat "$WORK/$ID.s")" -v w="$waited_all" 'BEGIN { printf "%.1f", s - w / 1000000 }')"
   # feature 451 T281: the rendering goes to the TREE's store (HOOKS_MESSAGES, `karo-guard messages store`; one in the common git
   # directory was every worktree's, each tree's run replacing the others' renderings) and, named by the key the job ran at, beside
   # the SHARED stamp, where a tree that skips the suite on this stamp fills its own store from it (`karo-guard messages gather`).

@@ -107,6 +107,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials/522-T66.md",
+    "docs/process/audits/hook-suite-timeout.md",
     "docs/process/audits/suite-reach-floors.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -155,6 +156,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "383 T28"
     },
     {
@@ -196,6 +201,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "468 T203"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "469 T09"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -276,6 +285,22 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/look.py",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/replay.py",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/results.md",
+      "name": "S3299"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
@@ -466,6 +491,10 @@
     {
       "file": "tests/hooks/test-parts.2.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

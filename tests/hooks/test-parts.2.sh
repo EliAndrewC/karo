@@ -298,6 +298,29 @@ for _ in 1 2 3; do HOOKS_SUITE_TIMEOUT_S=86397 env -u HOOKS_SHIM TMPDIR="$T9/tmp
 for _ in $(seq 20); do pgrep -fx "sleep 86397" > /dev/null || break; timeout 0.1 tail -f /dev/null; done
 check "a suite that ends under its bound leaves no watchdog sleep behind" '! pgrep -fx "sleep 86397" > /dev/null'
 pkill -KILL -fx "sleep 86397" 2>/dev/null
+
+# S3299: A SUITE THAT HAS GONE GREEN IS BOUNDED BY ITS OWN TIMES: the 11 s suite of check-5110 hung 1200 s. Catches a bound read from
+# the wrong times (a killed or red run's), one past the shared bound, and a set HOOKS_SUITE_TIMEOUT_S not winning
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel.
+O="$D/own"; mkdir -p "$O/w" "$O/g/hooks-test" "$O/tmp"; cp "$(dirname "$P")/hookrun.sh" "$O/"
+own() { env -u HOOKS_SUITE_TIMEOUT_S -u HOOKS_SUITE_FLOOR_S bash "$O/hookrun.sh" --bound "$O/g" "$1"; }
+check "a job never green keeps the shared bound" '[ "$(own none)" = 1200 ]'
+printf '11.3\n40.2\n12.0\n' > "$O/g/hooks-test/a.green"; printf '2.0\n' > "$O/g/hooks-test/b.green"; printf '600.0\n' > "$O/g/hooks-test/c.green"
+check "5x the slowest green, a part of a second rounded up" '[ "$(own a)" = 201 ]'
+check "never under the floor" '[ "$(own b)" = 150 ]'
+check "never over the shared bound" '[ "$(own c)" = 1200 ]'
+check "a set HOOKS_SUITE_TIMEOUT_S is the bound as given" '[ "$(HOOKS_SUITE_TIMEOUT_S=900 bash "$O/hookrun.sh" --bound "$O/g" b)" = 900 ]'
+rm "$O/g/hooks-test/"*.green
+srun() { env -u HOOKS_SHIM -u HOOKS_SUITE_TIMEOUT_S HOOKS_SUITE_FLOOR_S=1 TMPDIR="$O/tmp" timeout -k 2 30 bash "$O/hookrun.sh" --swept "$O/w" "$O/g" s s.sh sha; }
+printf '#!/bin/sh\nexit 0\n' > "$O/s.sh"; chmod +x "$O/s.sh"
+for _ in $(seq 21); do echo 0.0; done > "$O/g/hooks-test/s.green"; srun
+check "a green run's time is kept, the last 20" '[ "$(wc -l < "$O/g/hooks-test/s.green")" = 20 ] && [ "$(tail -n 1 "$O/g/hooks-test/s.green")" != 0.0 ]'
+cp "$O/g/hooks-test/s.green" "$O/kept"
+printf '#!/bin/sh\nexit 1\n' > "$O/s.sh"; srun
+check "a red run's time is not kept" 'cmp -s "$O/kept" "$O/g/hooks-test/s.green"'
+printf '#!/bin/sh\nsleep 86395\n' > "$O/s.sh"; printf '0.2\n' > "$O/g/hooks-test/s.green"; srun
+check "a hang is told at the suite's own bound, its time not kept" 'grep -q "timed out after 1 s (5x its slowest green run of late" "$O/w/s.log" && [ "$(cat "$O/g/hooks-test/s.green")" = 0.2 ]'
+pkill -KILL -fx "sleep 86395" 2>/dev/null
 check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # S3116: A NEW GUARD'S SUITE IS LEFT, NOT RED, where the kept guard has no such guard: its line said, nothing stamped or kept. A suite red beside

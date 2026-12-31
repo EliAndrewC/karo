@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the wall-time bound on every hook suite
-for: no hung hook suite holds a run, a tier or main - tests/hooks/hookrun.sh runs each suite in a session of its own beside a watchdog, and a suite past HOOKS_SUITE_TIMEOUT_S seconds (default 1200) has its whole process tree killed (TERM, then KILL after 2 s) and fails, its log naming the suite and "timed out after N s"; the time a build of the suite waits for a compiler place is left out of the bound (527 T07); make hooks-test gives the user-level self-test the same bound through timeout(1)
+for: no hung hook suite holds a run, a tier or main (a suite that has gone green is bounded by 5x the slowest of its last 20 green runs, at least 150 s, S3299) - tests/hooks/hookrun.sh runs each suite in a session of its own beside a watchdog, and a suite past HOOKS_SUITE_TIMEOUT_S seconds (default 1200) has its whole process tree killed (TERM, then KILL after 2 s) and fails, its log naming the suite and "timed out after N s"; the time a build of the suite waits for a compiler place is left out of the bound (527 T07); make hooks-test gives the user-level self-test the same bound through timeout(1)
 measured: 2026-12-01
 measurement: the event log's hook-suite Phase lines, 28,508 suite runs from 2026-11-22 to 2026-12-01 (every clone's l7r-events): the slowest green run 432.0 s (house-style-hooks.sh in a loaded land run of 2026-11-28, three other suites 406-432 s in the same run), every suite's 99th percentile under 243 s; the one run past 1200 s, test-sync-with-main.sh's 4,655.9 s hang in check-554 (2026-12-01 17:24Z, a fixture's git push blocked in git-receive-pack), which this bound would have stopped at 1200 s - 1200 s is 2.8x the slowest green (GUESS)
 command: bash tests/hooks/test-parts.2.sh (its 469 T09 cases: a fixture that sleeps forever, its TERM-deaf grandchild, stopped at a 1 s bound; its 527 T07 cases: a suite that waits past its bound stays green, one that hangs after a wait is killed); tests/hooks/hookrun.sh --bound prints the value in force
@@ -27,3 +27,9 @@ wait is taken off instead: each build of a suite that waits writes when it began
 counts, and so does the wait of a build that died without writing its end. A wait has no ceiling of its own here; it ends with the builds
 that hold the tokens. What the suite compiles is the test binary of the guard crate (`tests/hooks/guard-cases.sh`), its own cases and no
 tool, so it is still compiled there.
+
+A SUITE IS BOUNDED BY ITS OWN GREEN TIMES (2026-12-31, S3299): `test-karo-gate.23.sh`, 11.3 s at its last kept time, hung in check-5110
+and in check-5111 and was killed only at 1200 s each time. A job with green runs is now bounded at 5x the slowest of its last 20, at
+least 150 s and at most 1200 s (`<job>.green` under `.git/hooks-test/`, waits for a compiler place left out; all GUESSes). The shared
+1200 s stays for a job never green and for the user-level self-test; a set HOOKS_SUITE_TIMEOUT_S is the bound as given. Weighed in
+`docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/results.md`.

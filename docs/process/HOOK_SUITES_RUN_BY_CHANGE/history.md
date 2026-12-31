@@ -210,3 +210,15 @@
 - **Taken**: such a suite is picked once more when the tools hold the change, and no stamp skips it. The reasons, the figures and what was turned down:
   `CHECK_RUN_AT_LATEST_STAGE`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## A suite that has gone green is bounded by 5x the slowest of its last 20 green runs, 150 to 1200 s. (2026-12-31, S3299, `suites_in_parallel`)
+
+- **Weighed**: a further attempt after 469 T09, not enough because the rule was too loose: one bound of 1200 s for every suite, so
+  `test-karo-gate.23.sh`, 11.3 s when green, hung 20 minutes in check-5110 and in check-5111. **The cause**: `suite_bound` read no
+  time of the suite it bounded.
+- **Taken**: `keep_green` keeps each green run's seconds less its compiler waits, and `suite_bound` reads them; a job never green keeps
+  1200 s, and a set `HOOKS_SUITE_TIMEOUT_S` wins, which is how a suite grown slower goes green again and raises its own bound.
+- **Rejected**: bounding by the `.s` file: it is kept pass or fail, so a killed run leaves 1200 s there. A 120 s floor: it would have
+  killed two green runs of 2026-12-30 (125 s and 126 s). Running a killed suite again at the shared bound: a hang would then hold 20 minutes still.
+- **Measurements**: `measurements/2026-12-31/s3299-own-bound/results.md`.
+- **Reopens**: a green suite killed at its own bound.

@@ -3,6 +3,7 @@
   "summary": "Every guard has a suite that runs, and a change runs again only the suites it can affect, side by side",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3299", "rule": "suites_in_parallel", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/look.py ARGS={start}", "figure": "longest killed run s: ([0-9.]+)", "above": 300, "before": 1201, "clock": true}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/look.py ARGS={start}", "figure": "killed but slow: ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/look.py ARGS={start}", "figure": "suites killed at a bound: ([0-9.]+)", "above": 20, "clock": false}}},
     {
       "kind": "event",
       "case": "a full make hooks-test is red in a suite that an earlier run skipped on the same content, or that make hooks-changed left out"
