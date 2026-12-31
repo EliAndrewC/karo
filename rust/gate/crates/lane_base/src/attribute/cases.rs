@@ -3,17 +3,23 @@
 // `<file>:<line>` (`findings.rs`), held by the unit `<file> named by <check>`. [`super::another`] and
 // [`super::shown`] tell by them whether two reds are the same. The unit alone would not do: one suite can be red in one case and,
 // another time, in a different one.
+//
+// A failed test of another language, which no line of Rust's names, is a case by the one form of answer: its place is its package's unit,
+// `<package> test`.
 
-use super::{findings, plain, suite_of, PANICKED, SUITE, WORKSPACE};
+use super::{failed, findings, plain, suite_of, PANICKED, SUITE, WORKSPACE};
 
 // How a hook suite's printed log opens a failing case: some suites write `FAIL  <case>`, others `FAIL: <case>`.
 const FAIL: [&str; 2] = ["FAIL ", "FAIL:"];
 
+// How the unit of a package's red tests ends.
+const TEST: &str = " test";
+
 // One failing case.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Case {
-    // The suite's unit (`hooks <guard file>`), the failing test's file from the tree's root, or a check's unit
-    // (`<file> named by <check>`).
+    // The suite's unit (`hooks <guard file>`), the failing test's file from the tree's root or its package's unit
+    // (`<package> test`), or a check's unit (`<file> named by <check>`).
     pub(super) place: String,
     // The case's own words, the test's name, or the finding's `<file>:<line>`.
     pub(super) name: String,
@@ -26,11 +32,11 @@ impl Case {
         &self.name
     }
 
-    // Whether it is a failing Rust test: only then is its place a bare `.rs` file, since a check's finding's place ends with the
-    // check's name.
+    // Whether it is a failing test: only then is its place a bare `.rs` file or a package's `test` unit, since a check's finding's
+    // place ends with the check's name.
     #[must_use]
     pub fn is_test(&self) -> bool {
-        self.place.ends_with(".rs")
+        self.place.ends_with(".rs") || self.place.ends_with(TEST)
     }
 
     // Whether the red unit `unit` ([`super::Red::unit`], as a repair entry's `units` write it) holds this case: it is the case's
@@ -38,7 +44,7 @@ impl Case {
     #[must_use]
     pub fn is_of(&self, unit: &str) -> bool {
         unit == self.place
-            || unit.strip_suffix(" test").is_some_and(|said| {
+            || unit.strip_suffix(TEST).is_some_and(|said| {
                 said.split(' ').any(|dir| {
                     self.place
                         .strip_prefix(dir)
@@ -49,6 +55,7 @@ impl Case {
 }
 
 // The failing cases `output` names, each once, in its order.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 #[must_use]
 pub fn cases(output: &str) -> Vec<Case> {
     let mut out: Vec<Case> = Vec::new();
@@ -82,6 +89,13 @@ pub fn cases(output: &str) -> Vec<Case> {
         if !out.contains(&case) {
             out.push(case);
         }
+    }
+    if !out.iter().any(Case::is_test) {
+        let named = failed::named(&text).into_iter();
+        out.extend(named.map(|t| Case {
+            place: format!("{}{TEST}", t.dir),
+            name: t.name,
+        }));
     }
     out
 }

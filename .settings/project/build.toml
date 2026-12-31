@@ -47,6 +47,8 @@ comment = "//"
 # (`rust/gate/crates/lane_tier/src/snapshot/listed.rs`). It gives `test`, after a package, `--again <test>,<test>`, to run those tests alone,
 # on no kept result, with `lacks` answered for one the package does not hold; and it makes the word `develop` in `test-changed` the commit
 # that tests are owed from.
+# Validation starts `compile` where it takes a fix-up in part, and `lint-fix` before it asks a builder: that one's green says that the packages
+# it was given now pass `lint` and `format` too.
 [commands]
 format = "scripts/gates/karo-gate.sh rust format --check"
 test = "scripts/gates/karo-gate.sh rust test"

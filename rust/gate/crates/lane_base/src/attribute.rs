@@ -498,6 +498,17 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
             });
         }
     }
+    // and in another step that a program of the project's own does
+    let other = |step: &str| !karo_project::build::of(&place.tree).by_runner(step);
+    for (package, step) in failed::red_steps(&text, other) {
+        let unit = format!("{package} {step}");
+        if !out.iter().any(|r| r.unit == unit) {
+            out.push(Red {
+                unit,
+                kind: Kind::Crates(vec![package]),
+            });
+        }
+    }
     out
 }
 

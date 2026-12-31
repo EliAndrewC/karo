@@ -239,6 +239,12 @@ impl Build {
         self.command(step).is_some_and(runs)
     }
 
+    // Whether `step` is that runner's to do: the project lists it so, or lists none for it and has its tests run by it.
+    #[must_use]
+    pub fn by_runner(&self, step: &str) -> bool {
+        self.ours(step) || self.command(step).is_none() && self.ours("test")
+    }
+
     // Whether the project's `test` command tests the code `path`: it stands in a package, and is Rust where the command is the tools' own
     // runner, which runs cargo's tests alone.
     #[must_use]

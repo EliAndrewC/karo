@@ -7,7 +7,8 @@
 // and every package named passed: one with no answer, or with one that leaves a package out, is red, since nothing says that it was tested.
 // A step the project lists no command for is said as not run, but for `test`, which is refused.
 //
-// Left to the Rust runner's own path: a run of what changed (`--own`), which is promotion's (F532.T55), and a tree with no such file.
+// Left to the Rust runner's own path: the tests of what changed (`--own`), which are promotion's (F532.T55), and a tree with no such file. A
+// lint of what changed, validation's, is the project's lint over all of its packages: the Rust runner would find no crate and pass.
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
 
 use std::path::Path;
@@ -38,11 +39,11 @@ fn refused(code: i32, why: &str) -> Reply {
     }
 }
 
-// What `args` ask for; none for a step that no project lists, or a run of what changed.
+// What `args` ask for; none for a step that no project lists, or the tests of what changed.
 fn asked(args: &[String]) -> Option<Asked> {
     let has = |flag: &str| args.iter().any(|a| a == flag);
     let step = match args.first()?.as_str() {
-        _ if has(changed::FLAG) => return None,
+        step if has(changed::FLAG) && step != "lint" => return None,
         "format" if has("--check") => "format",
         "format" => WRITES,
         "test" => "test",
@@ -129,7 +130,7 @@ pub(super) fn run(root: &Path, args: &[String]) -> Option<Reply> {
     };
     // each step goes by its own line; one left out is Rust's runner's where that runs the project's tests
     let listed = build.command(asked.step);
-    if build.ours(asked.step) || listed.is_none() && build.ours("test") {
+    if build.by_runner(asked.step) {
         return None;
     }
     if args.iter().any(|a| a == only::FLAG || a == only::NAMED) {

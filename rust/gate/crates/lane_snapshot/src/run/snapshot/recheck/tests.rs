@@ -385,3 +385,15 @@ fn a_red_no_one_run_answers_reads_no_tip() {
     let desc = read(&lane_at(dir.path()), "lane-1", "d1", dir.path(), &r);
     assert_eq!(desc, Ok(Desc::default()));
 }
+
+// Catches a red file of another language's project never asked of `staging`'s tip, its package not found.
+#[test]
+fn a_red_file_of_any_language_is_run_again_over_its_package() {
+    let dir = scratch("lane-recheck-shop");
+    let shop = "[package]\nmarker = \"pyproject.toml\"\n[kinds]\ncode = [\".py\"]\n";
+    put(dir.path(), karo_project::build::FILE, shop);
+    put(dir.path(), "till/pyproject.toml", "");
+    put(dir.path(), "till/a.py", "");
+    let read = crates_of(dir.path(), &["till/a.py".to_owned()]);
+    assert_eq!(read.unwrap(), ["till"]);
+}

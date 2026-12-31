@@ -438,3 +438,62 @@ fn a_fix_up_cut_before_the_features_moved_is_carried_into_the_new_layout() {
     let note = git(p, &["show", &format!("{new}:{home}/note.md")]);
     assert_eq!(note, "of F498/spec.md");
 }
+
+const SHOP: &str = r#"
+[package]
+marker = "pyproject.toml"
+
+[kinds]
+code = [".py"]
+other = [".md"]
+
+[commands]
+test = "tools/check test"
+lint = "tools/check lint"
+compile = "tools/check compile"
+"#;
+
+// Catches a carry in another language's project checked by cargo, over no package of its own, or in a scratch repository that lacks what its
+// program reads; and one that lists no program for it held to Rust's. Asks git as the test of Rust's carry above does.
+#[test]
+fn a_carry_is_compiled_by_the_program_its_project_lists() {
+    for (code, carried) in [(1, false), (0, true)] {
+        let dir = repo("lane-end-carry-shop");
+        let p: &Path = dir.path();
+        put(p, karo_project::build::FILE, SHOP);
+        put(p, "till/pyproject.toml", "");
+        put(p, "tools/check", "the program\n");
+        commit(p, "till/a.py", &ten(&[]));
+        let base = git(p, &["rev-parse", "HEAD"]);
+        commit(p, "till/a.py", &ten(&[(9, "9 staging")]));
+        git(p, &["update-ref", *STAGING, "HEAD"]);
+        git(p, &["checkout", "-q", "--detach", &base]);
+        commit(p, "till/a.py", &ten(&[(1, "1 mended"), (9, "9 mended")]));
+        let fix = Ended {
+            commit: git(p, &["rev-parse", "HEAD"]),
+            repair: "r9".to_owned(),
+            dropped: false,
+        };
+        let asked = Rc::new(RefCell::new(Vec::new()));
+        let kept = Rc::clone(&asked);
+        let before = karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, _: &str| {
+            assert_ne!(cmd.get_program(), "make");
+            if cmd.get_args().next()? != "rust" {
+                return None;
+            }
+            let read = std::fs::read_to_string(cmd.get_current_dir()?.join("tools/check"));
+            assert_eq!(read.unwrap(), "the program\n");
+            let words = cmd.get_args().map(|w| w.to_string_lossy().into_owned());
+            kept.borrow_mut().extend(words);
+            Some(Output {
+                status: ExitStatus::from_raw(code << 8),
+                stdout: Vec::new(),
+                stderr: Vec::new(),
+            })
+        })));
+        let put = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &|| ());
+        karo_os::spawn::answering(before);
+        assert_eq!(put.is_ok(), carried, "{put:?}");
+        assert_eq!(*asked.borrow(), ["rust", "check", "--crate", "till"]);
+    }
+}

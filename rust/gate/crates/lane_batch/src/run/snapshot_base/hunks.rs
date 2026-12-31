@@ -9,7 +9,9 @@
 // each crate that holds an `.rs` file of the fix-up is checked with the tree's `make rust-compiles` (`cargo check --all-targets`,
 // so the tests' code too, as the gate's lint builds it). Where one is red nothing is committed, the tree is put back at HEAD and
 // the carry is false: the fix-up is dropped. Committed all the same, the broken build would be read as a change's red. A pick that
-// did not stop is not checked, since it is the fix-up as its builder handed it in.
+// did not stop is not checked, since it is the fix-up as its builder handed it in. In a project whose `build.toml` names another program
+// for `compile`, that program checks the packages of the files it calls code; one that lists none has nothing that can say it, and
+// the carry goes on to the tests.
 //
 // A hold-out's fix-up can touch paths that a held change made (`rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs`),
 // and those must stay out even where the pick does not stop. A pick would otherwise lay a file into a directory that only the held
@@ -20,8 +22,12 @@
 use std::path::Path;
 use std::process::Command;
 
+use karo_os::kept_build;
+use karo_project::build;
+
 use super::super::{git, in_tree};
 use super::{clean, head};
+use crate::ask::program_in;
 use crate::run::seam::{drive, Action};
 
 // What the carry's actor does, one call each.
@@ -129,7 +135,7 @@ fn leave(tree: &Path, at: &str, p: &str) -> bool {
     git(tree, &["rm", "-q", "-f", "--ignore-unmatch", "--", p]).0 == Some(0)
 }
 
-// Whether the crates of the `.rs` files that `fix` changed ([`crates_of`]) compile in `tree` ([`rust_compiles`]).
+// Whether the packages of the code that `fix` changed ([`crates_of`]) compile in `tree` ([`rust_compiles`]).
 fn compiles(tree: &Path, fix: &str) -> bool {
     let files = git(
         tree,
@@ -139,15 +145,16 @@ fn compiles(tree: &Path, fix: &str) -> bool {
     rust_compiles(tree, &crates_of(tree, &files), tree)
 }
 
-// The crates of the `.rs` paths among `files` (one a line), each once: the nearest directory above the file whose `Cargo.toml` in
-// `tree` is a `[package]`. The carry of an ended batch's fix-up onto `staging` reads them here too (`fixup_carry`).
+// The packages of the code among `files` (one a line), each once, as the project of `tree` marks them. The carry of an ended batch's fix-up onto `staging` reads them here too (`fixup_carry`).
 #[must_use]
 pub fn crates_of(tree: &Path, files: &str) -> Vec<String> {
-    let rust = |f: &&str| Path::new(f).extension().is_some_and(|e| e == "rs");
-    karo_gate_land_hand_in::crates_of(tree, files.lines().filter(rust))
+    let build = build::of(tree);
+    let code = |f: &&str| build.is_code(f);
+    karo_gate_land_hand_in::crates_of(tree, files.lines().filter(code))
 }
 
-// Checks `crates` in `tree` with one `make rust-compiles`: true where there are none, false where the check is red or cannot
+// Checks `crates` in `tree` with one `make rust-compiles`, or with the program the project lists for `compile`, started and its answer
+// judged by our launcher (`rust/gate/crates/rustc/src/rustc/listed.rs`), as a scratch repository need hold no Makefile: true where there are none, false where the check is red or cannot
 // start, and asked once more where the external drive went away under it ([`crate::drive::once_more`]). Its start mark and Phase line are booked to `booked`, the lane's tree, since `tree` can be a scratch repository.
 #[must_use]
 pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
@@ -155,11 +162,21 @@ pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
         return true;
     }
     let words = format!("CRATE={}", crates.join(" "));
-    let mut run = in_tree(
-        tree,
-        &["--no-print-directory", "rust-compiles", &words],
-        &[("KARO_COMPILES_ROOT", &booked.to_string_lossy())],
-    );
+    let booked = booked.to_string_lossy();
+    let env = [("KARO_COMPILES_ROOT", &*booked)];
+    let mut run = if build::of(tree).by_runner("compile") {
+        in_tree(
+            tree,
+            &["--no-print-directory", "rust-compiles", &words],
+            &env,
+        )
+    } else {
+        let mut asked = vec!["rust", "check"];
+        asked.extend(crates.iter().flat_map(|c| ["--crate", c.as_str()]));
+        let mut run = program_in(tree, &kept_build::launcher(tree), &asked, &env);
+        kept_build::serve(&mut run, tree);
+        run
+    };
     let check = || {
         let ended = karo_os::spawn::given(&run, "").map_or_else(
             || run.stdout(std::process::Stdio::null()).status(),

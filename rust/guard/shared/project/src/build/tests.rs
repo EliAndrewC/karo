@@ -279,3 +279,21 @@ fn a_file_s_package_is_the_nearest_marked_folder_above_it() {
     );
     assert_eq!(build.command("test-changed"), None);
 }
+
+// Catches a step that the project gives another program started as Rust's, or one it lists nothing for taken from Rust's runner where that
+// runs its tests.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_step_is_the_rust_runner_s_where_the_project_says_so_or_has_it_run_the_tests() {
+    let dir = TempDir::new("build-runner");
+    let top = dir.path();
+    let snake = Build::read(SNAKE, top).unwrap();
+    assert!(!snake.by_runner("test") && !snake.by_runner("compile"));
+    let rust = SNAKE.replace(
+        "tools/answer pytest -q",
+        "scripts/gates/karo-gate.sh rust test",
+    );
+    let rust = Build::read(&rust, top).unwrap();
+    assert!(rust.by_runner("test") && rust.by_runner("compile"));
+}

@@ -44,12 +44,47 @@ pub fn failed(output: &str) -> Option<Vec<Failed>> {
     (!all.is_empty()).then_some(all)
 }
 
+// The failed tests that `output` names, whatever else is red in it.
+#[must_use]
+pub fn named(output: &str) -> Vec<Failed> {
+    let mut all = Vec::new();
+    for a in read(&plain(output)).unwrap_or_default() {
+        let tests = of_tests(&a);
+        if let End::Failed(names) = a.end {
+            all.extend(names.into_iter().filter(|_| tests).map(|name| Failed {
+                dir: a.package.clone(),
+                name,
+            }));
+        }
+    }
+    all
+}
+
 // The packages that `output` answers red for in their tests, each once.
 #[must_use]
 pub fn red(output: &str) -> Vec<String> {
     let all = read(&plain(output)).unwrap_or_default().into_iter();
     all.filter(|a| of_tests(a) && matches!(a.end, End::Failed(_) | End::Broke))
         .map(|a| a.package)
+        .collect()
+}
+
+// The packages that `output` answers red for in another step than its tests, each with the step as a red unit names it ([`super::STEPS`]), of
+// the steps that `other` says another program than the Rust runner does: that runner's reds are its Phase lines'.
+#[must_use]
+pub fn red_steps(output: &str, other: impl Fn(&str) -> bool) -> Vec<(String, &'static str)> {
+    let all = read(output).unwrap_or_default().into_iter();
+    all.filter(|a| matches!(a.end, End::Failed(_) | End::Broke))
+        .filter_map(|a| {
+            let unit = match a.step.as_str() {
+                "lint" | "lint-fix" => "lint",
+                "format" => "format",
+                "compile" => "build",
+                "coverage" => "cover-run",
+                _ => return None,
+            };
+            other(&a.step).then_some((a.package, unit))
+        })
         .collect()
 }
 

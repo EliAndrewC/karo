@@ -171,3 +171,14 @@
   held the very change that adds it. `--again` is a fixed word, which a wrapper round a runner can take.
 - **Rejected**: a reader for each runner's words: it would know those someone thought of (FR-027).
 - **Reopens**: a red of promotion that names no failed test though one failed twice, or a green run refused for want of an answer.
+
+## A red in any language is asked of `main` by the answer its command gives (2026-12-31, S3265, `develop_asked_first`)
+
+- **Weighed**: a first attempt at this trouble; 532 T55 did the same for promotion and left validation. **The cause**: validation knew a
+  package, a red and a failed test by Rust's own signs, so another language's red named no package, and one failed test passed for another.
+- **Taken**: the project's settings say what a package is and which program checks it, and the one form of answer says what failed. A test
+  is known by its package and name where no line of Rust's names it.
+- **Taken**: validation's lint of what changed is that project's lint over all of its packages, since its command takes no commit to start from.
+- **Rejected**: every red read from the answer, Rust's too: its Phase lines tell a file no test reaches from a failed run, and the answer does not.
+- **Measurements**: `measurements/2026-12-31/s3265-validation-answers/validation.py`.
+- **Reopens**: a change put out for a red of another language that `main` has too.

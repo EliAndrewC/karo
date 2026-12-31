@@ -6,7 +6,7 @@
 // - When. Every unit of the red has to be of one step that a run over a few crates can answer ([`STEP_OF`]): a crate's red `lint`,
 //   `format` or `test`; a crate family's `cover-build` or a crate's `cover-run`, both the `cover` step; or a file that the cover
 //   step (`<file> cover-run`) or a failing test (`<file> test`) names, whose crate is the nearest directory above it on `staging`'s
-//   tip with a `Cargo.toml` that is a `[package]` ([`crates_of`]). Each crate and each file has to stand on `staging`'s tip, and no
+//   tip that the project marks as a package ([`crates_of`]). Each crate and each file has to stand on `staging`'s tip, and no
 //   unit of several crates may be cut short (`(+<k> more)`). `staging`'s tip must not be the snapshot, which would hold nothing
 //   newer, and the batch must not have checked at that tip already.
 // - `test` beside `cover`. A test that fails under coverage turns its crate's cover red, and is recorded as `<crate> cover-run`
@@ -19,6 +19,8 @@
 //   forms again on the same snapshot ([`waits`]).
 // - A `test` or `cover` run stands on no kept green (`attribute::afresh`): a green says nothing of the machine, so a red of the host
 //   would be dropped as mended by the green its crate was kept at. `lint` and `format` read the tree alone and keep theirs.
+// - The step is the program that the project lists for it: `karo-gate rust <step>`, which the recipe starts, runs that in its own place
+//   (`rust/gate/crates/rustc/src/rustc/listed.rs`), as it does for the probes of `attribute::afresh` and the lane's `make lint-fix`.
 // - Red there, or a run that could not start: a `recheck` line with its code, and the red goes on as it stands.
 //
 // It is asked again just before a red is ejected or bisected, and once more at the end of a bisection, before its first red prefix
@@ -84,8 +86,7 @@ fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
 }
 
 // The crates of `paths` in `tree`, each once. A directory is a crate; a file's crate is the nearest directory above it, below
-// `tree`, whose `Cargo.toml` is a `[package]`, which the workspace's manifest at `rust/` is not. None where a path is neither or a
-// file is under no crate.
+// `tree`, that its project marks as a package. None where a path is neither or a file is under no crate.
 fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
     let mut crates: Vec<String> = Vec::new();
     for p in paths {

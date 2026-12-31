@@ -101,3 +101,18 @@ fn a_red_is_there_without_its_changes_where_a_case_of_it_is_shared_or_it_names_n
     assert!(shown(&stall(), "error: could not compile\n", STALL));
     assert!(!shown("error: could not compile\n", &sibling, STALL));
 }
+
+// Catches a change of another language's project spared its red since `develop` is red in another test of the same package.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
+#[test]
+fn a_failed_test_of_any_language_is_told_from_its_sibling() {
+    let red = |test: &str| format!("answer: test failed\tshop\t{test}\nanswer: test done 1\n");
+    assert!(shown(&red("a"), &red("a"), "shop test"));
+    assert!(!shown(&red("a"), &red("b"), "shop test"));
+    let broke = "answer: test broke\tshop\nanswer: test done 1\n";
+    assert!(shown(&red("a"), broke, "shop test"));
+    assert!(tests_alone(&red("a")));
+    assert!(!tests_alone(
+        "answer: lint failed\tshop\tx\nanswer: lint done 1\n"
+    ));
+}

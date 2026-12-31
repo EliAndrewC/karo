@@ -24,9 +24,10 @@ pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, 
 }
 
 // The paths of a carried tree that its compile check reads: the Makefile and its pieces for `rust-compiles`, the script it runs and the build slot
-// that script takes, the crates, and the pins that `rust/embed` compiles in.
+// that script takes, the crates, the pins that `rust/embed` compiles in, and what says how the project is built.
 const CHECKED: &[&str] = &[
     "Makefile",
+    karo_project::build::FILE,
     "scripts/make",
     "rust",
     "scripts/container",
@@ -41,6 +42,7 @@ const CHECKED: &[&str] = &[
 // `tree`'s [`CHECKED`] paths are checked out in a scratch repository, and the crates of `delta`'s `.rs` files are checked there by
 // `make rust-compiles`: Ok where they build or there are none, else why, for the fix-up to be kept. The repository is always named
 // `<clone>-carry`, so that its `rust-compiles` keeps one cargo target of its own, the dependencies still built from the last check.
+// The program of a project that lists its own for `compile` may read any file, so the whole tree is checked out for it.
 pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
     use crate::run::snapshot_base::hunks::{crates_of, rust_compiles};
     let dir = karo_os::tempdir::TempDir::new("karo-lane-carry-compiles");
@@ -51,7 +53,11 @@ pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String
     let index = dir.path().join("index");
     let ready = std::fs::create_dir_all(&root).is_ok()
         && git(&root, &["init", "-q"]).0 == Some(0)
-        && CHECKED.iter().all(|p| checked_in(clone, &index, tree, p))
+        && if own_program(clone, tree) {
+            indexed(clone, &index, &["read-tree", tree]).0 == Some(0)
+        } else {
+            CHECKED.iter().all(|p| checked_in(clone, &index, tree, p))
+        }
         && indexed(
             clone,
             &index,
@@ -75,6 +81,14 @@ pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String
         "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"{}\")",
         crates.join(" ")
     ))
+}
+
+// Whether the project of `tree` has its code compiled by another program than the Rust runner.
+fn own_program(clone: &Path, tree: &str) -> bool {
+    use karo_project::build::{of, Build, FILE};
+    let text = git(clone, &["cat-file", "blob", &format!("{tree}:{FILE}")]).1;
+    let build = Build::read(&text, clone).unwrap_or_else(|_| of(clone));
+    !build.by_runner("compile")
 }
 
 // `tree`'s path `p` (a directory or a file) put in the scratch `index`: true where it is, or `tree` has no such path.

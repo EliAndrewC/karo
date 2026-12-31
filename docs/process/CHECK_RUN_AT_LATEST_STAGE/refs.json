@@ -1402,6 +1402,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
@@ -1442,6 +1446,10 @@
     },
     {
       "file": "rust/guard/shared/project/src/build.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/guard/shared/project/src/build/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {

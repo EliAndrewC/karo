@@ -18,6 +18,10 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
     },
     {
+      "file": "rust/gate/crates/lane_base/src/attribute/cases.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/eject_ask.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
     },
@@ -148,6 +152,7 @@
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",
     "rust/gate/crates/lane_base/src/attribute/another.rs",
     "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
+    "rust/gate/crates/lane_base/src/attribute/cases.rs",
     "rust/gate/crates/lane_base/src/attribute/failed/tests.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/located.rs",
@@ -284,6 +289,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "S3056"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "S3265"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
@@ -603,11 +612,19 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "S3265"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "532 T55"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/2026-12-31/f532-t55-answers/answers.py",
       "name": "532 T55"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/2026-12-31/s3265-validation-answers/validation.py",
+      "name": "S3265"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
@@ -885,6 +902,10 @@
     },
     {
       "file": "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/cases.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {

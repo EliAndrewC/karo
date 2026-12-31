@@ -154,3 +154,30 @@ fn a_package_red_by_its_answer_alone_names_the_changes_under_it() {
     let one = "answer: test failed\tshop\tt\nanswer: test done 1\n";
     assert_eq!(reds(&lines, SPAN, &at("/lane"), one).len(), 1);
 }
+
+// Catches a red lint, format, compile or coverage of another language's, of which no Phase line tells, naming no package, so that neither the
+// lint fix nor a run on `staging`'s tip is asked of it; and one of the Rust runner's told a second time.
+#[test]
+fn a_package_red_in_another_step_is_a_unit_where_the_project_s_own_program_did_it() {
+    use karo_gate_core::ci::fixtures::put;
+    let dir = karo_os::tempdir::TempDir::new("lane-steps");
+    let shop = "[package]\nmarker = \"p\"\n[kinds]\ncode = [\".py\"]\n[commands]\ntest = \"tools/check\"\n";
+    let said = "answer: lint broke\tshop\nanswer: lint done 1\nanswer: lint-fix broke\tshop\nanswer: lint-fix done 1\nanswer: format failed\ttill\ta.py\nanswer: format done 1\nanswer: compile broke\tshop\nanswer: compile done 1\nanswer: coverage broke\tshop\nanswer: coverage done 1\nanswer: test broke\tshop\nanswer: test done 1\n";
+    let units = || -> Vec<String> {
+        let read = reds(&[], SPAN, &at(dir.path().to_str().unwrap()), said);
+        read.into_iter().map(|r| r.unit).collect()
+    };
+    assert_eq!(units(), ["shop test"], "the Rust runner's");
+    put(dir.path(), karo_project::build::FILE, shop);
+    let want = [
+        "shop test",
+        "shop lint",
+        "till format",
+        "shop build",
+        "shop cover-run",
+    ];
+    assert_eq!(units(), want);
+    let read = reds(&[], SPAN, &at(dir.path().to_str().unwrap()), said);
+    assert_eq!(read[1].lint_crates(), ["shop"]);
+    assert_eq!(read[3].probed_crates(), ["shop"]);
+}

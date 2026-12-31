@@ -213,3 +213,15 @@ fn the_rust_runner_keeps_what_is_its_own() {
     std::fs::remove_file(dir.path().join(karo_project::build::FILE)).unwrap();
     none("test --crate till");
 }
+
+// Catches validation's lint of what changed passed as green for a project that has no crate, its own lint never started.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
+#[test]
+fn a_lint_of_what_changed_is_the_project_s_own() {
+    let words = "lint --own origin/main --wide";
+    let green = shop("printf 'answer: lint passed\\t.\\ttill\\nanswer: lint done 2\\n'");
+    assert_eq!(asks(green.path(), words).code, 0);
+    assert_eq!(asked(green.path()), "lint\n");
+    let red = shop("printf 'answer: lint broke\\ttill\\nanswer: lint done 1\\n'; exit 1");
+    assert_eq!(asks(red.path(), words).code, 1);
+}
