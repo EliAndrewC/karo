@@ -770,7 +770,7 @@ if [ "${1:-}" = side ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
   . "${BASH_SOURCE[0]%/*}/build-slot.sh" && . "${BASH_SOURCE[0]%/*}/tool-store.sh" || exit 1
   # PROCESS: GUESS - a look every two seconds, for as long as any call waits on the refresh
-  while tools_develop "$2"; tools_side_any "$2" || exit 0; [ -z "$SIDE_OTHER" ] && tools_develop_owed && [ -x "$TOOLS/side/l7r-embed/l7r-embed" ] && [ -x "$TOOLS/side/l7r-browser/l7r-browser" ] && [ "$SECONDS" -lt "${KARO_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
+  while tools_develop "$2"; tools_side_any "$2" || exit 0; [ -z "$SIDE_OTHER" ] && tools_develop_owed && tools_side_all_kept "$2" && [ "$SECONDS" -lt "${KARO_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
   for sha in 1 2; do
     sha=$TOOLS_WANT; [ -n "$sha" ] || exit 0
     tools_side_build "$2" "$sha" || exit 1

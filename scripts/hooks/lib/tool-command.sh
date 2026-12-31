@@ -113,14 +113,17 @@ tools_closure() {
 # (S1527) and no list was told: the store refused 245 builds of karo-gate and karo-rust from 2026-12-25T21:21Z to 2026-12-26T04:54Z
 # as `unkeyed`, so no tree was served one, and an edit of the pin alone left the binary there was running
 tools_outside() {
-  local d
+  local d i
   TOOLS_OUTSIDE=()
+  kept_all "$1"
   for d in "${TOOLS_PATHS[@]}"; do
+    # a kept program's files from beside its folder, as its row names them (its pin)
+    for i in "${!KEPT_FOLDERS[@]}"; do
+      [ "${d#"$1"/}" != "${KEPT_FOLDERS[i]}" ] || ! kept_by_bin "${KEPT_BINS[i]}" "$1" || for i in "${KEPT_PATHS[@]:1}"; do TOOLS_OUTSIDE+=("$1/$i"); done
+    done
     case ${d#"$1"/} in
       rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/names.toml" "$1/.settings/project/push.toml") ;;
       rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin") ;;
-      rust/browser) TOOLS_OUTSIDE+=("$1/scripts/container/chromium.pin") ;;
-      rust/embed) TOOLS_OUTSIDE+=("$1/scripts/container/onnxruntime.pin") ;;
     esac
   done
 }
@@ -186,9 +189,9 @@ tools_own() {
   case $1:${2:-} in
     karo-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
     karo-guard:messages|karo-guard:deps|karo-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
-    l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#karo-}") ;;
     karo-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
     *) if engine_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("$ENGINE_FOLDER")  # an engine, asked by a suite alone (`suite_kept`)
+      elif kept_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("${KEPT_PATHS[0]}")
       else tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
       [ "$1" = karo-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
       [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks)
@@ -235,9 +238,8 @@ tools_code_edited() {
     karo-guard) in=(rust/guard ':(exclude)rust/guard/shared') ;;
     karo-rust) in=(rust/gate/crates/comments rust/gate/crates/tree rust/gate/crates/rustc rust/gate/crates/rustc_base rust/gate/crates/memory) ;;
     karo-gate|karo-gate-*) in=(rust/gate ':(exclude)rust/gate/crates/core') ;;
-    l7r-embed|l7r-browser) in=("rust/${2#karo-}") ;;
-    typed-gate) in=(rust/gate rust/embed rust/browser ':(exclude)rust/gate/crates/core') ;;
-    *) tools_side_paths "$2" && in=("${SIDE_PATHS[@]}") || return 0 ;;
+    typed-gate) kept_all "$1"; in=(rust/gate "${KEPT_FOLDERS[@]}" ':(exclude)rust/gate/crates/core') ;;
+    *) tools_side_paths "$2" "$1" && in=("${SIDE_PATHS[@]}") || return 0 ;;
   esac
   tools_own_work "$1" "${in[@]}" ':(exclude)*tests*' ':(exclude)*.md'
 }

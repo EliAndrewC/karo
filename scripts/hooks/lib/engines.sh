@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # engines.sh - THE PROGRAMS AND NAMES THAT A PROJECT'S TABLES GIVE, for the shell (S3266, S3269, S3256): rows of
-# `.settings/project/names.toml`, `[engines]` its drawing engines, `<word> = "<folder> <package> <binary>"`. Sourced by the gate's launcher,
-# the review gate and the tool store's libraries, and by the push and the hook suites' run for the lists of `[lists]` (S3273). It starts no
-# process: every call of the launcher asks it.
+# `.settings/project/names.toml`, `[engines]` its drawing engines, `<word> = "<folder> <package> <binary>"`, and `[kept-programs]` those kept
+# with develop's tools. Sourced by the gate's launcher, the review gate and the tool store's libraries, and by the push and the hook suites'
+# run for the lists of `[lists]` (S3273). It starts no process: every call of the launcher asks it.
 # TOOL_RECORD: a reader of names, run inside the scripts that ask it, which record their own runs
 
 # project_trees <tree>: PROJECT_TREES, where a name is looked for, in order
@@ -42,15 +42,21 @@ project_list() {
 # own; false where none matches. The first table of that name met is the list: <tree>'s, else that of the tree this file stands in, else (a
 # kept copy, which holds no settings) of the clone or checkout its build came from or that checkout's coordinator.
 project_row() {
-  local at text row=$'\n'"$3 = \"$4\""
+  local row=$'\n'"$3 = \"$4\""
+  project_table "$1" "$2" && [[ $TABLE_TEXT =~ $row ]]
+}
+
+# project_table <table> <tree>: TABLE_TEXT, the rows of that list, each on a line of its own; false where no tree names the table
+project_table() {
+  local at text
+  TABLE_TEXT=
   project_trees "$2"
   for at in "${PROJECT_TREES[@]}"; do
     [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
     text=$'\n'$(< "$at/.settings/project/names.toml")
     [[ $text == *$'\n['"$1"$']\n'* ]] || continue
-    text=${text#*$'\n['"$1"$']'}; text=${text%%$'\n['*}
-    [[ $text =~ $row ]]
-    return
+    text=${text#*$'\n['"$1"$']'}; TABLE_TEXT=${text%%$'\n['*}
+    return 0
   done
   return 1
 }
@@ -67,4 +73,24 @@ engine_by_bin() {
   ENGINE_FOLDER=
   [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] && project_row engines "$2" '[a-z-]+' '([^" ]+) [^" ]+ '"$1" || return 1
   ENGINE_FOLDER=${BASH_REMATCH[1]}
+}
+
+# kept_all <tree>: KEPT_BINS and KEPT_FOLDERS, the programs of `[kept-programs]` in the table's order (S3280)
+kept_all() {
+  local line row='^[a-z-]+ = "([^" ]+) [^" ]+ ([^" ]+)'
+  KEPT_BINS=() KEPT_FOLDERS=()
+  project_table kept-programs "$1" || return 0
+  while IFS= read -r line; do
+    [[ $line =~ $row ]] && KEPT_FOLDERS+=("${BASH_REMATCH[1]}") KEPT_BINS+=("${BASH_REMATCH[2]}")
+  done <<< "$TABLE_TEXT"
+}
+
+# kept_by_bin <binary> <tree>: KEPT_PATHS, what the kept program <binary> is built from: its folder, then each file its row names beside it
+# (a `<VARIABLE>=<folder>` is a place, not a source); false where it is none
+kept_by_bin() {
+  local word more
+  KEPT_PATHS=()
+  [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] && project_row kept-programs "$2" '[a-z-]+' '([^" ]+) [^" ]+ '"$1"'( [^"]*)?' || return 1
+  KEPT_PATHS=("${BASH_REMATCH[1]}"); read -ra more <<< "${BASH_REMATCH[2]}"
+  for word in "${more[@]}"; do [[ $word == *=* ]] || KEPT_PATHS+=("$word"); done
 }

@@ -313,4 +313,28 @@ printf '[package]\nname = "l7r_sketch"\n' > "$E/rust/sketch/Cargo.toml"; : > "$E
 is "a named engine is keyed by its crate" "rust/sketch/src/main.rs" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-sketch; grep main.rs <<< "$STORE_LIST")"
 is "a program the table lacks has no list" "none" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-other || echo none)"
 is "a suite's call owns the engine's folder" "rust/sketch" "$(. "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS_OWN_TREE=$E tools_own l7r-sketch; echo "${TOOLS_OWN_IN[0]}")"
+
+# 11. SO ARE THE PROGRAMS KEPT WITH THE TOOLS (S3280): a program a toy table names is built from its row's folder and files, listed among
+# the programs, keyed with its pin and seen as a tree's own work; catches a library that spells a program, or builds its folder from its name
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all, TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+printf '[kept-programs]
+lens = "rust/lens l7r_lens l7r-lens rust/pins/lens.pin LENS_PLACES=.cache/lens"
+' >> "$E/.settings/project/names.toml"
+mkdir -p "$E/rust/lens/src" "$E/rust/pins"; printf '[package]
+name = "l7r_lens"
+' > "$E/rust/lens/Cargo.toml"; : > "$E/rust/lens/src/main.rs"; : > "$E/rust/pins/lens.pin"
+git -C "$E" init -q -b develop; git -C "$E" add -A; git -C "$E" -c user.name=t -c user.email=t@t commit -qm x; git -C "$E" branch staging
+kept() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS_OWN_TREE=$E; "$@"); }
+paths_of() { tools_side_paths l7r-lens "$E"; echo "${SIDE_PATHS[*]}"; }
+is "a kept program's sources are its row's" "rust/lens rust/pins/lens.pin" "$(kept paths_of)"
+names_of() { tools_side_names "$E" HEAD; echo "${SIDE_NAMES[*]}"; }
+is "...and it is among the programs kept" "l7r-lens" "$(kept names_of)"
+keyed_of() { . "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-lens; grep -E 'lens' <<< "$STORE_LIST" | paste -sd' '; }
+is "...keyed with its pin" "rust/lens/Cargo.toml rust/lens/src/main.rs rust/pins/lens.pin" "$(kept keyed_of)"
+own_of() { tools_own l7r-lens; echo "${TOOLS_OWN_IN[0]}"; }
+is "...a call of it owns its folder" "rust/lens" "$(kept own_of)"
+edited() { for n in l7r-lens typed-gate; do tools_code_edited "$E" "$n" && echo yes || echo no; done | paste -sd' '; }
+is "no edit, none of its own work" "no no" "$(kept edited)"
+echo 'fn main() {}' > "$E/rust/lens/src/main.rs"
+is "an edit under its folder is a tree's own work" "yes yes" "$(kept edited)"
 exit "$FAILED"

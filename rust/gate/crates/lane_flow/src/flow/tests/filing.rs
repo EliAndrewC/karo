@@ -293,6 +293,10 @@ const LIBS: &[(&str, &str)] = &[
         "scripts/hooks/lib/tool-store.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-store.sh"),
     ),
+    (
+        "scripts/hooks/lib/engines.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/engines.sh"),
+    ),
 ];
 
 // A MERGE UNDER `staging` WHOSE TWO SIDES BOTH CHANGE A KEYED FILE STARTS NO CARGO. git runs the file's merge driver, the launcher,

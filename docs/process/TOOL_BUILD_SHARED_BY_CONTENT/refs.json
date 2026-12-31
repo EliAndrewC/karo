@@ -1476,6 +1476,10 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
+      "file": "tests/hooks/test-karo-gate.13.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "tests/hooks/test-karo-gate.16.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
     },

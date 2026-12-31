@@ -253,8 +253,8 @@ hamlet = "rust/phases l7r_phases hamlet"
 # runs one by its word. Each of <more> is a path it builds from beside its folder, or `<VARIABLE>=<folder>`, a place in the account's own
 # home told to the program. A project that names no table is served by this one, as by the next (`scripts/hooks/lib/engines.sh`).
 [kept-programs]
-browser = "rust/browser l7r_browser l7r-browser scripts/container/chromium.pin"
 embed = "rust/embed l7r_embed l7r-embed scripts/container/onnxruntime.pin KARO_EMBED_PLACES_DIR=.cache/l7r-embed-places"
+browser = "rust/browser l7r_browser l7r-browser scripts/container/chromium.pin"
 
 # What `scripts/gates/review-gate.sh` is told of the project's drawings: `redraw`, the make target and variable that draw one again, given its
 # folder; `waits-kind`, the kind whose reviews wait while the port switch stands at rust-only; `waits-log`, the record of those that wait.

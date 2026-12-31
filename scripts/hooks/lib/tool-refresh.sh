@@ -534,8 +534,8 @@ tools_replaced() {
   "$TOOLS/good/karo-guard" --scratch-sweep replaced "$(readlink -f "$1")" < /dev/null 2> /dev/null || true
 }
 
-# THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop):
-# `l7r-embed` and `l7r-browser` were compiled in whichever tree ran them. They stand apart from the three above because no hook asks
+# THE PROGRAMS OF `[kept-programs]` ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop): the
+# project's search and browser programs were compiled in whichever tree ran them. They stand apart from the three above because no hook asks
 # for them: each is built after the tools every hook needs, in a checkout, a target and a lock of its own and a common build slot, so
 # neither holds the refresh up; and only where its own sources moved, which the two did in 6 commits of develop in the ten days before.
 # UNDER `side/`: `<name>` a link to `<name>.<sha>/` (the program, its `.build.json`, `commit`, `clone`, and `key`, the store's of its
@@ -586,7 +586,7 @@ tools_side_on_base() {
   [ "$was" = "$SIDE_BASE" ]
 }
 
-# tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: the two, and what the project's lists at <sha> name, `rust/<a>/<b>` as
+# tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: those of `[kept-programs]`, and what the project's lists at <sha> name, `rust/<a>/<b>` as
 # `karo-<a>-<b>`. Its guards stand first, so they are built first: until they are kept every call there goes on unjudged, 2.5 minutes of it at
 # /diagram's first builds on 2026-12-29, where three other programs were compiled before them (S2948)
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -597,10 +597,18 @@ tools_side_names() {
     case $at in */guards.toml:*) guards+=("$f") ;; *) more+=("$f") ;; esac
   done < <(git -C "$1" grep -oE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
   SIDE_NAMES=()
-  for f in "${guards[@]}" l7r-embed l7r-browser "${more[@]}"; do [[ " ${SIDE_NAMES[*]} " == *" $f "* ]] || SIDE_NAMES+=("$f"); done
+  kept_all "$1"
+  for f in "${guards[@]}" "${KEPT_BINS[@]}" "${more[@]}"; do [[ " ${SIDE_NAMES[*]} " == *" $f "* ]] || SIDE_NAMES+=("$f"); done
 }
 
-# tools_side_paths <name>: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
+# tools_side_all_kept <clone>: true where each program of `[kept-programs]` has a build in `side/`
+tools_side_all_kept() {
+  local b
+  kept_all "$1"
+  for b in "${KEPT_BINS[@]}"; do [ -x "$TOOLS/side/$b/$b" ] || return 1; done
+}
+
+# tools_side_paths <name> [<tree>]: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
 # project's own is built on the gate's crates, and an edit of those is no work of a builder's on the program; false for any other program
 tools_side_paths() {
   local rest=${1#karo-}
@@ -608,9 +616,7 @@ tools_side_paths() {
   case $1 in
     karo-gate*) return 1 ;;
     karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
-    l7r-embed) SIDE_PATHS=(rust/embed scripts/container/onnxruntime.pin) ;;
-    l7r-browser) SIDE_PATHS=(rust/browser scripts/container/chromium.pin) ;;
-    *) return 1 ;;
+    *) kept_by_bin "$1" "${2:-}" || return 1; SIDE_PATHS=("${KEPT_PATHS[@]}") ;;
   esac
 }
 
@@ -620,7 +626,7 @@ tools_side_owed() {
   local clone=$1 name=$2 sha=$3 at was
   tools_side_of "$clone"; at=$SIDE_AT/$name
   [ -z "$SIDE_OTHER" ] || [ -n "$SIDE_BASE" ] || return 1
-  tools_side_paths "$name" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
+  tools_side_paths "$name" "$clone" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
   local paths=("${SIDE_PATHS[@]}" "${SIDE_READS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
   # which of a project's crates its program is built on is not known here: the store's key then says whether what it reads moved
   [ -z "$SIDE_OTHER" ] || paths+=(rust)
