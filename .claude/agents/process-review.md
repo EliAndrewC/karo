@@ -1,6 +1,6 @@
 ---
 name: process-review
-description: Goes through one short checklist on one report of where the time went, about once a day, and says of each point whether it is fine or looks wrong - started by the lane's runner on `make process-review`, never dispatched by hand.
+description: Goes through one short checklist on one report of where the time went, about once a day, and says of each point whether it is fine or looks wrong - started by the lane's runner for the daily process review, never dispatched by hand.
 model: sonnet
 effort: low
 tools: Read, Grep
