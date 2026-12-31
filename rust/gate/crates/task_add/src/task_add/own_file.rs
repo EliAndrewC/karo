@@ -221,15 +221,11 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     } else {
         (Vec::new(), text.as_str())
     };
-    let given = |(own, name): (&str, &str)| {
-        let given = env(name).unwrap_or_default();
-        format!("{own} {}", super::one_line(&given))
-    };
+    let files = env("TASK_FILES").unwrap_or_default();
     let given = [
-        (said.waits_on.as_str(), "TASK_WAITS"),
-        (&said.touches, "TASK_FILES"),
-    ]
-    .map(given);
+        format!("{} {}", said.waits_on, super::needs::waited(env)),
+        format!("{} {}", said.touches, super::one_line(&files)),
+    ];
     let mut fields = vec![
         ("id", id),
         ("title", &said.title),
@@ -497,10 +493,20 @@ pub(super) fn cli(
     asks.or(super::parts::held(title, description), owed, || ());
     let description = format!("{description} {clause}");
     let description = description.trim();
-    // all that names a file or quotes the GM
-    let whole = format!("{line} {asked_of}");
     // the SECTION= file, "" where none is given; one that does not read is refused below, where the text is written
     let given = std::fs::read_to_string(&section_path).unwrap_or_default();
+    // PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`
+    let on = lookup::waited_on(&given).join(" ");
+    let on = (format!("{waits_on} {on}"), home.number.as_deref());
+    let said = format!("{title}. {description}\n{details}");
+    let need = super::needs::asked(&root, &said, (&on.0, on.1), env);
+    let need = need.map_err(|why| {
+        super::record("refused", title, "needs:asked");
+        refusal(&why)
+    });
+    asks.or(need, &["WAITS"], || ());
+    // all that names a file or quotes the GM
+    let whole = format!("{line} {asked_of}");
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
     let of = (line.as_str(), title, shows.as_str(), given.as_str());

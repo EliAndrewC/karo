@@ -668,6 +668,7 @@ mod label;
 mod look;
 mod md_size;
 mod needed;
+mod needs;
 mod one_writer;
 mod own_file;
 mod parts;

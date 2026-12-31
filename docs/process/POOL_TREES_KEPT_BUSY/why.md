@@ -96,7 +96,7 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   a list set again before it lands keeps that landing's saying owed.
 - **`refused_task_carried`: a task refused for a passing want, such as memory, and left off the next list would never be briefed again.**
   Setting a list again drops nothing refused. That it is carried, not only named, is unmeasured.
-- **`day_held_at_filing`: a day said in words alone holds nothing**, and its builder can only stop.
+- **`day_held_at_filing`, `need_held_at_filing`: a wait said in words alone holds nothing.**
 - **`dry_list_said`: only the GM lifts his hold**, so the line comes while he may still be there to ask. A task held back after a refused
   brief counts as one to start, since its refusal clears by itself. Light tasks and light trees are
   left out: neither fills a Rust tree; nothing says the light set is dry.

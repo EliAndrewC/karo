@@ -190,3 +190,14 @@
 - **Rejected**: the notices for the GM (`dry_list_said`, `designated_short_said`) at `session` too: they are about the runner's own starts.
 - **Measurements**: `measurements/2026-12-31/s3320-session-asked/twice.sh`.
 - **Reopens**: at `session`, the work run out for over 10 minutes with no `run-out` move, or more than one wake with no builder at work between.
+
+## A task built on an open one, its need said in words alone (2026-12-31, S3364, `need_held_at_filing`)
+
+- **Weighed**: a first attempt; S2934 did the same for a day. F534.T09, "Built after the promotion report, whose parts it uses", was filed with no wait
+  while that report's task S3354 was open: its builder stopped in 2 minutes. Six builders stopped so since 2026-12-17 (`asked.py`).
+- **Taken**: `make task-add` asks for `WAITS=`, by words of need beside an open task's id, and by a sentence that opens on what the task is built on and
+  names no task, since T09's own text held no id. `no` in `WAITS=` is the answer that it can start.
+- **Rejected**: every `after`, `until` and `waits on` beside an open task: 40 of 3,273 filings asked, about half wrongly. The narrower words ask 22, 4 wrongly.
+- **Rejected**: the wait written from the words by itself: whether a mention is a need is the filer's to say.
+- **Measurements**: `measurements/2026-12-31/s3364-need-unsaid/results.md`.
+- **Reopens**: a builder stopped for a task that its own task's words said it is built on, or more than half of those asked waiting for nothing.

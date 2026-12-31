@@ -79,7 +79,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ),
     ("DETAILS", "TASK_DETAILS", ""),
     ("FILES", "TASK_FILES", ""),
-    ("WAITS", "TASK_WAITS", ""),
+    ("WAITS", "TASK_WAITS", "<the id of each task it waits for, or no>"),
     ("NOT_BEFORE", "TASK_NOT_BEFORE", "<a UTC time, or no>"),
     ("REGRESSES", "TASK_REGRESSES", ""),
     ("PROCEDURE", "TASK_PROCEDURE", ""),

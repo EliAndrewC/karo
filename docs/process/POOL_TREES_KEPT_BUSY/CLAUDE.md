@@ -11,6 +11,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   forms and writes nothing, and by spec-lint.
 - `day_held_at_filing`: a task that must wait for a day is filed with `NOT_BEFORE=<UTC time>`, which `make task-add` writes as its line's `(waits: <time>)`.
   A filing by hand whose title says `waits till`, `not before` or a coming date is asked for it; `NOT_BEFORE=no` where it waits for none.
+- `need_held_at_filing`: a filing by hand whose title, description or details say it is built on, needs or comes after a task still open, which
+  `WAITS=` does not hold, is refused with the task's id; so is one with a sentence that opens `Built on` or `Built after` and names no task, where it
+  waits for none. `no` in `WAITS=` (`WAITS=no`, `WAITS="S118 no"`) says it can start before the rest. Any other mention is not asked.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and `make builder-next` first each task
   whose builder stopped in the tree it holds, and each task of the run list or the priority left out, with why.
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made (one may while the trees are fewer than the count), its set's count, Rust or light, is

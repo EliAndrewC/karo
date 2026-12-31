@@ -586,6 +586,7 @@ mod kind;
 mod label;
 pub mod lookups;
 mod needed;
+mod needs;
 mod own_file;
 mod parents;
 mod parts;

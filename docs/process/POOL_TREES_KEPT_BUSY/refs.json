@@ -166,6 +166,14 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/needs.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
@@ -488,6 +496,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`"
     }
   ],
   "named_by": [
@@ -689,9 +701,12 @@
     "rust/gate/crates/pace/src/pace/held_off.rs",
     "rust/gate/crates/task_add/src/task_add/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/needs.rs",
+    "rust/gate/crates/task_add/src/task_add/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/task_move.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/needs.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
     "rust/gate/crates/task_add/src/task_add/waits.rs",
@@ -821,6 +836,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
       "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "S118"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -976,6 +995,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3364"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "477 T401"
     },
     {
@@ -1029,6 +1056,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "533 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -2272,6 +2303,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3364"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "489 T78"
     },
     {
@@ -2621,6 +2656,70 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3310-out-of-work/results.md",
       "name": "S3310"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/asked.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S2510"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S2756"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S3095"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S3128"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S3194"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "S3364"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "532 T14"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "532 T28"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "532 T47"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "534 T05"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/results.md",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",
@@ -4125,6 +4224,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/needs.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.need_held_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.need_held_at_filing"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -4135,6 +4242,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/needs.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.need_held_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.need_held_at_filing"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
@@ -4775,6 +4890,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.need_held_at_filing"
     },
     {
       "file": "tests/hooks/test-pool-idle-hooks.sh",

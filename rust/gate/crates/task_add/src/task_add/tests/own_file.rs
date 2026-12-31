@@ -87,7 +87,8 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "a general improvement",
         &[
             kind,
-            ("TASK_WAITS", "F9001 F9001.T01"),
+            // its `no`, that it waits for nothing else, is no task
+            ("TASK_WAITS", "F9001 F9001.T01 no"),
             ("TASK_FILES", "rust/a rust/b"),
         ],
     );
@@ -267,6 +268,15 @@ fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
     let kindless = "a task carries the kind of change it makes";
     refused(&root, &[], "t", &[], kindless);
     refused(&root, &[], "", &[KIND], "usage: make task-add");
+    // Asserts POOL_TREES_KEPT_BUSY.need_held_at_filing: of all three parts, its details here
+    let built = [KIND, ("TASK_DETAILS", "x\nBuilt after the report.")];
+    refused(
+        &root,
+        &[],
+        "t",
+        &built,
+        "WAITS='<the id of each task it waits for, or no>'",
+    );
     let lone = [KIND, ("TASK_WAITS", "T118")];
     let malformed = "the task's file would be malformed: `waits-on` names `T118`";
     refused(&root, &[], "t", &lone, malformed);
