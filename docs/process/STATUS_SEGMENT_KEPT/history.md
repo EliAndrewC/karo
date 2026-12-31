@@ -103,3 +103,16 @@
 - **Rejected**: a longer `FRESH`: it cuts the makings and leaves each as slow, and every part of the line older.
 - **Measurements**: `measurements/2026-12-31/s3313-making/results.md`.
 - **Reopens**: the line showing a held-off task's state that the lane log had already changed.
+
+## What one making works out is given again while nothing it was read from moved (2026-12-31, S3318, `refresh_beside`)
+
+- **Weighed**: a further attempt after 470 T162, S1248, S2378 and S3313, not enough because a case was left: S3313 took out what one making asks
+  twice, and left each making to start from nothing. **The cause**: a new process parses the logs and works out the queues whether or not
+  anything moved, and in 3 of 4 spans of 15 s nothing had.
+- **Taken**: `segment/reused.rs`: the stages' queues, the builders outside the count and the held-off tasks are kept with a print of what they
+  are read from (the lines of both logs by `kept_file::mark`, the refs, the program), 120 s at most (`KEPT_S`, a GUESS). The queued count
+  is dropped by the same mark of the pool's log, no longer by its size. A making with nothing moved takes a third of the processor time.
+- **Rejected**: a longer `FRESH`: it leaves each making as slow and every part of the line older (S3313). A print of the logs by size: the
+  lane's runners write lines at each step that no queue is read from.
+- **Measurements**: `measurements/2026-12-31/s3318-reused/results.md`.
+- **Reopens**: the line naming a queue that `make lane` does not, or makings after a move being most of them: those are no faster.

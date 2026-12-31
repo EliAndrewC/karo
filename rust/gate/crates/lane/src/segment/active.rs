@@ -33,6 +33,7 @@ use karo_queue::handout::idle::{at_work, held_idle_in, stopped};
 use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
+use super::reused::Reused;
 use super::why;
 use crate::watchdog::orphan;
 
@@ -43,6 +44,35 @@ const MAIN: &str = "main";
 // The marks of the builders outside the count, in the order of [`Active::outside`]: a lane repair's (which takes in every repair
 // that is of neither other kind), a batch's fix-up's, and that of a repair of a change the correctness tier ejected.
 const MARKS: [&str; 3] = ["LR", "FU", "CR"];
+
+// A tree outside the count: its path, its mark ([`mark`]) and its repair's id.
+type Outside = (PathBuf, String, String);
+
+// Those of `trees` outside the count, the last ones made reused where nothing they are read from moved: beside `reused`'s inputs, the
+// trees, the repairs' ledger, who dispatches, which briefs are under way and whether the two runners live.
+fn outside(logs: &Reading, reused: &Reused, trees: &[Tree]) -> Vec<Outside> {
+    let common = logs.common();
+    let ledger = common.join(karo_text::names::LANE_DIR).join(repairs::FILE);
+    let ledger = std::fs::metadata(ledger).map(|m| (m.len(), m.modified().ok()));
+    let held: Vec<_> = trees
+        .iter()
+        .map(|t| (&t.tree, &t.feature, &t.tasks))
+        .collect();
+    let clone = karo_lane_facts::knobs::clone_of(common);
+    let also = format!(
+        "{held:?} {ledger:?} {:?} {:?} {} {}",
+        karo_lane_facts::knobs::value(&clone, karo_lane::tiers::LANE_DISPATCH),
+        briefing::under_way(common),
+        karo_lane_facts::runner::runner_lives(common),
+        karo_lane_facts::runner::lock_held(common, karo_lane::lane_wake::CHECK_LOCK),
+    );
+    reused.get("outside", &also, || {
+        let held = repairs::runner_held_for(logs, trees);
+        held.into_iter()
+            .map(|(t, r)| (t.tree.clone(), mark(&r).to_owned(), r.id))
+            .collect()
+    })
+}
 
 // The mark of repair `r`'s builder.
 fn mark(r: &Repair) -> &'static str {
@@ -93,7 +123,7 @@ pub(super) fn asking_s(set: Option<String>) -> f64 {
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
 // (`/proc`); a runner's builder of a repair the line's phrases name (`named`) is in neither count.
 pub(super) fn count(
-    logs: &Reading,
+    (logs, reused): (&Reading, &Reused),
     proc: &Path,
     now: SystemTime,
     named: &BTreeSet<String>,
@@ -129,15 +159,23 @@ pub(super) fn count(
     });
     let briefs = briefs(common);
     let on_hold = karo_lane::pool_hold::read_at_work(common);
-    let idle =
-        empty(&briefs, now, &ended, &held).filter(|t| !t.tasks.iter().any(|x| readied.contains(x)));
+    let idle: Vec<&Tree> = empty(&briefs, now, &ended, &held)
+        .filter(|t| !t.tasks.iter().any(|x| readied.contains(x)))
+        .collect();
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
     let clone = karo_lane_facts::knobs::clone_of(common);
-    let off = early::standing(common, &clone, secs);
+    // a tenth of a making's work, so read for an idle tree alone, and once a minute, the unit a hold is stated in (S3318)
+    let off = if idle.is_empty() {
+        Vec::new()
+    } else {
+        let minute = (secs / 60.0).floor().to_string();
+        reused.get("early", &minute, || early::standing(common, &clone, secs))
+    };
     // PROCESS: STATUS_SEGMENT_KEPT.answered_waits
-    let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =
-        idle.partition(|t| orphan::on_hold(&on_hold, &off, &briefs, t));
+    let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) = idle
+        .into_iter()
+        .partition(|t| orphan::on_hold(&on_hold, &off, &briefs, t));
     out.waiting = waiting.into_iter().map(name).collect();
     let bound = asking_s(karo_text::env::opt(ASKING_KNOB));
     // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
@@ -157,16 +195,16 @@ pub(super) fn count(
             }
         }
     }
-    let outside = repairs::runner_held_for(logs, &working);
+    let outside = outside(logs, reused, &working);
     // the repair of a light task holds a light tree, and is counted by its mark alone
-    let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
+    let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, ..)| *o == t.tree);
     out.light = working.iter().filter(light).count();
     out.counted = working.len() - out.light - outside.len();
     // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once
     for (i, m) in MARKS.iter().enumerate() {
         out.outside[i] = outside
             .iter()
-            .filter(|(_, r)| mark(r) == *m && !named.contains(&r.id) && !readied.contains(&r.id))
+            .filter(|(_, k, r)| k == m && !named.contains(r) && !readied.contains(r))
             .count();
     }
     out

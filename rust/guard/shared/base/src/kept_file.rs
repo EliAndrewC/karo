@@ -62,10 +62,45 @@ pub fn text_kept_without(
     tokens: &[&str],
     field: Option<&str>,
 ) -> String {
-    let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
-    let Ok((mut f, meta)) = opened else {
+    let Some((f, index, unended)) = indexed(file, common, tokens, field) else {
         return String::new();
     };
+    let mut text = Vec::new();
+    for (s, e) in merged(&index.spans) {
+        let mut part = vec![0; usize::try_from(e - s).unwrap_or_default()];
+        if f.read_exact_at(&mut part, s).is_ok() {
+            text.extend_from_slice(&part);
+        }
+    }
+    let key = field.map(|f| format!("\"{f}\":"));
+    for (s, e) in cut(&unended, tokens, key.as_deref()) {
+        text.extend_from_slice(&unended[s..e]);
+    }
+    karo_text::lossy::owned(text)
+}
+
+// What tells [`text_kept_without`]'s answer from an earlier one with none of its lines read: the file, how many spans are kept, where
+// the last ends and the hash of the bytes before it. Another line of none of `tokens` leaves it as it was; an unended last line is in it
+// once it ends. Empty for a missing file.
+#[must_use]
+pub fn mark(file: &Path, common: &Path, tokens: &[&str], field: Option<&str>) -> String {
+    let Some((f, index, _)) = indexed(file, common, tokens, field) else {
+        return String::new();
+    };
+    let end = index.spans.last().map_or(0, |(_, e)| *e);
+    let (n, tail) = (index.spans.len(), tail_of(&f, end));
+    format!("{}:{}:{n}:{end}:{tail:x}", index.dev, index.ino)
+}
+
+// `file` opened, its index brought up to its last ended line and kept, and the bytes of a last line not yet ended.
+fn indexed(
+    file: &Path,
+    common: &Path,
+    tokens: &[&str],
+    field: Option<&str>,
+) -> Option<(File, Index, Vec<u8>)> {
+    let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
+    let (mut f, meta) = opened.ok()?;
     // the list left out is a token of the stamp's alone, so each form keeps an index of its own
     let key = field.map(|f| format!("\"{f}\":"));
     let of: Vec<&str> = tokens.iter().copied().chain(field).collect();
@@ -89,26 +124,16 @@ pub fn text_kept_without(
     SCANNED.set(SCANNED.get() + appended.len() as u64);
     // the complete lines appended are kept; an unended last one is read now and scanned again next time
     let whole = memchr::memrchr(b'\n', &appended).map_or(0, |i| i + 1);
-    let (ended, unended) = appended.split_at(whole);
+    let unended = appended.split_off(whole);
     index.spans.extend(
-        cut(ended, tokens, key.as_deref()).map(|(s, e)| (grown + s as u64, grown + e as u64)),
+        cut(&appended, tokens, key.as_deref()).map(|(s, e)| (grown + s as u64, grown + e as u64)),
     );
     index.len = grown + whole as u64;
     if fresh || index.len != grown {
         index.tail = tail_of(&f, index.len);
         write_index(&at, &stamp, &index);
     }
-    let mut text = Vec::new();
-    for (s, e) in merged(&index.spans) {
-        let mut part = vec![0; usize::try_from(e - s).unwrap_or_default()];
-        if f.read_exact_at(&mut part, s).is_ok() {
-            text.extend_from_slice(&part);
-        }
-    }
-    for (s, e) in cut(unended, tokens, key.as_deref()) {
-        text.extend_from_slice(&unended[s..e]);
-    }
-    karo_text::lossy::owned(text)
+    Some((f, index, unended))
 }
 
 // A reader's facts, folded as the log grows: the state `S` that `fold` makes of `file`'s lines holding one of `tokens`, in order.

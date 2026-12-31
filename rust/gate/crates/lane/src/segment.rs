@@ -212,7 +212,8 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     let _memo = karo_queue::builder_queue::memo::Scope::begin();
     // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
     let logs = karo_lane::lane_wake::Reading::slim(common.to_path_buf());
-    let stages = crate::lane::stage_queues(asks, &logs);
+    let reused = reused::Reused::of(common, asks);
+    let stages = crate::lane::stage_queues(asks, &logs, &reused);
     karo_os::arena::settle();
     let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
@@ -264,7 +265,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         f.set("turns_causes", b.causes);
     }
     // the head comes last, because it leaves out the builders that the phrases name
-    head((&logs, asks), cwd, &said, &mut f);
+    head((&logs, &reused, asks), cwd, &said, &mut f);
     f
 }
 
@@ -313,13 +314,13 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
 // The head of the line over the logs' reading `logs`, how many builders are allowed read from `cwd`. The queued tasks are read in the
 // coordinator's tree, as the handout reads them. The builders that the phrases in `said` name are not counted again.
 fn head(
-    (logs, asks): (&karo_lane::lane_wake::Reading, &dyn Asks),
+    (logs, reused, asks): (&karo_lane::lane_wake::Reading, &reused::Reused, &dyn Asks),
     cwd: &Path,
     said: &Said,
     f: &mut Fields,
 ) {
     let active = active::count(
-        logs,
+        (logs, reused),
         &asks.proc(),
         std::time::SystemTime::now(),
         &said.running,
@@ -788,6 +789,7 @@ pub(crate) mod in_flight;
 pub(crate) mod kept;
 mod rebuild;
 mod recent;
+pub(crate) mod reused;
 mod stuck;
 mod tests_run;
 mod tree_hold;

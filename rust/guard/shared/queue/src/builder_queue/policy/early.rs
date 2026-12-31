@@ -50,7 +50,7 @@ pub fn reads(clone: &Path, name: &str) -> Option<String> {
 }
 
 // A task held off ([`standing`]): its name, and why, said as the ranking passes it over.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Early {
     // `499 T63`.
     pub name: String,

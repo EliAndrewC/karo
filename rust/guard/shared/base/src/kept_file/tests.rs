@@ -199,3 +199,25 @@ fn a_kept_line_leaves_out_the_list_named_and_no_more() {
     std::fs::write(&log, whole.replace("\"x\",\"y\"", "       ")).unwrap();
     assert_eq!(without(), want);
 }
+
+// Would catch: a mark that moves with lines its reader passes over, or stands still while a line it reads is added or written over.
+#[test]
+fn a_mark_moves_with_the_lines_kept_alone() {
+    let t = TempDir::new("kept-mark");
+    let (log, common) = setup(&t);
+    let mark = || super::mark(&log, &common, &TOKENS, None);
+    assert_eq!(mark(), "", "no file");
+    let write = |text: &str| std::fs::write(&log, text).unwrap();
+    write("{\"event\":\"knob\"}\n");
+    let none = mark();
+    write("{\"event\":\"knob\"}\n{\"batch\":\"a\"}\n");
+    let one = mark();
+    assert_ne!(one, none);
+    write("{\"event\":\"knob\"}\n{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n{\"batch\":\"b\"");
+    assert_eq!(mark(), one, "a line of no token, and one not ended");
+    write("{\"event\":\"knob\"}\n{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n{\"batch\":\"b\"}\n");
+    let two = mark();
+    assert_ne!(two, one);
+    write("{\"event\":\"knob\"}\n{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n{\"batch\":\"c\"}\n");
+    assert_ne!(mark(), two, "the last line another, as long");
+}

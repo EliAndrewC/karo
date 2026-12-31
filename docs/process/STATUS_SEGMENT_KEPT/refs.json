@@ -42,6 +42,10 @@
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.waits_when_empty"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/reused.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/why.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.empty_says_why"
     },
@@ -64,8 +68,11 @@
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/active.rs",
     "rust/gate/crates/lane/src/segment/kept.rs",
+    "rust/gate/crates/lane/src/segment/reused.rs",
+    "rust/gate/crates/lane/src/segment/reused/tests.rs",
     "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/kept.rs",
+    "rust/gate/crates/lane/src/segment/tests/reused.rs",
     "rust/gate/crates/lane/src/segment/tests/script.rs",
     "rust/gate/crates/lane/src/segment/why.rs",
     "scripts/statusline-segment"
@@ -164,6 +171,10 @@
       "name": "S3313"
     },
     {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S3318"
+    },
+    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/count.sh",
       "name": "S2378"
     },
@@ -182,6 +193,22 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3313-making/results.md",
       "name": "S3313"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3318-reused/results.md",
+      "name": "S3313"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3318-reused/results.md",
+      "name": "S3318"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3318-reused/results.md",
+      "name": "S3349"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3318-reused/same.sh",
+      "name": "S1"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
@@ -306,6 +333,14 @@
       "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/reused.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/reused/tests.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/tests/active.rs",
       "rule": "STATUS_SEGMENT_KEPT.answered_waits"
     },
@@ -336,6 +371,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
       "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/reused.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/script.rs",

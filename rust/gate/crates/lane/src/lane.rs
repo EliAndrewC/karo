@@ -621,15 +621,25 @@ struct Queued {
 
 // THE STATUS SEGMENT'S TWO QUEUES, from one [`Reading`]: `validation` the hand-ins waiting that `develop` holds, `promotion` the commits of
 // those on `staging` alone - each a hand-in, never a filing, a merge or an ejection's revert.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(crate) struct Stages {
     pub(crate) validation: usize,
     pub(crate) promotion: Vec<String>,
 }
 
 // The status segment's [`Stages`] over `logs`, its one reading of the logs, which holds the lines a hand-in's state is read from; the refs
-// as `asks` gives them.
+// as `asks` gives them; the last ones made, `reused` where nothing they are read from moved.
 #[must_use]
-pub(crate) fn stage_queues(asks: &dyn Asks, logs: &karo_lane::lane_wake::Reading) -> Stages {
+pub(crate) fn stage_queues(
+    asks: &dyn Asks,
+    logs: &karo_lane::lane_wake::Reading,
+    reused: &crate::segment::reused::Reused,
+) -> Stages {
+    reused.get("stages", "", || stages_read(asks, logs))
+}
+
+// [`stage_queues`] read now.
+fn stages_read(asks: &dyn Asks, logs: &karo_lane::lane_wake::Reading) -> Stages {
     let common = logs.common();
     let (lane, pool) = logs.logs();
     let batches = karo_lane::lane_log::batch_states(&lane);

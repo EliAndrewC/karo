@@ -39,8 +39,28 @@ pub fn pool_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
 // [`super::mooted`]). WHY: one hand-in asked these several times over of a log of 50 MB, parsing every line of it each time.
 #[must_use]
 pub fn hand_in_lines(common: &Path) -> Vec<Value> {
+    pool_lines(common, &hand_in_tokens())
+}
+
+// The tokens of [`hand_in_lines`]' lines.
+fn hand_in_tokens() -> [&'static str; 6] {
     let [done, take, make, adopt, brief] = super::DONE_LINES_READ;
-    pool_lines(common, &[done, take, make, adopt, brief, "\"moot\""])
+    [done, take, make, adopt, brief, "\"moot\""]
+}
+
+// What tells [`hand_in_lines`]' answer from an earlier one, no line parsed ([`karo_base::kept_file::mark`]): the same through every
+// append the hand-ins, their kinds and the moots are not read from, as a `priority` or a `builder-ended` line.
+#[must_use]
+pub fn pool_mark(common: &Path) -> String {
+    let log = common.join(karo_text::names::POOL_LOG);
+    karo_base::kept_file::mark(&log, common, &hand_in_tokens(), Some("built_on"))
+}
+
+// [`pool_mark`] of the lane's log, for the lines a reading of the lane reads ([`crate::lane_wake::reading::LANE_READ`]).
+#[must_use]
+pub fn lane_mark(common: &Path) -> String {
+    let tokens = crate::lane_wake::reading::LANE_READ;
+    karo_base::kept_file::mark(&super::write::path(common), common, tokens, None)
 }
 
 // The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
@@ -87,6 +107,7 @@ const UNREAD: [&str; 4] = ["line", "appended", "cmd", "report"];
 // needs: a parsed object's room doubles as it grows, which was a sixth of the lane's lines' memory (2026-12-24).
 #[must_use]
 pub fn lines_slim(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
+    super::note_parsed(file);
     super::parse_by(&karo_base::kept_file::text_kept(file, common, tokens), slim)
 }
 

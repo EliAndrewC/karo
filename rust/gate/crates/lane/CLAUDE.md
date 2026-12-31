@@ -21,4 +21,5 @@ session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `
 |  | `segment/draft.rs`: `make status-line`, the line a draft of the template would give, each error named |  |
 |  | `segment/active.rs`: the builders counted; `entered.rs` the `since` times; `stuck.rs` and `waits.rs` why promotion is held; `rebuild.rs` and `tree_hold.rs` a rebuild; `in_flight.rs` what a stop would lose |  |
 |  | `segment/recent.rs`: how much of the lane's log the line reads, from its end |  |
+|  | `segment/reused.rs`: the answers one making of the line leaves for the next, given again while nothing they were read from moved |  |
 |  | `segment/kept.rs`: the line kept in a file for the redraw, and why a redraw was blank (`karo-lane/segment-blank.log`) |  |

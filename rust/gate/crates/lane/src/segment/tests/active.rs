@@ -11,6 +11,7 @@ use karo_queue::handout::idle::at_work::LIVE_S;
 use serde_json::json;
 
 use super::super::active::{asking_s, count, Active};
+use super::super::reused::Reused;
 
 // `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`).
 fn stamp(secs: u64) -> String {
@@ -44,8 +45,9 @@ fn events(root: &Path, name: &str, text: &str) {
 // The builders active now, none of them the lane's own, by the processes of the fake `/proc` (absent until a test makes one).
 fn read(root: &Path) -> Active {
     let logs = karo_lane::lane_wake::Reading::new(root.join(".git"));
+    let reused = Reused::of(logs.common(), &crate::asks::tests::Told(root));
     let a = count(
-        &logs,
+        (&logs, &reused),
         &root.join("proc"),
         SystemTime::now(),
         &std::collections::BTreeSet::new(),

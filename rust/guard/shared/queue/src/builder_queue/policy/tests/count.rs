@@ -98,3 +98,32 @@ fn a_list_s_count_is_made_again_once_a_tree_or_a_hold_moved_or_a_minute_passed()
     date_back(&clone, LISTED_KEPT_S + 5.0);
     assert_eq!(now(&clone), 1, "old");
 }
+
+// Would catch: the whole queue ranked again at each line of the pool's log that no queue is read from (S3318), and a brief that shows late.
+#[test]
+fn a_list_s_count_stands_through_a_pool_line_no_queue_is_read_from() {
+    use std::io::Write as _;
+    let (_dir, clone) = handed_in("count-pool-lines", "- [ ] T01 first\n", &[]);
+    let git = clone.join(".git");
+    put(
+        &git.join("pool-hold.json"),
+        r#"{"tasks": [], "run": {"tasks": ["462 T01"], "reason": "r", "utc": "u"}}"#,
+    );
+    let grow = |line: &str| {
+        let mut log = std::fs::File::options()
+            .create(true)
+            .append(true)
+            .open(git.join(karo_text::names::POOL_LOG))
+            .unwrap();
+        writeln!(log, "{line}").unwrap();
+    };
+    assert_eq!(now(&clone), 1);
+    let file = git.join(FILE);
+    let text = std::fs::read_to_string(&file).unwrap();
+    put(&file, &text.replacen(" 1 ", " 9 ", 1));
+    grow(r#"{"event":"priority","list":"standing"}"#);
+    grow(r#"{"event":"builder-ended","tree":"/b1"}"#);
+    assert_eq!(now(&clone), 9, "kept");
+    grow(r#"{"event":"brief","tree":"/b1","detail":"462 T01"}"#);
+    assert_eq!(now(&clone), 1, "made again");
+}

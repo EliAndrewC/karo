@@ -40,21 +40,19 @@ fn list(common: &Path) -> String {
     )
 }
 
-// The size and time of the trees' registry, the pool's log and the holds' file under `common`: every take, release, hand-in, hold and lift
-// moves one.
+// The size and time of the trees' registry and of the holds' file under `common`, and the mark of the pool's lines a queue is read from:
+// every take, release, hand-in, brief, hold and lift moves one. The pool's log by its size would move too at each `priority` and
+// `builder-ended` line, which change no count, and each had the whole queue ranked again (S3318).
 fn moved(common: &Path) -> String {
     let of = |file: &str| {
         let m = std::fs::metadata(common.join(file)).ok()?;
         let at = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH);
         Some(format!("{}:{}", m.len(), at.ok()?.as_nanos()))
     };
-    [
-        karo_text::builder_pool::FILE,
-        karo_text::names::POOL_LOG,
-        pool_hold::FILE,
-    ]
-    .map(|f| of(f).unwrap_or_default())
-    .join(" ")
+    let [trees, holds] =
+        [karo_text::builder_pool::FILE, pool_hold::FILE].map(|f| of(f).unwrap_or_default());
+    let pool = karo_lane::lane_log::kept::pool_mark(common);
+    format!("{trees} {pool} {holds}")
 }
 
 // The count kept under `common`, where it is of the list `of` ([`list`]) and no older than its kind is kept at `now`.
