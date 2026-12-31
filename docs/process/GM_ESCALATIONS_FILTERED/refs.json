@@ -39,6 +39,10 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered, GM_ESCALATIONS_FILTERED.offer_significant -->"
     },
     {
@@ -80,6 +84,10 @@
     {
       "file": "docs/process/question-lists/reviews.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
@@ -588,6 +596,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials/522-T07.md",
@@ -606,6 +615,7 @@
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/reviews.md",
+    "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
     "docs/process/question-lists/token-efficiency.md",
     "docs/process/reviewer-notes/part-21.md",
@@ -710,6 +720,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/checks.md"
     },
     {
@@ -726,7 +740,19 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1832"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2164"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2303"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -751,6 +777,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2758"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2759"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -799,6 +829,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3170"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3183"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -1326,7 +1360,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "docs/process/question-lists/speed-ups.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1499,6 +1541,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2758"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2759"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -2059,6 +2105,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/audits/complaints.md",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -2128,6 +2178,10 @@
     },
     {
       "file": "docs/process/question-lists/reviews.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {

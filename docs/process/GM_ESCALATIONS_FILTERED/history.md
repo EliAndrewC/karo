@@ -86,3 +86,15 @@
 - **Rejected**: a hook that asks it of each message to a builder: whether a message changes an aim is a judgment, and most change none.
 - **Rejected**: a task now to ask it of everything that stands: the 30-day look does that, and is due on 2027-01-27.
 - **Reopens**: a later row that names question 3 for an aim changed on the way: then words alone do not hold it, and a tool should.
+
+## What work should take is asked where its goal is first set (2026-12-30, S2759, `correction_names_question`)
+
+- **Weighed**: a further attempt after S1546 and S2303, not enough because a question was missing: question 12 of the Speed-up list was asked in a
+  task's file alone, and rows 3 and 24 of `make question-misses` were goals set in a message and in a filing. **The cause**: a time is named before
+  anybody has worked out what the work needs.
+- **Taken**: `correction_names_question` served: the question says that it is asked as soon as a time is called a goal or reasonable, and a line in
+  `docs/instructions/main-session.md` and one in `docs/process/feature-work/part-1.md` ask it there. It also turns down today's time trimmed.
+- **Rejected**: the question's words alone: they forbade the old figure before row 3, and stood where nobody reads as a goal is set.
+- **Rejected**: a model reading each message for a time with no sum: S2164 found a hook on figures held 17 messages of 50, 2 of them rightly.
+- **Taken**: kept by hand until S3183, which is code, has the filing ask for the sum itself.
+- **Reopens**: a later row of `make question-misses` for a time called a goal or reasonable with no sum beside it.

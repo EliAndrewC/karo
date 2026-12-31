@@ -48,8 +48,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   time no step names as one, each with whether it is needed and what it should take. Work on the one furthest above, in minutes, not the one you were sent to.
 - **DEEPER WHEN**: another step takes more of the same whole, nothing would go wrong without this one, its need ends soon, or there is such
   another way. Then say why this step comes first, make the task its removal, or take the other way or say what rules it out.
-- **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
-- **It would have caught**: that claim, when it was made.
+- **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
   Answers RN-121. Answers RN-217.
 
@@ -106,8 +105,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   or save under a second each time (GUESS), or the count comes
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
-- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run.
-- **It would have caught**: all six.
+- **What happened**: its cases stand in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-021, RN-046, RN-179, RN-181, RN-216; declined: pool-idle-ranking-parts, test-run-levers, staging-commit-fold; the
   performance checklist's third question. Answers RN-216.
 
@@ -189,13 +187,15 @@ another step, at another time, or under another name.
 - **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question. Answers RN-136.
   Answers RN-216.
 
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out, GM_ESCALATIONS_FILTERED.correction_names_question -->
 
 ## 12. What should the work take, and how far from that is it?
 
+Asked as soon as a time is called a goal, or reasonable: in a message, a filing or a plan.
+
 - **SETTLED BY**: before, the processor seconds it should take, as a sum: each thing it must read, start, compute or write, with its size or
   count beside it and its rate; its memory likewise. It is no answer where a thing has no size, where the figure is another's (a title's, the
-  GM's, another task's) without its sum, or where it is what the work takes now. After, for each, `<n> times above` (what it takes now, divided by what it should),
+  GM's, another task's) without its sum, or where it is what the work takes now, whole or trimmed. After, for each, `<n> times above` (what it takes now, divided by what it should),
   and what accounts for the rest. A rest nobody can explain is written `not accounted for`.
   A small change writes it in one line of its section: `**Should take.** <each thing, with its size or count and its rate, and the sum in
   processor seconds>; <n> times above`. One counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.

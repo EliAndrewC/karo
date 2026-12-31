@@ -63,6 +63,10 @@ Models read each message once it is sent, and one that misses these wakes you (`
   you next time: this one case mended is no answer.
 - A lasting promise names what holds it: a task, a tool, a setting, a written rule. Else call it an intention.
 - "Done" is said only of what was measured or looked at.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+- A time you call a goal, or reasonable, for a step or a task stands beside its sum, here and in what you file: each thing the work must read, start,
+  compute or write, with its size or count and its rate (`docs/process/question-lists/speed-ups.md`, question 12). Today's steps trimmed and added up are no sum,
+  nor is a time the GM said they expect: quote that as theirs. With no sum yet, name no time and say what is missing.
 
 <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about -->
 A table, list or page you show them has no line they must ask about: one thing a line, clear to a reader who does not know our processes, no figure
