@@ -427,10 +427,6 @@
       "name": "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs"
     },
     {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1163"
-    },
-    {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",
       "name": "specs/open/standalone-tasks"
     },
