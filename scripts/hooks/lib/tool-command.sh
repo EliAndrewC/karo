@@ -12,6 +12,8 @@
 # `process-refs`, `task-time`, `task-withdraw` and `claims-triage` (`tiers` and `help` run unbuilt already, the Makefile's UNBUILT).
 # `plan`'s verbs carry the checks crate too, whose spec lint refuses beside them. Not here, so built as before: a landing's and a
 # hand-in's reads of the same crates (`plan push`, `process-idents --delta`), `land` and every other check.
+declare -F engine_by_bin > /dev/null || . "${BASH_SOURCE[0]%/*}/engines.sh"
+
 tools_paperwork() {
   local c
   case "${1:-} ${2:-}" in
@@ -184,13 +186,13 @@ tools_own() {
   case $1:${2:-} in
     karo-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
     karo-guard:messages|karo-guard:deps|karo-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
-    hamlet:*) TOOLS_OWN_IN=(rust/phases) ;;  # the engines, asked by a suite alone (`suite_kept`)
-    l7r-building-maps:*) TOOLS_OWN_IN=(rust/building_maps) ;;
     l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#karo-}") ;;
     karo-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
-    *) tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
+    *) if engine_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("$ENGINE_FOLDER")  # an engine, asked by a suite alone (`suite_kept`)
+      else tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
       [ "$1" = karo-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
-      [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks) ;;
+      [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks)
+      fi ;;
   esac
   [[ $1 != karo-*-* ]] || ! tools_side_paths "$1" || TOOLS_OWN_IN=("${SIDE_PATHS[@]}")
   TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')

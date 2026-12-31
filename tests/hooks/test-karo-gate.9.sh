@@ -17,7 +17,7 @@ unset KARO_GATE_FRESH KARO_GATE_PRINT_FRESH KARO_GATE_TOOLS KARO_GATE_STALE_OK K
 
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate" "$M/rust/guard" "$M/specs/f"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/engines.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo 'specs/*/plan-review.json merge=plan-review' > "$M/.gitattributes"; echo '{"base": 1}' > "$M/specs/f/plan-review.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base

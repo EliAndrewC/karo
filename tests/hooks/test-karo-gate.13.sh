@@ -303,4 +303,14 @@ miss=$(G=scripts/gates/karo-gate.sh
   looked karo-gate $G --version; looked karo-guard scripts/hooks/karo-guard.sh x; looked karo-rust $G rust x
   for v in checks:check measure:measure reviews:reviews lane:lane land:land task:task-add rest:stamp; do looked "karo-gate-${v%%:*}" $G "${v##*:}"; done)
 is "every keyed file is among its launcher's sources, and each source it names is there" "" "$miss"
+
+# 10. THE ENGINES ARE THE PROJECT'S TABLE, NOT NAMES IN THE LIBRARIES (S3269): an engine a toy tree names is keyed by its crate and owned
+# as that folder by a suite's call, and a program the table lacks has no list
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all.
+E="$TMP/engines"; mkdir -p "$E/.settings/project" "$E/rust/sketch/src" "$E/.cargo"
+printf '[engines]\nsketch = "rust/sketch l7r_sketch l7r-sketch"\n' > "$E/.settings/project/names.toml"
+printf '[package]\nname = "l7r_sketch"\n' > "$E/rust/sketch/Cargo.toml"; : > "$E/rust/sketch/src/main.rs"; : > "$E/rust/Cargo.toml"; : > "$E/rust/Cargo.lock"
+is "a named engine is keyed by its crate" "rust/sketch/src/main.rs" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-sketch; grep main.rs <<< "$STORE_LIST")"
+is "a program the table lacks has no list" "none" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-other || echo none)"
+is "a suite's call owns the engine's folder" "rust/sketch" "$(. "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS_OWN_TREE=$E tools_own l7r-sketch; echo "${TOOLS_OWN_IN[0]}")"
 exit "$FAILED"

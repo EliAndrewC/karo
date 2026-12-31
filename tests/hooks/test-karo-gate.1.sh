@@ -297,7 +297,7 @@ OUT=$(KARO_GATE_TARGET="$HT" KARO_GATE_CARGO="$TMP/cargo" "$STAMP" rust hamlet -
 HK="$TMP/hamlet-tree"; mkdir -p "$HK/scripts/gates" "$HK/rust/phases/src" "$HK/rust/guard/src" "$HK/rust/gate/src" "$HK/.cargo" "$HK/target/tool"
 mkdir -p "$HK/scripts/hooks/lib" "$HK/.git"; cp "$HERE/../../scripts/hooks/lib/"*.sh "$HK/scripts/hooks/lib/"
 mkdir -p "$HK/.settings/project"; cp "$HERE/../../.settings/project/names.toml" "$HK/.settings/project/"
-cp "$STAMP" "$HK/scripts/gates/karo-gate.sh"
+cp "$STAMP" "$HK/scripts/gates/karo-gate.sh"; mkdir -p "$HK/scripts/hooks/lib"; cp "$HERE/../../scripts/hooks/lib/engines.sh" "$HK/scripts/hooks/lib/"
 touch "$HK/rust/phases/Cargo.toml" "$HK"/rust/{phases,guard,gate}/src/lib.rs "$HK"/rust/Cargo.{toml,lock} "$HK/.cargo/config.toml"
 find "$HK/rust" "$HK/.cargo" -exec touch -d '2000-01-01' {} +  # the directories too: the walk sees their times
 for b in hamlet karo-gate; do printf '#!/usr/bin/env bash\n' > "$HK/target/tool/$b"; chmod +x "$HK/target/tool/$b"; touch -d '2010-01-01' "$HK/target/tool/$b"; done

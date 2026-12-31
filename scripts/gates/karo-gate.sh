@@ -125,28 +125,9 @@ fi
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07;
 # and the measurements, `measure agent-census` being one of the heavy commands, S2826)
 case ${1:-} in record|measure|page-session|arbiter|push-checks) export KARO_RECORD_PLACES_DIR=${KARO_RECORD_PLACES_DIR:-$real/.cache/karo-record-places} ;; esac
-# THE PROJECT'S DRAWING ENGINES (S3266): `[engines]` of `.settings/project/names.toml`, `<word> = "<folder> <package> <binary>"`.
-# engine_of <word> <tree>: ENGINE_FOLDER, ENGINE_PKG and ENGINE_BIN, false where <word> is none. The first table met is the list: <tree>'s,
-# else that of the tree this launcher stands in, else (a kept copy, which holds no settings) of the clone or checkout its build came from
-# or that checkout's coordinator. It starts no process: every call of the launcher asks it.
-engine_of() {
-  ENGINE_FOLDER= ENGINE_PKG= ENGINE_BIN=
-  [[ $1 =~ ^[a-z][a-z-]*$ ]] || return 1
-  local own=${HERE%/scripts/gates} clone= main= at text line
-  [ ! -r "$own/clone" ] || read -r clone < "$own/clone"
-  [ ! -r "$own/main-checkout" ] || read -r main < "$own/main-checkout"
-  for at in "$2" "$own" "$clone" "$main" "${main:+$main/.worktrees/coordinator}"; do
-    [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
-    text=$'\n'$(< "$at/.settings/project/names.toml")
-    [[ $text == *$'\n[engines]\n'* ]] || continue
-    text=${text#*$'\n[engines]'}; text=${text%%$'\n['*}
-    line=$'\n'$1' = "([^" ]+) ([^" ]+) ([^" ]+)"'
-    [[ $text =~ $line ]] || return 1
-    ENGINE_FOLDER=${BASH_REMATCH[1]} ENGINE_PKG=${BASH_REMATCH[2]} ENGINE_BIN=${BASH_REMATCH[3]}
-    return 0
-  done
-  return 1
-}
+# THE PROJECT'S DRAWING ENGINES: `engine_of`, the reader of `[engines]` that the tool store's libraries share
+# GUARD_EDIT_OK: S3269 - the reader of the engines' table moved to a library; no refusal changed
+. "$HERE/../hooks/lib/engines.sh"
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main

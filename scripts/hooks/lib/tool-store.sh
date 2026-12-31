@@ -34,6 +34,7 @@
 
 declare -F branch_names > /dev/null || . "${BASH_SOURCE[0]%/*}/branches.sh"
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
+declare -F engine_by_bin > /dev/null || . "${BASH_SOURCE[0]%/*}/engines.sh"
 
 # tool_store_list <tree> <binary>: STORE_LIST, the keyed files from the tree's root, sorted; false for a binary with no crate here
 tool_store_list() {
@@ -42,10 +43,9 @@ tool_store_list() {
     karo-gate) crate=rust/gate ;; karo-rust) crate=rust/gate/crates/rustc ;; karo-guard) crate=rust/guard ;;
     # each area's program of the gate (499 T38), keyed by its own crate's closure, so an edit of another area keeps its key
     karo-gate-*) crate=rust/gate/programs/${2#karo-gate-} ;;
-    l7r-building-maps) crate=rust/building_maps ;; hamlet) crate=rust/phases ;;
     l7r-browser) crate=rust/browser ;; l7r-embed) crate=rust/embed ;;
     karo-*-*) crate=${2#karo-}; crate=${crate/-//}; crate=rust/${crate//-/_} ;;  # a project's own (`tools_side_paths`)
-    *) return 1 ;;
+    *) engine_by_bin "$2" "$tree" && crate=$ENGINE_FOLDER || return 1 ;;  # a drawing engine
   esac
   [ -d "$tree/$crate" ] || return 1
   tools_closure "$tree" "$crate"; tools_outside "$tree"

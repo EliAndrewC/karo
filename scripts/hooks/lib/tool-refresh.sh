@@ -538,8 +538,8 @@ tools_replaced() {
 # for them: each is built after the tools every hook needs, in a checkout, a target and a lock of its own and a common build slot, so
 # neither holds the refresh up; and only where its own sources moved, which the two did in 6 commits of develop in the ten days before.
 # UNDER `side/`: `<name>` a link to `<name>.<sha>/` (the program, its `.build.json`, `commit`, `clone`, and `key`, the store's of its
-# content), `src/` the checkout of what a build reads, `target/`, `lock`, `failed.<name>` and `build.log`. The drawing programs (building-maps,
-# hamlet) are not here: each tree builds its own.
+# content), `src/` the checkout of what a build reads, `target/`, `lock`, `failed.<name>` and `build.log`. The drawing engines (`[engines]`,
+# `engines.sh`) are not here: each tree builds its own.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 
 # A PROJECT'S OWN PROGRAMS ARE KEPT HERE TOO (F532.T24): those its lists, `.settings/project/`, start by `karo-gate.sh project <folder>`. A hook
@@ -605,7 +605,7 @@ tools_side_paths() {
   local rest=${1#karo-}
   SIDE_READS=()
   case $1 in
-    karo-gate*|l7r-building-maps) return 1 ;;
+    karo-gate*) return 1 ;;
     karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
     l7r-embed) SIDE_PATHS=(rust/embed scripts/container/onnxruntime.pin) ;;
     l7r-browser) SIDE_PATHS=(rust/browser scripts/container/chromium.pin) ;;

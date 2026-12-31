@@ -191,7 +191,7 @@ kinds-for-maps = [
 ]
 
 # The project's drawing engines, `<word> = "<folder> <package> <binary>"`: the gate's launcher builds and runs one by its word
-# (`engine_of`, `scripts/gates/karo-gate.sh`). A project that names no table is served by this one.
+# (`engine_of`, `scripts/hooks/lib/engines.sh`). A project that names no table is served by this one.
 [engines]
 building-maps = "rust/building_maps l7r_building_maps l7r-building-maps"
 hamlet = "rust/phases l7r_phases hamlet"

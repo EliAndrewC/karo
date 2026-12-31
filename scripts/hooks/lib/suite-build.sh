@@ -6,7 +6,7 @@
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
 
-# suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (building-maps, hamlet), of which no shared build is
+# suite_engine <name>: TOOLS_BIN, the tool store's newest build of a drawing engine (`engines.sh`), of which no shared build is
 # kept. The store records no commit, so TOOLS_SHA is empty: always other code
 suite_engine() {
   TOOLS_SHA= TOOLS_BIN=
@@ -40,7 +40,7 @@ suite_kept() {
   tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$tree"
   local own=("$@")
   if tools_builder_tree "$tree"; then
-    tools_own "$name" "${SUITE_WORDS[@]}"; own=("${TOOLS_OWN_IN[@]}"); s=${own[0]}; stamp=$stamp.${s//[!a-z0-9_]/-}
+    TOOLS_OWN_TREE=$tree tools_own "$name" "${SUITE_WORDS[@]}"; own=("${TOOLS_OWN_IN[@]}"); s=${own[0]}; stamp=$stamp.${s//[!a-z0-9_]/-}
   fi
   [ -z "$key" ] || { [ -r "$stamp" ] && read -r was bin < "$stamp" && [ "$was" = "$key" ]; } || bin=
   if [ -z "$bin" ]; then
