@@ -616,9 +616,9 @@ fn handed(
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
-    // ahead of every stop below: a wait that can never end is a fault under a pause or a wind-down too
-    made.extend(never::said(common, now));
     if let Some(why) = karo_lane::lane_hold::winding(common) {
+        // a wait that can never end is a fault under a pause or a wind-down too
+        made.extend(never::said(common, now));
         made.extend(empty::said(common, now, (&why, 0), keyed));
         return (made, why);
     }
@@ -642,6 +642,8 @@ fn handed(
             }
             // a stopped builder's task is briefed again before any new pick, looked for at each: a pass runs for minutes
             let secs = began + swept.elapsed().as_secs_f64();
+            // the stopped builders and the logs are asked by several of the pick's steps, and read once for them all
+            let _memo = karo_queue::builder_queue::memo::Scope::begin();
             stopped::pick(common, back, (secs, retry_s), keyed)
                 .or_else(|| pick(common, &[back, &unread(common)].concat(), keyed))
                 // a pick takes up to half a minute, and its brief as long again
@@ -653,24 +655,34 @@ fn handed(
     if stopping() {
         return (made, filled.why);
     }
-    // a listed or designated task the brief refuses as built, passed over by the walk, is said once
-    made.extend(built::said(common, now, !made.is_empty()));
-    // first, since the notices for the GM wait for the check it asks; a sweep of one start too, the only one the other project worked has
-    made.extend(spent::said(common, now, (&filled.why, filled.open), keyed));
-    // what is left to start is read once the free trees are filled
-    made.extend(dry::said(
-        common,
-        now,
-        karo_lane::tiers::lights(common),
-        keyed,
-    ));
     let lights = karo_lane::tiers::lights(common);
-    made.extend(short::said(common, now, (lights, keyed), !made.is_empty()));
-    // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
-    made.extend(sized::said(common, now, !made.is_empty()));
-    // and the places still empty, with why the sweep began no more
-    if bound.is_none() {
-        made.extend(empty::said(common, now, (&filled.why, filled.open), keyed));
+    let left = (filled.why.as_str(), filled.open);
+    // what no start waits for, each given whether the sweep wrote a line so far
+    let notices: [&dyn Fn(bool) -> Vec<Value>; 7] = [
+        &|_| never::said(common, now),
+        // a listed or designated task the brief refuses as built, passed over by the walk, is said once
+        &|moved| built::said(common, now, moved),
+        // before the notices for the GM, which wait for the check it asks; a sweep of one start too, the only one the other project worked has
+        &|_| spent::said(common, now, left, keyed),
+        // what is left to start is read once the free trees are filled
+        &|_| dry::said(common, now, lights, keyed),
+        &|moved| short::said(common, now, (lights, keyed), moved),
+        // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
+        &|moved| sized::said(common, now, moved),
+        // and the places still empty, with why the sweep began no more
+        &|_| {
+            let all = bound
+                .is_none()
+                .then(|| empty::said(common, now, left, keyed));
+            all.unwrap_or_default()
+        },
+    ];
+    for notice in notices {
+        // a place that came free since the last pick is filled first, by the next pass, which says what is left here
+        if several::freed(common, &filled.seen) {
+            break;
+        }
+        made.extend(notice(!made.is_empty()));
     }
     (made, filled.why)
 }

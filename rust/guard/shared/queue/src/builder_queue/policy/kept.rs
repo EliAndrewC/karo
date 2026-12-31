@@ -26,8 +26,8 @@
 //
 // WHAT A RUNNER KEEPS LAPSES [`HELD_SECS`] after its ranking was made, whatever the print says. A `git` read that fails reads as an empty
 // answer (`karo_records::features::tasks::blobs`), which no print tells from a true one: kept till an input moved, it left trees idle.
-// The lapse bounds as well any input the print misses. It costs a ranking a minute at most, and only while a tree or a light place stands
-// free: with none, the runner's walk ends before it ranks, and its notices ask for no ranking.
+// The lapse bounds as well any input the print misses. Where nothing moves it costs a ranking every [`super::sweep::warm`]'s age,
+// which the runner makes with its places filled too, so that a place that comes free waits for none (S3377).
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -240,6 +240,11 @@ impl Held {
     }
 }
 
+// This thread's held ranking dropped, for one that is to be made afresh though nothing moved ([`super::sweep::warm`]).
+pub(super) fn drop_held() {
+    HELD.set(None);
+}
+
 // This thread's held ranking dated `secs` further back, for the tests of its lapse.
 #[cfg(test)]
 pub fn date_back(secs: u64) {
@@ -379,12 +384,15 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
 // that sweep made ([`super::sweep`]).
 #[must_use]
 pub fn ranked(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Ranking {
-    super::sweep::ranked(clone, logs, || {
-        ranked_by(clone, || {
-            let r = super::ranked_in(clone, "", logs);
-            super::count::ranked(logs.common(), &r);
-            r
-        })
+    super::sweep::ranked(clone, logs, || afresh(clone, logs))
+}
+
+// [`ranked`] whatever a sweep holds.
+pub(super) fn afresh(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Ranking {
+    ranked_by(clone, || {
+        let r = super::ranked_in(clone, "", logs);
+        super::count::ranked(logs.common(), &r);
+        r
     })
 }
 

@@ -151,7 +151,7 @@
     "docs/process/ONE_AGENT_PER_JOB/ident.json",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history/09.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
@@ -366,7 +366,7 @@
       "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
     },
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/09.md",
       "rule": "LANE_HOLD_RELEASED.wind_down_parks"
     },
     {

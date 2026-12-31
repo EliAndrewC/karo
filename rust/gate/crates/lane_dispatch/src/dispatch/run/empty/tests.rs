@@ -136,6 +136,36 @@ fn a_sweep_s_fill_says_why_it_began_no_more() {
     assert_eq!(why(&full, "exit 2", 2), NO_MEMORY);
 }
 
+// Catches the notices of a pass said with a place come free since its last pick, which waits for them all (S3377): the next pass says them.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_place_freed_since_the_last_pick_is_filled_before_the_notices() {
+    let (t, common) = repo("s3377-notices");
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    set(t.path(), BUILDER_COUNT, "2", BY).unwrap();
+    set(t.path(), START_ROOM_MIB, "100", BY).unwrap();
+    run_list(&common, &["900 T9"], NOW);
+    pool(&common, 2, 2);
+    let cg = t.path().join("cg");
+    std::fs::create_dir_all(&cg).unwrap();
+    std::fs::write(cg.join("memory.max"), "104857600\n").unwrap();
+    std::fs::write(cg.join("memory.stat"), "anon 104857600\n").unwrap();
+    // the memory is asked for the notice of it, then for the first start, as which a builder hands in
+    let asks = std::sync::atomic::AtomicUsize::new(0);
+    let env = |k: &str| {
+        (k == CGROUP).then(|| {
+            if asks.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 1 {
+                pool(&common, 2, 1);
+            }
+            cg.to_string_lossy().into_owned()
+        })
+    };
+    let _ = handouts(&common, &env, NOW);
+    assert!(moves_named(&common, PLACES).is_empty());
+    let _ = handouts(&common, &env, NOW);
+    assert_eq!(moves_named(&common, PLACES)[0]["why"], NO_MEMORY);
+}
+
 // The sweep itself says it, under a wind-down too.
 // Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
 #[test]

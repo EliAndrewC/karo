@@ -5,11 +5,17 @@
 // The picks stay one at a time, on the sweep's own thread, and the next is made only once the last one's brief holds its tree or has
 // ended. So each pick is walked over a registry that shows every tree taken before it: the builders' count is not passed, and no task
 // starts beside one whose crates it overlaps, though the open tasks are ranked once for the sweep (`policy::sweep`). What a brief does past its take, and the launch, go on beside the next pick, each on a
-// thread of its own. No number bounds how many are under way: room in memory is asked for all of them at each pick ([`room_for`]), and
+// thread of its own.
+//
+// A PLACE FREED WHILE THE STARTS RUN ON IS PICKED FOR AT ONCE (S3377): with no pick left, a sweep waits for its starts, up to a minute, and a
+// builder that hands in meanwhile waited for that and for the notices after it. The registry is read as the sweep waits ([`Under::freed`]),
+// and a tree free now that was not at the last pick is picked for ([`freed`]).
+//
+// No number bounds how many are under way: room in memory is asked for all of them at each pick ([`room_for`]), and
 // that stops a sweep first (S2222, `docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/sweep-starts/results.md`).
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
@@ -35,6 +41,8 @@ pub struct Filled {
     pub why: String,
     // How many places stood open as the last pick was made ([`super::places::open`]).
     pub open: usize,
+    // The trees that stood free as the last pick was made ([`free`]).
+    pub seen: Vec<PathBuf>,
 }
 
 // Why a sweep began no more where memory had no room for the next start, where nothing was picked, and where its starts were used up.
@@ -78,6 +86,30 @@ impl Under {
             }
         }
     }
+
+    // Waits for the starts under way until a tree comes free that is none of `seen`; whether one did, no start having ended the picks.
+    fn freed(&mut self, common: &Path, ends: &Receiver<End>, seen: &[PathBuf]) -> bool {
+        while !self.names.is_empty() && self.refused.is_none() && !freed(common, seen) {
+            if let Ok(end) = ends.recv_timeout(LOOK) {
+                self.settle(end);
+            }
+        }
+        self.refused.is_none() && freed(common, seen)
+    }
+}
+
+// The trees of the pool under `common` that stand free, the light builders' too.
+#[must_use]
+pub fn free(common: &Path) -> Vec<PathBuf> {
+    let mut trees = karo_text::builder_pool::read(common);
+    trees.retain(karo_text::builder_pool::Tree::free);
+    trees.into_iter().map(|t| t.tree).collect()
+}
+
+// Whether a tree stands free under `common` that is none of `seen`.
+#[must_use]
+pub fn freed(common: &Path, seen: &[PathBuf]) -> bool {
+    free(common).iter().any(|t| !seen.contains(t))
 }
 
 // Whether a tree of the pool is held for the pick `name` ([`is_for`]).
@@ -122,10 +154,16 @@ pub fn fill(
     let beside = env(crate::ask::UNDER_WAY).and_then(|n| n.parse::<usize>().ok());
     let beside = beside.unwrap_or(0);
     let mut open = 0;
+    let mut seen = free(common);
     let Some(run) = karo_lane::pool_hold::run::dispatching(common) else {
         let (made, why) = (Vec::new(), NO_PICK.to_owned());
-        let open = places::open(common);
-        return Filled { made, why, open };
+        let (open, seen) = (places::open(common), free(common));
+        return Filled {
+            made,
+            why,
+            open,
+            seen,
+        };
     };
     let at = karo_os::iso::parse(now).unwrap_or(0.0);
     let mut under = Under {
@@ -154,15 +192,22 @@ pub fn fill(
             }
             let mut back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
             back.extend(under.names.iter().cloned());
-            // counted before the pick, so that a place freed since is not said to be one it found no task for
-            open = places::open(common);
+            // read before the pick, so that a place freed since is not said to be one it found no task for
+            let trees = karo_text::builder_pool::read(common);
+            seen = free(common);
             let Some(picked) = pick(&back) else {
+                // counted only where nothing was picked: the count reads every process and both logs, and a start need not wait for it
+                open = places::open_of(common, &trees);
                 if other.as_mut().is_some_and(|o| o.start(under.names.len())) {
                     continue;
                 }
                 why = NO_PICK;
+                if under.freed(common, &ends, &seen) {
+                    continue;
+                }
                 break;
             };
+            why = USED_UP;
             let name = picked.0.clone();
             under.names.push(name.clone());
             let ended = ended.clone();
@@ -183,6 +228,7 @@ pub fn fill(
         made: under.made,
         why,
         open,
+        seen,
     }
 }
 

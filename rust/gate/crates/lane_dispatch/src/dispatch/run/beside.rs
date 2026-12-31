@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{ends_until, handouts_until, tells, WHY};
+use super::{ends_until, handouts_until, policy, several, tells, WHY};
 use crate::dispatch::builder::tier;
 use crate::supervised::Which;
 use crate::{log, moves};
@@ -22,6 +22,10 @@ pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnc
         work,
     )
 }
+
+// How often a sweep's wait looks whether it is woken ([`beside`]): the read of one small file.
+// PROCESS: NONE
+const WOKEN: std::time::Duration = std::time::Duration::from_millis(20);
 
 // The runner's environment as its sweeps' threads read it.
 pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
@@ -64,13 +68,20 @@ pub fn with_beside_as<T>(
     let starts = || which == Which::Check;
     let poll_s = poll_s.max(POLL_MIN_S);
     let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
+    // set as a builder's end is read, which wakes the handouts
+    let ended = std::sync::atomic::AtomicBool::new(false);
+    // the ranking, made ahead by one thread for the picks of the other
+    let ranking = policy::sweep::Shared::default();
     std::thread::scope(|s| {
         let mut sweeps = Vec::new();
         let ends = s.spawn(|| {
-            beside((common, "ends"), poll_s, &stop, &|now| {
+            beside((common, "ends"), poll_s, (&stop, &|| false), &|now| {
                 let proc = &crate::dispatch::proc();
                 if starts() {
-                    let _ = ends_until((common, env), now, proc, &stopping);
+                    let made = ends_until((common, env), now, proc, &stopping);
+                    if made.iter().any(|l| l["move"] == super::ENDED) {
+                        ended.store(true, std::sync::atomic::Ordering::Relaxed);
+                    }
                 }
                 if which == Which::Lane {
                     let _ = moves::fixups(common, env, now, proc);
@@ -79,7 +90,12 @@ pub fn with_beside_as<T>(
         });
         sweeps.push(ends.thread().clone());
         let handouts = s.spawn(|| {
-            beside((common, "handouts"), poll_s, &stop, &|now| {
+            // the ranking is kept from one pass to the next, so that a place that comes free is given it as it stands
+            let _one = policy::sweep::Sweep::over(&ranking);
+            let seen = std::cell::RefCell::new(Vec::new());
+            let woken = || woken(common, &ended, &seen.borrow());
+            beside((common, "handouts"), poll_s, (&stop, &woken), &|now| {
+                seen.replace(several::free(common));
                 // the other project worked has its builders started by the factory's runner, while that one can
                 if starts() && !super::other::scheduled(common, env) {
                     let _ = handouts_until(common, env, now, &stopping);
@@ -87,8 +103,19 @@ pub fn with_beside_as<T>(
             });
         });
         sweeps.push(handouts.thread().clone());
+        // on a thread of its own, since a place that comes free while a ranking is made would else wait for it
+        let ahead = s.spawn(|| {
+            let _one = policy::sweep::Sweep::over(&ranking);
+            beside((common, "ranking"), poll_s, (&stop, &|| false), &|_| {
+                if starts() && !super::other::scheduled(common, env) {
+                    warm(common, env);
+                }
+            });
+        });
+        sweeps.push(ahead.thread().clone());
         let telling = s.spawn(|| {
-            beside((common, "tells"), poll_s.max(TELL_S), &stop, &|now| {
+            let poll_s = poll_s.max(TELL_S);
+            beside((common, "tells"), poll_s, (&stop, &|| false), &|now| {
                 if starts() {
                     let _ = tells(common, env, now, &stopping);
                 }
@@ -99,7 +126,7 @@ pub fn with_beside_as<T>(
             beside(
                 (common, "disk-sweep"),
                 crate::dispatch::disk::CHECK_S,
-                &stop,
+                (&stop, &|| false),
                 &|_| {
                     crate::dispatch::disk::sweep(common, env);
                     crate::dispatch::git_cleanup::sweep(common);
@@ -111,7 +138,7 @@ pub fn with_beside_as<T>(
         // wait for every brief of a sweep, up to 9 minutes for four trees
         let _beside = (which == Which::Check).then(|| {
             let repairs = s.spawn(|| {
-                beside((common, "repairs"), poll_s, &stop, &|_| {
+                beside((common, "repairs"), poll_s, (&stop, &|| false), &|_| {
                     let _ = tier::unheld(common, env);
                 });
             });
@@ -124,7 +151,7 @@ pub fn with_beside_as<T>(
                 beside(
                     (common, "respawn"),
                     crate::dispatch::respawn::CHECK_S,
-                    &stop,
+                    (&stop, &|| false),
                     &|_| {
                         let _ = crate::dispatch::respawn::sweep(common, env);
                     },
@@ -137,16 +164,38 @@ pub fn with_beside_as<T>(
     })
 }
 
+// Whether the handouts are to run again at once: a builder's end was read since (`ended`, taken in here), or a tree stands free that is none
+// of `seen`, those free as their last pass began.
+pub(super) fn woken(
+    common: &Path,
+    ended: &std::sync::atomic::AtomicBool,
+    seen: &[std::path::PathBuf],
+) -> bool {
+    ended.swap(false, std::sync::atomic::Ordering::Relaxed) || several::freed(common, seen)
+}
+
+// The next pick's ranking made ahead of the place that takes it (`policy::sweep::warm`), where the runner may start a builder at all.
+pub(super) fn warm(common: &Path, env: Env<'_>) {
+    let may = karo_lane::tiers::run_dispatches(common)
+        && karo_lane::pool_hold::run::dispatching(common).is_some()
+        && karo_lane::lane_hold::winding(common).is_none()
+        && crate::offer::runner_pause(common, super::soft_cap::passes(common, env)).is_none();
+    if may {
+        let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
+        policy::sweep::warm(&crate::git::pool_tree(common), &read);
+    }
+}
+
 // A sweep beside the runner's step: `sweep`, called `name`, given the time every `poll_s` until `stop` is set, which is read
 // between sweeps and where the thread is unparked ([`Stops`]). It runs on a thread of the runner's own, so a gate's minutes in the step hold no free tree idle and
-// leave no end unread.
+// leave no end unread. The next one begins as soon as `woken` says so, looked for every [`WOKEN`], the poll its fallback.
 //
 // A sweep that panics is said on the lane's log of `common`, a wake, and the next one runs: the thread would else end alone, the
 // runner going on with no builder started and nothing said. The same words are said once, not at every poll.
 pub(super) fn beside(
     (common, name): (&Path, &str),
     poll_s: f64,
-    stop: &std::sync::atomic::AtomicBool,
+    (stop, woken): (&std::sync::atomic::AtomicBool, &dyn Fn() -> bool),
     sweep: &dyn Fn(&str),
 ) {
     use std::sync::atomic::Ordering;
@@ -172,10 +221,10 @@ pub(super) fn beside(
         let until = std::time::Instant::now() + poll;
         while !stop.load(Ordering::Relaxed) {
             let left = until.saturating_duration_since(std::time::Instant::now());
-            if left.is_zero() {
+            if left.is_zero() || woken() {
                 break;
             }
-            std::thread::park_timeout(left);
+            std::thread::park_timeout(left.min(WOKEN));
         }
     }
 }

@@ -141,7 +141,8 @@ fn two_briefs_are_under_way_at_once_the_second_picked_once_the_first_holds_its_t
     assert_eq!(moves_named(&p.common, DISPATCHED).len(), 2);
 }
 
-// Catches a number that bounds the starts under way: each of the first four goes on only once the fifth has begun.
+// Catches a number that bounds the starts under way: each of the first four goes on only once the fifth has begun. And a place freed while a
+// start runs on that waits for that start's end (S3377): T1's block comes only once T2 is under way.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn every_free_tree_s_start_is_under_way_at_once() {
@@ -170,6 +171,28 @@ fn every_free_tree_s_start_is_under_way_at_once() {
     assert_eq!(made.len(), TREES, "{made:?}");
     assert!(made.iter().all(|l| l["move"] == DISPATCHED), "{made:?}");
     assert_eq!(most.load(SeqCst), TREES - 1);
+    // every tree held as T1 starts, and one freed only after a pick found nothing
+    let p = Pool::new("s3377-freed");
+    let briefs = [
+        format!(
+            "{}{}{}",
+            p.takes(TREES),
+            p.waits("second-begun"),
+            p.block(1)
+        ),
+        format!("{}{}{}", p.makes("second-begun"), p.takes(2), p.block(2)),
+    ];
+    let asked = AtomicUsize::new(0);
+    let pick = |back: &[String]| {
+        if asked.fetch_add(1, SeqCst) == 1 {
+            p.hold(1);
+            return None;
+        }
+        p.pick(&briefs, back)
+    };
+    let made = dispatch_all(&p.common, &Pool::env, NOW, &pick, TREES);
+    assert_eq!(made.len(), 2, "{made:?}");
+    assert!(made.iter().all(|l| l["move"] == DISPATCHED), "{made:?}");
 }
 
 // Catches a start that has ended still counted among those under way, for which the next pick's room in memory is asked.

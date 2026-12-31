@@ -14,6 +14,7 @@
 
 use std::path::Path;
 
+use karo_queue::builder_queue::memo;
 use karo_queue::handout::idle::stopped::Stopped;
 
 use super::{heads, held_back, places, several, unread, RETRY_S};
@@ -70,7 +71,10 @@ fn due_at(common: &Path, now: f64, retry_s: f64) -> Vec<Stopped> {
         return Vec::new();
     };
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(now.max(0.0));
-    let mut out = karo_queue::handout::idle::stopped::stopped(common, &crate::dispatch::proc(), at);
+    // read once a pick, whose steps ask it three times over (`run.rs`'s scope of the memo)
+    let mut out = memo::kept("stopped builders", common, || {
+        karo_queue::handout::idle::stopped::stopped(common, &crate::dispatch::proc(), at)
+    });
     out.retain(|s| !s.over());
     if !out.is_empty() {
         let mut back = held_back(&log::read(common), &run.utc, now, retry_s, &heads(common));

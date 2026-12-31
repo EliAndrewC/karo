@@ -178,12 +178,77 @@ fn the_sweep_beside_waits_a_poll_between_runs_and_ends_at_its_stop() {
     let (_t, common) = repo("t453-poll");
     let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
     let began = std::time::Instant::now();
-    super::super::beside((&common, "ends"), 0.005, &stop, &|_| {
+    super::super::beside((&common, "ends"), 0.005, (&stop, &|| false), &|_| {
         let second = runs.fetch_add(1, SeqCst) == 1;
         stop.store(second, SeqCst);
     });
     assert_eq!(runs.load(SeqCst), 2);
     assert!(began.elapsed() >= std::time::Duration::from_millis(5));
+}
+
+// Catches a place that comes free and waits out the poll: with the hour's poll, only the wake begins the second run.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_woken_sweep_runs_again_before_its_poll() {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+    let (_t, common) = repo("s3377-woken");
+    let (stop, runs, looks) = (
+        AtomicBool::new(false),
+        AtomicUsize::new(0),
+        AtomicUsize::new(0),
+    );
+    let woken = || looks.fetch_add(1, SeqCst) == 1;
+    super::super::beside((&common, "handouts"), 3600.0, (&stop, &woken), &|_| {
+        stop.store(runs.fetch_add(1, SeqCst) == 1, SeqCst);
+    });
+    assert_eq!((runs.load(SeqCst), looks.load(SeqCst)), (2, 2));
+}
+
+// Catches a builder's end, or a tree come free, that wakes no handouts, and one end that wakes them for good.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn an_end_and_a_freed_tree_each_wake_the_handouts_once() {
+    use karo_text::builder_pool::{self, Tree};
+    let (t, common) = repo("s3377-ended");
+    let put = |on: bool| {
+        let tree = Tree {
+            tree: t.path().join("b1"),
+            feature: if on { "900" } else { "" }.to_owned(),
+            tasks: on.then(|| "T1".to_owned()).into_iter().collect(),
+            since: String::new(),
+        };
+        builder_pool::write(&common, &[tree]).unwrap();
+        super::super::several::free(&common)
+    };
+    let ended = std::sync::atomic::AtomicBool::new(false);
+    let seen = put(true);
+    let woken = |seen: &[std::path::PathBuf]| super::super::beside::woken(&common, &ended, seen);
+    assert!(!woken(&seen));
+    ended.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!((woken(&seen), woken(&seen)), (true, false));
+    let free = put(false);
+    assert_eq!((woken(&seen), woken(&free)), (true, false));
+}
+
+// Catches a ranking made ahead where the runner may start nobody, whose processor time is lost, and none made where it may.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_next_ranking_is_made_ahead_only_where_a_builder_may_start() {
+    use karo_queue::builder_queue::policy::{kept, sweep::Sweep};
+    let (t, common) = repo("s3377-warm");
+    let _one = Sweep::begin();
+    let made = |env: super::super::Env<'_>| {
+        let was = kept::made();
+        super::super::beside::warm(&common, env);
+        kept::made() - was
+    };
+    assert_eq!(made(&|_| None), 0);
+    let runner = karo_lane::tiers::RUN_DISPATCH;
+    karo_lane::tiers::set(t.path(), runner, "runner", super::BY).unwrap();
+    super::run_list(&common, &["900 T9"], "2026-12-13T04:00:00Z");
+    assert_eq!(made(&|_| None), 1);
+    karo_lane::pool_hold::pause(&common, "the GM", "2026-12-13T05:00:00Z").unwrap();
+    assert_eq!(made(&|_| None), 0);
 }
 
 // A lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by the
