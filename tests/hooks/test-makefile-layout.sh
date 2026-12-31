@@ -531,6 +531,18 @@ ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case 
 rm -f "$GREEN"; echo '[ "$step" != "rust cover" ] || echo a >> specs/plan.md' > "$T/during"; run "$Q" crate-checks CRATE=rust/gate; rm -f "$T/during" "$Q/specs/plan.md"
 ok "...and stands where a document moved while it ran" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
+echo "case 10b: a changed guard's own suite runs last, and a red one is red (535 T07)"
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+mkdir -p "$Q/scripts/hooks" "$Q/tests/hooks"; : > "$Q/tests/hooks/hookrun.sh"
+printf '#!/usr/bin/env bash\necho "guard $1" >> "%s/steps"\n[ "$(git cat-file -t "$3")" = tree ] || exit 9\nexit "$(cat "%s/suites" 2>/dev/null || echo 0)"\n' "$T" "$T" > "$Q/scripts/hooks/karo-guard.sh"
+chmod +x "$Q/scripts/hooks/karo-guard.sh"; : > "$T/exits"; steps ''
+ok "asked once the crates are green, and the green kept" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT,guard suites" ] && [ -s "$GREEN" ]'
+echo 1 > "$T/suites"; rm -f "$GREEN"; steps ''
+ok "a red suite: red, and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,guard suites" ] && [ ! -e "$GREEN" ]'
+steps '1 rust test'
+ok "a red crate: no suite is run" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
+rm -rf "$T/suites" "$Q/tests" "$Q/scripts/hooks"; : > "$T/exits"
+
 echo "case 11: a conflict with staging is told before anything compiles (scripts/gates/meets-staging.sh)"
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.

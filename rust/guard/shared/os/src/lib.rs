@@ -4,6 +4,7 @@
 
 pub mod arena;
 pub mod bounded;
+pub mod calm;
 pub mod change_kind;
 pub mod cpu;
 pub mod file_swap;

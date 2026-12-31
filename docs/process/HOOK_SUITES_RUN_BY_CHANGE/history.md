@@ -133,3 +133,17 @@
 - **Rejected**: an option in place of the variable: the guard that answers at promotion is the older one, which would refuse it.
 - **Measurements**: `measurements/2026-12-31/535-t02-put-off/results.md`.
 - **Reopens**: a suite put off and never run, or red later than the first promotion whose tools held the change.
+
+## A changed guard's suite is run by its builder again, for its own files alone, and one past its bar is named (2026-12-31, 535 T07, `long_suite_refused`)
+
+- **Weighed**: a further attempt after 470 T09, S2277 and S2462 (`docs/process/GUARD_MESSAGE_TERSE/history.md`) and 451 T20's shards, not enough because nothing enforced the rule: `long_suite_split` was no gate,
+  so 13 suites stood past 20 s at their fastest. **The cause**: nobody who makes a suite slower is told its time.
+- **Taken**: `karo-guard suites`, the last step of `make builder-checks`: a suite is owed by its own files, its guard's script or its guard's own module alone, where S2462's run was owed by any change
+  of a guard. One past its bar with the machine's load taken out is run again alone, once, and judged so. It names and
+  refuses nothing. On reds alone it does no better than break even, 51 minutes a day waited against 58 spared at most; 535 T08 weighs its real cost first.
+- **Rejected**: the first run judged by itself: 61% of the green runs past 20 s are of a suite that also ran within it.
+- **Rejected**: every shard owed by `karo-gate.sh`: 28 other suites name it, and it alone made 102 of 190 minutes a day.
+- **Rejected**: each first run past the bar run again, load and all: it doubled the wait.
+- **Rejected**: a red counted where the suite ran on a kept guard older than the tree: it may ask for what no build here holds. It is shown.
+- **Measurements**: `measurements/2026-12-31/535-t07-bar/results.md`.
+- **Reopens**: builders waiting over 58 minutes a day for the step, the most that the repairs it can spare take.

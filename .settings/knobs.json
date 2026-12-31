@@ -404,6 +404,13 @@
     "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. One 2.06-core reading had held the count at 4 of 6 for over 20 minutes.",
     "place": "general"
   },
+  "suite-bar-s": {
+    "takes": "number",
+    "default": "20",
+    "sets": "the seconds a guard's suite may take, run alone on a calm machine, before make builder-checks names it to the builder whose change touches its own files (tests/hooks/slow-suites.txt holds the suites already past it)",
+    "why": "A GUESS that stood before (F535, FR-007). Of 93 suites, 32 were past 20 s by their middle run of 2026-12-28 to 31, on a loaded machine, and 13 by their fastest (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md).",
+    "place": "general"
+  },
   "step-gap-s": {
     "takes": "seconds",
     "default": "300",

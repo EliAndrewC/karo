@@ -106,6 +106,7 @@ pub fn reads_input(first: Option<&str>) -> bool {
                 | "trace"
                 | "bench"
                 | "messages"
+                | "suites"
         )
     )
 }
@@ -262,6 +263,8 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("bench") => suite_tools::bench::cli(&args[1..]),
         // every guard message the suites render, held to its budget and its review
         Some("messages") => suite_tools::messages::cli(&args[1..]),
+        // the suites a change to a guard owes in its builder's tree
+        Some("suites") => suite_tools::suites::cli(&suite_tools::deps::tool_root(), &args[1..]),
         Some(event) => decide(event, stdin, all),
         None => say(
             "karo-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --watchdog-guard | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),

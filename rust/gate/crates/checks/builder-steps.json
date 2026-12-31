@@ -1784,6 +1784,38 @@
       }
     },
     {
+      "step": "builder-checks: scripts/hooks/karo-guard.sh",
+      "until": "for good",
+      "does": "where the change touches a guard's suite, its script or its own Rust module, runs that suite, up to 4 at once, and names one that takes over 20 s alone; anywhere else, two git questions",
+      "catches": "a promotion red for a suite whose own files the change edited; and a suite grown past its bar, named while its author is at work",
+      "seen": "8 of 114 promotion runs in 1.05 days red so, 12 reds of 11 suites; in 4 of the 8 another suite was red as well. so the step could have spared 4. 13 of 93 suites past 20 s at their fastest run (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md)",
+      "faults": {
+        "what": "a promotion red only for suites whose own files, guard's script or guard's own module it changed, so a repair the step could spare",
+        "count": 4,
+        "days": 1.05,
+        "when": "without",
+        "min_each": 15.2,
+        "from": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md"
+      },
+      "minutes_day": 51,
+      "gb_min_day": 0,
+      "runs_day": 85,
+      "waited": "blocking",
+      "measured": "a GUESS from 2026-12-31: the suites that 90 commits of 1.06 days would have owed, at each one's middle time in the event log, 4 at once (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md). Not in it: the lone run of a suite past its bar, a suite run again after an edit of its own files, a guard built first, and the memory. S2462's run, owed by any change of a guard, took 496 minutes over 354 runs on 2026-12-28 and 238 over 158 on 12-29",
+      "later": "Promotion runs these suites, and a red there holds everyone while a repair is made. That a suite has grown slow is no red there, and only its author can mend it cheaply. On reds alone it does no better than break even, 58 minutes a day at most against 51 and what is not in them; naming a slow suite, which the GM asked, is in neither. 535 T08 weighs the step on what it really takes before it refuses anything",
+      "approved": "the plan of feature 535, D4, on the GM's words in returned",
+      "returned": "the GM 2026-12-31: \"making it so that our mechanical checks kind of detect when these kinds of things get really long and stop that from happening\"",
+      "logged": [
+        "builder-checks:suites"
+      ],
+      "should": 20.03,
+      "should_sum": {
+        "1 run of the changed suite, at its bar (GUESS)": 20,
+        "3 git questions and 1 start of the program (GUESS)": 0.03
+      },
+      "takes": 98
+    },
+    {
       "step": "make guard-messages",
       "does": "runs a changed guard's suite; a wording no review has read is named alone",
       "catches": "a guard whose suite its change broke",
