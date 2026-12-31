@@ -158,7 +158,7 @@ fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
         "\n* how busy the machine was: no sample of it was kept\n\nWhat happened",
         "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: the model writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: running a script of its own (`x.py`)\n    * 2.0 s: starting the reviewer\n",
         "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: the model writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
-        "\nBuilder 2, 1 min 20 s, taking over from builder 1, which had filled its context, 1 min 8 s after it ended (time that no figure counts):\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: the model writing a.md\n",
+        "\nBuilder 2, 1 min 20 s, taking over from builder 1, which had filled its context, 1 min 8 s after it ended (time that no figure counts):\n\n* **10.0 s: writing the documents: the model writing a.md** (2 turns)\n",
         "* **15.0 s: waiting for an earlier command to end** (1 turn)\n  * 10.0 s: the model writing a command that waits for an earlier one to end\n  * 5.0 s: waiting for an earlier command to end\n",
         "  * 10.0 s: waiting for the plan review\n",
         "  * `make static`: tests ran; its output does not say how many\n",

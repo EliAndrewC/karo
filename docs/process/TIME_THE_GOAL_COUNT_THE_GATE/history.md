@@ -112,3 +112,11 @@
 - **Rejected**: a refusal under load: processor seconds by turns still tell then (S2365).
 - **Rejected**: counting a program fed to `python3 -`: most such are edits, not settled: how many time anything.
 - **Reopens**: a builder found past 10 minutes on trials the guard did not see; or a script refused as a trial that timed nothing.
+
+## The short text form of `make ttt` leaves the answer to question 13 out (2026-12-31, S3231, `checklist_answered`)
+
+- **Weighed**: S3123 had put the answer in the text form that a model reads, and its Reopens line names a text without it. The GM, 2026-12-31, of that form: "I
+  don't think that it is efficient for you to be reading all of that, at least not by default".
+- **Taken**: the short form leaves the names out and says so in its last line, with the `FULL=1` command that has them. The page and `LISTS=1`, which the GM is
+  given, keep them: S3123's trouble was a report to the GM without the answer.
+- **Reopens**: a report to the GM made from the short form that lacks the answer.

@@ -1,15 +1,24 @@
 // THE WHOLE REPORT AS A PAGE the GM can open (S3043): what [`super::tell`] writes, turned to HTML, in a folder of the repository's common
-// directory beside the task queue's page, with the text form ([`super::text`]) beside it. A file a stretch, so one reader's never replaces another's; those over [`KEPT_S`] old go.
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+// directory beside the task queue's page, with the report's own text beside it, of which [`super::text`] is read. Those over [`KEPT_S`] old go.
+//
+// A PAGE THAT STANDS IS NEVER WRITTEN OVER (S3231): on 2026-12-31 a builder trying its change asked for the times of a page that the GM was reading, and
+// four other tasks stood in it. The same report gives the page that stands, another of the same times has a name of its own, and a builder's pages
+// stand in its task's scratch.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_page_never_written_over
 
+use std::io::{ErrorKind, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use karo_lane_facts::builder_brief::large_scratch;
+use karo_text::builder_pool;
+
 use super::look::{self, Look};
-use super::text;
 use super::whole::{self, Piece};
 
 const DIR: &str = "karo-ttt-pages";
+// How the file of the report's own text ends, after the page's name.
+pub const SOURCE: &str = "-source.txt";
 // PROCESS: GUESS (a report is read the day it is asked for; it can be made again from the logs)
 const KEPT_S: u64 = 7 * 86_400;
 
@@ -60,6 +69,7 @@ pub fn html(text: &str, look: &Look) -> String {
     let inline = |text: &str| inline(text, look, true);
     // how deep the list stands open, and whether a table does
     let (mut depth, mut table) = (0_usize, false);
+    let text = whole::untimed(text);
     for line in text.lines().filter(|l| !l.starts_with("|---")) {
         let spaces = line.len() - line.trim_start().len();
         let item = line.trim_start().strip_prefix("* ");
@@ -128,30 +138,56 @@ pub fn link(at: &Path) -> String {
     format!("file://{}", host.unwrap_or(at))
 }
 
-// The pages' folder under `common`.
-pub fn dir(common: &Path) -> PathBuf {
-    common.join(DIR)
+// The folders that the pages asked for in the tree `root` stand in, where a new one goes first: of a builder's tree its task's scratch, then the
+// one under `common`, whose pages were given to the GM.
+// PROCESS: TASK_USAGE_LOGGED.ttt_page_never_written_over
+pub fn dirs(root: &Path, common: &Path) -> Vec<PathBuf> {
+    let pool = builder_pool::read(common);
+    let held = pool.iter().find(|t| t.tree == root);
+    let own = held.and_then(|t| Some(large_scratch(common, &t.feature, t.tasks.first()?)));
+    let own = own.map(|at| PathBuf::from(at + "ttt").join(DIR));
+    own.into_iter().chain([common.join(DIR)]).collect()
 }
 
-// Writes the report `text` as the page `name` under `common`, looking as `look` has it, and beside it the two levels of its text form; says
-// where the page is.
-// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm
-pub fn write(common: &Path, name: &str, text: &str, look: &Look) -> Result<PathBuf, String> {
-    let dir = dir(common);
-    let at = dir.join(format!("{name}.html"));
-    let failed = |e: std::io::Error| format!("{}: {e}", at.display());
-    std::fs::create_dir_all(&dir).map_err(failed)?;
-    std::fs::write(&at, html(text, look)).map_err(failed)?;
-    let [first, steps] = text::both(text, name);
-    std::fs::write(dir.join(format!("{name}.txt")), first).map_err(failed)?;
-    std::fs::write(dir.join(format!("{name}{}", text::STEPS)), steps).map_err(failed)?;
-    for old in std::fs::read_dir(&dir).map_err(failed)?.flatten() {
+// Makes the file `at` of `text`: false where one stands there, whose text is left as it is.
+fn made(at: &Path, text: &str) -> std::io::Result<bool> {
+    match std::fs::File::create_new(at) {
+        Ok(mut file) => file.write_all(text.as_bytes()).map(|()| true),
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+// Writes the report `text` as a page in `dir`, looking as `look` has it, and its own text beside it; says where the page is and its name. That is
+// `name`, or `name-2` and on where another report has it already; one that stands with this very report is given as it is.
+// PROCESS: TASK_USAGE_LOGGED.ttt_page_never_written_over
+pub fn write(dir: &Path, name: &str, text: &str, look: &Look) -> Result<(PathBuf, String), String> {
+    let failed = |e: std::io::Error| format!("{}: {e}", dir.display());
+    std::fs::create_dir_all(dir).map_err(failed)?;
+    let page = html(text, look);
+    let (mut n, mut own) = (1, name.to_owned());
+    let at = loop {
+        let [at, source] = [".html", SOURCE].map(|end| dir.join(format!("{own}{end}")));
+        if made(&at, &page).map_err(failed)? {
+            std::fs::write(source, text).map_err(failed)?;
+            break at;
+        }
+        let holds = |at: &Path, text: &str| std::fs::read(at).is_ok_and(|t| t == text.as_bytes());
+        if holds(&at, &page) && holds(&source, text) {
+            break at;
+        }
+        n += 1;
+        own = format!("{name}-{n}");
+    };
+    for old in std::fs::read_dir(dir).map_err(failed)?.flatten() {
         let changed = old.metadata().and_then(|m| m.modified()).ok();
         let age = changed.and_then(|t| t.elapsed().ok());
-        if age.is_some_and(|a| a > Duration::from_secs(KEPT_S)) {
+        // the page given now stays, however old it is
+        let given = old.file_name().to_string_lossy().starts_with(&own);
+        if !given && age.is_some_and(|a| a > Duration::from_secs(KEPT_S)) {
             // one that stays is tried again at the next report
             let _ = std::fs::remove_file(old.path());
         }
     }
-    Ok(at)
+    Ok((at, own))
 }

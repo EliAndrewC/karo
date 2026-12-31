@@ -206,7 +206,7 @@ fn a_model_reads_the_steps_first_and_one_step_whole() {
         .lines()
         .next()
         .unwrap();
-    let first = cli_of(&w, &["--text", name]).stdout;
+    let first = cli_of(&w, &["--text", name, "--full"]).stdout;
     let own = section(&first, "2m30s F494.T1");
     let want = "2m30s F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
 The task, as it was filed:
@@ -238,16 +238,22 @@ Steps inside one command that ran one at a time, and could have run at the same 
     );
     let step = cli_of(
         &w,
-        &["--text", &format!("/x/{name}.html"), "--step", "F494.T1.1"],
+        &[
+            "--text",
+            &format!("/x/{name}.html"),
+            "--step",
+            "F494.T1.1",
+            "--full",
+        ],
     )
     .stdout;
     assert_eq!(step, "1. 18.0s 3t: reading the task and the code\n - 9.0s reading and searching files\n - 9.0s the model working out what to read, and writing the commands\n");
-    let last = cli_of(&w, &["--text", name, "--step", "F494.T1.6"]).stdout;
+    let last = cli_of(&w, &["--text", name, "--step", "F494.T1.6", "--full"]).stdout;
     assert!(
         last.ends_with(" 2.0s starting the program that promotes staging to develop\n"),
         "{last}"
     );
-    let task = cli_of(&w, &["--text", name, "--step", "F494.T1"]).stdout;
+    let task = cli_of(&w, &["--text", name, "--step", "F494.T1", "--full"]).stdout;
     assert!(
         task.starts_with("## 2m30s F494.T1 (") && task.contains("\n- turn 5: running tests; "),
         "{task}"
@@ -276,7 +282,10 @@ fn the_text_form_loses_nothing_of_the_page() {
     let mut commands = 0;
     for w in [known(), two_builders()] {
         let full = w.marked(&some_sizes);
-        let [_, steps] = text::both(&full, "x");
+        let tasks = full.lines().filter_map(|l| l.strip_prefix("## "));
+        let tasks = tasks.filter_map(|t| t.split_once(": ")?.1.split_whitespace().next());
+        let of = |asked: &str| text::form(&full, "x", (asked, true)).unwrap();
+        let steps = tasks.fold(of(""), |out, task| out + &of(task.trim_end_matches(',')));
         for line in full
             .lines()
             .filter(|l| !l.is_empty() && !l.starts_with("|---"))
@@ -306,8 +315,7 @@ fn the_text_form_loses_nothing_of_the_page() {
             assert!(steps.contains(said), "{said}\n{steps}");
         }
         assert!(
-            !steps.contains("**")
-                && !steps.contains(['\u{E000}', '\u{E001}', '\u{E002}', '\u{E003}'])
+            !steps.contains("**") && !steps.contains(|c| ('\u{E000}'..='\u{E005}').contains(&c))
         );
     }
     assert!(commands > 0);
@@ -328,8 +336,9 @@ fn the_page_links_where_the_project_says_it_is_read() {
         page.contains(&format!("</span>: {link} (2 crates changed")),
         "{page}"
     );
-    for end in [".txt", text::STEPS] {
-        let text = std::fs::read_to_string(at.replace(".html", end)).unwrap();
+    let name = at.rsplit('/').next().unwrap();
+    for more in [&[][..], &["--full"], &["--step", "F494.T1", "--full"]] {
+        let text = cli_of(&w, &[&["--text", name], more].concat()).stdout;
         assert!(
             text.contains("F494.T1") && !text.contains("https:") && !text.contains("</"),
             "{text}"

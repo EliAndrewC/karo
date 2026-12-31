@@ -219,9 +219,10 @@ fn refusal(name: &str) -> String {
         name
     };
     format!(
-        "BLOCKED (ttt-page): a page of `make ttt` is for the GM's browser. Read the same report as text, nothing left out:\n\
-    make ttt TEXT={name}   the table, each task's totals and its numbered steps\n\
-    make ttt TEXT={name} STEP=<task>.<n>   one step whole, its commands too; STEP=<task>, all of a task\n\
+        "BLOCKED (ttt-page): a page of `make ttt` is for the GM's browser. Read the same report as text:\n\
+    make ttt TEXT={name}   each task's totals and its numbered steps\n\
+    make ttt TEXT={name} STEP=<task>.<n>   what one step was made of; STEP=<task>, all of a task\n\
+    FULL=1 with either: nothing left out, the commands' text too\n\
 To look at the page's own form: TTT_PAGE_OK=\"<why>\" in a Bash command."
     )
 }

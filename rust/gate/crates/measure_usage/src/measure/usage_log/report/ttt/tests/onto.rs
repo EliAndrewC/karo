@@ -222,7 +222,7 @@ fn a_failed_compile_is_said_wherever_compiles_are() {
         ["compiling and running 9 tests (some did not compile)"]
     );
     let text = "What happened, in order:\n* **1.0 s: a** (1 turn, 1 compile that failed)\n* **1.0 s: b** (2 turns, 2 compiles, 1 of them failed, 1 test run)\n";
-    let [first, _] = text::both(text, "x");
+    let first = text::form(text, "x", ("", true)).unwrap();
     assert!(
         first.contains("1. 1.0s 1t 1c 1f: a\n2. 1.0s 2t 2c 1f 1r: b\n"),
         "{first}"

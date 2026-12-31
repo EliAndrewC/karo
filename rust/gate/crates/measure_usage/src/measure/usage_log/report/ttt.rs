@@ -475,7 +475,8 @@ struct Report {
     short: String,
     full: Option<String>,
     look: look::Look,
-    common: PathBuf,
+    // the folder that the page goes in
+    dir: PathBuf,
     span: (String, String),
 }
 
@@ -546,7 +547,7 @@ fn run(
             short: top,
             full: None,
             look: look::Look::default(),
-            common,
+            dir: page::dirs(root, &common).swap_remove(0),
             span: (iso_of(lo), iso_of(hi)),
         });
     }
@@ -583,9 +584,8 @@ fn run(
     let few = all.len() < FEW;
     let mut said = Vec::new();
     if !few {
-        let ranked = "Each row is ranked by itself, so a column is not one task.";
-        notes.push(ranked.to_owned());
-        said.push(ranked.to_owned());
+        notes.push(text::RANKED.to_owned());
+        said.push(text::RANKED.to_owned());
     }
     let found = all.iter().filter(|w| !w.builders.is_empty()).count();
     if found < all.len() {
@@ -627,9 +627,7 @@ fn run(
     table(&mut top, &all, short::brief);
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
-    out.push_str(
-        "\nHow busy the machine was, from the start of the first task to the end of the last:\n\n",
-    );
+    let _ = write!(out, "\n{}\n\n", text::BUSY);
     for figure in machine.told((lo, hi), &[]) {
         bullet(&mut out, 0, &figure);
     }
@@ -702,28 +700,31 @@ fn run(
         short,
         full: Some(out),
         look: look::Look::of(root, helps),
-        common,
+        dir: page::dirs(root, &common).swap_remove(0),
         span: (iso_of(lo), iso_of(hi)),
     })
 }
 
-// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page> [--step <task>[.<n>]]` for what is kept of one as text; `asked` finding what the tasks changed and compiled again.
+// `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page> [--step <task>[.<n>]] [--full]` for what is kept of one as text; `asked` finding what the tasks changed and compiled again.
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
     let [since, until, root] = ["--since", "--until", "--root"].map(Spec::value);
     let [text, step] = ["--text", "--step"].map(Spec::value);
-    let specs = [since, until, root, text, step, Spec::flag("--lists")];
+    let [lists, full] = ["--lists", "--full"].map(Spec::flag);
+    let specs = [since, until, root, text, step, lists, full];
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists] | --text <page> [--step <task>[.<n>]]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists] | --text <page> [--step <task>[.<n>]] [--full]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
     let page = p.text("--text", "");
     if !page.is_empty() || !p.text("--step", "").is_empty() {
-        let common = common_of(Path::new(p.text("--root", ".")));
-        let read = common.and_then(|c| text::read(&c, page, p.text("--step", "")));
+        let root = Path::new(p.text("--root", "."));
+        let dirs = common_of(root).map(|c| page::dirs(root, &c));
+        let asked = (p.text("--step", ""), p.on("--full"));
+        let read = dirs.and_then(|d| text::read(&d, page, asked));
         return match read {
             Ok(said) => reply(said, String::new(), 0),
             Err(why) => reply(String::new(), format!("ttt: {why}\n"), 1),
@@ -747,8 +748,8 @@ pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
             if let Some(full) = got.full {
                 let span = (got.span.0.as_str(), got.span.1.as_str());
                 let name = page::name(span);
-                let at = match page::write(&got.common, &name, &full, &got.look) {
-                    Ok(at) => {
+                let at = match page::write(&got.dir, &name, &full, &got.look) {
+                    Ok((at, name)) => {
                         let _ =
                             writeln!(said, "\nFor a model, never the page: make ttt TEXT={name}");
                         page::link(&at)

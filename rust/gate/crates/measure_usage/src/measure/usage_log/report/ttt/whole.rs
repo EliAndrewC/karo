@@ -8,6 +8,9 @@ const THEN: char = '\u{E001}';
 const ENDS: char = '\u{E002}';
 // A line's end inside the whole, since the report is read a line at a time.
 const BREAK: char = '\u{E003}';
+// What a bullet took to the last digit, between the two at its end: the text form adds short steps up before it rounds them, and the page shows none.
+const TOOK: char = '\u{E004}';
+const TAKEN: char = '\u{E005}';
 
 // A piece of a line: as it stands, or what is shown and what it stands for.
 #[derive(Debug, PartialEq, Eq)]
@@ -18,9 +21,27 @@ pub enum Piece<'a> {
 
 // `shown`, standing for `all`.
 pub fn kept(shown: &str, all: &str) -> String {
-    let clean = all.replace([OPENS, THEN, ENDS, BREAK], "");
+    let clean = all.replace([OPENS, THEN, ENDS, BREAK, TOOK, TAKEN], "");
     let all = clean.trim_end().replace('\n', &BREAK.to_string());
     format!("{OPENS}{shown}{THEN}{all}{ENDS}")
+}
+
+// The end of a bullet that took `secs`.
+pub fn took(secs: f64) -> String {
+    format!("{TOOK}{secs}{TAKEN}")
+}
+
+// The bullet `line` without what [`took`] put at its end, and the seconds of it.
+pub fn taken(line: &str) -> (&str, Option<f64>) {
+    let end = line.strip_suffix(TAKEN).and_then(|l| l.rsplit_once(TOOK));
+    end.map_or((line, None), |(line, secs)| (line, secs.parse().ok()))
+}
+
+// `text` with no bullet's seconds kept.
+pub fn untimed(text: &str) -> String {
+    let each = text.split(TOOK);
+    each.map(|part| part.split_once(TAKEN).map_or(part, |(_, rest)| rest))
+        .collect()
 }
 
 // The first `n` letters of `line`, the whole kept beside them where it is longer.
@@ -110,7 +131,8 @@ pub fn fitted(text: &str, n: usize) -> String {
 
 // `text` as it is shown, with nothing kept beside it.
 pub fn shown(text: &str) -> String {
-    let each = pieces(text).into_iter().map(|p| match p {
+    let text = untimed(text);
+    let each = pieces(&text).into_iter().map(|p| match p {
         Piece::Said(said) | Piece::Cut(said, _) => said.to_owned(),
     });
     each.collect()

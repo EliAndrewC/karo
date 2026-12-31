@@ -23,6 +23,7 @@ mod given;
 mod onto;
 mod purpose;
 mod scripts;
+mod short_form;
 mod tasks;
 mod what_ran;
 

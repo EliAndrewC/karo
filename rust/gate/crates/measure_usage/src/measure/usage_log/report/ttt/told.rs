@@ -43,8 +43,7 @@ pub(super) fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side])
     for (secs, one) in each {
         match one {
             Ok(row) => {
-                let line = format!("{}: {}", short_clock(secs), s.shown(row));
-                bullet(out, deep, &line);
+                timed(out, deep, secs, &format!(": {}", s.shown(row)));
             }
             Err(side) => group(out, deep, side, s),
         }
@@ -55,17 +54,44 @@ pub(super) fn bullet(out: &mut String, deep: usize, text: &str) {
     let _ = writeln!(out, "{}* {text}", "  ".repeat(deep));
 }
 
+// A bullet that opens with the time `secs`, its exact seconds kept at its end.
+fn timed(out: &mut String, deep: usize, secs: f64, said: &str) {
+    let line = format!("{}{said}{}", short_clock(secs), whole::took(secs));
+    bullet(out, deep, &line);
+}
+
+// The step `title` of `secs` with what the one line `under` it alone says: that it was the model's own time, the command that ran, or what else
+// its words do not hold. None where it has several pieces, or one that is a group or not all of it.
+// PROCESS: TASK_USAGE_LOGGED.ttt_one_piece_one_line
+pub(super) fn one_piece(title: &str, secs: f64, under: &str) -> Option<String> {
+    let (line, took) = whole::taken(under.strip_suffix('\n')?);
+    if line.contains('\n') || (took? - secs).abs() > REST {
+        return None;
+    }
+    let piece = line.trim_start().strip_prefix("* ")?.split_once(": ")?.1;
+    let plain = |text: &str| whole::shown(text).replace('`', "");
+    let (own, said) = (plain(title), plain(piece));
+    let did = said.strip_prefix("the model ");
+    Some(match did {
+        _ if said.starts_with(&own) => piece.to_owned(),
+        Some(did) if did == own || did == "writing the edits" => {
+            format!("{title}, the model's own time")
+        }
+        _ => format!("{title}: {piece}"),
+    })
+}
+
 // What ran side by side: how long by the clock, and each a level deeper, all at one level. A piece of several rows is one of them, whole.
 // PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
 pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
-    let took = short_clock(side.secs);
-    bullet(out, deep, &format!("{took}, side by side:"));
+    timed(out, deep, side.secs, ", side by side:");
     let mut each = side.each.clone();
     if side.outside && side.rows.len() > 1 {
-        bullet(
+        timed(
             out,
             deep + 1,
-            &format!("{took}: the builder's own steps, one after another, at the same time as what stands below them:"),
+            side.secs,
+            ": the builder's own steps, one after another, at the same time as what stands below them:",
         );
         rows(out, deep + 2, (&side.rows, &side.sides), s);
     } else if side.outside {
@@ -78,8 +104,7 @@ pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
     let mut each: Vec<(String, f64)> = each.into_iter().collect();
     each.sort_by(|a, b| b.1.total_cmp(&a.1));
     for (row, secs) in each {
-        let line = format!("{}: {}", short_clock(secs), s.shown(&row));
-        bullet(out, deep + 1, &line);
+        timed(out, deep + 1, secs, &format!(": {}", s.shown(&row)));
     }
 }
 
@@ -431,26 +456,35 @@ pub(super) fn tell(
                 titles = titles.iter().map(|t| brief(t)).collect();
             }
             titles.dedup();
-            let _ = writeln!(
-                out,
-                "* **{}: {}** ({})",
-                clock(step.iter().map(|t| t.0.secs()).sum()),
-                titles.join(", then "),
-                began(step.iter().map(|t| (t.0.turns, t.0.made))),
-            );
+            let secs: f64 = step.iter().map(|t| t.0.secs()).sum();
+            let mut title = titles.join(", then ");
             let deep = if step.len() > 1 { 2 } else { 1 };
-            for (s, title) in &step {
+            let mut parts = String::new();
+            for (s, name) in &step {
                 // the row of a wait names the command that it waited for, as its title does
                 let mut s = (*s).clone();
-                s.waited = Some(title.clone())
+                s.waited = Some(name.clone())
                     .filter(|t| t.starts_with("waiting") && !t.contains(", then "));
                 let s = &s;
-                if step.len() > 1 {
-                    bullet(out, 1, &format!("{}: {title}", short_clock(s.secs())));
+                let mut under = String::new();
+                rows(&mut under, deep, (&s.rows, &s.sides), s);
+                notes(&mut under, deep, s, answers);
+                let one = one_piece(name, s.secs(), &under);
+                if one.is_some() {
+                    under.clear();
                 }
-                rows(out, deep, (&s.rows, &s.sides), s);
-                notes(out, deep, s, answers);
+                let one = one.unwrap_or_else(|| name.clone());
+                if step.len() > 1 {
+                    timed(&mut parts, 1, s.secs(), &format!(": {one}"));
+                } else {
+                    title = one;
+                }
+                parts += &under;
             }
+            let began = began(step.iter().map(|t| (t.0.turns, t.0.made)));
+            let took = whole::took(secs);
+            let _ = writeln!(out, "* **{}: {title}** ({began}){took}", clock(secs));
+            out.push_str(&parts);
         }
         together(out, b, answers);
     }

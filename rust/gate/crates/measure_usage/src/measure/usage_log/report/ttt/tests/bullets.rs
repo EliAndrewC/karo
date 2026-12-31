@@ -543,7 +543,7 @@ fn what_ran_side_by_side_is_one_group_and_each_short_step_a_bullet() {
   * 0.5 s: checking for a saved result of this same command on unchanged code
   * under 0.1 s: finding the commit to compare the change against
 ";
-    assert_eq!(out, want);
+    assert_eq!(whole::shown(&out), want);
 }
 
 // Catches a group whose own part is one row told a level too deep, one whose own part is itself a group with a member lost, and a run beside

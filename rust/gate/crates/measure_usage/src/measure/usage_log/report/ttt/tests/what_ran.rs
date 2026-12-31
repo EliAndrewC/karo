@@ -443,6 +443,7 @@ fn a_gap_says_what_the_time_went_on_or_that_nothing_does() {
     let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
     let mut out = String::new();
     rows(&mut out, 0, (&told[0].rows, &told[0].sides), &told[0]);
+    let out = whole::shown(&out);
     for line in [
         // before the first step, and after `run-start`
         "2.0 s: starting the `make` command",

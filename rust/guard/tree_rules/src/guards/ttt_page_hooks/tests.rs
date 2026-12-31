@@ -82,7 +82,7 @@ fn a_listing_a_mention_and_the_text_form_pass() {
 #[test]
 fn the_refusal_names_the_text_form_and_the_escape_states_its_reason() {
     let got = ask("Read", &json!({"file_path": P}));
-    let held = refused(&got, &format!("make ttt TEXT={NAME}   the table"));
+    let held = refused(&got, &format!("make ttt TEXT={NAME}   each task"));
     assert!(held, "{got:?}");
     let d = "/karo/.git/karo-ttt-pages";
     let got = ask("Grep", &json!({"path": d, "pattern": "x"}));

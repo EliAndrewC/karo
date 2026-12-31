@@ -30,8 +30,15 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
 - `ttt_nothing_reads_wrong`: nothing on it makes a reader ask how that can be: parts come to their wholes, but for rounding at a tenth of a second, no
   step has 0 turns, and no line says that time was not logged.
 - `ttt_together_stands_together`: what ran side by side is one group, its time by the clock on its own line, and each of it a line one level deeper.
-- `ttt_page_for_the_gm`: the GM reads the page; a model reads `make ttt TEXT=<the page's name>`, the table and each task's steps, and with
-  `STEP=<task>[.<n>]` every small step and whole command. One program writes both from the same text; a model's read of a page is refused.
+- `ttt_page_for_the_gm`: the GM reads the page; a model reads `make ttt TEXT=<the page's name>`, each task's totals and steps, and with
+  `STEP=<task>[.<n>]` what they were made of. One program makes both from the same text; a model's read of a page is refused.
+- `ttt_text_short_unless_asked`: that text form joins two or more steps in a row, each under a second and none failed, into `1.1s 17 misc actions`,
+  and holds no command's text, no list of what could have gone together, no machine's figures over all the tasks and no table of ranks. Its last
+  line names `FULL=1`, which prints them all. The page keeps every one.
+- `ttt_one_piece_one_line`: a step made of one piece, at any depth, has no line under it, on the page and in the text: its own line says what the
+  piece alone told, that it was the model's own time or the command that ran.
+- `ttt_page_never_written_over`: a page that stands is never written over: the same report gives it again, another of the same times has a name of
+  its own (`-2`), and the pages that a builder's tree asks for stand in its task's scratch.
 - `ttt_told_one_way`: whoever tells the GM of the tasks' time, turns and tokens shows what `make ttt SINCE=<utc> [UNTIL=<utc>]` prints: a line a task,
   and the link to the page, which is the report; `LISTS=1` prints its lists too, for whoever asks. Its turns and tokens are the usage log's, a
   step's turns the transcripts'; a task has one time, its builders' clocks. Work of a hand-in over two days older than the stretch is in
