@@ -137,10 +137,6 @@
       "name": "tests/hooks/test-pool-idle-hooks.sh"
     },
     {
-      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
-      "name": "S3249"
-    },
-    {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements.jsonl",
       "name": "docs/process/audits/coordinator-handover.md"
     },
@@ -163,6 +159,10 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3238-main-window/results.md",
       "name": "S3238"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/looks.jsonl",
+      "name": "S3249"
     }
   ],
   "rules": [
