@@ -188,6 +188,7 @@ pub fn in_flight(common: &Path, proc: &Path) -> bool {
         || misses::in_flight(&lines, proc)
         || complaints::in_flight(&lines, proc)
         || pace::in_flight(&lines, proc)
+        || review::in_flight(&lines, proc)
         || step_readers::in_flight(&lines, proc)
         || crate::spec_cycle::sweep::in_flight(common, proc)
 }
@@ -503,7 +504,7 @@ pub fn ends_until(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
     let run = || karo_lane::tiers::run_dispatches(common);
-    let steps: [&dyn Fn() -> Vec<Value>; 12] = [
+    let steps: [&dyn Fn() -> Vec<Value>; 13] = [
         &|| finished::reap(common, now, proc, &home, stood),
         &|| moves::ended(common, env, now, proc),
         // the GM's corrections, whose two days run whatever the knob says
@@ -512,6 +513,8 @@ pub fn ends_until(
         &|| complaints::sweep(at(), proc),
         // and the look at finished tasks, which shows what slows the builders
         &|| pace::sweep(at(), proc),
+        // and the daily review of where the time went
+        &|| review::sweep(at(), proc),
         // and the features held to the price the GM was told
         &|| priced::sweep(at()),
         // and the readers of the builders' steps that landed on staging, whose verdicts promotion would else wait for
@@ -777,8 +780,12 @@ pub mod report;
 pub mod misses;
 // what the GM complained of, carried on until a test of what they see closes it
 pub mod complaints;
+// one reader started and followed to its end, for the two below
+mod one_reader;
 // the look at finished tasks every four hours, and its reader
 pub mod pace;
+// the daily review of where the time went, and its agents
+pub mod review;
 // each feature's spend beside its price
 pub mod priced;
 pub mod trials;

@@ -118,3 +118,12 @@ self-assessment-dispute: ## [project] an author-assessor dispute over a closed r
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
 rule-history: ## [project] what was tried before at a process rule: its card's words, the form of the trigger a change owes, and each history entry, those that name the rule whole while 6,000 bytes hold them, else heading and Reopens line, newest first; to read first, those that name the rule or share a reviewer note or a task with one that does, in any decision; near, the decision's others and those naming a rule cited in FILES="<the files the task names>": RULE=<IDENT>.<rule> (529 T01); HISTORIES=<a review bundle's folder of the decisions its change wrote in> reads those there in place of the tree's (529 T03, S2304); WORDS="<words>|<other words>" in place of RULE= searches every card and history, each entry found printed under its heading (S2688)
 	@set -f; $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents --rule-history $(if $(HISTORIES),--histories "$(HISTORIES)") $(if $(WORDS),--words "$$WORDS","$(RULE)") "$$(git rev-parse --show-toplevel)" $(if $(WORDS),,$$FILES)
+
+# PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+.PHONY: process-review process-review-answered process-review-report
+process-review: ## [project] the daily review of where the time went: the page of the hours since the last run as it stands now - the steps far from what is expected, numbered under the checklist of their report, and whether the tasks filed before helped; it keeps nothing and asks nobody. The lane's runner alone keeps one, by KEEP=1, after about a day's worth of finished tasks, where .settings/process-review.json says it is on (537 T01)
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review $(if $(KEEP),keep,show)
+process-review-answered: ## [project] {internal} the lane's runner, once an agent of the daily review has ended: its answers taken from its last message, and what comes next written, or the run closed and its tasks filed (537 T01)   RUN=<utc> N=<the row that asked> LOG=<its log> TOKENS=<used> CAPPED=<1 at the week's soft cap>
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review answered "$(RUN)" "$(N)" "$(LOG)" "$(TOKENS)" "$(CAPPED)"
+process-review-report: ## [project] the last runs of the daily review, a line each, then how many were begun, how many of the older never closed or had no checklist read, and the most tokens one used, in millions (537 T01)
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review report

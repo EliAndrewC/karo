@@ -1446,6 +1446,10 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },

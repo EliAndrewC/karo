@@ -1044,6 +1044,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "karo_gate_process_review"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
 name = "karo_gate_program"
 version = "0.1.0"
 dependencies = [
@@ -1120,6 +1133,7 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_measure",
  "karo_gate_pace",
+ "karo_gate_process_review",
  "karo_gate_program",
  "karo_gate_split",
  "karo_gate_step_times",

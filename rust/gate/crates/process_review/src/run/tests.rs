@@ -1,0 +1,359 @@
+// The daily review on a made-up project: a run from its first row to its end, what it files and leaves, and how it judges what it filed.
+
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use karo_lane_facts::watch_filing::waiting;
+use karo_os::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::{begin, cli, rows, said, take, Place};
+
+mod judged;
+mod words;
+
+const NOW: &str = "2026-12-31T12:00:00Z";
+const CHECKLIST: &str =
+    "# A list\n\n- **T1. Has it one cause?** Ask.\n- **T2. How much?** Ask.\n- **Note.** None.\n";
+
+// The project, what `make` and `git` print there by their words, and what `make` was asked.
+struct World {
+    dir: TempDir,
+    prints: RefCell<BTreeMap<String, String>>,
+    asked: RefCell<Vec<String>>,
+}
+
+impl World {
+    fn new(tag: &str) -> Self {
+        let w = Self {
+            dir: TempDir::new(tag),
+            prints: RefCell::default(),
+            asked: RefCell::default(),
+        };
+        for agent in [
+            "process-review",
+            "process-review-cause",
+            "step-sentence",
+            "step-estimate",
+        ] {
+            w.write(&format!(".claude/agents/{agent}.md"), "");
+        }
+        w.write("lists/tasks.md", CHECKLIST);
+        w.write(
+            "lists/sizes.md",
+            "| size | up to |\n|---|---|\n| some tenths | 0.7 s |\n",
+        );
+        w.write(".settings/estimates.json", "[]");
+        w.write("git/karo-lane/none", "");
+        w.set(&json!({}));
+        w.prints("tasks 2026-12-30T12:00:00Z", "see: made it TEXT=a-page");
+        w.prints("tasks TEXT=a-page", "the report");
+        w
+    }
+
+    // The settings, with `more` over them.
+    fn set(&self, more: &Value) {
+        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
+            {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}"], "nothing": ""},
+            {"name": "moves", "holds": "move:", "checklist": "lists/tasks.md", "commands": ["moves"], "nothing": "no moves"}]});
+        for (k, v) in more.as_object().into_iter().flatten() {
+            set[k] = v.clone();
+        }
+        self.write(".settings/process-review.json", &set.to_string());
+    }
+
+    fn write(&self, path: &str, text: &str) {
+        let at = self.dir.path().join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+
+    fn read(&self, path: &str) -> String {
+        std::fs::read_to_string(self.dir.path().join(path)).unwrap()
+    }
+
+    fn prints(&self, words: &str, text: &str) {
+        self.prints
+            .borrow_mut()
+            .insert(words.to_owned(), text.to_owned());
+    }
+
+    fn with<T>(&self, run: impl Fn(&Place<'_>) -> T) -> T {
+        let asks = |words: &[&str]| {
+            let words = words.join(" ");
+            self.asked.borrow_mut().push(words.clone());
+            let found = self.prints.borrow().get(&words).cloned();
+            found.ok_or_else(|| "No rule to make target".to_owned())
+        };
+        let (common, tree) = (self.dir.path().join("git"), self.dir.path().to_path_buf());
+        run(&Place {
+            common,
+            tree,
+            make: &asks,
+            git: &asks,
+        })
+    }
+
+    fn begin(&self, now: &str) -> String {
+        self.with(|p| begin(p, now)).unwrap()
+    }
+
+    // The last row's agent has said `text` for `tokens`; the line on the run.
+    fn answer(&self, text: &str, tokens: u64, capped: bool) -> String {
+        let last = self.last();
+        let (run, n) = (last["run"].as_str().unwrap(), last["n"].as_u64().unwrap());
+        self.write("said", text);
+        let log = self.dir.path().join("said");
+        self.with(|p| {
+            take(
+                p,
+                (run, usize::try_from(n).unwrap()),
+                &log,
+                (tokens, capped),
+            )
+        })
+        .unwrap()
+    }
+
+    fn last(&self) -> Value {
+        rows(&self.dir.path().join("git")).pop().unwrap()
+    }
+
+    fn page(&self) -> String {
+        self.read(&format!(
+            "git/karo-lane/process-review-{}.md",
+            self.last()["run"].as_str().unwrap().replace(':', "")
+        ))
+    }
+
+    fn filed(&self) -> Vec<String> {
+        waiting(&self.dir.path().join("git"))
+            .into_iter()
+            .map(|f| f.title)
+            .collect()
+    }
+}
+
+// A flag of `step` that loses `loss` seconds a day.
+fn flag(step: &str, flag: &str, loss: u32) -> String {
+    format!(
+        "FLAG {}\n",
+        json!({"step": step, "flag": flag, "figure": 5.8, "should": "some tenths", "runs": 340, "longest": 60, "past": 1.2, "since": "2026-12-29", "loss_s": loss, "waited": true, "task": ""})
+    )
+}
+
+fn task(of: &str, title: &str) -> String {
+    format!("{of}: TASK {title} | NOW 5.8 s | SHOULD 0.3 s | BY make step-times STEP=a | WHY open.rs, line 40\n")
+}
+
+const ALL_WRONG: &str = "1: WRONG slow\n2: WRONG slow\n3: WRONG slow\n4: WRONG slow\n5: FINE it waits\nT1: WRONG one cause\nT2: FINE 3 of 40\n";
+
+fn four() -> String {
+    let flags = [
+        ("a", "above", 10),
+        ("b", "slower", 40),
+        ("c", "tail", 30),
+        ("d", "above", 20),
+        ("e", "below", 1),
+    ];
+    let flags: String = flags.iter().map(|(s, f, l)| flag(s, f, *l)).collect();
+    flags + "TOTAL 1000\n"
+}
+
+// Catches an agent asked out of its turn, a fourth task filed, the ones filed not those that lose most, and one left over that no page and no later run has.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_run_goes_through_its_agents_and_files_three_at_most() {
+    let w = World::new("review-run");
+    w.prints("steps", &(four() + "UNESTIMATED new\n"));
+    assert!(w.begin(NOW).contains("waiting for step-sentence; 0.00 million tokens; skipped: moves: there is no such report yet"));
+    // a sentence with a time in it is sent back, once
+    w.answer("`new` | every page is known in 3 s", 1, false);
+    assert!(w.last()["ask"]["say"]
+        .as_str()
+        .unwrap()
+        .contains("your sentence held a time"));
+    w.answer("`new` | every page is known", 1, false);
+    let ask = w.last()["ask"].clone();
+    assert_eq!(ask["agent"], "step-estimate");
+    assert!(ask["say"]
+        .as_str()
+        .unwrap()
+        .ends_with("- `new`: every page is known\n"));
+    w.prints(
+        "file-staged FILES=.settings/estimates.json MSG=the daily review's estimates: 1 steps",
+        "",
+    );
+    w.answer("`new` | some tenths | page | 10 pages read", 1, false);
+    let estimates: Value = serde_json::from_str(&w.read(".settings/estimates.json")).unwrap();
+    assert_eq!(
+        (&estimates[0]["size"], &estimates[0]["accomplishes"]),
+        (&json!("some tenths"), &json!("every page is known"))
+    );
+    let ask = w.last()["ask"].clone();
+    assert_eq!(
+        (&ask["agent"], &ask["of"], &ask["share"]),
+        (
+            &json!("process-review"),
+            &json!(["1", "2", "3", "4", "5", "T1", "T2"]),
+            &json!(300)
+        )
+    );
+    assert!(w.page().contains("2. `b`: 340 runs, median 5.8 s, longest 60 s; slower than its own past; expected some tenths; the week before 1.2 s; since 2026-12-29; a day loses 40 s, someone waited\n"));
+    w.answer(ALL_WRONG, 97, false);
+    // those that lose most first, and no bound of tokens for it
+    let ask = w.last()["ask"].clone();
+    assert_eq!(
+        (&ask["agent"], &ask["of"], &ask["share"]),
+        (
+            &json!("process-review-cause"),
+            &json!(["2", "3", "4", "1", "T1"]),
+            &Value::Null
+        )
+    );
+    let said = [
+        task("1", "A"),
+        task("2", "B"),
+        task("3, T1", "C"),
+        task("4", "D"),
+    ]
+    .concat();
+    let line = w.answer(&said, 100, false);
+    assert_eq!(line, "RUN 2026-12-31T12:00:00Z: 5 findings, 3 tasks filed, 1 left; 0.00 million tokens; skipped: moves: there is no such report yet\n");
+    assert_eq!(w.filed(), ["B", "C", "D"]);
+    assert!(w
+        .page()
+        .contains("## Left for the next run\n\na run files no more\n\n- A: now 5.8 s"));
+    // the next run files it, though its cause reader names no task
+    w.prints("tasks 2026-12-31T12:00:00Z", "TEXT=a-page");
+    w.prints("steps", &flag("a", "above", 10));
+    w.begin("2027-01-01T12:00:00Z");
+    w.answer("1: WRONG slow\nT1: FINE no\nT2: FINE no", 1, false);
+    w.answer("1: NOTE S1 it stands", 1, false);
+    assert_eq!(w.last()["filed"][0]["title"], "A");
+}
+
+// Catches an Opus reader started for nothing, and a finding filed past the week's cap or gone from the page.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn nothing_wrong_starts_no_second_reader_and_past_the_cap_none_is_filed() {
+    let w = World::new("review-cap");
+    w.prints("steps", &flag("a", "slower", 10));
+    w.begin(NOW);
+    let line = w.answer("1: FINE it waits\nT1: FINE no\nT2: FINE no", 5, false);
+    assert!(line.starts_with(
+        "RUN 2026-12-31T12:00:00Z: 0 findings, 0 tasks filed, 0 left; 0.00 million tokens; skipped"
+    ));
+    w.prints("tasks 2026-12-31T12:00:00Z", "TEXT=a-page");
+    w.begin("2027-01-01T12:00:00Z");
+    w.answer("1: WRONG slow\nT1: FINE no\nT2: FINE no", 5, false);
+    w.answer(&task("1", "A"), 5, true);
+    assert!(w.filed().is_empty());
+    assert!(w
+        .page()
+        .contains("the week's soft cap is reached, so none is filed\n\n- A: now"));
+}
+
+// Catches a run that starts agents past its limit of tokens, and one cut short that reads as a clean one.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn past_its_limit_a_run_ends_and_says_what_nobody_answered() {
+    let w = World::new("review-limit");
+    w.prints("steps", &flag("a", "above", 10));
+    w.prints("moves", "a move");
+    w.begin(NOW);
+    let line = w.answer("1: WRONG slow\nT1: FINE no", 1000, false);
+    assert!(line.contains("1 findings, 0 tasks filed, 0 left; 0.00 million tokens; not answered: the checklist moves, T2, the cause of 1"));
+    assert!(w
+        .page()
+        .contains("- not answered: the checklist moves, T2, the cause of 1\n"));
+    assert!(w.page().ends_with(
+        "Its agents used 1000 tokens of 1000, 10.00 points of the week; its reports took 0 s.\n"
+    ));
+}
+
+// Catches answers counted twice where the runner was cut off after they were taken, and a row that asks nobody answered.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn an_answer_handed_over_twice_is_taken_once() {
+    let w = World::new("review-twice");
+    w.prints("steps", &flag("a", "above", 10));
+    w.begin(NOW);
+    w.answer("1: WRONG slow", 5, false);
+    let log = w.dir.path().join("said");
+    let n = rows(&w.dir.path().join("git")).len();
+    w.with(|p| take(p, (NOW, 0), &log, (5, false))).unwrap();
+    assert_eq!(rows(&w.dir.path().join("git")).len(), n);
+    let none = w.with(|p| take(p, ("2020-01-01T00:00:00Z", 0), &log, (5, false)));
+    assert_eq!(
+        none.unwrap_err(),
+        "row 0 of the run 2020-01-01T00:00:00Z asks for no agent"
+    );
+}
+
+// Catches a step answered as doing more that is not estimated anew, or whose estimator is told anything but the new sentence.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_step_found_to_do_more_is_estimated_again_and_one_that_got_slower_is_let_be() {
+    let w = World::new("review-more");
+    w.write(
+        ".settings/estimates.json",
+        &json!([{"step": "a", "accomplishes": "one page is known", "size": "x", "raised": []}])
+            .to_string(),
+    );
+    w.prints("steps", &(flag("a", "above", 10) + &flag("b", "slower", 5)));
+    w.begin(NOW);
+    w.answer("1: WRONG slow\n2: WRONG slow", 5, false);
+    w.answer(
+        "1: ESTIMATE it also knows the links\n2: NOTHING one day's build",
+        5,
+        false,
+    );
+    assert_eq!(w.last()["nothing"], json!(["b"]));
+    let say = w.last()["ask"]["say"].as_str().unwrap().to_owned();
+    assert!(say.ends_with("- `a`; its old sentence: one page is known; found to accomplish more: it also knows the links"));
+    w.answer("`a` | one page and its links are known", 5, false);
+    // the filing fails: the run goes on and its page says so
+    let line = w.answer("`a` | some tenths | run | a page", 5, false);
+    assert!(line.contains("0 tasks filed"));
+    assert!(w
+        .page()
+        .contains("- the estimates were not filed: No rule to make target\n"));
+    let kept: Value = serde_json::from_str(&w.read(".settings/estimates.json")).unwrap();
+    assert_eq!(kept[0]["raised"][0]["more"], "it also knows the links");
+}
+
+// Catches a run begun while it is off, words of the command misread, and a run that never closed called whole.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn the_commands_say_how_it_stands() {
+    let w = World::new("review-cli");
+    let ask = |words: &[&str]| {
+        let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
+        w.with(|p| cli(&words, p))
+    };
+    w.set(&json!({"on": false}));
+    assert_eq!(
+        ask(&["keep"]).stdout,
+        "it is off (\"on\": false in .settings/process-review.json)\n"
+    );
+    assert!(ask(&["show"])
+        .stdout
+        .contains("- skipped: the steps' own times: No rule to make target\n"));
+    assert!(rows(&w.dir.path().join("git")).is_empty());
+    w.set(&json!({}));
+    w.prints("steps", "");
+    w.prints("tasks 2025-12-31T00:00:00Z", "TEXT=a-page");
+    w.begin("2026-01-01T00:00:00Z");
+    assert!(ask(&["report"])
+        .stdout
+        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\n"));
+    let log = w.dir.path().join("none").display().to_string();
+    assert_eq!(
+        ask(&["answered", "2026-01-01T00:00:00Z", "0", &log, "7", "0"]).code,
+        0
+    );
+    assert_eq!(ask(&["answered", NOW, "x", &log, "7", "0"]).code, 1);
+    assert!(ask(&[]).stderr.starts_with("process-review: usage: "));
+}

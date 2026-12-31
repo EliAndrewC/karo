@@ -43,3 +43,13 @@
 - **Rejected**: a sentence on a tool's build that said how much is built again today. The estimator then expected that much, and the slow builds looked right.
 - **Reopens**: over two of ten flags read by hand turn out to need their time.
 - **Measurements**: `2026-12-31/f537-t03-first-estimates/results.md`: 261 steps, holding 93.2 in 100 of seven days' step time; two askings gave 192 of 212 steps the same size and the others the next.
+
+## The run begun by the runner, one agent after another (2026-12-31, F537.T01, `run_after_a_days_tasks`)
+
+- **Weighed**: a first attempt at this rule; the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`) is the pattern, and shares the start and the end of a reader with it (`one_reader.rs`).
+- **Weighed**: whether every agent is ended at a share of the tokens. The plan review showed twice that a reader like the one for causes would often be ended with nothing answered: `pace-look` used up to 6.07 million.
+- **Weighed**: the agents side by side. The limit could then not hold between them, and nobody waits.
+- **Taken**: the program holds the order of the agents and all answers; the runner starts what the last row asks for, counts its tokens and hands its last message back. The cheap agents have a share each, the
+  cause reader only its time. A run past its limit ends and names what nobody answered.
+- **Taken**: it is kept off in `.settings/process-review.json` until F537.T05.
+- **Reopens**: `make process-review-report` shows a run past 8 million tokens, or one that never closed.

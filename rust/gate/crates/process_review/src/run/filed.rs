@@ -1,0 +1,179 @@
+// WHAT A RUN FILES, chosen by the program: the removals first, then the tasks whose steps lose the largest share of a day, at most `tasks` of them, the
+// ones left by the run before among them. Past the week's soft cap, or once over half of the last ten did not help, it files none. What is left over
+// stands on the page.
+//
+// Each is left for promotion's runner to file (`karo_lane_facts::watch_filing`), as a note where a task of the same step stands open.
+// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+
+use karo_lane_facts::shown;
+use karo_lane_facts::watch_filing::Filing;
+use serde_json::{json, Value};
+
+use super::{landed, rows, words, Place, Settings, CAUSE};
+
+// The numbered line `id` of the run `of`.
+#[must_use]
+pub fn item<'a>(of: &'a [Value], id: &str) -> Option<&'a Value> {
+    of[0]["items"].as_array()?.iter().find(|i| i["id"] == id)
+}
+
+// The larger of the shares of a day's step time and of its tokens that `item` loses.
+#[must_use]
+pub fn share(item: &Value, of: &[Value]) -> f64 {
+    let total = of[0]["total"].as_f64().filter(|t| *t > 0.0);
+    let time = total.map_or(0.0, |t| item["loss_s"].as_f64().unwrap_or_default() / t);
+    time.max(item["tokens_share"].as_f64().unwrap_or_default())
+}
+
+// The steps that got slower and of which the cause reader's `row` says that nothing is owed: their time now is their past from here on.
+#[must_use]
+pub fn nothing(of: &[Value], row: &Value) -> Vec<String> {
+    let causes = row["causes"].as_array().into_iter().flatten();
+    let ids = causes
+        .filter(|c| c["kind"] == "NOTHING")
+        .flat_map(|c| words(&c["of"]));
+    let slower = ids.filter_map(|id| item(of, &id).filter(|i| i["flag"] == "slower"));
+    slower
+        .filter_map(|i| i["step"].as_str().map(str::to_owned))
+        .collect()
+}
+
+// What the run `of` would file, the most pressing first.
+fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
+    let causes = of.iter().filter(|r| r["took"] == CAUSE);
+    let causes = causes.filter_map(|r| r["causes"].as_array()).flatten();
+    let (mut out, mut tasks) = (Vec::new(), Vec::new());
+    for c in causes {
+        let ids = words(&c["of"]);
+        if c["kind"] == "OUT" {
+            let landed = of[0]["landed"].as_array().into_iter().flatten();
+            for l in landed.filter(|l| ids.iter().any(|i| l["task"] == **i)) {
+                let task = l["task"].as_str().unwrap_or_default();
+                let title = format!(
+                    "{task} is taken out, which did not lower {}",
+                    l["step"].as_str().unwrap_or_default()
+                );
+                let now = format!("{} s, and {} s before it", l["after"], l["before"]);
+                out.push(json!({"mark": format!("the daily review, {task} taken out"), "title": title, "now": now, "should": "the step as it was", "by": format!("make {}", landed::asks(&l["step"], l["tail"] == true).join(" ")), "why": c["why"]}));
+            }
+        } else if c["kind"] == "TASK" {
+            let mut items: Vec<&Value> = ids.iter().filter_map(|i| item(of, i)).collect();
+            items.sort_by(|a, b| share(b, of).total_cmp(&share(a, of)));
+            let mut t = json!({"title": c["title"], "now": c["now"], "should": c["should"], "by": c["by"], "why": c["why"]});
+            t["share"] = json!(items.iter().map(|i| share(i, of)).sum::<f64>());
+            let mut of_what = c["title"].as_str().unwrap_or_default();
+            if let Some(first) = items.first() {
+                let tail = first["flag"] == "tail";
+                let figure = if tail { "loss_s" } else { "figure" };
+                (t["step"], t["figure"]) = (first["step"].clone(), first[figure].clone());
+                t["tail"] = json!(tail);
+                of_what = first["step"].as_str().unwrap_or_default();
+            }
+            t["mark"] = json!(format!("the daily review, {of_what}"));
+            tasks.push(t);
+        }
+    }
+    // what the run before had left, once more: a step's only while the step still stands out
+    let last = all
+        .iter()
+        .rev()
+        .find(|r| r["closed"] == true && r["run"] != of[0]["run"]);
+    let flagged = |s: &Value| {
+        of[0]["items"]
+            .as_array()
+            .is_some_and(|l| l.iter().any(|i| i["step"] == *s))
+    };
+    for left in last
+        .and_then(|r| r["left"].as_array())
+        .into_iter()
+        .flatten()
+    {
+        let stands = if left["step"].is_string() {
+            flagged(&left["step"])
+        } else {
+            left["again"] != true
+        };
+        let known = tasks
+            .iter()
+            .chain(&out)
+            .any(|t: &Value| t["mark"] == left["mark"]);
+        if stands && !known {
+            let mut left = left.clone();
+            left["again"] = json!(true);
+            tasks.push(left);
+        }
+    }
+    let of_day = |t: &Value| t["share"].as_f64().unwrap_or_default();
+    tasks.sort_by(|a, b| of_day(b).total_cmp(&of_day(a)));
+    out.extend(tasks);
+    out
+}
+
+fn filing(t: &Value, (utc, n): (&str, usize), page: &str) -> Filing {
+    let text = |k: &str| t[k].as_str().unwrap_or_default();
+    Filing {
+        key: format!("review-{utc}-{n}"),
+        mark: text("mark").to_owned(),
+        title: text("title").to_owned(),
+        note: format!("now {}, should be {}, by `{}`: {}. The daily review of {utc}, {page}", text("now"), text("should"), text("by"), text("why")),
+        asks: format!("Take the cause away. The change carries a `looks` trigger whose first figure is `{}`; one that does not lower it is taken out again.", text("by")),
+        step: text("step").to_owned(),
+        ..Filing::default()
+    }
+}
+
+// Ends the run `of` in `row`: its tasks filed, and those left over with why.
+//
+// # Errors
+// A filing could not be written.
+pub fn close(
+    place: &Place<'_>,
+    set: &Settings,
+    of: &[Value],
+    row: &mut Value,
+    capped: bool,
+) -> Result<(), String> {
+    let mut all = rows(&place.common);
+    all.extend(
+        of.iter()
+            .filter(|r| r["n"] == 0 && !all.contains(r))
+            .cloned()
+            .collect::<Vec<_>>(),
+    );
+    let stopped = landed::stopped(set, &all);
+    let mut filed = wanted(of, &all);
+    let most = if capped || stopped {
+        0
+    } else {
+        set.count("tasks")
+    };
+    let left = filed.split_off(most.min(filed.len()));
+    let utc = of[0]["run"].as_str().unwrap_or_default();
+    let page = place.of_run(utc, ".md");
+    for (n, t) in filed.iter().enumerate() {
+        let kept = filing(t, (utc, n), &page.display().to_string()).keep(&place.common);
+        kept.map_err(|e| format!("a filing could not be written: {e}"))?;
+    }
+    row["closed"] = json!(true);
+    if !left.is_empty() {
+        let why = if stopped {
+            "over half of the last tasks filed did not help, so none is filed any more"
+        } else if capped {
+            "the week's soft cap is reached, so none is filed"
+        } else {
+            "a run files no more"
+        };
+        row["why_left"] = json!(why);
+    }
+    // told once, as it begins
+    let told = all.iter().any(|r| r["stopped"] == true);
+    if stopped {
+        row["stopped"] = json!(true);
+        if !told {
+            let n = set.count("judged");
+            shown::to_tell(&place.common, &format!("- the daily review files no more tasks: over half of its last {n} did not lower the time they were for ({})", page.display()));
+        }
+    }
+    (row["filed"], row["left"]) = (json!(filed), json!(left));
+    Ok(())
+}

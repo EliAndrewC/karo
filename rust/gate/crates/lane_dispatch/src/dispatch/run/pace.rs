@@ -17,8 +17,9 @@ use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::super::builder::SHELL;
-use super::restart::{agent_command, bounded, is, text, At, REVIEW_S};
-use crate::{log, moves};
+use super::one_reader::{program, start, unclosed, wrote};
+use super::restart::{bounded, is, text, At, REVIEW_S};
+use crate::log;
 
 // The reader's agent type, and its marker.
 pub const AGENT: &str = "pace-look";
@@ -36,16 +37,10 @@ const PROMOTED: &str = "promoted";
 // The look, let go at once: its words go to a file of their own, since a pipe held open would hold the runner.
 const LOOK: &str = "setsid -f nice -n 10 make -s pace KEEP=1 > \"$(git rev-parse --path-format=absolute --git-common-dir)/karo-lane/pace.out\" 2>&1 < /dev/null";
 
-// The reader started last, where its look is not closed yet.
-fn unclosed(lines: &[Value]) -> Option<&Value> {
-    let last = |l: &&Value| is(l, ASKED) || is(l, CLOSED);
-    lines.iter().rfind(last).filter(|l| is(l, ASKED))
-}
-
 // Whether the reader last started still lives: the runner does not count as idle while one does.
 #[must_use]
 pub fn in_flight(lines: &[Value], proc: &Path) -> bool {
-    unclosed(lines).is_some_and(|a| super::lives(proc, a))
+    unclosed(lines, (ASKED, CLOSED)).is_some_and(|a| super::lives(proc, a))
 }
 
 // The time of the newest look with a figure past its limit that no reader has been given and none has closed.
@@ -79,11 +74,6 @@ fn failing(rows: &[Value], lines: &[Value], clock: f64) -> Option<String> {
     (clock - super::started_at(first) > LATE_S).then(|| text(first, "utc"))
 }
 
-fn wrote(at: At<'_>, mv: Value) -> Option<Value> {
-    let written = log::append(at.common, at.now, moves::MOVE, &mv);
-    written.ok().map(|()| mv)
-}
-
 // Closes the look `utc` with what its reader said in `said`, a file, which is "" where it had none; the move written.
 fn close(at: At<'_>, utc: &str, said: &str, failed: &str) -> Option<Value> {
     let hand = format!("make pace-answered LOOK='{utc}' LOG='{said}'");
@@ -103,7 +93,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return Vec::new();
     }
     let lines = log::read(at.common);
-    if let Some(a) = unclosed(&lines) {
+    if let Some(a) = unclosed(&lines, (ASKED, CLOSED)) {
         if super::lives(proc, a) {
             let past = (
                 REVIEW_S,
@@ -120,10 +110,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     let started = lines.iter().rfind(|l| is(l, LOOKED));
     let due = started.is_none_or(|l| clock - super::started_at(l) >= EVERY_S);
     if let Some(utc) = unread(&rows, &lines) {
-        let program = crate::dispatch::program(at.env, crate::gate::exe().is_none()).filter(|_| {
-            karo_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env)
-        });
-        let failed = match program.map(|p| start(at, &p, &utc)) {
+        let failed = match program(at).map(|p| asked(at, &p, &utc)) {
             Some(Ok(mv)) => return vec![mv],
             Some(Err(why)) => format!("its reader did not start: {why}"),
             None => "the runner could start no reader, by make tiers (run-dispatch) or for want of memory".to_owned(),
@@ -150,17 +137,13 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     .collect()
 }
 
-// Starts the reader of the look `utc` by `program` in the coordinator's tree, whose filings then go the way the session's do; the move written.
-fn start(at: At<'_>, program: &str, utc: &str) -> Result<Value, String> {
-    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
+// Starts the reader of the look `utc` by `program`; the move written.
+fn asked(at: At<'_>, program: &str, utc: &str) -> Result<Value, String> {
     let page = lane_dir(at.common).join(format!("pace-{}.md", utc.replace(':', "")));
     let prompt = format!(
         "Judge the look at finished tasks in {} as your instructions say.",
         page.display()
     );
-    let cmd = agent_command(at, &tree, (program, AGENT));
-    let sent = crate::dispatch::start_asked(at.common, &tree, AGENT, &cmd, (&prompt, &[]))?;
-    let mv = json!({"move": ASKED, "look": utc, "pid": sent.pid, "marker": AGENT, "agent_log": sent.log.to_string_lossy()});
-    log::append(at.common, at.now, moves::MOVE, &mv).map_err(|e| e.to_string())?;
-    Ok(mv)
+    let mv = json!({"move": ASKED, "look": utc});
+    start(at, (program, AGENT), (&prompt, &[]), mv)
 }

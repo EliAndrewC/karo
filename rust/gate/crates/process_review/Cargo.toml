@@ -1,0 +1,26 @@
+# The daily look back at where the time went (537 T01): its page, what its agents are asked, and what is made of their answers. A crate of its own:
+# nothing but the measurements' program builds on it.
+[package]
+name = "karo_gate_process_review"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[package.metadata.karo]
+reads = [".settings/"]
+
+[dependencies]
+karo_gate_core = { path = "../core" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_text = { path = "../../../guard/shared/text" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_os = { path = "../../../guard/shared/os", features = ["testkit"] }
+
+[lints]
+workspace = true

@@ -37,6 +37,9 @@ pub struct Filing {
     // Whether the task is put on the GM's list and named in the next answer to them, once, and a filing that fails wakes nobody.
     // PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
     pub listed: bool,
+    // The step whose time its task is to lower, as `make step-times` names it; "" for any other. The four-hourly look judges no such task.
+    // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+    pub step: String,
 }
 
 // The mark of the task that the look at finished tasks has filed for `figure`: the look finds the task by it, and a busy day is not filed beside one.
@@ -68,7 +71,7 @@ impl Filing {
 
     #[must_use]
     pub fn json(&self) -> Value {
-        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "saves_tokens": self.saves_tokens, "first": self.first, "into": self.into, "listed": self.listed})
+        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "saves_tokens": self.saves_tokens, "first": self.first, "into": self.into, "listed": self.listed, "step": self.step})
     }
 
     // The filing that `v` holds; none where a field is missing.
@@ -89,6 +92,7 @@ impl Filing {
             first: v["first"] == true,
             into: text("into").unwrap_or_default(),
             listed: v["listed"] == true,
+            step: text("step").unwrap_or_default(),
         })
     }
 
@@ -118,7 +122,17 @@ impl Filing {
         } else {
             "Lane"
         };
-        let own = if self.hook.is_empty() {
+        let figure = format!("none: step-times {}", self.step);
+        let own = if !self.step.is_empty() {
+            [
+                ("TASK_KIND", "speed/tooling"),
+                ("TASK_TYPE", "Lane, Speed-up"),
+                ("TASK_SORT", "changed"),
+                ("TASK_LANDS_CODE", "the step, or what it waits for"),
+                ("TASK_FIGURE", &*figure),
+                ("TASK_NEEDED", "what the step accomplishes would be missing; its builder asks first whether anyone needs it"),
+            ]
+        } else if self.hook.is_empty() {
             [
                 ("TASK_KIND", "local/tooling"),
                 ("TASK_TYPE", lane),

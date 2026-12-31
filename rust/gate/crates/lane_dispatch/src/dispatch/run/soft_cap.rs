@@ -39,6 +39,18 @@ pub use karo_base::soft_cap::newest;
 // PROCESS: NONE
 const WEEK_S: f64 = 7.0 * 86_400.0;
 
+// The newest reading at `clock` where it is at its account's cap in force, and that cap; none below it, or where nothing reads.
+#[must_use]
+pub fn reached(
+    env: &dyn Fn(&str) -> Option<String>,
+    clock: f64,
+) -> Option<(soft_cap::Reading, f64)> {
+    let dir = soft_cap::cap_dir(env)?;
+    let r = newest(&dir, clock)?;
+    let cap = soft_cap::cap_in_force(&dir, &r.account);
+    (r.usage >= cap).then_some((r, cap))
+}
+
 // Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause stands,
 // the newest reading is at its account's cap, the runner's builders run on no key with budget left, and the pause was not said
 // before in the account's week for that run list, account and cap: said once for good, the second week to reach the cap would pause
@@ -55,10 +67,9 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     if pool_hold::paused_at(common, Some(&dir), clock).is_some() {
         return Vec::new();
     }
-    let Some(r) = newest(&dir, clock) else {
+    let Some((r, cap)) = reached(env, clock) else {
         return Vec::new();
     };
-    let cap = soft_cap::cap_in_force(&dir, &r.account);
     let week = r.resets.unwrap_or(clock) - WEEK_S;
     let lapsed = |l: &Value| {
         let at = l["utc"].as_str().and_then(karo_os::iso::parse);
@@ -72,7 +83,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
             && l["account"] == r.account.as_str()
             && l["cap"].as_f64() == Some(cap)
     });
-    if r.usage < cap || told || keyed(common, env) {
+    if told || keyed(common, env) {
         return Vec::new();
     }
     let reason = karo_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);

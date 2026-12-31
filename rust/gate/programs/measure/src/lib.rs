@@ -10,6 +10,7 @@ use karo_gate_measure::measure::usage_log::report::{
 };
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed, recompiled};
+use karo_gate_process_review::run;
 use karo_gate_split::{count, rename};
 use karo_gate_step_times::steps;
 use karo_gate_tree::top;
@@ -43,6 +44,7 @@ pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
         "measure" => |a| match a.split_first() {
             Some((word, rest)) if word == "pace" => paced(rest),
+            Some((word, rest)) if word == "process-review" => reviewed(rest),
             // the points of the week's usage risen an hour, whose WORK reads those lines too
             Some((word, rest)) if word == "week-usage" => {
                 rate::cli(rest, measure::now_secs(), &changed::changed)
@@ -105,6 +107,36 @@ fn step_times(rest: &[String]) -> Reply {
         tree: tree.clone(),
     };
     steps::cli(rest, karo_os::iso::now(), &place)
+}
+
+// `measure process-review` in this tree, `make` and `git` asked there.
+fn reviewed(rest: &[String]) -> Reply {
+    let tree = top();
+    let asked = |program: &str, words: &[&str]| {
+        let mut c = std::process::Command::new(program);
+        c.args(words).current_dir(&tree).env("LC_ALL", "C");
+        // else the flags and settings of the make this runs under (`KEEP=1`) reach each report's own make
+        for v in ["MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL"] {
+            c.env_remove(v);
+        }
+        let out = karo_os::spawn::output(&mut c).map_err(|e| format!("{program}: {e}"))?;
+        if out.status.success() {
+            return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
+        }
+        let why = String::from_utf8_lossy(&out.stderr);
+        let why = why.lines().rfind(|l| !l.trim().is_empty());
+        Err(why.unwrap_or("it said nothing").to_owned())
+    };
+    let make = |words: &[&str]| asked("make", &[&["-s"], words].concat());
+    let git = |words: &[&str]| asked("git", words);
+    let common = karo_text::layout::common_git_dir(&tree);
+    let place = run::Place {
+        common,
+        tree: tree.clone(),
+        make: &make,
+        git: &git,
+    };
+    run::cli(rest, &place)
 }
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)

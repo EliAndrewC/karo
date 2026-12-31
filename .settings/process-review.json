@@ -1,0 +1,32 @@
+{
+  "on": false,
+  "least-hours": 12,
+  "most-hours": 48,
+  "days": 14,
+  "tokens": 5000000,
+  "shares": {"process-review": 600000, "step-sentence": 300000, "step-estimate": 300000},
+  "tokens-a-point": 69000000,
+  "findings": 8,
+  "tasks": 3,
+  "judged": 10,
+  "look-after-hours": 48,
+  "steps": "step-times TEXT=1",
+  "sizes": "docs/process/question-lists/expected-times.md",
+  "estimates": ".settings/step-estimates.json",
+  "reports": [
+    {
+      "name": "tasks",
+      "holds": "",
+      "checklist": "docs/process/question-lists/review-tasks.md",
+      "commands": ["ttt SINCE={since} UNTIL={until}", "ttt TEXT={TEXT} FULL=1"],
+      "nothing": ""
+    },
+    {
+      "name": "promotion",
+      "holds": "promotion:",
+      "checklist": "docs/process/question-lists/review-promotion.md",
+      "commands": ["promotion-report SINCE={since} UNTIL={until}"],
+      "nothing": "no promotion"
+    }
+  ]
+}

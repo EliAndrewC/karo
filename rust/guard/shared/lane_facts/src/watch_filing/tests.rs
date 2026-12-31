@@ -107,9 +107,9 @@ fn a_filing_may_name_its_rule_and_go_first() {
     };
     assert!(bare.answers().contains(&no_size));
     let mut old = one("k", "n").json();
-    old.as_object_mut()
-        .unwrap()
-        .retain(|k, _| !["rule", "first", "saves_tokens", "into", "listed"].contains(&k.as_str()));
+    old.as_object_mut().unwrap().retain(|k, _| {
+        !["rule", "first", "saves_tokens", "into", "listed", "step"].contains(&k.as_str())
+    });
     assert_eq!(Filing::of(&old), Some(one("k", "n")));
     assert_eq!(one("k", "n").place(), "no");
 }
@@ -134,4 +134,22 @@ fn a_finding_holds_the_time_it_was_first_kept() {
     assert_eq!(a.first_kept(&d), None);
     a.done(&d);
     assert_eq!(a.first_kept(&d), None);
+}
+
+// Would catch a task about a step's time that is filed as another kind, or that names no figure to read once it has landed.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_filing_of_a_step_is_a_speed_task_that_names_the_step_s_figure() {
+    let step = Filing {
+        hook: String::new(),
+        step: "promotion: the gate".to_owned(),
+        ..one("k", "20 s, it should take 1")
+    };
+    assert_eq!(Filing::of(&step.json()), Some(step.clone()));
+    let said = step.answers();
+    let of = |key: &str| said.iter().find(|(k, _)| *k == key).unwrap().1.as_str();
+    assert_eq!(of("TASK_KIND"), "speed/tooling");
+    assert_eq!(of("TASK_TYPE"), "Lane, Speed-up");
+    assert_eq!(of("TASK_FIGURE"), "none: step-times promotion: the gate");
+    assert!(!of("TASK_NEEDED").is_empty());
 }

@@ -89,6 +89,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 |---|---|
 | [`measure`](crates/measure/CLAUDE.md) | `karo-gate measure <verb>`'s command line, and the reports the six below do not hold |
 | [`pace`](crates/pace/CLAUDE.md) | the four-hourly look at finished tasks, by which a slowdown of the builders is caught |
+| [`process_review`](crates/process_review/CLAUDE.md) | the daily review: where the time went, asked of its agents, and the tasks filed for it |
 | [`step_times`](crates/step_times/CLAUDE.md) | `make step-times`: which steps take far longer than they should, got slower, or have a slow tail |
 | [`measure_where`](crates/measure_where/CLAUDE.md) | where a feature's time went; the event lines; what the reports of time share |
 | [`measure_time`](crates/measure_time/CLAUDE.md) | where a task's time went |
