@@ -1,0 +1,48 @@
+{# WHAT THE SHORT TEXTS OF `make promotion-report` AND `make validation-report` HAVE IN COMMON (534 T09), each of which takes from here by name what it uses: of each part the
+   steps of `least` seconds or more stand in their order, and those that failed, each group with its `most` longest; of the suites with a slow run the `longs` slowest. #}
+{% set least = 30 %}
+{% set most = 6 %}
+{% set longs = 15 %}
+{% macro name(s) %}{{ s.kind }}{% if s.name %} {{ s.name }}{% endif %}{% endmacro %}
+{% macro held(s) %}{% for k in s.kinds %}{{ k.count }} {{ k.kind }}{{ "" if loop.last else ", " }}{% endfor %}{% endmacro %}
+{% macro title(s) %}{% if s.is == "gap" %}{{ s.what or "UNCOVERED" }}{% if s.count > 1 %} x{{ s.count }}{% endif %}{% elif s.is == "start" %}starting the builder{% elif s.is == "model" %}{{ s.name }}, {{ s.turns }}t{{ ", ran on beside the next part" if s.cut else "" }}{% elif s.is == "step" %}{{ name(s) }}{% if s.detail.compiled is not none %} {{ s.detail.compiled }} compiled{% endif %}{% if s.detail.slowest %}, slowest {{ s.detail.slowest }}{% endif %}{% else %}{{ "together " if s.is == "group" }}{{ held(s) }}{% endif %}{% if s.failed %}{% if s.count > 1 %} {{ s.failed }}{% endif %} FAILED{% endif %}{% endmacro %}
+{# the longest of the steps that ran at once, those that failed first #}
+{% macro longest(all, in) %}
+{% set failed = (all|selectattr("failed")|list)[:most] %}
+{% set big = (all|rejectattr("failed")|selectattr("secs", "ge", least)|sort(attribute="secs", reverse=true)|list)[:most] %}
+{% for s in failed + big %}
+{{ in }}{{ s.secs|clock }} {{ title(s) }}
+{{ longest(s.under, in ~ "  ") }}
+{%- endfor %}
+{% if all|length > failed|length + big|length %}
+{{ in }}{{ all|length - failed|length - big|length }} more
+{% endif %}
+{% endmacro %}
+{% macro bullets(all, in, limit) %}
+{% set out = namespace(n=0, secs=0.0, failed=0) %}
+{% for s in all %}
+{% if s.failed and s.secs < least %}{% set out.failed = out.failed + 1 %}{% endif %}
+{% if s.secs >= least or s.failed and out.failed <= most or s.is == "gap" and not s.what and s.secs >= limit %}
+{{ in }}{{ s.secs|clock }} {{ title(s) }}
+{% if s.is != "model" %}
+{{ longest(s.under, in ~ "  ") }}
+{%- endif %}
+{% else %}
+{% set out.n = out.n + 1 %}
+{% set out.secs = out.secs + s.secs %}
+{% endif %}
+{% endfor %}
+{% if out.n %}
+{{ in }}{{ out.secs|clock }} {{ out.n }} more
+{% endif %}
+{% endmacro %}
+{% macro compiled(twice, crates_named) %}
+crates compiled again of the same code: {% if not crates_named %}not known, the logs do not name them{% endif %}{% for u in twice if crates_named %}{{ u.count|int }} {{ {"own": "that the same tree had made before (needless)", "other": "that another tree had made before (needless)", "needed": "whose library had changed (needed)"}[u.kind] }}, {{ u.secs|clock }}{{ "" if loop.last else "; " }}{% endfor %}
+
+{% endmacro %}
+{% macro longer(long, long_times) %}
+{{ long|length }} suites, test programs and compiles had a run {{ long_times|int }} times their own middle or more{% if long|length > longs %}, the longest {{ longs }}{% endif %}: name | longest | middle | such runs of all
+{% for l in long[:longs] %}
+{{ name(l) }} | {{ l.secs|clock }} at {{ l.each[0].from|utc }}{{ ", failed" if l.each[0].failed else "" }} | {{ l.middle|clock }} | {{ l.each|length }} of {{ l.runs }}
+{% endfor %}
+{% endmacro %}

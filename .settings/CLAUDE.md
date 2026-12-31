@@ -68,6 +68,9 @@ never taking the setting as unset.
 - `ttt/` - the page of `make ttt`: `report.jinja` its order, table, headings and sentences, `page.jinja` its look, `words.toml` what each step and each
   `make` command is called. Edited directly, no Rust; `make ttt CHECK=1` says in a second what is wrong with them, and one that does not read gives way to
   the last that did. A new key or field is a change of `rust/gate/crates/measure_usage/`, whose `ttt/built_in/` holds the words for a file that lacks one.
+- `validation-report.html.jinja`, `validation-report.txt.jinja` - the same of `make validation-report` (its fields: `validations.rs` beside that file).
+- `report-parts.html.jinja`, `report-parts.txt.jinja` - what the pages, and the short texts, of those two reports have in common: the steps' plain names, the
+  look, how a step is told. A change here shows on both, so both commands' `CHECK=1` is asked.
 - `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it (`make step-back-off`, `make step-back-on`).
   Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
 Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`

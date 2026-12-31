@@ -1,5 +1,5 @@
-// A REPORT AS A PAGE AND A SHORT TEXT, by two templates of `.settings/` ([`template`]): what the commands of such reports do alike. `make promotion-report`
-// and `make usage-report` are of it; each hands its own values. The page is written, named and kept as that of `make ttt` is ([`super::ttt::page`]).
+// A REPORT AS A PAGE AND A SHORT TEXT, by two templates of `.settings/` ([`template`]): what the commands of such reports do alike. `make promotion-report`,
+// `make validation-report` and `make usage-report` are of it; each hands its own values. The page is written, named and kept as that of `make ttt` is ([`super::ttt::page`]).
 // PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
 
 use std::fmt::Write as _;
@@ -102,12 +102,34 @@ pub fn answer(
     faults: &dyn Fn(&Path) -> Vec<String>,
     run: Run,
 ) -> Reply {
+    let run = |root: &Path, window: (&str, &str), _: &str| run(root, window);
+    named(form, args, ("", faults), &run)
+}
+
+// What makes a report in a tree, of the stretch its two words name, or of what the last one does.
+pub type Named<'a> = &'a dyn Fn(&Path, (&str, &str), &str) -> Result<String, String>;
+
+// [`answer`], of a report that also tells `what`, by the name that `--run` gives.
+pub fn named(
+    form: &Form,
+    args: &[String],
+    (what, faults): (&str, &dyn Fn(&Path) -> Vec<String>),
+    run: Named,
+) -> Reply {
     let command = form.command;
-    let [since, until, root, text] = ["--since", "--until", "--root", "--text"].map(Spec::value);
-    let p = match parse_with(args, &[since, until, root, text, Spec::flag("--check")], 0) {
+    let [since, until, root, text, name] =
+        ["--since", "--until", "--root", "--text", "--run"].map(Spec::value);
+    let all = [since, until, root, text, Spec::flag("--check"), name];
+    let more = usize::from(!what.is_empty());
+    let p = match parse_with(args, &all[..5 + more], 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure {command} [--root <tree>] --since 24h|ISO [--until ISO] | --text <page> | --check\n{why}\n");
+            let one = if more == 1 {
+                format!("--run <{what}> | ")
+            } else {
+                String::new()
+            };
+            let usage = format!("usage: karo-gate measure {command} [--root <tree>] {one}--since 24h|ISO [--until ISO] | --text <page> | --check\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
@@ -120,7 +142,8 @@ pub fn answer(
             Err(faults.join("\n"))
         }
     } else if p.text("--text", "").is_empty() {
-        run(root, (p.text("--since", "24h"), p.text("--until", "")))
+        let window = (p.text("--since", "24h"), p.text("--until", ""));
+        run(root, window, p.text("--run", ""))
     } else {
         kept(form, root, p.text("--text", ""))
     };

@@ -13,6 +13,8 @@ pub struct Crates {
     dirs: Vec<(String, String)>,
     // the crates that each crate names among its dependencies
     on: BTreeMap<String, BTreeSet<String>>,
+    // each crate with one of those that only a feature of its turns on
+    optional: BTreeSet<(String, String)>,
     // those that its tests name beside them
     tests: BTreeMap<String, BTreeSet<String>>,
     // those with a program of their own, or tests beside their source, which link their library
@@ -66,6 +68,10 @@ impl Crates {
                     };
                     let on = on.entry(name.clone()).or_default();
                     on.insert(key.trim().to_owned());
+                    if value.contains("optional = true") {
+                        let one = (name.clone(), key.trim().to_owned());
+                        all.optional.insert(one);
+                    }
                 }
             }
         }
@@ -154,6 +160,16 @@ impl Crates {
     // The crates that `name`, or its tests where `tests`, stands on, at any depth.
     #[must_use]
     pub fn below(&self, name: &str, tests: bool) -> BTreeSet<&str> {
+        self.reached(name, tests, true)
+    }
+
+    // Those of [`Self::below`] that it stands on whatever features it is built with.
+    #[must_use]
+    pub fn always_below(&self, name: &str, tests: bool) -> BTreeSet<&str> {
+        self.reached(name, tests, false)
+    }
+
+    fn reached(&self, name: &str, tests: bool, optional: bool) -> BTreeSet<&str> {
         let (mut seen, mut next) = (BTreeSet::new(), vec![name]);
         let more = self.tests.get(name).filter(|_| tests);
         for d in more.into_iter().flatten() {
@@ -162,7 +178,9 @@ impl Crates {
             }
         }
         while let Some(n) = next.pop() {
-            for d in self.on.get(n).into_iter().flatten() {
+            let given =
+                |d: &&String| optional || !self.optional.contains(&(n.to_owned(), (*d).clone()));
+            for d in self.on.get(n).into_iter().flatten().filter(given) {
                 if seen.insert(d.as_str()) {
                     next.push(d);
                 }

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use karo_gate_core::Reply;
 use karo_gate_measure::measure::usage_log::report::{
-    busy_spend, promotions, rate, throttle_spend, token_spend, ttt,
+    busy_spend, promotions, rate, throttle_spend, token_spend, ttt, validations,
 };
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed, recompiled};
@@ -71,6 +71,10 @@ pub fn arm(verb: &str) -> Option<Arm> {
             // the time of each promotion and of its steps, worded by a template
             Some((word, rest)) if word == "promotion-report" => {
                 promotions::cli(rest, measure::now_secs(), &home(), &recompiled::recompiled)
+            }
+            // the same of a validation, or of a practice run of one
+            Some((word, rest)) if word == "validation-report" => {
+                validations::cli(rest, measure::now_secs(), &home(), &recompiled::recompiled)
             }
             Some((word, rest)) if word == "step-times" => step_times(rest),
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),

@@ -55,7 +55,7 @@ fn within(s: &Step, span: (f64, f64)) -> f64 {
 
 fn step(s: &Step, (span, log): ((f64, f64), &str)) -> Value {
     let detail = json!({"code": s.code, "compiled": s.row["compiled"].as_u64(), "crates": s.row["crates"].as_array().map_or(0, Vec::len),
-        "units": units(&s.row), "again": s.row["again"], "git": s.row["git_starts"].as_u64().unwrap_or(0),
+        "units": units(&s.row), "again": s.row["again"], "same": s.row["same"], "git": s.row["git_starts"].as_u64().unwrap_or(0),
         "log": s.row["log"].as_str().unwrap_or_default(), "slowest": slowest(log, &s.name).unwrap_or_default()});
     let more =
         json!({"kind": s.kind, "name": s.name, "failed": i32::from(s.failed()), "detail": detail});

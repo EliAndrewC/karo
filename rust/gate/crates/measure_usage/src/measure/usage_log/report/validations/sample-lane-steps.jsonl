@@ -1,0 +1,14 @@
+{"ev":"Phase","src":"land","step":"end","t0":"2026-12-31T01:01:00Z","t1":"2026-12-31T01:11:00Z","code":0,"make":"land","clone":"/k/land","sid":"s"}
+{"ev":"Phase","src":"rust","step":"tool-build","t0":"2026-12-31T01:01:00Z","t1":"2026-12-31T01:02:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","name":"karo-gate"}
+{"ev":"Phase","src":"static","step":"static","t0":"2026-12-31T01:02:00Z","t1":"2026-12-31T01:08:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","name":"rust lint --own origin/main"}
+{"ev":"Phase","src":"static","step":"static","t0":"2026-12-31T01:02:00Z","t1":"2026-12-31T01:04:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","name":"rust cover"}
+{"ev":"Phase","src":"rust","step":"lint","t0":"2026-12-31T01:02:00Z","t1":"2026-12-31T01:05:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","crates":["rust/a"]}
+{"ev":"Phase","src":"rust","step":"slot-wait","t0":"2026-12-31T01:05:00Z","t1":"2026-12-31T01:05:30Z","code":0,"make":"land","clone":"/k/land","sid":"s","crates":[]}
+{"ev":"Phase","src":"rust","step":"lint","t0":"2026-12-31T01:05:30Z","t1":"2026-12-31T01:08:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","crates":["rust/b"]}
+{"ev":"Phase","src":"rust","step":"cover-run","t0":"2026-12-31T01:02:00Z","t1":"2026-12-31T01:04:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","crates":["rust/a"]}
+{"ev":"Phase","src":"static","step":"static","t0":"2026-12-31T01:02:00Z","t1":"2026-12-31T01:02:30Z","code":0,"make":"land","clone":"/k/land","sid":"s","name":"check conflict"}
+{"ev":"Phase","src":"hooks","step":"suite","t0":"2026-12-31T01:08:00Z","t1":"2026-12-31T01:10:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","name":"x.sh"}
+{"ev":"Phase","src":"land","step":"push","t0":"2026-12-31T01:10:40Z","t1":"2026-12-31T01:11:00Z","code":0,"make":"land","clone":"/k/land","sid":"s"}
+{"ev":"Phase","src":"hooks","step":"suite","t0":"2026-12-31T01:03:00Z","t1":"2026-12-31T01:04:00Z","code":0,"make":"hooks-test","clone":"/k/b2","sid":"s","name":"x.sh"}
+{"ev":"Phase","src":"rust","step":"lint","t0":"2026-12-31T02:01:00Z","t1":"2026-12-31T02:10:00Z","code":101,"make":"land","clone":"/k/land","sid":"s","crates":["rust/a"]}
+{"ev":"Phase","src":"rust","step":"lint","t0":"2026-12-31T02:20:00Z","t1":"2026-12-31T02:25:00Z","code":0,"make":"land","clone":"/k/land","sid":"s","crates":["rust/a"]}

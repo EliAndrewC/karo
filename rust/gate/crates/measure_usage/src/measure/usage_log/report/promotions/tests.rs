@@ -113,6 +113,7 @@ fn at(kind: &str, name: &str, span: (f64, f64), code: i64) -> Step {
         code,
         again: false,
         tree: String::new(),
+        of: None,
         row: json!({}),
     }
 }
@@ -233,7 +234,7 @@ fn a_check_with_no_step_says_so_once_it_took_long() {
 fn each_column_is_one_promotion_and_adds_up() {
     let all = read::promotions(SAMPLE.0);
     let two = [&all[0], &all[1]];
-    let rows = figures(&two, &two);
+    let rows = figures(&two, &two, &took);
     for n in 0..2 {
         let column: Vec<f64> = rows.iter().filter_map(|r| r["told"][n].as_f64()).collect();
         assert!((column[0] - two[n].secs()).abs() < 1e-6);
@@ -284,6 +285,7 @@ fn a_step_of_the_check_of_develop_is_none_of_a_promotion() {
 
 // Would catch a suite run again after it was red called needless, one of another promotion counted, and time told as lost that the longest
 // step takes anyway.
+// Asserts TASK_USAGE_LOGGED.ttt_shows_where_time_goes.
 #[test]
 fn what_ran_again_and_what_ran_by_itself_are_told() {
     let r = &samples()[0];
@@ -315,6 +317,7 @@ fn what_ran_again_and_what_ran_by_itself_are_told() {
         code: 0,
         again: false,
         tree: "/k/check".into(),
+        of: None,
         row: json!({}),
     };
     let p = &read::promotions(SAMPLE.0)[0];
@@ -336,6 +339,7 @@ fn what_ran_again_and_what_ran_by_itself_are_told() {
 
 // Would catch checks side by side priced by their sum, one compile told as two, and a step called long beside too few of its
 // kind, or beside compiles that had nothing to do.
+// Asserts TASK_USAGE_LOGGED.ttt_shows_where_time_goes.
 #[test]
 fn what_stands_out_is_counted() {
     let r = &samples()[0];
@@ -362,6 +366,7 @@ fn what_stands_out_is_counted() {
         code: 0,
         again: false,
         tree: String::new(),
+        of: None,
         row: json!({}),
     };
     let mut idle = suite("a", 0.1);
@@ -405,6 +410,7 @@ fn a_test_step_has_the_slowest_tests_that_its_own_log_names() {
         code: 0,
         again: false,
         tree: String::new(),
+        of: None,
         row: json!({}),
     };
     let (a, b) = (step("rust/a"), step("rust/b"));
@@ -440,6 +446,11 @@ fn a_template_that_does_not_read_gives_way_to_the_last_that_did() {
         fill(FORM.text).unwrap().0,
         "<b> 00:00:00 1970-01-01T00:00:00Z"
     );
+    // a sum of nothing is -0
+    let none = std::iter::empty::<f64>().sum::<f64>();
+    write(root, "x", "{{ s|clock }}");
+    let zero = template::filled(root, &kept, FORM.text, &json!({"s": none}));
+    assert_eq!(zero.unwrap().0, "0.0 s");
     write(root, "{{ a ", "x");
     let (said, note) = fill(FORM.page).unwrap();
     assert!(
@@ -453,8 +464,9 @@ fn a_template_that_does_not_read_gives_way_to_the_last_that_did() {
 // The command asked `words`, its second build known to have compiled one crate needlessly.
 fn ask(words: &[&str], home: &Path) -> Reply {
     let build = ("s2".to_owned(), "2026-12-31T02:27:01Z".to_owned());
-    let again =
-        |_: &Path, _: (f64, f64)| Ok([(build.clone(), [(1, 40.0), (0, 0.0), (0, 0.0)])].into());
+    let again = |_: &Path, _: Option<&Path>, _: (f64, f64)| {
+        Ok([(build.clone(), [(1, 40.0), (0, 0.0), (0, 0.0)])].into())
+    };
     let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
     cli(&words, 1_798_761_600, home, &again)
 }

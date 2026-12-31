@@ -104,6 +104,14 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": ".settings/report-parts.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": ".settings/report-parts.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": ".settings/ttt"
     },
     {
@@ -172,6 +180,10 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3378"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": "S3379"
     },
     {
@@ -196,6 +208,22 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": ".settings/report-parts.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": ".settings/report-parts.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": ".settings/validation-report.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": ".settings/validation-report.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
       "name": "docs/instructions/main-session.md"
     },
     {
@@ -209,6 +237,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
@@ -237,6 +269,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
       "name": "S3380"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/2026-12-31/s3380-both-forms/both-forms.sh",

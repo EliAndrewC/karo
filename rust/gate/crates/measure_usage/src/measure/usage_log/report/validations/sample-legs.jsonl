@@ -1,0 +1,6 @@
+{"note":"made up"}
+{"leg":1,"step":"lint-fix","t0":"2026-12-31T01:00:00Z","t1":"2026-12-31T01:05:00Z","code":0,"tree":"/k/clone","stage":"fixes","make":"lint-fix","content":"A"}
+{"leg":1,"step":"static","t0":"2026-12-31T01:05:00Z","t1":"2026-12-31T01:15:00Z","code":1,"tree":"/k/b1","make":"static","content":"A"}
+{"leg":1,"step":"push-checks","t0":"2026-12-31T01:15:00Z","t1":"2026-12-31T01:15:30Z","code":0,"tree":"/k/clone","stage":"push","content":"A"}
+{"leg":"2","step":"static","t0":"2026-12-31T02:00:00Z","t1":"2026-12-31T02:08:00Z","code":1,"tree":"/k/clone","content":"A"}
+{"leg":"2","step":"odd","t0":"2026-12-31T02:08:00Z","t1":"2026-12-31T02:09:00Z","code":0,"tree":"/k/clone"}

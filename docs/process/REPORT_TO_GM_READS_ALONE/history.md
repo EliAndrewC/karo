@@ -88,3 +88,14 @@
 - **Rejected**: a builder on an API key left out of the points: no record says which run was one. The report says how many there may be.
 - **Rejected**: a stretch older than the transcripts told from the usage log's hour lines: they hold no type.
 - **Reopens**: the GM asks what a line of it means; or its total and `make token-spend`'s part over the same whole hours.
+
+## The report on validation is made of the one on promotions (2026-12-31, 534 T09, `reworded_without_build`)
+
+- **Weighed**: S3354's entry above reopens at a second report whose code repeats the first's; this is that second one. **The cause**: a validation, like a promotion, is
+  a span of checks with steps under them, so nearly every figure is the same.
+- **Taken**: a batch, and a leg of a practice run, is read into the promotion report's own form and told by its code; only the stages, and what each held up, are new.
+- **Taken**: what both pages say alike stands once, in `.settings/report-parts.html.jinja` and `.settings/report-parts.txt.jinja`, which each report's own template imports: the
+  steps' names, the look, and the bullets of S3378, which tell a validation's checks too. The last parts that read are kept beside the last template that did.
+- **Rejected**: one template for both reports with the words chosen inside it: each rewording of one would have to be read for the other.
+- **Rejected**: the length of each stage alone: they run side by side, so a page of lengths does not add up and does not say what was waited for.
+- **Reopens**: a third report that copies from either; or a change of the shared parts that made the other report read wrong.

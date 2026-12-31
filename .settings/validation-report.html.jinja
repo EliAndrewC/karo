@@ -1,0 +1,110 @@
+{# THE PAGE OF `make validation-report` (534 T09): its words, order and tables; the names of the steps and the look are in report-parts.html.jinja, which the page on
+   promotions uses too. A change of either builds nothing; `make validation-report CHECK=1` says whether they read. The filters and most values are those listed in
+   promotion-report.html.jinja. What there is beside or in place of those:
+     of (window, batch, practice), name, notes      kinds: the rows' kind is a stage, or bare; ran: the same rows of how long each stage ran, with no told; reached: whether main holds them
+     off: count, sum, of those over that did not reach main
+     redone: count, secs, red, red_secs, unknown, unknown_secs, edited, edited_secs (run before on another content), each (kind, name, count, secs, red)
+     told, more: reached, stages, lacks (stages, content, steps, trees)
+       stages: name, ran, from, to, secs, held, steps, beside (name, secs), after (kind, name), and failed, waits, again, unknown, edited (each count, secs)
+       a step's detail, more: same (known, ended, failed), where it had run before #}
+{% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer %}
+{% set stages = {"forming": "getting the batch ready", "fixes": "the cheap automatic fixes", "tools": "building our own tools", "lint": "looking for faults of style (lint)",
+  "coverage": "every crate's tests, with the lines that they reach (coverage)", "tests": "tests run by themselves, and their compiles",
+  "suites": "the test suites of the guards and scripts", "others": "all the other checks", "repair": "the repair of a red batch, with the wait for it",
+  "again": "the checks again after a repair", "push": "the push to main and its checks", "bare": "no step was logged", "whole": "from start to finish"} %}
+{% set what = "practice run" if of == "practice" else "validation" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How long {{ "each validation" if of == "window" else name }} took</title>
+{{ style() }}
+</head>
+<body>
+<h1>How long {% if of == "window" %}each validation took, {{ from|date }} to {{ to|date }}{% elif of == "batch" %}the validation {{ name }} took{% else %}validation took in the practice run {{ name }}{% endif %}</h1>
+<p>A validation is the full check of the finished work on <code>develop</code>, after which <code>main</code> is moved to it. All times of day are UTC.
+{% if of == "practice" %}In a practice run its steps are run and timed, and <code>main</code> is not moved. Each leg below is one time through the steps, from the start of its first to the end of its last.
+{% elif of == "window" %}{{ count }} begun in this time moved <code>main</code>, {{ sum|clock }} added up; each time runs from the moment the work was taken to the moment <code>main</code> held it.
+{% if off.count %}<br>{{ off.count }} more ended without reaching <code>main</code>, {{ off.sum|clock }} added up. They are ranked in tables of their own, each from its start to the moment it was given up.{% endif %}{% endif %}
+{% if open %}<br>Begun in this time and not over by its end, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
+{% if notes %}<p>What whoever made the run says of it:</p><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+{% for k in kinds %}
+<h2>{{ k.count }} validations {{ "that reached main," if k.reached else "that did not reach main," }} {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>
+{% if k.count %}
+<table>
+<tr><th>how long each stage held it up</th>{% for p in k.told %}<th>{{ ranks[p.rank] }}<br><a href="#{{ p.id }}">{{ p.id }}</a></th>{% endfor %}<th>validations that it held up</th><th>added up</th></tr>
+{% for r in k.rows %}
+<tr><td>{% if r.kind == "whole" %}<b>{{ stages.whole }}</b>{% else %}{{ stages[r.kind] }}{% endif %}</td>{% for s in r.told %}<td>{% if s is none %}-{% else %}{{ t(s) }}{% endif %}</td>{% endfor %}<td>{{ r.count }}</td><td>{{ r.sum|clock }}</td></tr>
+{% endfor %}
+</table>
+<p>Each of the {{ k.told|length }} columns of times is one validation, the one at that rank by its whole time, and its rows add up to its first; so do those of the last column, over all {{ k.count }}.
+Times are rounded, from a minute on to the second and from an hour on to the minute.</p>
+<details><summary>How long each stage usually takes, to choose what to speed up</summary>
+<p>In these two tables each row is ranked by itself, over the validations that had that stage, so a column is no one validation and does not add up.</p>
+<table>
+<tr><th>how long each stage held a validation up</th>{% for r in ["p10", "p50", "p90", "max"] %}<th>{{ ranks[r] }}</th>{% endfor %}<th>validations that it held up</th></tr>
+{% for r in k.rows if r.kind != "whole" %}
+<tr><td>{{ stages[r.kind] }}</td><td>{{ t(r.p10) }}</td><td>{{ t(r.p50) }}</td><td>{{ t(r.p90) }}</td><td>{{ t(r.max) }}</td><td>{{ r.count }}</td></tr>
+{% endfor %}
+</table>
+<table>
+<tr><th>how long each stage ran, whatever ran beside it</th>{% for r in ["p10", "p50", "p90", "max"] %}<th>{{ ranks[r] }}</th>{% endfor %}<th>validations that had it</th><th>added up</th></tr>
+{% for r in k.ran if r.kind != "whole" %}
+<tr><td>{{ stages[r.kind] }}</td><td>{{ t(r.p10) }}</td><td>{{ t(r.p50) }}</td><td>{{ t(r.p90) }}</td><td>{{ t(r.max) }}</td><td>{{ r.count }}</td><td>{{ r.sum|clock }}</td></tr>
+{% endfor %}
+</table>
+<p>A stage that ran long and held little up ran beside a longer one.</p></details>
+{% endif %}
+{% endfor %}
+{% for p in told %}
+<h2 id="{{ p.id }}">{{ t(p.secs) }}: {{ p.id }}{% if p.ranks %}, {% for r in p.ranks %}{% if not loop.first %}{{ " and " if loop.last else ", " }}{% endif %}{{ ranks[r] }}{% endfor %} of those {{ "with" if p.problem else "without" }} a problem{{ "" if p.reached else " that did not reach main" }}{% endif %}</h2>
+<p>From {{ p.from|date }} to {{ p.to|date }}.
+{% if of != "practice" %}{{ p.changes }} change{{ "" if p.changes == 1 else "s" }}, {{ p.runs }} run{{ "" if p.runs == 1 else "s" }} of the checks. {% if not p.reached %}<b>It did not move main.</b> {% endif %}
+{% if p.repairs %}Repaired by {{ p.repairs|join(", ") }}{% if p.model_told %}: {{ p.turns }} turns of the model, {{ (p.tokens / 1000000)|round(2) }} million tokens{% else %}, of which the usage log holds nothing{% endif %}.{% else %}No model worked on it.{% endif %}{% endif %}</p>
+<table>
+<tr><th>stage</th><th>held it up</th><th>began</th><th>ran for</th><th>began after</th><th>beside it ran</th><th>waits for a turn to compile, added up</th><th>done again on the same content</th></tr>
+{% for s in p.stages if s.ran %}
+<tr><td>{{ stages[s.name] }}{% if s.failed.count %} <span class="bad">({{ s.failed.count }} red)</span>{% endif %}</td><td>{{ t(s.held) }}</td>
+{% if s.from is none %}<td></td><td></td><td></td><td></td><td></td><td></td>{% else %}
+<td>{{ s.from|utc }}</td><td>{{ t(s.secs) }}</td><td>{% if s.after %}{{ step(s.after) }}{% endif %}</td>
+<td>{% for b in s.beside %}{{ t(b.secs) }} {{ stages[b.name] }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+<td>{% if s.waits.count %}{{ s.waits.count }} times, {{ t(s.waits.secs) }}{% endif %}</td>
+<td>{% if s.again.count %}{{ s.again.count }} of {{ s.steps }} steps, {{ t(s.again.secs) }}{% endif %}{% if s.unknown.count %}{% if s.again.count %}<br>{% endif %}not known of {{ s.unknown.count }} that had run before{% endif %}{% if s.edited.count %}{% if s.again.count or s.unknown.count %}<br>{% endif %}{{ s.edited.count }} of {{ s.steps }}, {{ t(s.edited.secs) }}, had run before an edit: whether it touched them is not known{% endif %}</td>{% endif %}</tr>
+{% endfor %}
+<tr><td><b>{{ stages.whole }}</b></td><td>{{ t(p.secs) }}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+{% for s in p.stages if not s.ran and s.name != "bare" %}<tr><td class="at">{{ stages[s.name] }}</td><td class="at" colspan="7">no step of it is in the logs</td></tr>
+{% endfor %}
+</table>
+<p>The first column of times adds up to the whole. Where several stages ran at once, the time is put down to the one that ended last, since the validation waited for that one; making another
+faster saves nothing while it stands. "Ran for" counts a stage's steps wherever they ran, so those do not add up.</p>
+{% if p.lacks.content or p.lacks.trees|length > 1 %}<p>What these logs do not hold:</p><ul>
+{% if p.lacks.content %}<li>what content {{ p.lacks.content }} of its {{ p.lacks.steps }} steps ran on, so that nobody can tell whether one of those was done again for nothing</li>{% endif %}
+{% if p.lacks.trees|length > 1 %}<li>one tree doing it all: its steps ran in {% for n in p.lacks.trees %}<code>{{ n }}</code>{{ "" if loop.last else " and " }}{% endfor %}, so its time from start to finish is not that of a validation</li>{% endif %}
+</ul>{% endif %}
+<ul class="steps">
+{% for q in p.parts %}
+{% set name %}{{ t(q.secs) }}: {% if q.kind != "check" %}{{ {"setup": "getting the batch ready", "red": "after the red checks, before they ran again", "wait": "waiting for a repair builder to start", "builder": "the repair builder at work", "move": "putting it onto main"}[q.kind] }}{% elif of == "practice" %}its steps{% else %}the checks{% if q.try > 1 %}, run {{ q.try }}{% endif %}{% endif %}{% if q.code %} <span class="bad">(red)</span>{% endif %}{% endset %}
+<li>{% if q.steps %}<details><summary>{{ name }}</summary><ul>
+{{ bullets(q.steps, bare_limit) }}
+{{ cached(q.cache) }}
+</ul></details>{% else %}{{ name }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% endfor %}
+{% if count + off.count %}
+<h2>What stands out, over all {{ count + off.count }}</h2>
+<ul>
+<li><b>Steps done again on the same content:</b> {{ redone.count }}, {{ t(redone.secs) }} added up, though many ran side by side; {{ redone.red }} of them, {{ t(redone.red_secs) }}, had been red the time before.
+Of {{ redone.unknown }} more, {{ t(redone.unknown_secs) }}, the logs do not say whether the content was the same.
+{% if redone.each %}<details><summary>each, the costliest first</summary><ul>
+{% for r in redone.each %}<li>{{ t(r.secs) }}: {{ step(r) }}, {{ r.count }} time{{ "" if r.count == 1 else "s" }}{% if r.red %}, {{ r.red }} after a red{% endif %}</li>
+{% endfor %}</ul></details>{% endif %}</li>
+{% if redone.edited %}<li><b>Steps done again after an edit:</b> {{ redone.edited }}, {{ t(redone.edited_secs) }} added up. The logs name the content of the whole tree and not of what a step reads, so those that the edit did not touch were
+done again for nothing, and which those are cannot be told here.</li>{% endif %}
+{{ compiled(nothing, twice, crates_named) }}{% if of == "practice" %}
+<li>The crates compiled again are counted against all that any tree had compiled in the two days before this practice run and during it.</li>{% endif %}
+{{ longer(long, long_times, long_secs) }}
+</ul>
+{% endif %}
+</body>
+</html>

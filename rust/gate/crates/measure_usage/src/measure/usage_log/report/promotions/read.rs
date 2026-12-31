@@ -171,6 +171,8 @@ pub struct Step {
     // Whether a repair's builder ran it, and in which tree.
     pub again: bool,
     pub tree: String,
+    // The validation that it is a step of, where it was told apart as the logs were read.
+    pub of: Option<String>,
     pub row: Value,
 }
 
@@ -188,9 +190,17 @@ pub fn step(l: &str) -> Option<Step> {
         return None;
     }
     let row: Value = serde_json::from_str(l).ok()?;
-    let kind = text(&row["step"]);
     let again = row["make"] == "promotion-fix";
-    if row["ev"] != "Phase" || kind == "run" || !(again || row["make"] == "check-tier") {
+    if !(again || row["make"] == "check-tier") {
+        return None;
+    }
+    logged(row, again)
+}
+
+// The step of the event log's `row`, none of another event.
+pub fn logged(row: Value, again: bool) -> Option<Step> {
+    let kind = text(&row["step"]);
+    if row["ev"] != "Phase" || kind == "run" {
         return None;
     }
     let at = |key: &str| ts(row[key].as_str()?).ok();
@@ -207,6 +217,7 @@ pub fn step(l: &str) -> Option<Step> {
         code: row["code"].as_i64().unwrap_or(0),
         again,
         tree: text(&row["clone"]),
+        of: None,
         row,
     })
 }

@@ -1,0 +1,4 @@
+# 534 T09: the tests of the report on validations kept at 10 ms or more. Milliseconds: one run of make rust-test, 2026-12-31, load 62.
+test	crate	status	ms	why
+measure::usage_log::report::validations::tests::the_command_tells_a_batch_a_practice_run_and_a_stretch	rust/gate/crates/measure_usage	kept	2806	real git finds the logs of a repository, and the whole command is asked each way it can be: a batch, a practice run, a stretch, a kept text and the check of the templates
+measure::usage_log::report::validations::tests::a_leg_tells_what_it_did_again_on_the_same_content	rust/gate/crates/measure_usage	kept	68	no program: the one that is first to make the whole reports of the made-up logs, which the others then read

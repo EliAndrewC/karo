@@ -8,10 +8,11 @@
 // A file from outside a crate that it compiles in is read as `make pace` reads it ([`Apart`]).
 //
 // WHAT IS NEEDLESS: a library its tree had made before from all the same, or another tree had, since one kept result could serve them all;
-// and a program or tests that the tree still held so. No cache keeps those, so one whose text went to another and back had to be made.
+// and a program or tests that the tree still held so. A library under it that this tree told no text of leaves another tree's make unproven, but not one
+// that only a feature turns on: a tool's build makes none of `karo_git_seam`, and 113 of 117 such makes were passed over for it (534 T09). No cache keeps those, so one whose text went to another and back had to be made.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::path::Path;
 
@@ -86,13 +87,15 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
             let sort = sort(u);
             let below = names.entry((work, name, u.tests()));
             let below = below.or_insert_with(|| {
+                let sure = its.always_below(name, u.tests());
                 let all = its.below(name, u.tests()).into_iter();
-                all.filter(|c| its.ours(c)).collect::<Vec<_>>()
+                let all = all.filter(|c| its.ours(c));
+                all.map(|c| (c, sure.contains(c))).collect::<Vec<_>>()
             });
             let (mut under, mut whole) = (DefaultHasher::new(), true);
-            for c in &*below {
+            for (c, sure) in &*below {
                 let text = has.get(c);
-                whole &= text.is_some();
+                whole &= text.is_some() || !sure;
                 text.hash(&mut under);
             }
             let now = Made {
@@ -117,11 +120,25 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     out
 }
 
-// What each build that the logs of `common` hold from `since` to `until` compiled again.
+// What each build that the logs of `common`, and those kept in the folder `own` where one is named, hold from `since` to `until` compiled again.
+// A build that both hold is one build: read twice it would be its own needless second.
 //
 // # Errors
 // Git's own words, where no manifest of a crate is read.
-pub fn recompiled(common: &Path, span: (f64, f64)) -> Result<HashMap<Build, Kinds>, String> {
+pub fn recompiled(
+    common: &Path,
+    own: Option<&Path>,
+    span: (f64, f64),
+) -> Result<HashMap<Build, Kinds>, String> {
     let tree = Crates::at(common, &branch(common))?;
-    Ok(counted(&read(common, span), &tree))
+    let mut lines = read(common, span);
+    if let Some(own) = own {
+        let kept = read(own, span);
+        let of = |l: &Line| (l.sid.clone(), l.began().to_owned(), l.tree().to_owned());
+        let has: HashSet<_> = kept.iter().map(of).collect();
+        lines.retain(|l| !has.contains(&of(l)));
+        lines.extend(kept);
+        lines.sort_by(|a, b| a.from.total_cmp(&b.from));
+    }
+    Ok(counted(&lines, &tree))
 }

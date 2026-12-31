@@ -1,0 +1,73 @@
+{# THE SHORT TEXT OF `make validation-report` (534 T09), which a model reads with TEXT=, and whose lines above the first empty one the command prints. What it shares with the
+   text on promotions is in report-parts.txt.jinja, the names it can use in validation-report.html.jinja. #}
+{% from "report-parts.txt.jinja" import most, least, name as told_as, bullets, longer, compiled %}
+{% if of == "window" %}
+Validations {{ from|date }} to {{ to|date }}: {{ count }} moved main, {{ sum|clock }} in all; {{ off.count }} ended without reaching it, {{ off.sum|clock }}
+{% else %}
+{{ "Practice run" if of == "practice" else "Validation" }} {{ name }}{% if of == "practice" %}, main not moved{% endif %}
+
+{% endif %}
+{% for k in kinds if k.count %}
+{{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}, {{ k.count }}: 10th percentile {{ k.rows[0].p10|clock }}, middle {{ k.rows[0].p50|clock }}, 90th {{ k.rows[0].p90|clock }}, longest {{ k.rows[0].max|clock }}, sum {{ k.rows[0].sum|clock }}
+{% endfor %}
+{% if of != "window" %}{% for p in told %}
+{{ p.id }}: {{ p.secs|clock }} from start to finish{% if of == "batch" and not p.reached %}, main not moved{% endif %}; held up longest by {% for s in (p.stages|sort(attribute="held", reverse=true))[:3] %}{{ s.name }} {{ s.held|clock }}{{ "" if loop.last else ", " }}{% endfor %}
+
+{% endfor %}{% endif %}
+{% if open %}
+not over by the end, so in no figure: {% for o in open %}{{ o.id }}{{ "" if loop.last else ", " }}{% endfor %}
+
+{% endif %}
+
+{% for n in notes %}
+note: {{ n }}
+{% endfor %}
+STAGES. forming: the batch made ready; fixes: the cheap automatic ones; tools: building ours; coverage: every crate's tests with it; suites: of guards and scripts; others: all other checks; repair: with the wait for it; again: the checks after a repair; bare: no step logged
+{% for k in kinds if k.count %}
+{{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}: held up by, each column one validation, that of the rank by whole time, so it adds up | {% for p in k.told %}{{ p.rank }} {{ p.id }} | {% endfor %}validations | sum | middle and p90 of the row by itself
+
+{% for r in k.rows %}
+{{ r.kind }} | {% for s in r.told %}{% if s is none %}-{% else %}{{ s|clock }}{% endif %} | {% endfor %}{{ r.count }} | {{ r.sum|clock }} | {{ r.p50|clock }} | {{ r.p90|clock }}
+{% endfor %}
+{{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}: ran for, whatever ran beside it (does not add up) | p10 | middle | p90 | longest | validations | sum
+{% for r in k.ran if r.kind != "whole" %}
+{{ r.kind }} | {{ r.p10|clock }} | {{ r.p50|clock }} | {{ r.p90|clock }} | {{ r.max|clock }} | {{ r.count }} | {{ r.sum|clock }}
+{% endfor %}
+{% endfor %}
+
+STANDS OUT
+done again on the same content: {{ redone.count }} steps, {{ redone.secs|clock }} added up, {{ redone.red }} of them ({{ redone.red_secs|clock }}) after a red{% if redone.each %}; most: {% for r in redone.each[:most] %}{{ told_as(r) }} {{ r.count }}x {{ r.secs|clock }}{{ "" if loop.last else ", " }}{% endfor %}{% endif %}; content not logged of {{ redone.unknown }} more, {{ redone.unknown_secs|clock }}
+{% if redone.edited %}
+done again after an edit: {{ redone.edited }} steps, {{ redone.edited_secs|clock }} added up; content is named for the whole tree, so which of them the edit did not touch, done for nothing, cannot be told
+{% endif %}
+{{ compiled(twice, crates_named) }}
+{% if of == "practice" %}
+counted against what any tree had compiled in the two days before the run and in it
+{% endif %}
+
+{{ longer(long, long_times) }}
+
+STEP BY STEP. held: the time put down to the stage that ended last of those running, which adds up to the whole; ran: its steps wherever they ran. The steps of a part add up to it: those of {{ least }} s and more and those that failed stand here, the rest as one sum. together: steps that ran at the same time, by the clock, then the {{ most }} longest of them. UNCOVERED: no step covers it, told from {{ bare_limit|int }} s on
+{% for p in told %}
+
+{{ p.id }}: {{ p.secs|clock }} from {{ p.from|date }}{% if p.ranks %}, {{ p.ranks|join("+") }} {{ "with" if p.problem else "without" }} a problem{% endif %}{% if of != "practice" %}, {{ p.changes }} changes, {{ p.runs }} check runs{% if not p.reached %}, main not moved{% endif %}{% if p.repairs %}, repair {{ p.repairs|join(", ") }}{% endif %}{% endif %}
+
+stage | held | began | ran | red steps | waits to compile, added up | again on the same content (after an edit) | beside it
+{% for s in p.stages if s.ran %}
+{{ s.name }} | {{ s.held|clock }}{% if s.from is not none %} | {{ s.from|utc }} | {{ s.secs|clock }} | {{ s.failed.count }} of {{ s.steps }} | {{ s.waits.secs|clock }} | {{ s.again.count }}, {{ s.again.secs|clock }}{% if s.unknown.count %} ({{ s.unknown.count }} more not known){% endif %}{% if s.edited.count %} ({{ s.edited.count }}, {{ s.edited.secs|clock }}){% endif %} | {% for b in s.beside %}{{ b.name }} {{ b.secs|clock }}{{ "" if loop.last else ", " }}{% endfor %}{% endif %}
+
+{% endfor %}
+{% if p.lacks.stages %}
+not in the logs: {{ p.lacks.stages|join(", ") }}
+{% endif %}
+{% if p.lacks.content %}
+no content named: {{ p.lacks.content }} of {{ p.lacks.steps }} steps
+{% endif %}
+{% if p.lacks.trees|length > 1 %}
+in {{ p.lacks.trees|length }} trees, so start to finish is not that of a validation: {{ p.lacks.trees|join(", ") }}
+{% endif %}
+{% for q in p.parts %}
+{{ q.secs|clock }} {{ told_as(q) }}{{ " RED" if q.code else "" }}
+{{ bullets(q.steps, "  ", bare_limit) }}
+{%- endfor %}
+{% endfor %}

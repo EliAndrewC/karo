@@ -82,8 +82,9 @@ const FEW: usize = 4;
 pub type Sizes<'a> =
     &'a dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>;
 
-// What each build since the first time and until the second compiled again (`karo_gate_pace`'s `recompiled`).
-pub type Recompiled<'a> = &'a dyn Fn(&Path, (f64, f64)) -> Result<Again, String>;
+// What each build since the first time and until the second compiled again, by the shared logs and by those kept in the folder named, if any
+// (`karo_gate_pace`'s `recompiled`).
+pub type Recompiled<'a> = &'a dyn Fn(&Path, Option<&Path>, (f64, f64)) -> Result<Again, String>;
 
 // What this report asks of `karo_gate_pace`, which it is not built on: a change there would compile seventeen crates more.
 #[derive(Clone, Copy)]
@@ -129,8 +130,9 @@ fn count(n: u64) -> f64 {
     i64::try_from(n).map_or(0.0, float)
 }
 
-// Seconds as a reader says them; under a minute to the tenth.
+// Seconds as a reader says them; under a minute to the tenth. The 0 added takes the sign off -0, which is what a sum of nothing is.
 pub(super) fn clock(s: f64) -> String {
+    let s = s + 0.0;
     if s < 59.95 {
         return format!("{} s", fixed(s, 1));
     }
@@ -556,7 +558,7 @@ fn run(
             span: (iso_of(lo), iso_of(hi)),
         });
     }
-    let again = (asked.again)(&common, (lo - BACK_S, hi))?;
+    let again = (asked.again)(&common, None, (lo - BACK_S, hi))?;
     let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);

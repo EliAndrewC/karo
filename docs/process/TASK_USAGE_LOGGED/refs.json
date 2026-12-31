@@ -1706,6 +1706,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {

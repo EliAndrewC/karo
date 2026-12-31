@@ -7,6 +7,7 @@
 //
 // THE PROGRAM ONLY COUNTS. Every word, order, table and color is of two templates under `.settings/` ([`super::as_page`]), so that a change of wording
 // needs no build. The page is written, named and kept as that of `make ttt` is ([`super::ttt::page`]), which also tells the repair's builder.
+// `make validation-report` ([`super::validations`]) tells a validation by the same code.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -23,8 +24,8 @@ use told::Part;
 
 mod idle;
 mod laid;
-mod read;
-mod told;
+pub(super) mod read;
+pub(super) mod told;
 
 // The report's command and its two templates.
 const FORM: Form = Form {
@@ -62,8 +63,14 @@ fn row(kind: &str, name: &str, mut each: Vec<f64>) -> Value {
     out
 }
 
+// The kind and the name of a row of the table.
+pub(super) type Key = (&'static str, String);
+
+// How the time of one promotion splits into rows of the table, which add up to it.
+pub(super) type Split<'a> = &'a dyn Fn(&Promotion) -> BTreeMap<Key, f64>;
+
 // What a part is called in the table: a check that ran again is a row of its own.
-fn key(part: &Part) -> (&'static str, String) {
+fn key(part: &Part) -> Key {
     match part.run {
         Some((0, _)) => ("check", part.name.clone()),
         Some(_) => ("check again", part.name.clone()),
@@ -71,9 +78,9 @@ fn key(part: &Part) -> (&'static str, String) {
     }
 }
 
-// The seconds of `p` whole and of each part of it.
-fn took(p: &Promotion) -> BTreeMap<(&'static str, String), f64> {
-    let mut own = BTreeMap::from([(WHOLE, p.secs())]);
+// The seconds of each part of `p`.
+fn took(p: &Promotion) -> BTreeMap<Key, f64> {
+    let mut own = BTreeMap::new();
     for part in told::parts(p) {
         *own.entry(key(&part)).or_default() += part.secs();
     }
@@ -83,7 +90,12 @@ fn took(p: &Promotion) -> BTreeMap<(&'static str, String), f64> {
 // The table of the promotions `all`, of one kind: a row for the whole time, then for each part of it, the costliest first. A row has the seconds of the
 // promotions `told`, so that each of their columns adds up, and its own four ranks over all that had it.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
-fn figures(all: &[&Promotion], told: &[&Promotion]) -> Vec<Value> {
+fn figures(all: &[&Promotion], told: &[&Promotion], split: Split) -> Vec<Value> {
+    let took = |p: &Promotion| {
+        let mut own = split(p);
+        own.insert(WHOLE, p.secs());
+        own
+    };
     let mut parts: BTreeMap<(&str, String), Vec<f64>> = BTreeMap::new();
     for (key, secs) in all.iter().flat_map(|p| took(p)) {
         parts.entry(key).or_default().push(secs);
@@ -105,7 +117,7 @@ fn figures(all: &[&Promotion], told: &[&Promotion]) -> Vec<Value> {
 }
 
 // The promotion `p` whole, the `ranks` that it holds.
-fn whole(p: &Promotion, ranks: &[&str], steps: &[Step], made: &[Repaired]) -> Value {
+pub(super) fn whole(p: &Promotion, ranks: &[&str], steps: &[Step], made: &[Repaired]) -> Value {
     let mut parts = Vec::new();
     let mut logs: HashMap<&str, String> = HashMap::new();
     for part in told::parts(p) {
@@ -215,6 +227,51 @@ fn long(steps: &[&Step]) -> Vec<Value> {
     out
 }
 
+// The promotions that a table's columns are, each with the ranks that it holds.
+type Chosen<'a> = Vec<(&'a Promotion, Vec<&'static str>)>;
+
+// Of `done`, the shortest first: the table of those without a problem and of those with one, and the promotions that are its columns.
+pub(super) fn ranked<'a>(done: &[&'a Promotion], split: Split) -> (Vec<Value>, Chosen<'a>) {
+    let (mut kinds, mut chosen) = (Vec::new(), Chosen::new());
+    for problem in [false, true] {
+        let own = done.iter().copied().filter(|p| p.problem() == problem);
+        let own: Vec<&Promotion> = own.collect();
+        let four = RANKS.map(|(rank, tenths)| (rank, at_rank(&own, tenths).copied()));
+        let four = four.into_iter().filter_map(|(rank, p)| Some((rank, p?)));
+        let four: Vec<(&str, &Promotion)> = four.collect();
+        let (heads, each): (Vec<Value>, Vec<&Promotion>) = four
+            .iter()
+            .map(|(rank, p)| (json!({"rank": rank, "id": p.id}), *p))
+            .unzip();
+        let rows = figures(&own, &each, split);
+        kinds.push(json!({"problem": problem, "count": own.len(), "told": heads, "rows": rows}));
+        for (rank, p) in four {
+            // one promotion of several ranks is told once
+            match chosen.iter_mut().find(|c| c.0.id == p.id) {
+                Some(one) => one.1.push(rank),
+                None => chosen.push((p, vec![rank])),
+            }
+        }
+    }
+    (kinds, chosen)
+}
+
+// What stands out in the steps of `done`, and the limits that it is told by.
+pub(super) fn stands_out(done: &[&Promotion], steps: &[Step]) -> Value {
+    let mut own: Vec<&Step> = Vec::new();
+    for p in done {
+        for part in told::parts(p) {
+            own.extend(told::inside(steps, p, &part));
+        }
+    }
+    // before 2026-12-25 no build's line named its crates: nothing compiled again is known then, which is not that nothing was
+    let mut builds = own.iter().filter(|s| s.kind == "build").peekable();
+    let named = builds.peek().is_none() || builds.any(|s| s.row["units"].is_array());
+    json!({"bare_limit": told::BARE_S, "twice": twice(&own), "crates_named": named, "nothing": nothing(&own),
+        "rerun": idle::rerun(done, steps), "alone": idle::lonely(done, steps),
+        "long": long(&own), "long_times": LONG.0, "long_secs": LONG.1})
+}
+
 // Every value that the templates have, of the promotions of the lane's log `lines` that began in the span, and of which reached `develop` in it.
 // `mend` tells the repairs of the promotions told, from a time on.
 fn report(
@@ -231,44 +288,25 @@ fn report(
     let open = all.iter().filter(|p| !ended(p));
     let open: Vec<Value> = open.map(|p| json!({"id": p.id, "from": p.from})).collect();
     done.sort_by(|a, b| a.secs().total_cmp(&b.secs()));
-    let (mut kinds, mut chosen) = (Vec::new(), Vec::<(&Promotion, Vec<&str>)>::new());
-    for problem in [false, true] {
-        let own = done.iter().copied().filter(|p| p.problem() == problem);
-        let own: Vec<&Promotion> = own.collect();
-        let four = RANKS.map(|(rank, tenths)| (rank, at_rank(&own, tenths).copied()));
-        let four = four.into_iter().filter_map(|(rank, p)| Some((rank, p?)));
-        let four: Vec<(&str, &Promotion)> = four.collect();
-        let (heads, each): (Vec<Value>, Vec<&Promotion>) = four
-            .iter()
-            .map(|(rank, p)| (json!({"rank": rank, "id": p.id}), *p))
-            .unzip();
-        let rows = figures(&own, &each);
-        kinds.push(json!({"problem": problem, "count": own.len(), "told": heads, "rows": rows}));
-        for (rank, p) in four {
-            // one promotion of several ranks is told once
-            match chosen.iter_mut().find(|c| c.0.id == p.id) {
-                Some(one) => one.1.push(rank),
-                None => chosen.push((p, vec![rank])),
-            }
-        }
-    }
+    let (kinds, chosen) = ranked(&done, &took);
     let ids: Vec<String> = chosen.iter().flat_map(|c| c.0.repairs()).collect();
     let made = mend(&ids, chosen.iter().map(|c| c.0.from).fold(hi, f64::min));
     let each = chosen.iter();
     let told: Vec<Value> = each
         .map(|(p, ranks)| whole(p, ranks, steps, &made))
         .collect();
-    let mut own: Vec<&Step> = Vec::new();
-    for p in &done {
-        for part in told::parts(p) {
-            own.extend(told::inside(steps, p, &part));
-        }
-    }
     let sum: f64 = done.iter().map(|p| p.secs()).sum();
-    json!({"from": lo, "to": hi, "count": done.len(), "sum": sum, "kinds": kinds, "idle": idle, "open": open, "told": told,
-        "bare_limit": told::BARE_S, "together": together(&done), "twice": twice(&own), "nothing": nothing(&own),
-        "rerun": idle::rerun(&done, steps), "alone": idle::lonely(&done, steps),
-        "long": long(&own), "long_times": LONG.0, "long_secs": LONG.1})
+    let mut out = json!({"from": lo, "to": hi, "count": done.len(), "sum": sum, "kinds": kinds, "idle": idle, "open": open,
+        "told": told, "together": together(&done)});
+    join(&mut out, stands_out(&done, steps));
+    out
+}
+
+// `more`'s names and values put into `out`.
+pub(super) fn join(out: &mut Value, more: Value) {
+    if let (Some(out), Value::Object(more)) = (out.as_object_mut(), more) {
+        out.extend(more);
+    }
 }
 
 // When the first of the changes of each promotion was committed, by the repository `root`: `staging` had something to promote from then on.
@@ -330,6 +368,28 @@ fn samples() -> Vec<Value> {
     ]
 }
 
+// The lane's log.
+pub(super) fn lane_log(common: &Path) -> Result<String, String> {
+    let lines = std::fs::read_to_string(common.join("karo-lane/lane.jsonl"));
+    lines.map_err(|e| format!("the lane's log: {e}"))
+}
+
+// Lays on each step of the span what it compiled again of the same code, as [`twice`] reads it: by the shared logs, and by those kept in the
+// folder `own` where the steps are of a practice run.
+pub(super) fn lay_again(
+    steps: &mut [Step],
+    (common, own): (&Path, Option<&Path>),
+    (lo, hi): (f64, f64),
+    again: Recompiled,
+) -> Result<(), String> {
+    let again = again(common, own, (lo - BACK_S, hi))?;
+    for s in steps {
+        let key = (read::text(&s.row["sid"]), read::text(&s.row["t0"]));
+        s.row["again"] = json!(again.get(&key));
+    }
+    Ok(())
+}
+
 fn run(
     root: &Path,
     (since, until): (&str, &str),
@@ -339,15 +399,9 @@ fn run(
 ) -> Result<String, String> {
     let common = common_of(root)?;
     let (lo, hi) = as_page::span(since, until, now)?;
-    let lane = common.join("karo-lane");
-    let lines = std::fs::read_to_string(lane.join("lane.jsonl"));
-    let lines = lines.map_err(|e| format!("the lane's log: {e}"))?;
+    let lines = lane_log(&common)?;
     let mut steps = read::steps(&common, lo);
-    let again = again(&common, (lo - BACK_S, hi))?;
-    for s in &mut steps {
-        let key = (read::text(&s.row["sid"]), read::text(&s.row["t0"]));
-        s.row["again"] = json!(again.get(&key));
-    }
+    lay_again(&mut steps, (&common, None), (lo, hi), again)?;
     let mut all = read::promotions(&lines);
     all.retain(|p| p.from >= lo && p.from < hi);
     let first = committed(root, &all);

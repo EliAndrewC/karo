@@ -262,8 +262,12 @@ impl World {
 }
 
 // What the known case's second build compiled again, of the two days and more before NOW; no other build has any.
-fn recompiled(common: &Path, (since, until): (f64, f64)) -> Result<Again, String> {
-    assert!(common.join("karo-events").is_dir() && until - since > 200_000.0);
+fn recompiled(
+    common: &Path,
+    own: Option<&Path>,
+    (since, until): (f64, f64),
+) -> Result<Again, String> {
+    assert!(own.is_none() && common.join("karo-events").is_dir() && until - since > 200_000.0);
     let one = |sid: &str, at: u64, kinds| ((sid.to_owned(), utc(T0 + at)), kinds);
     let its = [(1, 35.0), (2, 0.5), (3, 9.0)];
     let another = one("s9", 1, [(50, 500.0); 3]);

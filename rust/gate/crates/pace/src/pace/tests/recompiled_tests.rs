@@ -45,7 +45,7 @@ fn last_after(tag: &str, builds: &[Built], apart: u32) -> Kinds {
         w.line((task, tree), step, apart * n, &more);
     }
     let span = (time("2026-12-25T00:00:00Z"), time(T0));
-    let got = recompiled(&w.place.common, span).unwrap();
+    let got = recompiled(&w.place.common, None, span).unwrap();
     let sid = format!("s{}", builds.len());
     let mut of = got.iter().filter(|((s, _), _)| *s == sid);
     of.next().map_or(NONE, |(_, kinds)| *kinds)
@@ -156,4 +156,44 @@ fn a_file_from_outside_a_crate_is_a_new_text() {
     let outside = of("again-out", "../../../../scripts/x.sh");
     assert_eq!(outside, [(0, 0.0), (0, 0.0), (1, 40.0)]);
     assert_eq!(of("again-in", "../src/lib.rs")[0], (2, 45.0));
+}
+
+// Catches a practice run's compile not held against what another tree had made before the run, whose lines stand in the shared logs alone, and a
+// build that stands in both logs counted as its own needless second. The crate has a dependency that a
+// feature alone turns on, as `karo_os` has `karo_git_seam`: catches what another tree made passed over since a tool's build tells no text of that.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_logs_kept_of_a_run_are_read_with_the_shared_ones() {
+    let w = World::new("again-kept");
+    let on_late = "[package]\nname = \"karo_under\"\n\n[dependencies]\nkaro_late = { path = \"../late\", optional = true }\n";
+    w.file("rust/shared/under/Cargo.toml", on_late);
+    let late = "[package]\nname = \"karo_late\"\n";
+    w.file("rust/shared/late/Cargo.toml", late);
+    w.commit("the crates");
+    for (n, tree) in [(1, "b1"), (2, "b2")] {
+        let units = vec![lib("karo_under", "a", 5.0)];
+        let more = json!({"units": units, "sid": format!("s{n}")});
+        w.line(("S1", tree), "build", 2 * n, &more);
+    }
+    let own = w.place.common.join("kept");
+    std::fs::create_dir_all(own.join("karo-events")).unwrap();
+    let logs = std::fs::read_dir(w.place.common.join("karo-events")).unwrap();
+    let logs = logs.map(|f| f.unwrap().path());
+    let logs: Vec<_> = logs.filter(|at| at.is_file()).collect();
+    let texts = logs.iter().map(|at| std::fs::read_to_string(at).unwrap());
+    let all: String = texts.collect();
+    let (run, before): (Vec<&str>, Vec<&str>) = all.lines().partition(|l| l.contains("\"s2\""));
+    std::fs::write(own.join("karo-events/x.jsonl"), run.join("\n") + "\n").unwrap();
+    let span = (time("2026-12-25T00:00:00Z"), time(T0));
+    let got = || recompiled(&w.place.common, Some(&own), span).unwrap();
+    let both = got();
+    assert_eq!(
+        both.values().collect::<Vec<_>>(),
+        [&[(0, 0.0), (1, 5.0), (0, 0.0)]]
+    );
+    for at in &logs {
+        std::fs::write(at, "").unwrap();
+    }
+    std::fs::write(&logs[0], before.join("\n") + "\n").unwrap();
+    assert_eq!(got(), both);
 }

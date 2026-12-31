@@ -56,6 +56,7 @@ pub mod throttle_spend;
 pub mod token_spend;
 pub mod ttt;
 pub mod usage;
+pub mod validations;
 mod week;
 
 type Row = Map<String, Value>;

@@ -1,5 +1,5 @@
 // THE WORDS, THE ORDER AND THE LOOK of a report stand in two templates under `.settings/`, one of the page and one of the short text, read each
-// time the report is made: a change of either builds nothing. The program hands them plain values with names.
+// time the report is made: a change of either builds nothing. What several reports say alike stands in `report-parts.*`, from which a template imports. The program hands them plain values with names.
 //
 // The syntax is Jinja's, as that of the status line. A template that does not read, or fails as it is filled, gives way to the last one that
 // did, kept in the lane's directory, and the command says so. `CHECK=1` of the report's command refuses it at once ([`faults`]), a misspelt name too.
@@ -15,7 +15,28 @@ use crate::measure::template::value;
 
 // How the name of a page's template ends, whose values are escaped for it.
 const PAGE: &str = ".html.jinja";
+// What the pages of several reports have in common, and their short texts: a template takes from it what it names.
+const SHARED: [&str; 2] = ["report-parts.html.jinja", "report-parts.txt.jinja"];
 pub const DIR: &str = ".settings";
+
+fn shared(name: &str) -> &'static str {
+    SHARED[usize::from(!name.ends_with(PAGE))]
+}
+
+// The template `name` of the tree `root`, and the shared parts where it takes from them.
+fn read(root: &Path, name: &str) -> Result<[String; 2], String> {
+    let of = |name: &str| {
+        let text = std::fs::read_to_string(root.join(DIR).join(name));
+        text.map_err(|e| format!("{name}: {e}"))
+    };
+    let text = of(name)?;
+    let parts = if text.contains(shared(name)) {
+        of(shared(name))?
+    } else {
+        String::new()
+    };
+    Ok([text, parts])
+}
 
 // `text` with its tags leaving no blank of their own, as Jinja's `trim_blocks` and `lstrip_blocks` have it, which this build of the library
 // lacks: the indent before a line's first tag goes, and the line's end after a last one. That end is kept in a comment, so that a fault is
@@ -31,11 +52,11 @@ fn source(text: &str) -> String {
     out
 }
 
-// The template `text`, the file `name`, filled with `values`. A name that the build does not have reads as nothing, the file being newer than
+// The template `text`, the file `name`, which may take from `parts`, filled with `values`. A name that the build does not have reads as nothing, the file being newer than
 // it, but not where it is `strict`.
 pub fn fill(
     name: &str,
-    text: &str,
+    [text, parts]: &[String; 2],
     values: &serde_json::Value,
     strict: bool,
 ) -> Result<String, String> {
@@ -65,7 +86,8 @@ pub fn fill(
     });
     env.add_filter("date", iso_of);
     let said = |e: minijinja::Error| format!("{e:#}");
-    let text = source(text);
+    let (text, parts) = (source(text), source(parts));
+    env.add_template(shared(name), &parts).map_err(said)?;
     let template = env.template_from_named_str(name, &text).map_err(said)?;
     template.render(value(values)).map_err(said)
 }
@@ -77,20 +99,22 @@ pub fn filled(
     name: &str,
     values: &serde_json::Value,
 ) -> Result<(String, Option<String>), String> {
-    let kept = kept.join(name);
-    let read = std::fs::read_to_string(root.join(DIR).join(name)).map_err(|e| e.to_string());
-    let why = match read.and_then(|text| Ok((fill(name, &text, values, false)?, text))) {
-        Ok((said, text)) => {
-            // an older one that stays kept still reads
-            let _ = std::fs::create_dir_all(kept.parent().unwrap_or(root))
-                .and_then(|()| std::fs::write(&kept, text));
+    let kept = [kept.join(name), kept.join(format!("{name}.parts"))];
+    let one = |texts: [String; 2]| Ok((fill(name, &texts, values, false)?, texts));
+    let why = match read(root, name).and_then(one) {
+        Ok((said, texts)) => {
+            for (at, text) in kept.iter().zip(texts) {
+                // an older one that stays kept still reads
+                let _ = std::fs::create_dir_all(at.parent().unwrap_or(root))
+                    .and_then(|()| std::fs::write(at, text));
+            }
             return Ok((said, None));
         }
         Err(why) => why,
     };
-    let last = std::fs::read_to_string(&kept)
-        .ok()
-        .and_then(|t| fill(name, &t, values, false).ok());
+    let [text, parts] = kept.map(|at| std::fs::read_to_string(at).ok());
+    let last = text.map(|t| [t, parts.unwrap_or_default()]);
+    let last = last.and_then(|texts| fill(name, &texts, values, false).ok());
     let note = format!("{DIR}/{name} does not read ({why})");
     match last {
         Some(said) => Ok((said, Some(format!("{note}: the last one that did is used")))),
@@ -102,12 +126,10 @@ pub fn filled(
 pub fn faults(root: &Path, names: [&str; 2], samples: &[serde_json::Value]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for name in names {
-        let read = std::fs::read_to_string(root.join(DIR).join(name)).map_err(|e| e.to_string());
+        let texts = read(root, name);
         for sample in samples {
-            let why = read
-                .clone()
-                .and_then(|text| fill(name, &text, sample, true))
-                .err();
+            let why = texts.clone();
+            let why = why.and_then(|t| fill(name, &t, sample, true)).err();
             let why = why.map(|why| format!("{DIR}/{name}: {why}"));
             out.extend(why.filter(|w| !out.contains(w)));
         }

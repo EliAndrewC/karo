@@ -119,6 +119,9 @@ pub fn inside<'a>(all: &'a [Step], p: &Promotion, part: &Part) -> Vec<&'a Step> 
         .rfind(|s| Some(&s.repair) == run.repair.as_ref());
     let own = |s: &&Step| {
         let middle = f64::midpoint(s.span.0, s.span.1);
+        if let Some(of) = &s.of {
+            return *of == p.id && (part.span.0..=part.span.1).contains(&middle);
+        }
         s.again == run.repair.is_some()
             && match tree {
                 Some(t) => t.tree.is_empty() || t.tree == s.tree,
@@ -135,7 +138,7 @@ pub fn secs(v: &Value) -> f64 {
 
 impl Step {
     pub fn over(&self) -> bool {
-        OVER.contains(&&*self.kind)
+        OVER.contains(&&*self.kind) || self.row["over"] == true
     }
 
     // Whether its exit says that it found a fault: the look at a crate's need of a compile answers by its exit.
