@@ -307,6 +307,19 @@ tools_unedited() {
   git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
 }
 
+# tools_other <tree>: makes KARO_SUITE_OTHER, the run's mark that a program of other code answered (516), where <tree> and the tools'
+# directory are those the run judges (KARO_SUITE_OTHER_OF, `<tree>:<directory>`; unset, any). WHY (535 T03): a suite's scratch copy of the
+# launchers inherited the mark's path and made it for the whole run, so validation kept no suite's pass.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content
+tools_other() {
+  local of=${KARO_SUITE_OTHER_OF:-}
+  [ -z "$of" ] || { [ "$1" -ef "${of%%:*}" ] && [ "$TOOLS" = "${of#*:}" ]; } || return 0
+  : > "$KARO_SUITE_OTHER"
+}
+
+# tools_other_of <tree>: KARO_SUITE_OTHER_OF for a run of the suites over <tree>
+tools_other_of() ( tools_cargo; tools_at "$TOOLS_REAL"; printf '%s:%s' "$1" "$TOOLS" )
+
 # tools_own_work <tree> <path>...: true where <tree> holds work of its own under the <path>s: an uncommitted edit, or a commit on neither
 # staging nor develop
 tools_own_work() {

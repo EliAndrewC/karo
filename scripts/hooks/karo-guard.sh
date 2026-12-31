@@ -158,7 +158,7 @@ if [ -z "$SEAM${KARO_GUARD_DETACHED:-}" ] && [ -r "$HERE/lib/tool-source.sh" ] &
       # the run's own fresh guard (`make hooks-test`), as karo-gate.sh's
       case ${KARO_GUARD_FRESH:-} in "$TOOLS"/good*/karo-guard) [ ! -x "$KARO_GUARD_FRESH" ] || TOOLS_BIN=$KARO_GUARD_FRESH ;; esac
       tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
-      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" || : > "$KARO_SUITE_OTHER"
+      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" || tools_other "$TREE"
       [ -n "$ask${KARO_GUARD_PRINT_FRESH:-}" ] || ! tools_left "$TREE" karo-guard "$@" || exit 0  # promotion's check tree compiles nothing
       if [ -n "${KARO_GUARD_PRINT_FRESH:-}" ]; then
         [ ! -x "$TOOLS/good.$sha/karo-guard" ] || TOOLS_BIN=$TOOLS/good.$sha/karo-guard
@@ -523,7 +523,7 @@ elif stale || failed_builder; then
       [ -z "$spare" ] || why=$(tools_unchanged_why "$why")
       if [ -n "$kept" ] && [ -n "$spare" ]; then
         [ -z "$OWN" ] || echo "karo-guard: KARO_GUARD_OWN_BUILD is passed over: this task has not changed the guard's own code, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
-        [ -z "$was" ] || [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || : > "$KARO_SUITE_OTHER"
+        [ -z "$was" ] || [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || tools_other "$TREE"
         [ -z "${KARO_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$GOOD"; exit 0; }
       fi
       [ -n "$kept" ] || cheap

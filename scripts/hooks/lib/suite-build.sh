@@ -48,7 +48,7 @@ suite_kept() {
     if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && ! tools_own_work "$tree" "${own[@]}" \
       && { tools_newest "$tree" "$name" "$TOOLS_CLONE" || suite_engine "$name"; }; then
       bin=$TOOLS_BIN
-      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || : > "$KARO_SUITE_OTHER"
+      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || tools_other "$tree"
     fi
     [ -z "$key" ] || { mkdir -p "${stamp%/*}" && echo "$key $bin" > "$stamp"; }
   fi

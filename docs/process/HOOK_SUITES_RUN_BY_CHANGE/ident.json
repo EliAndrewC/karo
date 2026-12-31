@@ -12,7 +12,8 @@
     {
       "kind": "event",
       "case": "a suite is green alone and red beside others"
-    }
+    },
+    {"kind": "looks", "task": "F535.T03", "rule": "green_kept_by_content", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t03-kept/count.sh ARGS={start}", "figure": "KEPT ([0-9.]+)", "below": 10, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t03-kept/count.sh ARGS={start}", "figure": "REDS ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t03-kept/count.sh ARGS={start}", "figure": "RUNS ([0-9.]+)", "below": 1, "clock": false}}}
   ],
   "enforcement": [
     {

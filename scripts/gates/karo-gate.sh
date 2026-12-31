@@ -404,7 +404,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
       done >> "$KARO_TEST_DEP_LOG"
     fi
     # hookrun.sh stamps no suite run on other code than the tree's (516)
-    [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" "${GUARD_SRC[@]}" || : > "$KARO_SUITE_OTHER"
+    [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" "${GUARD_SRC[@]}" || tools_other "$TREE"
     # DEVELOP'S COPY OLDER THAN THE DATA IT READS, where git can tell: said once a make, by no hook, runner or call that takes what there is
     case ${1:-} in layout|log|escape|json-field|--version) ;; *)
       [ -n "$SIDE$HOOK${KARO_GATE_STALE_OK:-}${KARO_GATE_NO_BUILD:-}${KARO_GATE_PRINT_FRESH:-}${KARO_GATE_KEPT_SAID:-}" ] || ! tools_behind "$TREE" "$SHARED" "${1:-}" "$TARGET/tool" \
@@ -659,7 +659,7 @@ elif stale; then
         fi
       fi
       # a suite handed another code's program is to stamp nothing
-      [ "$how" != any ] || [ -z "${KARO_SUITE_OTHER:-}" ] || [ -z "${SUITE_RUN:-}${KARO_GATE_PRINT_FRESH:-}" ] || { sha=${TOOLS_BIN%/*}; tools_first "$sha/commit"; tools_unedited "$TREE" "$TOOLS_LINE" "${from[@]}"; } || : > "$KARO_SUITE_OTHER"
+      [ "$how" != any ] || [ -z "${KARO_SUITE_OTHER:-}" ] || [ -z "${SUITE_RUN:-}${KARO_GATE_PRINT_FRESH:-}" ] || { sha=${TOOLS_BIN%/*}; tools_first "$sha/commit"; tools_unedited "$TREE" "$TOOLS_LINE" "${from[@]}"; } || tools_other "$TREE"
       if [ -n "$how" ] && [ -n "${KARO_GATE_PRINT_FRESH:-}" ]; then printf '%s\n' "$TOOLS_BIN"; exit 0; fi
       if [ "$how" = mine ]; then
         KARO_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)

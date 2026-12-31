@@ -50,6 +50,13 @@ git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r
 git -C "$B" checkout -q --detach staging; mkdir -p "$B/rust/guard/shared/base/src"; echo '"x" "w"' > "$B/rust/guard/shared/base/src/new.rs"
 is "an uncommitted edit of a shared crate: every program kept" "$ran||other" "$(suite "$B")"
 is "...by a run told to judge the tree's code: both tools kept" "kept karo-gate x,kept karo-guard w|$P|other" "$(suite "$B" KARO_SUITE_BUILD=own)"
+# A SUITE'S SCRATCH COPY OF THE LAUNCHERS MARKS NOTHING FOR THE RUN AROUND IT (535 T03): here $B stands for the scratch tree, and the
+# run records its tree and tools (`tools_other_of`); a real run on older tools is that tree, and still marks.
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
+of() { (. "$B/scripts/hooks/lib/tool-source.sh"; tools_other_of "$1"); }
+is "the run's own tree on older tools: marked" "$ran||other" "$(suite "$B" KARO_SUITE_OTHER_OF="$(of "$B")")"
+is "another tree's run around it (this is a suite's scratch copy): not marked" "$ran||" "$(suite "$B" KARO_SUITE_OTHER_OF="$(of "$M")")"
+is "the run's tree on a suite's own tools directory: not marked" "$ran||" "$(suite "$B" KARO_SUITE_OTHER_OF="$B:$TMP/runs-tools")"
 rm -r "$B/rust/guard/shared"; mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor g in $GUARDS; do "$T/scripts/hooks/karo-guard.sh" --only "$g" PostToolUse < /dev/null; done; "$T/scripts/hooks/karo-guard.sh" messages store\n' > "$B/tests/hooks/test-fake.sh"
 is "a suite over another guard's edit: the kept guard, its store of messages too" "kept karo-guard --only b-hooks PostToolUse,kept karo-guard messages store||other" "$(suite "$B" GUARDS=b-hooks)"

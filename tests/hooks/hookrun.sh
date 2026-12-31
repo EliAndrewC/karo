@@ -382,6 +382,8 @@ case ${1:-} in
   esac
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
   export KARO_SUITE_BUILD=${KARO_SUITE_BUILD:-kept} KARO_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
+  # the mark is this tree's alone, never a suite's scratch copy's (535 T03); a fixture's copy of this file holds no library
+  unset KARO_SUITE_OTHER_OF; [ ! -r "$ROOT/scripts/hooks/lib/tool-source.sh" ] || export KARO_SUITE_OTHER_OF="$(bash -c '. "$1/scripts/hooks/lib/tool-source.sh" && tools_other_of "$1"' of "$ROOT")"
   # which guard that is, said before a compile can outlast the call and after the run (S24); a fixture's copy holds no library
   guard_said() { [ ! -r "$ROOT/scripts/hooks/lib/suite-build.sh" ] || (. "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_guard_said "$ROOT" "${B%.sh}" "$say" "$1"); }
   guard_said before

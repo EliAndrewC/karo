@@ -233,3 +233,12 @@
 - **Rejected**: the timing written in the recipe: no suite case could run it.
 - **Measurements**: `measurements/2026-12-31/s3331-self-test-bound/results.md`.
 - **Reopens**: a green self-test killed at its own bound.
+
+## The mark of a run on other code is made for the run's own tree and tools alone (2026-12-31, 535 T03, `green_kept_by_content`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the path in `KARO_SUITE_OTHER` was inherited by every copy of the launchers, a suite's
+  scratch repository among them, whose gate then made it for the whole run, so `tests/hooks/hookrun.sh` kept no pass.
+- **Taken**: the run records its tree and tools' directory in `KARO_SUITE_OTHER_OF`, and the launchers make the mark, through `tools_other`, for those alone.
+- **Rejected**: dropping the variable in `test-karo-gate.6.sh` alone: any other suite's copy of the launchers would do the same.
+- **Measurements**: `measurements/2026-12-31/535-t03-kept/results.md`.
+- **Reopens**: a whole run over content that passed keeps no suite's green again.
