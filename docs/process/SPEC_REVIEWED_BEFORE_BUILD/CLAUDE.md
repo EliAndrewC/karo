@@ -20,4 +20,4 @@ A feature's spec is independently reviewed before it is built, and its work does
   GM's review box in an older `tasks.md` is none. So passes a feature filed on the GM's `**Approved**` line alone, with no `**Status**`
   line yet: it is filed at once, and its reviewed spec and `**Affects**` line are owed before its first task is handed out.
 
-What counts as a verdict is `SPEC_VERDICT_READ_ONCE`'s; a map's review is `REVIEW_OWED_ON_OCCASION`'s.
+What counts as a verdict is `SPEC_VERDICT_READ_ONCE`'s; a map's review is `REVIEW_OWED_ON_OCCASION`'s, a decision of the map project's.

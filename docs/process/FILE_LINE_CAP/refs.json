@@ -127,6 +127,7 @@
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
     "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
@@ -347,6 +348,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
+      "rule": "FILE_LINE_CAP.reason_in_file"
+    },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
       "rule": "FILE_LINE_CAP.over_bar_refused"

@@ -25,7 +25,7 @@ No route closes a feature without its report and the measurements other specs ca
   two words or more and eight characters: both refuse a shorter one, so state it in full or leave `CLOSE_OK` out. The tick, `make gm-reviewed` and promotion have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
-- `follow_up_held`: an implementation check owed (`RESEARCH_CLAIMS_CHECKED.closes_checked`) is no reason once an open standalone task
+- `follow_up_held`: an implementation check owed (`RESEARCH_CLAIMS_CHECKED.closes_checked`, the map project's) is no reason once an open standalone task
   holds it, by a line ``- Holds: `F<feature> question <NNNN>` - <what is owed>``. A hand-in, `make tick` and `make gm-reviewed`, where nothing
   else refuses the close, file that task themselves: one documentation task a feature for a builder, and where claims are written and owe
   only their check, one for the session, held from the builders (`ON=session`), who are refused the claims round. The push, promotion and `make file-staged` only

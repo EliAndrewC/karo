@@ -1,6 +1,7 @@
 A guard's escape states its reason, and every use is recorded
 
-- `reason_floor`: a token that lets work past a guard is taken only with a reason of at least two words and eight characters. A bare
+- `reason_floor`: a token that lets work past a guard is taken only with a reason of at least two words and eight characters; a reason
+  written in a file may have a higher floor of its own (`FILE_LINE_CAP.reason_in_file`, 40 characters). A bare
   token, or one with a shorter reason, is refused, and so is one whose reason opens with `<`, a refusal's own form with nobody's words in
   it. In a prompt, a message or an edit, such a form is passed over for a reason given after it. The refusal names the token and the floor, and the guards' shared refusal also
   prints the form to use. This holds for every kind of token: in a command, `<TOKEN>="<why>" <command>` or

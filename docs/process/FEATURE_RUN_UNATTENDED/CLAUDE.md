@@ -1,6 +1,7 @@
 A feature started is worked to its landing without stopping to ask; words that would change a ruling are weighed first
 
-- `run_to_landing`: once the GM has started a feature, the session works through its tasks until the work is on `main`. It ends no turn
+- `run_to_landing`: once the GM has started a feature, the session works through its tasks until each is ticked on `develop`
+  (`DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box`). It ends no turn
   on a question about how to go on, but for a feature past its price
   (`WORK_PRICED_BEFORE_START.stop_past_price`).
 - `blocked_part_passed`: where one part is blocked, the parts that are not are worked meanwhile.

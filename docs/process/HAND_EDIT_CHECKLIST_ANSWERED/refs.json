@@ -40,6 +40,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
@@ -126,6 +128,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm"

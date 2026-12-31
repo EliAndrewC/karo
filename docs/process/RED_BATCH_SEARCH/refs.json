@@ -60,10 +60,14 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
@@ -84,6 +88,8 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -584,7 +590,15 @@
   ],
   "rules": [
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
@@ -622,6 +636,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

@@ -28,7 +28,7 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. One
-  finding is red there and ejects the change that added the step: one the GM had taken out (`taken_out_stays_out`). Whatever else this
+  finding is red there, mended as any red of a promotion (`RED_BATCH_SEARCH.red_promotion_given_whole`): a step the GM had taken out (`taken_out_stays_out`). Whatever else this
   card refuses, a step its reader refused too, stops nobody: it is filed, one task a step, first in the queue, and `develop` moves (`RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed`). A list or a tree that
   cannot be read is red too. A project beside this one holds no list, so its promotions pass here: its builders take these steps, judged where this one promotes.
 - `reader_asked_as_it_lands`: the lane's runner starts one `builder-step-check` agent on the rows of `staging` that want a verdict, at each poll

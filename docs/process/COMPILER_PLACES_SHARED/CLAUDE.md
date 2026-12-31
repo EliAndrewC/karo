@@ -5,7 +5,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
 - `one_pool`: the bound is on compilers at once over the whole machine, never on a build: no cargo has a fixed `-j`. The count is the
   setting `compiler-places`, 8 by default (a GUESS). To change it: `make tiers SET=compiler-places=<n> REASON="<why>"`.
 - `every_cargo_joins`: every real cargo that compiles joins the pool, tool builds and measurements too.
-- `slots_hold_nothing_back`: a build waits for its first place alone, with no ceiling, never for one of the older build slots.
+- `slots_hold_nothing_back`: a build waits for its first place alone, with no ceiling, never for one of the older build
+  slots: each build still holds a slot, and it holds nothing back.
 - `awaited_is_critical`: critical are the checks of promotion and of the landing gate, develop's tool refresh, a repair that promotion or
   validation waits for, main's conflict while validation stands for it, and a batch's fix-up. No other builder's build is.
 - `critical_first`: places 0 and 1 (the setting `critical-places`, 2, a GUESS) are the critical builds' own. While one waits for its
@@ -32,8 +33,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   none.
 - `abandoned_place_taken_back`: a waiter ends a process that holds a place with its working directory deleted and no compiler under it. A
   holder with a live directory is never touched.
-- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places and one wide slot of two (the setting `build-wide`), for builds
-  that start afterwards. The session tells the GM and does nothing else.
+- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places, and one counted slot of the two (the setting `build-wide`), for builds
+  that start afterwards.
 - `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`KARO_BUILDER_NICE`, 15, on trial); a critical one keeps its own.
 - `coordinator_waits_ahead`: a tool build in the coordinator's tree that waits for a counted slot has the next one freed.
 

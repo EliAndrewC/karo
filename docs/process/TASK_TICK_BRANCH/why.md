@@ -76,7 +76,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   carried it. A task whose tick or open file is not found is left ticked and named `ticked` on the `eject` line and the repair's
   entry, which keeps the repair open in the queue until its own hand-in: the session does nothing by hand. An untick that
   cannot write stops the whole eject, the revert included, nothing moved and the tree back at the tip, so no revert lands
-  with its task half moved. The change stays on `staging` and the correctness tier's runner stops on the
+  with its task half moved. This is from before 2026-12-30, while promotion still ejected: the change stays on `staging` and the correctness tier's runner stops on the
   write's error, said with its path; it restarts itself 120 s on (`lane_runner/src/runner/check/revive.rs`'s `ERROR_WAIT_S`, a GUESS
   knob), runs that red
   snapshot no more, and waits for `staging` to move, the next snapshot's red ejecting the change then. Answer the write's

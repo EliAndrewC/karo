@@ -8,9 +8,9 @@ Engine code lands only when the gated route's conditions pass
 - `undecided_refused`: a push whose route cannot be told is refused, never taken as DIRECT.
 - `conflict_refused_first`: a gated push whose merge with `main` conflicts is refused before any condition is asked. Merge `main` in the
   tree, resolve, commit.
-- `feature_complete`: a gated push names its feature, and that feature is complete: its directory holds a `tasks.md`, its spec is
+- `feature_complete`: a gated push names its feature, and that feature is complete: its directory holds a task, its spec is
   reviewed FAITHFUL, and no task of it holds the landing. The standalone tasks have no spec: each one the push ticks has its plan section
-  reviewed instead. Write the `tasks.md`, have the spec or the section reviewed, or finish and
+  reviewed instead. File the task by `make task-add`, have the spec or the section reviewed, or finish and
   tick the task being worked, then push again.
 - `green_since_edit`: the last check recorded is a green one, of exactly the code as it stands. After a failed gate or an edit, run a
   green check again.

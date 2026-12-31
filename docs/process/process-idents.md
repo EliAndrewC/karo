@@ -18,7 +18,8 @@ marked ones stay behind with the maps, and `make split-count` reads a decision's
 <!-- PROCESS: DISAGREEING_DOCUMENTS_SETTLED.gm_words_first, DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next, DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected -->
 **Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
 the decisions are, in the GM's words (2026-12-18, `F496/request.md`), "the canonical place for all of that".
-The document found wrong is corrected.
+The document found wrong is corrected. What one read of all the decisions together found, 2026-12-31:
+`specs/open/standalone-tasks/measurements/S3374-rules-read-together.md`.
 
 ## Parts
 

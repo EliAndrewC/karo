@@ -16,6 +16,7 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/process-idents.md",
     "docs/process/question-lists/rule-text.md"
   ],
@@ -27,6 +28,18 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "specs/open/standalone-tasks/measurements/S3374-rules-read-together.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "S3374"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "S3375"
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
@@ -47,6 +60,10 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "528 T93"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/ident.json",
+      "name": "S3374"
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/why.md",

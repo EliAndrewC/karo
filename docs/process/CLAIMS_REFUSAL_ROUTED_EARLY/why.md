@@ -9,7 +9,7 @@ is paid for.
   is: no landing has met it.
 - **`introduced_stops`**: the finding is the result of a check already made, so no other check changes it; it takes an edit, or the round
   arbiter's accept, which the next landing reads. The claims gate refuses an introduced finding with its switch at `clean` and only prints
-  it at `report` (`docs/process/RESEARCH_CLAIMS_CHECKED/`); one it only prints stops nothing here. A finding the gate calls pre-existing
+  it at `report` (`RESEARCH_CLAIMS_CHECKED`, the map project's); one it only prints stops nothing here. A finding the gate calls pre-existing
   is not the delta's and is never counted.
 - **`owed_unchecked_stops`**: with no check running, nothing is coming. Its cure is `make claims-triage` or `make claims-bundle
   OWED=1`, the agent dispatched on the bundle, and its reply recorded by `make claims-triaged` or `make claims-checked`.

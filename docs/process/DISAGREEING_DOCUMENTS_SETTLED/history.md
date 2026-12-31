@@ -27,3 +27,14 @@
   - `measurements/results/2026-12-25T07-32-00Z/` - the order is written on one page; the survey of 2026-12-24 lists 7 pairs of decisions
     that contradict each other and 11 that state one rule twice, all 18 still to be settled by 528 T92 and T93.
 - **Reopens**: 528 T93 finding a pair of decisions that this order cannot settle.
+
+## Twenty-two places where the rules disagreed or spoke of what is gone, from one read of all of them (2026-12-31, S3374, `wrong_one_corrected`)
+
+- **Weighed**: a further attempt after 528 T92 and T93, which settled the 18 pairs of the survey of 2026-12-24, not enough because other: rules changed
+  since then, and the change that made a text untrue mended its own rule and not the others that repeat it. **The cause**: one rule is said on several
+  cards, and nothing shows the author of a change the cards that repeat it.
+- **Taken**: each text brought to what the code does, read first, since the code is what a reader meets. The list is kept at
+  `specs/open/standalone-tasks/measurements/S3374-rules-read-together.md`. No rule asks anything new.
+- **Rejected**: a tool that compares two cards: whether two sentences contradict each other is a reading, and this one took one reader once.
+- **Rejected**: striking `STATIC_RUNS_PER_TASK.bare_closing_refused` with its target: its guard still enforces it, until S3375.
+- **Reopens**: another read of all the rules finding as many again.

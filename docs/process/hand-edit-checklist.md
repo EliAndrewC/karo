@@ -4,7 +4,8 @@
 <!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->
 Load this file when: fixing something by hand, with no builder and no plan section; the fix is filed on `staging` and promoted as any other,
 and being made by hand does not send it ahead of its turn. A fix of what stops promotion goes onto `develop` at once, by `make develop-fix`
-(`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`). A hand edit meets none of
+(`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`). In the coordinator's tree a write of code needs `COORDINATOR_EDIT_OK="<reason>"`
+(`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`). A hand edit meets none of
 the questions a task answers in its plan (`tooling-checklist.md`); these stand in
 their place. The GM asked for it on 2026-12-24
 (RN-260). Answer each in a line before the first edit; the fix is not filed without the answers.

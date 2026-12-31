@@ -8,7 +8,8 @@ No single measure is the aim: a choice names what must not get worse beside what
 - `tokens_above_time`: tokens weigh more than time, and both count.
 - `evidence_never_aim`: a figure is evidence for a judgment, read beside the others and beside what no figure shows, such as whether the maps
   look good. Throughput cannot be measured directly. Tasks closed or landed and lines of code are poor stand-ins for it: they may be looked at,
-  and are never what a choice aims at. A number may order a queue; the order is not judged by that number.
+  and are never what a choice aims at. The one exception is the trial of a setting, judged on the tasks landed an hour beside the figures that
+  must not get worse (`SETTING_CHANGED_WITHOUT_TASK.judged_by_kind`). A number may order a queue; the order is not judged by that number.
 
 Asked, not refused, so there is no escape: question 1 of `docs/process/question-lists/measurements.md`, question 7 of `speed-ups.md` and
 question 5 of `token-efficiency.md` there, and the form of a trial in `docs/process/audits/setting-trials.md`. A ranking has no list that asks

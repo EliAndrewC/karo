@@ -7,8 +7,7 @@ At a lane's fix-up:
 
 - `lint_fix_keeps_tests`: after a fix-up that answers lint or format reds alone, the tests, the coverage and the guard suites that
   passed beside the red stay passed.
-- `test_fix_keeps_untouched`: after one that answers a test, a coverage gap or a review's finding of an edge case, a redo, scope or
-  prose, they stay passed in the crates the fix does not touch.
+- `test_fix_keeps_untouched`: after one that answers a test or a coverage gap, they stay passed in the crates the fix does not touch.
 - `other_red_keeps_nothing`: a red of any other kind, a build's among them, keeps nothing by its kind.
 - `partial_rerun`: whatever the fix-up's commit cannot reach is not run again either, lint included and whatever the red. What the
   rules above keep stays kept: a lint fix's own crate keeps its tests, and after a build red only what is out of reach is kept. No

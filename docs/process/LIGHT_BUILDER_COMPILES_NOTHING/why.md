@@ -15,7 +15,7 @@ none. A builder kept to such work adds little load, but only while nothing can c
   - The report's step does as much whatever STATE says, since all it can give away is its own builder's light tree and task. A tick or a
     release may undo a task about to be briefed again, so those wait for a STATE that says the builder is done.
   - A deletion can only break what still uses the thing deleted. The builder's reason and a search make that unlikely, and promotion, which
-    compiles and tests everything, shows the rest: a red ejects the deletion and a builder mends it. Holding a Rust builder's tree for it
+    compiles and tests everything, shows the rest: a red is mended by one builder, who may take the deletion out. Holding a Rust builder's tree for it
     costs more. Without a reason nobody has said why it should be safe, so it goes to a builder that compiles.
   - The hand-in searches for a deleted file by its path from the root and, for a Rust file, its `mod` line. It leaves out comments and
     documents, which run nothing. It cannot see a file named by a relative path, a function's callers or a setting's readers: for those

@@ -29,6 +29,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",

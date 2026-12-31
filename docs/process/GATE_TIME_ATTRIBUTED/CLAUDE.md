@@ -8,7 +8,7 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `between_turns_apart`: from a session's `Stop` to its next prompt all time is a wait, never thinking: on work where a
   notification ends it or nothing has yet, on the GM where his prompt does within an hour, the GM away past an hour. A wait on work
   is booked, each second once, to the run in flight that held it.
-- `compile_by_crate`: a run's build phases, less their waits on a build slot, are its compile time, whatever the run, and the rest stays
+- `compile_by_crate`: a run's build phases, less their waits for a compiler place, are its compile time, whatever the run, and the rest stays
   its own piece. A build that runs on over several calls of its check is cut over them. `make task-time` lists each landed task's
   compiles with crates and seconds.
   `make builders-table` sets each task's compile requests beside the compiler runs they made.

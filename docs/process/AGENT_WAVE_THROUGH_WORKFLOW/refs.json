@@ -128,6 +128,7 @@
     ".tooling/logs/review-ledger/2026-12-102.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/append-system-prompt.md",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/CLAUDE.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/why.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -343,6 +344,10 @@
     {
       "file": "docs/instructions/append-system-prompt.md",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/CLAUDE.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
     },
     {
       "file": "docs/process/claims-index.json",

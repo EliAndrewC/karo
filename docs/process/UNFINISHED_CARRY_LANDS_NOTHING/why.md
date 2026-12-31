@@ -39,7 +39,7 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   the digest of the answers it judged, so one that the merged row no longer bears out counts as none given. A claim both sides answered takes the later answer safely: a row
   holds the fingerprints of the code and decision it was judged at, so one the merged tree moved past reads as owed.
 - `conflict_ruled_or_stopped`: a wrong merge of code is worse than a stop, so any other conflict stops even where a person could
-  merge it. Tasks built side by side meet most where both added lines at one place of the task list, and both are wanted. The
+  merge it. The
   code of `make carry` asks those rules alone (`rust/gate/crates/land_carry/src/carry/decided.rs`): it commits what they wrote, and nobody
   reads the merge first. A file of git's `union` merge is no conflict to git, and stops a pick only because the carry turns that driver
   off to merge the review ledger by its rows. The hand-in, the filing and the taking of main resolve more kinds, by the coordinating session's ruling

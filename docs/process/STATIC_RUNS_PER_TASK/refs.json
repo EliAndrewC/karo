@@ -83,6 +83,8 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history/01.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
@@ -230,6 +232,10 @@
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "STATIC_RUNS_PER_TASK.foreground_closing_refused"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",

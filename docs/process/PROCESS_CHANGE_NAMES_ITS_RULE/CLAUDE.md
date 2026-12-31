@@ -18,7 +18,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints each
   history entry to look at, by its heading and `Reopens` line or whole, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
-  cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
+  cite. The bundle of `rule-check` holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and
   all that its hand-in asks, the form of the trigger with it, and where to write: a command for the history's end, one for the trigger, the rule's lines on the card, and the form of an entry. A field
@@ -32,8 +32,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   they were asked. Where a reviewer reads the answers (`one_in_five_judged`), it also passes none that leave out an entry which `make rule-history`
   prints to read first: each is named by its task, or its date, as an earlier attempt or as another trouble. Of any other task it shows those
   entries and refuses nothing for them. The decision's other entries it shows beside its
-  dispatch, and those of any decision that name a file the work changes or touches. What is answered, the plan's
-  reviewer judges.
+  dispatch, and those of any decision that name a file the work changes or touches. What is answered,
+  `rule-check` judges (`rule_judged_apart`).
 - `every_case_counted`: a further attempt at a trouble counts every case of it, found by a search, in its third answer: ``every case: 12 found by
   `<the search>`, 9 mended, 3 filed as S7``, or `no case left: <why>`. `make decide` refuses it without, a small change's too. A hand fix is not asked.
 - `past_cases_counted`: a task whose field adds a rule or changes one is asked a seventh: how many past cases of the fault it would have caught, and
@@ -84,7 +84,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   record. Where Sonnet misses more than one in ten of the blocks that changed the work, the check goes back to Opus.
 - `one_in_five_judged`: one process change in five has its rule judged, by the setting `rule-judged-one-in` (5; 1 judges every one). A task is drawn
   where its number divides by it, the number it was first judged under where it was moved; a landed change by a digest of its subject, as it is
-  kept. The others answer the same questions, are refused without them, and wait for no verdict. One with a verdict already goes on by it. A speed-up's sum is judged whatever is drawn.
+  kept. The others answer the same questions, are refused without them, and wait for no verdict. One with a verdict already goes on by it. A speed-up's sum is judged whatever is drawn, but for a small one that changes no rule (`TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another`).
 - `judged_without_a_plan_review`: a process change that is drawn (`one_in_five_judged`) has its process rule judged alone, beside its plan review or where its procedure or
   wording-only line lets it skip one: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
   verdict is CLEAR. Of work that skips the review, it is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a

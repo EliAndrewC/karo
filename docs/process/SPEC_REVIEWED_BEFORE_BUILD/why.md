@@ -24,7 +24,7 @@ the work fell short with no instruction disobeyed. So the spec is judged before 
     asked for a verdict, and a range git cannot read is taken for an empty push and passes. Both are faults of the gate.
   - The escape is for a spec superseded before it was built that `unbuilt_exempt` does not reach, because it already has tasks. It is the whole
     gate's one escape, so what its reason must hold, and what the gate still records, is
-    `REVIEW_OWED_ON_OCCASION.escape_skips_refusal`'s.
+    `REVIEW_OWED_ON_OCCASION.escape_skips_refusal`'s (the map project's).
 - **`number_claim_passes`: a feature's number is claimed by pushing its new directory the moment the spec is written**, when no review
   can have happened. Refused that push, a session lost its number to another and had to renumber, sweeping 67 files, 51 of them
   wrongly.

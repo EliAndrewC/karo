@@ -173,6 +173,8 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
@@ -3146,6 +3148,10 @@
     {
       "file": ".claude/workflows/close-out.js",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     },
     {
       "file": "docs/process/procedures/close-out.md",

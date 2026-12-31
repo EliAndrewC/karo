@@ -11,7 +11,7 @@ Nothing inside a session can report that the session has stopped, so the watch s
   - Waiting on the GM is the registry's `waiting` status or an `AskUserQuestion` with no answer yet. A session that ended on a
     question in prose cannot be told from a stalled one, so it may be nudged; the nudge's words tell it what to answer.
   - A session with nothing unfinished has ended, not stalled. The tree is the one the session claimed, else the one it stands in.
-    The main checkout never counts, since no session works there. Whether `main` holds the HEAD is asked of the main checkout,
+    The main checkout never counts, since no session works there. Whether `staging` holds the HEAD is asked of the main checkout,
     because a tree's own copy of `main` is only as fresh as its last fetch.
   - The code departs from the rule here: it asks whether `staging` holds the HEAD, `develop` where there is no `staging`,
     and `main` only in a repository with neither. So a tree whose commits are on

@@ -8,7 +8,8 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
 alone:
 
 - `spec_and_plan_writes`: write of a `spec.md`, a `plan.md` or a part under `plan/`;
-- `code_writes`: write under `rust/` or `scripts/`;
+- `code_writes`: write under `rust/` or `scripts/`; the escape is for the mends a session may make by hand, of what stops promotion
+  (`EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it`) or a small one that answers `HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit`;
 - `carries`: `make carry`, or `git merge` or `git cherry-pick` of a revision, in the coordinator's tree; `--abort`,
   `--continue`, `--quit` and `--skip` pass; `git pull` and `git am` are no carry;
 - `other_writes`: write of any file but the kept ones;

@@ -68,7 +68,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   cause found or a mend waiting ends neither, only `develop` taking the work. No escape.
 - `mend_owed_till_passed`: a mend of a red promotion, whoever makes it, answers four questions in writing (`make promotion-mend`,
   `docs/process/question-lists/promotion-red.md`) and stands on the owed list, not fixed, until promotion's runner sees a batch that holds it
-  pass, or it is ejected. `make hand-fix` says so while promotion stands red. Nothing refuses a mend called fixed in words. No escape.
+  pass, or it is taken out. `make hand-fix` says so while promotion stands red. Nothing refuses a mend called fixed in words. No escape.
 - `slow_climb_told`: the watchdog also says when promotion's or validation's usual time has climbed: the median and the minutes a change
   carried, over the last day's green runs, both 1.5 times those of the week around a week before, and the median 2 minutes up (each a GUESS).
   Fuller runs alone are no climb. Said once in 7 days (GUESS), sooner where it climbs as far again. No escape.

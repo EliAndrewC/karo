@@ -245,11 +245,13 @@
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+    "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/CLAUDE.md",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/history.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
@@ -342,6 +344,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "S3373"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -1000,6 +1006,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
+    },
+    {
+      "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
       "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",

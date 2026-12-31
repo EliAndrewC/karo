@@ -5,7 +5,7 @@ No rule here refuses anything, so none has an escape.
 - `loop_outside_sessions`: any session's prompt starts one detached loop when none lives. It makes a pass over every live session
   each 5 minutes (`STALL_PERIOD`, a GUESS) and logs each action in `~/.claude/stall-watchdog/log`.
 - `stall_shape`: a session has stalled when it has been silent an hour (`STALL_AFTER`, the figure in the GM's request), is not
-  waiting on the GM, and has unfinished work in its working tree: uncommitted changes, a HEAD that `main` does not hold, or a
+  waiting on the GM, and has unfinished work in its working tree: uncommitted changes, a HEAD that `staging` does not hold (`main`, in a repository without it), or a
   live make.
 - `retry_wait_exempt`: a page-session queue's own session is no stall while the queue is in a current usage-limit retry wait.
 - `own_lane_wait_exempt`: a session whose own `make watchdog` or `make lane-wait` runs while a runner of the

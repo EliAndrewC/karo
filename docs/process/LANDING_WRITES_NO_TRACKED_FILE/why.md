@@ -26,4 +26,4 @@ conflicts were settled by hand. With one way in, main holds a record wherever it
 - `filed_claims_row_answers`: the landing asks the claims gate again after it files. Reading its own tree alone, it would refuse
   the carry it had just filed. A repository with no `staging` has nothing to read there.
   - A carry counts only while its task is open there, as in the landing's own tree: the open task is what holds the finding
-    (`RESEARCH_CLAIMS_CHECKED.carried_filed`), and once it is closed nothing does.
+    (`RESEARCH_CLAIMS_CHECKED.carried_filed`, the map project's), and once it is closed nothing does.

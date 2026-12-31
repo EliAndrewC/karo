@@ -1859,6 +1859,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
+      "rule": "BUILDER_TREES_FROM_POOL.freed_work_held_again"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },

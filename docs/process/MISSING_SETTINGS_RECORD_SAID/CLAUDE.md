@@ -17,4 +17,4 @@ own names (`names.toml`) and its lists of the programs it hands over.
 - `rule_kept_meanwhile`: a reader that must still answer takes the state that keeps its rule in force, and the port switch the state last
   committed. So the step-back stays on, research reads `open`, and `make switches` shows the claims switch at `clean`.
 
-No escape opens any other of these rules. A guard that refuses on a missing record keeps its own escape, as `RESEARCH_WAITS_ON_SWITCH` says of its.
+No escape opens any other of these rules. A guard that refuses on a missing record keeps its own escape, as `RESEARCH_WAITS_ON_SWITCH` (the map project's) says of its.

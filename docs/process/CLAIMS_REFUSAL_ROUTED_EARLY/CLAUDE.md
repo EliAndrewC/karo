@@ -15,7 +15,7 @@ A change the claims gate would refuse, with no wait to cure it, is stopped befor
 - `staged_hand_in_told`: a hand-in onto `staging` asks no claims gate. One that owes a check is taken, its
   builder told in a notice, and the session told at once by an `owed` line in the lane's log.
 - `hand_in_asks_too`: a hand-in that is not onto `staging`, of which there is none now, asks the landing's first pass. Of the claims it answers for
-  (`RESEARCH_CLAIMS_CHECKED.hand_in_own_claims`), an owed one with a
+  (`RESEARCH_CLAIMS_CHECKED.hand_in_own_claims`, the map project's), an owed one with a
   check in flight is left to the landing; any other claims refusal
   stops the hand-in.
 

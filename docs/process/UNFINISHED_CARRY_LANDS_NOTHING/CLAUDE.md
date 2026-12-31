@@ -11,11 +11,11 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   HEAD's in the index, and says so.
 - `carried_by_command`: a builder's commit reaches the tree that carries it by `make carry FROM=<worktree> [COMMIT=<sha>]`, never by
   a hand `git cherry-pick`.
-- `conflict_ruled_or_stopped`: `make carry` keeps both sides where each only added a `specs/open/features/*/tasks.md` list line,
-  and stops on any other conflict, printing the next command. Three kinds it settles by another rule: `archived_section_wins`,
+- `conflict_ruled_or_stopped`: `make carry` stops on a conflict,
+  printing the next command. Three kinds it settles by another rule: `archived_section_wins`,
   `keyed_files_by_key`, and the files `.gitattributes` gives git's `union` merge, whose two sides are both kept.
   A hand-in, a filing and the taking of main also resolve these, and stop on any other: a plan, by section; a task's line that one side
-  ticked or removed, over the other's edit of its open box; a feature's archive index and parts, and its `tasks-done.md` and
+  ticked or removed, over the other's edit of its open box; a feature's archive index and parts, and its
   `plan-done.md`, by section; dated sections both sides added to a `request.md`;
   the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; a decision's
   history, by entry, over its file and its rolled-over parts; findings both added to a page of `docs/process/audits/`; rows both added to a
@@ -44,5 +44,5 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan
   and the edit goes into its archive part; the merge does not stop for it.
 - `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/open/features/*/plan.md` by section, and
-  `tasks-done.md` and `plan-done.md` as a hand-in does. Where no rule covers a conflicted path, a closed feature's `tasks.md` among
+  `plan-done.md` as a hand-in does. Where no rule covers a conflicted path, a closed feature's `tasks.md` among
   them, the merge is not made.

@@ -17,7 +17,7 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
 - `wrap_up_band`: from the cap to 40,000 past it (`CEILING_TOKENS`, a GUESS) the stop point's steps, `make promotion-fix` among them, reads and
   a `cp` to `/tmp`, the handoff or the report pass, each recorded `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
 - `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`
-  dispatch at any context. Escape: `SPLIT_OK="<reason>"` in the prompt.
+  dispatch, two agents of the map project's, at any context. Escape: `SPLIT_OK="<reason>"` in the prompt.
 - `no_sub_agent`: a code builder (`STOP POINT` brief) may not fork or start a sub-agent other than a defined check of its tree (the
   plan review, a `message-check`); it does the work itself. Escape: `SPLIT_OK`, as above.
 - `resume_refused`: a `SendMessage` to a builder past the cap, or whose brief's task has landed or been ticked since its dispatch,

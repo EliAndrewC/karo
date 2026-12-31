@@ -168,6 +168,7 @@
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
@@ -2613,6 +2614,10 @@
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",

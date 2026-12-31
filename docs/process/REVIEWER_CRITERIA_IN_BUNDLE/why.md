@@ -14,5 +14,5 @@ own files, the criteria would need an agent for each decision.
     criterion named those agents.
   - **Where the code falls short**: they were never given them. Each of the 11 criteria declared by 2026-12-25 names an agent other than
     `spec-fidelity`, so none reaches its reviewer in a bundle (measured, `measurements/`). The first to name it,
-    `PROCESS_CHANGE_NAMES_ITS_RULE`'s, is in the plan review's bundle. Each `criteria.md` points instead to the place in the
+    `PROCESS_CHANGE_NAMES_ITS_RULE`'s, is in the bundle of `rule-check`. Each `criteria.md` points instead to the place in the
     agent's own file that already asks its question, and the agent judges by that.

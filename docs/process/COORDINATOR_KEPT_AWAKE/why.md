@@ -103,8 +103,8 @@ rule here is either one or a check that one runs. No one layer sees every case.
   library is known only where the run's output names it.
 - **`slow_run_answered`: a large change is a cause always at hand, so it gets given without a look.** So the answer is held to the count.
   Do instead: read the six figures `make slow-run` prints. Every bound here is a guess that the marks move, either way.
-- **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes are meant to outlast an ordinary red's
-  search and eject. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
+- **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes were meant to outlast an ordinary red's
+  search and eject, which promotion no longer makes. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
 - **`still_command_said`: a hung command keeps its agent waiting with nothing to say so.** Passed over are the `make` targets that wait by
   design, `WAITERS` in `watchdog/still.rs`. Why no other command is there is
   unexplained. The 20 minutes are meant to outlast a compile's wait for its turn, unmeasured. Do instead: run the kill the line gives, or

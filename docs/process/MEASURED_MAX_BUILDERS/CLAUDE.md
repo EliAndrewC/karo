@@ -16,7 +16,8 @@ The number of builders at once is a recorded setting, moved on what the machine 
   by the knob `step-up-builders` where that is not 0, less the steps whose cause still stands. Never under 2 (a GUESS) nor past the
   recorded count. The lines: `why.md`. The settings `other-cpu-cores` and `other-quiet-s` are the busy container's line and wait.
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
-  count kept filled. A tree the tasks already hold is handed back. An owed lane repair, a task that
+  count kept filled. A tree the tasks already hold is handed back, and so is one freed from them by hand
+  with work in it (`BUILDER_TREES_FROM_POOL.freed_work_held_again`). An owed lane repair, a task that
   builds its feature's open tooling fix, a close-out's fix round and the lane's runner's own brief pass it.
 - `idle_hold_uncounted`: a held tree whose builder has ended counts toward neither count until its task is briefed again. A run-list
   builder's keeps its place until the lane's runner has read the end, and one whose restart is under review unless the verdict is STOP
