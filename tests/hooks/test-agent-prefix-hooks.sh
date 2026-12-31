@@ -13,6 +13,8 @@ GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 FIX="$T/clone"; mkdir -p "$FIX"; git -C "$FIX" init -q 2>/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
+names_in_tests "$(dirname "${BASH_SOURCE[0]}")/../.." "$FIX" || exit 1  # the reviews' names, read where the guard is started
 NOW=1000000
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }

@@ -20,6 +20,8 @@ T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 unset CLONE_MAIN
 . "$HERE/layout-world.sh"; layout_world "$T" || exit 1
 FIX="$LW_COORD"; mkdir -p "$FIX/.claude/agents" "$FIX/.claude/workflows"
+source "$HERE/makefile.sh"  # names_in_tests
+names_in_tests "$HERE/../.." "$FIX" || exit 1  # the reviews' names, read where the guard is started
 for a in quote-check source-reader escalation-check; do printf -- '---\nname: %s\nmodel: opus\n---\nbody\n' "$a" > "$FIX/.claude/agents/$a.md"; done
 cp "$HERE/../../.claude/workflows/check-wave.js" "$FIX/.claude/workflows/"
 SEEN="$T/seen.jsonl"
