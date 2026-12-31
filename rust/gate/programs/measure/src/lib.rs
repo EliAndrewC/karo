@@ -10,7 +10,7 @@ use karo_gate_measure::measure::usage_log::report::{
 };
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed, recompiled};
-use karo_gate_split::{count, rename, taken};
+use karo_gate_split::{count, rename};
 use karo_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
@@ -67,7 +67,6 @@ pub fn arm(verb: &str) -> Option<Arm> {
             }
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),
-            Some((word, rest)) if word == "split-names" => taken::cli(rest),
             _ => measure::cli(a, &top()),
         },
         "preflight" => |a| preflight::cli(a),

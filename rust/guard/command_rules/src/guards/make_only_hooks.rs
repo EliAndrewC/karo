@@ -27,6 +27,7 @@ use karo_text::shape::{
 };
 use karo_tree_walk::tree::{uncommented, walk_scripts, Target, Walk, NOT_TEXT};
 
+mod by_hand;
 mod edits;
 mod foreign;
 mod own_build;
@@ -216,6 +217,11 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     let bare = strip_heredocs(cmd);
     if let Some(rule) = broken_run(cmd, &uncommented(&bare), &whys) {
         return rule;
+    }
+    if let Some(program) = by_hand::run(&strip_quotes(&uncommented(&bare)), here) {
+        if !waived(&whys, by_hand::RULE) {
+            return format!("{}:{program}", by_hand::RULE);
+        }
     }
     if !whys.is_empty() {
         return "guard-edit-ok".to_owned();
@@ -560,6 +566,9 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
                 "one call with {name}=\"<a> <b>\" (a quoted list), or one make call per value"
             ),
         );
+    }
+    if let Some(program) = verdict.strip_prefix("by-hand:") {
+        return refuse(by_hand::RULE, &by_hand::reason(program), by_hand::INSTEAD);
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused
     if let Some(answers) = own_build_refused(cmd, &start, &ctx.tree, &fire) {

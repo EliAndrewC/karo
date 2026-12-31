@@ -90,6 +90,27 @@ fn the_files_of_the_commit_are_formatted_once_and_the_hook_is_skipped() {
     assert!(!said.stdout.contains("format on"), "{}", said.stdout);
 }
 
+// Would catch the code of a project in another language handed in with no format, or a document given to it.
+// Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
+#[test]
+fn another_language_s_code_is_formatted_by_the_same_program() {
+    let (_dir, root, tree, log) = world("hand-in-format-snakes");
+    let snakes = "[package]\nmarker = \"pyproject.toml\"\n[kinds]\ncode = [\".py\"]\nother = [\".toml\"]\n[commands]\ntest = \"tools/test\"\n";
+    commit(
+        &root,
+        "a shop",
+        &[
+            (karo_project::build::FILE, snakes),
+            ("shop/pyproject.toml", ""),
+        ],
+    );
+    at_head(&tree);
+    put(&tree, "shop/till.py", "x  = 1\n");
+    put(&tree, "docs/a.md", "a\n");
+    landed(&handed(&tree, &clear));
+    assert_eq!(asked(&log), ["1 rust format --file shop/till.py"]);
+}
+
 // Would catch a message no mend reaches let through to the landing, or a refusal that does not say what to mend.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]

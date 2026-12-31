@@ -1,10 +1,13 @@
-// The one format of a task's code, at its hand-in: the Rust files about to be committed go through `make format FILE=`'s own program,
+// The one format of a task's code, at its hand-in: the files of code about to be committed go through `make format FILE=`'s own program, which
+// runs the project's `format-files` where its `build.toml` is of another language (`rust/gate/crates/rustc/src/rustc/listed.rs`). Rust's own
+// is the case below:
 // which mends an assert's message as well (`rust/gate/crates/rustc/src/rustc/fmtfile.rs`). The commit then skips the formatting hook, which
 // would run a second rustfmt over each.
 
 use std::path::Path;
 
 use karo_gate_core::Reply;
+use karo_project::build::{Build, Kind};
 
 use super::super::unfinished::lines;
 use super::super::Land;
@@ -33,9 +36,20 @@ fn owned(tree: &Path, file: &str) -> bool {
     manifests.any(|m| std::fs::read_to_string(m).is_ok_and(|t| t.contains("[package]")))
 }
 
+// The files of `staged` that the format takes: Rust that a crate owns, or in a project of another language what its settings call code.
+fn taken(tree: &Path, mut staged: Vec<String>) -> Vec<String> {
+    match Build::found(tree) {
+        Ok(Some(build)) if !build.ours("test") => {
+            staged.retain(|f| build.kind(f) == Some(Kind::Code));
+        }
+        _ => staged.retain(|f| f.ends_with(".rs") && owned(tree, f)),
+    }
+    staged
+}
+
 // What the format did.
 pub(super) struct Format {
-    // whether every Rust file of the commit is formatted, so that the hook need not run
+    // whether every file of code in the commit is formatted, so that the hook need not run
     pub(super) whole: bool,
     // what it says of the messages it mended, "" where it mended none
     pub(super) mended: String,
@@ -43,7 +57,7 @@ pub(super) struct Format {
 
 // PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
 // PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
-// The staged Rust files formatted, their asserts' messages mended, and staged again. `Err` is the refusal where a file does not parse or
+// The staged files of code formatted, their asserts' messages mended, and staged again. `Err` is the refusal where a file does not parse or
 // holds a message no mend reaches: the landing's coverage would refuse it, with every other task of the batch waiting. Where the program
 // cannot answer (a tree with no launcher or no build), the hook formats, as at any other commit.
 pub(super) fn format(hand: &Hand) -> Result<Result<Format, Reply>, String> {
@@ -55,9 +69,8 @@ pub(super) fn format(hand: &Hand) -> Result<Result<Format, Reply>, String> {
         return Ok(Ok(done));
     }
     let diff = ["diff", "--cached", "--name-only", "--no-renames"];
-    let ours = [&diff[..], &["--diff-filter=ACMR", "HEAD", "--", "*.rs"]].concat();
-    let mut files = lines(&must(&hand.tree, &ours)?);
-    files.retain(|f| owned(&hand.tree, f));
+    let ours = [&diff[..], &["--diff-filter=ACMR", "HEAD", "--"]].concat();
+    let files = taken(&hand.tree, lines(&must(&hand.tree, &ours)?));
     if files.is_empty() {
         return Ok(Ok(done));
     }

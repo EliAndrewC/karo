@@ -82,7 +82,7 @@ const ASKED: [(&[&str], &str); 26] = [
         "counting the programs that the tests start",
     ),
     (
-        &["split-count", "split-names"],
+        &["split-count"],
         "counting which files a split of the project would move",
     ),
     (

@@ -76,6 +76,11 @@ fn word(args: &[String]) -> Word {
     }
 }
 
+// Whether the checks beside the run `args` ask for, where it names any, let it go on.
+pub(super) fn leave(args: &[String]) -> bool {
+    word(args) != Word::Stop
+}
+
 // The words of a crate's compile alone (`check`).
 pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 

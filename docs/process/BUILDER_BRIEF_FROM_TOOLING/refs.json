@@ -90,6 +90,10 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.notes_named"
     },
@@ -267,6 +271,7 @@
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
     "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
     "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_fit.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
@@ -3649,6 +3654,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/built.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",

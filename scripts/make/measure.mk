@@ -221,9 +221,6 @@ split-rename:  ## [project] the move's renaming (F532.T38): this repository's ow
 	  cd "$(INTO)" && ( cd rust && cargo metadata --offline --format-version 1 >/dev/null && cargo fmt --all ) && \
 	  git diff --name-only --diff-filter=M | git check-attr --stdin merge | sed -n 's/: merge: keyed$$//p' | grep -v '^rust/Cargo\.lock$$' | \
 	  while read -r f; do "$$gate" land --merge-keyed "$$f" "$$f" "$$f" "$$f" || exit 1; done && git add -A .
-split-names:   ## [project] the overhaul's script (F532.T48): the project's names taken out of the tools' Rust code in the tree INTO=, refused where it holds a change not committed, each made a call that reads it from .settings/project/names.toml, by the list .settings/split/renames.toml; the lock file and the format follow, and nothing is staged. Printed by package: the lines changed and the names left, then why each was left, with one example, or all with EACH=1. PACKAGES= takes some packages' folders alone   INTO=<tree> [PACKAGES="<folder> ..."] [EACH=1]
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure split-names "$(INTO)" $(if $(EACH),each,) $(PACKAGES) && \
-	  cd "$(INTO)/rust" && cargo metadata --offline --format-version 1 >/dev/null && cargo fmt --all
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313, started in one run of the last three days, and their mean seconds at promotion
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace starts

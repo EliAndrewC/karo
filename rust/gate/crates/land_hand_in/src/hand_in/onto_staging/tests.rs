@@ -85,7 +85,7 @@ fn markers_left_in_a_resolution_stop_it_and_a_makefile_holding_them_is_rerun_by_
     put(&tree, "Makefile", "all:\n\t@echo both\n");
     let said = brought(&tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(&said.stdout, "it changes no Rust crate");
+    has(&said.stdout, "it changes no package");
 }
 
 #[test]

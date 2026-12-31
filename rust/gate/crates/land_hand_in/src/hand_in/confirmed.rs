@@ -30,6 +30,7 @@ use std::path::{Path, PathBuf};
 use karo_gate_comments::comment_form::only::more_than;
 use karo_gate_task_tree::builder_tree::GREENS;
 use karo_os::kept_build::LAUNCHER;
+use karo_project::build::Build;
 
 use super::super::unfinished::{git_dir, lines};
 use super::{crates_of, io, kept_work, must, Hand};
@@ -73,16 +74,19 @@ fn greens(tree: &Path) -> Result<Vec<Green>, String> {
         Some(Green {
             tree: words.next()?.to_owned(),
             quick: !line.contains(TESTS),
-            crates: words.filter(|w| *w != TESTS).map(named).collect(),
+            crates: words
+                .filter(|w| *w != TESTS)
+                .map(|w| named(tree, w))
+                .collect(),
         })
     };
     Ok(text.lines().rev().filter_map(green).collect())
 }
 
-// A crate as `CRATE=` may name it, from the root or from `rust/`, as its directory from the root.
-fn named(word: &str) -> String {
+// A package as `CRATE=` may name it, from the root or a crate from `rust/`, as its directory from the root.
+fn named(tree: &Path, word: &str) -> String {
     let word = word.trim_end_matches('/');
-    if word == "rust" || word.starts_with("rust/") {
+    if word.starts_with("rust/") || tree.join(word).is_dir() {
         word.to_owned()
     } else {
         format!("rust/{word}")
@@ -142,8 +146,9 @@ fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<Str
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
 // Why the code `changed` may not go in whatever greens stand: nothing tests a file of a kind the project does not know, or code in no package.
 fn unknown(tree: &Path, changed: &[String]) -> Option<String> {
-    // the greens are of cargo's tests, so of Rust alone
-    let tested = |p: &str| p.ends_with(".rs") && !crates_of(tree, std::iter::once(p)).is_empty();
+    // with no file to read, all but a document is refused whatever this says
+    let build = Build::at(tree).ok();
+    let tested = |p: &str| build.as_ref().is_some_and(|b| b.tests_code(tree, p));
     let why = karo_project::build::refused(tree, changed.iter().map(String::as_str), tested)?;
     Some(format!(
         "hand-in: refused - nothing done: {why}; then this again\n"

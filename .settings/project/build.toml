@@ -33,8 +33,13 @@ tests = ["tests/", "tests.rs", "_tests.rs"]
 # what opens a comment
 comment = "//"
 
-# `<step> = "<program and its words>"`, run at the tree's top, the packages it is to take given after its words. A step may be left
-# out. Each ends with its answer in the one form of `rust/guard/shared/project/src/answer.rs`.
+# `<step> = "<program and its words>"`, run at the tree's top, the packages it is to take given after its words. The make commands
+# start them (`rust/gate/crates/rustc/src/rustc/listed.rs`), or do the work themselves where the runner of Rust's checks is named, as here. A step may be
+# left out: it is then said as not run, but for `test`, without which no code goes in. Each ends with its answer in the one form of
+# `rust/guard/shared/project/src/answer.rs`.
+# Two more a project of another language may want, and this one does not: `format-files`, the format that writes, given files or folders in
+# place of packages, which the hand-in runs and which owes no answer; and a table `[by-hand]`, `refused = ["pytest"]`, the programs nobody
+# starts by hand, since a make command runs them. `cargo` and `rustfmt` are refused in any project.
 [commands]
 format = "scripts/gates/karo-gate.sh rust format --check"
 test = "scripts/gates/karo-gate.sh rust test"

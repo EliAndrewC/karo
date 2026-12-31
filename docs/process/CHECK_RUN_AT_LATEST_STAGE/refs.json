@@ -78,6 +78,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/listed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/untested.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
@@ -192,6 +196,8 @@
     "rust/gate/crates/rustc/src/rustc/changed.rs",
     "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/comments.rs",
+    "rust/gate/crates/rustc/src/rustc/listed.rs",
+    "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -1344,6 +1350,26 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/changed.rs",

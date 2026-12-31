@@ -1,5 +1,5 @@
-// A Rust file read closely enough to change it: its tokens with the bracket each stands in, the constants it declares, which of it is
-// tests, and what a string stands in, on which it hangs whether a call can stand in its place.
+// A Rust file's tokens with the bracket each stands in and which of them are tests, and whether a string is one that something is compared
+// with or looked for by, by which the count tells a name that acts from a message.
 
 use std::sync::LazyLock;
 
@@ -21,48 +21,15 @@ pub struct Token<'t> {
     pub test: bool,
 }
 
-// A constant or a static: the places of its tokens.
-#[derive(Debug, Clone)]
-pub struct Const {
-    pub word: usize,
-    pub name: usize,
-    // the type is after the `:`, the value after the `=`, which `end`, the `;`, ends
-    pub equals: usize,
-    pub end: usize,
-    // the function's or block's opening bracket where it is no module's own
-    pub local: Option<usize>,
-    // its value is made when it is first asked for
-    pub late: bool,
-    // one of a type or a trait
-    pub of_type: bool,
-}
-
 pub struct Code<'t> {
-    pub text: &'t str,
     pub tokens: Vec<Token<'t>>,
     // the closing bracket of each opening one
     closed: Vec<usize>,
-    pub consts: Vec<Const>,
     // where each line begins
     lines: Vec<usize>,
 }
 
-// What a string or a constant stands in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Seat {
-    // a call can stand in its place
-    Value,
-    // it is a macro's text with `{}` in it; the macro's closing bracket
-    Format(usize),
-    // it is in the value of the constant so numbered, fixed when the code is compiled
-    Const(usize),
-    // nothing can stand there but what is written out, and why
-    Fixed(&'static str),
-}
-
-pub const PATTERN: &str = "in a pattern that a value is matched with";
-const COMPILED: &str = "read when the code is compiled";
-
+// The macros that read their text when the code is compiled.
 const EARLY: &[&str] = &[
     "concat",
     "env",
@@ -138,17 +105,14 @@ impl<'t> Code<'t> {
             }
         }
         let mut out = Self {
-            text,
             tokens,
             closed,
-            consts: Vec::new(),
             lines: text
                 .split_inclusive('\n')
                 .scan(0, |at, l| Some(std::mem::replace(at, *at + l.len())))
                 .collect(),
         };
         out.tests();
-        out.constants();
         out
     }
 
@@ -201,80 +165,6 @@ impl<'t> Code<'t> {
         self.tokens.len() - 1
     }
 
-    // The modules written out in the file that the token at `at` stands in, outermost first.
-    #[must_use]
-    pub fn inside(&self, at: usize) -> Vec<String> {
-        let mut out = Vec::new();
-        let mut within = self.tokens[at].within;
-        while let Some(open) = within {
-            if self.said(open) == "{" && open >= 2 && self.said(open - 2) == "mod" {
-                out.insert(0, self.said(open - 1).to_owned());
-            }
-            within = self.tokens[open].within;
-        }
-        out
-    }
-
-    // The first word of what a `{` opens: `impl`, `fn`, `mod`.
-    fn opened_by(&self, open: usize) -> &'t str {
-        let mut first = "";
-        for at in (0..open).rev() {
-            if self.tokens[at].within != self.tokens[open].within {
-                continue;
-            }
-            match self.said(at) {
-                ";" | "}" | "{" | "," | "=>" | "=" => break,
-                word @ ("impl" | "trait" | "fn" | "mod" | "struct" | "match" | "macro_rules") => {
-                    first = word;
-                }
-                _ => {}
-            }
-        }
-        first
-    }
-
-    fn constants(&mut self) {
-        for at in 0..self.tokens.len() {
-            if !["const", "static"].contains(&self.said(at))
-                || ["<", ",", "*"].contains(&self.before(at))
-            {
-                continue;
-            }
-            let name = at + 1;
-            if self.said(name + 1) != ":" {
-                continue;
-            }
-            let own = self.tokens[at].within;
-            let next = |from: usize, what: &str| {
-                (from..self.tokens.len())
-                    .find(|i| self.said(*i) == what && self.tokens[*i].within == own)
-            };
-            let Some(end) = next(name, ";") else { continue };
-            let Some(equals) = next(name, "=").filter(|e| *e < end) else {
-                continue;
-            };
-            let opener = own.map(|open| self.opened_by(open));
-            let late =
-                |t: &Token| ["LazyLock", "LazyCell", "OnceLock", "Lazy", "Kept"].contains(&t.text);
-            self.consts.push(Const {
-                word: at,
-                name,
-                equals,
-                end,
-                local: own.filter(|_| opener != Some("mod")),
-                late: self.tokens[name..end].iter().any(late),
-                of_type: matches!(opener, Some("impl" | "trait")),
-            });
-        }
-    }
-
-    // The constant, by its number, in whose value the token at `at` stands, none for one made when it is asked for.
-    fn in_const(&self, at: usize) -> Option<usize> {
-        let mut found = self.consts.iter().enumerate();
-        let own = found.find(|(_, c)| c.equals < at && at < c.end);
-        own.filter(|(_, c)| !c.late).map(|(n, _)| n)
-    }
-
     // The macro whose bracket `open` is, where it is one's.
     fn macro_of(&self, open: usize) -> Option<&'t str> {
         (open >= 2 && self.said(open - 1) == "!").then(|| self.said(open - 2))
@@ -287,67 +177,31 @@ impl<'t> Code<'t> {
             .count()
     }
 
-    // What the token at `at`, a string or a constant's name whose path begins at `first`, stands in.
-    #[must_use]
-    pub fn seat(&self, first: usize, at: usize) -> Seat {
-        if is_string(self.said(at)) && self.said(at + 1) == ":" {
-            return Seat::Fixed("a field's name in `json!`");
+    // Whether the string at `at` stands in a pattern that a value is matched with.
+    fn in_pattern(&self, at: usize) -> bool {
+        // a field's name in `json!`
+        if self.said(at + 1) == ":" {
+            return false;
         }
-        let (mut from, mut to) = (first, at);
+        let (mut from, mut to) = (at, at);
         let mut within = self.tokens[at].within;
-        let mut value = Seat::Value;
         loop {
             if self.matched(from, to) {
-                return Seat::Fixed(PATTERN);
+                return true;
             }
-            let Some(open) = within else { break };
+            let Some(open) = within else { return false };
             let end = self.closed[open];
             match (self.said(open), self.macro_of(open)) {
                 // `#![..]` reads as a macro called `#`
-                ("[", name) if name == Some("#") || self.before(open) == "#" => {
-                    return Seat::Fixed("in an attribute");
-                }
-                (_, Some(name)) if EARLY.contains(&name) => return Seat::Fixed(COMPILED),
-                (_, Some("matches")) if self.commas(open, at) > 0 => return Seat::Fixed(PATTERN),
-                (_, Some(name)) if from == at && is_string(self.said(at)) => {
-                    let place = match name {
-                        "format" | "print" | "println" | "eprint" | "eprintln" | "panic"
-                        | "unreachable" | "todo" | "format_args" => 0,
-                        "write" | "writeln" | "assert" | "debug_assert" => 1,
-                        "assert_eq" | "assert_ne" | "debug_assert_eq" => 2,
-                        _ => usize::MAX,
-                    };
-                    if self.commas(open, at) == place {
-                        value = Seat::Format(end);
-                    }
-                }
-                ("{", _) => {
-                    if self.said(end + 1) == "=>" {
-                        return Seat::Fixed(PATTERN);
-                    }
-                    let mut body = Some(open);
-                    while let Some(open) = body {
-                        let is_const = |t: &Token| t.text == "const";
-                        let start = (0..open)
-                            .rev()
-                            .take_while(|b| ![";", "}", "{"].contains(&self.said(*b)));
-                        if self.opened_by(open) == "fn"
-                            && start.map(|b| self.tokens[b]).any(|t| is_const(&t))
-                        {
-                            return Seat::Fixed(
-                                "in a `const fn`, which runs when the code is compiled",
-                            );
-                        }
-                        body = self.tokens[open].within;
-                    }
-                    break;
-                }
+                ("[", name) if name == Some("#") || self.before(open) == "#" => return false,
+                (_, Some(name)) if EARLY.contains(&name) => return false,
+                (_, Some("matches")) if self.commas(open, at) > 0 => return true,
+                ("{", _) => return self.said(end + 1) == "=>",
                 _ => {}
             }
             (from, to) = (open, end);
             within = self.tokens[open].within;
         }
-        self.in_const(at).map_or(value, Seat::Const)
     }
 
     // Whether what stands from `from` to `to` is matched with a value: an arm's or a `let`'s own pattern.
@@ -377,7 +231,7 @@ impl<'t> Code<'t> {
         let equals = |sign: usize| {
             self.said(sign) == "==" || (self.said(sign - 1) == "!" && self.said(sign) == "=")
         };
-        if self.seat(at, at) == Seat::Fixed(PATTERN) || self.said(at + 1) == "==" {
+        if self.in_pattern(at) || self.said(at + 1) == "==" {
             return true;
         }
         if at > 1 && equals(at - 1) || self.said(at + 1) == "!" && self.said(at + 2) == "=" {

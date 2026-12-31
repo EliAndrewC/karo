@@ -52,6 +52,9 @@ line = "[package]"
 [kinds]
 code = [".rs"]
 other = ["docs/", "specs/", ".md", ".json", ".toml", ".tsv", ".txt", ".lock", ".sh", "Makefile"]
+
+[commands]
+test = "scripts/gates/karo-gate.sh rust test"
 "#;
 
 thread_local! {

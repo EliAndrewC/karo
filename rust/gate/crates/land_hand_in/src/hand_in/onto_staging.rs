@@ -22,6 +22,7 @@ use karo_gate_core::Reply;
 use karo_gate_task_brief::builder_done::Found;
 use karo_gate_task_tree::builder_tree::{lock, task_branch};
 use karo_hooks::guards::conflict_marker_hooks::has_conflict;
+use karo_project::build::{Build, Package};
 use karo_text::builder_pool;
 
 use super::super::branches::short;
@@ -95,7 +96,7 @@ pub fn left(hand: &Hand) -> Result<Reply, String> {
     remember(hand)?;
     let on = recorded(hand)?;
     let check = if crates.is_empty() {
-        "it changes no Rust crate".to_owned()
+        "it changes no package".to_owned()
     } else {
         format!("check it there: make builder-checks CRATE=\"{}\" (a crate staging split or renamed leaves code naming the old one with no conflict)", crates.join(" "))
     };
@@ -135,19 +136,17 @@ fn told(stdout: String) -> Reply {
     }
 }
 
-// The nearest package above each of `paths` in `tree`, once each, in their order.
+// The nearest package above each of `paths` in `tree`, once each, in their order: a package as the project's `build.toml` marks one, or as
+// cargo does where the tree has none that can be read.
 pub fn crates_of<'a>(tree: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<String> {
-    let mut crates: Vec<String> = Vec::new();
-    let package = |dir: &&Path| {
-        std::fs::read_to_string(tree.join(dir).join("Cargo.toml"))
-            .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
+    let marks = match Build::found(tree) {
+        Ok(Some(build)) => build.package,
+        _ => Package::cargo(),
     };
-    for path in paths {
-        if let Some(dir) = Path::new(path).ancestors().skip(1).find(package) {
-            let name = dir.to_string_lossy().into_owned();
-            if !crates.contains(&name) {
-                crates.push(name);
-            }
+    let mut crates: Vec<String> = Vec::new();
+    for name in paths.filter_map(|p| marks.above(tree, p)) {
+        if !crates.contains(&name) {
+            crates.push(name);
         }
     }
     crates

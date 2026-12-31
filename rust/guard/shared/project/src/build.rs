@@ -18,8 +18,10 @@ use super::listed::{self, Listed};
 pub const FILE: &str = ".settings/project/build.toml";
 
 // The steps a project may list a command for.
-pub const STEPS: [&str; 7] = [
+pub const STEPS: [&str; 8] = [
     "format",
+    // the format that writes, given files in place of packages: the hand-in's
+    "format-files",
     "test",
     "test-changed",
     "lint",
@@ -27,6 +29,10 @@ pub const STEPS: [&str; 7] = [
     "compile",
     "coverage",
 ];
+
+// How a command opens that is the tools' own runner of Rust's checks: the program a make command starts for each step, which runs any other
+// project's listed command in its own place.
+pub const RUNNER: &str = "scripts/gates/karo-gate.sh rust ";
 
 // What marks a package, the piece that is tested by itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -38,6 +44,37 @@ pub struct Package {
     pub given: String,
     // the files every package hangs on
     pub shared: Vec<String>,
+}
+
+impl Package {
+    // cargo's, for a tree that has no such file: a scratch copy, or one older than it.
+    #[must_use]
+    pub fn cargo() -> Self {
+        Self {
+            marker: "Cargo.toml".to_owned(),
+            line: "[package]".to_owned(),
+            given: String::new(),
+            shared: Vec::new(),
+        }
+    }
+
+    // Whether `dir`, from the top of the tree at `root`, is a package: it holds the marker, and that the line it must hold.
+    #[must_use]
+    pub fn is(&self, root: &Path, dir: &str) -> bool {
+        std::fs::read_to_string(root.join(dir).join(&self.marker))
+            .is_ok_and(|m| self.line.is_empty() || m.lines().any(|l| l.trim() == self.line))
+    }
+
+    // The nearest package above `path`, `.` for the tree's top; none where it stands in none.
+    #[must_use]
+    pub fn above(&self, root: &Path, path: &str) -> Option<String> {
+        let above = Path::new(path).ancestors().skip(1);
+        let mut above = above.map(|d| match d.to_string_lossy() {
+            top if top.is_empty() => ".".to_owned(),
+            dir => dir.into_owned(),
+        });
+        above.find(|d| self.is(root, d))
+    }
 }
 
 // What the file says.
@@ -52,6 +89,8 @@ pub struct Build {
     // what opens a comment
     pub comment: String,
     pub commands: Vec<Listed>,
+    // the programs a builder may not start by hand, since a make command runs them
+    pub by_hand: Vec<String>,
 }
 
 // What a file is to the project.
@@ -114,13 +153,14 @@ impl Build {
     // What is wrong with it: a key it does not know, a value of another form, no code or no package's marker named, a kind on both lists.
     pub fn read(text: &str, top: &Path) -> Result<Self, String> {
         let file: Map<String, Value> = basic_toml::from_str(text).map_err(|e| e.to_string())?;
-        let known = ["package", "kinds", "commands"];
+        let known = ["package", "kinds", "commands", "by-hand"];
         if let Some(name) = file.keys().find(|k| !known.contains(&k.as_str())) {
             return Err(format!("`{name}` is none of {}", known.join(", ")));
         }
         let package = table(&file, "package", &["marker", "line", "given", "shared"])?;
         let kinds = table(&file, "kinds", &["code", "other", "tests", "comment"])?;
         let listed = table(&file, "commands", &STEPS)?;
+        let by_hand = table(&file, "by-hand", &["refused"])?;
         let command = |(name, value): (&String, &Value)| {
             let command = value.as_str().filter(|c| !c.trim().is_empty());
             Ok(Listed {
@@ -144,6 +184,7 @@ impl Build {
             tests: words(&kinds, "tests")?,
             comment: word(&kinds, "comment")?,
             commands: listed.iter().map(command).collect::<Result<_, String>>()?,
+            by_hand: words(&by_hand, "refused")?,
         };
         if build.code.is_empty() || build.package.marker.is_empty() {
             return Err("it names no `code` in [kinds], or no `marker` in [package]".to_owned());
@@ -159,14 +200,47 @@ impl Build {
     // # Errors
     // The file is broken or cannot be read, or no tree of the project has it.
     pub fn at(root: &Path) -> Result<Self, String> {
-        let Some((top, text)) = listed::kept(root, FILE)? else {
-            return Err(format!(
+        Self::found(root)?.ok_or_else(|| {
+            format!(
                 "{} is missing, which says what of the project is code and how it is tested: write it in the form of karo's own, or take develop into the tree where develop has it",
                 root.join(FILE).display()
-            ));
+            )
+        })
+    }
+
+    // [`Build::at`], none where no tree of the project has the file: for a caller that goes on as karo's own project does.
+    //
+    // # Errors
+    // The file is broken or cannot be read.
+    pub fn found(root: &Path) -> Result<Option<Self>, String> {
+        let Some((top, text)) = listed::kept(root, FILE)? else {
+            return Ok(None);
         };
         Self::read(&text, &top)
+            .map(Some)
             .map_err(|why| format!("{} cannot be read: {why}", top.join(FILE).display()))
+    }
+
+    // The command the project lists for `step`; none where it lists none.
+    #[must_use]
+    pub fn command(&self, step: &str) -> Option<&Listed> {
+        self.commands.iter().find(|c| c.name == step)
+    }
+
+    // Whether the command for `step` is the tools' own runner of Rust's checks ([`RUNNER`]).
+    #[must_use]
+    pub fn ours(&self, step: &str) -> bool {
+        let runs = |c: &Listed| c.command.starts_with(RUNNER);
+        self.command(step).is_some_and(runs)
+    }
+
+    // Whether the project's `test` command tests the code `path`: it stands in a package, and is Rust where the command is the tools' own
+    // runner, which runs cargo's tests alone.
+    #[must_use]
+    pub fn tests_code(&self, root: &Path, path: &str) -> bool {
+        self.command("test").is_some()
+            && (!self.ours("test") || fits(".rs", path))
+            && self.package.above(root, path).is_some()
     }
 
     // What `path`, from the tree's top, is; none where no line knows it. A folder of `other` comes before an ending of `code`.

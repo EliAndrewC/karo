@@ -11,17 +11,18 @@ pub mod modules;
 pub mod paths;
 pub mod place;
 pub mod single;
+pub mod strings;
 pub mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::sides::{Lists, Matter, Side, DECISIONS, DIR};
 use crate::source::Source;
-use crate::taken::code::Code;
 use modules::Modules;
 use paths::Paths;
 use place::{Line, Place, Places};
 use single::Single;
+use strings::Code;
 use words::Words;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

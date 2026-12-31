@@ -429,6 +429,9 @@ fn block(
         let _ = writeln!(out, "{}", repair_line(r, tree));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
+    if a.kind != "measurement" {
+        out.push_str(&checks_line::listed(tree));
+    }
     // a measurement starts from the measure subcommands and the earlier records' scripts for its question
     out.push_str(tools);
     // The SHAPE line is the criterion a builder picks its work's shape by, not a rule: without it a builder may run its checks

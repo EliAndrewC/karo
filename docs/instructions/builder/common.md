@@ -65,6 +65,8 @@ A LANDING YOUR WORK WAITS ON that `develop` does not hold is never waited out or
   The full gate runs once over the batch, in the lane's tree. AIM AT 100% COVERAGE AND NEVER RUN IT (489 T69, the GM 2026-12-18): every
   line you add driven by a test you wrote; the landing tier alone measures it, and a brief that wants it run says so.
 <!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->
+- A PROJECT IN ANOTHER LANGUAGE has the same make commands: each runs what its `.settings/project/build.toml` lists for the step, over whole packages
+  (`CRATE=` a package's folder, no `ONLY=`). Your brief then names its checks. What these pages say of Rust, cargo and crates is not for its code.
 - A process decision's `refs.json` is written by `make builder-checks` and the hand-in, never by you (516 T19).
 <!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->
 <!-- PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted -->

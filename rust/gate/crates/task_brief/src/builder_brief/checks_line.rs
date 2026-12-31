@@ -2,6 +2,9 @@
 // a red suite's repair its run, a fix's coverage-repair note - and the waits for a long run or a plan review, of which a fix-up's own CHECKS line takes one for a
 // long run.
 
+use std::path::Path;
+
+use karo_project::build::{Build, FILE};
 use karo_queue::builder_queue::repairs::Repair;
 
 // The wait for a check `scripts/gates/last-run.sh` keeps, in a brief with no plan review.
@@ -68,4 +71,52 @@ pub(super) fn first_tier(
     };
     let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"`{suite}{landing}{repair}.{first_wait}");
     (first_tier, wait)
+}
+
+// The line that names the checks of a project in another language than the tools', in the tree `tree`: what the make commands above run there.
+// Empty in one whose tests are the tools' own runner's, or that has no such file that can be read. Its words are few, for the block's cap: that
+// a step left out is not run, and which rules are Rust's alone, `common.md` and the commands say.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short
+pub(super) fn listed(tree: &Path) -> String {
+    let Some(build) = Build::found(tree).ok().flatten() else {
+        return String::new();
+    };
+    if build.ours("test") {
+        return String::new();
+    }
+    let steps = ["test", "lint", "coverage"].into_iter();
+    let named = steps.filter_map(|s| Some(format!("{s} `{}`", build.command(s)?.command)));
+    let named: Vec<String> = named.collect();
+    let marker = &build.package.marker;
+    format!(
+        "What they run here ({FILE}; `CRATE`: a folder with a {marker}): {}.\n",
+        named.join(", ")
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use karo_os::tempdir::TempDir;
+    use karo_project::{build::FILE, testkit::BUILD};
+
+    use super::listed;
+
+    // Catches a builder of another language's project not told what its checks run, and a line in karo's own briefs, which have no room for it.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
+    #[test]
+    fn a_project_in_another_language_has_its_checks_named_in_few_words() {
+        let dir = TempDir::new("checks-line");
+        assert_eq!(listed(dir.path()), "");
+        let file = dir.path().join(FILE);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, BUILD).unwrap();
+        assert_eq!(listed(dir.path()), "");
+        let snakes = "[package]\nmarker = \"pyproject.toml\"\n[kinds]\ncode = [\".py\"]\n[commands]\ntest = \"tools/test -q\"\nlint = \"tools/lint\"\n";
+        std::fs::write(&file, snakes).unwrap();
+        let said = listed(dir.path());
+        assert!(said.ends_with(
+            "a folder with a pyproject.toml): test `tools/test -q`, lint `tools/lint`.\n"
+        ));
+        assert!(said.len() < 160, "{said}");
+    }
 }

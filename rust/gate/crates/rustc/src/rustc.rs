@@ -43,6 +43,7 @@ mod laid_over;
 mod left;
 mod light;
 mod lint;
+mod listed;
 mod manifests;
 mod named;
 mod nice;
@@ -851,6 +852,10 @@ pub fn cli(args: &[String]) -> Reply {
     let tree = || std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
     // the steps that compile nothing, and a light builder's tree, which compiles nothing (`light.rs`): no lock, no world
     if let Some(said) = light::unbuilt(&tree, cmd, args.get(1..).unwrap_or_default()) {
+        return said;
+    }
+    // another project's own program for the step, where its settings list one
+    if let Some(said) = listed::run(&tree(), args) {
         return said;
     }
     let taker = runlock::Taker::here();

@@ -128,9 +128,34 @@ fn code_that_nothing_would_test_is_refused_whatever_green_stands() {
     assert_eq!((why(&t01), repair()), (String::new(), String::new()));
 }
 
+// Catches a Python project's code handed in with no green of its package, or refused though the project's own tests passed.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_project_in_another_language_is_asked_for_its_packages_greens() {
+    let (_dir, _root, t01, _t02) = world("confirmed-snakes");
+    let snakes = "[package]\nmarker = \"pyproject.toml\"\n[kinds]\ncode = [\".py\"]\nother = [\".toml\"]\n[commands]\ntest = \"tools/test\"\n";
+    put(&t01, karo_project::build::FILE, snakes);
+    put(&t01, "shop/pyproject.toml", "");
+    put(&t01, "shop/src/till.py", "x = 1\n");
+    green(&t01, &[]);
+    has(&why(&t01), "CRATE=\"shop\"");
+    green(&t01, &["shop/"]);
+    assert_eq!(why(&t01), "");
+    put(&t01, "loose.py", "x = 1\n");
+    has(&why(&t01), "loose.py is code by [kinds]");
+    // the package at the top, as `CRATE=.` names it
+    put(&t01, "pyproject.toml", "");
+    green(&t01, &["shop"]);
+    has(&why(&t01), "CRATE=\".\"");
+    green(&t01, &["shop", "."]);
+    assert_eq!(why(&t01), "");
+}
+
 #[test]
 fn a_crate_and_the_paths_shown_are_named_one_way() {
-    assert_eq!(named("rust"), "rust");
+    let none = Path::new("/none");
+    assert_eq!(named(none, "rust/a/"), "rust/a");
+    assert_eq!(named(none, "guard"), "rust/guard");
     let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
     assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
 }

@@ -27,8 +27,6 @@ research tools too.
   find a file of today, which are renamed (`record fields`). No row is needed for the name of a file that stays, kept wherever it is written, nor for the
   project's own packages: they stay, but for those at `rust/<folder>/<package>` that the launcher runs by the tooling's name and that folder.
   A text that the project's code writes and a file of the factory's reads, or the other way, does need one in `kept names`: it is renamed on one side alone else.
-- `renames.toml` - for `make split-names`: each name it takes out of `karo`'s Rust code and the key of a project's `names.toml` that stands in its place. A new row
-  needs its key in `rust/names-in-tests.toml` too, and in the `names.toml` of each project whose work the changed code runs on, before that code lands.
 - `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
   names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
 - `elsewhere.json` - names that the factory's code still spells though the thing stands in the map project, by kind (make targets, the gate's verbs,

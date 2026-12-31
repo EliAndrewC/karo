@@ -1301,14 +1301,12 @@ dependencies = [
 name = "karo_gate_split"
 version = "0.1.0"
 dependencies = [
- "basic-toml",
  "fancy-regex",
  "karo_gate_comments",
  "karo_gate_core",
  "karo_gate_tree",
  "karo_held_git",
  "karo_os",
- "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",

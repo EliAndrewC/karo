@@ -13,7 +13,5 @@
 | `ties/place.rs` | whether a tie stands in code, a comment, a test or a record of work done, or in what the count excepts: a name of the code's own, or a message |
 | `count.rs`, `count/tied.rs` | what `make split-count` counts and prints; its table of ties |
 | `rename.rs`, `rename/names.rs`, `rename/live.rs` | `make split-rename`: `karo` and `karo` renamed in a tree for the move; what a name becomes; the folders and refs of a `.git` or a cache |
-| `taken.rs`, `taken/list.rs` | `make split-names`: the project's names taken out of the Rust code, by `renames.toml`; what it prints and why a name is left |
-| `taken/code.rs` | a Rust file's tokens, its constants, and what a string stands in, on which hangs whether a call can take its place |
-| `taken/change.rs` | the edits: a string made a call, a constant made when it is first asked for, each use of it |
+| `ties/strings.rs` | a Rust file's tokens, its constants, and what a string stands in |
 | `source.rs` | the files read from a work tree |

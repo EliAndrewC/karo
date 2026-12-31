@@ -78,6 +78,10 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
@@ -154,6 +158,8 @@
     "rust/gate/programs/common/src/tests/door.rs",
     "rust/gate/src/tests/operations.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/by_hand.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/by_hand/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs",
@@ -576,6 +582,18 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",

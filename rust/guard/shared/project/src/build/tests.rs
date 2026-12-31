@@ -4,7 +4,8 @@ use std::path::Path;
 
 use karo_os::tempdir::TempDir;
 
-use super::{refused, Build, Kind, FILE};
+use super::{refused, Build, Kind, Package, FILE};
+use crate::testkit;
 
 // A project in another language than the tools'.
 const SNAKE: &str = r##"
@@ -63,6 +64,35 @@ fn a_project_says_its_package_its_kinds_and_its_commands() {
     for (path, kind) in kinds {
         assert_eq!(build.kind(path), kind, "{path}");
     }
+}
+
+// Catches a package missed or taken for one without its line, code said to be tested that no command tests, and the runner's own steps handed on.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_package_is_known_by_its_marker_and_tested_by_the_command_listed() {
+    let dir = TempDir::new("build-packages");
+    let top = dir.path();
+    put(top, "till/pyproject.toml", "x = 1\n");
+    let build = Build::read(SNAKE, top).unwrap();
+    let above = |path: &str| build.package.above(top, path);
+    assert_eq!(above("till/a/b.py").as_deref(), Some("till"));
+    assert_eq!(above("b.py"), None);
+    assert!(build.tests_code(top, "till/a/b.py") && !build.tests_code(top, "b.py"));
+    put(top, "pyproject.toml", "");
+    assert_eq!(above("b.py").as_deref(), Some("."));
+    assert!(!build.ours("test") && !build.ours("coverage"));
+    assert!(build.command("coverage").is_none());
+    let none = Build::read(&SNAKE.replace("test = ", "compile = "), top).unwrap();
+    assert!(!none.tests_code(top, "till/a/b.py"));
+    // cargo's, whose tests are Rust's alone
+    put(top, "one/Cargo.toml", "[workspace]\n");
+    let rust = Build::read(testkit::BUILD, top).unwrap();
+    assert!(rust.ours("test") && !rust.tests_code(top, "one/a.rs"));
+    put(top, "one/Cargo.toml", "[package]\n");
+    assert!(rust.tests_code(top, "one/a.rs") && !rust.tests_code(top, "one/a.py"));
+    assert!(Package::cargo().is(top, "one"));
+    let by_hand = format!("{SNAKE}\n[by-hand]\nrefused = [\"pytest\"]\n");
+    assert_eq!(Build::read(&by_hand, top).unwrap().by_hand, ["pytest"]);
 }
 
 // Catches a slip in the file read as a line left out, which would let the code it names pass.

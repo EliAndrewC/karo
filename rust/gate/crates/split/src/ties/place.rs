@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use karo_gate_comments::comment_form::opener;
 
 use super::modules::below;
-use crate::taken::code::{is_string, Code};
+use super::strings::{is_string, Code};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Place {

@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use super::{document, of_tests, within, Place, Places};
-use crate::taken::code::Code;
+use crate::ties::strings::Code;
 
 // Where the last letter of `text`'s last line stands, in the file at `path`.
 fn place(path: &str, text: &str) -> Place {

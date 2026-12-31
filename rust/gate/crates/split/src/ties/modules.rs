@@ -235,16 +235,6 @@ impl Modules {
         out
     }
 
-    // The file of what `path` names, written in `file` within its modules `inside`; none where it leads out of the tree's code.
-    pub fn leads(&mut self, file: &str, inside: &[String], path: &[String]) -> Option<String> {
-        let mut at = self.at(file)?;
-        for name in inside {
-            at = *self.all[at].children.get(name)?;
-        }
-        let (to, _) = self.follow(at, path, FOLLOWED)?;
-        Some(self.all[to].file.clone())
-    }
-
     // The module that `path`, written in the module `at`, leads to, and whether it is the whole path that names it; else it is the one that
     // defines the item where the path goes on. None where the path leaves the tree's code.
     fn follow(&mut self, at: usize, path: &[String], left: usize) -> Option<(usize, bool)> {
