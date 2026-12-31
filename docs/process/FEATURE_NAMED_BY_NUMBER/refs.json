@@ -247,6 +247,10 @@
       "name": "498 T14"
     },
     {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
       "name": "specs/closed/features"
     },
