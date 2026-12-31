@@ -23,6 +23,7 @@ const SCRIPT: &[Step] = &[
     Git("check-attr merge -- top/a.md"),
     Git("check-attr merge -- top/a/b.md"),
     Git("check-attr merge -- both.md"),
+    Git("check-attr merge -- rows.md deep/x.md top/a.md"),
     // the incoming side
     Git("checkout -q -b side"),
     Write("both.md", "a\nB\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\n"),

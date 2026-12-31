@@ -55,7 +55,7 @@
 # THEY RUN TOGETHER, AND WHAT FOLLOWS ANOTHER SAYS WHY (S2905; the GM, 2026-12-29: "what else could be parallelized and isn't"):
 # - which build answers (`there`, asked of the two programs) and the reading of the tree start at once (S2900), then the base, which such a
 #   build tells: they come first, since every check is handed them all;
-# - the ask of staging, md-size, process-idents, feature-sets and make-lists then start at once. The one that
+# - the ask of staging, md-size, process-idents, feature-sets, make-lists and merge-rules then start at once. The one that
 #   writes is process-idents, a decision's refs.json, which none of the others judges. The words of each are held and printed in this order;
 # - where process-idents wrote, the tree is read once more, and the test run told which file;
 # - the test run's pick, and its look for a file no `mod` line names, go beside them all, and its first lock or slot waits for them.
@@ -112,6 +112,10 @@ CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks ':(exclude
 # the program that picks and runs the tests, for the same question of it
 RUNNER_HELD = rust/gate/crates/rustc rust/gate/crates/comments ':(exclude,glob)**/tests/**'
 FEATURE_SETS =rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
+# the kinds of file most work adds, each merged by its kind (`by_kind`, rust/gate/crates/core/src/merge_rules.rs), left out as pathspecs: where
+# the work adds no other file, merge-rules is not started
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder
+MERGED_BY_KIND = ':(exclude)*.rs' ':(exclude)*.md' ':(exclude)*.sh' ':(exclude)*.jsonl' ':(exclude,glob)scripts/make/*.mk'
 # WHICH BUILD ANSWERS IS ASKED ONCE (`there`) and handed to each check (`q`): nine starts of the launcher in one run each walked the
 # tree's sources for one answer. THE TIME BETWEEN THE CHECKS IS LOGGED: each start of the launcher (`tool-start`), builder-green.sh's
 # reading of the tree (`green-tree`) and the ask of staging (`meets-staging`) adds its span to one file, told to the event log in one
@@ -140,9 +144,11 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; }; }; \
 	asks_lists() { [ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk' 'rust/gate/programs/*/src/lib.rs' rust/gate/src/tests/operations.rs rust/gate/crates/core/src/via_make.rs)" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s karo-gate predates it (S862)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- rust/gate/crates/core/src/make_files.rs && printf 'builder-checks: make-lists (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; the core crate'"'"'s tests ask its lists of the tree'"'"'s own code\n' >&2; }; }; \
+	asks_merges() { [ -z "$$(git -C "$$top" diff --no-renames --diff-filter=A --name-only "$${b:-HEAD}" $$held -- $(MERGED_BY_KIND))" ] || q check merge-rules --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: merge-rules --delta skipped - this tree'"'"'s karo-gate predates it (S3315)\n'; } \
+	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- rust/gate/crates/core/src/merge_rules.rs && printf 'builder-checks: merge-rules (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; land_carry'"'"'s tests ask it by the tree'"'"'s own code\n' >&2; }; }; \
 	n=0; quick() { [ -n "$$held" ] || held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1; \
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
-	d=$$(mktemp -d) || exit 1; each="$${once:-} size idents features lists"; \
+	d=$$(mktemp -d) || exit 1; each="$${once:-} size idents features lists merges"; \
 	for k in $$each; do { "asks_$$k" > "$$d/$$k.out" 2> "$$d/$$k.err"; echo $$? > "$$d/$$k"; } & done; wait; \
 	for k in $$each; do cat "$$d/$$k.out"; cat "$$d/$$k.err" >&2; [ "$$(cat "$$d/$$k" 2>/dev/null)" = 0 ] || rc=1; done; \
 	o=$$(cat "$$d/idents.out"); rm -rf "$$d"; \

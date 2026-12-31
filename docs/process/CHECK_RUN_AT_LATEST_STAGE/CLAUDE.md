@@ -21,6 +21,10 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   takes out and leaves listed, and one the launcher's `gate_program` does not hand to that program. It compiles nothing and reads only the
   moved lines; promotion holds every line. Instead: add the line the refusal names. No escape. A test of any other declared read is met at
   promotion.
+- `merge_rules_in_builder`: where the work adds a file, `make builder-checks` also refuses one that has neither a rule by which two versions of
+  it are merged (its kind, or a line of `.gitattributes`) nor a reason that none is needed, in `rust/gate/crates/core/merge-reasons.json`. It
+  compiles nothing and reads only the added files' names; promotion holds every file. A project with no such list is asked nothing.
+  Instead: add the line the refusal names. No escape.
 - `lint_at_validation`: only validation lints, and the batch's one fix-up mends the red. A builder sent to repair a lint red lints, with
   `BUILDER_LINT=1`.
 - `comments_compile_nothing`: where a builder's whole change is comments, documents or records, `make builder-checks` runs only

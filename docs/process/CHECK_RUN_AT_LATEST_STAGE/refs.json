@@ -42,8 +42,16 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/merge_rules.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "rust/gate/crates/core/src/make_files.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/merge_rules.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
@@ -134,6 +142,10 @@
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
@@ -190,6 +202,7 @@
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/builder-checks-comment-skip.md",
     "docs/process/audits/builder-dependents-tests.md",
@@ -204,8 +217,12 @@
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/make_lists.rs",
+    "rust/gate/crates/checks/src/checks/merge_rules.rs",
     "rust/gate/crates/core/src/make_files.rs",
     "rust/gate/crates/core/src/make_files/tests.rs",
+    "rust/gate/crates/core/src/merge_rules.rs",
+    "rust/gate/crates/core/src/merge_rules/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
@@ -252,6 +269,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "name": "rust/gate/crates/core/make-forms.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "rust/gate/crates/core/merge-reasons.json"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
@@ -388,6 +409,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3314"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3315"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -584,6 +609,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S3298"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3315"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1182,6 +1211,26 @@
       "name": "532 T49"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/past.py",
+      "name": "docs/generated/make-targets.html"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/past.py",
+      "name": "rust/gate/crates/core/merge-reasons.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/past.py",
+      "name": "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/past.py",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md",
+      "name": "S3315"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1364,6 +1413,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "docs/process/audits/builder-checks-comment-skip.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
@@ -1392,6 +1445,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
+      "file": "docs/process/audits/declined-repository-questions-at-hand-in.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "docs/process/audits/hand-in-tries.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -1408,12 +1465,28 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/merge_rules.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "rust/gate/crates/core/src/make_files.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
       "file": "rust/gate/crates/core/src/make_files/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/merge_rules.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/merge_rules/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
@@ -1620,6 +1693,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
@@ -1642,6 +1719,10 @@
     {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

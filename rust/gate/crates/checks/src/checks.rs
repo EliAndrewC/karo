@@ -30,6 +30,7 @@ mod make_lists;
 mod marks;
 mod md_size;
 mod measurement_doc;
+mod merge_rules;
 mod named_root;
 mod own_program;
 mod pipe_race;
@@ -184,6 +185,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("tool-signals") => (tool_signals::USAGE_LOG_TOOL, tool_signals::cli(rest, root)),
         Some("feature-sets") => (guard_deps::feature_sets::USAGE_LOG_TOOL, guard_deps::feature_sets::cli(rest)),
         Some("make-lists") => (make_lists::USAGE_LOG_TOOL, make_lists::cli(rest)),
+        Some("merge-rules") => (merge_rules::USAGE_LOG_TOOL, merge_rules::cli(rest)),
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
         Some("gm-attributions") => (gm_attributions::USAGE_LOG_TOOL, gm_attributions::cli(rest)),

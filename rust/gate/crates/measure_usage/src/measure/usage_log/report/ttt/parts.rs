@@ -171,7 +171,7 @@ impl Checks {
 // What the answer to a check says stopped it: how a line of it opens, what that line holds, and the plain words for it. The lines are those that
 // `make builder-checks`, the guards and the shell print; read in 1,380 red answers of the four days to 2026-12-30.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const STOPS: [(&str, &str, &str); 11] = [
+const STOPS: [(&str, &str, &str); 12] = [
     ("PreToolUse:", "BLOCKED", GUARDED),
     ("Exit code 143", "", TIMED_OUT),
     (
@@ -204,6 +204,11 @@ const STOPS: [(&str, &str, &str); 11] = [
         "check-make-lists: ",
         " belongs in ",
         "a new command is missing from its list",
+    ),
+    (
+        "check-merge-rules: ",
+        ": a new file with no rule",
+        "a new file has no rule for merging it",
     ),
     (
         "check-feature-sets: ",

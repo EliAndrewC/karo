@@ -123,4 +123,9 @@
   of 684 runs of 2026-12-26 to 28 (`measurements/2026-12-28/s2277-suite-runs/results.md`), is seen later, and its change comes back out.
 - **Rejected**: no run for a suite's repair either: its builder could not see the red gone, and each miss costs a promotion.
 - **Rejected**: a guard refusing the run in a builder: the fix-up and that repair need it, and nothing shows yet that builders run it unasked.
-- **Reopens**: `check-tier-checks` without `hooks-changed`; or over 5 changes a day taken back out for a red suite (a GUESS).
+- **Taken**: weighed again on 2026-12-31 (S3315), when 15 of the night's 31 promotions were red at their first check: the choice stands. The 15 repairs, r787
+  to r801, took some 27.6 million tokens, about 0.4 points of the week (GUESS, by the report's points a token), and 221 minutes from red to
+  moved, not all of them for a suite. Builders that ran the suites took 496 and 238 minutes on 2026-12-28 and 29.
+- **Reopens**: `check-tier-checks` without `hooks-changed`; or the repairs of promotions red on a guard's suite taking over 238 minutes a day from red
+  to moved, what the builders' runs took on 2026-12-29 (a GUESS). It counted changes taken back out, over 5 a day; since feature 533 a red
+  is repaired and nothing is taken out.

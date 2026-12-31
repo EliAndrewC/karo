@@ -447,6 +447,20 @@ done
 # S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
 ok "...and the disk is not asked for one: the tree already read says" \
    '! grep -q "check make-lists --delta.*ls-files\|ls-files.*check make-lists --delta" "$Q/scripts/make/builder-checks.mk"'
+# S3315: would catch a new file with no merge rule met first at promotion, and the check started for work that adds none but of the known kinds
+# Asserts CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder.
+merges() { case ",$ASKED," in *",check merge-rules,"*) true ;; *) false ;; esac; }
+for new in a.md a.rs a.sh a.jsonl scripts/make/zz-new.mk; do echo a > "$Q/$new"; done; steps ''
+ok "new files of the kinds that are merged by kind: their rules are not asked" '[ "$RC" = 0 ] && ! merges'
+rm "$Q/a.md" "$Q/a.rs" "$Q/a.sh" "$Q/a.jsonl" "$Q/scripts/make/zz-new.mk"
+mkdir -p "$Q/scripts/gates"; echo a > "$Q/scripts/gates/zz-any.mk"; steps '1 check merge-rules'
+ok "a new file of another kind: they are, and a red stops the run" '[ "$RC" != 0 ] && merges && stops'
+steps '2 check merge-rules'
+ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && merges && ! stops'
+MR="$Q/rust/gate/crates/core/src/merge_rules.rs"; mkdir -p "${MR%/*}"; echo a > "$MR"; g -C "$Q" add -A; g -C "$Q" commit -qm "the rules"
+echo b > "$MR"; echo a > "$Q/zz.bin"; steps '1 check merge-rules'
+ok "the rules' own code edited: the red shown and not counted" '[ "$RC" = 0 ] && ! stops && case $OUT in *"merge-rules (above) does not count here"*) true ;; *) false ;; esac'
+rm "$Q/zz.bin"; g -C "$Q" checkout -q -- "$MR"
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that

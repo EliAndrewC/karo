@@ -14,6 +14,7 @@ pub mod difflib;
 pub mod logs;
 pub mod make_files;
 pub mod measure;
+pub mod merge_rules;
 pub mod own_tool;
 pub mod pending_message;
 pub mod plan;

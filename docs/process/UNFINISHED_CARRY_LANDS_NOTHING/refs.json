@@ -319,10 +319,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
-      "name": "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": "scripts/sync-with-main.sh"
     },
     {

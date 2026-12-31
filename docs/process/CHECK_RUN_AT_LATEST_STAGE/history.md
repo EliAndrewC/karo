@@ -181,3 +181,16 @@
 - **Rejected**: the builder running the suite on its own build: the first tier runs no guard's suite.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md`.
 - **Reopens**: a suite red at a promotion that had passed on older tools and was not run again in between.
+
+## A new file with no merge rule, refused in the builder (2026-12-31, S3315, `merge_rules_in_builder`)
+
+- **Weighed**: a further attempt after S1747, not enough because the rule was too loose: it left this to promotion, its trial having asked by the rules compiled into `develop`'s build, which named one of its
+  four faults, and it was taken out before its hand-in. Its register entry reopens at 3 red batches in 30 days on one test. This test had turned
+  promotions red for six faults in the six days to 2026-12-31 (check-4027, 4091, 4225, 4455, 5085, 5089, from the attempts' logs). **The
+  cause**: the list of reasons stood in a test of `land_carry`, which a builder of another crate neither runs nor is told of.
+- **Taken**: the list is a data file, read from the tree with `.gitattributes`, by the test and by a check of `make builder-checks`, so an older
+  build answers right and the line that mends it counts at once.
+- **Rejected**: `land_carry`'s tests run by each builder that adds a file: a build, to compare a name with a list.
+- **Rejected**: the question at the hand-in: the GM ruled that out in 516 T01.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md`.
+- **Reopens**: a promotion red on `every_file_has_a_rule_or_a_reason` for a file that `check merge-rules` was asked of and passed.

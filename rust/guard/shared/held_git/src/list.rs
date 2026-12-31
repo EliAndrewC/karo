@@ -724,19 +724,19 @@ impl Repo {
         found
     }
 
-    // `check-attr merge -- <path>`.
+    // `check-attr merge -- <path>...`.
     pub fn attribute(&self, from: &str, w: &Words) -> Said {
         assert_eq!(w.free, ["merge"], "the test's git in memory");
-        let path = w.paths[0];
-        let Some(named) = self.spec(from, path) else {
-            return refused(128, "fatal: a path is outside repository");
-        };
-        let driver = self.driver(&named);
-        said(format!(
-            "{}: merge: {}",
-            printed(w, path),
-            driver.as_deref().unwrap_or("unspecified")
-        ))
+        let mut rows = Vec::new();
+        for path in &w.paths {
+            let Some(named) = self.spec(from, path) else {
+                return refused(128, "fatal: a path is outside repository");
+            };
+            let driver = self.driver(&named);
+            let driver = driver.as_deref().unwrap_or("unspecified");
+            rows.push(format!("{}: merge: {driver}", printed(w, path)));
+        }
+        said(rows.join("\n"))
     }
 }
 

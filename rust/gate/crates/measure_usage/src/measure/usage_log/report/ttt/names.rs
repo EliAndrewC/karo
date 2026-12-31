@@ -157,6 +157,11 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "checking that each `make` command stands in its list",
         Nothing,
     ),
+    (
+        "check:merge-rules",
+        "checking that each new file has a rule for merging it",
+        Nothing,
+    ),
     ("check:spec-lint", "checking that the task files are laid out as they must be", Nothing),
     (
         "check:comment-form",

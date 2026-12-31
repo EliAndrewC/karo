@@ -28,7 +28,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   `git merge`: a record one side changed is that side's, and one both changed differently stops, its key named and the path left
   unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. Of two entries giving a setting one
   value, the later wins; two values stop. Of a builders' step whose row both changed, in different fields, both are taken. A new file must have a rule or a
-  stated reason (`rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs`). The driver is set by `make git-settings`.
+  stated reason (`CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder`). The driver is set by `make git-settings`.
 - `carry_verified`: a carry ends by checking that nothing is in progress, unmerged or staged and that each non-spec file of the
   commit is held; a failed check exits 1. An entry of a decision's history is held in whichever of its files it stands. A hand-in that
   goes on after a stop writes the `refs.json` files its work changed anew and compares none. A hand-in is not asked for staged paths. Instead, for a file not held: nothing is owed where the

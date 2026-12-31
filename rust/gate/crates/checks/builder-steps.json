@@ -268,6 +268,34 @@
       }
     },
     {
+      "step": "builder-checks: check merge-rules",
+      "until": "for good",
+      "does": "where the work adds a file that is no Rust source, Markdown, shell program, .jsonl log or make file, asks of each file it adds whether .gitattributes or its kind gives a rule by which two versions are merged, or merge-reasons.json a reason that none is needed; anywhere else, one git question and no program",
+      "catches": "a new file with neither a merge rule nor a reason for none, which turns a promotion red in land_carry's test every_file_has_a_rule_or_a_reason",
+      "seen": "6 promotions red with it in 6 days (check-4027, 4091, 4225, 4455, 5085, 5089), one of them for this alone and 36.8 minutes long (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md)",
+      "faults": {
+        "what": "a new file with no merge rule and no reason, handed in and red at promotion",
+        "count": 6,
+        "days": 6,
+        "when": "without",
+        "min_each": 10.6,
+        "from": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md"
+      },
+      "minutes_day": 1.4,
+      "gb_min_day": 0,
+      "runs_day": 284,
+      "waited": "not measured",
+      "measured": "2026-12-31, at a load of 40 to 77 on 22 cores: the git question 0.020 s by the clock, in 2,280 runs a day; the check 0.12 s with its launcher (a GUESS; 0.074 s measured without), for 71 commits a day that add such a file at 4 runs each (a GUESS) (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md). No lock, line, build slot or tool built first; it runs among the checks that go beside the test run's own reading. runs_day: the runs that write a line",
+      "later": "Promotion met all six, and stood still for everyone while a builder was sent to mend it. The mend is one line, and whether a person or a command writes the file is known to the builder who added it. It is asked only of the files a change adds; land_carry's test holds the rest at promotion",
+      "approved": "the task S3315, filed on the GM's question of 2026-12-31 which reds a builder could cheaply find first; the reader's verdict is asked as it lands",
+      "logged": [
+        "builder-checks:check:merge-rules"
+      ],
+      "should": 0.02,
+      "should_sum": "one diff of two trees that git holds, for the names added: git started 0.007 and the folders that differ read, 0.003 (GUESS). Where a file was added: a start of the program 0.005, the diff once more 0.007, and two lists of 12 KB read, under 0.001",
+      "takes": 0.037
+    },
+    {
       "step": "builder-checks: check split-ties",
       "until": "F532.T40",
       "does": "refused a new tie of the factory's code to the project it works on, and a new code file on no side",

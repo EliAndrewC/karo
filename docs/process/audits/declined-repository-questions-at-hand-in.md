@@ -20,3 +20,6 @@ A fifth fault of the kind, the three modal checks' agent files left behind their
 3926, 4034), 50.3 minutes of batches. The hand-in would have written them again in 0.05 to 0.14 s, only for work on those seven files. It is
 left out because the GM withdrew a check of the same fault from the builders on 2026-12-19 (496 T35, RN-213): it reopens on his word
 alone, and the reasons are in `docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md` under S1747.
+
+The first of the four, a new file's merge rule, met the threshold: six promotions in the six days to 2026-12-31. It is asked in
+`make builder-checks` since S3315, by lists read from the tree (`CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder`).
