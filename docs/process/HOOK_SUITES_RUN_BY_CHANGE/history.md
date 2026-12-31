@@ -108,3 +108,16 @@
   what is left.
 - **Measurements**: `measurements/2026-12-31/535-t01-what-woke/results.md`.
 - **Reopens**: a suite red for an edit of the Makefile, or of a script its recipes name, that the tier had left out.
+
+## A suite that starts a make on the tree without naming the Makefile is held to it (2026-12-31, 535 T17, `own_hook_at_tier`)
+
+- **Weighed**: a further attempt after 535 T01, not enough because a case was left: it asked whether a suite that reaches the name `Makefile` can read the tree's
+  own, and `test-builder-brief-hooks.sh` runs `make -n -C "$R"` with no such name. **The cause**: a dependency is a name standing in the code, and make reads its
+  file unnamed. Also a plain bug, since S3316: `names_in_tests` keeps the root as `root=$1; shift`, a form `own/tree_root.rs` did not know, so 12 suites
+  counted as readers again.
+- **Taken**: a suite with the word `make` that may read the tree's own Makefile holds it, in validation's key and at the tier (`runs_make`). A helper's first argument
+  is followed under the name it is kept by. An edited piece picks 32 suites, from 42, `builder-brief-hooks.sh` among them.
+- **Rejected**: only a make with `-C` on the root: `cd "$ROOT"` before it, or a helper given the root, does the same. The wider form costs one suite more, `no-poll-hooks.sh`.
+- **Rejected**: the word `Makefile` written into that suite: the next suite of the form would be left out again.
+- **Measurements**: `measurements/2026-12-31/535-t17-unnamed-make/results.md`.
+- **Reopens**: a suite that runs the tree's make, red for an edited recipe and not picked.

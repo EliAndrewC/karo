@@ -11,7 +11,7 @@
 //
 // `sync-with-main.sh` alone is held to every file of scripts/ and the Makefile: its suite copies them into the trees its fixtures build
 // and resolves script paths there at run time, an edge no static reader follows. A suite's read of the real tree by `$HERE/../../<path>`
-// outside the index is held by its path. A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`),
+// outside the index is held by its path, and a make it starts on that tree by the Makefile (`own/tree_root.rs`). A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`),
 // matched as the code writes it, not as prose describes it.
 
 use std::cell::{OnceCell, RefCell};
@@ -294,6 +294,31 @@ impl Tree {
         seen
     }
 
+    // The code of the files of `tests/hooks/` that `guard`'s suite runs, reached through such files alone: a helper that only a script names
+    // is not run by the suite, and the harness reads the root for itself.
+    fn ran(&self, guard: &str) -> Vec<Rc<str>> {
+        let in_tests = |n: &str| self.paths.get(n).is_some_and(|p| p.starts_with(&self.here));
+        // a guard's name there is a link to the harness's shim
+        let harness = |n: &str| {
+            let at = self.paths.get(n).and_then(|p| p.canonicalize().ok());
+            at.is_some_and(|p| own::HARNESS.iter().any(|h| p.ends_with(h)))
+        };
+        self.closure_past(vec![guard.to_owned(), suite_of(guard)], &|n| {
+            !in_tests(n) || harness(n)
+        })
+        .iter()
+        .map(|n| self.code(n))
+        .collect()
+    }
+
+    // The Makefile, and what is reached through it, put in `names` where `guard`'s suite may start a make on the tree's own and never names it
+    // (`make -C "$ROOT" x`). Asked only where they lack it: `runs_make` takes some 0.1 s a suite.
+    fn hold_unnamed_make(&self, guard: &str, names: &mut BTreeSet<String>) {
+        if !names.contains("Makefile") && own::tree_root::runs_make(&self.ran(guard)) {
+            names.extend(self.closure(vec!["Makefile".to_owned()]));
+        }
+    }
+
     // The names whose contents are this suite's freshness key, sorted for a stable hash.
     #[must_use]
     pub fn deps_for(&self, guard: &str) -> Vec<String> {
@@ -335,6 +360,7 @@ impl Tree {
             return all.into_iter().collect();
         }
         let mut names = self.closure(vec![guard.to_owned(), suite]);
+        self.hold_unnamed_make(guard, &mut names);
         let reads = self.real_reads(&names);
         names.extend(reads);
         names.into_iter().collect()
@@ -386,28 +412,21 @@ impl Tree {
     }
 
     // `deps_for` as the tier reads it: the Makefile and what is reached through it alone left out where the suite cannot read the tree's
-    // own, and the files it names by the tree's root put in. What it reads is asked of the files of `tests/hooks/` it runs, reached through
-    // such files alone: a helper that only a script names is not run by the suite, and the harness reads the root for itself.
+    // own, and the files it names by the tree's root put in. What it reads is asked of the files it runs (`ran`).
     fn pick_deps(&self, guard: &str) -> Vec<String> {
         let suite = suite_of(guard);
         if guard == HELD_WHOLE_TREE || self.globs_tree(guard) || self.globs_tree(&suite) {
             return self.deps_for(guard);
         }
-        let seeds = || vec![guard.to_owned(), suite.clone()];
-        let in_tests = |n: &str| self.paths.get(n).is_some_and(|p| p.starts_with(&self.here));
-        // a guard's name there is a link to the harness's shim
-        let harness = |n: &str| {
-            let at = self.paths.get(n).and_then(|p| p.canonicalize().ok());
-            at.is_some_and(|p| own::HARNESS.iter().any(|h| p.ends_with(h)))
-        };
-        let ran = self.closure_past(seeds(), &|n| !in_tests(n) || harness(n));
-        let codes: Vec<Rc<str>> = ran.iter().map(|n| self.code(n)).collect();
-        let codes: Vec<&str> = codes.iter().map(AsRef::as_ref).collect();
-        let (makefile, named) = own::tree_root::reads(&codes);
+        let ran = self.ran(guard);
+        let (makefile, named) = own::tree_root::reads(&ran);
         let folder = |p: &String| p.starts_with("scripts") && self.root.join(p).is_dir();
         let held = makefile || named.iter().any(folder);
         let make = |n: &str| !held && (n == "Makefile" || n.ends_with(".mk"));
-        let mut names = self.closure_past(seeds(), &make);
+        let mut names = self.closure_past(vec![guard.to_owned(), suite], &make);
+        if makefile {
+            self.hold_unnamed_make(guard, &mut names);
+        }
         names.extend(self.real_reads(&names));
         let indexed = |p: &String| self.index.iter().any(|(_, at)| *at == self.root.join(p));
         let is_file = |p: &String| p.contains('/') && self.root.join(p).is_file();

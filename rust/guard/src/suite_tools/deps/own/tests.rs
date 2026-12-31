@@ -11,12 +11,13 @@ fn put(root: &Path, file: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-const ROSTER: [&str; 5] = [
+const ROSTER: [&str; 6] = [
     "pool-idle-hooks.sh",
     "gate-hooks.sh",
     "entry-gate.sh",
     "karo-gate.sh",
     "parts.sh",
+    "wakeup-hooks.sh",
 ];
 
 fn tree(tag: &str) -> karo_os::tempdir::TempDir {
@@ -315,6 +316,8 @@ fn a_makefile_piece_selects_the_suites_that_can_read_the_trees_own() {
         ("tests/hooks/test-parts.1.sh", "cp -r \"$HERE/../../scripts/hooks\" \"$T/\"; echo > \"$T/Makefile\"\n"),
         ("tests/hooks/test-entry-gate.sh", "make -f \"$HERE/../../Makefile\" gate\n"),
         ("tests/hooks/test-karo-gate.1.sh", "echo > Makefile\n"),
+        // test-builder-brief-hooks.sh's form: a make on the tree, the Makefile never named (535 T17)
+        ("tests/hooks/test-wakeup-hooks.sh", "R=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)\"\nmake -n -C \"$R\" gate\n"),
         ("tests/hooks/test-karo-gate.2.sh", "ROOT=\"$(cd \"$HERE/../..\" && pwd)\"\ncat \"$ROOT/.settings/names.toml\"; make -C \"$ROOT\" gate # Makefile\necho > \"$T/Makefile\"\n"),
     ] {
         put(&root, file, text);
@@ -322,7 +325,12 @@ fn a_makefile_piece_selects_the_suites_that_can_read_the_trees_own() {
     // each guard's own name there is a link to the shim, which takes the root for itself
     std::os::unix::fs::symlink("guard-shim.sh", root.join("tests/hooks/pool-idle-hooks.sh"))
         .unwrap();
-    let readers = ["entry-gate.sh", "karo-gate.sh", "parts.sh"];
+    let readers = [
+        "entry-gate.sh",
+        "karo-gate.sh",
+        "parts.sh",
+        "wakeup-hooks.sh",
+    ];
     assert_eq!(ask(&root, &["Makefile"]), readers);
     assert_eq!(ask(&root, &["scripts/make/gate.mk"]), readers);
     // what a recipe alone names is reached through the Makefile alone

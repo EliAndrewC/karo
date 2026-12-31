@@ -151,6 +151,19 @@ fn a_suite_that_names_the_makefile_goes_stale_when_the_makefile_changes() {
     assert_eq!(Tree::at(&root).key_for("a-hooks.sh"), other);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
+#[test]
+fn a_suite_that_runs_the_trees_make_goes_stale_when_a_recipe_changes() {
+    let root = tree("unnamed");
+    let suite = "make -n -C \"$HERE/../..\" land\n";
+    put(&root, "tests/hooks/test-dup-hooks.sh", suite);
+    put(&root, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&root, "scripts/make/x.mk", "land:\n\techo\n");
+    let key = Tree::at(&root).key_for("dup-hooks.sh");
+    put(&root, "scripts/make/x.mk", "land:\n\techo changed\n");
+    assert_ne!(Tree::at(&root).key_for("dup-hooks.sh"), key);
+}
+
 #[test]
 fn a_name_kept_twice_is_one_entry_with_its_last_path() {
     let root = tree("dup");
