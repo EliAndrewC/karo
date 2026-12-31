@@ -57,6 +57,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     };
     match escape_or_refuse(command, LANE_TOKEN) {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: LANE_WAIT_OK
             log("escaped", &why, "lane-wait-again-ok");
             Vec::new()
         }

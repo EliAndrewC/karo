@@ -15,6 +15,7 @@ use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
 use karo_lane::{lane_wake, stop_pass};
 
 // The escape a command that starts a second wait takes (`again.rs`); a Stop hold is passed by `make stop-pass`.
+// ESCAPE RECORDED ELSEWHERE: LANE_WAIT_OK
 pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
 
 // What the lane rule says of one stop. Its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`, its

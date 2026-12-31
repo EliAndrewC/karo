@@ -155,6 +155,7 @@ impl Filing {
             out.push(("TASK_BENEFIT", self.benefit.clone()));
         } else if self.saves_tokens {
             // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+            // ESCAPE RECORDED ELSEWHERE: BENEFIT_OK
             out.push(("BENEFIT_OK", "the finding gives no size".to_owned()));
         }
         // the builder's start settles a rule that the finding does not name

@@ -538,6 +538,7 @@ pub fn make_apart(tree: &Path, target: &str, attempt: &Path) -> i32 {
 #[must_use]
 pub fn make_fix(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut c = command(tree, target);
+    // ESCAPE RECORDED ELSEWHERE: STAGING_CONFLICT_OK
     c.env(
         "STAGING_CONFLICT_OK",
         "a red promotion's repair takes staging once",

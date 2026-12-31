@@ -44,6 +44,7 @@ fn repository(top: &Path, folder: &Path) -> Result<(), String> {
         made.and_then(|()| std::fs::copy(top.join(file), &to))
             .map_err(|e| format!("{}: {e}", to.display()))?;
     }
+    // NAMES MAIN: the sample repository is made with all three branches of a project
     let branches = [
         "{branches.main}",
         "{branches.develop}",

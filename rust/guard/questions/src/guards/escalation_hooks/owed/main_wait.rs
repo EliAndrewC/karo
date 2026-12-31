@@ -52,7 +52,7 @@ pub(super) fn refused(asked: &str, when: &str, cond: Option<&Cond>, why: &str) -
         return None;
     }
     if enough(why) {
-        // ESCAPE RECORDED HERE: MAIN_OK
+        // ESCAPE RECORDED HERE: MAIN_OK as owed
         record("owed", "escaped", why, MAIN_OK);
         return None;
     }

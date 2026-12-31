@@ -159,3 +159,27 @@ fn what_a_stopped_merge_adds_is_no_find() {
     assert_eq!((out.as_str(), err.as_str()), ("", ""));
     assert!(b1.join(FOUND).exists());
 }
+
+// Would catch: a filed find leaving the tree read as holding work, git's cache of the untracked files still listing the folder that the
+// find alone stood in, so that an empty commit was kept as work. The folders are dated back, so that the cache takes them at once.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_filed_find_leaves_no_folder_that_git_still_lists() {
+    let (_dir, root, b1, e) = held("pool-finds-cached", 0);
+    std::fs::remove_file(b1.join("half.rs")).unwrap();
+    git(&b1, &["config", "core.untrackedCache", "true"]);
+    git(&b1, &["status", "--porcelain"]);
+    put(&b1, FOUND, "a find\n");
+    let then = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+    for dir in Path::new(FOUND).ancestors().skip(1) {
+        std::fs::File::open(b1.join(dir))
+            .unwrap()
+            .set_modified(then)
+            .unwrap();
+    }
+    assert!(!git(&b1, &["status", "--porcelain"]).is_empty());
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!(staged(&root, FOUND), FOUND);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+}

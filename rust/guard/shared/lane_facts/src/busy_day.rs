@@ -58,6 +58,7 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
         // PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked
         ("TASK_PURPOSE", "no: a count of the session's own day"),
         // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+        // ESCAPE RECORDED ELSEWHERE: BENEFIT_OK
         ("BENEFIT_OK", "its cause is not found yet"),
     ];
     let mut all = vec![

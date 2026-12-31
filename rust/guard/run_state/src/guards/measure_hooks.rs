@@ -443,9 +443,6 @@ const STREAK_REFUSAL: &str = "BLOCKED: that is the second EXPENSIVE measurement 
 This is the expensive one; `make quick`, `make rust-test CRATE=` and `make static` are the cheap loop and are
 never blocked, however often they run. Measured on feature 146: 20 full-gate runs, about an hour, almost all
 of it re-deriving a coverage worklist the session already had written down.
-(GUARD_EDIT_OK: feature 162 - the durations that used to be quoted here are gone rather than restated. A
-number typed into a guard message in August is wrong in September and nothing tells anybody; `make audit`
-and `karo-gate measure gatecost` answer from the run log instead.)
 
 Do this instead:
  - ASKING WHICH LINES A TEST REACHES? That is what the third run is usually for, and this is the slowest way

@@ -166,6 +166,7 @@ fn book(chains: &mut Vec<Chain>, n: usize, cmd: &str, said: &str, error: bool) {
         if part > 0.0 {
             c.back += float(said.len()) * part;
             c.beside += cmd.len();
+            // ESCAPE OWES NO RECORD: WHOLE_READ_OK - counted in old transcripts, nothing is let through here
             c.whole |= cmd.contains("WHOLE_READ_OK");
             // a result answers one chain
             return;

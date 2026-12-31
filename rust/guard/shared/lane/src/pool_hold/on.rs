@@ -111,6 +111,17 @@ pub fn off_main(words: &[String], reason: &str, main_ok: &str) -> Result<String,
         return Ok(reason.to_owned());
     };
     if karo_base::escape::enough(main_ok) {
+        // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+        // ESCAPE RECORDED HERE: MAIN_OK as hold
+        let _ = karo_os::log::write(&karo_os::log::Entry {
+            guard: "pool-hold",
+            event: "escaped",
+            detail: main_ok.trim(),
+            rule: "main-ok",
+            context: None,
+            input: &serde_json::Value::Null,
+            session_name: "",
+        });
         return Ok(format!("{reason} (waits on main: {})", main_ok.trim()));
     }
     let instead = "waits-on: <task> in the held task's own file, or ON=tools:<commit>";

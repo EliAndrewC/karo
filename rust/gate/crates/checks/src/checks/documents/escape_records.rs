@@ -63,6 +63,20 @@ const NOT_ESCAPES: &[(&str, &str)] = &[
     ("X_OK", "Python's test for an executable file"),
 ];
 
+// Names of escapes that a `make` file here names and that are read where this scan does not look, each with where. One excuses the
+// name alone: a tree that reads it still has its records asked.
+const READ_ELSEWHERE: &[(&str, &str)] = &[
+    ("CHECK_ORDER_OK", "the map project's bundler"),
+    ("KEY_CAP_OK", "the map project's key reserver"),
+    ("PAIR_OK", "the map project's pair guard"),
+    (
+        "POOL_HOLD_MAIN_OK",
+        "the name `make pool-hold` hands `MAIN_OK` over under",
+    ),
+    ("RESEARCH_OK", "the map project's research switch"),
+    ("WRITE_CAP_OK", "the map project's page runner"),
+];
+
 static NAMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<![A-Za-z0-9_])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_OK\b"));
 // A token read in Rust: a string that is the token, or a pattern that opens with it.
@@ -321,7 +335,8 @@ fn judged(sources: &Sources, no_escape: &[(&str, &str)]) -> Vec<String> {
         }
     }
     for (token, file) in &named {
-        if !excused(token) && !read.contains(token) {
+        let elsewhere = READ_ELSEWHERE.iter().any(|(n, _)| n == token);
+        if !excused(token) && !elsewhere && !read.contains(token) {
             problems.push(format!("{token} is named in {file} and read nowhere this scan knows - teach the scan the form it is read in, delete a name nothing reads, or list it in NOT_ESCAPES (documents/escape_records.rs) with why"));
         }
     }

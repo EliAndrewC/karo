@@ -94,6 +94,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/on.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/guard/shared/records/src/records.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -255,6 +259,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/on.rs",
     "rust/guard/shared/records/src/records.rs",
     "scripts/hooks/lib/guardlog.sh",
     "tests/hooks/test-agent-prefix-hooks.sh",
@@ -308,6 +313,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S3328"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -428,6 +437,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "S3328"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
@@ -750,6 +763,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/on.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/shared/records/src/records.rs",

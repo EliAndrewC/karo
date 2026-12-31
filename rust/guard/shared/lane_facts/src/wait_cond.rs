@@ -8,6 +8,7 @@ pub static FORMS: karo_project::Kept<&str> = karo_project::Kept::new(|| {
 });
 
 // The word that lets one wait on main past [`refusal`], with its reason.
+// ESCAPE OWES NO RECORD: MAIN_OK - the word's own name, each guard that lets it through records it
 pub const MAIN_OK: &str = "MAIN_OK";
 
 // What is typed in place of a wait on main where no task or commit is known.

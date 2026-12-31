@@ -109,7 +109,16 @@ fn file(p: &Pool, t: &Tree, paths: &[String], env: &Env) -> Result<(), String> {
         &with(&["rm", "-q", "-f", "--cached", "--ignore-unmatch", "--"]),
     );
     for path in paths {
-        let _ = std::fs::remove_file(t.tree.join(path));
+        let file = t.tree.join(path);
+        let _ = std::fs::remove_file(&file);
+        // Each folder left empty goes with it: git's cache of the untracked files would go on listing one that the find alone stood in,
+        // and the tree would be read as holding work. A folder that holds anything is not removed.
+        let folders = file.ancestors().skip(1).take_while(|d| *d != t.tree);
+        for folder in folders {
+            if std::fs::remove_dir(folder).is_err() {
+                break;
+            }
+        }
     }
     Ok(())
 }

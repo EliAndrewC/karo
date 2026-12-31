@@ -62,6 +62,7 @@ pub fn known(root: &Path, list: &str, q: &str) -> Result<(), String> {
 pub fn said(root: &Path, msg: &str) -> Result<Option<(String, String, String)>, String> {
     let line = msg.lines().find_map(|l| l.strip_prefix(LINE));
     let (what, why) = line.and_then(|l| l.split_once(": ")).unwrap_or_default();
+    // FLOOR OF NO ESCAPE: the reason on a commit message's line of the question that missed a bug
     if why.split_whitespace().count() < 2 {
         return Err("no such line stands in MSG with a reason of two words or more".to_owned());
     }

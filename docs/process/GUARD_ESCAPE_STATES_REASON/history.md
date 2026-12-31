@@ -196,3 +196,12 @@
   record carry one label.
 - **Rejected**: a check added to a builder: the task rules it out, and validation asks the scan once for all.
 - **Reopens**: a mark found stale by the scan after code moved whole with its comments, or one that says falsely where a record is, once.
+
+## A wait on main let through by pool-hold is recorded, and a name read by another project is excused as a name (2026-12-31, S3328, `escape_recorded`)
+
+- **Weighed**: a further attempt after S2658, not enough because other: its marks stand, and code added since said nothing until the
+  scan was run. **The cause**: `tree-scans` is run at validation, which was stopped.
+- **Taken**: `off_main` writes the record; marks where the record stands elsewhere; `READ_ELSEWHERE` for names that only the map
+  project's programs read, which excuses the name and never a reading of it.
+- **Rejected**: the names deleted from the makefiles: the map project's makefile includes them and its programs read them.
+- **Reopens**: a name of `READ_ELSEWHERE` found read by the tools with no record.

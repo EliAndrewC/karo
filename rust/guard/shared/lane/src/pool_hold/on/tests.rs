@@ -116,7 +116,7 @@ fn a_filing_s_hold_ends_with_what_it_was_filed_under() {
     assert_eq!(on, ["filings", "pause", "run", "run F417"]);
 }
 
-// Would catch a hold that waits for a batch to land on main with nothing said of why.
+// Would catch a hold that waits for a batch to land on main with nothing said of why, or one let past with no record of it.
 // Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
 #[test]
 fn a_hold_on_a_lane_batch_needs_its_reason_which_joins_the_hold_s() {
@@ -130,4 +130,9 @@ fn a_hold_on_a_lane_batch_needs_its_reason_which_joins_the_hold_s() {
     }
     let kept = off("lane:r1", "the push is awaited").unwrap();
     assert_eq!(kept, "it waits (waits on main: the push is awaited)");
+    let log = std::fs::read_dir(karo_os::log::dir()).unwrap();
+    let said = log.map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap());
+    assert!(said
+        .into_iter()
+        .any(|e| e.contains("\"main-ok\"") && e.contains("the push is awaited")));
 }

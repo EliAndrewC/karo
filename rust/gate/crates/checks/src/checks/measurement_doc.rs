@@ -103,6 +103,8 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Name("past-cases"),
     // whether the sums of the speed-ups hold
     Entry::Subcommand("plan speed-aims"),
+    // the trial of asking a builder whether the rules at the functions it altered still hold
+    Entry::Subcommand("plan cited-rules"),
     // a gate tool's total instructions at a commit
     Entry::Script("scripts/gates/callgrind.sh"),
 ];

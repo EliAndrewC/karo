@@ -51,6 +51,7 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
         if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
             return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> tools:<commit> F<n> session>\" REASON=\"<why>\"\n".to_owned());
         }
+        // ESCAPE RECORDED ELSEWHERE: MAIN_OK as hold
         return on::cli(cwd, (&tasks, &on), (&reason, &var("MAIN_OK")), &utc);
     }
     if word.trim().is_empty() {

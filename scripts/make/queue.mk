@@ -16,6 +16,7 @@ pool-hold: export POOL_HOLD_REASON = $(REASON)
 pool-hold: export POOL_HOLD_CLEAR = $(CLEAR)
 pool-hold: export POOL_HOLD_UNTIL = $(UNTIL)
 pool-hold: export POOL_HOLD_ON = $(ON)
+# ESCAPE RECORDED ELSEWHERE: MAIN_OK as hold
 pool-hold: export POOL_HOLD_MAIN_OK = $(MAIN_OK)
 pool-hold: export POOL_HOLD_FILINGS = $(FILINGS)
 pool-hold: export POOL_HOLD_CATEGORY = $(CATEGORY)

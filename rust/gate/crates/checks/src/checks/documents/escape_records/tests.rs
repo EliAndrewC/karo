@@ -119,6 +119,17 @@ fn a_token_in_a_form_the_scan_does_not_know_is_told_of() {
     assert!(unnamed.len() == 1 && unnamed[0].contains("which nothing names"));
 }
 
+// Would catch a name that a project's program reads reported as read nowhere, or excused where this tree reads it and keeps no record.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+#[test]
+fn a_name_read_elsewhere_is_excused_as_a_name_alone() {
+    let named = [("Makefile", "FREE = KEY_CAP_OK\n")];
+    assert_eq!(of(&named, &[]), Vec::<String>::new());
+    let read = [("Makefile", "A = $(KEY_CAP_OK)\n")];
+    let told = of(&read, &[]);
+    assert!(told.len() == 1 && told[0].starts_with("KEY_CAP_OK is read in Makefile"));
+}
+
 // The patterns that open with a token.
 // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]

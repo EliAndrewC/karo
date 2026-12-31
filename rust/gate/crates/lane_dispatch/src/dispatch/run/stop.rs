@@ -90,6 +90,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str, proc:
     let clone = karo_lane_facts::knobs::clone_of(common);
     // a word that is no condition is `ends`' to refuse
     let words = on::parse(&var("ON")).unwrap_or_default();
+    // ESCAPE RECORDED ELSEWHERE: MAIN_OK as hold
     let reason = match on::off_main(&words, &reason, &var("MAIN_OK")) {
         Ok(said) => said,
         Err(why) => return reply(String::new(), format!("lane: {why}\n"), 2),
