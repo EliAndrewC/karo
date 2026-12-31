@@ -408,7 +408,8 @@ fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     let script = format!("#!/bin/sh\npwd -P > \"{}\"\n", at.display());
     put(&w.clone, "scripts/sync-with-main.sh", &script);
     let at = w.clone.join("scripts/sync-with-main.sh");
-    std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    // written again by a child process: run as `put` wrote it, it can be "Text file busy" while another test's fork holds it open
+    karo_os::testkit::write_executable(&at, &script);
     let main = tip(w, "origin/main");
     for b in ["refs/heads/staging", "refs/heads/develop"] {
         git(&w.clone, &["update-ref", b, &main]);

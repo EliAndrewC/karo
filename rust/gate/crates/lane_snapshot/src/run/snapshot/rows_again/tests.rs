@@ -229,10 +229,9 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
     let launcher = b.tree.join("launcher");
     let gate = b.tree.join("scripts/gates").join(GATES[0]);
     std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
+    // never written by this process: a file it wrote can be "Text file busy" while another test thread's fork holds it open
     let put = |at: &Path, text: &str| {
-        std::fs::write(at, format!("#!/bin/sh\n{text}\n")).unwrap();
-        let exec = std::os::unix::fs::PermissionsExt::from_mode(0o755);
-        std::fs::set_permissions(at, exec).unwrap();
+        karo_os::testkit::write_executable(at, &format!("#!/bin/sh\n{text}\n"));
     };
     put(
         &gate,
