@@ -87,7 +87,7 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 
 - **SC-001** (FR-001 to FR-005, FR-011 to FR-013): tried at the builder's checks, a new test that sleeps for half again the upper bar is refused, still refused with a tag alone, and passes with the
   checklist signed; one that sleeps for three times the lower bar is refused, and passes with a tag. The same tests unchanged, or only moved, pass.
-- **SC-002** (FR-006 to FR-009): a set of tests that take 5 ms or less on a calm machine is run as new at a load of 50 or more, 20 times (GUESS): none is refused. On a calm machine the
+- **SC-002** (FR-006 to FR-009): a set of tests that take at most half the lower bar on a calm machine is run as new at a load of 50 or more, 20 times (GUESS): none is refused. On a calm machine the
   two sleeping tests of SC-001 are refused every time.
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
 - **SC-004** (FR-014 to FR-017): the list stands with its two counts, a change that adds a row is refused, and S972 is closed.
