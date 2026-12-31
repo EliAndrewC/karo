@@ -9,7 +9,7 @@ use karo_gate_core::ci::fixtures::{put, task_files};
 const UTC: &str = "2026-12-27T15:00:00Z";
 
 // Would catch: a filing taken in with nothing to take it in, a follow-up or a showstopper passed over, a stopped runner's fault left out
-// for want of its tag, a detection task or any other held, and a filing from a fix-up's tree not known for one.
+// for want of its tag, a critical bug left out or a minor one taken in, a detection task or any other held, and a filing from a fix-up's tree not known for one.
 //
 // Asserts POOL_TREES_KEPT_BUSY.designated_only, BUILDER_SCHEDULING_POLICY.status_line_bug_next.
 #[test]
@@ -57,6 +57,21 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
     assert!(wish.contains(outside), "{wish}");
     assert!(pool_hold::read(&common).is_empty());
     assert_eq!(designated::read(&common).unwrap().marks.len(), 3);
+    let lost = file(
+        &["--bugfix"],
+        "work is lost",
+        &[("TASK_BUGFIX", "critical 2026-12-27")],
+    );
+    let joined = "in the designated work, a new bug, its severity critical";
+    assert!(lost.contains(joined), "{lost}");
+    // a lesser one is written down, so that it joins if it is found to be worse
+    let small = file(
+        &["--bugfix"],
+        "a word is wrong",
+        &[("TASK_BUGFIX", "minor 2026-12-27")],
+    );
+    assert!(small.contains(outside), "{small}");
+    assert_eq!(designated::read(&common).unwrap().marks.len(), 5);
     // from the tree of a lane repair
     let b7 = root.join("b7");
     std::fs::create_dir_all(&b7).unwrap();

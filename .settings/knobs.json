@@ -427,5 +427,15 @@
     "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and KARO_MEM_MARGIN_GIB on the command stands over it",
     "why": "0, since the margin follows the limit as the limit moves.",
     "place": "never moved: at 0 it follows the memory limit by itself, and it only counts samples for a report"
+  },
+  "designated-bugs": {
+    "takes": [
+      "critical",
+      "major"
+    ],
+    "default": "critical",
+    "sets": "how bad a bug filed while make designate stands must be to join the designated work by itself: critical ones alone, or major ones too (major); a showstopper always joins",
+    "why": "On 2026-12-31 more critical and major bugs had been filed than finished in each of the three days before, 42 to 25 in all, and S3220 asked for critical ones alone in that case; major is for when more are finished than filed.",
+    "place": "never moved: it says which bugs the GM means by important, and moves on his word or on S3220's count made again"
   }
 }

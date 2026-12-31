@@ -120,3 +120,16 @@
 - **Rejected**: the line left out for a freed place: one that stays empty would then be on no log.
 - **Measurements**: `measurements/2026-12-30/s2725-false-reason/results.md`.
 - **Reopens**: an untold stretch by `untold.sh` there, or a place empty past five minutes (a GUESS) as freed since the last pick.
+
+## A new critical bug joins the designated work by itself (2026-12-31, S3220, `designated_only`)
+
+- **Weighed**: a first attempt at bugs that are no showstopper; 531 T01 took in showstoppers alone and `status_line_bug_next` those of one label.
+  The GM, 2026-12-30, asked that "bugs that we find or things that need to be fixed that are important, will be automatically designated".
+  **The cause**: a filing's severity was read by nothing that decides what is in.
+- **Taken**: each new bug is written down at its filing and its severity read at each ranking, so one raised or lowered since moves on or off.
+  Critical ones join; major ones only at `make tiers SET=designated-bugs=major`, since 42 of the two were filed in three days and 25 finished,
+  more filed than finished on each.
+- **Rejected**: the severity stored at the filing: a change of it is an edit of the task's file, which no command sees. Bugs that stood before
+  the designation taken in: only new ones were asked for.
+- **Measurements**: `measurements/2026-12-31/s3220-bugs-filed/results.md`.
+- **Reopens**: a critical bug filed under a designation and left outside it, or as many critical and major bugs finished as filed over three days.

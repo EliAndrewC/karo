@@ -426,3 +426,36 @@ fn the_set_asks_git_no_more_for_more_features_and_done_tasks() {
     // ten more of each, so one question apiece of either would be ten more
     assert!(few > 0 && more < few + 10, "{few} then {more}");
 }
+
+// Would catch: a new critical bug left waiting or put behind the last ones, a minor one or one that says no severity taken in, a severity
+// changed since its filing not followed, a finished one's follow-up lost, and the setting that takes major ones too unread.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_new_bug_is_in_while_its_severity_joins() {
+    use karo_lane::pool_hold::designated::BUG;
+    let (_dir, clone) = world("designated-bugs", "");
+    let bugs = |first: &str, third: &str| {
+        tasks(&clone, "470-dep", &format!("- [ ] T1 [bugfix] [severity: {first} 2026-12-30] a\n- [ ] T2 [bugfix] [severity: major 2026-12-30] b\n- [ ] T3 [bugfix] [severity: {third} 2026-12-30] c\n- [ ] T4 [bugfix] d\n- [ ] T5 [bugfix] [severity: critical 2026-12-30] stood before\n- [x] T6 [bugfix] [severity: critical 2026-12-30] done\n- [ ] T7 of T6\n- [ ] T8 [bugfix] [severity: theoretical] e\n"));
+    };
+    bugs("critical", "minor");
+    designate(&clone, &["461 T81"], &["470 T1"]);
+    for n in ["T1", "T2", "T3", "T4", "T6", "T8"] {
+        come_of(&clone, &format!("470 {n}"), &[], Some(BUG));
+    }
+    come_of(&clone, "470 T7", &["470 T6"], None);
+    let of_470 = || -> Vec<String> {
+        let members = standing(&clone).unwrap().members.into_iter();
+        let of = members.filter(|m| m.name.starts_with("470") && !m.last);
+        of.map(|m| format!("{} {}", m.name, m.why)).collect()
+    };
+    let critical = "a new bug, its severity critical";
+    let t7 = "470 T7 come of 470 T6".to_owned();
+    assert_eq!(of_470(), [format!("470 T1 {critical}"), t7.clone()]);
+    // the one lowered is a last one again, and the one raised is in
+    bugs("minor", "critical");
+    assert_eq!(of_470(), [format!("470 T3 {critical}"), t7.clone()]);
+    let row = serde_json::json!({"designated-bugs": {"takes": ["critical", "major"], "default": "major", "sets": "x", "place": "general"}});
+    put(&clone.join(".settings/knobs.json"), &row.to_string());
+    let major = "470 T2 a new bug, its severity major".to_owned();
+    assert_eq!(of_470(), [major, format!("470 T3 {critical}"), t7]);
+}

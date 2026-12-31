@@ -4,6 +4,7 @@
 // the research places and the briefs all ask this one reading.
 //
 // WHAT IS IN: what was named, a feature with each of its open tasks; what the record marks as come of a repair, a new showstopper or a new bug of the status line;
+// each other new bug while its severity is one that joins ([`joins`]), so one raised or lowered since moves on or off;
 // whatever an open member waits on ([`Walk::on`]); and each task the record says came of a member, open or done. An owed repair is work
 // of the ranking's own and always offered. A task met twice is walked once, so a ring of waits ends.
 //
@@ -16,7 +17,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use karo_lane::pool_hold::designated::Designated;
+use karo_lane::class_tags::severity::{self, Severity};
+use karo_lane::pool_hold::designated::{Designated, BUG};
 use karo_records::features::lookup::is_feature_id;
 use karo_records::features::lookup::task_file;
 use karo_records::features::task_view::waits_outside;
@@ -41,6 +43,9 @@ pub const LAST: &str =
 pub const OUTSIDE: &str = "outside";
 // What a brief of an owed repair is marked with.
 pub const REPAIR: &str = "an owed repair";
+
+// The setting that says how bad a new bug is to join: `critical`, or `major` for those too.
+const BUGS: &str = "designated-bugs";
 
 // Why a task is in that a builder was at when its work was taken off.
 pub const FINISHING: &str = "under way as its work was taken off, it finishes";
@@ -211,7 +216,11 @@ pub fn set(f: &From, d: &Designated) -> Set {
     };
     w.named(&d.names);
     for (name, why) in &d.marks {
-        w.put(name, why);
+        if why == BUG {
+            w.bug(name);
+        } else {
+            w.put(name, why);
+        }
     }
     w.walked();
     for name in &d.finishing {
@@ -247,6 +256,21 @@ pub fn set(f: &From, d: &Designated) -> Set {
         out.waits = !queued::going(f, &first.collect()).is_empty();
     }
     out
+}
+
+// Why the new bug whose line's words are `title` is in by itself, its severity named; none for one the setting [`BUGS`] under `common`
+// leaves out, or that says no severity. Where the setting does not read, critical ones alone join.
+#[must_use]
+pub fn joins(common: &Path, title: &str) -> Option<String> {
+    let how_bad = severity::of(title)?;
+    let set = karo_lane_facts::knobs::value(&karo_lane_facts::knobs::clone_of(common), BUGS);
+    let bad = match how_bad {
+        Severity::Showstopper | Severity::Critical => true,
+        Severity::Major => set.is_ok_and(|v| v == "major"),
+        Severity::Minor | Severity::Theoretical => false,
+    };
+    let (_, word, _) = severity::ALL.into_iter().find(|(s, ..)| *s == how_bad)?;
+    bad.then(|| format!("{BUG}, its severity {word}"))
 }
 
 // [`set`] of the designated work standing over the clone `clone`, its files and logs read here; none where none stands.
@@ -371,6 +395,20 @@ impl Walk<'_> {
         self.lines.keys.insert(key.to_owned());
         self.todo.push(name.clone());
         self.inside.insert(name, (why.to_owned(), self.last));
+    }
+
+    // The new bug `name` in while its severity joins. A done one is read too, for what came of it.
+    fn bug(&mut self, name: &str) {
+        let done = || {
+            let said = run::said_of(self.clone, name)?;
+            let (_, id) = name.split_once(' ')?;
+            let (_, words) = said.lines().next()?.split_once(id)?;
+            Some(words.trim_start().to_owned())
+        };
+        let words = self.open(name).or_else(done).unwrap_or_default();
+        if let Some(why) = joins(&self.reads.common, &words) {
+            self.put(name, &why);
+        }
     }
 
     // What the GM named: a task, or a feature whole.
