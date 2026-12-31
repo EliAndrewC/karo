@@ -11,6 +11,7 @@ pub enum Kind {
     // In the order a stretch of several calls at once is named by.
     HandIn,
     Check,
+    Onto,
     File,
     Plan,
     Write,
@@ -44,11 +45,15 @@ pub const CHECKS: [&str; 8] = [
     "doc-checks",
 ];
 
+// What `make builder-done ONTO_STAGING=1` is for: it hands in nothing.
+pub const ONTO: &str = "bringing the work onto the newest staging code";
+
 impl Kind {
     pub fn title(self) -> &'static str {
         match self {
             Self::HandIn => "handing in",
             Self::Check => "check run",
+            Self::Onto => ONTO,
             Self::File => "filing tasks for what it found and left",
             Self::Plan => "writing up the change in the task's documents",
             Self::Write => "writing the change",
@@ -142,6 +147,77 @@ pub fn targets(command: &str) -> Vec<String> {
     out
 }
 
+// Whether `command`, or a script written before that it ran, hands work in, and whether it only brings work onto `staging`: both are asked by
+// `make builder-done`, and the GM read the second as a hand-in that compiled (S3234).
+// PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong
+pub fn hands(command: &str, scripts: &Scripts) -> (bool, bool) {
+    let own = bare(command);
+    let ran = runs(&own);
+    let ran = ran.iter().filter_map(|p| scripts.get(&ran_first(p)));
+    let mut texts: Vec<String> = ran.map(bare).collect();
+    texts.push(own);
+    let (mut hands, mut brings) = (false, false);
+    for text in &texts {
+        let all = text.contains("export ONTO_STAGING=");
+        let asks = |p: &String| targets(p).iter().any(|t| t == "builder-done");
+        for part in parts(text).iter().filter(|p| asks(p)) {
+            let onto = all || part.contains("ONTO_STAGING=");
+            brings |= onto;
+            hands |= !onto;
+        }
+    }
+    (hands, brings)
+}
+
+// Whether `command` brings work onto `staging` and hands in nothing.
+pub fn only_brings(command: &str) -> bool {
+    hands(command, &Scripts::new()) == (false, true)
+}
+
+// The make targets `command` asks, in words: `of` each, but for a hand-in that only brings the work onto `staging`.
+pub fn each_made(command: &str, of: impl Fn(&str) -> String) -> Vec<String> {
+    let brings = only_brings(command);
+    let made = targets(command);
+    let said = made.iter().map(|t| match t.as_str() {
+        "builder-done" if brings => ONTO.to_owned(),
+        t => of(t),
+    });
+    said.collect()
+}
+
+// What `command` ran after the last `make` in it, by the names of the programs: `git status`, `tail`. What only passes a `make`'s output
+// on, as `| tail -5` does, is none.
+pub fn after_make(command: &str) -> Vec<String> {
+    let own = bare(command).replace("2>&1", "").replace("&>", ">");
+    // a pipe goes on with its command: `||` does not
+    let one = own.replace("||", ";").replace('|', " \u{1} ");
+    let parts = parts(&one);
+    let last = parts.iter().rposition(|p| !targets(p).is_empty());
+    let mut out: Vec<String> = Vec::new();
+    for part in last.map_or(&parts[..0], |n| &parts[n + 1..]) {
+        let mut words = part.split_whitespace().skip_while(|w| w.contains('='));
+        let Some(first) = words.next() else {
+            continue;
+        };
+        let plain = first
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_./".contains(c));
+        // these take no time
+        let none = ["echo", "printf", "cd", "exit", "true", "fi", "done"];
+        if !plain || none.contains(&first) {
+            continue;
+        }
+        let name = match (first, words.find(|w| !w.starts_with('-'))) {
+            ("git", Some(verb)) => format!("git {verb}"),
+            _ => first.rsplit('/').next().unwrap_or(first).to_owned(),
+        };
+        if !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
+}
+
 // Whether `command` writes a file that is not a scratch one.
 pub fn writes(command: &str) -> bool {
     let bare = bare(command);
@@ -202,10 +278,13 @@ pub fn kind(call: &Call) -> Kind {
         first.any(|w| w == word)
     };
     let wrote = writes(said) || said.contains("<<") && said.contains("karo-reports");
-    if asks(&["builder-done"]) {
+    let brings = asks(&["builder-done"]) && only_brings(said);
+    if asks(&["builder-done"]) && !brings {
         Kind::HandIn
     } else if asks(&CHECKS) {
         Kind::Check
+    } else if brings {
+        Kind::Onto
     } else if asks(&["task-add"]) {
         Kind::File
     } else if asks(&["decide", "plan-delta"]) {
@@ -636,10 +715,7 @@ pub fn told(call: &Call) -> String {
         (_, _) if made.iter().any(|t| t == "wait-reply") => {
             "waiting for the plan review".to_owned()
         }
-        (_, _) if !made.is_empty() => {
-            let each: Vec<String> = made.iter().map(|t| super::names::made(t)).collect();
-            each.join(" and ")
-        }
+        (_, _) if !made.is_empty() => each_made(&call.command, super::names::made).join(" and "),
         (_, Kind::Read) => "reading and searching files".to_owned(),
         (_, Kind::Write | Kind::Plan | Kind::Report) => SAVING.to_owned(),
         (_, Kind::Wait) => EARLIER.to_owned(),

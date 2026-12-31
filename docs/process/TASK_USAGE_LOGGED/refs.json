@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {
@@ -379,6 +383,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/given.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/onto.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/scripts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
@@ -507,11 +512,19 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3154"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3222"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3230"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3234"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -796,6 +809,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3222"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3234"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1178,6 +1195,30 @@
       "name": "S3230"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/count.py",
+      "name": "S3234"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/results.md",
+      "name": "S3154"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/results.md",
+      "name": "S3186"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/results.md",
+      "name": "S3189"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/results.md",
+      "name": "S3197"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3234-onto-staging/results.md",
+      "name": "S3234"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "rust/guard/shared/lane_facts/src/short_reads.rs"
     },
@@ -1509,6 +1550,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
     },
     {
@@ -1610,6 +1655,14 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/given.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_together_stands_together"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/onto.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/onto.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",

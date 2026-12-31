@@ -105,6 +105,7 @@ pub(super) const NONE_RAN: [&str; 6] = [
 const UNMOVED: &str = "read has moved since";
 pub(super) const KEPT: &str = "no test ran, this code was tested before";
 pub(super) const NONE_REACH: &str = "no test ran, none reaches the change";
+const BROKE: &str = "no test ran, as the code or its tests did not compile";
 const STOPPED: &str = "no test ran, a check before the tests found a fault";
 pub(super) const NOT_SAID: &str = "tests ran, how many is not said";
 pub(super) const NO_REASON: &str = "no test ran, why is not said";
@@ -126,6 +127,7 @@ pub(super) fn tested(call: &Call, s: &Stretch, answers: &Answers) -> Option<Test
     let ran = ran(text);
     let why = match () {
         () if ran > 0 || *red => None,
+        () if says(&["could not compile"]) => Some(BROKE),
         () if says(&["kept output", "already green", UNMOVED]) => Some(KEPT),
         () if says(&NONE_RAN) => Some(NONE_REACH),
         () if s.rows.contains_key("running the tests") => Some(NOT_SAID),
@@ -166,7 +168,11 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
             continue;
         };
         let asked = calls::targets(&call.command);
-        let Some(first) = asked.first() else {
+        // of several, the one that `make` says failed, else the check, whose answer it is
+        let failed = |t: &&String| text.contains(&format!(": {t}] Error"));
+        let check = |t: &&String| calls::CHECKS.contains(&t.as_str());
+        let which = asked.iter().rfind(failed);
+        let Some(first) = which.or(asked.iter().find(check)).or(asked.first()) else {
             continue;
         };
         let says = |words: &[&str]| {
@@ -217,9 +223,11 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
                     let said = match why {
                         _ if text.contains("stopped before compiling") => STOPPED,
                         Some(KEPT) => KEPT,
+                        Some(BROKE) => BROKE,
                         _ => NONE_REACH,
                     };
-                    whole::kept(said, says(&NONE_RAN).unwrap_or_default())
+                    let behind = says(&["could not compile"]).or_else(|| says(&NONE_RAN));
+                    whole::kept(said, behind.unwrap_or_default())
                 }
                 (n, _) => format!("{} ran", several(n, "test")),
             };
@@ -335,10 +343,11 @@ pub(super) fn began(each: impl Iterator<Item = (usize, Made)>) -> String {
         made += more;
     }
     let mut out = several(turns, "turn");
-    for (n, what) in [(made.compiles, "compile"), (made.tests, "test run")] {
-        if n > 0 {
-            let _ = write!(out, ", {}", several(n, what));
-        }
+    if made.compiles > 0 {
+        let _ = write!(out, ", {}", made.compiled());
+    }
+    if made.tests > 0 {
+        let _ = write!(out, ", {}", several(made.tests, "test run"));
     }
     out
 }

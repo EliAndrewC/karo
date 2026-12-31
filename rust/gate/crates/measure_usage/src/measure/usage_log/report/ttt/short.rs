@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 
 use super::super::super::super::events::fixed;
 use super::super::super::read::Call;
-use super::calls::{self, short, targets, Kind, Scripts};
+use super::calls::{self, each_made, short, Kind, Scripts};
 use super::names::{Helps, BY_HAND};
 use super::parts::{Part, Teller};
 use super::script::brief as titled;
@@ -210,8 +210,7 @@ pub fn asked(target: &str, helps: &Helps) -> String {
 
 // What `call` was for.
 pub fn called(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> String {
-    let made = targets(&call.command);
-    let mut each: Vec<String> = made.iter().map(|t| asked(t, helps)).collect();
+    let mut each = each_made(&call.command, |t| asked(t, helps));
     each.sort();
     each.dedup();
     if each.len() > 1 {
@@ -237,7 +236,9 @@ pub fn plain(row: &str) -> String {
         | "the model writing a command that waits for an earlier one to end"
         | "the model writing the command that starts the tests or checks"
         | "the model writing its own commands and scripts"
-        | "the model writing the commit message and the command that hands in" => THINKING,
+        | super::story::HANDS_IN
+        | super::story::COMMITS
+        | super::story::BRINGS => THINKING,
         "the model writing the edits" | "saving the edits" => EDITS,
         _ => row,
     };
@@ -291,7 +292,7 @@ pub fn parts(p: &Part, took: &str) -> Vec<String> {
     };
     let mut own = of(&p.rows);
     // of writing, only the reading for it: the rest is its title
-    if ![Kind::Check, Kind::HandIn, Kind::Own].contains(&p.kind) {
+    if ![Kind::Check, Kind::HandIn, Kind::Onto, Kind::Own].contains(&p.kind) {
         own.retain(|e| ["reading", LOOKS].contains(&e.0.as_str()));
     }
     let own = own

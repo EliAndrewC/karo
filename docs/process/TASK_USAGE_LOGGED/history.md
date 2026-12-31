@@ -160,3 +160,16 @@
 - **Taken**: the count alone, no change to the page: 21.2% not clear against 2.9% at S3121's last reading, over another window and by one reader
   (`measurements/2026-12-31/s3230-fresh-reader/results.md`). The lines are a follow-up task's.
 - **Reopens**: the follow-up's reading of the page as it then stands.
+
+## Work only brought onto staging is no hand-in, and a compile that failed is counted (2026-12-31, S3234, `ttt_nothing_reads_wrong`)
+
+- **Weighed**: a further attempt after S3222, S3108, S3121, S3124 and S3102, not enough because of a plain bug: they worded names again, and none asked what a target's variables change or what
+  a failed build logs. The GM, of S3154: "Why are we compiling as part of the hand-in?". **The cause**: a step was named by its `make` target alone, and a
+  count that the log leaves out was read as 0.
+- **Taken**: `make builder-done` with `ONTO_STAGING=1` is told as bringing the work onto staging, an edit after a conflict as mending it, a command of two things by both, and
+  the time after a `make` ended by the commands that follow it. The table's `handing in` holds true hand-ins alone.
+- **Taken**: a failed compile counts once a run, the crates it finished among the crates, with a row of its own in the table. Before, 60 of 70 runs with one showed none.
+- **Rejected**: every failed build line counted: cargo is asked again for its words, so one failure would be told as two.
+- **Rejected**: naming the crates that did not compile: the log marks a crate that was never begun the same way, so the report says `left unfinished`.
+- **Measurements**: `measurements/2026-12-31/s3234-onto-staging/results.md`.
+- **Reopens**: a step the GM reads as something else than it was, or a look's miss on any of the three figures of the S3234 trigger.

@@ -22,7 +22,7 @@ pub const ALONE: &str =
     "Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):";
 pub const WAITED: &str = "the others could not";
 
-const FORMS: &str = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 1c, compiles; 2r, test runs.";
+const FORMS: &str = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 2c, compiles; 1f, those of them that failed; 2r, test runs.";
 
 // A time in its short form.
 fn brief(clock: &str) -> String {
@@ -49,6 +49,13 @@ fn timed(said: &str) -> String {
 fn counts(said: &str) -> String {
     let each = said.split(", ").filter_map(|one| {
         let (n, what) = one.split_once(' ')?;
+        // `1 compile that failed`, and `2 compiles, 1 of them failed`
+        if what == "compile that failed" {
+            return Some("1c 1f".to_owned());
+        }
+        if what == "of them failed" {
+            return Some(format!("{n}f"));
+        }
         let letter = [("turn", 't'), ("compile", 'c'), ("test run", 'r')];
         let letter = letter.iter().find(|l| what.starts_with(l.0))?;
         Some(format!("{n}{}", letter.1))

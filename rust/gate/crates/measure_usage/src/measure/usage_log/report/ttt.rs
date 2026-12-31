@@ -214,21 +214,24 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
     let hundredth = |x: f64| fixed(x, 2);
     let built = |f: fn(&Built) -> u64| move |w: &Whole| told(w, count(f(&w.built)));
     let (compiles, crates) = (built(|b| b.made.compiles), built(|b| b.crates));
+    let (failed, unfinished) = (built(|b| b.made.failed), built(|b| b.unfinished));
     let (fetched, tests) = (built(|b| b.fetched), built(|b| b.made.tests));
     let (again, missed) = (built(|b| b.again.0), built(|b| b.missed.0));
     let under = built(|b| b.under.0);
     let took = |f: fn(&Built) -> f64| move |w: &Whole| told(w, f(&w.built));
     let (again_s, missed_s) = (took(|b| b.again.1), took(|b| b.missed.1));
     let under_s = took(|b| b.under.1);
-    let columns: [Column; 22] = [
+    let columns: [Column; 24] = [
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(whole_number(w.turns()))),
         ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
         ("points of the week's usage limit, of 100", hundredth, &|w| w.points),
         ("compiles", plain, &compiles),
+        ("compiles that failed", plain, &failed),
         ("compiling", clock, &|w| Some(w.minutes(super::COMPILE))),
         ("waiting for a turn to compile", clock, &|w| Some(w.minutes("waiting on a build slot"))),
         ("crates compiled, a crate twice counted twice", plain, &crates),
+        ("crates that a failed compile left unfinished", plain, &unfinished),
         ("crates taken ready-made from the shared cache", plain, &fetched),
         ("crates changed", plain, &|w| size(w, 0)),
         ("test runs", plain, &tests),
@@ -311,8 +314,12 @@ fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
     let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
         return out;
     };
-    out.push(several(b.made.compiles, "compile"));
-    out.push(format!("{} compiled", several(b.crates, "crate")));
+    out.push(b.made.compiled());
+    let crates = several(b.crates, "crate");
+    out.push(match b.unfinished {
+        0 => format!("{crates} compiled"),
+        n => format!("{crates} compiled, and {n} that a failed compile left unfinished"),
+    });
     let fetched = several(b.fetched, "crate");
     out.push(format!("{fetched} taken ready-made from the shared cache"));
     out.push(several(b.made.tests, "test run"));

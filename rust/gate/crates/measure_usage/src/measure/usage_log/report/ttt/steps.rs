@@ -1,7 +1,7 @@
 // THE STEPS that `make ttt` tells a task by: the event logs' `Phase` lines, every one with its own name, where `phases.rs` keeps those of
 // a category; and what a build compiled and what it fetched ready-made.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ops::AddAssign;
 
 use serde_json::Value;
@@ -9,6 +9,7 @@ use serde_json::Value;
 use super::super::super::super::events::ts;
 use super::super::super::read::{Agent, Head};
 use super::names::WHOLE;
+use super::several;
 
 #[derive(Debug, Clone, Default)]
 pub struct Step {
@@ -17,9 +18,13 @@ pub struct Step {
     pub make: String,
     pub run: Option<u64>,
     pub tree: String,
-    // The crates cargo went through, and of a shared cache's span those it had ready.
+    // The crates cargo went through, and of a shared cache's span those it had ready. The log counts none for a build that failed (S3234):
+    // they are then those that it finished.
     pub compiled: u64,
     pub hits: u64,
+    // What a build finished, and what it began on and did not: a crate and which of its programs, as `karo_text test`.
+    pub finished: Vec<String>,
+    pub unfinished: Vec<String>,
     // The crates it was asked of, and its exit code.
     pub crates: Vec<String>,
     pub code: i64,
@@ -40,6 +45,11 @@ impl Step {
     pub fn is_build(&self) -> bool {
         ["build", "check"].contains(&self.step.as_str())
     }
+
+    // Whether it is a build that failed.
+    pub fn is_broken(&self) -> bool {
+        self.is_build() && self.code != 0
+    }
 }
 
 // The session that a `Phase` line names, and its step.
@@ -51,14 +61,28 @@ pub fn step(line: &str) -> Option<(String, Step)> {
     if row["ev"] != "Phase" || name == WHOLE {
         return None;
     }
+    let units = |made: bool| {
+        let units = row["units"].as_array().into_iter().flatten();
+        let units = units.filter(move |u| (u["made"] != false) == made);
+        units.map(|u| format!("{} {}", text(u, "crate"), text(u, "kind")))
+    };
+    let (finished, unfinished): (Vec<String>, Vec<String>) =
+        (units(true).collect(), units(false).collect());
+    let crates: HashSet<&str> = finished
+        .iter()
+        .filter_map(|u| u.split(' ').next())
+        .collect();
+    let crates = crates.len() as u64;
     let step = Step {
         span: (at("t0")?, at("t1")?),
         step: name,
         make: text(&row, "make"),
         run: row["run"].as_u64(),
         tree: text(&row, "clone"),
-        compiled: row["compiled"].as_u64().unwrap_or(0),
+        compiled: row["compiled"].as_u64().unwrap_or(crates),
         hits: row["hits"].as_u64().unwrap_or(0),
+        finished,
+        unfinished,
         crates: row["crates"]
             .as_array()
             .into_iter()
@@ -107,6 +131,8 @@ pub type Again = HashMap<(String, String), [(u64, f64); 3]>;
 pub struct Built {
     pub made: Made,
     pub crates: u64,
+    // Crates that a failed compile left unfinished, and that no later one of its run finished.
+    pub unfinished: u64,
     // Crates the shared cache had ready.
     pub fetched: u64,
     // Crates compiled needlessly, their own tree having made them from all the same.
@@ -117,18 +143,32 @@ pub struct Built {
     pub under: Took,
 }
 
-// What began: compiles that made at least one crate themselves, and test runs, a run of several crates' tests one.
+// What began: compiles that made at least one crate themselves, or that failed; those of them that failed; and test runs, a run of several
+// crates' tests one.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Made {
     pub compiles: u64,
+    pub failed: u64,
     pub tests: u64,
 }
 
 impl AddAssign for Made {
     fn add_assign(&mut self, more: Self) {
         self.compiles += more.compiles;
+        self.failed += more.failed;
         self.tests += more.tests;
+    }
+}
+
+impl Made {
+    // Its compiles in words, those that failed said: `2 compiles, 1 of them failed`.
+    pub fn compiled(self) -> String {
+        match (self.compiles, self.failed) {
+            (1, 1) => "1 compile that failed".to_owned(),
+            (n, 0) => several(n, "compile"),
+            (n, failed) => format!("{}, {failed} of them failed", several(n, "compile")),
+        }
     }
 }
 
@@ -136,18 +176,27 @@ impl AddAssign for Made {
 pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
     let run = |s: &Step| s.run.ok_or(s.span.0.to_bits());
     let mut runs: HashMap<_, [u64; 2]> = HashMap::new();
+    // when the first compile of each run that failed began: cargo is then asked again, for the words of its errors, or crate by crate, and
+    // that is the same failure unless it made a crate
+    let mut broke: HashMap<_, f64> = HashMap::new();
     for s in steps {
         let of = runs.entry(run(s)).or_default();
         *of = [of[0] + s.compiled, of[1] + s.hits];
+        if s.is_broken() {
+            let first = broke.entry(run(s)).or_insert(s.span.0);
+            *first = s.span.0.min(*first);
+        }
     }
     let (mut out, mut tests) = (Vec::new(), HashMap::new());
     for s in steps {
         let [compiled, hits] = runs[&run(s)];
-        if s.is_build() && s.compiled > 0 && compiled > hits {
+        let first = s.is_broken() && broke[&run(s)] >= s.span.0;
+        if first || s.is_build() && s.compiled > 0 && compiled > hits {
             out.push((
                 s.span.0,
                 Made {
                     compiles: 1,
+                    failed: u64::from(s.is_broken()),
                     tests: 0,
                 },
             ));
@@ -161,8 +210,8 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
         (
             at,
             Made {
-                compiles: 0,
                 tests: 1,
+                ..Made::default()
             },
         )
     }));
@@ -173,7 +222,11 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
 pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
     let mut out = Built::default();
     let mut runs: HashMap<Option<u64>, [u64; 2]> = HashMap::new();
+    let mut units: HashMap<Option<u64>, [HashSet<&String>; 2]> = HashMap::new();
     for (sid, s) in steps {
+        let [finished, left] = units.entry(s.run).or_default();
+        finished.extend(&s.finished);
+        left.extend(&s.unfinished);
         let of = runs.entry(s.run).or_default();
         *of = [of[0] + s.compiled, of[1] + s.hits];
         // the shared cache's step may begin as its build does
@@ -184,6 +237,11 @@ pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
             out.missed += *others;
             out.under += *under;
         }
+    }
+    for [finished, left] in units.into_values() {
+        let left = left.difference(&finished);
+        let left: HashSet<_> = left.map(|u| u.split(' ').next()).collect();
+        out.unfinished += left.len() as u64;
     }
     for [compiled, hits] in runs.into_values() {
         out.fetched += hits.min(compiled);

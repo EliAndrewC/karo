@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use super::super::super::super::events::fixed;
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    beside_make, by_program, changes_files, edits, kind, main_ones, on_page, targets, waits_beside,
-    writes, Asked, Kind, Scripts, CHANGING, EARLIER,
+    after_make, beside_make, by_program, changes_files, edits, hands, kind, main_ones, on_page,
+    targets, waits_beside, writes, Asked, Kind, Scripts, CHANGING, EARLIER,
 };
 use super::given::gave_lines;
 use super::names::{self, name, waits, Helps, Waits};
@@ -206,6 +206,9 @@ pub struct Did {
     // Whether a build stopped on an error, and whether a test failed.
     pub broke: bool,
     pub failed: bool,
+    // Whether a build that stopped left a crate's tests unfinished, and whether it left anything else.
+    pub tests_broke: bool,
+    pub code_broke: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -377,6 +380,8 @@ impl Stretch {
         self.did.form |= other.did.form;
         self.did.broke |= other.did.broke;
         self.did.failed |= other.did.failed;
+        self.did.tests_broke |= other.did.tests_broke;
+        self.did.code_broke |= other.did.code_broke;
         self.span.1 = other.span.1;
         for (into, from) in [
             (&mut self.rows, other.rows),
@@ -469,6 +474,11 @@ fn files(calls: &[Call]) -> String {
 // The model's own time before it reads: `choosing which files to read` was taken for a step of Claude Code's (the GM, 2026-12-31, S3222).
 pub const LOOKING: &str = "the model working out what to read, and writing the commands";
 
+pub const COMMITS: &str = "the model writing the commit message and the command that hands in";
+pub const HANDS_IN: &str = "the model writing the command that hands in";
+pub const BRINGS: &str =
+    "the model writing the command that brings the work onto the newest staging code";
+
 // What the thinking before a command wrote, said to be the model's: no command ran then.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 fn wrote(kind: Kind, calls: &[Call]) -> String {
@@ -479,7 +489,9 @@ fn wrote(kind: Kind, calls: &[Call]) -> String {
         Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
             "the model writing how it went, for the scheduler and the session, and the command that hands in".to_owned()
         }
-        Kind::HandIn => "the model writing the commit message and the command that hands in".to_owned(),
+        Kind::HandIn if calls.iter().any(|c| c.command.contains("MSG=")) => COMMITS.to_owned(),
+        Kind::HandIn => HANDS_IN.to_owned(),
+        Kind::Onto => BRINGS.to_owned(),
         Kind::File => "the model writing the titles of the tasks it files".to_owned(),
         Kind::Report => "the model telling the scheduler and the session how it went".to_owned(),
         Kind::Review => "the model writing to the reviewer, and reading its answer".to_owned(),
@@ -585,7 +597,12 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         out.did.compiled += s.compiled;
         out.did.fetched += s.hits;
         out.did.form |= s.step.starts_with("check:");
-        out.did.broke |= s.is_build() && s.code != 0;
+        out.did.broke |= s.is_broken();
+        let of_tests = |u: &String| u.ends_with(" test");
+        if s.is_broken() {
+            out.did.tests_broke |= s.unfinished.iter().any(of_tests);
+            out.did.code_broke |= !s.unfinished.iter().all(of_tests);
+        }
         out.did.failed |= test && s.code != 0;
         if test {
             let names = s.crates.iter().map(|c| why::file(c).to_owned());
@@ -669,6 +686,27 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let words = "waiting for something else to end".to_owned();
         waited.then(|| (words.clone(), words))
     });
+    // what the commands of a call that stand after its last `make` are called, of a gap from `from` to `to` that they filled
+    let after = |from: f64, to: f64| {
+        let filled = main.iter().filter(|c| {
+            let asked = targets(&c.command);
+            let mut its = own.iter().filter(|s| asked.contains(&s.make)).peekable();
+            let ended = its.peek().is_some() && its.all(|s| s.span.1 <= from + OVERLAP);
+            ended && c.t1.is_some_and(|end| end >= f64::midpoint(from, to))
+        });
+        let mut each: Vec<String> = filled.flat_map(|c| after_make(&c.command)).collect();
+        each.dedup();
+        let named: Vec<String> = each.iter().take(3).map(|p| format!("`{p}`")).collect();
+        let more = match each.len() {
+            0 => return None,
+            n if n > 3 => format!(" and {} more", n - 3),
+            _ => String::new(),
+        };
+        let named = named.join(", ");
+        Some(format!(
+            "the commands that follow the `make`: {named}{more}"
+        ))
+    };
     let mut began = w.span.0;
     for (i, (row, secs, ..)) in told_as.iter().enumerate() {
         let from = began;
@@ -693,6 +731,12 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             } else {
                 names::STARTING
             };
+            let last = side(i.checked_sub(1));
+            let follow = || after(from, from + secs);
+            if let Some(row) = last.filter(|_| beside.is_none()).and_then(|_| follow()) {
+                said = None;
+                return row;
+            }
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) if beside.is_some() => {
                     let (row, ran) = beside.clone().unwrap_or_default();
@@ -813,15 +857,18 @@ pub fn stretches(
     let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
     let (mut at, mut began) = (lo, false);
     for w in windows(agent) {
-        let kind = if hands_in(steps, w.span) {
-            Kind::HandIn
-        } else {
-            w.kind()
+        let asks = w.calls.iter().map(|c| hands(&c.command, scripts));
+        let (hand, brings) = asks.fold((false, false), |a, b| (a.0 || b.0, a.1 || b.1));
+        let kind = match w.kind() {
+            _ if hands_in(steps, w.span) && (hand || !brings) => Kind::HandIn,
+            Kind::Own if brings && !hand => Kind::Onto,
+            kind => kind,
         };
         began |= kind != Kind::Read;
         let of = Some(kind).filter(|k| *k != Kind::Read || !began);
         let mut thought = Stretch::new(kind, (at, w.span.0.max(at)));
-        let ran_too = [Kind::Check, Kind::Own, Kind::Wait].contains(&kind) || kind != w.kind();
+        let ran_too = [Kind::HandIn, Kind::Check, Kind::Onto, Kind::Own, Kind::Wait];
+        let ran_too = ran_too.contains(&kind);
         let edited = ran_too && w.calls.iter().any(|c| edits(c) || writes(&c.command));
         let on = if edited { Kind::Write } else { kind };
         thought.rows.insert(wrote(on, &w.calls), thought.secs());
@@ -842,7 +889,8 @@ pub fn stretches(
         let said = said.map(|c| why::why(c, (scripts, helps)));
         // what else ran in the same moments, of what a reader would call work
         for c in &w.calls {
-            let work = [Kind::Own, Kind::Check, Kind::HandIn].contains(&super::calls::kind(c));
+            let work =
+                [Kind::Own, Kind::Check, Kind::HandIn, Kind::Onto].contains(&super::calls::kind(c));
             if work && main.is_some_and(|m| m.id != c.id) && targets(&c.command).is_empty() {
                 let words = why::why(c, (scripts, helps));
                 if said.as_ref() != Some(&words) {

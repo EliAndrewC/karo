@@ -11,7 +11,9 @@
 
 use super::super::super::activity::runs_suites;
 use super::super::super::read::Call;
-use super::calls::{edits, kind, targets, writes, Kind, CHECKS, EARLIER, UNSAID};
+use super::calls::{
+    edits, kind, only_brings, targets, writes, Kind, CHECKS, EARLIER, ONTO, UNSAID,
+};
 use super::steps::Made;
 use super::story::{Answers, Did, Rows, Stretch, Why};
 use super::why::{changed, of_tests, own_words};
@@ -35,6 +37,9 @@ pub struct Checks {
     why: Option<&'static str>,
     // Whether they only asked about the guards' messages.
     messages: bool,
+    // Whether its command first brought the work onto `staging`, and whether what did not compile was tests alone.
+    onto: bool,
+    tests: bool,
     // Whether its last call was cut off before the run's end.
     cut: bool,
 }
@@ -47,6 +52,8 @@ impl Checks {
         };
         let asked: Vec<String> = s.calls.iter().flat_map(|c| targets(&c.command)).collect();
         let mut checks = asked.iter().filter(|t| CHECKS.contains(&t.as_str()));
+        out.onto = s.calls.iter().any(|c| only_brings(&c.command));
+        out.tests = s.did.tests_broke && !s.did.code_broke;
         out.messages = checks.all(|t| t == "guard-messages")
             && !s.calls.iter().any(|c| runs_suites(&c.command));
         for call in &s.calls {
@@ -107,11 +114,21 @@ impl Checks {
         self.refused |= next.refused;
         self.why = self.why.or(next.why);
         self.messages &= next.messages;
+        self.onto |= next.onto;
+        self.tests |= next.tests;
         self.cut = next.cut;
     }
 
+    // A command that did two things names both.
     fn words(&self) -> String {
-        let compiled = self.did.compiled > self.did.fetched;
+        if self.onto {
+            return format!("{ONTO}, then {}", self.checked());
+        }
+        self.checked()
+    }
+
+    fn checked(&self) -> String {
+        let compiled = self.did.compiled > self.did.fetched || self.did.broke;
         let tests = match self.ran {
             0 if self.unsaid => Some("the tests".to_owned()),
             0 => None,
@@ -134,6 +151,9 @@ impl Checks {
             return out + &self.stopped(compiled);
         }
         out.push_str(match () {
+            // the tests of one crate ran, and another's did not compile
+            () if self.did.broke && !none => " (some did not compile)",
+            () if self.did.broke && self.tests => " (the tests did not compile)",
             () if self.did.broke => " (it did not compile)",
             () if self.did.failed => " (some failed)",
             () if none && self.why == Some(super::told::KEPT) => {
@@ -283,6 +303,14 @@ enum Found {
     Failed,
     Refused,
     Review,
+    Conflict,
+}
+
+const MENDING: &str = "mending a conflict";
+
+// Whether the answer `text` says that work brought onto `staging` stopped at a conflict, now marked in the files.
+fn conflicts(text: &str) -> bool {
+    text.contains("with a conflict no rule resolves")
 }
 
 // `rows` of the stretch `s`, each by its plain words where it has some.
@@ -293,6 +321,12 @@ fn plainly(s: &Stretch, rows: &Rows) -> Rows {
         *out.entry(said).or_default() += secs;
     }
     out
+}
+
+// All that the calls of the stretch `s` answered.
+fn told(s: &Stretch, answers: &Answers) -> String {
+    let each = s.calls.iter().filter_map(|c| answers.get(&c.id));
+    each.map(|a| a.0.as_str()).collect::<Vec<_>>().join("\n")
 }
 
 // Whether `call` waited for the plan review: a later wait names the first one's process, `pgrep -f "[w]ait-reply FORM=..."`.
@@ -341,6 +375,10 @@ impl<'a> Teller<'a> {
     // Why the edits of `calls` were made.
     fn edit(&mut self, calls: &[Call]) -> (Kind, String) {
         let files = changed(&calls.iter().collect::<Vec<_>>());
+        if self.found == Found::Conflict {
+            self.written = true;
+            return (Kind::Write, MENDING.to_owned());
+        }
         let page = |f: &&str| f.ends_with(".md") || f.ends_with(".json");
         if !files.is_empty() && files.iter().all(page) {
             return (Kind::Plan, self.pages(&files));
@@ -372,7 +410,7 @@ impl<'a> Teller<'a> {
             Found::Failed => Some("fixing what the tests found"),
             Found::Refused => Some("fixing what the checks found"),
             Found::Review => Some("changes after the plan review"),
-            Found::Nothing => None,
+            Found::Nothing | Found::Conflict => None,
         };
         if tests && (why.is_none() || !self.written) {
             return "adding tests".to_owned();
@@ -445,7 +483,9 @@ impl<'a> Teller<'a> {
                 one.said.clear();
                 one.checks = Checks::of(s, self.answers);
                 let outside = [GUARDED, TIMED_OUT];
+                let conflict = conflicts(&told(s, self.answers));
                 self.found = match &one.checks {
+                    _ if conflict => Found::Conflict,
                     c if !c.stops.is_empty() && c.stops.iter().all(|s| outside.contains(s)) => {
                         self.found
                     }
@@ -458,8 +498,23 @@ impl<'a> Teller<'a> {
                     .push((s.calls.clone(), "waiting for the checks to end".to_owned()));
             }
             Kind::Write => (one.kind, one.said) = self.edit(&s.edits),
+            Kind::HandIn | Kind::Onto => {
+                if conflicts(&told(s, self.answers)) {
+                    self.found = Found::Conflict;
+                    one.said += " (it conflicts with others' changes)";
+                } else if self.found == Found::Conflict {
+                    self.found = Found::Nothing;
+                }
+                let made = |t: &String| CHECKS.contains(&t.as_str());
+                if s.calls.iter().any(|c| targets(&c.command).iter().any(made)) {
+                    one.said = format!("running the checks, then {}", one.said);
+                }
+            }
             Kind::Read if self.read => one.said = "reading more of the code".to_owned(),
             Kind::Read => self.read = true,
+            Kind::Plan if self.found == Found::Conflict && s.calls.iter().any(edits) => {
+                one.said = MENDING.to_owned();
+            }
             Kind::Plan => {
                 let wrote = s.calls.iter().filter(|c| edits(c) || writes(&c.command));
                 one.said = self.pages(&changed(&wrote.collect::<Vec<_>>()));
