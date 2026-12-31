@@ -265,12 +265,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("reviews prereq verdict", "review-verdict"),
     ("reviews checkpoint open", "step-back"),
     ("reviews agent-sync", "agent-sync"),
-    ("research-claims claim", "research-claim"),
-    ("research-claims move", "research-claims-move"),
-    ("pool map", "map"),
-    ("pool maps", "maps"),
-    ("cohort seeds", "cohort-seeds"),
-    ("pool index", "pool-index"),
 ];
 
 // The first words and the target of the project's own operation that `row` writes, `<first words> = <target>`.
@@ -299,15 +293,21 @@ pub(crate) fn project_words(names: &karo_project::Names) -> Vec<String> {
 }
 
 // The forms of an operation that write nothing, each read as a row of [`operations`] is.
-const ASKS: [&str; 7] = [
+const ASKS: [&str; 3] = [
     "tick --land-check",
     "tick --resolve",
-    "record site --check",
-    "record glossary --check",
-    "record money-conversions --check",
-    "record source-tags-contract --check",
     "reviews agent-sync --check",
 ];
+
+// The key of the project's list of such forms of its own operations.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+const PROJECT_ASKS: &str = "run-through-make-asks";
+
+fn asks() -> impl Iterator<Item = &'static str> {
+    static PROJECT: karo_project::Kept<Vec<&str>> =
+        karo_project::Kept::new(|| karo_project::here().list_or_own(PROJECT_ASKS));
+    ASKS.iter().chain(&*PROJECT).copied()
+}
 
 // The words of `args` that say which command it is: the repository it is asked for left out (`--root <dir>`, shortened as `claims` takes
 // it, or `--root=<dir>`), which some recipes give before the form.
@@ -338,7 +338,7 @@ fn starts(said: &[&str], form: &str) -> bool {
 // The row of [`operations`] that the command line `args` starts, None for any other command.
 fn operation(args: &[String]) -> Option<(&'static str, &'static str)> {
     let said = said(args);
-    if ASKS.iter().any(|form| starts(&said, form)) {
+    if asks().any(|form| starts(&said, form)) {
         return None;
     }
     operations().find(|(form, _)| starts(&said, form))

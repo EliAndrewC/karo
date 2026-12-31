@@ -174,6 +174,25 @@ fn a_moved_verb_is_handed_by_the_launcher_to_its_own_program() {
     assert!(unsided(&root, &moved).unwrap_err().starts_with(LAUNCHER));
 }
 
+// Catches a verb that only the project's own row names taken for one on neither list.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+#[test]
+fn a_verb_of_the_project_s_rows_stands_on_the_list_that_asks() {
+    let root = with_verbs(&format!("{VERBS}, \"anew\""), "");
+    let launcher = "    task) GATE_AREA=rest ;;\n    anew) GATE_AREA=rest ;;\n";
+    std::fs::write(root.join(LAUNCHER), launcher).unwrap();
+    let names = root.join(".settings/project");
+    std::fs::create_dir_all(&names).unwrap();
+    let git = std::process::Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&*root)
+        .status();
+    assert!(git.unwrap().success());
+    let rows = "[lists]\nrun-through-make = [\"anew x = anew-x\"]\n";
+    std::fs::write(names.join("names.toml"), rows).unwrap();
+    assert_eq!(unsided(&root, &words(&["anew"])), Ok(Vec::new()));
+}
+
 // Catches a list of verbs that is gone or is read as empty taken for one with nothing amiss, and any list asked for with no word moved.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
 #[test]

@@ -194,7 +194,7 @@ tools_files() (
 )
 
 # what of a commit the hooks run
-TOOLS_SHELL=(scripts Makefile tests/hooks research/blocked-domains.json .settings/project/names.toml)
+TOOLS_SHELL=(scripts Makefile tests/hooks .settings/project/names.toml)
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run

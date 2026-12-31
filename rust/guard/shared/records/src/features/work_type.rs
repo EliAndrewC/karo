@@ -14,6 +14,17 @@ use super::re;
 // Where the types are explained.
 pub const PAGE: &str = "docs/process/question-lists/types.md";
 
+// The signs of the lane's work: its own word `lane` is none where the line shows the project's own work, by its data, its packages or the
+// words of `lane-not-signs` of its names.
+fn lane_signs() -> &'static str {
+    let head = karo_project::pattern(
+        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|{folders.data}/|(?:{packages.phases}|{packages.drawing}|{packages.parked})",
+    );
+    let theirs = karo_project::here().list_or_own("lane-not-signs");
+    let theirs: String = theirs.iter().map(|sign| format!("|{sign}")).collect();
+    format!(r"{head}{theirs})).{{0,200}}\blanes?\b)").leak()
+}
+
 // Each type, and its signs in that page as one expression over a task's line: the paths, commands and words that show it without anyone
 // judging it. What a line only names is no sign (S1586): a process decision, a path in a crate the guards and the gate share, a suite's own
 // file or a village lane in a task of the maps. Each sign was held against the types that S1578 gave the open tasks by reading.
@@ -28,12 +39,7 @@ static SIGNS: karo_project::Kept<Vec<(&str, &str)>> = karo_project::Kept::new(||
             "Hook",
             r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!karo-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
         ),
-        (
-            "Lane",
-            karo_project::pattern(
-                r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|{folders.data}/|(?:{packages.phases}|{packages.drawing}|rust/mode_a|{packages.parked})|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
-            ),
-        ),
+        ("Lane", lane_signs()),
         (
             "Task handling",
             r"rust/gate/crates/(?:task|pool|archive)|make (?:task-add|task-tag|tick|prioritize|queue-add)\b|pool-(?:run|hold)|builder-(?:queue|pool|brief|tree|next|count)|speckit|plan-done|tasks-done|run-dispatch|\brun list|\bscheduling\b|\bpool tree",

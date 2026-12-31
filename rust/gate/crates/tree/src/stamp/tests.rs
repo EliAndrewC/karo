@@ -104,6 +104,23 @@ fn every_engine_path_is_in_the_karo_area() {
     }
 }
 
+// Would catch a project's page paths passed over, and an empty list of them read as the area with no pattern, which holds the engine.
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
+#[test]
+fn the_page_area_holds_what_the_project_lists() {
+    let dir = repo("page-listed");
+    let names = dir.join(".settings/project");
+    std::fs::create_dir_all(&names).unwrap();
+    let page = area_named("page").unwrap();
+    for (list, held) in [(r#"["web/*"]"#, true), ("[]", false)] {
+        let text = format!("[lists]\npage-stamp-paths = {list}\n");
+        std::fs::write(names.join("names.toml"), text).unwrap();
+        let patterns = super::patterns(page, &dir);
+        assert_eq!(holds(&patterns, "web/a.js"), held, "{list}");
+        assert!(!holds(&patterns, "shop/till.rs"), "{list}");
+    }
+}
+
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn a_pool_only_change_owes_make_done_at_the_push() {

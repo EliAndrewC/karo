@@ -160,5 +160,10 @@ settle; built > /dev/null
 # 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826)
 # Asserts DISK_SWEPT_BY_AGE.tools_replaced
 is "its own target is swept last" 1 "$(tail -n 1 "$TMP/side" | grep -c -- "^karo-guard .* --scratch-sweep replaced $TOOLS/side/target$")"
+# 9. a builder's edit of a kept program's own folder is work of its own, its folder read from `[kept-programs]`
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+echo 'fn mine() {}' >> "$B/rust/embed/src/main.rs"
+code() { ( . "$B/scripts/hooks/lib/tool-source.sh"; if tools_code_edited "$B" "$1"; then echo own; else echo kept; fi ); }
+is "the search program's folder edited: its own, the browser's not" "own,kept" "$(code l7r-embed),$(code l7r-browser)"
 settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

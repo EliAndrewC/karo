@@ -90,3 +90,12 @@
 - **Rejected**: `/home/eli/l7r` taken from settings in `ttt/page.rs`: it is the GM's machine, one value for every project.
 - **Measurements**: `measurements/2026-12-31/S3293-karo-written-out/results.md`.
 - **Reopens**: `count.sh written` above 0, or a guard that finds no main checkout.
+
+## The last map names that the tools act on are keys of the project's names (2026-12-31, S3292, `marked_stay_behind`)
+
+- **Weighed**: a further attempt after S3270, S3273 and S3280, not enough because other: each moved its own names and left these, which 532 T30 sorted on 2026-12-31.
+  **The cause**: the one F532.T24 names: the tools were written for one project, so they name its things as if they were always there.
+- **Taken**: keys of `names.toml` by `list_or_own`, as S3254 took it, so that the map project is served by the built-in copy with no edit of its own.
+- **Taken**: `unsided` reads the project's `run-through-make` rows, as `unlisted` did; without it `check make-lists` refused the verbs whose rows moved.
+- **Rejected**: `gate.mk`'s building-programs and glossary steps moved: each already asks whether the project has it (`HAS_PROGRAMS`, `WHERE_LISTED`).
+- **Reopens**: a landing of the map project that fails on one of these lists, 1 at a look.

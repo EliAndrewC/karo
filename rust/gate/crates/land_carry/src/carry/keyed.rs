@@ -60,6 +60,12 @@ const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
 const AGENT_MODELS: &str = ".settings/agent-models.json";
 
+// Whether `path` is a file of `folder` that the list `key` of the project's names holds.
+fn listed(project: &karo_project::Names, key: &str, folder: &str, path: &str) -> bool {
+    let under = path.strip_prefix(folder).and_then(|p| p.strip_prefix('/'));
+    under.is_some_and(|p| project.list_or_own(key).contains(&p))
+}
+
 fn kind(path: &str) -> Option<Kind> {
     let project = karo_project::here();
     match path {
@@ -68,11 +74,23 @@ fn kind(path: &str) -> Option<Kind> {
         _ if project.file("claims-index") == Some(path) => Some(Kind::Claims),
         _ if project.file("claims-pages") == Some(path) => Some(Kind::Store),
         KNOBS | AGENT_MODELS => Some(Kind::Object),
-        _ if path == karo_text::data_dir::path("interactive/assets/glossary.json") => {
+        _ if listed(
+            project,
+            "merged-data-objects",
+            karo_text::data_dir::dir().unwrap_or_default(),
+            path,
+        ) =>
+        {
             Some(Kind::Object)
         }
         karo_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
-        _ if path == karo_project::text("{folders.facts}/assets/glossary-variants.txt") => {
+        _ if listed(
+            project,
+            "merged-facts-rows",
+            karo_project::text("{folders.facts}"),
+            path,
+        ) =>
+        {
             Some(Kind::Rows { heading: false })
         }
         STEPS => Some(Kind::Steps),

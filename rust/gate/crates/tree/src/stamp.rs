@@ -83,19 +83,34 @@ const AREAS: [Area; 3] = [
     },
     Area {
         name: "page",
-        patterns: &["map-data/interactive/assets/*"],
+        // no pattern of the tools' own: `page-stamp-paths` of the project's names ([`patterns`])
+        patterns: &[],
         raw: true,
         relative: false,
     },
 ];
 
+// The patterns of `area` that the tools hold, the page area's from the project's `page-stamp-paths`; one that lists none holds no path.
+fn listed_patterns(area: &Area, names: &karo_project::Names) -> Vec<String> {
+    let mut all: Vec<String> = area.patterns.iter().map(|p| (*p).to_owned()).collect();
+    if area.name == "page" {
+        let theirs = names.list_or_own("page-stamp-paths");
+        all.extend(theirs.iter().map(|p| (*p).to_owned()));
+        // no pattern at all is the whole engine's ([`holds`]), so an empty list is a pathspec that no file is under
+        if all.is_empty() {
+            all.push("no-page-area".to_owned());
+        }
+    }
+    all
+}
+
 // The patterns of `area` in the tree at `root`. Those of hooks take in the project's own guards and the libraries they judge by, which its
 // names list (`guards` and `guard-libraries`): the hooks run them and the suites test them as they do the tools' own.
 // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 fn patterns(area: &Area, root: &Path) -> Vec<String> {
-    let mut all: Vec<String> = area.patterns.iter().map(|p| (*p).to_owned()).collect();
+    let names = karo_project::Names::at(root);
+    let mut all = listed_patterns(area, &names);
     if area.name == "hooks" {
-        let names = karo_project::Names::at(root);
         let own = names.folder("guards").map(str::to_owned);
         for folder in own.into_iter().chain(names.list_kept("guard-libraries")) {
             all.extend([format!("{folder}/*.rs"), format!("{folder}/*Cargo.toml")]);
@@ -427,10 +442,10 @@ fn listing(files: &[PathBuf], root: &Path) -> String {
 // alone has any, and it is not hashed by bytes.
 #[must_use]
 pub fn in_raw_area(path: &str) -> bool {
-    AREAS
-        .iter()
-        .filter(|a| a.raw)
-        .any(|area| area.patterns.iter().any(|p| matches(path, p)))
+    AREAS.iter().filter(|a| a.raw).any(|area| {
+        let patterns = listed_patterns(area, karo_project::here());
+        patterns.iter().any(|p| matches(path, p))
+    })
 }
 
 // Those of the newline-separated `paths` that are in a byte-hashed area, a whole batch in one process.

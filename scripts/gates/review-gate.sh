@@ -274,7 +274,7 @@ if [ -n "$undrawn" ]; then
       printf '\n\033[1mREVIEW GATE: %s is still not current after `make %s%s` drew it.\033[0m\n' "$at" "$redraw" "$at"
       printf 'The generation cache does not serve the drawing it just made, so the reviews it owes are not known. Run\n'
       printf '`make %s%s` and read its REGENERATED line; drawn under another DIAGRAM_SKIP_RENDER than this push, draw it\n' "$redraw" "$at"
-      printf 'under this one; else the cache'"'"'s currency check and its draw disagree (rust/gate/crates/pool/src/cache.rs).\n'
+      printf 'under this one; else the cache'"'"'s currency check and its draw disagree.\n'
       fail="$fail $at"; rules="$rules map-redraw-not-current"
     done <<<"$ANSWER"
   fi

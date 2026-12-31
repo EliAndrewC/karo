@@ -82,6 +82,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -220,6 +224,7 @@
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
+    "rust/gate/crates/core/src/via_make.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
@@ -337,6 +342,14 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S3280"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S3292"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S3293"
     },
     {
@@ -366,6 +379,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T30"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1185,6 +1202,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S3292"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S3293"
     },
     {
@@ -1971,6 +1992,10 @@
     },
     {
       "file": "rust/gate/crates/core/src/record.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/core/src/via_make.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

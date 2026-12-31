@@ -27,7 +27,7 @@ cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/karo-gate.sh"
 cp "$ROOT"/scripts/{sync-with-main,land-tooling,state-sync,take-tip,git-askpass-token}.sh "$C/scripts/"
 echo "echo another" > "$C/scripts/gates/another.sh"
 printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
-echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"; mkdir -p "$C/tests/hooks"; echo '# helper' > "$C/tests/hooks/seen.sh"; ln -s seen.sh "$C/tests/hooks/linked.sh"
+echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; mkdir -p "$C/tests/hooks"; echo '# helper' > "$C/tests/hooks/seen.sh"; ln -s seen.sh "$C/tests/hooks/linked.sh"
 # a program the project lists, kept as the search program is (F532.T24)
 mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/karo-gate.sh project rust/shop/stock"' > "$C/.settings/project/checks.toml"
 mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"; ln -s r.rs "$C/rust/l.rs"
@@ -65,7 +65,7 @@ hook() { # <event>: the launcher called as the harness calls it, OUT, RC and ERR
 echo "1. the scripts are kept with the build, and a hook runs them"
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
-is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/karo-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && [ -e "$G/tests/hooks/seen.sh" ] && echo yes)"
+is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/karo-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/tests/hooks/seen.sh" ] && echo yes)"
 # red where the kept scripts ask a checkout's older names: a launcher given a new table knew none of its words until the checkout moved (S3256)
 is "...and the names the scripts ask, those of the same commit, alone of the settings" "names.toml" "$(cmp -s <(git -C "$C" show "$S1:.settings/project/names.toml") "$G/.settings/project/names.toml" && ls "$G/.settings/project")"
 # Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop: red where a symbolic link in the commit stops the copy, as `tar` did here from S2839 on (S3212)

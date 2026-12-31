@@ -81,7 +81,35 @@ run-through-make = [
   "record uncited stands = uncited",
   "record uncited retire-cited = uncited",
   "record modal-triage record = modal-triaged",
+  "research-claims claim = research-claim",
+  "research-claims move = research-claims-move",
+  "pool map = map",
+  "pool maps = maps",
+  "cohort seeds = cohort-seeds",
+  "pool index = pool-index",
 ]
+# The forms of those that write nothing, which may be started without make.
+run-through-make-asks = [
+  "record site --check",
+  "record glossary --check",
+  "record money-conversions --check",
+  "record source-tags-contract --check",
+]
+# The kinds of pop-up, each a folder of `panels`, whose file a check's round is counted by.
+panel-kinds = ["sheet", "hamlet", "choice"]
+# The paths that the page check's stamp is kept over, each a git pathspec.
+page-stamp-paths = ["map-data/interactive/assets/*"]
+# The files that a carry merges where two changes meet in one: by their keys, a path in the data folder, and by their rows, one in that of the facts.
+merged-data-objects = ["interactive/assets/glossary.json"]
+merged-facts-rows = ["assets/glossary-variants.txt"]
+# The words that show a task's line to be of the project's own work, where its `lane` is no sign of the landing lane's.
+lane-not-signs = [
+  "rust/mode_a",
+  '\bordinary lane',
+  '\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b',
+]
+# The paths beside the tools' own that `make land-tooling` lands alone, each a shell pattern.
+tooling-paths = ["research/citation-rules.md", "research/citation-rules/*"]
 # The word of the Rust checks' command that runs a program of the crate's own, `karo-gate rust <word>`; its variables are `<WORD>_BIN`
 # and the like.
 run-verb = ["hamlet"]

@@ -178,6 +178,7 @@
     "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.16.sh",
     "tests/hooks/test-karo-gate.17.sh",
+    "tests/hooks/test-karo-gate.20.sh",
     "tests/hooks/test-karo-gate.23.sh",
     "tests/hooks/test-karo-gate.5.sh",
     "tests/hooks/test-karo-gate.6.sh",
@@ -1497,6 +1498,10 @@
     },
     {
       "file": "tests/hooks/test-karo-gate.17.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.20.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {

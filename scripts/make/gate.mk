@@ -71,7 +71,7 @@ done:         ## [tests] tier 3, the whole gate: lint, the static checks, the re
 	n=$$("$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure gatecost --count $(DONE_NAME) "$$scp" 2>/dev/null || echo 0); \
 	if [ "$$mode" = incremental ]; then printf 'ratchet: not judged - a run that reuses results times the change, not the gate; the median is over FULL=1 runs\n'; else "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure ratchet $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$${med:-}" "$$scp" "$$n" || exit 1; fi; \
 	$(STATE_WRITE) green-local $(DONE_NAME) $$own; \
-	$(if $(FULL),printf '\n\033[1mgate green (FULL - plus the perf bookends)\033[0m\n',printf '\n\033[1mgate green\033[0m (the whole suite and every pool map; `FULL=1` adds only the perf bookends)\n')
+	$(if $(FULL),printf '\n\033[1mgate green (FULL - plus the perf bookends)\033[0m\n',printf '\n\033[1mgate green\033[0m (the whole suite; `FULL=1` adds only the perf bookends)\n')
 
 # ---- expensive: they generate ----
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
@@ -204,22 +204,19 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 	  printf "The prompt below exists because its default answer is NO. Passing REF_WHY on the\n"; \
 	  printf "command line skips it, and a backgrounded run cannot be asked to reconsider - which is\n"; \
 	  printf "exactly how feature 126 ran the full gate THREE times against a standing instruction to\n"; \
-	  printf "run only the reference settlement. Every bypass was logged and none was stopped.\n\n"; \
-	  printf "  \033[1mmake rust-test CRATE=rust/building_maps\033[0m  the pool sweep: every pool sheet through its tier's checks\n"; \
-	  printf "  \033[1mmake done\033[0m        reference + lint/types + the suite (NOT the quick one)\n\n"; \
+	  printf "run only the default scope. Every bypass was logged and none was stopped.\n\n"; \
+	  printf "  \033[1mmake done\033[0m        lint/types + the suite (NOT the quick one)\n\n"; \
 	  printf "If you truly need the FULL set, run it in the FOREGROUND and answer the prompt.\n\n"; \
 	  $(LOGBYPASS) refused "$$why"; \
 	  exit 1; \
 	fi; \
 	if [ -z "$$why" ]; then \
 	  printf '\n\033[1mAbout to run the FULL test set.\033[0m\n\n'; \
-	  printf 'The default rebuilds the reference settlement alone. The full set also rolls every\n'; \
-	  printf 'live pool map and re-gates each - minutes, not seconds.\n\n'; \
+	  printf 'The full set takes minutes, not seconds, more than the default.\n\n'; \
 	  printf '\033[1mMost of the time the right answer here is to back out.\033[0m Press Enter to CANCEL\n'; \
-	  printf 'and run the reference-scope gate instead - that is the default and it is usually right.\n\n'; \
-	  printf 'Legitimate reasons to continue: the reference map is itself under surgery and expected\n'; \
-	  printf 'to fail; you are bisecting a knowingly-red tree; the subject is a check that only fires\n'; \
-	  printf 'on a non-reference map; you are about to push and need the full pre-push verdict.\n'; \
+	  printf 'and run the default gate instead - that is the default and it is usually right.\n\n'; \
+	  printf 'Legitimate reasons to continue: you are bisecting a knowingly-red tree; the subject is\n'; \
+	  printf 'a check that only the full set fires; you are about to push and need the full verdict.\n'; \
 	  printf 'Not legitimate: wanting to see everything, impatience, or "while I am here".\n\n'; \
 	  printf 'Reason to continue (Enter cancels): '; \
 	  if [ ! -t 0 ]; then printf '\n\033[1mREFUSED: this prompt has no terminal to answer it\033[0m - a backgrounded or piped run cannot be asked; run it in the foreground, or use the target that does not prompt.\n\n'; exit 1; fi; read why || true; \
@@ -227,7 +224,7 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 	if [ -z "$$why" ]; then \
 	  $(LOGBYPASS) cancelled "(no reason given - backed out at the prompt)"; \
 	  printf '\n\033[1mCancelled - good call.\033[0m Nothing expensive ran.\n'; \
-	  printf 'Run `make done` on its own for the reference-scope gate.\n\n'; \
+	  printf 'Run `make done` on its own for the default gate.\n\n'; \
 	  exit 1; \
 	fi; \
 	mkdir -p dev; \

@@ -92,9 +92,9 @@ static NOTES_PAGE: LazyLock<Regex> = LazyLock::new(|| {
 static NOTES: LazyLock<Regex> =
     LazyLock::new(|| re(r"ONLY the notes (.+?) and the blocks that carry them"));
 static MODAL: LazyLock<Regex> = LazyLock::new(|| {
-    re(karo_project::pattern(
-        r"{folders.panels}/((?:sheet|hamlet|choice)/[^/]+)\.md$",
-    ))
+    let folder = karo_project::pattern("{folders.panels}");
+    let kinds = karo_project::here().list_or_own("panel-kinds").join("|");
+    re(&format!(r"{folder}/((?:{kinds})/[^/]+)\.md$"))
 });
 static SOURCE_BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^# Check bundle - source \S+"));
 static UNIT_NOTE: LazyLock<Regex> =

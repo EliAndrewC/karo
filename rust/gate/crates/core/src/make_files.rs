@@ -229,7 +229,13 @@ pub fn unsided(root: &Path, words: &BTreeSet<String>) -> Result<Vec<String>, Str
     }
     let text =
         |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("{path}: {e}"));
-    let asking = asking(&text(ASKING)?);
+    let mut asking = asking(&text(ASKING)?);
+    if !asking.is_empty() {
+        // the project's own commands, in its settings, as [`unlisted`] takes them
+        asking.extend(crate::via_make::project_words(&karo_project::Names::at(
+            root,
+        )));
+    }
     let asks: BTreeSet<&str> = asking.iter().filter_map(|w| w.split(' ').next()).collect();
     let source = text(BARE)?;
     // each group is who starts its verbs, then the verbs in brackets

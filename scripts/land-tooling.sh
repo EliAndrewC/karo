@@ -39,10 +39,13 @@ trap lt_record EXIT
 # remove that hook that blocks you") failed the worktree's checks with its rows left behind.
 # GUARD_EDIT_OK: 468 T07 - AN IGNORE FILE IS TOOLING: it changes no tracked file, so it cannot break the engine or a gate; the cargo
 # cache's ignore line (2026-11-28) was refused as not tooling and waited for a normal push.
-tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/generated/make-targets.html|.tooling/logs/review-ledger|.tooling/logs/review-ledger/*|docs/process/[[:upper:]]*/*|rust/guard/guide/*|research/citation-rules.md|research/citation-rules/*|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
+tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/generated/make-targets.html|.tooling/logs/review-ledger|.tooling/logs/review-ledger/*|docs/process/[[:upper:]]*/*|rust/guard/guide/*|.gitignore|*/.gitignore) return 0 ;; *) theirs "$1" ;; esac; }
+# theirs <path>: true where a pattern of the project's `tooling-paths` holds it. None read: nothing more lands, which only refuses
+theirs() { local g; for g in "${PROJECT_LIST[@]}"; do [[ $1 != $g ]] || return 0; done; return 1; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 . "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/branches.sh"; branch_names "$ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/engines.sh"; project_list "$ROOT" tooling-paths || PROJECT_LIST=()
 # the tools' scripts: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838)
 TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/karo-gate.sh}
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `karo-gate layout <name>`, asked in the tree):
@@ -113,7 +116,7 @@ if grep -qxE 'Makefile|scripts/make/[^/]+\.mk' <<< "$(printf '%s\n' "$@")"; then
   fi
 fi
 for f in "$@"; do
-  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/generated/make-targets.html, an ident directory's file (docs/process/<IDENT>/*), rust/guard/guide/*, research/citation-rules.md and its parts, a .gitignore) - it lands with its feature"
+  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/generated/make-targets.html, an ident directory's file (docs/process/<IDENT>/*), rust/guard/guide/*, a .gitignore, a path of the list tooling-paths in .settings/project/names.toml) - it lands with its feature"
 done
 git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - commit them first; only committed work lands"
 # GUARD_EDIT_OK: feature 385 T53 (the round arbiter's fix on hour:385-approach-checklist@19) - OWED LEDGER ROWS ARE REFUSED FIRST: the
