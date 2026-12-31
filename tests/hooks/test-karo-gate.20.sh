@@ -40,10 +40,12 @@ done
 EOS
 chmod +x "$TMP/cargo"
 export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP/breaks" KARO_TOOLS_HOME="$H" KARO_TOOLS_DIR="$TOOLS" KARO_TOOLS_CARGO="$TMP/cargo" \
-  KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_TOOL_PHASE_GATE=/bin/true KARO_TOOLS_WAIT_SECS=40 KARO_BUILD_SLOT_DIR="$TMP/slots"
+  KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_TOOL_PHASE_GATE=/bin/true KARO_TOOLS_WAIT_SECS=300 KARO_BUILD_SLOT_DIR="$TMP/slots"
 gate() { local t=$1; shift; KARO_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/err" < /dev/null; }
 built() { sort "$CALLS" 2>/dev/null | paste -sd, -; : > "$CALLS"; }
-settle() { for _ in $(seq 400); do flock -n "$TOOLS/side/lock" true 2>/dev/null && return 0; sleep 0.05; done; return 1; }  # no side build runs
+# settle: waits till no side build runs. Its bound ends a build that hangs, and is no measure of speed: at 20 s a loaded promotion looked while
+# the second program still compiled (check-5120, r805), and at 30 s a call that was to answer was cut off
+settle() { for _ in $(seq 4000); do flock -n "$TOOLS/side/lock" true 2>/dev/null && return 0; sleep 0.05; done; echo "      a side build still ran after 200 s"; return 1; }
 tip() { git -C "$M" rev-parse develop; }
 move() { echo "${2:-fn b() {\}}" >> "$M/$1"; git -C "$M" commit -qam "$1"; }
 refresh() { flock "$TOOLS/lock" bash "$M/scripts/hooks/lib/tool-source.sh" refresh "$M" "$(tip)" > "$TMP/refresh" 2>&1; }
@@ -53,7 +55,7 @@ at() { cat "$TOOLS/side/$1/commit" 2>/dev/null; }
 # 1. develop's refresh, then the two: the refresh ends, its lock free, while they still compile
 mkdir -p "$TOOLS"; echo "$M" > "$TOOLS/on"; : > "$HOLDS"; refresh
 is "the refresh ended with the three kept" "$(tip)" "$(cat "$TOOLS/good/commit")"
-for _ in $(seq 200); do grep -q embed "$CALLS" && break; sleep 0.05; done
+for _ in $(seq 4000); do grep -q embed "$CALLS" && break; sleep 0.05; done
 is "the search program compiles, after the three every hook needs" "tool l7r-embed" "$(tail -n 1 "$CALLS")"
 is "...and holds the refresh's lock back from nobody" free "$(flock -n "$TOOLS/lock" echo free)"
 is "...nor a call of the gate" "karo-gate tool1 x" "$(gate "$L" x)"
@@ -117,10 +119,10 @@ git -C "$B" commit -qam own; is "its commit, on neither branch" "l7r-embed debug
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; built > /dev/null
 is "none kept: waited for" "l7r-embed tool2 x" "$(gate "$L" embed x)"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; move rust/gate/src/main.rs; exec 8> "$TOOLS/lock"; flock 8; built > /dev/null
-is "none kept and the refresh still at work: not waited for" "l7r-embed tool2 x,$(tip)" "$(timeout 30 "$L/scripts/gates/karo-gate.sh" embed x 2> "$TMP/err" < /dev/null 8>&-),$(at l7r-embed)"
+is "none kept and the refresh still at work: not waited for" "l7r-embed tool2 x,$(tip)" "$(timeout 200 "$L/scripts/gates/karo-gate.sh" embed x 2> "$TMP/err" < /dev/null 8>&-),$(at l7r-embed)"
 exec 8>&-; settle; refresh
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo browser > "$HOLDS"
-is "the search program kept, the browser's still compiling: not waited for" "l7r-embed tool2 x" "$(timeout 30 "$L/scripts/gates/karo-gate.sh" embed x 2> "$TMP/err" < /dev/null)"
+is "the search program kept, the browser's still compiling: not waited for" "l7r-embed tool2 x" "$(timeout 200 "$L/scripts/gates/karo-gate.sh" embed x 2> "$TMP/err" < /dev/null)"
 : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo embed > "$BREAKS"; built > /dev/null
 gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"

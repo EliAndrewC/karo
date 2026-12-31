@@ -48,6 +48,11 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	    if grep '^rust/' "$$work/changed" > "$$work/changed-rust"; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/changed-rust" $$roster > "$$work/rust-picked" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; fi; fi; \
 	  "$$root/tests/hooks/hookrun.sh" --owed "$$gitdir" "$$root" "$$holds" > "$$work/again"; \
 	  if [ -z "$(HOOKS_NAMED)" ] && [ -s "$$work/again" ]; then again=$$(cut -d' ' -f1 "$$work/again" | sort -u | tr '\n' ' '); picked="$$picked $$again"; echo "hooks-test: run again, the tools now holding the change these passed without: $$again"; fi; \
+	  : "A SUITE CHANGED WITH ITS GUARD IS PUT OFF TOO (r805): check-5120 (2026-12-31) ran finished-run-hooks and escalation-hooks, whose suites S3339 had changed with their guards, on the tools of before S3339, red though develop held both. What moved is counted from the tools' commit, for they may lag develop; only a guard in Rust, <name>-hooks.sh, for a shell script's suite judges the tree's own"; \
+	  if [ -e "$$work/older" ] && [ -n "$$holds" ] && git diff --name-only --no-renames "$$holds" > "$$work/since-tools" 2>/dev/null && grep '^rust/' "$$work/since-tools" > "$$work/since-rust"; then \
+	    for b in $$picked; do case $$b in *-hooks.sh) ! grep -qE "^tests/hooks/test-$${b%.sh}([.][0-9]+)?[.]sh$$" "$$work/since-tools" || echo "$$b" ;; esac; done | sort -u > "$$work/suite-moved"; \
+	    if [ -s "$$work/suite-moved" ]; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/since-rust" $$(cat "$$work/suite-moved") > "$$work/ahead" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; \
+	      picked=" $$(printf '%s\n' $$picked | grep -vxF -f "$$work/ahead" | tr '\n' ' ')"; sort -u -o "$$work/rust-picked" "$$work/rust-picked" "$$work/ahead"; fi; fi; \
 	fi; \
 	: "A SUITE NAMED RUNS WHETHER OR NOT ITS HOOK CHANGED (499 T04): HOOKS_NAMED=<guard>[,<guard>...] adds each to the HOOKS_OWN pick - the correctness tier's prefix runs name the suites its snapshot was red in, since check-3378 (2026-12-20) ran sync-with-main.sh's suite only where 496 T20 changed that script, blind to the stale list an earlier close-out had written, and ejected T20"; \
 	[ -z "$(HOOKS_NAMED)" ] || picked="$$picked $$(printf '%s' "$(HOOKS_NAMED)" | tr ',' ' ') "; \

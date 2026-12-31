@@ -98,12 +98,17 @@ fn the_tracked_format_reads_as_it_did_with_nothing_open() {
     trees.set("empty", vec!["b1", "b2"]);
     let all = "0 / 0 builders (handing in: light6; filing: light4; empty: b1, b2) · ";
     assert_eq!(said(&text, &trees), both.replacen(head, all, 1));
-    // a tree that waits on purpose is no problem to show (the GM, 2026-12-31)
+    // a tree that waits on purpose is left out (the GM, 2026-12-31), and named where the template's switch is on
     trees.set("waiting", vec!["b9"]);
     assert_eq!(said(&text, &trees), both.replacen(head, all, 1));
+    let shown = text.replacen("set show_waiting = false", "set show_waiting = true", 1);
+    let all = "0 / 0 builders (handing in: light6; filing: light4; waiting: b9; empty: b1, b2) · ";
+    assert_eq!(said(&shown, &trees), both.replacen(head, all, 1));
     let mut waits = Fields::default();
     waits.set("waiting", vec!["b9"]);
     assert_eq!(said(&text, &waits), both);
+    let alone = "0 / 0 builders (waiting: b9) · ";
+    assert_eq!(said(&shown, &waits), both.replacen(head, alone, 1));
     f.count("promotion_queued", 2);
     f.set("main_waits", true);
     f.count("validation_queued", 4);

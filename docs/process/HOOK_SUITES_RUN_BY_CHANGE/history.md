@@ -147,3 +147,12 @@
 - **Rejected**: a red counted where the suite ran on a kept guard older than the tree: it may ask for what no build here holds. It is shown.
 - **Measurements**: `measurements/2026-12-31/535-t07-bar/results.md`.
 - **Reopens**: builders waiting over 58 minutes a day for the step, the most that the repairs it can spare take.
+
+## A suite changed with its guard waits for the tools too (2026-12-31, r805, `own_hook_at_tier`)
+
+- **Weighed**: a further attempt after 535 T02, not enough because it put off only a suite picked for Rust alone, and counted the change from `develop`. **The cause**: the kept
+  tools may lag `develop` itself. S3339 changed two guards and their suites; `develop` held them, and check-5120, on the tools of before it, picked both suites for another file and was red.
+- **Taken**: on older tools, a picked `<name>-hooks.sh` whose suite file and whose guard's Rust both changed since the tools' own commit is put off and owed, as 535 T02's are.
+- **Rejected**: every suite whose guard's Rust the tools lack: one whose suite file did not change still judges its scripts.
+- **Rejected**: a shell script's suite put off the same way: it judges the tree's own script, whatever the tools.
+- **Reopens**: a suite put off so and never run, or a guard's suite red on older tools for a wording that the tree has.
