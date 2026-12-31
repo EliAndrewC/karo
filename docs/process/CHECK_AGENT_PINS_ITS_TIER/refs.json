@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
     {
+      "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command -->"
     },
@@ -223,6 +227,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2645"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -1519,6 +1527,134 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
       "name": "S2881"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2430"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2645"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2780"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/known.md",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/price.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S1079"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S1280"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2430"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2645"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2700"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2780"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S3057"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S3193"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "S3200"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2645-plan-review/results.md",
+      "name": "532 T10"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-30/s2782-session-desk-read/draw.py",

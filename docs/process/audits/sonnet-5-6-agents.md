@@ -13,6 +13,6 @@ cadence-days: 30
 ---
 
 - **Taken**: `session-desk` stays on Sonnet; the plan review of a section went there on 2026-12-28 ahead of more cases, as `plan-review`, at the GM's word
-  (S2609); S2645 reads what it lets by.
+  (S2609); S2645 read what it lets by, past both bars as a second Opus run was, and kept it, its page mended once.
 - **Taken**: `note-mark-check` and `builder-step-check` stay on Sonnet too (S2610), the first by the GM's bars, the second on S2625's 15 steps.
 - **Not tried**: `pace-look`, which acts on the live lane and whose work is finding causes.

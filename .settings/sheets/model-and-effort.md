@@ -88,6 +88,6 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-12-29 and 30, S2778 | `session-desk`, low against medium | ahead of its reading: it cannot be replayed; 96 live runs against 94, twenty of each read (S2782, S3050) | medium read against medium: every run taken for low ran at medium (S3057); nothing is shown about low |
 | 2026-12-29 on, S2860 | builders that mend failing tests on Sonnet, low against medium | ahead of its trial; past repairs mended by reading and editing alone | low as good as medium on 5 reds, both failed a sixth: low. The live runs: S2876 |
 | 2026-12-29 on, S2864 | builders of tasks marked `mechanical: yes` on Sonnet | ahead of its trial, at the GM's word; Sonnet at medium | open: S2868, ten built again and the live runs |
-| 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; one in ten read on Opus too | open: S2645 |
+| 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; ten sections read by both at medium, the recorded cases at low | S2645: past both bars (1 of 3 serious, 16 of 24 edge cases let by), but a second Opus run let by as much: Sonnet stays at some half the price, its page mended once. Too few cases to show that it meets the bars: its looks go on |
 
 The builders' two settings since: `make trials SET=<setting>`.

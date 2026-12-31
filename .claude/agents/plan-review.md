@@ -43,6 +43,13 @@ for a feature's task, the accepted spec.
 6. **Where the section answers a question list**, judge each answer as the MANIFEST says, and open in the tree what one or two of the answers
    name. An answer that is not borne out is NOT LEGITIMATE. Take no words before you for the fact: a figure is borne out by what counted
    it, and a count of an occasion is no count of a fault.
+<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->
+7. **Try to break what the work rests on.** Of all the section states as fact in its decisions (nothing is lost, no judgment is needed, this is where
+   it starts or ends), take the two whose being wrong would do most harm, and look for the case that breaks each: in the code, in a real record,
+   log or transcript, or by a run of the tool. This look may go past what an answer names. A decision restated is not one tested: its `why` says
+   what you opened. Where a case breaks it, that is NOT LEGITIMATE, with its harm.
+8. **An accepted requirement that the section departs from** is NOT LEGITIMATE until the GM's own words let it go. That the title asks for the
+   departure, or that the report will tell of it, lets nothing go.
 
 What is not yours:
 

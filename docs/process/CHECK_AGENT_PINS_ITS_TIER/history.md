@@ -131,3 +131,17 @@
 - **Rejected**: each command builder passing its own: the next launch written would be missed, as these were.
 - **Reopens**: a run of an agent in a session of its own at another effort than its row's.
 - **Measurements**: `measurements/2026-12-30/s3057-own-sessions-effort/results.md`.
+
+## The plan review stays on Sonnet, its words mended once (2026-12-30, S2645, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2609, not enough because a question was missing: its page had the reader open what an answer names, and
+  never test what a decision says is so. **The cause**: a decision restated passes for one tested.
+- **Taken**: Sonnet kept. Of ten pairs it let by 1 of Opus's 3 serious faults and 16 of its 24 edge cases, both past the bars; but Opus let by 14
+  of Sonnet's 21, and a second Opus run let by the same serious fault and 9 of 11 edge cases.
+- **Taken**: two steps added to `plan-review`. On the cases they were written from, a real serious fault is named with its harm in 9 of 9 runs, 5
+  of 9 before; a run costs 81 k, 56 k before and 146 k on Opus. That it now meets the bars is not shown: the cases are too few.
+- **Rejected**: back to Opus, at nearly twice the price, since it agrees with itself no better.
+- **Rejected**: a second mend, for the harm now put on the one sound case in 3 of 3 runs, 0 of 3 before: it costs a second look and stops
+  nothing, and one case is too few to mend by.
+- **Reopens**: the looks of S2645: more than half of first reads with a harm, or a serious fault let by in over 5% of sections.
+- **Measurements**: `measurements/2026-12-30/s2645-plan-review/results.md`.
