@@ -86,8 +86,7 @@ fn unproven(step: &str, packages: &[String], said: Option<&[Answer]>) -> Option<
 
 // `listed` run over the tree at `root`, given `asked`'s packages.
 fn ran(root: &Path, build: &Build, listed: &Listed, asked: &Asked) -> Reply {
-    let (program, words) = listed.program();
-    let mut run = karo_os::tool::command(&program);
+    let (mut run, words) = karo_os::listed::asking(listed);
     run.args(words).current_dir(root);
     for one in &asked.given {
         if asked.step != WRITES && !build.package.given.is_empty() {

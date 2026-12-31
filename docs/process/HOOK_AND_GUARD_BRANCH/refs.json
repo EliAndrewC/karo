@@ -286,11 +286,13 @@
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/checkout/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
@@ -934,6 +936,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -951,6 +957,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

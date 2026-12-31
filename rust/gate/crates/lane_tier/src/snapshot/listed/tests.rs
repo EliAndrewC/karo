@@ -211,3 +211,31 @@ fn each_package_s_failed_tests_are_run_again_apart() {
     let want = "changed develop told:no\nall -p shop --again t::a told:no\nall -p till --again t::a told:no\n";
     assert_eq!(asked, want);
 }
+
+// Catches the tests of a project that holds none of the tools' scripts red at every promotion, the launcher its list names looked for in its
+// own tree (S3294).
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_project_with_no_launcher_is_tested_by_the_running_build_s() {
+    let build = BUILD.replace("tools/answer", "scripts/gates/karo-gate.sh");
+    let (dir, attempt) = project(&build);
+    let root = dir.path();
+    let kept = TempDir::new("listed-kept");
+    let says = "#!/bin/sh\necho \"$* for $KARO_PROJECT_TREE\" >> asked\nprintf 'answer: test passed\\tshop\\nanswer: test done 1\\n'\n";
+    put(kept.path(), "scripts/gates/karo-gate.sh", says);
+    let at = kept.path().join("scripts/gates/karo-gate.sh");
+    let runs = std::os::unix::fs::PermissionsExt::from_mode(0o755);
+    std::fs::set_permissions(&at, runs).unwrap();
+    karo_text::env::set("KARO_GATE_STARTED", kept.path().join("karo-gate"));
+    for target in ["rust-changed", "rust-test CRATE=shop"] {
+        assert_eq!(make(root, target, &attempt), 0, "{target}");
+    }
+    let asked = std::fs::read_to_string(root.join("asked")).unwrap();
+    let top = root.display();
+    let want = format!("changed develop for {top}\nall -p shop for {top}\n");
+    assert_eq!(asked, want);
+    // a tree with a launcher of its own is tested by that one
+    put(root, "scripts/gates/karo-gate.sh", "");
+    let own = format!("'{top}/scripts/gates/karo-gate.sh' 'changed' 'develop'");
+    assert_eq!(command(root, "rust-changed"), Some(own));
+}

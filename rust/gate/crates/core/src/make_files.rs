@@ -7,6 +7,9 @@
 // `karo-gate check make-lists` asks this of the lines a builder's change adds, compiling nothing: four promotions in three days had gone
 // red for a line missing from one of the lists. So the lists are read from the tree as text, never from what is compiled in here, since
 // the build that answers may be older than the change. The tests hold every make file, whole, to the same.
+//
+// Another project holds none of the gate's files, so it is asked nothing of their lists: its targets are held to its own index where it keeps
+// one ([`Kept`], S3294).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -37,9 +40,31 @@ const CALLS: [&str; 4] = [
     "\"$$gate\" ",
 ];
 
-// The lists as the tree holds them.
+// Which lists a tree answers for: the gate's, where it holds any of the gate's files, one of them gone then being an error; and the index of
+// its make files.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Kept {
+    pub gate: bool,
+    pub index: bool,
+}
+
+impl Kept {
+    #[must_use]
+    pub fn at(root: &Path) -> Self {
+        let gate = [ASKING, FORMS, BARE, PROGRAMS, LAUNCHER]
+            .iter()
+            .any(|path| root.join(path).exists());
+        Self {
+            gate,
+            index: gate || root.join(INDEX).exists(),
+        }
+    }
+}
+
+// The lists as the tree holds them; the commands' empty in a project without the gate, where no form is judged.
 struct Lists {
-    index: String,
+    // None in a project that keeps none.
+    index: Option<String>,
     // The first words of each command that asks for make.
     asking: Vec<String>,
     // The forms that ask nothing.
@@ -65,6 +90,15 @@ impl Lists {
         let text = |path: &str| {
             std::fs::read_to_string(root.join(path)).map_err(|e| format!("{path}: {e}"))
         };
+        let kept = Kept::at(root);
+        let index = kept.index.then(|| text(INDEX)).transpose()?;
+        if !kept.gate {
+            return Ok(Self {
+                index,
+                asking: Vec::new(),
+                forms: Vec::new(),
+            });
+        }
         let mut asking = asking(&text(ASKING)?);
         if asking.is_empty() {
             return Err(format!("{ASKING}: no row of OPERATIONS found"));
@@ -76,7 +110,7 @@ impl Lists {
         let forms = forms(&text(FORMS)?)
             .ok_or_else(|| format!("{FORMS}: not a list of forms under each reason"))?;
         Ok(Self {
-            index: text(INDEX)?,
+            index,
             asking,
             forms,
         })
@@ -122,13 +156,13 @@ impl Lists {
         verb != "rust" && in_part && asks == self.forms.iter().any(|f| f == form)
     }
 
-    // The files whose row's third column names `target`, whole or by a `<prefix>*`.
-    fn rows_of(&self, target: &str) -> Vec<&str> {
+    // The files whose row of `index` names `target` in its third column, whole or by a `<prefix>*`.
+    fn rows_of<'a>(index: &'a str, target: &str) -> Vec<&'a str> {
         let names = |word: &str| {
             word.strip_suffix('*')
                 .map_or(word == target, |p| target.starts_with(p))
         };
-        let rows = self.index.lines();
+        let rows = index.lines();
         rows.filter_map(|l| l.strip_prefix("| `")?.split_once("` |"))
             .filter(|(_, rest)| {
                 let last = rest.trim_end_matches(" |").rsplit('|').next();
@@ -160,8 +194,11 @@ pub fn unlisted(root: &Path, added: &[(String, String)]) -> Result<Vec<String>, 
     let lists = Lists::read(root)?;
     let mut out = Vec::new();
     for (file, text) in added {
-        for name in text.lines().filter_map(target) {
-            let rows = lists.rows_of(name);
+        let index = lists.index.iter();
+        for (index, name) in
+            index.flat_map(|i| text.lines().filter_map(target).map(move |n| (i, n)))
+        {
+            let rows = Lists::rows_of(index, name);
             if rows != [file.as_str()] {
                 let now = if rows.is_empty() {
                     "no row".to_owned()
@@ -222,9 +259,9 @@ fn handed<'a>(launcher: &'a str, verb: &str) -> Option<&'a str> {
 }
 
 // Of `words`, those a change moved in [`VERB_FILES`]: each verb of the gate on neither of its two lists or on both, and each word on one
-// that is no verb any more; and each verb the launcher does not hand to its own program; each with what mends it; or the list that cannot be read.
+// that is no verb any more; and each verb the launcher does not hand to its own program; each with what mends it; or the list that cannot be read. None in a project without the gate.
 pub fn unsided(root: &Path, words: &BTreeSet<String>) -> Result<Vec<String>, String> {
-    if words.is_empty() {
+    if words.is_empty() || !Kept::at(root).gate {
         return Ok(Vec::new());
     }
     let text =

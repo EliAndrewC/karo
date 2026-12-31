@@ -225,3 +225,23 @@ fn a_lint_of_what_changed_is_the_project_s_own() {
     let red = shop("printf 'answer: lint broke\\ttill\\nanswer: lint done 1\\n'; exit 1");
     assert_eq!(asks(red.path(), words).code, 1);
 }
+
+// Catches a step whose line names the tools' launcher, in a project that holds none of their scripts, never started (S3294).
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_line_that_names_the_launcher_is_run_by_the_running_build_s() {
+    let dir = shop("exit 1");
+    let line = "scripts/gates/karo-gate.sh project rust/shop/check";
+    let list = SHOP.replace("tools/check", line);
+    put(dir.path(), karo_project::build::FILE, &list);
+    let kept = TempDir::new("listed-kept");
+    std::fs::create_dir_all(kept.path().join("scripts/gates")).unwrap();
+    let says = "#!/bin/sh\necho \"$* for $KARO_PROJECT_TREE\" >> asked\nprintf 'answer: test passed\\ttill\\nanswer: test done 1\\n'\n";
+    write_executable(&kept.path().join(karo_os::kept_build::LAUNCHER), says);
+    karo_text::env::set("KARO_GATE_STARTED", kept.path().join("karo-gate"));
+    let done = asks(dir.path(), "test --crate till");
+    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
+    let top = dir.path().display();
+    let want = format!("project rust/shop/check test till for {top}\n");
+    assert_eq!(asked(dir.path()), want);
+}

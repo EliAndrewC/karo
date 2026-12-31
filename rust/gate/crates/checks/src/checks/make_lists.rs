@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_base::diff::{rows, Row};
-use karo_gate_core::make_files::{unlisted, unsided, VERB_FILES};
+use karo_gate_core::make_files::{unlisted, unsided, Kept, VERB_FILES};
 
 use super::{git_z, Outcome};
 
@@ -94,6 +94,15 @@ fn added(root: &Path, base: &str) -> Option<Change> {
     Some(out)
 }
 
+// What a green says the change was held to, which is less in a project that keeps fewer lists.
+fn held(kept: Kept) -> &'static str {
+    match kept {
+        Kept { gate: true, .. } => ", each target, command and verb added stands in its list",
+        Kept { index: true, .. } => ", each target added stands in its list; the gate's own lists are not this project's",
+        _ => "; this project keeps no scripts/make/CLAUDE.md and none of the gate's own lists, so nothing was asked of them",
+    }
+}
+
 pub(super) fn cli(args: &[String]) -> Outcome {
     let root = match args {
         [flag, root] if flag == "--delta" => Path::new(root),
@@ -113,14 +122,14 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     });
     match found {
         Ok(none) if none.is_empty() => Outcome::out(format!(
-            "check-make-lists: {} make file(s) changed, each target, command and verb added stands in its list\n",
-            added.pieces.len()
+            "check-make-lists: {} make file(s) changed{}\n",
+            added.pieces.len(),
+            held(Kept::at(root))
         )),
-        Ok(found) => Outcome::refuse(
-            found
-                .iter()
-                .fold(String::new(), |mut folded, f| { let _ = writeln!(folded, "check-make-lists: {f}"); folded }),
-        ),
+        Ok(found) => Outcome::refuse(found.iter().fold(String::new(), |mut folded, f| {
+            let _ = writeln!(folded, "check-make-lists: {f}");
+            folded
+        })),
         Err(why) => Outcome::refuse(format!("check-make-lists: {why}\n")),
     }
 }
@@ -272,6 +281,39 @@ mod tests {
         // a list that is gone is said
         std::fs::remove_file(dir.join("rust/gate/src/tests/operations.rs")).unwrap();
         assert!(asked(&dir).stderr.contains("operations.rs: No such file"));
+    }
+
+    // Would catch a project that holds none of the gate's files refused at every change of its make files, for lists that are not its own
+    // (S3294); its own index passed over; and a green that says its targets stand in a list it does not keep.
+    // Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+    #[test]
+    fn a_project_without_the_gate_is_held_to_the_index_it_keeps_alone() {
+        let dir = repo("make-lists-project");
+        put(&dir, "scripts/make/own.mk", "one: x\n");
+        commit(&dir);
+        put(
+            &dir,
+            "scripts/make/own.mk",
+            "one: x\ntwo: x\n\t@karo-gate.sh task fresh\n",
+        );
+        let got = asked(&dir);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        assert_eq!(got.stdout, "check-make-lists: 1 make file(s) changed; this project keeps no scripts/make/CLAUDE.md and none of the gate's own lists, so nothing was asked of them\n");
+        put(&dir, "scripts/make/CLAUDE.md", "| `own.mk` | x | one |\n");
+        let got = asked(&dir);
+        assert_eq!((got.code, got.stderr.lines().count()), (1, 1));
+        assert!(got.stderr.contains("the target `two`"), "{}", got.stderr);
+        put(
+            &dir,
+            "scripts/make/CLAUDE.md",
+            "| `own.mk` | x | one two |\n",
+        );
+        assert_eq!(asked(&dir).stdout, "check-make-lists: 1 make file(s) changed, each target added stands in its list; the gate's own lists are not this project's\n");
+        // one that gave up the gate's files it once held is asked nothing of them
+        put(&dir, "rust/gate/src/tests/operations.rs", "(\"task\")\n");
+        commit(&dir);
+        std::fs::remove_file(dir.join("rust/gate/src/tests/operations.rs")).unwrap();
+        assert_eq!(asked(&dir).code, 0);
     }
 
     // Would catch a change git could not read, or a list that is gone, passed as one with nothing amiss.

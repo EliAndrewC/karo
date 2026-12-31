@@ -9,7 +9,7 @@ use std::process::Command;
 use karo_project::listed::{self, Listed};
 use karo_text::layout::common_git_dir;
 
-use crate::kept_build::{launcher, link, tools, LAUNCHER};
+use crate::kept_build::{launcher, link, told as serves, tools, LAUNCHER};
 use crate::tool::{ask_command, command, hook_query, Said};
 
 // `listed` started for the tree at `root`, `input` on its input; its answer without its trailing newlines.
@@ -58,17 +58,27 @@ fn hooked(
     answered(listed, judged(listed, said)?)
 }
 
-// The program of `listed` to start, and its words. Its line names the gate's launcher as the tools' own repository has it: a project that holds none
+// What starts `listed`: the program, the variable it is to be told where there is one, and its words. Its line names the gate's launcher as the tools' own repository has it: a project that holds none
 // is served by the running build's, told the tree it answers for.
+// Whoever starts a listed program starts this one, never `Listed::program` itself, which looks for the launcher in the project's own tree.
 // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-fn asking(listed: &Listed) -> (Command, Vec<&str>) {
+#[must_use]
+pub fn begun(listed: &Listed) -> (String, Option<(&'static str, PathBuf)>, Vec<&str>) {
     let (program, words) = listed.program();
     if !elsewhere(listed) {
-        return (command(&program), words);
+        return (program, None, words);
     }
-    let mut kept = command(&launcher(&listed.top).to_string_lossy());
-    kept.env("KARO_PROJECT_TREE", &listed.top);
-    (kept, words)
+    let kept = launcher(&listed.top).to_string_lossy().into_owned();
+    (kept, serves(&listed.top), words)
+}
+
+// [`begun`] as a command, no words given yet, and its words.
+#[must_use]
+pub fn asking(listed: &Listed) -> (Command, Vec<&str>) {
+    let (program, told, words) = begun(listed);
+    let mut asked = command(&program);
+    asked.envs(told);
+    (asked, words)
 }
 
 // Whether the line of `listed` names the gate's launcher in a project that has none.
