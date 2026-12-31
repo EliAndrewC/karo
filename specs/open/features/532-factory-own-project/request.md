@@ -142,3 +142,7 @@ On the map names left: "as long as we're cleaning them up smartly again, it's to
 On the rest: "why don't we undesignate the Python work related to karo? Like, we can do the rest of the split, but let's get rid of the other "what's left before Python" items you listed other than the map names cleanup by un-designating it for now."
 
 The session's reading: T28, T30, T41, T48 to T53 and T87 go on. T31, T32, T34 to T37, T43 and T54 to T59, which serve a second or a Python project, stay open and are handed out to nobody until the GM says so.
+
+## 2026-12-30, about 10:06 PM ET: the Python work is taken up again
+
+This ends the hold of Q19 above. The session listed the order of work, with "Python comes next" (the second half of this feature: T31, T32, T34 to T37, T43 and T54 to T59), and the GM answered: "sounds good, I say go!" At about 11:51 PM ET they asked for the tasks "that we had said we wanted to be working on" to be designated, and were told the list holds the remaining Python work. These tasks are handed out.
