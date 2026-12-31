@@ -52,8 +52,8 @@ The GM: "I feel like that's the kind of thing where we should be able to get it 
 understand that coverage builds take longer, but from first principles, this is obviously bad."
 
 - **FR-004**: Before the next trial, each step of a piece of about 200 lines has an expected time: start, reading, writing the tests, the coverage build, its tests, the checks, the
-  hand-in. They are worked out by `docs/process/question-lists/expected-times.md`, by the agent `step-estimate`, which sees neither the code nor any present time, the GM's two
-  figures included.
+  hand-in. They are worked out by `docs/process/question-lists/expected-times.md`, by the agent `step-estimate`, which is shown neither the code, nor any present time,
+  nor the GM's two figures.
 - **FR-005**: The expected time of a piece is the sum of its steps, those that can go side by side counted once. The GM's five and ten minutes are set beside it as the figures to test. Where the sum is
   higher, the step that makes it so is named.
 
@@ -112,7 +112,7 @@ validation fix-up builders when coverage is lacking in the future".
 - **SC-001** (FR-001, FR-011, FR-012): with no go recorded, asking for a builder on a piece that is not the trial is refused, by a test and once on a real piece. It is also refused after 2027-01-01T15:00Z.
 - **SC-002** (FR-002, FR-003): the next trial's record shows no build of crates one by one after a compile error, no crate compiled that neither the piece's changes nor `staging`'s reach, `lane_flow`'s tests no longer the bulk of
   a coverage run, and a time report that counts the coverage builds.
-- **SC-003** (FR-004, FR-005): the expected times stand in the feature, dated before the next trial, with the sum for each step.
+- **SC-003** (FR-004, FR-005): the expected times stand in the feature, dated before the next trial, each step's with the sum it comes from, and the piece's total.
 - **SC-004** (FR-006 to FR-009, FR-014): each trial has its line, its steps beside the expected times, its faults by kind, and what the checklists missed; no trial started before the causes of the last were mended.
 - **SC-005** (FR-013): tests show the gate refused for a trial over twice its expected time, for one with no expected time and for an open cause, and passed with none of these. S3324, given an expected time and its open causes, is refused.
 - **SC-006** (FR-010): the GM was told and shown the latest trial, and their words are recorded with a date earlier than the first rollout piece's start.
@@ -123,10 +123,12 @@ validation fix-up builders when coverage is lacking in the future".
 
 Ours, not the GM's words:
 
-- "Far over" is read as more than twice the expected time (GUESS), the bar `slow-run.md` uses.
+- The bar in FR-013, more than twice the expected time, is a GUESS, the one `slow-run.md` uses.
 - The GM's go is asked in this feature because they asked for it. FR-013 does not ask it of every overhaul: "the goal in the long run is for me to not need to look at that".
 - No number of clean trials is set. The session may think the rollout ready when the last trial has no fault of the first two kinds and FR-013's gate would refuse nothing.
-- The meaning of a fault (FR-009) is not put to the GM before the next trial. They signed the three kinds with the list, and see how these were applied at the stop.
+- Question 2 of `overhaul.md` wants the meaning of a fault agreed with the GM. It is not put to them before the next trial: they signed the three kinds with the list, left the trials to the session until the stop, and see there how the kinds were applied.
 - S3324 stands as the reference change: a coverage run says whether a piece is right, so no yes to its form is asked.
 
 ## Review history
+
+- 2026-12-31, round 1: FAITHFUL, 4 mended (the bar named, faults not put to the GM, what the estimator is shown, each step's sum and total).
