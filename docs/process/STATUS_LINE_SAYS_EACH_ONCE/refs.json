@@ -297,10 +297,6 @@
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
     },
     {
-      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
-      "name": "S2719"
-    },
-    {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
       "name": "docs/settings/status-line.jinja"
     },
