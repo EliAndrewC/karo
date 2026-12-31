@@ -349,7 +349,10 @@ pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
     let (old, mut new): (Vec<String>, Vec<String>) = problems(&crates)
         .into_iter()
         .partition(|p| stood.contains(p));
-    new.extend(too_few(&crates));
+    // the floor counts the tools' own crates, as in `scan`
+    if crate::checks::tools_tree(root) {
+        new.extend(too_few(&crates));
+    }
     if new.is_empty() {
         return Outcome::out(format!(
             "check-feature-sets: {} manifest(s) changed, no library given a second feature set ({} crates read, {} split(s) stood before)\n",
@@ -536,6 +539,10 @@ mod tests {
         for n in 2..4 {
             std::fs::remove_dir_all(dir.join(format!("rust/c{n}"))).unwrap();
         }
+        // another project may hold so few; the tools' own tree may not
+        let few = "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (30 crates read, 2 split(s) stood before)\n";
+        assert_eq!(asked(&dir).stdout, few);
+        std::fs::create_dir_all(dir.join("rust/gate/crates/checks/src/checks")).unwrap();
         let got = asked(&dir);
         assert_eq!(got.stderr, "check-feature-sets: only 30 crates found under rust/ - the repository's root resolved wrong\n");
     }

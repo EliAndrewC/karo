@@ -299,7 +299,8 @@ fn an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turne
 // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_graph_too_small_to_be_the_gate_s_is_named() {
-    let said = judged(&json!({"packages": [], "resolve": {"nodes": []}}), "/top").join("\n");
+    let empty = json!({"packages": [], "resolve": {"nodes": []}});
+    let said = judged(&empty, "/top", true).join("\n");
     for part in [
         "only 0 crates of the gate",
         "only 0 crates of the guard",
@@ -307,6 +308,25 @@ fn a_graph_too_small_to_be_the_gate_s_is_named() {
     ] {
         assert!(said.contains(part), "{said}");
     }
+}
+
+// Would catch another project held to the tools' crate counts and resolver check, or let off the rule with them: a split of its own is told,
+// and nothing else.
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
+#[test]
+fn another_project_is_told_its_own_split_and_no_floor_of_the_tools() {
+    let sets: [&[&str]; 2] = [&["std"], &[]];
+    let roots = ["rust/gate/one", "rust/gate/two"];
+    let std: [(&str, &[&str]); 1] = [("std", &[])];
+    let mut pkgs: Vec<Package> = vec![("mem", None, false, &std, vec![])];
+    for (dir, on) in roots.into_iter().zip(sets) {
+        pkgs.push((dir, Some(dir), false, &[], vec![plain("mem", on)]));
+    }
+    let said = judged(&meta(&pkgs), "/top", false);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].starts_with("mem 1.0.0: the gate's test builds"));
+    let whole = judged(&meta(&pkgs[..2]), "/top", false);
+    assert_eq!(whole, Vec::<String>::new());
 }
 
 // The count alone is told where the resolver does reach `serde_json` from the checks crate with the workspace's feature.
@@ -328,7 +348,7 @@ fn a_graph_whose_checks_crate_reaches_serde_json_is_not_told_the_resolver_fell_s
             vec![plain("serde_json", &["float_roundtrip"])],
         ),
     ]);
-    let said = judged(&m, "/top");
+    let said = judged(&m, "/top", true);
     assert_eq!(said.len(), 2, "{said:?}");
     assert!(said[0].starts_with("only 1 crates of the gate"));
     assert!(said[1].starts_with("only 0 crates of the guard"));

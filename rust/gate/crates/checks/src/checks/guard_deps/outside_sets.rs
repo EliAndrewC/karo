@@ -352,16 +352,17 @@ fn metadata(root: &Path) -> Result<Value, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())
 }
 
-// The rule over the workspace the metadata tells, at `top`, and that the graph read is this repository's: each family's crates are there, and the
-// resolver reaches the outside ones (`checks` itself builds `serde_json` with the workspace's features).
-fn judged(meta: &Value, top: &str) -> Vec<String> {
+// The rule over the workspace the metadata tells, at `top`; and of the `tools`' own tree alone, whose crates they count, that the graph read is
+// this repository's: each family's crates are there, and the resolver reaches the outside ones (`checks` itself builds `serde_json` with the
+// workspace's features).
+fn judged(meta: &Value, top: &str, tools: bool) -> Vec<String> {
     let pkgs = graph(meta, top);
     let mut bad = Vec::new();
     for family in &FAMILIES {
         bad.extend(problems(&pkgs, family));
         let (name, held) = (family.name, pkgs.iter().filter(|p| family.holds(p)).count());
         // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
-        if held < family.least {
+        if tools && held < family.least {
             bad.push(format!("only {held} crates of the {name} are in cargo's metadata - the repository's root resolved wrong"));
         }
     }
@@ -372,7 +373,7 @@ fn judged(meta: &Value, top: &str) -> Vec<String> {
             .get(&(j, false))
             .is_some_and(|on| on.contains("float_roundtrip"))
     });
-    if !reached {
+    if tools && !reached {
         bad.push("the resolver (rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs) does not reach serde_json from the checks crate with the workspace's `float_roundtrip` - it no longer follows cargo's metadata, so it would miss a split: mend it".to_owned());
     }
     bad
@@ -383,7 +384,10 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let top = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     metadata(&top).map_or_else(
         |e| vec![format!("cargo metadata does not read the workspace: {e}")],
-        |meta| judged(&meta, &top.display().to_string()),
+        |meta| {
+            let tools = crate::checks::tools_tree(&top);
+            judged(&meta, &top.display().to_string(), tools)
+        },
     )
 }
 
