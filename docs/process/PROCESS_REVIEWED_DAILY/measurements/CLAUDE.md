@@ -1,3 +1,4 @@
 - What the two agents answer on one page with a known fault in it: the lines that name the fault, the sound lines called wrong, the minutes and the tokens, by the commands in a run's commands.txt.
 - The bounds: a page made by hand shows whether the fault is seen, not how many real faults a day holds. Whoever writes the page and the instructions knows the fault.
 - How much of the last seven days' step time has a blind estimate, whether two askings agree, and which logged times cannot be set beside one: `2026-12-31/f537-t03-first-estimates/results.md`.
+- Whether the flags that lose most are right, read by hand against the logs, and which slow steps no flag names: `2026-12-31/f537-t05-flags-read/results.md`.

@@ -1,0 +1,20 @@
+BLOCKED
+
+**Figure.** The ten flags, 4 right, 4 wrong, 2 not settled: made again from the event logs and the load samples by a script of my own, each run divided by the load of its own minutes and left out past 2.24, as `day.rs` does. It gives the program's own counts of slow runs exactly (788, 674, 207, 136 and 108). The split does not hold: one "wrong" has a false ground, and one "right" is judged by another test than its neighbors.
+
+- `make:builder-checks` is called wrong because "runs count as slow from 21.5 s, inside the size". That line is of 2026-12-30 alone, where the usual run is 2.15 s. The flag is of three days: on 2026-12-28 and 29 the usual is 6.80 and 6.42 s, so the line is 68 and 64 s, past the 60 s of the size. Those two days hold 84 of its 117 slow runs and 11,602 of the 12,992 s they lose. Put together by run id (115 of the 117), 89 took over 60 s and 27 took 180 s or more. Nor are they only the builds: 24 of the 89 were at least half a wait for a place. Right would be: not settled, as 70 of the 89 were of more than two crates, where the estimate is for one or two.
+- `rust:tool-build` is called right by its size alone, which is for one changed crate. `check-tier:build` is called wrong because its slowest runs compiled many crates. Of the tool builds of 30 s or more, 112 of 126 compiled ten units or more, and 171 of the 207 slow ones say `no record of a green build`. Right would be: one test for both, so not settled here, or right with the missing record named as the slowness.
+- 1,362 of 1,512, 1,494 of 1,668 and 242 of 409 are not of the flags' slow runs. `share.py` keeps the runs that the program leaves out for their load, so it counts about twice as many. By the program's rule: 744 of 788, 617 of 674, 111 of 207. The two build verdicts stand, but "near and not exact" does not tell this, and `F537.T18` quotes the first two in its description.
+
+**Cases.** Of the ten flags the first, the middle and the last, at runs the record does not quote.
+
+- `check-tier:build`, run 3248435, ended 2026-12-28T16:23:00Z: 244 s, 8 crates asked, 81 units compiled in 427 s of compiling. It is what it is called: ordinary work.
+- `check-tier:run`, run 1421041, 2026-12-30: 244 s, its longest suite `sync-with-main.sh` at 206 s. It is what it is called: slow, held by a suite.
+- `rust:slot-wait`, the three slowest of 2026-12-29: lines of a wait and nothing else. It is what it is called.
+
+**Conclusion.** Leaving out the two lines follows (`fill.rs` takes its start from the cache server's; the first `build` line of that run is 453 s), and so do `FLIPPED 0` and that SC-002 is not reached. This does not follow:
+
+- "The cause of the wrong ones" is told as one, mended by `F537.T18`. It holds for two of the four, `check-tier:build` and `builder-checks:build`. `make:quiet-job` has no estimate, and T18 leaves a step without one as it is. Most slow runs of `make:builder-checks` are past its size already, so T18 would leave that flag standing too. Right would be: T18 for the two builds, and for `make:quiet-job` a way of its own, such as a line in `leave-out`. `F537.T05.md` says the same of the cause ("The wrong ones have one cause, in code") and needs the same mend.
+- "Inside it is one true case" (`builder-checks:build`) is a few cases told as one. The `build` line holds the wait for a place: in the 446 s, 407 were `slot-wait`. Seven of its 57 slow runs past 60 s were at least half such a wait, all for one crate, among them the 424 s run that ended 2026-12-28T21:49:13Z (345 s of wait). Right would be: seven, with the wait named as their cause; it is the slowness that `rust:slot-wait` is called right for.
+
+**Mended.** `results.md` takes both changed verdicts (3 right, 3 wrong, 4 not settled), the counts by the program's own rule and the seven waits, and names the cause for the two builds alone. `F537.T18` has these counts and `make:quiet-job` as a case of its own, and `F537.T05.md` and `history.md` say the same. The reader's `own.py` is saved here.

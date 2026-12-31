@@ -94,7 +94,7 @@ were they? What might have prevented them? And do they have anything in common t
 - **SC-001** (FR-001 to FR-004): of the last seven days' total step time, 90 in 100 (GUESS) lies in steps with an estimate, and the estimator's saved prompts hold no time, rank or code.
 - **SC-002** (FR-006, FR-007): the last seven days replayed day by day: no step's flag comes, goes and comes again; and of ten flags read by hand (GUESS), eight or more are truly far above what the work needs.
 - **SC-003** (FR-008, FR-009): a made-up log with one step that got slower on a known day and one with a slow tenth: both are named, with the day and the runs.
-- **SC-004** (FR-010 to FR-012, FR-017): two runs in a row start by themselves, end with an answer to every item, and stay within the limit; a run with nothing wrong starts no Opus agent.
+- **SC-004** (FR-010 to FR-012, FR-017): two runs in a row start by themselves, end with an answer to every item, and start no agent once past the limit; a run with nothing wrong starts no Opus agent.
 - **SC-005** (FR-005, FR-013, FR-014): after 30 days (GUESS), of the tasks the runs filed and landed, more than half lowered their figure; each that did not is taken out or has its reason; no
   estimate was raised without a thing accomplished beside it.
 - **SC-006** (FR-015): no figure or step stands in both agents' pages.

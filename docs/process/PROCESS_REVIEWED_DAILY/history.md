@@ -59,3 +59,12 @@
   cause reader only its time. A run past its limit ends and names what nobody answered.
 - **Taken**: it is kept off in `.settings/process-review.json` until F537.T05.
 - **Reopens**: `make process-review-report` shows a run past 8 million tokens, or one that never closed.
+
+## Turned on, with two false lines left out (2026-12-31, F537.T05, `wide_gap_flagged`)
+
+- **Weighed**: whether to keep the review off until the slow tails are mended (F537.T18), since of the ten flags that lose most 3 were wrong and 4 not settled. It is on: nothing is filed before the cause reader has gone to the log, which it did in the trial of F537.T04, and at most three tasks
+  a run. Whether that holds in a real run is for F537.T19.
+- **Taken**: `watchdog:task-add:start` and `shared-fill` are left out: each line holds the time of other steps, or none's.
+- **Rejected**: another value of `tail.times`: ten times the usual run, or any other number, cannot tell a build that had work from one that is slow.
+- **Reopens**: F537.T19 finds a task filed on a flag of ordinary work.
+- **Measurements**: `2026-12-31/f537-t05-flags-read/results.md`: 3 of ten flags right, 3 wrong, 4 not settled; `FLIPPED 0` over seven days.

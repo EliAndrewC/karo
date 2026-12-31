@@ -184,23 +184,19 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T01"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T02"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T03"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "537 T05"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "537 T06"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T19"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -257,6 +253,14 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T07"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T19"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2081,6 +2085,54 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
       "name": "tests/fixtures/rust/fixture"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/flags.txt",
+      "name": "S1650"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/flags.txt",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/flags.txt",
+      "name": "483 T32"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/read-by-another.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/read-by-another.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": ".settings/step-times.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/fill.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "537 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t05-flags-read/results.md",
+      "name": "537 T19"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",

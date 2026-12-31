@@ -16,7 +16,7 @@ About once a day a program and cheap agents read what our work took against what
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
   worth knowing within hours; how long things take is asked here.
 
-Until F537.T05 lands nothing starts this review. `wide_gap_flagged` and `run_after_a_days_tasks` are built (F537.T02, T01); the first rule comes with F537.T03, and until F537.T06 the four-hourly look still judges the minutes of tasks and
-promotions too.
+The review is on since F537.T05; F537.T19 reads its first run. Until F537.T18 lands many slow tails are ordinary work: a step that mostly has nothing to do is flagged for the runs that do. Until F537.T06 the four-hourly look
+still judges the minutes of tasks and promotions too.
 
-**Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, which comes with F537.T01.
+**Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, `on`.

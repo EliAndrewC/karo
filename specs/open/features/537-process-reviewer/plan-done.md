@@ -44,3 +44,26 @@ date and what more it accomplishes). `step` is `<make goal or source>:<step>` as
 
 - **What it should take**: it reads only what the logs gained since its last line, tens of MB, at some 100 MB a second: some seconds (GUESS).
 
+<!-- plan-archive: archived 2026-12-31 -->
+### D4. The run (T01, T04, T05; FR-010 to FR-014)
+
+1. **Due** when the tasks landed since the last run reach the median of a day's count over the project's last 14 days, never within 12 hours of the last, and at the latest after 48 if any landed (GUESSES). It is started as `make pace` is: apart, at low priority, a late run filed.
+2. **The page**: `make process-review` runs `make step-times`, then `make ttt`'s text form and promotion's and validation's for the same hours, each only where its target exists and something ran. It numbers what stands out, under the checklist it belongs to. For a step with no estimate it first starts `step-sentence`, then `step-estimate` with that sentence alone (D1).
+3. **The readers**: one `process-review` agent (Sonnet, low effort) a checklist. For each number and each question: `FINE` and why, or `WRONG` and what.
+4. **The cause**: one `process-review-cause` agent (Opus, low effort) for all that is `WRONG`, the eight that lose most (GUESS); with none, it is not started. It answers each `NOTHING` and why (for a step that got slower this sets its new past, D2), `NOTE <id>` (an open task holds it), `TASK`, or `ESTIMATE` and what more the step accomplishes.
+5. **The filing** is a program's: at most three tasks a run (GUESS), by minutes and tokens lost, each as its share of the day's total, the larger share counting. Each holds its step, its figure, the estimate and the command. What is left over stays on the next page. Past the week's soft cap it files none (D7).
+6. **Afterward**: each task's change carries its `looks` trigger with that command (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`). The next page after its second look lists each with the figure before and after. One that saved a part of what was
+   promised stays, its shortfall said. One whose figure fell by no more than it varies from day to day did not help: it goes to the cause reader, who answers `OUT`, and the program files its removal, or names the fault it also mended. Of the last ten judged, more than half without gain (GUESS): the run files nothing more and the session tells the GM.
+
+- Turned down: the watchdog as the starter. It wakes the session; the runner already starts such agents and closes them.
+- Turned down: an Opus agent for each finding. Several findings often have one cause.
+
+<!-- plan-archive: archived 2026-12-31 -->
+### D7. What a run costs (T01, T05; FR-017)
+
+All GUESSES, in tokens of every kind, cache reads among them: four Sonnet readers at 0.3 million each (the fourth from T11 on), the Opus reader at 1.5 million on a day with something wrong, new sentences and estimates 0.2 million. **About 2.9 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
+**The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit. The cheap readers are each ended at their share; the cause reader has only its 30 minutes (T01), so a run may pass 5 million, to about 8. T19 puts the measured figure here.
+What it files costs far more: three tasks at the 11 to 17 million of a tooling task (536's plan) are about 0.6 points. That is why three is the most, and why each must show its gain.
+**Our choice, not the GM's words** (the coordinating session, 2026-12-31): what a run files is follow-up work under the week's soft cap, as standalone tasks. Past the cap a run still reads and answers, writes its findings
+on its page only, and files no task. Each page shows the points of the run and of what it filed. The coordinating session tells the GM the running cost: about 0.04 points a run, and up to about 0.6 a day where a run files three tasks (GUESSES).
+
