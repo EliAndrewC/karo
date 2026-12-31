@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "the one move of the features into the open and closed folders (498 T13); or 2 of the last 50 landed tasks refused for a line the check should have left (a GUESS); or more than half of them in a batch red by it (a GUESS, a bound from above)"
-    }
+    },
+    {"kind": "looks", "task": "S3334", "rule": "whole_id_read", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3334-task-readers/named.sh", "figure": "PATTERNS NAMED ([0-9]+)", "above": 0, "before": 1, "clock": false, "ongoing": true}, "unbroken": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3334-task-readers/named.sh", "figure": "PATTERNS LEFT ([0-9]+)", "above": 7, "before": 7, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3334-task-readers/named.sh", "figure": "WHOLE IDS READ ([0-9]+)", "below": 1, "before": 0, "clock": false}}}
   ],
   "enforcement": [
     {

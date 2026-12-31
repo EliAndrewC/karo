@@ -103,3 +103,12 @@
 - **Taken**: `whole_id_read`. Three readers S1935 left were brought to it: a builder's brief that opens `F449.T271`, a page session's, and
   the names of earlier attempts in a review's answers.
 - **Reopens**: a pattern refused that reads no feature's task, or a reader of the spaced form alone that the scan did not see.
+
+## A whole id's feature is no word before its task (2026-12-31, S3334)
+
+- **Weighed**: a further attempt after S1935 and S2290, not enough because other: S1935 mended the patterns there were, and S2290's scan
+  named this one, written by S2188 since. The pattern of `every_case.rs` took `F498.T14`, but counted its `F498.` against the forty
+  characters of words allowed before a task, and so refused it where it passed `S7`.
+- **Rejected**: the line left by an exemption in `task_readers.rs`: the scan's message did not fit it, but the fault above would have stayed.
+- **Taken**: `whole_id_read` as it stands; the pattern reads both forms. That the scan takes a count before a task for a feature is S3344.
+- **Reopens**: the scan naming a pattern that has no fault of this kind again, before S3344 is done.

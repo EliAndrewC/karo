@@ -26,6 +26,10 @@
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path"
     },
@@ -59,6 +63,8 @@
     "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/every_case/tests.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
@@ -101,6 +107,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S7"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "S1183"
     },
     {
@@ -125,7 +135,19 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "S2290"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S3334"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S3344"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
@@ -197,6 +219,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "S3334"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "498 T13"
     },
     {
@@ -222,6 +248,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
       "name": "rust/guard/shared/records/src/features/task_view"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-31/s3334-task-readers/named.sh",
+      "name": "S3334"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
@@ -320,6 +350,14 @@
     {
       "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",

@@ -21,9 +21,11 @@ const THIRD: usize = 3;
 
 // How an answer to the second question opens that says it is a further attempt.
 static FURTHER: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^\W*(?:yes\b|a further attempt\b)"));
+// The feature stands apart from the forty characters of words before a task, so that `F498.T14` is read wherever `S7` is.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read
 static COUNTED: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)\bevery case: (\d+) found by (.+?), (\d+) mended(?:, (\d+) filed as .{0,40}?\b[ST]\d+)?",
+        r"(?i)\bevery case: (\d+) found by (.+?), (\d+) mended(?:, (\d+) filed as .{0,40}?\b(?:F?\d{3}(?:\s+|\.))?[ST]\d+)?",
     )
 });
 static NONE_LEFT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bno case left: \w"));
