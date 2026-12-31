@@ -64,6 +64,13 @@ rm -rf "$P/tests"
 run
 [ "$RC" = 0 ] && seen OUT -q "no guard suite of its own" && ok "passes, saying so" || no "a project with no suite was not passed" "(rc=$RC) $OUT"
 
+# Would catch: a run that leaves by one of its early exits, or red, and is recorded nowhere or as passed.
+echo "5. each run is recorded, passed or refused"
+USED=$(cat "$P/.git/tool-usage.jsonl" 2>/dev/null)
+seen USED -q "project-suites.*passed" && ok "a green run is recorded passed" || no "no green run recorded" "$USED"
+seen USED -q "project-suites.*refused" && ok "a red run is recorded refused" || no "no red run recorded" "$USED"
+[ "$(grep -c project-suites <<< "$USED")" = 7 ] && ok "every run, once" || no "not one record a run" "$USED"
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

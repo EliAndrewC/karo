@@ -125,6 +125,10 @@
       "kind": "step",
       "what": "karo-gate reviews ledger-owed - review ledger rows written for check passes that had none"
     },
+    "project-suites": {
+      "kind": "check",
+      "what": "scripts/gates/project-suites.sh - make hooks-test in a project whose tree holds no tools (S2839); each run recorded passed or refused"
+    },
     "static-run": {
       "kind": "check",
       "what": "scripts/gates/static-run.sh - make static's steps run side by side, every red named together (468 T17)"

@@ -8,6 +8,17 @@
 set -uo pipefail
 TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the project tree}" && pwd) ONLY=${2:-}
 say() { printf 'hooks-test: %s\n' "$*"; }
+gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
+# each run is recorded as it ends, whichever way it ends
+W=
+ended() {
+  local rc=$? outcome=passed
+  [ "$rc" = 0 ] || outcome=refused
+  gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
+  [ -z "$W" ] || rm -rf "$W"
+  exit "$rc"
+}
+trap ended EXIT
 
 shopt -s nullglob
 suites=() missing=()
@@ -28,10 +39,9 @@ fi
 for g in ${missing[@]+"${missing[@]}"}; do printf 'GUARD WITHOUT A TEST: %s has no tests/hooks/test-%s\n' "$g" "$g"; done
 [ "${#suites[@]}" -gt 0 ] || { say "this project has no guard suite of its own"; [ "${#missing[@]}" = 0 ]; exit; }
 
-gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
 ranat=$(gate stamp --key hooks 2>/dev/null)
 
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+W=$(mktemp -d)
 world=$W/tree; mkdir -p "$world/tests/hooks" "$world/scripts" "$W/logs" "$W/tmp"
 shopt -s dotglob
 for f in "$ROOT"/*; do case ${f##*/} in tests | scripts) ;; *) ln -s "$f" "$world/" ;; esac; done
