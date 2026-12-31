@@ -1,40 +1,46 @@
-use super::text;
+use super::Recent;
 use karo_os::tempdir::TempDir;
 
 const TAKE: &str = "{\"event\":\"take-main\",\"main\":\"m\"}\n";
 const BATCH: &str = "{\"event\":\"batch\",\"batch\":\"lane-1\"}\n";
+const RUN: &str = "{\"event\":\"run\",\"batch\":\"lane-1\"}\n";
 const SNAPSHOT: &str = "{\"event\":\"snapshot\",\"tier\":\"check\",\"id\":\"check-1\"}\n";
+const MOVED: &str = "{\"event\":\"moved\",\"tier\":\"check\",\"id\":\"check-1\"}\n";
+const START: &str = "{\"event\":\"start\",\"pid\":1}\n";
 const KNOB: &str = "{\"event\":\"knob\"}\n";
 
-// The end of the log is read, whole lines alone, and more of it only while the newest batch, take of main or snapshot stands further back.
-#[test]
-fn the_log_s_end_is_read_back_to_the_newest_line_of_each_kind() {
+// The parts read of a lane's log of `text`, 200 bytes back at least: promotion's, validation's and the conflict's.
+fn read(text: &str) -> [String; 3] {
     let t = TempDir::new("segment-recent");
-    let log = t.path().join("lane.jsonl");
-    let old = KNOB.repeat(500);
-    let newest = format!("{TAKE}{BATCH}{SNAPSHOT}");
-    std::fs::write(&log, format!("{old}{newest}")).unwrap();
-    let read = text(&log, 200);
-    assert!(read.len() <= 200 && read.starts_with('{') && read.ends_with(&newest));
-    // the batch 2,000 bytes back, as while validation is off: read back to it, and not to the log's start
-    let since = KNOB.repeat(100);
-    std::fs::write(&log, format!("{old}{BATCH}{since}{TAKE}{SNAPSHOT}")).unwrap();
-    let read = text(&log, 200);
-    assert!(read.contains(BATCH) && read.len() < 4_000, "{}", read.len());
-    // a tier's own batch line is no validation batch: with none in the log, all of it is read
-    let tier = "{\"event\":\"batch\",\"tier\":\"check\"}\n";
-    let all = format!("{old}{tier}{TAKE}{SNAPSHOT}");
-    std::fs::write(&log, &all).unwrap();
-    assert_eq!(text(&log, 200), all);
+    let log = crate::log::path(t.path());
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    std::fs::write(&log, text).unwrap();
+    let r = Recent::back(t.path(), 200);
+    [r.promotion, r.validation, r.conflict]
 }
 
-// A log cut inside its only line gives nothing of that line, and a missing one nothing at all.
+// Would catch: a part reading lines it has no use for, or going back past its own newest line for another part's (S3349: promotion's
+// lines of 16 MB searched, for a take of main that far back).
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
-fn a_log_missing_or_of_one_long_line_is_read_whole_or_as_nothing() {
-    let t = TempDir::new("segment-recent-none");
-    let log = t.path().join("lane.jsonl");
-    assert_eq!(text(&log, 200), "");
-    let long = format!("{{\"event\":\"owed\",\"line\":\"{}\"}}", "x".repeat(900));
-    std::fs::write(&log, &long).unwrap();
-    assert_eq!(text(&log, 200), long);
+fn each_part_reads_its_own_lines_back_to_its_own_newest() {
+    let old = KNOB.repeat(500);
+    let since = KNOB.repeat(100);
+    let log = format!("{MOVED}{old}{TAKE}{since}{BATCH}{RUN}{since}{START}{SNAPSHOT}");
+    let [promotion, validation, conflict] = read(&log);
+    assert_eq!(promotion, SNAPSHOT);
+    assert_eq!(validation, format!("{BATCH}{RUN}{START}"));
+    assert_eq!(conflict, format!("{TAKE}{BATCH}"));
+}
+
+// A tier's own batch line is no validation batch: with none in the log, all of it is read. A missing log reads as nothing.
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
+#[test]
+fn a_part_with_no_newest_line_reads_back_to_the_log_s_start() {
+    let tier = "{\"event\":\"batch\",\"tier\":\"check\",\"batch\":\"x\"}\n";
+    let old = KNOB.repeat(500);
+    let [_, validation, _] = read(&format!("{START}{old}{tier}"));
+    assert_eq!(validation, format!("{START}{tier}"));
+    let none = TempDir::new("segment-recent-none");
+    assert_eq!(Recent::of(none.path()).promotion, "");
 }

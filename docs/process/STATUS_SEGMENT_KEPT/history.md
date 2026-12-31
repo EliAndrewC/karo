@@ -116,3 +116,16 @@
   lane's runners write lines at each step that no queue is read from.
 - **Measurements**: `measurements/2026-12-31/s3318-reused/results.md`.
 - **Reopens**: the line naming a queue that `make lane` does not, or makings after a move being most of them: those are no faster.
+
+## Each part of the line reads its own lines of the log's end (2026-12-31, S3349, `refresh_beside`)
+
+- **Weighed**: a further attempt after 470 T162, S1248, S2378, S3313 and S3318, not enough because a case was left, which S3318 named: what
+  is read of the log's end at each making. **The cause**: one text for three parts went back to the oldest line any of them needs. With
+  validation held that was 10.7 MB, so the last 4, 8 and 16 MB were read in turn, and each part searched all of the last.
+- **Taken**: promotion, validation and the conflict of main's merge each read their own lines by the kept index (`kept_file::text_kept_back`),
+  back to their own newest. A making with nothing moved takes a third of the processor time it took with S3318.
+- **Rejected**: the three parts' answers kept as S3318 keeps the queues: they are read from the repairs, the processes and the clock too,
+  so a print of them would have to cover all of those, and the search would come back at each move. Not measured.
+- **Measurements**: `measurements/2026-12-31/s3349-own-lines/results.md`.
+- **Reopens**: a `since` seen to be too late, a change having entered its snapshot more than `LOG_END` back; or a line that names no stage at
+  work where `make lane` does.

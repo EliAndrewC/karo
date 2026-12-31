@@ -65,18 +65,59 @@ pub fn text_kept_without(
     let Some((f, index, unended)) = indexed(file, common, tokens, field) else {
         return String::new();
     };
-    let mut text = Vec::new();
-    for (s, e) in merged(&index.spans) {
-        let mut part = vec![0; usize::try_from(e - s).unwrap_or_default()];
-        if f.read_exact_at(&mut part, s).is_ok() {
-            text.extend_from_slice(&part);
-        }
-    }
+    let mut text = bytes_of(&f, &index.spans);
     let key = field.map(|f| format!("\"{f}\":"));
     for (s, e) in cut(&unended, tokens, key.as_deref()) {
         text.extend_from_slice(&unended[s..e]);
     }
     karo_text::lossy::owned(text)
+}
+
+// [`text_kept`] of the lines that begin in the last `least` bytes of `file` alone, or, while none of what is read `holds` what the caller
+// must have, in twice as many, and so on to the whole file. What was read is not read again as it goes back.
+#[must_use]
+pub fn text_kept_back(
+    file: &Path,
+    common: &Path,
+    tokens: &[&str],
+    least: u64,
+    holds: impl Fn(&str) -> bool,
+) -> String {
+    let Some((f, index, unended)) = indexed(file, common, tokens, None) else {
+        return String::new();
+    };
+    let len = index.len + unended.len() as u64;
+    let last: Vec<u8> = cut(&unended, tokens, None)
+        .flat_map(|(s, e)| unended[s..e].to_vec())
+        .collect();
+    let mut parts = vec![karo_text::lossy::owned(last)];
+    let mut held = holds(&parts[0]);
+    let (mut back, mut to) = (least.max(1), index.spans.len());
+    loop {
+        let from = len.saturating_sub(back);
+        let at = index.spans.partition_point(|(s, _)| *s < from);
+        let part = karo_text::lossy::owned(bytes_of(&f, &index.spans[at..to]));
+        held = held || holds(&part);
+        parts.push(part);
+        if from == 0 || held {
+            break;
+        }
+        (back, to) = (back * 2, at);
+    }
+    parts.reverse();
+    parts.concat()
+}
+
+// The bytes of `f` that `spans` name, in order.
+fn bytes_of(f: &File, spans: &[(u64, u64)]) -> Vec<u8> {
+    let mut text = Vec::new();
+    for (s, e) in merged(spans) {
+        let mut part = vec![0; usize::try_from(e - s).unwrap_or_default()];
+        if f.read_exact_at(&mut part, s).is_ok() {
+            text.extend_from_slice(&part);
+        }
+    }
+    text
 }
 
 // What tells [`text_kept_without`]'s answer from an earlier one with none of its lines read: the file, how many spans are kept, where

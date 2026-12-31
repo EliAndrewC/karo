@@ -6,16 +6,17 @@
 
 use serde_json::Value;
 
+// What a line that tells of a rebuild holds. `rebuil` opens both `rebuild` and `rebuilt`.
+pub(super) const MARKS: [&str; 3] = [
+    "\"event\":\"rebuil",
+    "\"event\":\"start\"",
+    "\"event\":\"stop\"",
+];
+
 // The start of the rebuild that the stage's runner is in (its line's `utc`, where it has one) and that runner's pid; none where
-// it is in none. `check` asks for the correctness tier's runner, else the lane's. `lines` is the lane's log, newest first.
+// it is in none. `check` asks for the correctness tier's runner, else the lane's. `lines` is the stage's of the lane's log, newest first.
 pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<(Option<String>, u64)> {
-    // `rebuil` opens both `rebuild` and `rebuilt`
-    let marks = [
-        "\"event\":\"rebuil",
-        "\"event\":\"start\"",
-        "\"event\":\"stop\"",
-    ];
-    for l in lines.iter().filter(|l| marks.iter().any(|m| l.contains(m))) {
+    for l in lines.iter().filter(|l| MARKS.iter().any(|m| l.contains(m))) {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
             continue;
         };

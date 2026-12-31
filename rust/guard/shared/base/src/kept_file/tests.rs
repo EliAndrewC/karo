@@ -221,3 +221,31 @@ fn a_mark_moves_with_the_lines_kept_alone() {
     write("{\"event\":\"knob\"}\n{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n{\"batch\":\"c\"}\n");
     assert_ne!(mark(), two, "the last line another, as long");
 }
+
+// Would catch: a reading of a log's end that takes lines from further back than it must, or loses or doubles one as it goes back.
+#[test]
+fn a_reading_back_goes_only_as_far_as_what_it_must_hold() {
+    use super::text_kept_back;
+    let t = TempDir::new("kept-back");
+    let (log, common) = setup(&t);
+    let line = |i: usize| format!("{{\"batch\":\"{i:02}\"}}\n{{\"other\":{i:02}}}\n");
+    let ended: String = (0..40).map(line).collect();
+    std::fs::write(&log, format!("{ended}{{\"batch\":\"end\"}}")).unwrap();
+    let back = |least, wanted: &'static str| {
+        let text = text_kept_back(&log, &common, &TOKENS, least, |t| t.contains(wanted));
+        let ids = text
+            .lines()
+            .map(|l| l[10..].trim_end_matches("\"}").to_owned());
+        ids.collect::<Vec<_>>()
+    };
+    let from = |i: usize| -> Vec<String> {
+        let ids = (i..40).map(|i| format!("{i:02}"));
+        ids.chain(["end".to_owned()]).collect()
+    };
+    // a pair of lines is 28 bytes and the unended last one 15: 100 bytes back begin inside pair 36, past its kept line
+    assert_eq!(back(100, "end"), from(37));
+    assert_eq!(back(100, "\"35\""), from(34), "twice as far");
+    assert_eq!(back(0, "none"), from(0), "the whole log");
+    let missing = common.join("none.jsonl");
+    assert_eq!(text_kept_back(&missing, &common, &TOKENS, 9, |_| true), "");
+}

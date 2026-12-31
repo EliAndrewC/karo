@@ -215,12 +215,18 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     let reused = reused::Reused::of(common, asks);
     let stages = crate::lane::stage_queues(asks, &logs, &reused);
     karo_os::arena::settle();
-    let text = recent::text(&log::path(common), recent::LOG_END);
-    let lines: Vec<&str> = text.lines().rev().collect();
+    let recent = recent::Recent::of(common);
+    let lines = recent::newest(&recent.validation);
     let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
-    promotion(&lines, (common, asks), &stages.promotion, &mut said, &mut f);
+    promotion(
+        &recent,
+        (common, asks),
+        &stages.promotion,
+        &mut said,
+        &mut f,
+    );
     // switched off, an open batch is parked and not validating, and the queue does not wait for the lane's runner
     if karo_lane::validation::off(common) {
         f.set("validation_off", true);
@@ -375,18 +381,18 @@ fn tier_eject(v: &Value) -> bool {
         && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
 }
 
-// Promotion's fields into `f`, from the lane's log `lines` (newest first) and `queue`, the hand-ins on `staging` alone. A
+// Promotion's fields into `f`, from the lane's log `recent` and `queue`, the hand-ins on `staging` alone. A
 // conflict of main's merge holds no promotion, so it goes into `told` for the part of the line that says it, as do the repairs
 // read as running and the runner whose rebuild is said here.
 fn promotion(
-    lines: &[&str],
+    recent: &recent::Recent,
     (common, asks): (&Path, &dyn Asks),
     queue: &[String],
     told: &mut Said,
     f: &mut Fields,
 ) {
     let mut repairs = stuck::Repairs::new(common);
-    match repairs.conflict(lines, asks) {
+    match repairs.conflict(&recent::newest(&recent.conflict), asks) {
         Some(stuck::Conflict::HoldsValidation(c)) => {
             told.holds_validation = Some(c);
         }
@@ -394,7 +400,7 @@ fn promotion(
         None => {}
     }
     promotion_phrase(
-        lines,
+        &recent::newest(&recent.promotion),
         (common, asks, queue),
         &mut repairs,
         &mut told.rebuilding,

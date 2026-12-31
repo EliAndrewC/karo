@@ -190,7 +190,7 @@ impl<'a> Repairs<'a> {
         })
     }
 
-    // The conflict of main's merge that stands, from `lines` (the lane's log, newest first) and `staging` as `asks` gives it.
+    // The conflict of main's merge that stands, from `lines` (its lines of the lane's log, newest first) and `staging` as `asks` gives it.
     // None where the newest `take-main` line names no conflict, or `staging` holds that tip of main by now.
     pub(super) fn conflict(&mut self, lines: &[&str], asks: &dyn Asks) -> Option<Conflict> {
         let v = lines
