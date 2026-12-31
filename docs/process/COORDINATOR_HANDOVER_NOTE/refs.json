@@ -179,6 +179,10 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/looks.jsonl",
       "name": "S3249"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/looks.jsonl",
+      "name": "S3396"
     }
   ],
   "rules": [
