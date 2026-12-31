@@ -2165,6 +2165,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "S101"
     },
     {
@@ -2454,6 +2458,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "532 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "533 T01"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/why.md",
