@@ -108,3 +108,15 @@
   outlive the tree.
 - **Rejected**: the STATE's words read otherwise: they were read rightly. S2934's exception kept for the answer to be taken up in the tree: an unchanged tree holds nothing a new one lacks.
 - **Reopens**: a session or a builder that needed something of a tree so freed.
+
+## An empty place is said to have no task only where a pick found it open (2026-12-30, S2725, `empty_place_logged`)
+
+- **Weighed**: a further attempt after S2605, S2641 and S1815, not enough because S2605's figure read 31 stretches as designated work run dry
+  with nobody told, by the reason S1815's line gave. **The cause**: the pass picks, goes on with its notices for up to a minute, then counts
+  the empty places; a builder that hands in meanwhile leaves one the pick never saw, and it was given the pick's reason.
+- **Taken**: the places open at the last pick are counted with it, and one freed since is logged as that. `designated_short_said` stands: in
+  all 31 enough tasks could start, so its silence was right.
+- **Rejected**: a wake whenever a pass picks nothing: it would have woken the session 31 times for places the next pass filled.
+- **Rejected**: the line left out for a freed place: one that stays empty would then be on no log.
+- **Measurements**: `measurements/2026-12-30/s2725-false-reason/results.md`.
+- **Reopens**: an untold stretch by `untold.sh` there, or a place empty past five minutes (a GUESS) as freed since the last pick.

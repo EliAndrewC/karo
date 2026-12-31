@@ -67,8 +67,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   gap between two starts and as many under way as memory has room for; one refused is said and stops no other. The runner then ends and resumes them.
   Each line of the pool's log is written whole, in one call.
 - `empty_place_logged`: a pass that leaves a Rust builder's place empty writes a `run-places` line on the lane's log, how many and why (no
-  task to start, no tree, no memory, the refusal, a pause, a wind-down), with each task that overlaps one at work, that task and the path;
-  once each time any of these changes; it wakes no one.
+  task to start, no tree, no memory, the refusal, a pause, a wind-down, or freed since the pass's last pick: "no task can start" is said
+  only of a place that pick found open), with each task that overlaps one at work, that task and the path; once each time any of these changes;
+  it wakes no one.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
   or with unfiled work has is refused. A `resume:` alone may name none and stands by its tree's claims.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.

@@ -5,6 +5,10 @@
 // Where nothing could start, `held` names each task that overlaps one at work, with the task and the path it shares, so that a place
 // empty for an overlap is told from one empty for want of work. Under `make designate` the designated tasks alone are named.
 //
+// A sweep runs for most of a minute after its last pick, and a builder that hands in meanwhile frees a place no pick has looked at. "No
+// task can start" is said of the places that stood open at that pick alone: said of the others too, all 31 stretches read as designated work
+// run dry with nobody told, 2026-12-28 to 2026-12-31, were such places (S2725).
+//
 // The Rust builders' places alone: a light builder's stands empty whenever no light task is open, which is no fault.
 // PROCESS: `POOL_TREES_KEPT_BUSY.empty_place_logged`
 
@@ -22,8 +26,17 @@ use crate::{log, moves};
 // The move: `empty` places of `builders`, and `why`; at 0 every place is filled.
 pub const PLACES: &str = "run-places";
 
-// The move at `now` where it says something new, the sweep having begun no more starts for `why`; the line written.
-pub(super) fn said(common: &Path, now: &str, why: &str, keyed: bool) -> Vec<Value> {
+// Why a place freed after the last pick stands empty.
+pub const FREED: &str = "freed since the sweep's last pick; the next sweep picks for it";
+
+// The move at `now` where it says something new, the sweep having begun no more starts for `why` with `open` places open at its last pick;
+// the line written.
+pub(super) fn said(
+    common: &Path,
+    now: &str,
+    (why, open): (&str, usize),
+    keyed: bool,
+) -> Vec<Value> {
     let trees = karo_text::builder_pool::read(common);
     // a clone whose pool never made a Rust tree has no builder's place, as `fix_room` reads it
     if trees.iter().all(Tree::light) {
@@ -31,14 +44,19 @@ pub(super) fn said(common: &Path, now: &str, why: &str, keyed: bool) -> Vec<Valu
     }
     let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let filled = places::filled(&Reading::new(common.to_path_buf()), &trees);
-    let empty = builders.saturating_sub(filled);
-    let held = if empty > 0 && why == NO_PICK {
+    let mut empty = builders.saturating_sub(filled);
+    let freed = why == NO_PICK && open == 0;
+    if why == NO_PICK && !freed {
+        empty = empty.min(open);
+    }
+    let held = if empty > 0 && !freed && why == NO_PICK {
         overlapped(common)
     } else {
         Vec::new()
     };
     let why = match (empty, why) {
         (0, _) => String::new(),
+        _ if freed => FREED.to_owned(),
         (_, NO_PICK) => unpicked(common, &trees, keyed),
         _ => why.trim().to_owned(),
     };

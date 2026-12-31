@@ -1,5 +1,5 @@
-// Would catch a sweep that leaves a builder's place empty and says nothing, one that writes the same line at every poll, and a reason
-// that is not the one that ended the sweep.
+// Would catch a sweep that leaves a builder's place empty and says nothing, one that writes the same line at every poll, a reason
+// that is not the one that ended the sweep, and "no task can start" said of a place no pick has looked at.
 
 use karo_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH, START_ROOM_MIB};
 use karo_text::builder_pool::{self, Tree};
@@ -7,7 +7,7 @@ use karo_text::builder_pool::{self, Tree};
 use super::super::several::{fill, NO_MEMORY, NO_PICK, USED_UP};
 use super::super::tests::{moves_named, run_list, BY};
 use super::super::{handouts, CGROUP};
-use super::{said, PLACES};
+use super::{said, FREED, PLACES};
 use crate::dispatch::stand::repo;
 use crate::dispatch::PROGRAM;
 
@@ -35,7 +35,7 @@ fn places_left_empty_are_said_once_with_their_reason_and_once_when_filled() {
     let (t, common) = repo("s1815-places");
     set(t.path(), BUILDER_COUNT, "3", BY).unwrap();
     let line = |why: &str| {
-        let made = said(&common, NOW, why, false);
+        let made = said(&common, NOW, (why, 3), false);
         made.first().map(|l| {
             (
                 l["empty"].as_u64().unwrap(),
@@ -65,6 +65,32 @@ fn places_left_empty_are_said_once_with_their_reason_and_once_when_filled() {
     pool(&common, 3, 3);
     assert_eq!(line(NO_PICK), Some((0, String::new())));
     assert_eq!(moves_named(&common, PLACES).len(), 5);
+}
+
+// Builders that hand in while the sweep goes on past its last pick: their places are not said to have no task.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
+    let (t, common) = repo("s2725-freed");
+    set(t.path(), BUILDER_COUNT, "3", BY).unwrap();
+    run_list(&common, &["900 T9"], NOW);
+    // `held` trees at work as the pick finds nothing, `after` once the sweep says what it left
+    let sweep = |held: usize, after: usize| {
+        pool(&common, 3, held);
+        let pick = |_: &[String]| {
+            pool(&common, 3, after);
+            None
+        };
+        let filled = fill(&common, &|_| None, (NOW, 60.0), &pick, 1);
+        assert_eq!((filled.why.as_str(), filled.open), (NO_PICK, 3 - held));
+        let made = said(&common, NOW, (&filled.why, filled.open), false).remove(0);
+        let why = made["why"].as_str().unwrap().to_owned();
+        (made["empty"].as_u64().unwrap(), why)
+    };
+    assert_eq!(sweep(3, 1), (2, FREED.to_owned()));
+    // one stood open at the pick and one was freed since: the first alone had no task
+    let (n, why) = sweep(2, 1);
+    assert!(n == 1 && why.starts_with("no task can start"), "{why}");
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.

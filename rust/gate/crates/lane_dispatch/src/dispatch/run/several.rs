@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::{heads, held_back, next, room_for, Env, DISPATCHED};
+use super::{heads, held_back, next, places, room_for, Env, DISPATCHED};
 use crate::log;
 
 // How often the registry is read for the tree of the last start, as its brief runs.
@@ -32,6 +32,8 @@ type End = (String, std::thread::Result<Vec<Value>>);
 pub struct Filled {
     pub made: Vec<Value>,
     pub why: String,
+    // How many places stood open as the last pick was made ([`super::places::open`]).
+    pub open: usize,
 }
 
 // Why a sweep began no more where memory had no room for the next start, where nothing was picked, and where its starts were used up.
@@ -114,9 +116,11 @@ pub fn fill(
     most: usize,
 ) -> Filled {
     let mut why = USED_UP;
+    let mut open = 0;
     let Some(run) = karo_lane::pool_hold::run::dispatching(common) else {
         let (made, why) = (Vec::new(), NO_PICK.to_owned());
-        return Filled { made, why };
+        let open = places::open(common);
+        return Filled { made, why, open };
     };
     let at = karo_os::iso::parse(now).unwrap_or(0.0);
     let mut under = Under {
@@ -139,6 +143,8 @@ pub fn fill(
             }
             let mut back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
             back.extend(under.names.iter().cloned());
+            // counted before the pick, so that a place freed since is not said to be one it found no task for
+            open = places::open(common);
             let Some(picked) = pick(&back) else {
                 why = NO_PICK;
                 break;
@@ -161,6 +167,7 @@ pub fn fill(
     Filled {
         made: under.made,
         why,
+        open,
     }
 }
 

@@ -587,7 +587,7 @@ pub fn handouts_until(
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
     if let Some(why) = karo_lane::lane_hold::winding(common) {
-        made.extend(empty::said(common, now, &why, keyed));
+        made.extend(empty::said(common, now, (&why, 0), keyed));
         return made;
     }
     made.extend(room_said(common, env, now));
@@ -631,7 +631,7 @@ pub fn handouts_until(
     // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
     // and the places still empty, with why the sweep began no more
-    made.extend(empty::said(common, now, &filled.why, keyed));
+    made.extend(empty::said(common, now, (&filled.why, filled.open), keyed));
     made
 }
 
