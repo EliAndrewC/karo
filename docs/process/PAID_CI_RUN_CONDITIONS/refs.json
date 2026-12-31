@@ -216,6 +216,10 @@
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py",
       "name": "532 T56"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/measurements/looks.jsonl",
+      "name": "532 T56"
     }
   ],
   "rules": [
