@@ -7,7 +7,7 @@ use std::path::Path;
 use karo_lane::lane_log::{self, BatchState};
 use karo_lane::pool_hold::on::{read, Cond, Filing, SESSION};
 use karo_lane::pool_hold::Held;
-use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::lookup::{features, Which};
 use karo_records::gm_questions;
 
 use super::lane;
@@ -37,7 +37,7 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
         }
         Cond::Tools(sha) => super::tool_wait::lacks(clone, &sha)
             .then(|| format!("the shared tools (built without {sha} yet)")),
-        Cond::Feature(n) => features(At::Tree(clone), Which::Open)
+        Cond::Feature(n) => features(super::facts::newest(clone), Which::Open)
             .unwrap_or_default()
             .iter()
             .any(|f| karo_text::names::key_of(&f.name) == n)

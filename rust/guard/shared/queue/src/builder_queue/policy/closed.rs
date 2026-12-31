@@ -22,8 +22,7 @@ pub const WHY: &str = "its feature's spec Status closes it (Done, Superseded by 
 // with [`WHY`]. The GM's review box is no task and is never named.
 #[must_use]
 pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
-    let mut dirs = karo_records::features::spec_dir::all(clone);
-    dirs.retain(|d| karo_records::features::spec_dir::has_tasks(d));
+    let mut dirs = super::super::feature_dirs(clone);
     dirs.reverse();
     // each Status from the task index, which reads a spec only where its feature moved
     let facts = super::super::task_index::spec_facts(&dirs);

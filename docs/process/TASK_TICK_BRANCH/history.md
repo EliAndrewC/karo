@@ -189,3 +189,13 @@
 - **Rejected**: the runner ending the other builder by itself: its work may be the better or the further on, which the session judges.
 - **Taken**: `held_elsewhere_refused`. The work is handed in without the other task, whose line wakes the session to settle the two.
 - **Reopens**: a hand-in refused for a tree whose builder is gone, or a task built twice after its line stood in a report.
+
+## A wait outside a feature is read on `develop`, whatever commit the coordinator's tree stands at (2026-12-31, S3353, `waits_read_develop`)
+
+- **Weighed**: a further attempt after 486 T04, not enough because a case was left: it moved the queue file's `waits=` alone, and a
+  task file's own `waits-on` read the coordinator's tree. In the sample project S2 stood as waiting on S1 after `develop` held S1
+  closed, until the tree was moved by hand. **The cause**: a session's own work moves that tree, and no session worked there.
+- **Taken**: `develop` for such a wait, or `staging` where it holds the done commit too, as 477 T61 took it; and `staging` for which tasks and features are open, as the boxes were read already.
+- **Rejected**: the runner moving the tree: a session may have work in it, and a read would still be of whatever commit it stood at.
+- **Rejected**: `staging` for the wait, for 486 T04's reason.
+- **Reopens**: a task passed over for one that `develop` holds closed, or handed out on a wait that `develop` does not hold met.

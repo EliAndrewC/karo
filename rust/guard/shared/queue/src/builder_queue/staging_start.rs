@@ -236,6 +236,12 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     })
 }
 
+// Whether `staging` holds the done commit of the task `word` and `develop` lacks it: a task whose line names it then starts at `staging`'s
+// tip, by the same reading ([`staging_task`]), in a tree that holds the work.
+pub(super) fn holds_done(clone: &Path, word: &str) -> bool {
+    staging_task(clone, "", "", word).is_some()
+}
+
 // The first word of `line` that names a commit `staging` holds and `develop` lacks, as written.
 fn staging_only(clone: &Path, line: &str) -> Option<String> {
     // digits alone count too: about one sha in a hundred abbreviates to ten digits and one in thirty to seven. A plain number is ruled out

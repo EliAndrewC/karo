@@ -1,0 +1,4 @@
+# S3353: this task's tests kept at 10 ms or more. Milliseconds: the runs of make rust-test and make builder-checks, 2026-12-31.
+test	crate	status	ms	why
+tasks_of::tests::a_feature_the_clone_lacks_is_read_at_staging	karo_gate_task_tree	kept	14	two commits and a checkout on a described world, no process started: a clone standing behind staging is what is checked
+snapshot::tests::whole::a_late_repair_of_the_other_project_is_told_to_the_factory_by_the_project_s_name	karo_gate_lane_tier	kept	25	the described lane world every test of this file stands on, no process started: which log the line reaches is what is checked

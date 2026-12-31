@@ -44,7 +44,7 @@ pub mod task_index;
 // what the GM called out, read in a task's title
 pub mod called_out;
 use facts::key_of;
-pub use facts::{facts_in, spec_texts, Reads};
+pub use facts::{facts_in, feature_dirs, spec_texts, Reads};
 // the settled count and a piece of work as its paths and waits, the lane crate's, so a crate that needs these alone stands below the queue
 pub use karo_lane::builder_auto::{recorded, BUILDERS};
 pub use karo_lane::piece::Entry;

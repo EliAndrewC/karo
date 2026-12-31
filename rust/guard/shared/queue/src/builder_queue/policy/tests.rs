@@ -775,6 +775,7 @@ fn an_open_feature_with_no_live_start_names_its_class_work_to_every_caller() {
     assert!(ranked(&clone, "").work.iter().all(|w| w.work.key != "461"));
 }
 
+mod behind;
 mod benefit;
 mod bugfix_rank;
 mod closed;

@@ -14,7 +14,7 @@ use crate::builder_queue::common_of;
 use crate::builder_queue::perf::performance;
 use crate::builder_queue::policy::{self, Ranked, Ranking};
 use karo_base::state::field;
-use karo_records::features::lookup::{feature, is_feature_id, task, At};
+use karo_records::features::lookup::{feature, is_feature_id, task, At, Feature, Folder};
 use karo_records::features::task_view;
 
 fn re(pattern: &str) -> Regex {
@@ -165,16 +165,36 @@ pub fn outside<'t>(root: &Path, title: &'t str) -> Vec<&'t str> {
     on
 }
 
-// Whether `word`, a task or a feature a task's line waits on, is still open in the tree `root`. One found nowhere is read as open:
-// the wait stays and is said, where reading it as met would start the task early.
+// Whether `word`, a task or a feature a task's line waits on, is still open: on `develop`, whatever commit the tree `root` stands at, or in
+// the tree where there is no `develop`. One found nowhere is read as open: the wait stays and is said, where reading it as met would start
+// the task early.
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
 fn stands_open(root: &Path, word: &str) -> bool {
-    let at = At::Tree(root);
+    let develop = *super::staging_start::DEVELOP;
+    let at = match karo_os::ref_tips::id(root, develop) {
+        Some(_) => At::Rev(root, develop),
+        None => At::Tree(root),
+    };
     if is_feature_id(word) {
-        return feature(at, word).map_or(true, |f| {
-            karo_records::features::state(&root.join(f.path)).map_or(true, |s| s != "closed")
-        });
+        return feature(at, word).map_or(true, |f| !closed_at(root, at, &f));
     }
-    task(at, word).map_or(true, |t| t.open)
+    let open = |at: At| task(at, word).map_or(true, |t| t.open);
+    // closed on `staging` alone, it is met where its done commit is in the tree a task naming it starts from
+    open(at) && (open(super::facts::newest(root)) || !super::staging_start::holds_done(root, word))
+}
+
+// Whether the feature `f` is closed as `at` holds it: by its folder or its Status. What the tree `root` alone can say, that its every task is
+// ticked and no question of the GM's is left, closes it too.
+fn closed_at(root: &Path, at: At, f: &Feature) -> bool {
+    if let At::Rev(_, rev) = at {
+        let spec = format!("{}/spec.md", f.name);
+        let read = karo_records::features::spec_dir::blobs(root, rev, &[spec]);
+        let mut texts = read.values().flatten();
+        if f.folder == Folder::Closed || texts.any(|t| karo_records::features::closed_text(t)) {
+            return true;
+        }
+    }
+    karo_records::features::state(&root.join(&f.path)).is_ok_and(|s| s == "closed")
 }
 
 // [`waits`] for the builders' scheduling policy: `feature` the feature's directory name, `boxes` its open boxes, `lands`
@@ -235,6 +255,12 @@ pub fn active(
     since: &str,
     starting: bool,
 ) -> Result<Vec<(String, String)>, String> {
+    let down = || !starting && set_down_since::down_since(downs, feature, since);
+    // the tree a project's queue is read in may stand behind: which boxes are open is `staging`'s word
+    if let Some(all) = super::facts::open_staged(root) {
+        let boxes = all.get(feature).filter(|b| !b.is_empty() && !down());
+        return Ok(boxes.cloned().unwrap_or_default());
+    }
     let spec_dir = karo_records::features::spec_dir::dir(root, feature);
     let tasks = spec_dir.join("tasks.md");
     if feature.is_empty() || !karo_records::features::spec_dir::has_tasks(&spec_dir) {
@@ -245,8 +271,7 @@ pub fn active(
     }
     // the open boxes of the parts a long tasks file is split into count too
     let boxes = open_kept(&spec_dir)?;
-    let set_down = !starting && set_down_since::down_since(downs, feature, since);
-    if boxes.is_empty() || set_down || closed_by_status(&spec_dir) {
+    if boxes.is_empty() || down() || closed_by_status(&spec_dir) {
         return Ok(Vec::new());
     }
     Ok(boxes)
@@ -301,16 +326,10 @@ fn key_of(name: &str) -> String {
 
 // The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.
 fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
-    let Some(dir) = karo_records::features::spec_dir::matching(clone, key)
-        .into_iter()
-        .next()
-    else {
+    let Some(dir) = policy::dir_of(clone, key) else {
         return (String::new(), Vec::new());
     };
-    // the open boxes of the parts a long tasks file is split into count too
-    let boxes = karo_records::features::tasks::open_text(&dir)
-        .map(|t| open_boxes(&t))
-        .unwrap_or_default();
+    let boxes = open_boxes(&super::facts::spec_text(&dir, "tasks.md"));
     (karo_records::features::spec_dir::name(&dir), boxes)
 }
 

@@ -9,14 +9,17 @@
 // - While the repair is open no snapshot is taken, whatever lands on `staging` ([`held`]), `make develop-fix`'s left check among it. The
 //   runner goes on living, so the next promotion begins by itself.
 // - A repair still open [`LATE_S`] after its filing is told to the session on one line. That line names it under `late` and never under
-//   `repair`: the last `owed` line of a repair is the one its builder is known by.
+//   `repair`: the last `owed` line of a repair is the one its builder is known by. The other project's is told in the factory's log too
+//   ([`factory_told`]).
 //
 use std::path::Path;
 
 use karo_gate_land_base::branches::short;
 use karo_lane::lane_log::write;
+use karo_lane::pair::Pair;
 use karo_lane::repair_type::{Repair, INTEGRATE, WHY_PROMOTION};
 use karo_queue::builder_queue::repairs;
+use karo_text::layout::Layout;
 use serde_json::json;
 
 use super::red::{self, Snap};
@@ -51,8 +54,31 @@ pub(super) fn held(t: &Tier) -> Result<Option<f64>, String> {
         return Ok(Some(due));
     }
     let said = format!("lane: the repair of a red promotion, {id}, is still open {} min after it was filed - no promotion starts until it is done, and nothing is ejected for it; make lane says whether its builder works", LATE_S / 60.0);
+    // told there first: were it to fail, this project's own line would keep it from being tried again
+    factory_told(t, karo_lane::pair::of(t.common).as_ref(), &said)?;
     line(t.common, "owed", &json!({"late": id, "line": said}))?;
     Ok(Some(f64::INFINITY))
+}
+
+// The line `said` of the other project worked put in the factory's log too, with the project's name: the watchdog of the factory's session
+// reads that log, and nobody need work in the other project. It holds no `late`, which there would name a repair of the factory's own.
+//
+// # Errors
+//
+// The factory's log that could not be written.
+// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`
+pub(super) fn factory_told(t: &Tier, pair: Option<&Pair>, said: &str) -> Result<(), String> {
+    let Some(pair) = pair.filter(|p| p.is_other(t.common)) else {
+        return Ok(());
+    };
+    let (name, home) = (&pair.name, Layout::from_common(&pair.other).coordinator());
+    let said = format!(
+        "lane: in the other project worked, {name} (its commands: make -C {}) - {said}",
+        home.display()
+    );
+    let now = karo_gate_core::record::repo::utc_now();
+    let told = json!({"project": name, "line": said});
+    write::append(&pair.factory, &now, "owed", &told)
 }
 
 // The red snapshot `snap` given to its builder, left to the next one where `develop` holds its mend, or promoted where every failed test

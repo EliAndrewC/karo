@@ -194,3 +194,38 @@ fn a_repair_open_for_45_minutes_is_told_once() {
     poll(&w, filed + 9000.0, &mut rest);
     assert!(!rest.holds());
 }
+
+// Would catch a late repair of the other project worked told in its own log alone, which no session reads, or told with no project's name;
+// one of the factory's own told twice; and a line there that would pass for the factory's own late repair.
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+#[test]
+fn a_late_repair_of_the_other_project_is_told_to_the_factory_by_the_project_s_name() {
+    let w = World::new("whole-late-other");
+    let factory = w.common.with_file_name("factory.git");
+    let pair = |other: &Path| karo_lane::pair::Pair {
+        factory: factory.clone(),
+        other: other.to_path_buf(),
+        name: "sample".to_owned(),
+    };
+    let checks = Vec::new();
+    let t = |c: &str| brought(&w.common, c);
+    let make = |_: &Path, _: &str, _: &Path| 0;
+    let tier = super::order::tier(&w, &checks, &t, &make);
+    let told = |p: Option<&karo_lane::pair::Pair>| {
+        crate::snapshot::whole::factory_told(&tier, p, "lane: r2 is late").unwrap();
+        crate::log::read(&factory).to_vec()
+    };
+    assert!(told(None).is_empty());
+    assert!(told(Some(&pair(&factory))).is_empty());
+    let lines = told(Some(&pair(&w.common)));
+    assert_eq!(lines.len(), 1);
+    assert_eq!(
+        (&lines[0]["event"], &lines[0]["late"]),
+        (&json!("owed"), &Value::Null)
+    );
+    let said = lines[0]["line"].as_str().unwrap();
+    assert!(
+        said.contains("project worked, sample (") && said.ends_with("lane: r2 is late"),
+        "{said}"
+    );
+}

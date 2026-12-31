@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use karo_queue::builder_queue::repairs::staged::MAIN_KEY;
+use karo_records::features::lookup::{feature, At};
 use karo_records::features::tasks;
 
 // `staging`'s ref.
@@ -39,24 +40,20 @@ pub fn spec_of(
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
     }
-    let dir = match karo_gate_task_base::feature_at(clone, key) {
-        Ok(dir) => dir,
-        Err(why) => {
-            return Err(format!(
-                "builder-brief: refused - {why} ({})\n",
-                clone.display()
-            ))
-        }
+    // the clone may stand behind `staging`, and lack a feature whose task the queue has picked
+    let at = if staged {
+        At::Rev(clone, *STAGING)
+    } else {
+        At::Tree(clone)
     };
-    let name = dir
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    if staged {
-        return Ok((name, tasks::all_text_at(clone, *STAGING, key)));
-    }
-    Ok((name, tasks::all_text(&dir).unwrap_or_default()))
+    let found = feature(at, key)
+        .map_err(|why| format!("builder-brief: refused - {why} ({})\n", clone.display()))?;
+    let text = if staged {
+        tasks::all_text_at(clone, *STAGING, key)
+    } else {
+        tasks::all_text(&clone.join(&found.path)).unwrap_or_default()
+    };
+    Ok((found.name, text))
 }
 
 #[cfg(test)]
@@ -70,5 +67,26 @@ mod tests {
         assert_eq!(super::feature_dir(&root, "9999"), None);
         let (name, text) = super::spec_of(&root, "9001", true, false).unwrap();
         assert_eq!((name.as_str(), text.as_str()), (super::MAIN_KEY, ""));
+    }
+
+    // Would catch a task the queue picked refused at its brief as of no feature, where the clone stands at a commit before the feature was
+    // filed: in a project no session works in, nothing moves the clone.
+    #[test]
+    fn a_feature_the_clone_lacks_is_read_at_staging() {
+        let (_dir, root) = crate::told::layout_world("tasks-of-behind");
+        let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&root, args);
+        let old = git(&["rev-parse", "HEAD"]);
+        let at = root.join("specs/open/features/9002-new");
+        karo_os::testkit::tasks::put(&at, "- [ ] T1 its work\n");
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "filed"]);
+        git(&["update-ref", "refs/heads/staging", "HEAD"]);
+        git(&["checkout", "-q", "--detach", &old]);
+        assert!(!at.exists());
+        let (name, text) = super::spec_of(&root, "9002", false, true).unwrap();
+        assert_eq!(name, "9002-new");
+        assert!(super::task_line(&text, "T1").is_some(), "{text}");
+        let why = super::spec_of(&root, "9002", false, false).unwrap_err();
+        assert!(why.starts_with("builder-brief: refused - "), "{why}");
     }
 }

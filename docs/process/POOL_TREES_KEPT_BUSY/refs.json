@@ -146,6 +146,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches`"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
@@ -675,6 +679,8 @@
     "rust/gate/crates/lane_flow/src/flow/tests/waits.rs",
     "rust/gate/crates/lane_runner/src/runner/parked.rs",
     "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
@@ -4071,6 +4077,14 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",

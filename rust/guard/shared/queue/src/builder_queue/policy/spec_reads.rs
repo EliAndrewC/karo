@@ -99,24 +99,20 @@ thread_local! {
 // The directory of the feature keyed `key`, under `clone/specs`: the first by name of its key holding a tasks.md. The listing is
 // kept for a ranking's length (`memo::kept`), since a ranking asks many features' directories and each listing reads hundreds of
 // entries.
-pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
+pub(in crate::builder_queue) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
     if key == karo_text::names::STANDALONE {
         return Some(karo_records::features::spec_dir::dir(clone, key));
     }
     // shared, not copied: the memo hands each ask a clone of what it keeps
     let dirs = super::super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));
-    dirs.iter()
-        .filter(|(k, _)| k == key)
-        .map(|(_, d)| d)
-        .find(|d| karo_records::features::spec_dir::has_tasks(d))
-        .cloned()
+    dirs.iter().find(|(k, _)| k == key).map(|(_, d)| d.clone())
 }
 
-// Every feature directory of `clone` with its key, in number order: [`dir_of`]'s listing, kept for a ranking's length.
+// Every feature directory of `clone` that keeps tasks with its key, in number order: [`dir_of`]'s listing, kept for a ranking's length.
 fn spec_dirs(clone: &Path) -> Vec<(String, PathBuf)> {
     #[cfg(test)]
     LISTED.set(LISTED.get() + 1);
-    karo_records::features::spec_dir::all(clone)
+    super::super::feature_dirs(clone)
         .into_iter()
         .map(|d| (super::super::key_of(&d), d))
         .collect()

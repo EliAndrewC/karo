@@ -215,16 +215,13 @@ impl<'a> Reader<'a> {
         fixes.iter().any(|(t, _)| cited.contains(t))
     }
 
-    // Every `ask:` trigger the lines of `tasks` of feature `key` cite, open or archived, as the coordinator's tree holds them; none
-    // where its spec directory cannot be read.
+    // Every `ask:` trigger the lines of `tasks` of feature `key` cite, open or archived, as `staging` holds them; none where they
+    // cannot be read.
     fn cited(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
         let common = self.common;
         let text = self.lines.entry(key.to_owned()).or_insert_with(|| {
             let tree = karo_text::layout::Layout::from_common(common).coordinator();
-            karo_records::features::spec_dir::matching(&tree, key)
-                .first()
-                .and_then(|d| karo_records::features::tasks::all_text(d).ok())
-                .unwrap_or_default()
+            crate::builder_queue::light::text(&tree, key)
         });
         let ids: Vec<String> = tasks
             .iter()

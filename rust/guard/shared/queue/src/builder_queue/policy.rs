@@ -102,9 +102,10 @@ mod fix_wait;
 pub use passed::{Passed, Unsized};
 
 mod spec_reads;
+pub(super) use spec_reads::dir_of;
 #[cfg(test)]
 use spec_reads::LISTED;
-use spec_reads::{boxes, boxes_by, dir_of, open_boxes};
+use spec_reads::{boxes, boxes_by, open_boxes};
 mod blocked;
 mod half;
 mod ranked;

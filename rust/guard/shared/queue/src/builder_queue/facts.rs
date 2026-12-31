@@ -1,13 +1,18 @@
 // The facts a ranking is computed from: the logs and each feature's lists, read once a ranking.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use serde_json::Value;
 
 use super::Facts;
+use karo_records::features::lookup::At;
 use karo_records::features::task_view;
 use karo_text::py_text::is_task;
+
+// Each feature's open boxes, its tasks' ids and the rest of their lines, by its directory's name.
+pub(super) type Boxes = BTreeMap<String, Vec<(String, String)>>;
 
 // A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
@@ -369,6 +374,87 @@ pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
 // Where the queue reads a feature's `tasks.md` and `plan.md`: where the brief reads a task's line.
 pub static STAGING: karo_project::Kept<&str> =
     karo_project::Kept::new(|| *karo_text::names::STAGING);
+
+// Where the queue looks for the features and tasks of `clone`: `staging` where the clone has it, else its files. A tree stands where it was
+// last put, and that of a project no session works in is moved by nobody.
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
+#[must_use]
+pub fn newest(clone: &Path) -> At<'_> {
+    if karo_os::work_base::tiered(clone) {
+        At::Rev(clone, *STAGING)
+    } else {
+        At::Tree(clone)
+    }
+}
+
+// Every feature directory that keeps tasks, open or closed, in number order, as [`newest`] holds them: each a path in the clone, though the
+// tree there may lack it. Kept for a ranking.
+#[must_use]
+pub fn feature_dirs(clone: &Path) -> Vec<PathBuf> {
+    super::memo::kept("feature-dirs", clone, || {
+        let At::Rev(_, rev) = newest(clone) else {
+            let mut dirs = karo_records::features::spec_dir::all(clone);
+            dirs.retain(|d| karo_records::features::spec_dir::has_tasks(d));
+            return dirs;
+        };
+        let all = karo_records::features::spec_dir::all_at(clone, rev);
+        // the two places a feature keeps its tasks in, asked of every feature in one git call
+        let places: Vec<String> = all
+            .iter()
+            .flat_map(|d| [format!("{d}/tasks"), format!("{d}/tasks.md")])
+            .collect();
+        let held = listed(clone, rev, &places);
+        let held: HashSet<&str> = held
+            .lines()
+            .filter_map(|p| Some(p.rsplit_once('/')?.0))
+            .collect();
+        let kept = all.iter().filter(|d| held.contains(d.as_str()));
+        kept.map(|d| clone.join(d)).collect()
+    })
+}
+
+// Whether the directory `dir` of `clone` stands as [`newest`] holds it.
+pub(super) fn stands(clone: &Path, dir: &Path) -> bool {
+    match newest(clone) {
+        At::Tree(_) => dir.is_dir(),
+        At::Rev(_, rev) => {
+            let rel = dir.strip_prefix(clone).unwrap_or(dir).to_string_lossy();
+            !listed(clone, rev, &[rel.into_owned()]).is_empty()
+        }
+    }
+}
+
+// Those of the paths `places` that `rev` holds, a line each.
+fn listed(clone: &Path, rev: &str, places: &[String]) -> String {
+    let rev = karo_os::ref_tips::pinned(clone, rev);
+    let mut args = vec!["ls-tree", "--name-only", rev.as_ref(), "--"];
+    args.extend(places.iter().map(String::as_str));
+    git_ok(clone, &args).unwrap_or_default()
+}
+
+// The open boxes of every feature no Status closes and of the standalone tasks, by the directory's name, as `staging` holds them; none
+// where the clone has no `staging`. All in a few git calls, once a ranking.
+pub(super) fn open_staged(clone: &Path) -> Option<Rc<Boxes>> {
+    super::memo::kept("open boxes staged", clone, || {
+        if !karo_os::work_base::tiered(clone) {
+            return None;
+        }
+        let dirs = feature_dirs(clone);
+        let facts = super::task_index::spec_facts(&dirs);
+        let open = dirs.into_iter().zip(facts).filter(|(_, f)| !f.closed);
+        let mut dirs: Vec<PathBuf> = open.map(|(d, _)| d).collect();
+        dirs.push(karo_records::features::spec_dir::dir(
+            clone,
+            karo_text::names::STANDALONE,
+        ));
+        let texts = spec_texts(&dirs, karo_records::features::tasks::OPEN);
+        let boxes = texts.iter().map(|t| super::readings::open_boxes(t));
+        let names = dirs
+            .iter()
+            .map(|d| karo_records::features::spec_dir::name(d));
+        Some(Rc::new(names.zip(boxes).collect()))
+    })
+}
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - as [`STAGING`] holds it,
 // where the coordinator files (`make file-staged`) and the brief reads; the clone's own file in a repository with no `staging`.

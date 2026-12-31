@@ -84,10 +84,7 @@ pub fn features(clone: &Path) -> Vec<String> {
 
 // [`features`] read afresh.
 fn read_features(clone: &Path) -> Vec<String> {
-    let dirs: Vec<_> = karo_records::features::spec_dir::all(clone)
-        .into_iter()
-        .filter(|d| karo_records::features::spec_dir::has_tasks(d))
-        .collect();
+    let dirs = super::feature_dirs(clone);
     // the task index reads only the specs that moved since it kept them, and those in one git call
     let facts = super::task_index::spec_facts(&dirs);
     let mut out: Vec<String> = dirs
@@ -98,7 +95,7 @@ fn read_features(clone: &Path) -> Vec<String> {
         .collect();
     // the standalone tasks have no spec to be ruled on: each is put forward as it is filed (498 T24)
     let home = karo_records::features::spec_dir::dir(clone, karo_text::names::STANDALONE);
-    if home.is_dir() {
+    if super::facts::stands(clone, &home) {
         out.push(karo_records::features::spec_dir::name(&home));
     }
     out.sort();
