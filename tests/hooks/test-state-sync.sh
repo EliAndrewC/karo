@@ -194,6 +194,28 @@ OUT=$(unset STATE_REMOTE; run "$E/$CO" push); RC=$?
 OUT=$(unset STATE_REMOTE; run "$E/$CO" restore --if-fresh); RC=$?
 [ "$RC" = 0 ] && [ ! -e "$E/.git/tooling-state.git" ] && ok "and so is a restore" || no "a restore is skipped" "rc=$RC $OUT"
 
+echo "11b. a project's own backup, named in its settings (S2867)"
+# would catch another project's state backed up nowhere, or merged into the branch that this one's is on
+G="$T/g/maps"; world "$G"; git -C "$G" remote add origin https://example.invalid/maps
+mkdir -p "$G/$CO/.settings/project"; NAMES="$G/$CO/.settings/project/names.toml"
+answer "$G" "map-check%3A0009" 2026-11-26T00:00:00Z fg PASS
+TIP=$(rgit rev-parse coordinator)
+OUT=$(unset STATE_REMOTE; run "$G/$CO" push); RC=$?
+[ "$RC" = 0 ] && seen "$OUT" 'skipped.*\[state-backup\]' && [ ! -e "$G/.git/tooling-state.git" ] && ok "a project that names no backup is skipped, and told what to write" || no "a project that names no backup is told what to write" "rc=$RC $OUT"
+printf '[other]\nbranch = "wrong"\n\n[state-backup]\n# a comment\norigin = "https://example.invalid/maps"\nrepository = "%s"\nbranch = "maps"\n\n[last]\nbranch = "wrong"\n' "$T/remote.git" > "$NAMES"
+OUT=$(unset STATE_REMOTE; run "$G/$CO" push); RC=$?
+[ "$RC" = 0 ] && seen "$OUT" 'pushed maps' && seen "$(rgit show 'maps:record-checks/map-check%3A0009.json' 2>&1)" '"fg"' && ok "its state goes to the repository and branch it names" || no "its state goes to the branch it names" "rc=$RC $OUT"
+[ "$(rgit rev-parse coordinator)" = "$TIP" ] && ok "and the other project's branch there is untouched" || no "the other project's branch is untouched"
+rm "$G/.git/record-checks/map-check%3A0009.json"
+OUT=$(unset STATE_REMOTE; run "$G/$CO" restore); RC=$?
+[ "$RC" = 0 ] && [ -f "$G/.git/record-checks/map-check%3A0009.json" ] && [ ! -e "$G/.git/record-checks/source-reader%3A0004.json" ] && ok "a restore brings its own branch back, and nothing of the other's" || no "a restore brings its own branch back" "rc=$RC $OUT"
+git -C "$G" remote set-url origin https://example.invalid/copy; TIP=$(rgit rev-parse maps); answer "$G" "map-check%3A0010" 2026-11-26T00:00:00Z fh PASS
+OUT=$(unset STATE_REMOTE; run "$G/$CO" push); RC=$?
+[ "$RC" = 0 ] && seen "$OUT" "skipped.*https://example.invalid/copy" && [ "$(rgit rev-parse maps)" = "$TIP" ] && ok "a copy of the project with another origin pushes nothing" || no "a copy with another origin pushes nothing" "rc=$RC $OUT"
+git -C "$G" remote set-url origin https://example.invalid/maps; sed -i '/^branch = "maps"/d' "$NAMES"
+OUT=$(unset STATE_REMOTE; run "$G/$CO" push); RC=$?
+[ "$RC" = 0 ] && seen "$OUT" 'skipped' && [ "$(rgit rev-parse maps)" = "$TIP" ] && ok "a backup named without its branch is skipped, never sent to a guessed one" || no "a backup without its branch is skipped" "rc=$RC $OUT"
+
 echo "12. sync-in's setup: a fresh checkout restores once, in the background"
 F="$T/f/karo"; layout_repo "$F"
 OUT=$(run "$F/$CO" restore --if-fresh); RC=$?

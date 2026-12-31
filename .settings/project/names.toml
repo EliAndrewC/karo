@@ -18,3 +18,10 @@ task = "task"
 # `make ttt` a link to its file there. With none, the number is plain text.
 [addresses]
 develop = "https://github.com/EliAndrewC/karo/blob/develop/"
+
+# Where `make state-push` keeps this project's tooling state (`scripts/state-sync.sh`): the private repository and the branch there, for a
+# checkout whose origin is this one. A project gives all three or nothing is pushed; projects may share the repository, never a branch.
+[state-backup]
+origin = "https://github.com/EliAndrewC/karo"
+repository = "https://github.com/EliAndrewC/diagram-tooling-state"
+branch = "coordinator"

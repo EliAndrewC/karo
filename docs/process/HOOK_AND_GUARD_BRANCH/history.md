@@ -101,3 +101,13 @@
 - **Rejected**: the link taken away while Karo alone is worked: the other project's settings and Makefile start the tools through it.
 - **Rejected**: a step back that the next good build undoes: that build may hold the same fault, and builds come minutes apart.
 - **Reopens**: a good build unused for an hour with no hold and no other project worked, or a hold that nobody remembered.
+
+## Each project names where its tooling state is backed up (2026-12-30, S2867, `running_build_named`)
+
+- **Weighed**: a further attempt after S2861, not enough because it left the state backup aside and filed it. **The cause**: our own origin and
+  repository stood in `scripts/state-sync.sh`, which the running build runs for every project. Seen in a fixture, `tests/hooks/test-state-sync.sh`, part 11b, on the script before this.
+- **Taken**: `running_build_named`, unchanged: `[state-backup]` of a project's `names.toml` gives the origin, the repository and the branch.
+- **Taken**: one private repository, a branch each: `coordinator` stays ours, the map project's is to be `diagram`. A push merges what its branch holds, so one branch would mix the two.
+- **Rejected**: a branch guessed from the project's name or its coordinator's tree: that tree is `coordinator` in both, which is our branch.
+- **Rejected**: a repository for each project: the GM alone can make one, and a branch parts them as well.
+- **Reopens**: a project's state on another's branch, or a project worked for a day whose pushes say `skipped`.

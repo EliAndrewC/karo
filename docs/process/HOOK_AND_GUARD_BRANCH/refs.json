@@ -178,6 +178,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/state-sync.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -256,6 +260,7 @@
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "scripts/make/trees.mk",
+    "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
     "scripts/take-tip.sh",
     "tests/hooks/hookrun.sh",
@@ -293,7 +298,15 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "tests/hooks/test-project-tools.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "tests/hooks/test-state-sync.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -334,6 +347,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2861"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2867"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -522,6 +539,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2861"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2867"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -907,6 +928,10 @@
     },
     {
       "file": "scripts/make/trees.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/state-sync.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

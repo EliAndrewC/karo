@@ -87,7 +87,7 @@ land-tooling:  ## [project] land the named TOOLING files on main by themselves, 
 
 # THE TOOLING STATE (feature 451 T258): a landing's own push made, this repository's check answers and event logs follow it to the private
 # tooling-state repository, detached - the landing's exit is its own, and a failed state push is one line at the next landing.
-state-push:     ## [project] push this repository's check answers, event logs and run records (.git/record-checks, .git/karo-events, .git/karo-records, 462 T595) to the private tooling-state repository, on the coordinator's tree's branch (coordinator, 463 T87) - what make land and make land-tooling run, detached, after their own push; never a refusal (feature 451 T258)
+state-push:     ## [project] push this repository's check answers, event logs and run records (.git/record-checks, .git/karo-events, .git/karo-records, 462 T595) to the private tooling-state repository, on the branch that [state-backup] of .settings/project/names.toml names (S2867) - what make land and make land-tooling run, detached, after their own push; never a refusal (feature 451 T258)
 	@"$(TOOLS_AT)/scripts/state-sync.sh" push
 state-restore:  ## [project] bring the check answers, event logs and run records back from the private tooling-state repository into this repository (a fresh clone, a lost container's replacement): merged, an answer by its record's utc, a log by the lines it lacks and a run record the store lacks added, nothing newer here overwritten (feature 451 T258)   [FROM=<another container's branch name>]
 	@"$(TOOLS_AT)/scripts/state-sync.sh" restore $(FROM)

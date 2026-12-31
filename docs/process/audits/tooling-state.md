@@ -17,8 +17,8 @@ covers: landing script scripts/state-sync.sh
 PRIVATE: what it holds is never linked or copied anywhere public. `scripts/state-sync.sh` (its header holds the mechanism and why
 each part is as it is): `make land` and `make land-tooling` run `push --detach` after their own push and exit with their own code;
 `make state-restore [FROM=<branch>]` merges a branch back, and `sync-with-main.sh sync-in` does so once for a checkout with no
-mirror yet. The branch is named for the coordinator's tree (`l7r-gate layout coordinator`): `coordinator` in the develop branch
-layout, onto which the session clone's own branch was carried at the cutover, its history kept (463 T87, T140).
+mirror yet. The repository and the branch are the project's to name, `[state-backup]` of its `.settings/project/names.toml` (S2867); projects may share
+the repository, each on a branch of its own, and one that names none is not backed up. Ours is `coordinator`, onto which the session clone's own branch was carried at the cutover, its history kept (463 T87, T140).
 
 Chosen by measuring (above): a bare git mirror under the common .git, committed into, over tar snapshots - a landing sends what
 changed, not everything. The logs go in as 8 MB segments (`SEGMENT`, a GUESS knob) so an append re-sends one segment and no file
