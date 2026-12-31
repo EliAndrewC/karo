@@ -29,6 +29,9 @@ the measurement old lets a tool say so, where before someone had to remember.
   change was not enough, not that the state before it was better. The watchdog starts the looks because it runs on a quiet day too.
   - An agent reads what is left to a person because nobody else did: 388 of the first 425 looks held a `works` figure so named, and not
     one was read. It takes a few changes at a time, since one that is ended for its time loses all its answers.
+  - A command within its line costs nothing, so an agent starts only past it. The GM, 2026-12-30: "maybe the follow-up is supposed to be
+    extremely cheap and only involves a mechanical check that was set up when the review was scheduled". The looks go on because about one
+    figure in seven was missed at some look: "13% is too many to stop checking".
 - `time_judged_with_load`: the check process-idents took 1.6 s at the median in one hour and 23.4 s in the next, for much the same work, so
   a time alone says how busy the machine was. The GM, 2026-12-28: "as long as we're making an attempt to do it and can't just forget about
   it, then that's good." So the tool does it, and nobody has to remember. The wait for a processor is what it judges by: four steps nobody

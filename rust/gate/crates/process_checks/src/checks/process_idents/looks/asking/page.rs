@@ -13,19 +13,23 @@ use super::super::take::{ident_of, recorded, World, RECORDS};
 use super::super::{line, words, FIGURES};
 use crate::checks::process_idents::DIR;
 
-// The looks recorded on `staging` after the time `through`, the newest of each change, its rule in full.
-pub fn since(w: &World, through: &str) -> Vec<Value> {
+// The looks recorded on `staging`, each rule in full.
+pub fn every(w: &World) -> Vec<Value> {
     let staging = karo_os::work_base::handed_in(w.tree);
     let files = format!("{DIR}/*/{RECORDS}");
     let all = w.git(&["grep", "-F", "\"look\"", staging, "--", &files]);
     // each line opens with the revision and the path of its file
     let opens = format!("{staging}:");
-    let all = all
-        .lines()
+    all.lines()
         .filter_map(|l| l.strip_prefix(&opens)?.split_once(':'))
-        .flat_map(|(path, row)| recorded(ident_of(path), row));
+        .flat_map(|(path, row)| recorded(ident_of(path), row))
+        .collect()
+}
+
+// The looks recorded on `staging` after the time `through`, the newest of each change.
+pub fn since(w: &World, through: &str) -> Vec<Value> {
     let mut newest: BTreeMap<(String, String), Value> = BTreeMap::new();
-    for r in all.filter(|r| words(r, "utc") > through) {
+    for r in every(w).into_iter().filter(|r| words(r, "utc") > through) {
         let key = (words(&r, "task").to_owned(), words(&r, "rule").to_owned());
         let older = newest
             .get(&key)

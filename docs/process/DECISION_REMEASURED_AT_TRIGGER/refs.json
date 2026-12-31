@@ -66,6 +66,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
@@ -140,6 +144,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "scripts/make/process.mk",
+      "citation": "# PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     }
   ],
   "named_by": [
@@ -196,6 +204,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
@@ -216,6 +225,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/guard/shared/lane_facts/src/machine_load.rs",
     "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
+    "scripts/make/process.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -382,6 +392,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3127"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3199"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -885,6 +899,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "503 T75"
     },
     {
@@ -1138,6 +1156,22 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s3127-three-unread/results.md",
       "name": "S3127"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s3199-look-tokens/past.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s3199-look-tokens/past.py",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s3199-look-tokens/results.md",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s3199-look-tokens/tokens.py",
+      "name": "docs/process"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s2756-unread-figures/entries.py",
@@ -1838,6 +1872,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
@@ -1964,6 +2002,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "scripts/make/process.mk",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

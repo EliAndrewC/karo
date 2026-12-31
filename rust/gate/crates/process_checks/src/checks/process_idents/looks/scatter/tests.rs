@@ -1,6 +1,5 @@
 // A mean judged with its scatter: how it is read, which misses it lets off, and what is counted of them afterwards.
 
-use karo_lane_facts::watch_filing::waiting;
 use serde_json::json;
 
 use super::super::take::counted as on_record;
@@ -60,9 +59,9 @@ fn a_look_files_no_miss_within_its_scatter_and_the_next_one_judges_it() {
     assert_eq!(first["works"]["stands"], "cannottell");
     assert_eq!(first["works"][ERROR], 0.8);
     assert!(first["used"][ERROR].is_null());
-    assert!(waiting(&dir.join(".git")).is_empty());
+    assert!(first["works"]["checked"].is_null());
     at(&dir, 72.0, "N 4 ± 0.2").unwrap();
-    assert_eq!(waiting(&dir.join(".git")).len(), 1);
+    assert_eq!(records(&dir)[1]["figures"]["works"]["checked"], false);
     let count = on_record(&dir).stdout;
     let said = count.contains(" SCATTERED 2 LETOFF 1 TURNED 0 BORNE 1 ");
     assert!(said, "{count}");

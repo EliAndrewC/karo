@@ -348,6 +348,25 @@ fn a_figure_left_to_a_person_says_why_no_command_prints_it() {
     assert_eq!(ask(", \"no_command\": \"it is in the transcripts\""), "");
 }
 
+// Would catch a minor change asked for figures, and code landed as a change of documents alone, with no look to come.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_minor_change_owes_no_figures_unless_it_calls_code_a_document() {
+    let root = world("finished-minor", "changes NEW_RULE.bites");
+    entry(&root);
+    put(&root, CODE, &cite("// ", "NEW_RULE.bites"));
+    let ask = |minor: &str| {
+        let look = serde_json::json!({"kind": "looks", "task": "F901.T01", "rule": "bites", "minor": minor});
+        let whole = super::super::looks::form(&look, false).is_none();
+        let text = serde_json::json!({"triggers": [look]}).to_string();
+        put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &text);
+        (whole, asked(&root, "fix"))
+    };
+    assert_eq!(ask("message: one word"), (true, String::new()));
+    assert!(ask("document: one word").1.contains("in place of `minor`"));
+    assert!(!ask("small: one word").0 && !ask("wording: ").0);
+}
+
 // Would catch a refusal that gives its trigger piece by piece: a form that the next run refuses for the clock field (7 builders on 2026-12-29,
 // S3012), or a mark or a share of past cases told only once the trigger stands.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.

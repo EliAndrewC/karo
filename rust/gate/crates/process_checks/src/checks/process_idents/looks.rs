@@ -3,6 +3,8 @@
 // files what is past its line and records each look in the decision's `measurements/looks.jsonl`.
 //
 // A trigger names the `task` and the `rule` it serves, and three `figures`: `works`, `unbroken` (the change broke nothing else) and `used`.
+// A figure whose command holds its line costs no agent. One past its line is checked by an agent before a task is filed, and one that no command
+// prints is read by an agent once (`asking/by_hand.rs`). A change of words alone names no figure: it says `minor`, and gets no look.
 // `landed` names the commit where the change landed before its trigger was written: a fix made by hand, or an older change.
 
 use serde_json::Value;
@@ -21,12 +23,20 @@ pub const KIND: &str = "looks";
 pub const FIGURES: [&str; 3] = [WORKS, "unbroken", USED];
 // The share of past cases that the change was to catch, in the trigger's own words and then in each look's record.
 pub const PAST: &str = "past_cases";
+// Why a change is too small to be looked at, in place of its figures: one of [`MINORS`], a colon and the reason.
+pub const MINOR: &str = "minor";
+// The kinds of change that get no look.
+// PROCESS: GUESS
+const MINORS: [&str; 3] = ["wording", "message", "document"];
 const WORKS: &str = "works";
 const USED: &str = "used";
 
 // The tasks landed and the seconds gone by that make each look due (529 FR-012), from the GM's orders of magnitude.
 // PROCESS: GUESS
 const LOOKS: [(usize, f64); 3] = [(10, 3_600.0), (100, 86_400.0), (1_000, 604_800.0)];
+// The look at which a figure that no command prints is read, its only one.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+const READ_AT: usize = 2;
 // At this many times its time a look is due however few tasks have landed.
 // PROCESS: GUESS
 const LATEST: f64 = 3.0;
@@ -36,6 +46,23 @@ const DAMAGE: f64 = 2.0;
 
 pub(super) fn words<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default().trim()
+}
+
+// Whether the trigger `t` is of a change too small to be looked at.
+#[must_use]
+pub fn is_minor(t: &Value) -> bool {
+    !t[MINOR].is_null()
+}
+
+// Whether no command prints the figure `f`, so that an agent reads it.
+fn left_to_agent(f: &Value) -> bool {
+    words(f, "target").is_empty()
+}
+
+// Whether the trigger `t` has no look left once look `last` was taken: a figure that an agent reads is read once, at the second.
+fn over(t: &Value, last: usize) -> bool {
+    let by_agent = FIGURES.iter().all(|n| left_to_agent(&t["figures"][*n]));
+    last >= LOOKS.len() || (by_agent && last >= READ_AT)
 }
 
 // What the trigger `t` lacks of its form, in words; none where it is whole. `alone` is whether no trigger of another kind stands beside it.
@@ -61,6 +88,16 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
     let hex = |s: &str| s.len() >= 7 && s.chars().all(|c| c.is_ascii_hexdigit());
     if !t["landed"].is_null() && !hex(words(t, "landed")) {
         return Some("landed: a commit in hex, or none".to_owned());
+    }
+    if is_minor(t) {
+        let kind = words(t, MINOR).split_once(": ");
+        let ok = kind.is_some_and(|(k, why)| MINORS.contains(&k) && !why.trim().is_empty());
+        return (!ok).then(|| {
+            format!(
+                "minor: one of {}, then a colon and why it needs no look",
+                MINORS.join(", ")
+            )
+        });
     }
     let faults = FIGURES.into_iter().filter_map(|name| {
         let f = &t["figures"][name];
@@ -117,7 +154,7 @@ pub enum Stands {
 // How the figure `f`, called `name`, stands at look `n` where its command gave `x`.
 #[must_use]
 pub fn stands(name: &str, f: &Value, n: usize, x: Option<f64>) -> Stands {
-    if words(f, "target").is_empty() {
+    if left_to_agent(f) {
         return Stands::Unjudged;
     }
     let by = f["by"].as_u64().unwrap_or(3);

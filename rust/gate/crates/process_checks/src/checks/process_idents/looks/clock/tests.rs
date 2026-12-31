@@ -3,7 +3,6 @@ use serde_json::{json, Value};
 use super::super::tests::{records, trigger, world, HOUR, T0};
 use super::super::{form, Stands};
 use super::{clocked, owed, weighed};
-use karo_lane_facts::watch_filing::waiting;
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 // Would catch a time read as a count, a count of long waits' hours read as a time, and a figure's own word passed over.
@@ -140,9 +139,8 @@ fn a_look_keeps_the_load_beside_a_time_and_files_no_miss_of_the_load_s() {
     assert_eq!(first["works"]["load"]["before"]["cpu"], 6.0);
     assert_eq!(first["works"]["load"]["now"]["cpu"], 36.0);
     assert_eq!(first["works"]["load"]["times"], 2.67);
-    assert!(first["used"]["load"].is_null());
-    assert!(waiting(&dir.join(".git")).is_empty());
-    // as busy before as since: the miss is the change's, and its task names the load
+    assert!(first["used"]["load"].is_null() && first["works"]["checked"].is_null());
+    // as busy before as since: the miss is the change's
     sampled(&dir, &[(-2.0, 30.0), (2.0, 32.0)]);
     let mut held = std::fs::read_to_string(dir.join(".git/karo-events/samples/mem-samples.jsonl"));
     held = held.map(|t| t.replace("\"own\"", "\"cpu_ghz\":0.7,\"own\""));
@@ -154,10 +152,7 @@ fn a_look_keeps_the_load_beside_a_time_and_files_no_miss_of_the_load_s() {
     let second = look(72.0);
     assert_eq!(second["works"]["stands"], "missed");
     assert_eq!(second["works"]["load"]["now"]["ghz"], 0.7);
-    let filed = waiting(&dir.join(".git"));
-    let note = &filed[0].note;
-    let load = ". The machine before: work waited for a processor 30.0% of the time";
-    assert!(note.contains(load), "{note}");
+    assert_eq!(second["works"]["checked"], false);
     let count = super::super::take::counted(&dir).stdout;
     let want = " CLOCKED 2 UNTOLD 1 LOADLESS 0 SPEEDLESS 1 ";
     assert!(count.contains(want), "{count}");

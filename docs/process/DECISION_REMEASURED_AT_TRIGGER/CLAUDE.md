@@ -21,27 +21,32 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
 - `base_named_where_counted`: where a live decision has a landings trigger, the last line of its `measurements.jsonl` names a `base` in
   hexadecimal, or is refused. Whether that commit is held here is not asked. A decision with no landings trigger needs none.
 - `process_change_looked_at`: a change to our process writes a `looks` trigger in the decision of the rule it serves: its task, and three
-  figures, each with its command and its line or with who reads it - that it works, that it broke nothing else, that it was used. `make
-  process-looks`, started by the watchdog every ten minutes (GUESS), takes three looks once 10, 100 and 1,000 tasks and an hour, a day and a
-  week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which restarts no count.
-  A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
-  first, and logged with no wake. After the third look the trigger is taken out.
+  figures - that it works, that it broke nothing else, that it was used - each a command and its line. A saved script is a command by `make
+  look-script`. `make process-looks`, started by the watchdog every ten minutes (GUESS), takes three looks once 10, 100 and 1,000 tasks and an
+  hour, a day and a week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which
+  restarts no count. After its last look the trigger is taken out.
+  - A look whose figures are within their lines starts no agent, whatever its number.
+  - A figure past its line, or whose command gives no number, goes to one agent (`measure-reader`, at low effort), which builds nothing and
+    answers four questions: is the count right, could chance explain it, did a later change mend it, is it the change's doing. Only a miss
+    that stands files a task, and undoes nothing; `chance` and `other` file none. One the agents leave unanswered is filed as it is, and so is
+    a command with no number that they could not count. A later look leaves an unchecked miss waiting, and damage is asked about first. One
+    marked `ongoing` at twice its line is put first, and logged with no wake.
+  - A figure that no command can print says why (`no_command`), or its hand-in is refused. An agent reads it once, at the second look, and asks
+    the same four questions where it is past its line. A change whose three figures are all such has that look alone.
+  - A change of wording, a message or a document alone (GUESS) says `minor` and why, in place of figures, and gets no look. One that calls
+    itself a document and changes anything else is refused at its hand-in.
+  - A figure in words that nobody could read, or that had nothing to count, ends there: the record says so, and no task is filed.
   - A mean over few cases moves by chance alone. Where the command prints the mean's standard error behind it (`138.92 ± 24.37`), a miss
     within twice that (GUESS) of its line is `cannottell` at the first two looks and files nothing. The last look's miss and ongoing damage
     stand. A command that prints a mean over cases prints it so.
-  - A figure left to a person is read by an agent (`measure-reader`), at the second and the third look, and at the first where one is
-    marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. It is told which card says what the figure's words mean. What
-    it finds is written into the look's record, where no rule it names is asked, and a miss is a miss as above. One that had nothing to
-    count since the change stands as `nothing`, neither good nor a miss, and is asked again at the next look; at the third it counts as
-    one nobody could read. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the
-    reason why no command could print it: instead, name the command.
+  - An agent is given 8 changes at a time (GUESS), one agent after the other. It is told which card says what a figure's words mean, and what it
+    finds is written into the look's record, where no rule it names is asked.
   - Its reader builds nothing, starts no agent and runs no suite. So the words name the log, record or saved script that holds the cases and how a case is told
     in it, not a line that a command only prints to its caller, and what is counted fits in minutes. Where no log holds it, instead: name the nearest one that does.
   - Each figure counts what is so when the look is taken. One that counts what a saved reading or results file says, or runs a script whose
     dates are fixed, gives the same number for ever: instead, name what is to be read again, or say that the dates are moved.
   - A time in a figure's words, such as the last 7 days, never reaches back past the landing: the count runs from the landing or from that
-    time's start, whichever is later, and what came before is only what it is compared with. A figure not past its line, with too little of
-    that time gone to judge it, is `early`, or `nothing` where no occasion came.
+    time's start, whichever is later, and what came before is only what it is compared with.
   - A case that a tool's build from before the change made, in the minutes until the shared tools moved to the new one, is none of the change's: a
     figure left to a person leaves it out, and the record names it.
   - A case that a later change to the same rule has mended is none of the change's: a miss is counted again from that change's landing. An agent
@@ -53,7 +58,7 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
   one that only reads like one says `false`, and a hand-in with neither is refused. A look compares the load since the change with that of
   as long before it. Where an unchanged step would take 1.1 times as long, or as short, a miss that a busier machine could
   have made, or a pass that a quieter one could, is recorded as `cannottell` and files nothing. One too far from its line for that stands,
-  up to a slowdown of 2.24, past which no time put right is trusted. The last look's miss and ongoing damage are filed all the same. A
+  up to a slowdown of 2.24, past which no time put right is trusted. The last look's miss and ongoing damage are checked as any other. A
   report of times that shows no load says above it what prints it.
 - `unmeasured_asked_daily`: once a UTC day at most, one agent (`spec-fidelity`) is given the changes looked at since the last time, with
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It

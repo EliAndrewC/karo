@@ -1,10 +1,12 @@
-// THE FIGURES LEFT TO A PERSON, READ. A trigger may say of a figure that no command prints it, and who reads it and how. A look records such a
-// figure as unjudged, and nearly every change names its figures so, so an agent that measures reads them: a few changes at a time, one
-// asking after the other, the longest looked at first. What it finds is written into the look's own record; a miss is filed as one a tool
-// found would be, and the figures nobody can read are one task together.
+// THE FIGURES AN AGENT READS, of two kinds. One that a command printed past its line, or whose command gave no number, is checked before a
+// task is filed: whether the count is right, whether chance or a later change explains it, and whether it is the change's doing. And one that
+// no command prints is read once, at the second look or, where that was passed over, at the third; past its line it is checked the same way.
+// A figure within its line by its command is given to nobody.
 //
-// Only a change's newest look is read. The first look, an hour after the landing, is too early for most of these figures, so it is read only
-// where a figure is marked as ongoing damage.
+// A few changes are asked about at a time, one asking after the other: damage first, then the other misses, then the rest, each
+// the longest looked at first. Of a figure in words the newest look alone is read; a command's miss is checked though a later look was taken. What is found
+// is written into the look's own record. A miss that stands files a task, and so does a command that gave no number where the agent had none
+// either: nobody would hear of it otherwise. A figure in words that nobody could read ends there and files none.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 
 use std::fmt::Write as _;
@@ -15,8 +17,8 @@ use serde_json::{json, Value};
 
 use super::super::kept::{self, moved, ASKED, ENDED, IDLE, READ};
 use super::super::take::{rows, utc, World, RECORDS};
-use super::super::{words, FIGURES, USED};
-use super::page::{since, title};
+use super::super::{left_to_agent, line, words, FIGURES, READ_AT};
+use super::page::{every, since, title};
 use super::{count, day_of, failing, keep, open, why};
 use crate::checks::process_idents::DIR;
 
@@ -34,31 +36,43 @@ const TITLE: usize = 300;
 const LATE_S: f64 = 172_800.0;
 // What a figure stands as where nothing it could have counted has happened since the change.
 const NOTHING: &str = "nothing";
-// How long a figure no agent could read is counted: its task stands from then on.
+// What a figure past its line stands as where chance, or something other than the change, put it there.
+const CHANCE: &str = "chance";
+const OTHER: &str = "other";
+// What a figure stands as that nobody could read.
+const UNREAD: &str = "unread";
+// How long a figure no agent could read is counted.
 // PROCESS: NONE - a week
 const WEEK_S: f64 = 604_800.0;
 
-// Whether the figure `name` of the look `r` waits to be read.
-fn unread(r: &Value, name: &str) -> bool {
-    let f = &r["figures"][name];
-    let judged_at = if name == USED {
-        f["by"].as_u64().unwrap_or(3)
-    } else {
-        1
-    };
-    !words(f, "by_hand").is_empty() && f["stands"] == "unjudged" && count(r, "look") >= judged_at
+// Whether the figure `f` was printed by a command, and its miss is still to be checked.
+fn unchecked(f: &Value) -> bool {
+    f["checked"] == false
 }
 
-// The newest look of each change that has figures to be read, the oldest look first.
+// Whether the figure `name` of the look `r` waits for an agent.
+fn unread(r: &Value, name: &str) -> bool {
+    let f = &r["figures"][name];
+    let by_agent = left_to_agent(f) && f["stands"] == "unjudged";
+    unchecked(f) || (by_agent && count(r, "look") >= READ_AT as u64)
+}
+
+// One look of each change that has figures for an agent, what cannot wait first. Of a change with several such looks it is the oldest whose
+// miss is unchecked, so that a later look neither hides a miss nor takes the answer from the agent at work on it.
 fn waiting(w: &World) -> Vec<Value> {
-    let mut all = since(w, "");
-    all.retain(|r| {
-        let soon = FIGURES
-            .iter()
-            .any(|n| r["figures"][n]["ongoing"] == true && unread(r, n));
-        (count(r, "look") > 1 || soon) && FIGURES.iter().any(|n| unread(r, n))
-    });
+    let is =
+        |r: &Value, what: &dyn Fn(&Value) -> bool| FIGURES.iter().any(|n| what(&r["figures"][n]));
+    let mut all = every(w);
+    all.retain(|r| is(r, &unchecked));
     all.sort_by_key(|r| words(r, "utc").to_owned());
+    let mut newest = since(w, "");
+    newest.retain(|r| FIGURES.iter().any(|n| unread(r, n)));
+    newest.sort_by_key(|r| words(r, "utc").to_owned());
+    all.append(&mut newest);
+    let mut had = std::collections::BTreeSet::new();
+    all.retain(|r| had.insert((words(r, "task").to_owned(), words(r, "rule").to_owned())));
+    let damage = |f: &Value| unchecked(f) && f["stands"] == "damage";
+    all.sort_by_key(|r| (!is(r, &damage), !is(r, &unchecked)));
     all
 }
 
@@ -122,7 +136,7 @@ fn taken(w: &World, v: &mut Value) -> Result<String, String> {
                 w,
                 &failing(
                     &format!("figures unread {}", words(v, "day")),
-                    "the reading of figures left to a person gives no answer",
+                    "the agent that reads the looks' figures gives no answer",
                     &format!(
                         "{TRIES} agents asked on {} read none; the last one's output is {}, {}",
                         words(v, "day"),
@@ -131,13 +145,25 @@ fn taken(w: &World, v: &mut Value) -> Result<String, String> {
                     ),
                 ),
             )?;
+            // a command's miss waits no longer for its check
+            looks.retain(|r| FIGURES.iter().any(|n| unchecked(&r["figures"][n])));
+            for r in &mut looks {
+                for name in FIGURES {
+                    if unchecked(&r["figures"][name]) {
+                        r["figures"][name] = settled(w, r, name, &Value::Null)?;
+                    }
+                }
+            }
+            if !looks.is_empty() {
+                write(w, &looks)?;
+            }
         }
         let more = [
             ("failed", json!(failed)),
             ("failures", json!(count(v, "failures") + 1)),
         ];
         *v = moved(v, IDLE, w.now, &more);
-        return Ok("process-looks: the figures left to a person were not read\n".to_owned());
+        return Ok("process-looks: the figures an agent was to read were not read\n".to_owned());
     }
     let mut read = 0;
     for r in &mut looks {
@@ -155,7 +181,7 @@ fn taken(w: &World, v: &mut Value) -> Result<String, String> {
     }
     *v = moved(v, IDLE, w.now, &[("failed", json!(0))]);
     Ok(format!(
-        "process-looks: {read} figure(s) left to a person settled\n"
+        "process-looks: {read} figure(s) settled by an agent\n"
     ))
 }
 
@@ -166,52 +192,50 @@ fn excusable(f: &Value) -> bool {
     f["ongoing"] != true && machine_load::moved(f["load"]["times"].as_f64()).is_some()
 }
 
-// The figure `name` of the look `r` as the answer `a` has it, filed where it is past its line or could not be read.
+// The figure `name` of the look `r` as the answer `a` has it, filed where its miss stands.
 fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String> {
-    let (n, how) = (count(r, "look"), words(a, "how"));
+    let how = words(a, "how");
     let mut f = r["figures"][name].clone();
+    let by_command = unchecked(&f);
+    let was = words(&f, "stands").to_owned();
     let stands = match words(a, "stands") {
-        _ if how.is_empty() => "unread",
+        _ if how.is_empty() => UNREAD,
         "good" => "good",
         "far" if f["ongoing"] == true => "damage",
         "missed" | "far" => "missed",
-        // no later look would ask again
-        "early" if n < 3 => "early",
         // a 0 says nothing where what is counted had no chance to happen: neither good nor a miss
-        NOTHING if n < 3 => NOTHING,
-        "cannottell" if n < 3 && excusable(&f) => "cannottell",
-        _ => "unread",
+        NOTHING => NOTHING,
+        CHANCE => CHANCE,
+        OTHER => OTHER,
+        "cannottell" if excusable(&f) => "cannottell",
+        _ => UNREAD,
     };
-    f["value"] = a["value"].clone();
+    // what a command counted stands where no agent could say otherwise
+    let stands = if by_command && stands == UNREAD {
+        was.clone()
+    } else {
+        stands.to_owned()
+    };
+    if by_command {
+        f["checked"] = if how.is_empty() {
+            json!("no answer")
+        } else {
+            json!(true)
+        };
+        f["was"] = json!(was);
+        f["counted"] = a["value"].clone();
+    } else {
+        f["value"] = a["value"].clone();
+    }
     f["stands"] = json!(stands);
     f["how"] = json!(how);
     f["read"] = json!(utc(w.now));
-    if ["missed", "damage"].contains(&stands) {
-        let look = usize::try_from(n).unwrap_or(0);
-        w.missed(r, (look, name), &f, stands == "damage")?;
+    if a["checks"].is_object() {
+        f["checks"] = a["checks"].clone();
     }
-    if stands == "unread" {
-        let (task, rule) = (words(r, "task"), words(r, "rule"));
-        let why = if how.is_empty() {
-            "the agent gave no answer to it"
-        } else {
-            how
-        };
-        let note = format!(
-            "look {n} at {task} ({rule}), its figure `{name}`: {why}; the figure: {}",
-            words(&f, "by_hand")
-        )
-        .replace('\n', " ");
-        keep(w, &Filing {
-            key: format!("figure unread {task} {rule} {name} {n}"),
-            // one open task for all of them, so that one builder mends what they share
-            mark: "figures left to a person that could not be read".to_owned(),
-            title: format!("a process change's figure could not be read, `{name}` of {task}"),
-            note,
-            asks: "Nobody knows whether such a change works. Read each figure named here by hand once, file what is past its line, and give its trigger in ident.json a command that prints it, or words that can be followed. Where many fail for one cause, mend that.".to_owned(),
-            rule: "serves DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at".to_owned(),
-            ..Filing::default()
-        })?;
+    if ["missed", "damage"].contains(&stands.as_str()) || (by_command && stands == UNREAD) {
+        let look = usize::try_from(count(r, "look")).unwrap_or(0);
+        w.missed(r, (look, name), &f, stands == "damage")?;
     }
     Ok(f)
 }
@@ -264,13 +288,58 @@ fn short(is: &str) -> String {
     format!("{said}... ({file}")
 }
 
+// What the page says of the figure `f`: its words, or what its command gave.
+fn asked(f: &Value) -> String {
+    if left_to_agent(f) {
+        return words(f, "by_hand").to_owned();
+    }
+    let gave = if f["value"].is_null() {
+        format!("gave no number that `{}` matches", words(f, "figure"))
+    } else {
+        format!("gave {} by `{}`", f["value"], words(f, "figure"))
+    };
+    let before = match &f["before"] {
+        Value::Null => String::new(),
+        b => format!("; before the change it was {b}"),
+    };
+    let error = match &f["error"] {
+        Value::Null => String::new(),
+        e => format!("; its standard error is {e}"),
+    };
+    let beside: Vec<&str> = f["beside"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let beside = if beside.is_empty() {
+        String::new()
+    } else {
+        format!("; {} was to move it too", beside.join(", "))
+    };
+    format!(
+        "CHECK IT: `make {}` {gave}, a miss being {}{before}{error}{beside}",
+        words(f, "ran"),
+        line(f)
+    )
+}
+
 // The page of the looks `all`: what is asked, the form of the answer, and each change's figures.
 fn page(w: &World, all: &[Value]) -> String {
     let mut out = format!("# Read these figures
 
-Each change below to how this project works has landed. Before it was built it named the figures it would be judged by, and these are ones
-that no command prints. \"The session\" in a figure's words is you. Measure each as its words say, and judge it by the line they give. Write
-and change nothing.
+Each change below to how this project works has landed. Before it was built it named the figures it would be judged by. Those below are of two
+kinds. One that no command prints you measure as its words say, and judge by the line they give; \"the session\" in them is you. One whose
+command put it past its line, or gave no number, you check by the four questions. Write, build and change nothing.
+
+A figure past its line, of either kind, is a miss only when these four are answered, in this order; stop at the first that settles it:
+
+1. `count`: is the count right? Look at two or three of the cases it finds: a case that the figure does not mean is not one. Where the true
+   count is within the line, answer `good`.
+2. `chance`: were there enough occasions since the landing, or could chance alone have put so few past the line? If it could, answer `chance`.
+3. `mended`: did a later change mend it? See `Later changes to its rule` below. Where one did, judge the count since then.
+4. `cause`: is it the change's doing? Where something else plainly put it there, such as an outage or another change, answer `other` and name it.
+   A figure that was to fall and did not is the change's.
 
 - The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `karo-lane/`.
 - Count only what happened after the change reached `develop`, at the time given. A time in the figure's words, such as \"over the last 7 days\",
@@ -281,13 +350,12 @@ and change nothing.
   before that, named in `how`. `~/.cache/l7r-tools/running.log` has a line a move, with its time, the commit left and the commit taken; for a time
   before its first line, find in `build.log` beside it the first `develop's <commit> is the tools' build` whose commit holds the change: they
   moved shortly before the time in the `building` line after it. Where neither log says, count the case.
-- Where so little of the time in its words has passed since the landing that the count could still cross its line, answer `early`, or `nothing`
-  where no occasion came; at look 3, the last, judge what has come. A count past its line already, of cases since the landing, is a miss.
+- This is the only time a figure that no command prints is read. Judge what has come since the landing, or answer `nothing` where no occasion did.
 - A change with `Later changes to its rule` below was followed by them. Where a count is past its line, look whether one of them set out to mend the
   trouble that the figure counts: read its task, for a title may not say. If one did, count from the time the last such change reached `develop`:
   that count is `value` and is judged, and `how` names the change and the count from before it. One made for something else moves nothing, and
   a case since the mend is a miss as ever.
-- Give no estimate. Look at two or three of the cases a count finds before you call it a miss: a case that the words do not mean is not one.
+- Give no estimate.
 - Each change names its decision's card. Read it before you count: it says what the figure's words mean, such as which files are guard files. A
   commit's subject or a file's name does not say it.
 - You have about 25 minutes for all of them, and what you have not answered by then is lost. Spend no more than 2 or 3 on one figure.
@@ -297,13 +365,14 @@ and change nothing.
 Your last message is one line of JSON for each figure and nothing else, `task`, `rule` and `figure` as they stand below:
 
     {{\"task\": \"S1\", \"rule\": \"SOME_DECISION.some_rule\", \"figure\": \"works\", \"stands\": \"good\", \"value\": 0, \"how\": \"<the command, or the files and what was counted in them>\"}}
+    {{\"task\": \"S2\", \"rule\": \"SOME_DECISION.some_rule\", \"figure\": \"works\", \"stands\": \"missed\", \"value\": 4, \"how\": \"<...>\", \"checks\": {{\"count\": \"<a few words>\", \"chance\": \"<...>\", \"mended\": \"<...>\", \"cause\": \"<...>\"}}}}
 
 `stands` is one of:
 
 - `good`: on the right side of its line, or its words give no line.
-- `missed`: past its line. `how` then names a case or two.
+- `missed`: past its line, and the miss stands after the four questions. `how` then names a case or two, and `checks` holds the four answers.
 - `far`: at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
-- `early`: the time its words name, counted from the landing, is not over yet. `how` says when it will be.
+- `chance`, `other`: past its line, but settled by question 2 or question 4. `how` says what shows it.
 - `nothing`: no occasion for what it counts has come since the change: refusals of a check's edits, say, while no check ran. A 0 is then
   neither good nor a miss. Ask it of every 0. `how` names the log that shows the occasions, and the last one's time. Where one did come, judge the count.
 - `cannottell`: a time whose load stands beside it below, where that load moved and could alone have put it on this side of its line. Not
@@ -345,7 +414,7 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
             } else {
                 ""
             };
-            let _ = writeln!(out, "- `{name}`{mark}: {}", words(f, "by_hand"));
+            let _ = writeln!(out, "- `{name}`{mark}: {}", asked(f));
             let load = words(&f["load"], "said");
             if !load.is_empty() {
                 let _ = writeln!(out, "  - Its load: {load}");
@@ -365,7 +434,7 @@ pub fn counted(w: &World) -> String {
         within(r, WEEK_S)
             && FIGURES.iter().any(|n| {
                 let f = &r["figures"][n];
-                f["read"].is_string() && f["stands"] == "unread"
+                f["read"].is_string() && f["stands"] == UNREAD
             })
     };
     let failed = since(w, "").iter().filter(failed).count();
@@ -383,9 +452,20 @@ pub fn counted(w: &World) -> String {
             })
             .sum()
     };
-    let read = standing(&["good", "missed", "damage"]);
+    let read = standing(&["good", "missed", "damage", CHANCE, OTHER]);
     let nothing = standing(&[NOTHING]);
-    format!("UNREAD {} READ {read} NOTHING {nothing}", late + failed)
+    // of a command's misses, those an agent checked and those of them it let go
+    let (mut checked, mut let_go) = (0, 0);
+    for f in rows(&all).flat_map(|r| FIGURES.map(|n| r["figures"][n].clone())) {
+        if f["checked"] == true {
+            checked += 1;
+            let_go += usize::from(!["missed", "damage", UNREAD].contains(&words(&f, "stands")));
+        }
+    }
+    format!(
+        "UNREAD {} READ {read} NOTHING {nothing} CHECKED {checked} LETGO {let_go}",
+        late + failed
+    )
 }
 
 #[cfg(test)]

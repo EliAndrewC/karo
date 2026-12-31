@@ -1,3 +1,15 @@
+## A look is a command with its line, and an agent starts only past it (2026-12-30, S3199, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2042, not enough because other: it gave every figure with no command to an agent at each look, and 713 of
+  the 869 triggers that stood had no command at all. Those agents took 81.9 M tokens a day over three days. **The cause**: the form showed
+  builders a figure in words, and no command could run a script saved beside a decision.
+- **Taken**: the form shows two commands, and `make look-script` runs a saved script. A figure past its line is checked by one agent before a task
+  is filed. One with no command is read once, a minor change never, and one nobody could read files no task.
+- **Rejected**: the looks dropped. 30 of 163 figures judged by a command were missed at some look, and 176 of 1,182 read by an agent.
+- **Rejected**: the day's question dropped with them: one agent a day, 1.1 to 2.4 M tokens, under a rule of its own.
+- **Measurements**: `measurements/2026-12-30/s3199-look-tokens/results.md`.
+- **Reopens**: `make look-script` over that folder's `tokens.py` above 30 M tokens a day, or below 10 misses.
+
 ## A look counts what is so when it is taken (2026-12-28, S2440, `process_change_looked_at`)
 
 - **Weighed**: a first attempt at this trouble. S2042 had an agent read the figures left to a person; six of them could only give an old number,

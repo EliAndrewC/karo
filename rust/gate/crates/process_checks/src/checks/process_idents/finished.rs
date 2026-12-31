@@ -152,7 +152,13 @@ struct Answers {
 // past cases. A miss of an unmarked one waits its turn like any other task. All that is lacked is named in one refusal, and a trigger that is
 // not there is given in the form that lacks nothing.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
-fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<String> {
+fn look_owed(
+    root: &Path,
+    rule: &Named,
+    id: &str,
+    answers: &Answers,
+    changed: &[String],
+) -> Vec<String> {
     let at = format!("{DIR}/{}/ident.json", rule.ident);
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
     let past = answers.past.as_deref();
@@ -167,7 +173,7 @@ fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<Stri
         ));
     }
     if !left.is_empty() {
-        out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads", left.join("`, `")));
+        out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; a script saved in a decision's `measurements/` is one by `look-script SCRIPT=<path> ARGS=\"{{start}}\"`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads once", left.join("`, `")));
     }
     let damage = answers.damage.as_ref();
     let said = damage.filter(|_| !marked_anywhere(root, id));
@@ -175,6 +181,13 @@ fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<Stri
     let Some(look) = look else {
         return out;
     };
+    // a change of documents alone changes nothing that runs
+    let runs =
+        |f: &&String| !(f.ends_with(".md") || f.starts_with("docs/") || f.starts_with("specs/"));
+    let minor = look[looks::MINOR].as_str().unwrap_or_default();
+    let file = changed.iter().find(runs);
+    let file = file.filter(|_| minor.starts_with("document"));
+    out.extend(file.map(|f| format!("its three figures in its trigger in {at} in place of `minor`: a change of documents alone does not change {f}")));
     let share = past.filter(|p| look[looks::PAST] != *p);
     out.extend(share.map(|past| {
         let key = looks::PAST;
@@ -224,7 +237,7 @@ fn owing(
             out.push(format!("a line `PROCESS: {cited}` above what carries the rule, in a file this work changes"));
         }
         if at == 0 {
-            out.extend(look_owed(root, rule, id, answers));
+            out.extend(look_owed(root, rule, id, answers, changed));
         }
     }
     out

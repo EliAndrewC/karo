@@ -19,8 +19,8 @@ use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
 use super::{
-    asking, clock, earliest, line, next, scatter, stands, without, words, Stands, FIGURES, KIND,
-    PAST, WORKS,
+    asking, clock, earliest, is_minor, left_to_agent, line, next, over, scatter, stands, without,
+    words, Stands, FIGURES, KIND, MINOR, PAST, READ_AT, WORKS,
 };
 use crate::checks::{git_text, Outcome};
 
@@ -181,6 +181,9 @@ impl World<'_> {
 
     // The look of `one` that is due, and the tasks landed since its start.
     pub(super) fn due(&self, one: &Standing) -> Option<(usize, usize)> {
+        if is_minor(&one.trigger) || over(&one.trigger, one.last) {
+            return None;
+        }
         let (start, tip) = one.start.as_ref()?;
         let gone = self.now - start;
         if gone < earliest(one.last)? {
@@ -190,7 +193,10 @@ impl World<'_> {
         let words = args(&range, None);
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
         let tasks = landed(&self.git(&words), None);
-        next(one.last, tasks, gone).map(|n| (n, tasks))
+        let n = next(one.last, tasks, gone)?;
+        // a look that would run no command and read nothing is not taken
+        let idle = n < READ_AT && one.trigger["figures"].is_object() && over(&one.trigger, READ_AT);
+        (!idle).then_some((n, tasks))
     }
 
     // The changes to the rule of `of`, a trigger or a record, that reached `develop` after `start`, the first first: each its time and its
@@ -308,6 +314,9 @@ impl World<'_> {
             row["value"] = json!(x);
             (how, row)
         };
+        let settled: Vec<Value> = recorded(&one.ident, &one.records)
+            .filter(|r| one.is(r) && r["look"].as_u64() >= Some(READ_AT as u64))
+            .collect();
         let mut figures = json!({});
         for name in FIGURES {
             let f = &one.trigger["figures"][name];
@@ -326,12 +335,18 @@ impl World<'_> {
                 }
             }
             row["stands"] = json!(format!("{how:?}").to_lowercase());
+            // read already, at its only look
+            let had = |r: &Value| r["figures"][name]["read"].is_string();
+            if left_to_agent(f) && settled.iter().any(had) {
+                row["stands"] = json!("over");
+            }
             let beside = self.beside(all, one, f);
             if !beside.is_empty() && !words(f, "target").is_empty() {
                 row["beside"] = json!(beside);
             }
+            // no task yet: an agent asks first whether the miss stands (`asking/by_hand.rs`)
             if matches!(how, Stands::Unread | Stands::Missed | Stands::Damage) {
-                self.missed(&one.trigger, (n, name), &row, how == Stands::Damage)?;
+                row["checked"] = json!(false);
             }
             figures[name] = row;
         }
@@ -347,13 +362,13 @@ impl World<'_> {
         if !one.trigger[PAST].is_null() {
             record[PAST] = one.trigger[PAST].clone();
         }
-        if n > one.last + 1 {
+        if n > one.last + 1 && !over(&one.trigger, READ_AT) {
             record["passed_over"] = json!((one.last + 1..n).collect::<Vec<_>>());
         }
         Ok(record)
     }
 
-    // The figure `row`, called `name`, past its line or unread at look `n` of the change `of`, a trigger or a record: left for promotion's
+    // The figure `row`, called `name`, past its line at look `n` of the change `of`, a trigger or a record: left for promotion's
     // runner to file, and said at once where it is ongoing damage.
     pub(super) fn missed(
         &self,
@@ -367,7 +382,14 @@ impl World<'_> {
         let said = if !by_hand.is_empty() {
             format!("was read as {}, past its line", row["value"])
         } else if row["value"].is_null() {
-            format!("gives no number that `{}` matches", words(row, "figure"))
+            let counted = match &row["counted"] {
+                Value::Null => "nobody could count it".to_owned(),
+                x => format!("was counted as {x}"),
+            };
+            format!(
+                "gives no number that `{}` matches, and {counted}",
+                words(row, "figure")
+            )
         } else {
             format!("is {}, {} its line", row["value"], line(row))
         };
@@ -387,7 +409,11 @@ impl World<'_> {
             format!("; the same figure was to be moved in this time by {} too, so neither is credited with it", beside.join(", "))
         };
         let from = if by_hand.is_empty() {
-            format!("`make {}`", words(row, "ran"))
+            let how = match words(row, "how") {
+                "" => "no agent checked it",
+                how => how,
+            };
+            format!("`make {}`; {how}", words(row, "ran"))
         } else {
             format!("{}; the figure: {by_hand}", words(row, "how"))
         };
@@ -431,11 +457,12 @@ impl World<'_> {
         std::fs::write(&at, had).map_err(|e| format!("{}: {e}", at.display()))
     }
 
-    // The records `taken` written onto `staging`, each change's trigger cut out after its third look.
-    fn record(&self, taken: &[(&Standing, Value)]) -> Result<(), String> {
+    // The records `taken` written onto `staging`, each change's trigger cut out after its last look, and those of `gone`, which have none left.
+    fn record(&self, taken: &[(&Standing, Value)], gone: &[&Standing]) -> Result<(), String> {
         let staging = karo_os::work_base::handed_in(self.tree);
         let mut files: Vec<(String, String)> = Vec::new();
-        for (one, record) in taken {
+        let kept = taken.iter().map(|(one, r)| (*one, Some(r)));
+        for (one, record) in kept.chain(gone.iter().map(|one| (*one, None))) {
             let mut edit = |path: String, to: &dyn Fn(String) -> String| {
                 let at = files
                     .iter()
@@ -446,27 +473,31 @@ impl World<'_> {
                     });
                 files[at].1 = to(std::mem::take(&mut files[at].1));
             };
-            let own = bare(&one.ident, record);
-            edit(one.path(RECORDS), &|had| format!("{had}{own}\n"));
-            if record["look"] == 3 {
-                let rule = words(record, "rule");
-                let (task, rule) = (
-                    words(record, "task"),
-                    rule.rsplit('.').next().unwrap_or(rule),
-                );
+            if let Some(record) = record {
+                let own = bare(&one.ident, record);
+                edit(one.path(RECORDS), &|had| format!("{had}{own}\n"));
+            }
+            let look = record.and_then(|r| r["look"].as_u64()).unwrap_or(0);
+            let t = &one.trigger;
+            if record.is_none() || is_minor(t) || over(t, usize::try_from(look).unwrap_or(0)) {
+                let rule = words(t, "rule");
+                let (task, rule) = (words(t, "task"), rule.rsplit('.').next().unwrap_or(rule));
                 edit(one.path("ident.json"), &|had| {
                     without(&had, task, rule).unwrap_or(had)
                 });
             }
         }
-        let names: Vec<String> = taken
+        let mut names: Vec<String> = taken
             .iter()
-            .map(|(_, r)| format!("{} look {}", words(r, "task"), r["look"]))
+            .map(|(_, r)| match r["look"].as_u64() {
+                Some(n) => format!("{} look {n} taken", words(r, "task")),
+                None => format!("{} minor, no look", words(r, "task")),
+            })
             .collect();
-        let subject = format!(
-            "process-looks: {} taken (make process-looks)",
-            names.join(", ")
-        );
+        if !gone.is_empty() {
+            names.push(format!("{} trigger(s) with no look left out", gone.len()));
+        }
+        let subject = format!("process-looks: {} (make process-looks)", names.join(", "));
         self.commit(&files, &subject)
     }
 
@@ -576,7 +607,16 @@ pub fn take(w: &World) -> Result<String, String> {
     let began = karo_os::iso::now();
     let all = w.standing("*");
     let mut taken = Vec::new();
+    // one whose figures an agent read already, from when each was looked at up to three times
+    let done: Vec<&Standing> = all
+        .iter()
+        .filter(|o| !is_minor(&o.trigger) && over(&o.trigger, o.last))
+        .collect();
     for one in &all {
+        if let (true, Some((start, _))) = (is_minor(&one.trigger), &one.start) {
+            let t = &one.trigger;
+            taken.push((one, json!({"utc": utc(w.now), "task": t["task"], "rule": t["rule"], "start": utc(*start), MINOR: t[MINOR]})));
+        }
         if let Some(due) = w.due(one) {
             taken.push((one, w.look(&all, one, due)?));
         }
@@ -585,8 +625,8 @@ pub fn take(w: &World) -> Result<String, String> {
     for (_, r) in &mut taken {
         r["run_s"] = json!(took);
     }
-    if !taken.is_empty() {
-        w.record(&taken)?;
+    if !taken.is_empty() || !done.is_empty() {
+        w.record(&taken, &done)?;
     }
     // said last, so that the others are taken: it would never come due, and no one would hear
     let gone = |o: &&Standing| {
@@ -607,10 +647,10 @@ pub fn take(w: &World) -> Result<String, String> {
     let mut out = format!(
         "process-looks: {} trigger(s) stand: {} look(s) taken, {} not due, {lost} not on develop yet\n",
         all.len(),
-        taken.len(),
+        taken.iter().filter(|(_, r)| r[MINOR].is_null()).count(),
         all.len() - taken.len() - lost
     );
-    for (_, r) in &taken {
+    for (_, r) in taken.iter().filter(|(_, r)| r[MINOR].is_null()) {
         let of = |n: &str| {
             format!(
                 "{n} {} ({})",

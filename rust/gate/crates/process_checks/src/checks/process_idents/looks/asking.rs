@@ -7,7 +7,8 @@
 //   figures (`page.rs`), and names at most one thing a change that nobody thought to measure, with the command that would show it. This runs
 //   the command (`reads.rs`) and files only what it shows to be a fault. Each answer is a row of [`ANSWERS`].
 //
-// - THE FIGURES LEFT TO A PERSON (`by_hand.rs`): an agent that measures reads them, since no command prints them and nobody else would.
+// - THE FIGURES AN AGENT READS (`by_hand.rs`): one that a command put past its line is checked before a task is filed, and one that no command
+//   prints is read once.
 //
 // Before the day's question the commits that went round `make hand-fix` are looked for (`strays.rs`).
 //
@@ -285,7 +286,7 @@ fn value(w: &World, words: &[String], pattern: &str) -> Option<f64> {
 
 // What was asked, for `make process-looks COUNT=1`: the hand fixes judged and the changes asked about; the things named that nobody had
 // measured, and those that were faults; the askings that came to nothing; the hand fixes on `develop` for over a day with no verdict; and the
-// changes whose figures left to a person stand unread past their time, with the figures so read ([`by_hand::counted`]).
+// changes whose figures for an agent stand unread past their time, with the figures so read ([`by_hand::counted`]).
 #[must_use]
 pub fn counted(root: &Path) -> String {
     let common = git_text(

@@ -6,7 +6,7 @@ use karo_lane_facts::watch_filing::{waiting, Filing};
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::take::{counted, take, World, DAMAGE, DONE};
+use super::take::{counted, take, World, DONE};
 use super::*;
 use crate::checks::tests::{git, held, put, repo};
 
@@ -201,7 +201,7 @@ fn a_trigger_is_cut_out_and_the_rest_stays() {
 // share of past cases that a change was to catch lost between its trigger and its looks, so that nobody sets one against the other.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
-fn a_change_goes_through_its_three_looks() {
+fn a_change_goes_through_its_looks() {
     let mut one = trigger("T1");
     one["past_cases"] = json!("caught 4 of 5, stopped 0 of 2");
     let dir = world("looks-three", &[one]);
@@ -214,18 +214,20 @@ fn a_change_goes_through_its_three_looks() {
     assert!(at(&dir, 4.0, "N 1").unwrap().contains("0 look(s) taken"));
     assert!(filed(&dir).is_empty());
     at(&dir, 72.0, "N 4").unwrap();
-    let second = filed(&dir);
-    assert_eq!(
-        (second.len(), second[0].rule.as_str(), second[0].place()),
-        (1, "changes SOME_RULE.one", "no")
-    );
-    assert!(second[0].note.contains("is 4.0, above 3.0 its line (`make count SINCE=2026-12-01T00:00:00Z`); before the change it was 5; of past cases it was to have caught 4 of 5, stopped 0 of 2"), "{}", second[0].note);
     at(&dir, 504.0, "none").unwrap();
-    assert!(filed(&dir)
-        .iter()
-        .any(|f| f.note.contains("gives no number")));
-    assert!(filed(&dir).iter().any(|f| f.mark.ends_with(" used")));
+    // a miss waits for an agent's check, and files nothing before it
+    assert!(filed(&dir).is_empty());
     let all = records(&dir);
+    let works = |n: usize| {
+        (
+            &all[n]["figures"]["works"]["stands"],
+            &all[n]["figures"]["works"]["checked"],
+        )
+    };
+    assert_eq!(works(0), (&json!("good"), &Value::Null));
+    assert_eq!(works(1), (&json!("missed"), &json!(false)));
+    assert_eq!(works(2), (&json!("unread"), &json!(false)));
+    assert_eq!(all[2]["figures"]["used"]["checked"], false);
     assert_eq!(all[0]["past_cases"], "caught 4 of 5, stopped 0 of 2");
     assert_eq!(
         all.iter()
@@ -244,6 +246,7 @@ fn a_change_goes_through_its_three_looks() {
         .starts_with("process-looks: 0 trigger(s)"));
     let count = counted(&dir).stdout;
     assert!(count.starts_with("TAKEN 3 LATE 3 SLOWEST "), "{count}");
+    only_one_look_where_no_command_counts();
 }
 
 // Would catch a look on record under its rule's full name taken again (17 were, on 2026-12-26), and a look taken twice that the count
@@ -270,7 +273,47 @@ fn a_record_that_names_its_decision_already_is_that_look() {
     assert!(count.starts_with("TAKEN 2 ") && count.contains(" TWICE 1 "));
 }
 
-// Would catch a run cut short that loses its look or its miss, and damage said again by the run that does it over.
+// Would catch a figure that an agent reads looked at more than once or before the second look's time, a trigger of today with no look left
+// standing on, a minor change looked at or left standing, and one read already asked about again at the last look.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+fn only_one_look_where_no_command_counts() {
+    let mut read = trigger("T1");
+    for name in FIGURES {
+        read["figures"][name] = json!({"by_hand": "the session"});
+    }
+    let small =
+        json!({"kind": "looks", "task": "T2", "rule": "one", "minor": "wording: one sentence"});
+    let dir = world("looks-once", &[read.clone(), small]);
+    let said = at(&dir, 3.0, "N 1").unwrap();
+    let held = said.contains("2 trigger(s) stand: 0 look(s) taken");
+    assert!(held, "{said}");
+    let stands = || git(&dir, &["show", &format!("{STAGING}:{AT}")]);
+    assert!(stands().contains("T1") && !stands().contains("T2"));
+    assert_eq!(records(&dir)[0]["minor"], "wording: one sentence");
+    assert!(at(&dir, 72.0, "N 1").unwrap().contains("T1 look 2"));
+    assert!(!stands().contains("T1"));
+    let second = records(&dir)[1].clone();
+    assert!(second["passed_over"].is_null());
+    // one that had its second look when three were taken
+    landed_later(&dir, &[read], "2026-12-05T00:00:00Z");
+    assert!(stands().contains("T1"));
+    assert!(at(&dir, 80.0, "N 1").unwrap().contains("0 look(s) taken"));
+    assert!(!stands().contains("T1"));
+    assert_eq!(records(&dir).len(), 2);
+    // beside a command, a figure read already is not asked for again
+    let dir = world("looks-once-mixed", &[trigger("T1")]);
+    at(&dir, 72.0, "N 1").unwrap();
+    let mut row = records(&dir)[0].clone();
+    row["figures"]["unbroken"]["read"] = json!("2026-12-04T00:00:00Z");
+    git(&dir, &["reset", "-q", "--hard", STAGING]);
+    put(&dir, RECORDS, &format!("{row}\n"));
+    git(&dir, &["commit", "-qam", "read"]);
+    git(&dir, &["update-ref", STAGING, "HEAD"]);
+    at(&dir, 504.0, "N 1").unwrap();
+    assert_eq!(records(&dir)[1]["figures"]["unbroken"]["stands"], "over");
+}
+
+// Would catch a run cut short that loses its look or its miss.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_run_whose_filing_fails_is_done_over_whole() {
@@ -287,18 +330,10 @@ fn a_run_whose_filing_fails_is_done_over_whole() {
     assert!(records(&dir).is_empty());
     at(&dir, 3.2, "N 9").unwrap();
     let all = records(&dir);
-    assert_eq!(
-        (tries.borrow().len(), all.len(), filed(&dir).len()),
-        (1, 2, 2)
-    );
-    assert!(filed(&dir).iter().all(|f| f.first));
+    assert_eq!((tries.borrow().len(), all.len()), (1, 2));
     // each names the other, which was to move the same figure
     assert_eq!(all[0]["figures"]["works"]["beside"], json!(["T2 (one)"]));
-    assert!(filed(&dir)[0]
-        .note
-        .contains("by T2 (SOME_RULE.one) too, so neither is credited"));
-    let damage = karo_text::names::lane_dir(&dir.join(".git")).join(DAMAGE);
-    assert_eq!(std::fs::read_to_string(damage).unwrap().lines().count(), 2);
+    assert_eq!(all[0]["figures"]["works"]["checked"], false);
 }
 
 // Would catch a hand fix looked at from the day its trigger was written, a long sleep's early looks lost without a word, and a commit
@@ -386,7 +421,7 @@ pub(super) fn landed_later(dir: &Path, more: &[Value], utc: &str) {
 // that change, and one let off for a later change that was to move another figure.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
-fn a_miss_that_a_later_change_to_the_rule_mended_is_not_filed() {
+fn a_miss_that_a_later_change_to_the_rule_mended_is_not_checked() {
     let mut other = trigger("T3");
     other["figures"]["works"] = json!({"by_hand": "the session reads another log"});
     let look = |tag: &str, more: &[Value], since: &str| {
@@ -410,8 +445,7 @@ fn a_miss_that_a_later_change_to_the_rule_mended_is_not_filed() {
         .unwrap();
         let all = records(&dir);
         let own = all.iter().find(|r| r["task"] == "T1").unwrap();
-        let marks: Vec<String> = filed(&dir).into_iter().map(|f| f.mark).collect();
-        let its_own = marks.iter().any(|m| m == "look T1 SOME_RULE.one works");
+        let its_own = own["figures"]["works"]["checked"] == false;
         (own["figures"]["works"].clone(), its_own)
     };
     let both = [trigger("T2"), other.clone()];
