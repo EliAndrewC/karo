@@ -212,6 +212,18 @@
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
+      "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
       "name": "S1333"
     },
     {
