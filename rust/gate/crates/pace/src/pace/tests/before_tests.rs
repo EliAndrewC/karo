@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{figures, unit, World, KNOWN, MOVED, NEW_TEXT, T0, TWICE};
+use super::{figures, unit, World, IDLE, KNOWN, MOVED, NEW_TEXT, T0, TWICE};
 
 // The needless seconds of S1, whatever the settings and of the same ones, after the builds of `earlier` by others and `own` of its own, each a
 // tree and its crates, a build every two minutes.
@@ -210,4 +210,50 @@ fn the_text_below_is_the_library_s_whatever_build_made_it() {
     };
     assert_eq!(twice("pace-twice-tests", "build", vec![tests.clone()]), 1.0);
     assert_eq!(twice("pace-twice-tool", "tool-build", low("b")), 0.0);
+}
+
+// Catches S3116 of 2026-12-30: a crate compiled again for a file from outside it that it includes, and those over it, charged as compiled before
+// since the logs' hash of their text holds no such file.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_crate_made_for_an_included_file_and_those_over_it_were_due() {
+    let over = |why: &str| {
+        let text = unit("karo_text", "a", "opt 0", 5.0, why);
+        vec![
+            plain("karo_top", "t", 40.0),
+            plain("karo_low", "l", 20.0),
+            text,
+        ]
+    };
+    let file = "file /x/.worktrees/b2/rust/shared/text/src/../../../../.settings/names.toml";
+    let first = [("b1", over("none"))];
+    assert_eq!(needless("pace-inc", &first, &[over(file)]), (0.0, 0.0));
+    // from then on the tree's own, so the same made there again was compiled before
+    let twice = [over(file), over("none")];
+    assert_eq!(needless("pace-inc-twice", &first, &twice), (65.0, 65.0));
+    // and a file of the crate's own is in its text
+    let inside = "file /x/.worktrees/b2/rust/shared/text/src/lib.rs";
+    assert_eq!(
+        needless("pace-inc-own", &first, &[over(inside)]),
+        (65.0, 65.0)
+    );
+}
+
+// Catches the task's own crate over one made for an included file counted as the same text built again, and that build as one without an edit.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_change_of_an_included_file_is_an_edit_and_no_repeat() {
+    let file = "file /x/.worktrees/b2/rust/gate/low/src/../../../../.settings/names.toml";
+    let top = || plain("karo_top", "t", 40.0);
+    let low = |why: &str| unit("karo_low", "l", "opt 0", 5.0, why);
+    let work = ("S1", "b2");
+    let lines = [
+        (work, "build", vec![low("none"), top()]),
+        (work, "build", vec![low(file), top()]),
+    ];
+    let of = after("pace-inc-own-crate", &["rust/gate/top/src/lib.rs"], &lines);
+    assert_eq!(
+        (of[TWICE].clone(), of[IDLE].clone()),
+        (json!(0.0), json!(0.0))
+    );
 }

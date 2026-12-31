@@ -5,8 +5,7 @@
 // THE TEXT OF A LIBRARY UNDER A CRATE is the one its tree last made that library from, in any build: a tool a builder builds makes the
 // libraries of the same build directory. A unit of tests tells no library's text: a change of tests alone makes no library again.
 //
-// A FILE FROM OUTSIDE THE CRATE that it compiles in (`include_str!`) is in no text the logs tell, so a crate made again for one has a text of
-// its own from then on in that tree, the same as no other's.
+// A file from outside a crate that it compiles in is read as `make pace` reads it ([`Apart`]).
 //
 // WHAT IS NEEDLESS: a library its tree had made before from all the same, or another tree had, since one kept result could serve them all;
 // and a program or tests that the tree still held so. No cache keeps those, so one whose text went to another and back had to be made.
@@ -16,7 +15,7 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::path::Path;
 
-use super::before::as_they_stood;
+use super::before::{as_they_stood, sort, Apart, Outside};
 use super::crates::Crates;
 use super::finished::branch;
 use super::lines::{read, Built, Line, Unit};
@@ -31,9 +30,6 @@ pub type Kinds = [Took; 3];
 // A build: the session that ran it, and when it began, as its line writes it.
 pub type Build = (String, String);
 
-// The file from outside a crate that it was last made again for in a tree, told by when.
-type Outside<'a> = Option<&'a str>;
-
 // Each library a tree has made, with its text.
 type Texts<'a> = HashMap<&'a str, (&'a str, Outside<'a>)>;
 
@@ -47,33 +43,6 @@ struct Made<'a> {
     own: (Option<&'a str>, Outside<'a>),
     under: u64,
     whole: bool,
-}
-
-// The kind of `u`: one word for every library, whose line says `lib` alone where cargo's own record of it was not found, as most of promotion's
-// do.
-fn sort(u: &Unit) -> &str {
-    if u.library() {
-        "lib"
-    } else {
-        u.sort().1
-    }
-}
-
-// Whether `u`, made in `l`, was made again for a file that is no part of its crate.
-fn outside(l: &Line, u: &Unit, tree: &Crates) -> bool {
-    let why = u.why.as_deref().and_then(|w| w.strip_prefix("file "));
-    let Some(path) = why.and_then(|p| p.strip_prefix(l.tree())?.strip_prefix('/')) else {
-        return false;
-    };
-    let mut steps = Vec::new();
-    for step in path.split('/') {
-        if step == ".." {
-            steps.pop();
-        } else {
-            steps.push(step);
-        }
-    }
-    !tree.changed(&[steps.join("/")]).contains(&u.name)
 }
 
 // The kind of [`Kinds`] that `now`, a make of `u`, is by the makes of it `before`; none where it had to be.
@@ -98,23 +67,18 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     let stood = as_they_stood(lines, tree);
     let mut out: HashMap<Build, Kinds> = HashMap::new();
     let mut texts: HashMap<&str, Texts> = HashMap::new();
-    let mut apart: HashMap<(&str, &str, &str), &str> = HashMap::new();
+    let mut apart = Apart::default();
     let mut made: HashMap<_, Vec<Made>> = HashMap::new();
     let mut names = HashMap::new();
     let builds = lines.iter().filter(|l| l.makes());
     for l in builds {
         let work = (l.tree(), &l.task);
         let its = stood.get(&work).unwrap_or(tree);
+        apart.see(l, its);
         // a line's crates stand in the order they were done, which need not be that of who stands on whom
-        for u in l.every() {
-            let place = (l.tree(), u.name.as_str(), sort(u));
-            if outside(l, u, its) {
-                apart.insert(place, l.began());
-            }
-            if let Some(text) = u.content().filter(|_| u.library()) {
-                let told = (text, apart.get(&place).copied());
-                texts.entry(l.tree()).or_default().insert(&u.name, told);
-            }
+        for (name, text) in l.texts() {
+            let told = (text, apart.of(l.tree(), name, "lib"));
+            texts.entry(l.tree()).or_default().insert(name, told);
         }
         let has = texts.entry(l.tree()).or_default();
         for u in l.every().filter(|u| its.ours(&u.name)) {
@@ -135,7 +99,7 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
                 to: l.to,
                 tree: l.tree(),
                 task: &l.task,
-                own: (text, apart.get(&(l.tree(), name, sort)).copied()),
+                own: (text, apart.of(l.tree(), name, sort)),
                 under: under.finish(),
                 whole,
             };

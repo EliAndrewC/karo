@@ -158,3 +158,13 @@
   from 9.5 to 8.9; `same-text-again` stays at 0.0 (measured 2026-12-30, `make pace` by develop's build and by the task's).
 - **Rejected**: the tests' text left out of `builds-without-an-edit` too. A change of tests is an edit.
 - **Reopens**: a look whose reader finds a crate under `moved-s` or `others-new-text-s` that the last make of a library under it puts in the other.
+
+## A crate made again for a file from outside it that it includes is due, with those over it (2026-12-30, S3155, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S2120 and S3112, not enough because of a plain bug: the hash of a crate's text holds no file from outside it,
+  so S3116, which changed `.settings/project/names.toml`, was charged 120.4 s for `karo_project` and what stands on it (2026-12-30). **The cause**:
+  `make pace` took such a crate's text as unchanged; S3106 had read the file for `make ttt` alone.
+- **Taken**: `Apart` in `before.rs`, which `make pace` and `make ttt` both read: a crate that cargo made again for such a file has a text of its
+  own in that tree from then on. It is told under `others-new-text-s`, and `same-text-again` and `builds-without-an-edit` read it too.
+- **Rejected**: due only where the task itself changed the file: the logs tell no file's text, and a file the base moved makes the crate due too.
+- **Reopens**: a look whose reader finds a crate left out as due that was made again for an included file whose text was as before.
