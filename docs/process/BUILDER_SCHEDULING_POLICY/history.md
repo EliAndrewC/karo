@@ -185,3 +185,12 @@
 - **Rejected**: in `make pace`: its crate holds no reader of the task history, and its look is of finished tasks.
 - **Rejected**: behind a flag: the 9 seconds it adds to `make queue` fall on a command no program calls.
 - **Reopens**: `make queue` over 30 s, or a program found calling it often.
+
+## A task that names a label's thing in passing carries the label only where its work changes what that thing shows (2026-12-30, S3204, `label_weighted`)
+
+- **Weighed**: a first attempt at the tasks that S3177 left to a person. **The cause**: a title names the status line or `make ttt` as where a fault was seen,
+  as an example or inside a figure, and its words do not say which.
+- **Taken**: nine open tasks read: S3138 carries `ttt-report`, the other eight `none`; each reason stands in S3204's section. `make labels SWEEP=1` lists 0, from 9.
+- **Taken**: S2133 carries `none` though its title says that the status line showed a wrong state: S1930 mended that half, and what is left is that nobody is sent back.
+- **Rejected**: the label for every task that names the thing: the status line's bugs rank right behind `[blocking]` work, and S2133 would have gone there for a fault elsewhere.
+- **Reopens**: a task of the nine found, when it is built, to change what the status line or a report shows.
