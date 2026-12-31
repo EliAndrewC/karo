@@ -70,8 +70,8 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
         ]
     };
     assert_eq!(asked(&world), [each("a"), each("b")].concat());
-    // each fix pass, and no other call, allows the two clippy fixes that change what code does, so neither is applied (`HELD_BACK`)
-    let left = " -- -A clippy::cmp_owned -A clippy::double_ended_iterator_last";
+    // each fix pass, and no other call, allows the fixes that are held back, so none is applied (`HELD_BACK`)
+    let left = " -- -A clippy::cmp_owned -A clippy::double_comparisons -A clippy::double_ended_iterator_last -A clippy::filter_map_bool_then -A clippy::let_and_return -A clippy::must_use_candidate -A clippy::wildcard_imports -A unused_imports";
     for call in calls(&world).iter().filter(|c| !c.starts_with("--version")) {
         assert_eq!(call.ends_with(left), call.contains(" --fix "), "{call}");
     }
@@ -126,12 +126,12 @@ fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
         "{}",
         done.stderr
     );
-    // its fixes and format ran, then its first strict pass, red, ended it; the next crate was fixed and linted whole
+    // its fixes and format ran, then its first strict pass, red, and the first asked for unused imports, red too, ended it; the next crate was fixed and linted whole
     let a = asked(&world)
         .into_iter()
         .filter(|c| c.ends_with("@a"))
         .count();
-    assert_eq!(a, 4);
+    assert_eq!(a, 5);
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
@@ -139,10 +139,7 @@ fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
 fn a_lint_held_back_is_allowed_in_every_fix_pass() {
     use crate::rustc::lint::fix::allowed;
     assert_eq!(allowed(&[]), Vec::<String>::new());
-    assert_eq!(
-        allowed(&["similar_names"]),
-        words(&["-A", "clippy::similar_names"])
-    );
+    assert_eq!(allowed(&["similar_names"]), words(&["-A", "similar_names"]));
 }
 
 #[test]
@@ -194,7 +191,7 @@ const FORMATTED: (&str, &str, &str) = ("fmt", "", "formatted\n");
 
 #[test]
 fn a_crate_whose_fixes_break_its_build_in_a_later_fix_pass_is_left_as_the_call_found_it() {
-    // a pass can take out as unused an import that a test still uses (E0432), which breaks the crate; the call then leaves the crate as
+    // a fix can break the crate for the setup a later pass compiles; the call then leaves the crate as
     // it found it, so that no broken fix becomes the builder's head start, and the red goes on as the gate named it
     let (root, ..) = two_crates();
     let second = &["--all-features", "--fix", "/rust/a/"];
@@ -466,9 +463,10 @@ fn a_crate_still_red_after_its_fix_keeps_no_green() {
     let world = world_of(&root, red_on("clippy", &["json", "/rust/a/"], 101, long));
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    assert_eq!(clippies(&world), 3);
+    // two fix passes, the strict lint's first and the first asked for unused imports, each of the last two red
+    assert_eq!(clippies(&world), 4);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    assert_eq!(clippies(&world), 6);
+    assert_eq!(clippies(&world), 8);
 }
 
 #[test]

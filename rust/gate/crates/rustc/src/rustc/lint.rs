@@ -50,6 +50,7 @@ use std::path::Path;
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
 pub(super) mod fix;
+mod imports;
 mod joined;
 pub(super) mod rewrite;
 pub(super) mod undo;

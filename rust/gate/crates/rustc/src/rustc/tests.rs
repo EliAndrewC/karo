@@ -52,6 +52,7 @@ mod lend;
 mod light;
 mod lint;
 mod lint_fix;
+mod lint_imports;
 mod lint_joined;
 mod lint_rewrite;
 mod lint_undo;

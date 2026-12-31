@@ -154,6 +154,24 @@ fn the_lint_s_fix_is_followed() {
     );
 }
 
+// An unused import the call takes out is the checks' own rewrite too, so the checks after the lint fix do not begin again for it (S1108).
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+#[test]
+fn an_import_taken_out_is_followed() {
+    let (root, ..) = kept_crates();
+    let unit = root.join("liba-1.rmeta").display().to_string();
+    std::fs::write(root.join("a-1.d"), "a/src/lib.rs:\n").unwrap();
+    let made = format!(r#"{{"reason":"compiler-artifact","filenames":["{unit}"]}}"#);
+    let named = r#"{"message":{"code":{"code":"unused_imports"},"spans":[{"file_name":"a/src/lib.rs","byte_start":4,"byte_end":5}],"children":[{"spans":[{"byte_start":0,"byte_end":7}]}]}}"#;
+    followed(
+        &root,
+        &["lint", "--fix", "--crate", "rust/a"],
+        &format!("case \"$*\" in *--fix*) printf 'use b;\\nfn f() {{}}\\n' > '$LIB';; *format=json-render*) grep -q use '$LIB' && exit 101;; *format=json*) echo '{made}'; echo '{named}';; esac\nexit 0"),
+    );
+    let left = std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap();
+    assert_eq!(left, "fn f() {}\n");
+}
+
 // What a pass that rewrites one crate stands for, from the code beside its crate and the whole of it before and after: its own crate's
 // rewrite is its own, an edit beside it is not; a red pass is the old code's answer, so any edit at all is not, and one that wrote
 // nothing stands. Code that could not be read settles neither.

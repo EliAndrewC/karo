@@ -5,9 +5,10 @@
 //
 // Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only, by
 // clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own passes
-// under `-D warnings` ([`super::linted`]). A step that fails ends that crate's fix, its later steps not run, and the reply is red and
-// names it; the next crate is fixed all the same. A failure that broke the crate's build first undoes what the call wrote there, and
-// no edit a builder made meanwhile ([`failed`], `undo.rs`).
+// under `-D warnings` ([`super::linted`]). Where that is red, the call mends what clippy's own fix cannot be trusted with or has none
+// for: the unused imports (`imports.rs`) and two lints of `format!` (`rewrite.rs`). A step that fails ends that crate's fix, its later
+// steps not run, and the reply is red and names it; the next crate is fixed all the same. A failure that broke the crate's build first
+// undoes what the call wrote there, and no edit a builder made meanwhile ([`failed`], `undo.rs`).
 //
 // THE FIX PASSES DENY NO WARNING: under `-D warnings` a lint is an error, and cargo's fix backs out a file whose fixed build still
 // errs. So their exit 0 says nothing of what clippy left, and the strict lint after the format is what does. A call's exit 0 therefore
@@ -44,18 +45,41 @@ use crate::Reply;
 // already changed.
 pub(super) const FIX: [&str; 3] = ["--fix", "--allow-dirty", "--allow-staged"];
 
-// THE LINTS HELD BACK (a knob, its value a guess): clippy lints whose machine fix is not applied, each passed as `-A clippy::<lint>`,
-// so that its suggestion is left to the builder. Every other machine-applicable suggestion is taken: a wrong one is caught by
-// the batch's next gate like any other edit. A lint belongs here once a gate shows its machine fix wrong, as these did, each changing
-// what the code does: `cmp_owned` turns `v.to_string() == o` into `*v == o`, which differs where `v`'s text is not its value (a JSON
-// string has quotes), and `double_ended_iterator_last` turns `.last()` into `.next_back()`, which runs a closure that keeps a state
-// on the last item alone.
-pub(super) const HELD_BACK: [&str; 2] = ["cmp_owned", "double_ended_iterator_last"];
+// THE LINTS HELD BACK (a knob, its value a guess): lints whose machine fix is not applied, each passed as `-A <lint>`, so that its
+// suggestion is left to the builder. Every other machine-applicable suggestion is taken: a wrong one is caught by the batch's next gate
+// like any other edit. A lint belongs here once its fix is seen to be wrong, as these were (534 D2):
+//
+// - `cmp_owned` turns `v.to_string() == o` into `*v == o`, which differs where `v`'s text is not its value (a JSON string has quotes);
+// - `double_comparisons` turns `a > b || a < b` into `a != b`, which is true where a figure is NaN and the first is not;
+// - `double_ended_iterator_last` turns `.last()` into `.next_back()`, which runs a closure that keeps a state on the last item alone;
+// - `filter_map_bool_then` writes the closure's pattern twice, so each name one half does not use is a new finding (three at one site);
+// - `let_and_return` makes a value the block's last expression, whose temporaries (a lock's guard) are dropped after the block's own
+//   variables and no longer before them;
+// - `must_use_candidate` keeps the behavior, but 76 marks it added made 100 new findings (S3163);
+// - `unused_imports` and `wildcard_imports` judge an import by one build setup: the first takes out what the tests still use, and is
+//   mended apart ([`super::imports`]), and the second writes out a glob's names as the library alone uses them.
+//
+// Tried the same way and still applied, as no case changed what the code did: `unnecessary_lazy_evaluations`, `redundant_closure` and
+// `redundant_closure_for_method_calls`.
+pub(super) const HELD_BACK: [&str; 8] = [
+    "clippy::cmp_owned",
+    "clippy::double_comparisons",
+    "clippy::double_ended_iterator_last",
+    "clippy::filter_map_bool_then",
+    "clippy::let_and_return",
+    "clippy::must_use_candidate",
+    "clippy::wildcard_imports",
+    "unused_imports",
+];
+
+// How often the unused imports of a crate are taken out before it is left as red as it is, since one gone can leave another unused: as
+// many times as cargo's own fix tries a file.
+const ROUNDS: usize = 4; // PROCESS: GUESS
 
 // The words after `--` for a fix pass: each lint of `held` allowed.
 pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
     held.iter()
-        .flat_map(|l| ["-A".to_owned(), format!("clippy::{l}")])
+        .flat_map(|l| ["-A".to_owned(), (*l).to_owned()])
         .collect()
 }
 
@@ -88,11 +112,10 @@ pub(in crate::rustc) fn said(
 // A FIX THAT BROKE THE BUILD IS ROLLED BACK: `ran`'s words where its step failed, with each file the call `wrote` put back where its
 // build broke. A build broke where a fix pass failed, which no `-D warnings` can have caused, or where the strict lint names
 // a compiler error (`error[E`). WHY: the lane commits what the call leaves as a builder's head start, and clippy can break a build, as
-// when its `--lib` pass takes out as unused an import that a test still uses. Rolled back, the red reaches the builder as the gate
+// when its `--lib` pass takes out as unneeded a `mut` that a test still needs. Rolled back, the red reaches the builder as the gate
 // named it. Where the strict lint names lints alone, the fixes stay.
 fn failed(world: &World, ran: &Ran, step: &str, broke: bool, wrote: &Wrote) -> (i32, String) {
-    let broke = broke || format!("{}{}", ran.stdout, ran.stderr).contains("error[E");
-    let back = if broke {
+    let back = if broke || self::broke(ran) {
         let (undone, left) = wrote.back(&world.root);
         let sep = if left.is_empty() { "" } else { "; " };
         format!(
@@ -158,20 +181,26 @@ fn put_back(world: &World, wrote: &Wrote, ran: &mut Ran) {
     }
 }
 
-// THE CALL'S OWN REWRITES ([`super::rewrite`]): where the red strict lint `ran` broke no build and names a site of `format_push_string`
-// or `format_collect`, each site is rewritten to `write!`, and the crate is formatted and linted strictly again. Returns the lint to
-// judge the crate by and the count rewritten. A rewrite whose format fails, or whose lint finds a build error, is put back and `ran`
-// stands, so a rewrite never hands on a worse red than the one it found; a file edited meanwhile is left and named after its words.
-fn rewrites(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
+// Whether a pass found the build broken.
+fn broke(ran: &Ran) -> bool {
+    format!("{}{}", ran.stdout, ran.stderr).contains("error[E")
+}
+
+// THE CALL'S OWN REWRITES of a crate whose strict lint `ran` is red and broke no build: what `rewrite` changes, told the crate's
+// directory, then the format and the strict lint again. Returns the lint to judge the crate by and the count
+// rewritten. A rewrite whose format fails, or whose lint finds a build error, is put back and `ran` stands, so a rewrite never hands on
+// a worse red than the one it found; a file edited meanwhile is left and named after its words.
+fn rewritten(
+    world: &World,
+    manifest: &Path,
+    mut ran: Ran,
+    rewrite: &mut dyn FnMut(&Path) -> usize,
+) -> (Ran, usize) {
     let at = manifest.parent().unwrap_or(&world.root);
-    let found = super::rewrite::sites(&ran.stderr);
-    if found.is_empty() || ran.stderr.contains("error[E") {
-        return (ran, 0);
-    }
     let mut wrote = Wrote::default();
     let count = own(world, || {
         let before = sources(at);
-        let count = super::rewrite::rewrite(at, &found);
+        let count = rewrite(at);
         wrote.rewrite(&before, at);
         if count > 0 && format_noted(world, manifest, &mut wrote).0 != 0 {
             put_back(world, &wrote, &mut ran);
@@ -183,11 +212,49 @@ fn rewrites(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
         return (ran, 0);
     }
     let (again, _) = super::linted(world, manifest, None);
-    if format!("{}{}", again.stdout, again.stderr).contains("error[E") {
+    if broke(&again) {
         own(world, || put_back(world, &wrote, &mut ran));
         return (ran, 0);
     }
     (again, count)
+}
+
+// Each site of `format_push_string` or `format_collect` the red strict lint `ran` names, rewritten to `write!` ([`super::rewrite`]).
+fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
+    let found = super::rewrite::sites(&ran.stderr);
+    if found.is_empty() || broke(&ran) {
+        return (ran, 0);
+    }
+    rewritten(world, manifest, ran, &mut |at| {
+        super::rewrite::rewrite(at, &found)
+    })
+}
+
+// The imports every build setup calls unused, taken out of a crate whose strict lint `ran` is red ([`super::imports`]), and the count of
+// files they went from. Asked of any red, as a lint that stops the first setup hides what the others would say.
+fn imports(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
+    let at = manifest.parent().unwrap_or(&world.root);
+    let mut count = 0;
+    for _ in 0..ROUNDS {
+        if ran.code == 0 || broke(&ran) {
+            break;
+        }
+        // read before the passes, so that a file edited while they compile is told and left
+        let found = sources(at);
+        let mut cuts = super::imports::unused(world, manifest);
+        if cuts.is_empty() {
+            break;
+        }
+        let (next, more) = rewritten(world, manifest, ran, &mut |_| {
+            super::imports::cut(&found, std::mem::take(&mut cuts))
+        });
+        ran = next;
+        if more == 0 {
+            break;
+        }
+        count += more;
+    }
+    (ran, count)
 }
 
 // The fix passes, then the format, what each wrote noted in `wrote`: the exit and words of the first that failed, 0 where none did. A
@@ -209,9 +276,16 @@ fn machine(world: &World, manifest: &Path, wrote: &mut Wrote) -> (i32, String) {
     own(world, || format_noted(world, manifest, wrote))
 }
 
-// One crate's fix: its passes with `--fix`, its format, then its strict lint, and where that names a site the call can rewrite, the
-// rewrite and the strict lint again ([`rewrites`]). Returns the exit and words of the first that failed, 0 where none did, and the
-// count rewritten; a failure that broke the build undoes what the call wrote ([`failed`]). Where `joined` is given, the
+// What the call rewrote itself: the files an unused import was taken out of and the sites rewritten to `write!`.
+#[derive(Default)]
+struct Own {
+    imports: usize,
+    sites: usize,
+}
+
+// One crate's fix: its passes with `--fix`, its format, then its strict lint, and where that is red, the imports no setup uses taken out
+// ([`imports`]) and the sites the call can rewrite rewritten ([`rewrites`]), the strict lint again after each. Returns the exit and words
+// of the first that failed, 0 where none did, and the counts of both; a failure that broke the build undoes what the call wrote ([`failed`]). Where `joined` is given, the
 // family's call has already made the fixes and the format, which `wrote` holds, so only the strict lint is left, and those inputs tell
 // it what that call compiled.
 fn fixed(
@@ -219,20 +293,18 @@ fn fixed(
     manifest: &Path,
     mut wrote: Wrote,
     joined: Option<&Kept>,
-) -> (i32, String, usize) {
+) -> (i32, String, Own) {
     if joined.is_none() {
         let (code, why) = machine(world, manifest, &mut wrote);
         if code != 0 {
-            return (code, why, 0);
+            return (code, why, Own::default());
         }
     }
     // the strict lint says what the fix passes' exit cannot (the file's opening comment)
     let (ran, _) = super::linted(world, manifest, joined);
-    let (ran, count) = if ran.code == 0 {
-        (ran, 0)
-    } else {
-        rewrites(world, manifest, ran)
-    };
+    let (ran, imports) = imports(world, manifest, ran);
+    let (ran, sites) = rewrites(world, manifest, ran);
+    let count = Own { imports, sites };
     if ran.code != 0 {
         let step = "still red under -D warnings after the fixes: ";
         let (code, why) = own(world, || failed(world, &ran, step, false, &wrote));
@@ -241,16 +313,28 @@ fn fixed(
     (0, String::new(), count)
 }
 
-// What a crate's fix says it did where it lints clean. `stands`: its lint stood green before its format moved its files. `count`: the
-// sites the call rewrote itself.
-fn done(stands: bool, count: usize) -> String {
+// What a crate's fix says it did where it lints clean. `stands`: its lint stood green before its format moved its files. `count`:
+// what the call rewrote itself.
+fn done(stands: bool, count: &Own) -> String {
     if stands {
-        "lint unchanged before its format, which moved its files; formatted, and the crate lints clean".to_owned()
-    } else if count > 0 {
-        format!("clippy's machine fixes applied, {count} site(s) of format_push_string or format_collect rewritten to write!, then formatted, and the crate lints clean")
-    } else {
-        "clippy's machine fixes applied, then formatted, and the crate lints clean".to_owned()
+        return "lint unchanged before its format, which moved its files; formatted, and the crate lints clean".to_owned();
     }
+    let mut own = String::new();
+    if count.imports > 0 {
+        let _ = write!(
+            own,
+            "the imports no build setup uses taken out of {} file(s), ",
+            count.imports
+        );
+    }
+    if count.sites > 0 {
+        let _ = write!(
+            own,
+            "{} site(s) of format_push_string or format_collect rewritten to write!, ",
+            count.sites
+        );
+    }
+    format!("clippy's machine fixes applied, {own}then formatted, and the crate lints clean")
 }
 
 // `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
@@ -313,7 +397,7 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
     // linted strictly again
     let (code, why, kept, count) = if stands {
         let (code, why, kept) = standing(world, manifest, &before);
-        (code, why, kept, 0)
+        (code, why, kept, Own::default())
     } else {
         let joined = pre.is_some().then_some(&*inputs);
         let (code, why, count) = fixed(world, manifest, pre.unwrap_or_default(), joined);
@@ -323,7 +407,7 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
     if sources(at) != before {
         *inputs = Kept::read(world, "lint", Reads::Source, found);
     }
-    let done = done(stands, count);
+    let done = done(stands, &count);
     if kept {
         let _ = writeln!(
             out.stdout,
