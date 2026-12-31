@@ -43,6 +43,8 @@ karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
 karo_gate_land_run = { path = ".", features = ["testkit"] }
 karo_gate_plan = { path = "../plan" }
+# the check of the process idents, asked for real of a project whose agents are links to ours (S3352)
+karo_gate_process_checks = { path = "../process_checks" }
 karo_gate_task_brief = { path = "../task_brief" }
 karo_held_git = { path = "../../../guard/shared/held_git" }
 

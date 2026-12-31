@@ -298,6 +298,7 @@ fn a_rule_taken_out_is_met_in_the_unchanged_file_naming_it() {
 #[test]
 fn a_base_git_cannot_read_is_refused() {
     let root = karo_os::tempdir::TempDir::new("pi-delta-no-git");
+    std::fs::create_dir_all(root.join(DIR)).unwrap();
     let out = super::super::delta(&root);
     assert_eq!(out.code, 1);
     assert!(

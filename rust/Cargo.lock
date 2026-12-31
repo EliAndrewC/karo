@@ -470,6 +470,7 @@ dependencies = [
  "karo_gate_land_run",
  "karo_gate_memory",
  "karo_gate_plan",
+ "karo_gate_process_checks",
  "karo_gate_review_ledger",
  "karo_gate_reviews",
  "karo_gate_task_base",

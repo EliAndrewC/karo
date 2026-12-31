@@ -494,6 +494,7 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
 
 // The settings of `paths`, a file that cannot be read holding none.
 fn in_files(root: &Path, paths: &[String]) -> Vec<Setting> {
+    let paths = &karo_base::untracked::own(root, paths.to_vec());
     let read = |path: &String| {
         let mut out = Vec::new();
         if let Ok(text) = std::fs::read_to_string(root.join(path)) {

@@ -50,6 +50,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/guard/shared/os/src/kept_build.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/guard/shared/os/src/listed.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -281,6 +285,7 @@
     "rust/gate/crates/lane/src/lane/in_use.rs",
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane_batch/src/built/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/bring/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
@@ -911,6 +916,10 @@
     },
     {
       "file": "rust/gate/crates/lane_batch/src/built/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/bring/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

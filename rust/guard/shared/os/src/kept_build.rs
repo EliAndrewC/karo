@@ -55,6 +55,21 @@ pub fn told(tree: &Path) -> Option<(&'static str, PathBuf)> {
     Some(("KARO_PROJECT_TREE", tree))
 }
 
+// The commit of the running build where that one serves `tree`, as in a project that holds none of our scripts; none where the tree has a
+// launcher of its own.
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+#[must_use]
+pub fn serving(tree: &Path) -> Option<String> {
+    told(tree)?;
+    commit(&tools()?)
+}
+
+// The commit the running build of the tools' directory `tools` was built from.
+fn commit(tools: &Path) -> Option<String> {
+    let said = std::fs::read_to_string(link(tools).join("commit")).ok()?;
+    Some(said.trim().to_owned()).filter(|c| !c.is_empty())
+}
+
 // The command that starts [`launcher`]'s for `tree`, no words given yet.
 #[must_use]
 pub fn start(tree: &Path) -> Command {
@@ -138,6 +153,9 @@ mod tests {
         std::fs::create_dir(t.join("good.0123")).unwrap();
         std::fs::write(t.join("good.0123/commit"), "0123\n").unwrap();
         assert_eq!(link(t), t.join("running"));
+        assert_eq!(commit(t).as_deref(), Some("0123"));
+        std::fs::remove_dir_all(t.join("good.0123")).unwrap();
+        assert_eq!(commit(t), None);
     }
 
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
@@ -155,6 +173,7 @@ mod tests {
             std::fs::create_dir_all(p.join("scripts/gates")).unwrap();
             std::fs::write(at(p), "").unwrap();
             assert_eq!(launcher(p), at(p), "its own");
+            assert_eq!(serving(p), None, "no kept build serves it");
             let serves = if p == &build { &build } else { &tree };
             assert_eq!(served(&tree, started.clone()), at(serves));
         }

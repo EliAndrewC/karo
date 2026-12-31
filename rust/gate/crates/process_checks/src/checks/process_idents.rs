@@ -506,6 +506,9 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 //
 // The change is asked of git once, one status and one diff, and handed to every reader below, its base named for those that ask.
 fn delta(root: &Path) -> Outcome {
+    if let Some(none) = undecided(root) {
+        return none;
+    }
     let base = super::delta_base(root);
     match changed_since(root, &base) {
         Ok((changed, placed)) => {
@@ -721,8 +724,17 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
     })
 }
 
+// The answer in a project that keeps no process decisions, which owes no citation of one; none where `root` keeps some.
+fn undecided(root: &Path) -> Option<Outcome> {
+    let none = format!("check-process-idents: no {DIR}/: nothing to check\n");
+    (!root.join(DIR).is_dir()).then(|| Outcome::out(none))
+}
+
 // The check itself: what is owed and never due said, each problem refused; `owed_flag` runs the figure triggers' targets too.
 fn judged(root: &Path, owed_flag: bool) -> Outcome {
+    if let Some(none) = undecided(root) {
+        return none;
+    }
     let figure = |target: &str| run_target(root, target);
     let today = karo_gate_core::record::bundle::today();
     // one scan of the untracked files, but where a figure trigger's make target may write one

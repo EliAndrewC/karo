@@ -202,3 +202,92 @@ fn a_builder_s_check_leaves_its_time_in_the_log() {
     let cpu = said.contains("\"cpu\":1.25");
     assert!(step && make && cpu, "{said}");
 }
+
+// The checks that walk a project's files, asked of one that holds a fault for each: in files of its own, or, `linked`, in karo's outside it
+// that its own names are links to. Each check with whether it refused.
+fn asked_of_a_project(linked: bool) -> Vec<(&'static str, bool)> {
+    let dir = repo(&format!("walked-{linked}"));
+    let tools = super::scratch(&format!("walked-tools-{linked}"));
+    put(&dir, "README.md", "A project.\n");
+    commit(&dir);
+    based(&dir);
+    let marks = |c: &str| c.repeat(7);
+    let conflict = [marks("<"), marks("="), marks(">")]
+        .map(|m| m + " x\n")
+        .concat();
+    let faults = [
+        ("docs/conflict.md", conflict.replace("= x", "=")),
+        ("docs/long.md", "w ".repeat(25_000)),
+        (
+            "docs/spelled.md",
+            format!("The {} of it.\n", ["col", "our"].concat()),
+        ),
+        (
+            "docs/path.md",
+            ["See spe", "cs/open/features/461-x/plan.md.\n"].concat(),
+        ),
+        ("scripts/long.sh", "true\n".repeat(1100)),
+        (
+            "scripts/race.sh",
+            "set -o pipefail\ncat x | grep -q y\n".to_owned(),
+        ),
+        ("rust/gate/a.rs", ["/", "// A doc.\nfn a() {}\n"].concat()),
+        (
+            "rust/gate/b.rs",
+            ["#[cfg(not(cover", "age))]\nfn a() {}\n"].concat(),
+        ),
+        (
+            "scripts/names.sh",
+            ["git log refs/heads/", "main\n"].concat(),
+        ),
+        (".claude/agents/a.md", "An agent.\n".to_owned()),
+    ];
+    for (rel, text) in &faults {
+        put(if linked { &tools } else { &dir }, rel, text);
+        if linked {
+            std::fs::create_dir_all(dir.join(rel).parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(tools.join(rel), dir.join(rel)).unwrap();
+        }
+    }
+    // one of its own, so that the search for main has a source to judge
+    put(&dir, "rust/gate/own.rs", "fn own() {}\n");
+    let root = dir.display().to_string();
+    let refused = |words: &[&str]| {
+        let said = cli(&owned(words), &dir);
+        assert_ne!(said.code, 2, "{words:?}: {}", said.stderr);
+        said.code != 0
+    };
+    let mut said = vec![
+        ("md-size", refused(&["md-size"])),
+        ("house-style-delta", refused(&["house-style-delta", &root])),
+        ("spec-paths", refused(&["spec-paths", "--delta", &root])),
+        (
+            "audit-register",
+            refused(&["audit-register", "--delta", &root]),
+        ),
+    ];
+    git(&dir, &["add", "-A"]);
+    said.extend([
+        ("conflict", refused(&["conflict", "--tracked", &root])),
+        ("md-size --all", refused(&["md-size", "--all"])),
+        ("file-scale", refused(&["file-scale", &root])),
+        ("comment-form", refused(&["comment-form", "--tree", &root])),
+        ("coverage-marks", refused(&["coverage-marks"])),
+        ("pipe-race", refused(&["pipe-race"])),
+        ("main-refs", !super::main_refs::scan(&dir).is_empty()),
+    ]);
+    said
+}
+
+// Catches a landing refused for the text of karo's own files that a project links to, and a check that no longer reads the project's own.
+#[test]
+fn a_file_linked_out_of_the_project_is_judged_by_no_check_of_it() {
+    let of = |linked: bool, refused: bool| {
+        let said = asked_of_a_project(linked).into_iter();
+        said.filter(|(_, r)| *r != refused)
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>()
+    };
+    let none = Vec::<&str>::new();
+    assert_eq!((of(false, true), of(true, false)), (none.clone(), none));
+}

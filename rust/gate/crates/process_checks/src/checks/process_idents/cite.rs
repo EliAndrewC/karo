@@ -14,6 +14,7 @@ pub(super) fn in_files(root: &Path, files: &[String]) -> Vec<Citation> {
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         of(path, &text)
     };
-    let files: Vec<String> = files.iter().filter(|f| under(f)).cloned().collect();
+    let files = files.iter().filter(|f| under(f)).cloned().collect();
+    let files = karo_base::untracked::own(root, files);
     each(&files, read).into_iter().flatten().collect()
 }

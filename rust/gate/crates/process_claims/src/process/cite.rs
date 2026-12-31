@@ -169,7 +169,7 @@ pub fn under(path: &str) -> bool {
 pub fn files(root: &Path) -> Vec<String> {
     let mut paths = karo_base::untracked::with_tracked(root, &places()).unwrap_or_default();
     paths.retain(|p| form(p).is_some());
-    paths
+    karo_base::untracked::own(root, paths)
 }
 
 // Every citation under `CITED` at `root`.

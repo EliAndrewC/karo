@@ -346,7 +346,7 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
         ));
     }
     added.retain(|p| is_guard_module(p) || is_agent(p));
-    added
+    karo_base::untracked::own(root, added)
 }
 
 // The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too), each with the first

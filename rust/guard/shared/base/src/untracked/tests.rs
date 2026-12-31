@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{
-    files, git_z, given, held, lines, listed, moved, read_tree, scans, since, taken, under,
+    files, git_z, given, held, lines, listed, moved, own, read_tree, scans, since, taken, under,
     with_tracked,
 };
 use karo_os::tempdir::TempDir;
@@ -241,4 +241,32 @@ fn a_reading_of_another_tree_or_of_none_is_not_taken() {
         read_tree(at)
     });
     assert_eq!(after.as_deref(), Some(id));
+}
+
+// Catches a project's check that reads karo's files through the project's links, and one that passes over a link within the project or
+// one whose target is gone from it.
+#[test]
+fn a_link_out_of_the_tree_is_none_of_its_own_files() {
+    let dir = TempDir::new("untracked-own");
+    let (root, tools) = (dir.path().join("project"), dir.path().join("tools"));
+    put(&tools, &["agent.md"]);
+    put(&root, &["docs/a.md"]);
+    let link = |to: &Path, at: &str| std::os::unix::fs::symlink(to, root.join(at)).unwrap();
+    link(&tools.join("agent.md"), "out.md");
+    link(Path::new("../tools/agent.md"), "out-by-steps.md");
+    link(&tools, "out-folder");
+    link(&tools.join("gone.md"), "out-gone.md");
+    link(Path::new("docs/a.md"), "in.md");
+    link(&root.join("docs/a.md"), "in-whole.md");
+    link(Path::new("docs/gone.md"), "in-gone.md");
+    let kept = [
+        "docs/a.md",
+        "in.md",
+        "in-whole.md",
+        "in-gone.md",
+        "no-file.md",
+    ];
+    let out = ["out.md", "out-by-steps.md", "out-folder", "out-gone.md"];
+    let all = kept.iter().chain(&out).map(|p| (*p).to_owned()).collect();
+    assert_eq!(own(&root, all), kept);
 }

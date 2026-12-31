@@ -197,6 +197,7 @@ pub(super) fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
     let listed = karo_base::untracked::with_tracked(tree_root, &[]).unwrap_or_default();
+    let listed = karo_base::untracked::own(tree_root, listed);
     let mut paths: Vec<PathBuf> = listed.iter().map(|n| tree_root.join(n)).collect();
     if paths.is_empty() {
         walk(tree_root, &mut paths);

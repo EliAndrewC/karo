@@ -137,7 +137,8 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
     let told: BTreeSet<String> = out.iter().map(|(n, _)| n.clone()).collect();
     let untold = new.into_iter().filter(|n| !told.contains(n));
     out.extend(untold.map(|n| (n, None)));
-    out.retain(|(n, _)| root.join(n).is_file());
+    let own = karo_base::untracked::own(root, out.iter().map(|(n, _)| n.clone()).collect());
+    out.retain(|(n, _)| own.contains(n) && root.join(n).is_file());
     let stood = Stood::at(root, base);
     let moved: Vec<Option<String>> = out.iter().map(|(n, _)| stood.path(n)).collect();
     if moved.iter().any(Option::is_some) {
@@ -291,8 +292,14 @@ fn raised(
     out
 }
 
+// Every tracked .md of the project's own.
+fn tracked(root: &Path) -> Vec<String> {
+    let found = git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default();
+    karo_base::untracked::own(root, found)
+}
+
 fn report(root: &Path) -> Outcome {
-    let tracked = git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default();
+    let tracked = tracked(root);
     let mut over: Vec<(usize, &String)> = tracked
         .iter()
         .map(|f| (size(root, f), f))
@@ -378,7 +385,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     if all {
         // no base to read: a rolling part is judged as one the base lacks, up to [`MERGED`]
-        for file in git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default() {
+        for file in tracked(root) {
             err.extend(judge(
                 &file,
                 size(root, &file),

@@ -236,7 +236,8 @@ fn delta(root: &Path, base: &str) -> Delta {
             out.removed.push((old.clone(), text.to_owned()));
         }
     }
-    for name in karo_base::untracked::under(root, &[]) {
+    let new = karo_base::untracked::under(root, &[]);
+    for name in karo_base::untracked::own(root, new) {
         let body = std::fs::read(root.join(&name)).unwrap_or_default();
         let body = String::from_utf8_lossy(&body);
         let lines = body.lines().enumerate().map(|(i, t)| (i + 1, t.to_owned()));

@@ -115,8 +115,8 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 }
 
 // Whether the runner is the tools' ref's build as its step begins: the commit of its build id (`KARO_GATE_BUILD`, built from no
-// uncommitted source) is the tip of the ref the tools follow ([`crate::built::tools_ref`]). It is one `rev-parse`, with no tree
-// brought and nothing built. The id is the one the runner took last ([`crate::built::own_id`]). A runner handed no id reads as
+// uncommitted source) is the tip of the ref the tools follow ([`crate::built::TOOLS_REF`]) or, in a project that holds none of our
+// scripts, the running build's. It is one `rev-parse` or one read, with no tree brought and nothing built. The id is the one the runner took last ([`crate::built::own_id`]). A runner handed no id reads as
 // current, as [`outrun`]'s comparison reads it as unmoved.
 //
 // It is read once, at the step's start, and handed to [`outrun`]. A step can take minutes before it reaches [`outrun`], and the
@@ -125,9 +125,13 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 #[must_use]
 pub fn current(l: &Lane) -> bool {
     let own = (l.env)(karo_gate_core::build::ENV);
+    let tree = l.coordinator_tree();
     let tip = || {
-        let (_, rev) = *crate::built::TOOLS_REF;
-        super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1
+        // in another project the tools are the running build's, and that project's own ref names no build of them
+        karo_os::kept_build::serving(&tree).unwrap_or_else(|| {
+            let (_, rev) = *crate::built::TOOLS_REF;
+            super::git(&tree, &["rev-parse", "-q", "--verify", rev]).1
+        })
     };
     is_tip(own.as_deref(), &tip)
 }

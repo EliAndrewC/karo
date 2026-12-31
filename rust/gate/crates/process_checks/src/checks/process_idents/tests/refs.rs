@@ -423,3 +423,35 @@ fn a_path_named_by_its_folder_s_old_name_is_listed_past_the_link() {
         ]
     );
 }
+
+// Catches a landing refused for the idents that karo's own linked files cite, or for a citation in a project that keeps no decisions; and
+// one of the project's own that passes for the link beside it.
+#[test]
+fn a_linked_file_s_citations_are_karo_s_and_a_project_with_no_decisions_owes_none() {
+    let (root, tools) = (repo("pi-linked"), repo("pi-linked-tools"));
+    let agent = ".claude/agents/builder.md";
+    put(&root, "README.md", "A project.\n");
+    commit(&root);
+    put(&tools, agent, "<!-- PROCESS: NO_SUCH_RULE.held -->\n");
+    std::fs::create_dir_all(root.join(".claude/agents")).unwrap();
+    std::os::unix::fs::symlink(tools.join(agent), root.join(agent)).unwrap();
+    for args in [&[][..], &["--delta"]] {
+        let out = run(&root, args);
+        assert_eq!(out.code, 0, "{}", out.stderr);
+    }
+    commit(&root);
+    assert_eq!(run(&root, &[]).code, 0);
+    let own = ".claude/agents/own.md";
+    put(&root, own, "<!-- PROCESS: NO_SUCH_RULE.held -->\n");
+    refused(&run(&root, &[]), &format!("{own}:1 cites NO_SUCH_RULE"));
+    refused(
+        &run(&root, &["--delta"]),
+        &format!("{own}:1 cites NO_SUCH_RULE"),
+    );
+    std::fs::remove_dir_all(root.join(super::super::DIR)).unwrap();
+    for args in [&[][..], &["--delta"]] {
+        let out = run(&root, args);
+        assert_eq!(out.code, 0, "{}", out.stderr);
+        assert!(out.stdout.contains("nothing to check"), "{}", out.stdout);
+    }
+}

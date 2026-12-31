@@ -93,8 +93,9 @@ fn shell(root: &Path, file: &str) -> Option<String> {
 
 fn problems(root: &Path) -> Vec<String> {
     let listed = git_text(root, &["ls-files", "--", SCOPE[0], SCOPE[1]]);
+    let listed = listed.lines().map(str::to_owned).collect();
     let mut out = Vec::new();
-    for file in listed.lines() {
+    for file in &karo_base::untracked::own(root, listed) {
         if let Some(text) = shell(root, file) {
             for (at, line) in scan(&text) {
                 let shown: String = line.chars().take(160).collect();

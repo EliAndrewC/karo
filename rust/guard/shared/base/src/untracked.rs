@@ -267,5 +267,23 @@ pub fn with_tracked(root: &Path, specs: &[&str]) -> Option<Vec<String>> {
     Some(found)
 }
 
+// `found` less each link whose target is outside the tree at `root`. A project that uses karo holds links to karo's own files, which karo
+// checks in karo, so a check of a project's text passes them over. Not for a reader of what changed: a link added or moved is a change.
+// A link whose target is gone reads as no text, and is told by its words: an absolute path leads out.
+#[must_use]
+pub fn own(root: &Path, mut found: Vec<String>) -> Vec<String> {
+    let mut top = None;
+    found.retain(|p| {
+        let at = root.join(p);
+        let Ok(to) = std::fs::read_link(&at) else {
+            return true;
+        };
+        let top = top.get_or_insert_with(|| root.canonicalize().unwrap_or_default());
+        at.canonicalize()
+            .map_or(!to.is_absolute(), |to| to.starts_with(top))
+    });
+    found
+}
+
 #[cfg(test)]
 mod tests;

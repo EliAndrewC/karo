@@ -51,6 +51,8 @@ pub(super) fn held(tag: &str) -> TempDir {
     let dir = karo_gate_core::checks::scratch(tag);
     let at = dir.path().to_string_lossy().into_owned();
     karo_held_git::run(&at, &["init", "-q", "-b", "main"]);
+    // it keeps process decisions, as this project does: one that keeps none owes no citation
+    std::fs::create_dir_all(dir.join(super::process_idents::DIR)).unwrap();
     dir
 }
 

@@ -115,7 +115,8 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     for moved in moved_only(root, base, &names) {
         added.remove(&moved);
     }
-    for name in karo_base::untracked::under(root, &[]) {
+    let new = karo_base::untracked::under(root, &[]);
+    for name in karo_base::untracked::own(root, new) {
         let p = root.join(&name);
         if p.is_file() {
             let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();

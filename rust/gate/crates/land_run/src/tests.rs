@@ -65,6 +65,44 @@ fn land(fx: &Fx) -> Result<i32, String> {
 // The line a landing of `T1` says of its open box.
 pub(super) const OWED_T1: &str = "land: T1 not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)\n";
 
+// A Python project's batch, its agents links to karo's own files that cite karo's idents: the check that refused it is asked for real by
+// the first pass, and the batch is on the project's main.
+// Catches a new project with nothing on its main for what karo's files say.
+#[test]
+fn a_python_project_whose_agents_are_links_to_karo_s_lands_on_its_main() {
+    let fx = fx("land-linked-agents");
+    let agent = fx.dir.join("tools/builder.md");
+    put(
+        &fx.dir,
+        "tools/builder.md",
+        "<!-- PROCESS: NO_SUCH_RULE.held -->\n",
+    );
+    std::fs::create_dir_all(fx.root.join(".claude/agents")).unwrap();
+    std::os::unix::fs::symlink(&agent, fx.root.join(".claude/agents/builder.md")).unwrap();
+    // decisions of its own, so that the check has something to judge
+    put(
+        &fx.root,
+        "docs/process/CLAUDE.md",
+        "The project's decisions.\n",
+    );
+    fx.in_delta("evenly/__main__.py", "print(1)\n");
+    let asked =
+        karo_gate_process_checks::checks::process_idents::cli(&[fx.root.display().to_string()]);
+    fx.answer(&push_call(&fx), "rc", &asked.code.to_string());
+    fx.answer(&push_call(&fx), "err", &asked.stderr);
+    let root = fx.root.clone();
+    fx.acts(&format!("{} done", tool("sync-with-main.sh")), move || {
+        git(&root, &["push", "-q", "origin", "HEAD:main"]);
+    });
+    assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
+    let main = git(
+        &fx.dir.join("origin.git"),
+        &["ls-tree", "-r", "--name-only", "main"],
+    );
+    has(&main, "evenly/__main__.py");
+    has(&main, ".claude/agents/builder.md");
+}
+
 // A landing ticks nothing: T1's box stays open, said as owed, and no tick commit is made.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]

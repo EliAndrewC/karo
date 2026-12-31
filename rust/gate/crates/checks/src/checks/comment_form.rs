@@ -46,7 +46,8 @@ fn added(root: &Path) -> Added {
             _ => {}
         }
     }
-    for name in karo_base::untracked::under(root, &["*.rs"]) {
+    let new = karo_base::untracked::under(root, &["*.rs"]);
+    for name in karo_base::untracked::own(root, new) {
         out.insert(name, None);
     }
     out
@@ -106,7 +107,10 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     )
     .unwrap_or_default();
     let has = |flag: &str| args.iter().any(|a| a == flag);
-    let tracked = || git_z(&root, &["ls-files", "-z", "--", "rust/*.rs"]).unwrap_or_default();
+    let tracked = || {
+        let found = git_z(&root, &["ls-files", "-z", "--", "rust/*.rs"]).unwrap_or_default();
+        karo_base::untracked::own(&root, found)
+    };
     if has("--all") {
         let files = tracked();
         let changed = files.iter().filter(|f| rewritten(&root, f, &swept)).count();

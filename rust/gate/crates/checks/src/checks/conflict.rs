@@ -14,7 +14,8 @@ use super::{git_z, scratch, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "conflict-markers";
 
 fn tracked(root: &Path) -> Vec<String> {
-    git_z(root, &["ls-files", "-z"]).unwrap_or_default()
+    let found = git_z(root, &["ls-files", "-z"]).unwrap_or_default();
+    karo_base::untracked::own(root, found)
 }
 
 // Does this tracked file carry a conflict? Unreadable as text - binary, a directory, gone - is no.

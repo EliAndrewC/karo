@@ -76,7 +76,7 @@ fn walk(dir: &Path, into: &mut Vec<PathBuf>) {
 
 // Files of the tree as repository-relative text: tracked and not ignored in a git tree, else a walk.
 fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
-    karo_base::untracked::with_tracked(root, pathspec).unwrap_or_else(|| {
+    let found = karo_base::untracked::with_tracked(root, pathspec).unwrap_or_else(|| {
         let mut found = Vec::new();
         walk(root, &mut found);
         found
@@ -84,7 +84,8 @@ fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
             .filter_map(|p| p.strip_prefix(root).ok())
             .map(|p| p.to_string_lossy().into_owned())
             .collect()
-    })
+    });
+    karo_base::untracked::own(root, found)
 }
 
 // PROCESS: FILE_LINE_CAP.every_language_read

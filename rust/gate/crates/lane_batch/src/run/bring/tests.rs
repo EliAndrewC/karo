@@ -25,6 +25,41 @@ fn a_dirty_build_or_one_of_another_commit_is_not_current_and_a_runner_handed_non
     assert_eq!(outrun(&b.lane(), ID, true), Ok(false));
 }
 
+// The running build in the tools' directory `tools` named as the one of `commit`.
+fn running(tools: &Path, commit: &str) {
+    std::fs::create_dir_all(tools.join("running")).unwrap();
+    std::fs::write(tools.join("running/commit"), format!("{commit}\n")).unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", tools);
+}
+
+// Catches a runner of another project that asks for its tools at every step and writes a `rebuild` and a `rebuilt` line each time, since
+// that project's `develop` never is the commit of a build of ours; and one that no longer sees the running build move.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_runner_of_a_project_our_tools_serve_is_current_while_the_running_build_is_its_own() {
+    let b = bare("lane-bring-serving");
+    let own = |k: &str| {
+        let id = format!(r#"{{"commit": "{}", "dirty": {{}}}}"#, "e".repeat(40));
+        (k == karo_gate_core::build::ENV).then_some(id)
+    };
+    let l = Lane {
+        env: &own,
+        ..b.lane()
+    };
+    let tools = b.dir.path().join("tools");
+    running(&tools, &"e".repeat(40));
+    assert!(current(&l));
+    running(&tools, &"f".repeat(40));
+    assert!(!current(&l));
+    // a tree with our launcher follows its own ref, which git cannot name here
+    running(&tools, &"e".repeat(40));
+    let launcher = l.coordinator_tree().join(karo_os::kept_build::LAUNCHER);
+    std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
+    std::fs::write(&launcher, "").unwrap();
+    assert!(!current(&l));
+    karo_text::env::unset("KARO_TOOLS_DIR");
+}
+
 #[test]
 fn a_killed_runner_s_gate_is_said_once_and_waited_out() {
     let b = bare("lane-bring-left");

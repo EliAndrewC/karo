@@ -94,6 +94,7 @@ pub(super) fn scan(root: &Path) -> Vec<String> {
     let places = [&JUDGED[..], &names.list("tools")].concat();
     let mut sources = karo_base::untracked::with_tracked(root, &places).unwrap_or_default();
     sources.retain(|p| judged(p));
+    let sources = karo_base::untracked::own(root, sources);
     // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if sources.is_empty() {
         return vec![format!("no source found under {}, so nothing was judged - run it at the root of a repository; if the sources moved, name where in JUDGED (rust/gate/crates/checks/src/checks/main_refs.rs)", places.join(", "))];

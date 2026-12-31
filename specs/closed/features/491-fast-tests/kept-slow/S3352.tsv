@@ -1,0 +1,5 @@
+# S3352: this task's tests kept at 10 ms or more. Milliseconds: the runs of make rust-test and make builder-checks, 2026-12-31.
+test	crate	status	ms	why
+checks::tests::a_file_linked_out_of_the_project_is_judged_by_no_check_of_it	karo_gate_checks	kept	328	two described repositories asked of twelve checks each: that every check of a project's files passes over a link out of it is what is checked
+tests::a_python_project_whose_agents_are_links_to_karo_s_lands_on_its_main	karo_gate_land_run	kept	322	a whole landing on described repositories, the idents check asked for real: that the batch reaches the project's main is what is checked
+checks::process_idents::tests::refs::a_linked_file_s_citations_are_karo_s_and_a_project_with_no_decisions_owes_none	karo_gate_process_checks	kept	80	the whole check asked seven times of one described repository, with and without its delta

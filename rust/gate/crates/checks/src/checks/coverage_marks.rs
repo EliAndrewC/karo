@@ -145,10 +145,11 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         Err(said) => return said,
     };
     let listed = git_text(root, &["ls-files", "--", "*.rs"]);
+    let listed = listed.lines().map(str::to_owned).collect();
     let mut err = String::new();
-    for file in listed.lines() {
+    for file in karo_base::untracked::own(root, listed) {
         // a file a change deleted is still listed, and holds nothing
-        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
         if text.contains("coverage") {
             for (at, line) in scan(&text) {
                 let _ = writeln!(err, "coverage-marks: {file}:{at}: {line}");
