@@ -6,6 +6,8 @@
 
 **Affects**: tooling
 
+**Shape**: Overhaul
+
 **Approved**: the GM, 2026-12-28, "yes please"
 
 **Approved**: the GM, 2026-12-28, "I'd like to pull the software factory stuff we're working on now out into its own separate project and keep the map stuff here"
@@ -218,4 +220,5 @@ The rounds before the paths amendment: [spec/02-first-review-rounds.md](spec/02-
 - 2026-12-28, round 2 of the smaller split: FAITHFUL on 8a179d3d09, 5 mended (T52's files; T54's title; D17's exception ruled; SC-017's "any of these"; T53's green in D17).
 - 2026-12-29, round 1 of T40's section and the move's order: FAITHFUL, 9 mended (clean trees before step 12; main checkout's place; SC-013's exception;
   way back after step 12; which sessions end; `overhaul.md`'s lines; uncommitted work; names after the move; waits of T31, T36, T41).
-- 2026-12-29, round 2 of T40's section and the move's order: FAITHFUL on 145a130958, 1 mended (Tasks table's waits match files).
+- 2026-12-29, its round 2: FAITHFUL on 145a130958, 1 mended (Tasks table's waits match files).
+- 2026-12-30, round 1, shape line: FAITHFUL on 97ffceedc8d.
