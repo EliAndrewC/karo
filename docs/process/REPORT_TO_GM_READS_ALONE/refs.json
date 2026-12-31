@@ -157,12 +157,20 @@
       "name": "S3355"
     },
     {
-      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
-      "name": "S3356"
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3122"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
-      "name": "S3122"
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3355"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3356"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/results/2026-12-30T20-34-14Z/commands.txt",
