@@ -92,13 +92,15 @@ The GM: checks that must run again "are run only on the parts where they need to
 
 ## Success Criteria
 
-- **SC-001**: The lint fixer, run over every crate, takes out no import that any build setup needs, rolls back no crate for one, and a second run changes nothing.
-- **SC-002**: A full `make hooks-test` over unreviewed messages within their length is green, and one over a message past its length is red.
-- **SC-003**: The practice run's record gives each step's time, and each rebuild, cache miss, repeat and wait with its reason. The GM has it before any later step.
-- **SC-004**: When the run is repeated clean, no tool is rebuilt and no check repeated without a reason.
-- **SC-005**: A clean batch takes under an hour (GUESS, until the practice run gives a better figure).
-- **SC-006**: Failed batches are mended no slower than before: 24 minutes in the middle case (observed 2026-12-30, method: the older
-  whole-batch fixes, `agreed.md`).
+- **SC-001** (FR-005, FR-006, FR-007): The lint fixer, run over every crate, takes out no import that any build setup needs, rolls back no crate for one, and a second run changes nothing.
+- **SC-002** (FR-009, FR-010): A full `make hooks-test` over unreviewed messages within their length is green, and one over a message past its length is red.
+- **SC-003** (FR-011, FR-012, FR-013): The practice run's record gives each step's time, and each rebuild, cache miss, repeat and wait with its reason. The GM has it before any later step.
+- **SC-004** (FR-003, FR-016, FR-018): When the run is repeated clean, no tool is rebuilt and no check repeated without a reason.
+- **SC-005** (FR-001, FR-002, FR-004, FR-019): A clean batch takes under an hour (GUESS, until the practice run gives a better figure).
+- **SC-006** (FR-014, FR-015, FR-017): Failed batches are mended no slower than before: 24 minutes in the middle case (observed 2026-12-30, method: the older
+  whole-batch fixes, `research.md` R1).
+- **SC-007** (FR-008, FR-020): `review-tier` and `make tier-review` are gone, no batch starts a review of the whole of itself, and after the watched
+  batch the old search and fix-up are gone too.
 
 ## The open tasks that touch this
 
