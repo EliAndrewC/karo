@@ -518,6 +518,10 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
       "name": "specs/closed"
     },
     {
