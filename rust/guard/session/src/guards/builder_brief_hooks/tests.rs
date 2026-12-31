@@ -357,6 +357,45 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
     .is_empty());
 }
 
+// The pool of the project whose tree the brief names is read: a tree held in that project's own registry passes, one that neither
+// it nor the session's registries hold is refused. Catches the refusal of a repair builder of the project beside the factory.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
+#[test]
+fn a_tree_held_in_the_pool_of_the_project_the_brief_names_is_held() {
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new("builder-brief-beside");
+    let (main, _, _) = layout_world(&dir);
+    let other = dir.path().join("other");
+    std::fs::create_dir_all(other.join(".git")).unwrap();
+    let held = Tree {
+        tree: other.join(".worktrees/b1"),
+        feature: "main".to_owned(),
+        tasks: vec!["r1".to_owned()],
+        since: String::new(),
+    };
+    std::fs::create_dir_all(&held.tree).unwrap();
+    write(&other.join(".git"), std::slice::from_ref(&held)).unwrap();
+    let run = |task: &str| {
+        let marker = Marker {
+            feature: "main".to_owned(),
+            task: task.to_owned(),
+            kind: "fix".to_owned(),
+            jobs: 1,
+            tree: held.tree.clone(),
+        };
+        let input = call("builder", &marker.line());
+        let mut s = Session::from_input(&input);
+        s.main_seam = Some(main.to_string_lossy().into_owned());
+        let event = Event {
+            name: "PreToolUse".to_owned(),
+            input,
+        };
+        decide(&event, &s)
+    };
+    assert!(run("r1").is_empty());
+    assert!(matches!(&run("r2")[..], [Answer::Refuse(t)] if t.contains("held by")));
+}
+
 mod agent;
 mod coverage;
 mod resume;

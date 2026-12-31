@@ -15,6 +15,7 @@ name = "karo_lane"
 
 [dependencies]
 karo_text = { path = "../text" }
+karo_project = { path = "../project" }
 karo_os = { path = "../os" }
 karo_base = { path = "../base" }
 # what the crates below this one read too: the knobs and switches, a brief, a session, the runner's lock (519 T36)

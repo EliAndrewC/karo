@@ -230,6 +230,19 @@ pub(crate) fn escape(prompt: &str) -> Option<String> {
     given(&ESCAPE, prompt)
 }
 
+// `pool`, then where `prompt`'s marker names a tree it lacks, the registry of that tree's own repository: the guard runs in the
+// factory's session, and a project beside it holds its pool in its own git directory.
+pub(crate) fn with_named(mut pool: Vec<Tree>, prompt: &str) -> Vec<Tree> {
+    if let Some(m) = builder_brief::parse(prompt) {
+        if !pool.iter().any(|t| t.tree == m.tree) {
+            if let Some(common) = layout::common_dir(&m.tree) {
+                pool.extend(builder_pool::read(&common));
+            }
+        }
+    }
+    pool
+}
+
 // Who holds the marker's tree, where the pool does not hold it for the marker's task; none where it does.
 fn not_held(m: &Marker, pool: &[Tree]) -> Option<String> {
     let Some(tree) = pool.iter().find(|t| t.tree == m.tree) else {
@@ -457,7 +470,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     // every registry: the main checkout's own first, then that of each clone under `.clones/`
-    let pool = builder_pool::pools(&session.main().join(layout::CLONES));
+    let pool = with_named(
+        builder_pool::pools(&session.main().join(layout::CLONES)),
+        prompt,
+    );
     let said = if send {
         // the knob is read from the session's own tree
         let reuse = knobs::builder_reuse_at(Path::new(field(&event.input, "cwd")));

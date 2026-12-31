@@ -52,6 +52,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ],
   "named_by": [
@@ -103,7 +107,9 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
     "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
-    "rust/gate/crates/lane_watch/src/watchdog/idle.rs"
+    "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs"
   ],
   "names": [
     {
@@ -137,6 +143,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
       "name": "S2460"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "S3207"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
@@ -269,6 +279,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/whole.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "S3207"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -429,6 +443,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/why.py",
       "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-31/s3207-repairs-started/repairs.sh",
+      "name": "S3207"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
@@ -642,6 +660,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ]

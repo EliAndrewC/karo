@@ -408,6 +408,7 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
             let input = json!({"tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}});
             // PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required
             // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
+            let pool = builder_brief_hooks::with_named(pool.clone(), &prompt);
             Some((builder_brief_hooks::dispatched(&input, &pool), label))
         })
         .filter(|(said, _)| *said != Said::Pass)

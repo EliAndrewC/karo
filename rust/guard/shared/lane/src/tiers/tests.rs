@@ -614,3 +614,39 @@ fn each_setting_is_shown_with_its_place_and_a_switch_is_left_to_its_own_command(
         "claims is a switch with a command of its own: make claims-clean"
     );
 }
+
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
+// Catches a red promotion beside the factory left to the session: the listed project whose record names no `lane-dispatch` must take
+// the factory's, its own entry must stand over it, and a repository the list does not name must keep the default.
+#[test]
+fn a_project_beside_the_factory_with_no_entry_takes_the_factory_s_dispatch() {
+    let put = |path: &Path, body: &str| {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, body).unwrap();
+    };
+    let dir = TempDir::new("tiers-beside");
+    let at = |name: &str| dir.path().join(name);
+    let (factory, other, stray) = (at("f"), at("o"), at("s"));
+    for tree in [&factory, &other, &stray] {
+        std::fs::create_dir_all(tree.join(".git")).unwrap();
+    }
+    let list = format!(
+        "shared = \"/host\"\nfactory = \"f\"\nother = \"\"\n[projects.f]\npath = \"{}\"\nfolder = \"f\"\n[projects.o]\npath = \"{}\"\nfolder = \"o\"\n",
+        factory.display(),
+        other.display()
+    );
+    put(&factory.join(".settings/project/projects.toml"), &list);
+    write(&factory, "[lane-dispatch]\nstate = \"runner\"\n");
+    let asked = |tree: &Path| super::dispatches_under(&tree.join(".git"), Some(&factory));
+    assert!(asked(&factory) && asked(&other) && !asked(&stray));
+    assert!(!super::dispatches_under(&other.join(".git"), None));
+    write(&other, "[lane-dispatch]\nstate = \"session\"\n");
+    assert!(!asked(&other));
+    // the checkout a kept build serves is read from the file beside its programs
+    put(&at("build/main-checkout"), "/karo\n");
+    assert_eq!(
+        super::served_by(&at("build/karo-gate")),
+        Some("/karo".into())
+    );
+    assert_eq!(super::served_by(&at("elsewhere/karo-gate")), None);
+}

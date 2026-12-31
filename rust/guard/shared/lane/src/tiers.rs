@@ -8,7 +8,7 @@
 // Knobs have audit entries under
 // `docs/process/audits/`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
@@ -169,10 +169,37 @@ pub fn start_room(common: &Path) -> (u64, u32) {
 }
 
 // Whether the lane's runner itself dispatches a batch's tier-cycle agent, and its fix-up and repair builders ([`LANE_DISPATCH`]
-// `runner`); a record that does not read is the session's dispatch, the default.
+// `runner`); a record that does not read is the session's dispatch, the default. A project listed beside the factory whose record
+// names none takes the factory's, so that the one builder of its red promotion is started with no hand.
+// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
 #[must_use]
 pub fn runner_dispatches(common: &Path) -> bool {
-    value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
+    dispatches_under(common, serving().as_deref())
+}
+
+// The main checkout the running tools serve: a kept build records it in `main-checkout`, beside its programs.
+fn serving() -> Option<PathBuf> {
+    served_by(&std::env::current_exe().ok()?)
+}
+
+fn served_by(program: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(program.parent()?.join("main-checkout")).ok()?;
+    let named = text.lines().next()?.trim();
+    (!named.is_empty()).then(|| PathBuf::from(named))
+}
+
+// [`runner_dispatches`] with the factory's main checkout given. Only a project of the factory's list takes its record: any other
+// repository the tools run in, a test's among them, keeps the default.
+fn dispatches_under(common: &Path, factory: Option<&Path>) -> bool {
+    let clone = clone_of(common);
+    let unset = record(&clone).is_ok_and(|r| !r.contains_key(LANE_DISPATCH));
+    let beside = factory.filter(|_| unset).and_then(|f| {
+        let list = karo_project::projects::Projects::of_tree(f).ok()?;
+        let own = list.worked().first()?.name.clone();
+        let (project, _) = list.find(&clone)?;
+        (project.name != own).then(|| clone_of(&f.join(".git")))
+    });
+    value(beside.as_deref().unwrap_or(&clone), LANE_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
 // Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`); a record that does not

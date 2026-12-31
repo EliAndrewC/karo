@@ -150,3 +150,14 @@
   look of S2092, `COORDINATOR_KEPT_AWAKE.promotion_idle` its filed task, `REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed` the red tests run alone.
 - **Rejected**: the reads of `prefix` taken out of `make repair-moot` and the pace report too: both read old rows, which still hold 87 moves over a prefix.
 - **Reopens**: a commit that tests are owed from read wrongly by `untested.rs` off an old row; replayed over the whole log it was the same at every move.
+
+## A project beside karo takes karo's dispatch where it records none (2026-12-31, S3207, `red_promotion_given_whole`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the settings were parted between the two repositories and `lane-dispatch` was
+  set in karo's alone, so the map project's repair r1 of check-1 was left to the session (2026-12-31).
+- **Taken**: `runner_dispatches` reads karo's record for a listed project whose own names none, the checkout found by the running build's
+  `main-checkout`; the builder guard reads the pool of the repository whose tree the brief names.
+- **Rejected**: the entry written into the map project's settings: a project added later would again have none.
+- **Rejected**: the built-in default turned to `runner`: every scratch repository of the tests would start headless agents.
+- **Measurements**: `measurements/2026-12-31/s3207-repairs-started/repairs.sh`.
+- **Reopens**: a red promotion in a project beside karo whose repair no builder is started for.
