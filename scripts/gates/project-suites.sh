@@ -18,12 +18,12 @@ gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
 gate_guard() { (cd "$ROOT" && "$TOOLS/scripts/hooks/karo-guard.sh" "$@"); }
 logs=${KARO_HOOKS_LOGS:-.tooling/logs} own=${HOOKS_OWN:-}
 unset KARO_HOOKS_LOGS HOOKS_OWN HOOKS_NAMED
-# each run is recorded as it ends, whichever way it ends
+# each run is recorded as it ends, whichever way it ends; a `--hookrun` is a step of `make guard-messages`, which takes two and records its own run
 W=
 ended() {
   local rc=$? outcome=passed
   [ "$rc" = 0 ] || outcome=refused
-  gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
+  [ -n "$HOOKRUN" ] || gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
   [ -z "$W" ] || rm -rf "$W"
   exit "$rc"
 }

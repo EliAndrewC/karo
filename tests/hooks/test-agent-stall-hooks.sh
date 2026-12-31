@@ -45,9 +45,11 @@ out=$(printf '{}' | "$HOOK" prompt); rc=$?; [ $rc -eq 0 ] && [ -z "$out" ] && ok
 { rec assistant; rec user; } > "$D/agent-stall2.jsonl"; touch -d '-100 seconds' "$D/agent-stall2.jsonl"
 out=$("$HOOK" check "$D"); grep -q stall2 <<<"$out" && bad "100 s is under the 300 s threshold" || ok
 out=$(AGENT_STALE_S=60 "$HOOK" check "$D"); grep -q stall2 <<<"$out" && ok || bad "AGENT_STALE_S lowers the threshold"
-# --- 9. watch mode reports once, then goes quiet (two ticks)
+# --- 9. watch mode reports once, then goes quiet (the ticks of a second after it; waited for, since a loaded machine starts it late)
 # Asserts AGENT_STALL_REPORTED.watched_midturn.
-out=$(AGENT_STALE_S=60 AGENT_TICK_S=0.2 timeout 1 "$HOOK" watch "$D"); n=$(grep -c "STALLED stall2" <<<"$out")
+AGENT_STALE_S=60 AGENT_TICK_S=0.2 timeout 60 "$HOOK" watch "$D" > "$TMP/watched" & watch=$!
+for _ in $(seq 300); do ! grep -q "STALLED stall2" "$TMP/watched" || break; sleep 0.1; done
+sleep 1; kill "$watch"; wait "$watch" 2>/dev/null; n=$(grep -c "STALLED stall2" "$TMP/watched")
 [ "$n" -eq 1 ] && ok || bad "watch reports a stall exactly once (got $n)"
 # --- 10. an acknowledged stall is never reported again
 # Asserts AGENT_STALL_REPORTED.ack_ends_it.

@@ -89,7 +89,7 @@ fn a_stopping_runner_leaves_the_ends_it_has_not_read_to_the_next_one() {
 }
 
 // Would catch S2931's light1, which stood held after its builder stopped, nothing changed in it, till a day three days off: the status line said
-// `waiting: light1`. One that asks the session something keeps its tree, where its answer is taken up.
+// `waiting: light1`; and S3182's, kept with nothing in it because its report asked the session something (S3194).
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tree_free() {
@@ -99,14 +99,18 @@ fn a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tre
     let at = tree.to_string_lossy().into_owned();
     let add = ["worktree", "add", "-q", "--detach", &at, super::STAGING];
     super::git(&w.root, &add);
-    let mut trees = builder_pool::read_all(&w.common);
-    trees.push(Tree {
-        tree: tree.clone(),
-        feature: "900".to_owned(),
-        tasks: vec!["T09".to_owned()],
-        since: String::new(),
-    });
-    builder_pool::write(&w.common, &trees).unwrap();
+    let hold = || {
+        let mut trees = builder_pool::read_all(&w.common);
+        trees.retain(|t| t.tree != tree);
+        trees.push(Tree {
+            tree: tree.clone(),
+            feature: "900".to_owned(),
+            tasks: vec!["T09".to_owned()],
+            since: String::new(),
+        });
+        builder_pool::write(&w.common, &trees).unwrap();
+    };
+    hold();
     let report = w.common.join("karo-reports/900-T09.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     let ends = |run: &str, asks: &str| {
@@ -120,11 +124,19 @@ fn a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tre
             .any(|t| t.tree == tree && t.free());
         (format!("{made:?}"), free)
     };
-    assert!(!ends("one", "which day is meant").1);
-    // nor is one with work in it freed
+    // one with work in it is not freed, whether or not its report asks something
     std::fs::write(tree.join("found.md"), "a note\n").unwrap();
+    assert!(!ends("one", "which day is meant").1);
     assert!(!ends("two", "nothing owed").1);
     std::fs::remove_file(tree.join("found.md")).unwrap();
+    // one with nothing changed in it is, though its end still asks the session
+    let (said, free) = ends("asks", "which day is meant");
+    assert!(free, "{said}");
+    assert!(
+        said.contains("FOR THE SESSION: which day is meant"),
+        "{said}"
+    );
+    hold();
     let (said, free) = ends("three", "nothing owed");
     assert!(free, "{said}");
     assert!(
