@@ -93,3 +93,15 @@
 - **Rejected**: the notices on a thread of their own: a second ranking for them, where giving way costs nothing.
 - **Measurements**: `measurements/2026-12-31/s3377-kept-ranking/results.md`.
 - **Reopens**: a 90th percentile past 30 s (a GUESS) from a place coming free to its next tree taken, over a day (`parts.py`, which prints each part), or a closed or held task briefed from a kept ranking.
+
+## A task is held apart by its decision and by the paths its words name (2026-12-31, S958, `overlap_by_decision`, `paths_written_at_filing`)
+
+- **Weighed**: a further attempt after 470 T27 and S3263, not enough because both judge the paths a task's file says it touches, and 725 of 898
+  files said none. **The cause**: nobody is asked for `touches`, and a file without it was read as touching nothing.
+- **Taken**: the decision a `rule` names is a path of its task, read at the handout, so tasks already open have it. At the filing, the paths of
+  the title and description are written as `touches` where nobody gave any, for the filer to mend.
+- **Rejected**: the rule only where a task changes it: 15 of the 95 stops. Two that serve one decision write the same files.
+- **Rejected**: paths from the details too: they hold evidence and figures more than places to edit.
+- **Rejected**: the brief's list of files to edit (S2552, 13% right) as the source: it was a guess from the log, for another use.
+- **Measurements**: `measurements/2026-12-31/s958-held-apart/results.md`.
+- **Reopens**: a place left empty because every ready task shares a decision with one at work, or the share of pairs on one decision not falling.

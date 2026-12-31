@@ -1,0 +1,4 @@
+# S958: this task's tests kept at 10 ms or more. Milliseconds: the run of make rust-test, 2026-12-31.
+test	crate	status	ms	why
+builder_queue::policy::tests::held::two_tasks_whose_rule_names_one_decision_are_not_handed_out_together	karo_queue	kept	77	no program of ours: git makes the small clone whose tasks the whole ranking reads once, all five cases asked of that one
+builder_queue::policy::tests::held::a_line_s_paths_are_written_as_named_where_the_clone_holds_them	karo_queue	kept	12	no program of ours: it writes the few files whose standing on the disk is what it asks

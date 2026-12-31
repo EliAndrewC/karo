@@ -9,18 +9,19 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   what is in flight or handed in, so nothing is left for a list to hold. `make queue` prints what the ranking offers, in order.
 - **`ready_entry`: two builders on the same files cannot land apart.** The second is held until the first lands, so a task overlapping a
   task that holds a tree (`overlap_by_crate`) is not offered. A wait on a task ends at its tick, read on `develop` where hand-ins go to
-  `staging`, since a box ticks on `staging` at the hand-in, before the correctness tier has passed the work; or once its done commit is
+  `staging`, whose boxes tick before the correctness tier has passed the work; or once its done commit is
   in the tree a handout starts from, never at a carry alone. A box an ejected hand-in filed waits on that task until its repair is on
   `develop`: the ejection's revert takes back the code but keeps the record, and the record it keeps is held inert. A closing half may
   start once its build half is done, before that commit's carry, since its handout builds on the done commit; a later task waiting on
   the same one still waits for the carry. A held tree is checked by the paths its task's line names, else the crates its brief
   named; with neither it holds nothing. A tree handed out by hand over an overlap is noticed on stderr, naming the tasks it
   overlaps, never refused. A `[blocking]` or `[detection]` task is offered whatever its line's words overlap: those paths are a guess,
-  and a clash guessed wrong costs it hours, one guessed right a merge at the hand-in. Any other task is held by the same guess; why
-  the line falls at these two classes is unexplained.
+  and a clash guessed wrong costs it hours, one guessed right a merge at the hand-in. Any other task is held by the same guess.
 - **`overlap_by_crate`: what two builders break for each other in a crate is crate-wide**: a format, a lint, a compile break. A path
-  under a crate's `src/` or `tests/`, or a Rust name of the line, stands for the crate; any other path overlaps the same path or one
-  under it. A bare folder of crates is mostly evidence. How wide is open: the GM finds it too broad; the process reviewer rules.
+  under a crate's `src/` or `tests/`, or a Rust name of the line, stands for the crate. A bare folder of crates is mostly evidence.
+  How wide is open: the GM finds it too broad.
+- **`overlap_by_decision`, `paths_written_at_filing`**: a file with no `touches` overlapped nothing, as four in five had; 95 of 216
+  stopped hand-ins met a task on their own decision.
 - **`unread_wait_refused`: a clause no tool reads is taken as no wait**, so its task would start too early.
   Only one after the task's tags or ending its line is read; in the middle it is prose. A time already past is
   refused at the filing too. So is any time on a `[perf]` line: performance work goes first, and the line would put it off with no reason

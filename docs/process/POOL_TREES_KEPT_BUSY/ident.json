@@ -16,7 +16,8 @@
     {
       "kind": "event",
       "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"
-    }
+    },
+    {"kind": "looks", "task": "S958", "rule": "overlap_by_decision", "past_cases": "caught 110 of 216, stopped 343 of 5241", "figures": {"works": {"target": "look-script SCRIPT=docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s958-held-apart/apart.py ARGS={start}", "figure": "name one decision, in %: ([0-9.]+)", "above": 1, "before": 4.2, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s958-held-apart/apart.py ARGS={start}", "figure": "empty for a decision, in %: ([0-9.]+)", "above": 10, "before": 0, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s958-held-apart/apart.py ARGS={start}", "figure": "says what they touch, in %: ([0-9.]+)", "below": 30, "before": 19.3, "clock": false}}}
   ],
   "enforcement": [
     {

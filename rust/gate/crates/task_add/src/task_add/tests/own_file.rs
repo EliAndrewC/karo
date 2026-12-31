@@ -546,7 +546,12 @@ fn a_conversion_s_file_names_its_ident_s_directory() {
 fn a_filing_that_names_the_standalone_tasks_home_is_a_standalone_task() {
     let (_dir, root) = world("own-file-home");
     let env = [("TASK_KIND", "mechanism/tooling")];
-    let (said, _) = file(&root, &["standalone"], "a general improvement", &env);
+    let (said, _) = file(
+        &root,
+        &["standalone"],
+        "a general improvement of docs/a.md",
+        &env,
+    );
     assert_eq!(said.code, 0, "{}", said.stderr);
     let rel = format!("{STANDALONE}/S1.md");
     assert!(
@@ -555,7 +560,11 @@ fn a_filing_that_names_the_standalone_tasks_home_is_a_standalone_task() {
         "{}",
         said.stdout
     );
-    assert_eq!(read(&root, &rel).title, "a general improvement");
+    let task = read(&root, &rel);
+    assert_eq!(task.title, "a general improvement of docs/a.md");
+    // Asserts POOL_TREES_KEPT_BUSY.paths_written_at_filing.
+    assert_eq!(task.touches, ["docs/a.md"]);
+    assert!(said.stderr.contains("read from its words"));
 }
 
 // Catches a standalone conversion's close-out refused by a feature's cap, or given a feature's id (S1010's hand-in, 2026-12-25: 1503

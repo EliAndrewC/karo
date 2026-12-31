@@ -24,6 +24,10 @@
 // and `rust/guard` are crates as well, so a file of such a crate's own (`rust/gate/src/main.rs`) stands for its `src` alone
 // ([`Crates::alone`]), not for the crates beside it.
 //
+// THE DECISION A TASK'S `rule` NAMES ([`ruled`]) is a path of it too, beside those of its line: a task that serves, changes or adds a rule
+// writes that decision's card, history or triggers, so two at once meet there, whatever code each names.
+// PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_decision`
+//
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 //
 // NOR IS A BLOCKING OR DETECTION TASK: its paths are read out of its line's prose, a guess, and a clash
@@ -76,6 +80,12 @@ pub const MOST: usize = 3;
 
 // What frees a task held back by a path of its own line where it edits nothing: a line can name a path as evidence alone.
 pub const EVIDENCE: &str = ", a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)";
+
+// The same for a decision, which the tasks' `rule` names.
+const DECISION: &str = ", a decision both change or serve: it waits till that task is handed in";
+
+// Where the decisions stand.
+const DECISIONS: &str = "docs/process/";
 
 // Where the shared crates stand, each a directory of it.
 const PIECES: &str = "rust/guard/shared/";
@@ -405,6 +415,59 @@ fn followed(line: &str) -> Option<String> {
 #[must_use]
 pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
+    let named = each_named(line, crates);
+    add(&mut out, named.into_iter().flat_map(|(_, at)| at));
+    out
+}
+
+// The paths the words of `line` name as a task's file may say it touches them: a repository path that `clone` holds as written, any
+// other word by the packages it stands for ([`named_in`]).
+#[must_use]
+pub fn written_in(line: &str, clone: &Path, crates: &Crates) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (word, at) in each_named(line, crates) {
+        let as_is = clone.join(&word).exists();
+        add(&mut out, if as_is { vec![word] } else { at });
+    }
+    out
+}
+
+// Each of `paths` that `out` lacks, put at its end.
+fn add(out: &mut Vec<String>, paths: impl IntoIterator<Item = String>) {
+    for path in paths {
+        if !out.contains(&path) {
+            out.push(path);
+        }
+    }
+}
+
+// THE DECISIONS THAT THE `rule` OF A BOX LINE NAMES, each by its directory; none for `none: <why>`, whose reason may cite a rule.
+#[must_use]
+pub fn ruled(line: &str) -> Vec<String> {
+    let Some(said) = (line.split_once("[rule: ")).and_then(|(_, rest)| rest.split_once(']')) else {
+        return Vec::new();
+    };
+    let said = said.0.trim_start_matches(['"', '\'']);
+    let mut out: Vec<String> = Vec::new();
+    // the sentence of a rule that is added may cite others: its own part alone, up to the colon, names what the task writes
+    for part in said.split(';') {
+        let part = part.trim_start();
+        if !["serves ", "changes ", "adds "]
+            .iter()
+            .any(|w| part.starts_with(w))
+        {
+            continue;
+        }
+        let cited = part.split_once(':').map_or(part, |(cited, _)| cited);
+        let idents = cited.split([' ', ',']).filter_map(|w| w.split_once('.'));
+        add(&mut out, idents.map(|(i, _)| format!("{DECISIONS}{i}")));
+    }
+    out
+}
+
+// Each word of `line` that names a path, without its edges, and the paths it stands for, by the rules of [`named_in`].
+fn each_named(line: &str, crates: &Crates) -> Vec<(String, Vec<String>)> {
+    let mut out: Vec<(String, Vec<String>)> = Vec::new();
     // a task that is a file of its own says what it touches, so its prose, which may give a file name as an example, names
     // nothing
     let touches = task_view::touches_of(line).map(|said| said.replace(',', " "));
@@ -415,9 +478,7 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     for word in said.split_whitespace() {
         // the package at the tree's top, as a task's file says it touches it
         if word == TOP && touches.is_some() && crates.is_package(TOP) {
-            if !out.iter().any(|p| p == TOP) {
-                out.push(TOP.to_owned());
-            }
+            out.push((TOP.to_owned(), vec![TOP.to_owned()]));
             continue;
         }
         let word = bare(word);
@@ -457,10 +518,9 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         } else {
             Vec::new()
         };
-        for path in found.into_iter().map(|p| crates.alone(p)) {
-            if !out.contains(&path) {
-                out.push(path);
-            }
+        if !found.is_empty() {
+            let at = found.into_iter().map(|p| crates.alone(p)).collect();
+            out.push((word.to_owned(), at));
         }
     }
     out
@@ -509,8 +569,8 @@ struct Lines<'a> {
 }
 
 impl Lines<'_> {
-    // The paths the box lines of `tasks` in the feature keyed `key` name.
-    fn of(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
+    // The paths the box lines of `tasks` in the feature keyed `key` name, and the decisions their `rule` names.
+    fn of(&mut self, key: &str, tasks: &[String]) -> (Vec<String>, Vec<String>) {
         let (clone, reads) = (self.clone, self.reads);
         let open = self.by_key.entry(key.to_owned()).or_insert_with(|| {
             dir_of(clone, key)
@@ -519,26 +579,25 @@ impl Lines<'_> {
                 .unwrap_or_default()
         });
         let crates = self.crates.get_or_insert_with(|| Crates::read(clone));
-        let mut out = Vec::new();
+        let (mut out, mut rules) = (Vec::new(), Vec::new());
         for (id, title) in open.iter().filter(|(id, _)| tasks.contains(id)) {
-            for p in named_in(&format!("- [ ] {id} {title}"), crates) {
-                if !out.contains(&p) {
-                    out.push(p);
-                }
-            }
+            let line = format!("- [ ] {id} {title}");
+            add(&mut out, named_in(&line, crates));
+            rules.extend(ruled(&line));
         }
-        out
+        (out, rules)
     }
 }
 
-// A held tree's paths: its tasks' lines', else the crates its brief named ([`crates_of`]).
+// A held tree's paths: its tasks' lines', else the crates its brief named ([`crates_of`]); and its tasks' decisions.
 fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
-    let named = lines.of(&t.feature, &t.tasks);
-    if named.is_empty() {
+    let (named, rules) = lines.of(&t.feature, &t.tasks);
+    let named = if named.is_empty() {
         crates_of(common, &t.tree)
     } else {
         named
-    }
+    };
+    [named, rules].concat()
 }
 
 // `paths` as an entry, so [`overlap`] reads them.
@@ -581,7 +640,10 @@ pub fn unclash(
         match w.source {
             Source::Repair(_) => None,
             Source::Unlisted(_) if w.blocking || w.detection => None,
-            Source::Unlisted(_) => Some(as_entry(lines.of(&w.key, &w.tasks))),
+            Source::Unlisted(_) => {
+                let (named, rules) = lines.of(&w.key, &w.tasks);
+                Some(as_entry([named, rules].concat()))
+            }
         }
     };
     work.retain(|w| {
@@ -601,8 +663,14 @@ pub fn unclash(
             return true;
         };
         // a path named as evidence holds the task back too, so the way to free it is said
+        let decision = at.strip_prefix(DECISIONS);
+        let freed = if decision.is_some_and(|d| !d.contains('/')) {
+            DECISION
+        } else {
+            EVIDENCE
+        };
         let why = format!(
-            "overlaps {} {}'s held tree at {at}{EVIDENCE}",
+            "overlaps {} {}'s held tree at {at}{freed}",
             t.feature,
             t.tasks.join(",")
         );

@@ -17,7 +17,7 @@
 // gone, so a hand-in meanwhile waits and never takes it half checked ([`super::in_flight`]).
 //
 // It is told of a task it could fold into, held or put on the run list, and given its place on the priority's list. A conversion's
-// `touches` names the ident's directory, before `FILES=`.
+// `touches` names the ident's directory, before `FILES=`; with no `FILES=`, any other's are the paths its words name (`touched.rs`).
 // PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task
 // PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 
@@ -479,7 +479,6 @@ pub(super) fn cli(
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the line it would have been, by which a hint and a list read it
     let line = title;
-    let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waits_of(asks, &line, (&home, housed));
     let (mut tags, words, warned) = tags(&title);
     let (title, description) = task_words::parted(&words);
@@ -603,6 +602,8 @@ pub(super) fn cli(
             settled = format!("{settled}, {}", ask.of);
         }
     }
+    // read here, `header` borrowing the text that is written below
+    let (touches, read) = super::touched::asked(&root, (&line, &given), env);
     let also = super::questions::also(&root, &shows, &settled, &text);
     let said = Said {
         title: title.to_owned(),
@@ -625,6 +626,7 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
+        done.stderr += &read;
         done.stderr += &super::wide::told(&whole);
         if feature.is_some() {
             let held = super::id::count(&home.d).unwrap_or_default();

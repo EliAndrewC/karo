@@ -606,6 +606,7 @@ mod shape;
 mod speed_up;
 mod subject;
 pub mod task_move;
+mod touched;
 pub mod trivial;
 mod twice;
 mod waits;

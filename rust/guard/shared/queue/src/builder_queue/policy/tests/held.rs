@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::builder_queue::policy::awaits::{awaits, Awaits};
-use crate::builder_queue::policy::held::{named, named_in, Crates};
+use crate::builder_queue::policy::held::{named, named_in, ruled, written_in, Crates};
 
 const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n";
 
@@ -654,4 +654,65 @@ fn two_tasks_on_one_python_package_are_not_handed_out_together() {
         "[package]\nmarker = \"setup.cfg\"\n[kinds]\ncode = [\".py\"]\n",
     );
     assert!(!kept.still(&clone, &common, now), "another marker");
+}
+
+// Catches two tasks on one decision handed out together, whose cards, histories and triggers then met at the second's hand-in, and one kept
+// waiting behind a task that names no rule or another decision.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_decision.
+#[test]
+fn two_tasks_whose_rule_names_one_decision_are_not_handed_out_together() {
+    let (_dir, clone) = world("held-decision", "");
+    answered(&clone);
+    let home = clone.join("specs/open/features/9101-open");
+    put(
+        &home.join("spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    karo_os::testkit::tasks::put(&home, "- [ ] T12 [rule: changes A_RULE.one] [touches: none] a\n- [ ] T13 [rule: serves B_RULE.x, A_RULE.two] [touches: none] b\n- [ ] T14 [rule: serves B_RULE.x] [touches: none] c\n- [ ] T15 [rule: none: A_RULE.one is another matter] [touches: none] d\n- [ ] T16 [touches: docs/process/A_RULE/why.md] e\n");
+    let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    for (task, offered) in [("T13", false), ("T14", true), ("T15", true), ("T16", false)] {
+        let name = format!("9101 {task}");
+        assert_eq!(all.contains(&name), offered, "{task}: {all:?}");
+    }
+    let why = r.passed.iter().find(|p| p.name == "9101 T13").unwrap();
+    assert_eq!(why.why, "overlaps 9101 T12's held tree at docs/process/A_RULE, a decision both change or serve: it waits till that task is handed in");
+}
+
+// Catches a rule's field read by its sentence or its reason, which may cite rules the task does not write.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_decision.
+#[test]
+fn a_line_s_decisions_are_those_its_rule_field_serves_changes_or_adds() {
+    let of = |field: &str| ruled(&format!("- [ ] S1 [rule: {field}] [touches: none] a"));
+    let [a, b] = ["docs/process/A_RULE", "docs/process/B_RULE"];
+    assert_eq!(
+        of("serves A_RULE.one, A_RULE.two; changes B_RULE.x: C_RULE.y stays"),
+        [a, b]
+    );
+    assert_eq!(of("\"adds A_RULE.new: as C_RULE.y says; and so on\""), [a]);
+    for none in [
+        "none: A_RULE.one does not speak of it",
+        "unsettled",
+        "serves A_RULE",
+    ] {
+        assert!(of(none).is_empty(), "{none}");
+    }
+    assert!(ruled("- [ ] S1 serves A_RULE.one").is_empty());
+}
+
+// Catches a named file written as its whole package, which the brief and the reviews then read as every file in it.
+// Asserts POOL_TREES_KEPT_BUSY.paths_written_at_filing.
+#[test]
+fn a_line_s_paths_are_written_as_named_where_the_clone_holds_them() {
+    karo_project::testkit::shop();
+    let (_dir, clone) = crates_world("written");
+    let crates = Crates::read(&clone);
+    let line = "[kind: docs/tooling] rust/guard/shared/src/tree.rs:40, `tree/quoted.rs`, rust/guard/shared/src/gone.rs and rust/guard/shared/src/tree.rs's";
+    assert_eq!(
+        written_in(line, &clone, &crates),
+        ["rust/guard/shared/src/tree.rs", "rust/guard/shared"]
+    );
+    assert!(written_in("no path at all", &clone, &crates).is_empty());
 }
