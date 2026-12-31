@@ -67,12 +67,13 @@ What it finds is recorded and not mended. A red ends no leg. Its fixes stay in t
   `RED_BATCH_SEARCH.red_promotion_given_whole`, `PLAN_REVIEWED_BEFORE_TICK.builder_tier`, `BUILDER_PRE_REVIEW` (its trial and next check-in end with the
   setting), and those their search finds.
 - T02: the setting's built-in default is `develop-to-main`, so each reader is set to act as at `builder`, never as at the default.
-- T03 keeps the list of places S3160 draws from in a file before it writes them off, or waits until S3160 has drawn. It takes the ask for `message-check`
-  out of `docs/instructions/builder/fixup.md`, `docs/instructions/builder/common.md`, `rust/gate/crates/lane_base/src/attribute.rs` and
-  `rust/gate/crates/lane_batch/src/run/fixup/step.rs`. The close-out's own ask for `process-drift` stays.
+- T03 keeps the list of places S3160 draws from in a file before it writes them off, or waits until S3160 has drawn. Where it keeps
+  the file, T03 writes the file's path into step 1 of S3160, in place of the command. It takes the ask for `message-check`
+  out of `docs/instructions/builder/fixup.md`, `docs/instructions/builder/common.md`, `rust/gate/crates/lane_base/src/attribute.rs`,
+  `rust/gate/crates/lane_batch/src/run/fixup/step.rs`, `docs/process/reviews/part-1.md`, `rust/guard/guide/04-writing-a-guard.md`, and the fix lines
+  printed by `rust/guard/src/suite_tools/messages.rs`, and any other its search finds. The close-out's own ask for `process-drift` stays.
 - T04 starts from the times already kept (`agreed.md`, "What was done by hand"): the lint fixer took 51 minutes, one crate after another
-  (observed 2026-12-30, method: the hand run). It asks why, and
-  gives the fixer's time over the crates a batch changed, which settles whether it is cheap (FR-007).
+  (observed 2026-12-30, method: the hand run). It asks why, and gives the fixer's time over the crates a batch changed, which settles whether it is cheap (FR-007).
   It reads `make static`'s last output (`karo-handoffs/static-2026-12-30.txt`) and does not take the list of leftovers again.
 
 ## STOP: the GM is shown what the run found
@@ -83,7 +84,7 @@ The session shows it to the GM and talks over the rest with them (FR-013). No ta
 
 | step | requirements | what it waits for |
 |---|---|---|
-| What the run found is mended, biggest first, and the run repeated until clean | FR-018, FR-001 to FR-004 where the run shows them unmet | the talk with the GM |
+| What the run found is mended, biggest first, and the run repeated until clean | FR-018, FR-001 to FR-004 where the run shows them unmet, and FR-007 if the fixer proves not cheap | the talk with the GM |
 | The new way of handling a failure, from 533's parts, with the checklist for the Sonnet builder | FR-014 to FR-017 | the talk; how 533 has done on real failures by then |
 | One real batch, watched; what is left of the batch of 2026-12-22 is closed first | FR-019 | the two steps above, and the GM's word |
 | The old search and the old fix-up's leftovers removed, the documents updated, the tasks the spec calls moot closed | FR-020 | that batch on `main` |

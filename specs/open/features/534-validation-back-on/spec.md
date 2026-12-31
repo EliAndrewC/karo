@@ -56,7 +56,8 @@ eliminate".
 - **FR-008**: The whole-batch review is taken out with its code, and with the setting that chooses it (`review-tier`). Every reader of
   the setting then acts as it does at `builder`, so the builders' own plan reviews are still owed.
 - **FR-009**: Validation neither runs the rule checks (`process-drift`) or the guard message review (`message-check`) nor stops for them. Whatever is owed
-  when this lands is written off as the starting point (about 5,900 places, and 154 to 194 messages, on 2026-12-30). The list of places as it stood is
+  when this lands is written off as the starting point (about 5,900 places, and 154 to 194 messages; observed
+  2026-12-30, method: `make claims-owed KIND=process` and the counts in `agreed.md`). The list of places as it stood is
   kept in a file S3160 can draw from, or the write-off waits until S3160 has drawn.
 - **FR-010**: `make hooks-test` can be green with guard messages nobody has reviewed. The script that holds a message to its length stays, and is still red.
   This changes `GUARD_MESSAGE_TERSE.review_owed`.
@@ -130,3 +131,4 @@ Neither the GM's words nor a point they agreed; the simpler route each time.
 ## Review history
 
 - 2026-12-30, round 1: CHANGES REQUIRED, 11 items (S3160's list, close-out check, fixer's cost, unread fixes, records and names), applied.
+- 2026-12-30, round 2: FAITHFUL, 5 mended (S3160's path, fixer's cost row, counts' method, message-check's places, a line break).
