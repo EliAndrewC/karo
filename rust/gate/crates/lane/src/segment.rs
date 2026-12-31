@@ -207,6 +207,9 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
 
 // The line's fields under `common`, read from `cwd` with what `asks` says of its refs ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
+    // PROCESS: STATUS_SEGMENT_KEPT.refresh_beside
+    // one memo for the whole line: its queued count and its builders ask the same readings, which each took for itself (S3313)
+    let _memo = karo_queue::builder_queue::memo::Scope::begin();
     // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
     let logs = karo_lane::lane_wake::Reading::slim(common.to_path_buf());
     let stages = crate::lane::stage_queues(asks, &logs);

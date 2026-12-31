@@ -93,3 +93,13 @@
   T162, and it would cost 3 s of processor time or more at each making. Making it faster alone: it would need to be 20 times faster under load.
 - **Measurements**: `measurements/2026-12-31/s2378-old-line/results.md`.
 - **Reopens**: a blank redraw while a line is kept, or the GM reading an old line as the state of now.
+
+## One making of the line reads each thing fewer times (2026-12-31, S3313, `refresh_beside`)
+
+- **Weighed**: a further attempt after 470 T162, S1248 and S2378, not enough because each moved the making of the line out of the redraw and
+  left its cost. **The cause**: one line ranks the queue and reads 80 MB of logs, and asked some of it several times over.
+- **Taken**: one memo `Scope` over `fields`; `early::standing` kept in it by the minute; each feature's ticked ids read once in `landed_given`;
+  only the asked commits' keys built in `held_and_subjects`. 6 percent fewer instructions, too little to end the slowness: the rest is S3318.
+- **Rejected**: a longer `FRESH`: it cuts the makings and leaves each as slow, and every part of the line older.
+- **Measurements**: `measurements/2026-12-31/s3313-making/results.md`.
+- **Reopens**: the line showing a held-off task's state that the lane log had already changed.

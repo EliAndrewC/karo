@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.answered_waits"
     },
@@ -57,6 +61,7 @@
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/audits/status-segment-kept.md",
+    "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/active.rs",
     "rust/gate/crates/lane/src/segment/kept.rs",
     "rust/gate/crates/lane/src/segment/tests/active.rs",
@@ -108,6 +113,14 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S3313"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S3318"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "470 T162"
     },
     {
@@ -147,6 +160,10 @@
       "name": "S2378"
     },
     {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S3313"
+    },
+    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/count.sh",
       "name": "S2378"
     },
@@ -157,6 +174,14 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/results.md",
       "name": "S2378"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3313-making/results.md",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/count.rs"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3313-making/results.md",
+      "name": "S3313"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
@@ -244,6 +269,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
     {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "rule": "STATUS_SEGMENT_KEPT.answered_waits"

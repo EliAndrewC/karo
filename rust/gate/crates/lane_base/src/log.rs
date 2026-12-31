@@ -131,11 +131,16 @@ pub fn landed_given(
     let owned: Vec<Vec<(String, String)>> = asked.iter().map(|h| h.owned()).collect();
     let keys: Vec<&str> = owned.iter().flatten().map(|(f, _)| f.as_str()).collect();
     texts.prefetch(&keys);
-    for (h, owned) in asked.into_iter().zip(owned) {
+    // one pass of each feature's tasks, however many hand-ins ask of it
+    let mut ticked: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    for (h, owned) in asked.into_iter().zip(&owned) {
         // each task in its own feature's tasks.md: a repair spanning features names another's as `<feature>:<task>`
-        let all = owned
-            .iter()
-            .all(|(f, t)| karo_records::features::tasks::archived(texts.get(f), t));
+        let all = owned.iter().all(|(f, t)| {
+            ticked
+                .entry(f.as_str())
+                .or_insert_with(|| karo_records::features::tasks::ticked_ids(texts.get(f)))
+                .contains(t)
+        });
         if all {
             out.insert(h.commit.clone());
         }

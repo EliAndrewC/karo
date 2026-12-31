@@ -194,16 +194,22 @@ fn is_repair(name: &str) -> bool {
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-// The tasks held off at `now` under the git common directory `common`, its lane's log read afresh (the module's doc).
+// The tasks held off at `now` under the git common directory `common`, its lane's log read afresh (the module's doc). Within a memo's
+// scope they are worked out once a minute (a hold is stated to the minute) and length of that log: one status line asked three
+// times, seconds apart (S3313).
 #[must_use]
 pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
     let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let token = format!("\"{EARLY}\"");
-    let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
-    standing_in(&lines, clone, now)
-        .into_iter()
-        .map(|(e, _)| e)
-        .collect()
+    let length = std::fs::metadata(&lane).map_or(0, |m| m.len());
+    let asked = clone.join(format!("{length}@{}", (now / 60.0).floor()));
+    crate::builder_queue::memo::kept("held early", &asked, || {
+        let token = format!("\"{EARLY}\"");
+        let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
+        standing_in(&lines, clone, now)
+            .into_iter()
+            .map(|(e, _)| e)
+            .collect()
+    })
 }
 
 // Whether the task `name` was held off at or after `since` (epoch seconds) and is no longer, its last move's hold ended.

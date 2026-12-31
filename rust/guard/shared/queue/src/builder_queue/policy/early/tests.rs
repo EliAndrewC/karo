@@ -109,3 +109,25 @@ fn many_held_tasks_ask_git_no_more_than_a_few() {
     };
     assert_eq!(asked(&lines[..2]), asked(&lines));
 }
+
+// Would catch: the holds read again by each asker of one status line, or kept over a hold written since within that line.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn the_holds_are_read_once_a_scope_until_the_log_grows() {
+    let clone = karo_os::testkit::clone_at("early-kept");
+    let common = clone.join(".git");
+    let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let line = |task: &str| {
+        let m = json!({"event": "move", "move": EARLY, "utc": AT, "task": task, "until": "2099-01-01T00:00Z"});
+        format!("{m}\n")
+    };
+    std::fs::write(&log, line("499 T1")).unwrap();
+    let held = || standing(&common, &clone, at(AT)).len();
+    let _scope = crate::builder_queue::memo::Scope::begin();
+    assert_eq!(held(), 1);
+    let before = karo_os::spawn::SPAWNED.get();
+    assert_eq!((held(), karo_os::spawn::SPAWNED.get()), (1, before));
+    std::fs::write(&log, line("499 T1") + &line("499 T2")).unwrap();
+    assert_eq!(held(), 2);
+}

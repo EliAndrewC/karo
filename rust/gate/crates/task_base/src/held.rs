@@ -78,7 +78,25 @@ pub fn held_and_subjects(
     let Some(oldest) = keyed.iter().map(|k| k.1).min() else {
         return (BTreeSet::new(), BTreeMap::new());
     };
-    matched(commits, &keyed, &keys_since(clone, rev, oldest))
+    let wanted = keyed.iter().map(|k| (k.1, k.2)).collect();
+    matched(commits, &keyed, &keys_among(clone, rev, oldest, &wanted))
+}
+
+// The [`keys_since`] that are among `wanted`: only those are built, since a history has thousands of commits and a caller asks of few.
+fn keys_among(
+    clone: &Path,
+    rev: &str,
+    oldest: u64,
+    wanted: &BTreeSet<(u64, &str)>,
+) -> BTreeSet<String> {
+    let Some(kept) = crate::history::of(clone, rev) else {
+        return keys_since(clone, rev, oldest);
+    };
+    crate::history::rows(&kept)
+        .filter(|r| r.committed >= oldest.saturating_sub(1))
+        .filter(|r| wanted.contains(&(r.at.parse().unwrap_or_default(), r.subject.as_ref())))
+        .map(|r| format!("{}\t{}", r.at, r.subject))
+        .collect()
 }
 
 // Each commit of a `git log --format=%H%x09%at%x09%s`: its sha, its author's time and its subject.
