@@ -156,7 +156,7 @@ is "the first failed: the second builds" "karo-gate of b,a karo-gate,b karo-gate
 
 # 6. a call in line for a build slot leaves the line when another keeps its binary, its place marked by no Hold
 again; S="$TMP/slots"; mkdir -p "$S"
-bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$S/slot-0" & held=$!
+bash -c 'exec 9> "$1" && flock 9 && exec sleep 600' _ "$S/slot-0" & held=$!
 for _ in $(seq 200); do flock -n "$S/slot-0" true 2>/dev/null || break; sleep 0.05; done
 KARO_BUILD_SLOT_DIR="$S" KARO_BUILD_SLOTS=1 KARO_BUILD_SLOTS_ROOM=0 KARO_BUILD_TOKENS=0 KARO_BUILD_SLOT_POLL=0.05 KARO_GATE_TARGET="$TMP/t-b" \
   "$B/scripts/gates/karo-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
@@ -166,15 +166,18 @@ is "it ran the other's build, the slot still held" "karo-gate of a,a karo-gate,"
 is "and wrote no Hold mark" no "$([ -e "$S/holds.jsonl" ] && echo yes || echo no)"
 
 # 6b. a call in line for its compiler token holds no binary's lock: another tree builds the same meanwhile, and it takes that build
+# (THE ORDER PROVES IT, NOT A SHORT TIME: the token is held past every bound here, so a call behind the other would run into its own. At 10 s
+# the bound killed a call whose build had begun, at a load of 60 to 70 on 22 cores: check-5116, r802)
 again; S="$TMP/slots-token"; mkdir -p "$S"
-bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$S/token-0" & held=$!
+bash -c 'exec 9> "$1" && flock 9 && exec sleep 600' _ "$S/token-0" & held=$!
 for _ in $(seq 200); do flock -n "$S/token-0" true 2>/dev/null || break; sleep 0.05; done
 KARO_BUILD_SLOT_DIR="$S" KARO_BUILD_SLOTS=1 KARO_BUILD_TOKENS=1 KARO_BUILD_TOKENS_RESERVED=0 KARO_BUILD_TOKENS_EXPRESS=0 KARO_BUILD_SLOT_POLL=0.05 \
-  KARO_GATE_TARGET="$TMP/t-b" timeout 40 "$B/scripts/gates/karo-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
+  KARO_GATE_TARGET="$TMP/t-b" timeout 400 "$B/scripts/gates/karo-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
 for _ in $(seq 200); do [ -e "$S/token-want" ] && break; sleep 0.05; done
 is "it stands in the token line" yes "$([ -e "$S/token-want" ] && echo yes || echo no)"
-KARO_BUILD_SLOTS=0 KARO_GATE_TARGET="$TMP/t-a" timeout 10 "$A/scripts/gates/karo-gate.sh" x > "$TMP/out-a" 2> "$TMP/err"
-is "another tree builds at once, not behind it" "0,karo-gate of a" "$?,$(cat "$TMP/out-a")"
+KARO_BUILD_SLOTS=0 KARO_GATE_TARGET="$TMP/t-a" timeout 200 "$A/scripts/gates/karo-gate.sh" x > "$TMP/out-a" 2> "$TMP/err"
+got="$?,$(cat "$TMP/out-a")"; is "another tree builds at once, not behind it" "0,karo-gate of a" "$got"
+[ "$got" = "0,karo-gate of a" ] || sed "s/^/      /" "$TMP/err" "$TMP/tools/store/asks.log"  # what a red call said, and how each ask went
 wait $b; kill $held 2>/dev/null
 is "and it runs that build, the token still held" "karo-gate of a,a karo-gate," "$(cat "$TMP/out-b"),$(built)"
 is "with no Hold mark, and its slot let go" "no,free" "$([ -e "$S/holds.jsonl" ] && echo yes || echo no),$(flock -n "$S/slot-0" echo free)"
