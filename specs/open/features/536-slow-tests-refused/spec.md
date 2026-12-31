@@ -96,10 +96,12 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - **SC-001** (FR-001 to FR-005, FR-011 to FR-013): tried at the builder's checks, a new test whose work cannot be made smaller, and takes half again the upper bar, is refused, still refused with a tag alone, and passes with the
   checklist signed; one signed with a yes to line 1 is refused. One whose work takes three times the lower bar is refused, and passes with a tag. The same tests unchanged, or only moved, pass.
 - **SC-002** (FR-006 to FR-009): a set of tests that take at most half the lower bar on a calm machine is run as new at a load of 50 or more, 20 times (GUESS): none is refused. On a calm machine the
-  two slow tests of SC-001 are refused every time.
+  two slow tests of SC-001 are refused every time. A new test that runs past ten times the raised upper bar is stopped there, is not run again, and is refused.
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
-- **SC-004** (FR-014 to FR-016): the list stands with its two counts, a change that adds a row is refused, and a listed test changed but no slower is named and passes.
-- **SC-005** (FR-015, FR-018): the count and the list's second timing are a filed task with its date, and their results are recorded.
+- **SC-004** (FR-014 to FR-016): the list stands with its two counts, the tests marked as having a reason in it and in neither count; a change that adds a row is
+  refused; and a listed test changed but no slower is named and passes, on a loaded machine too.
+- **SC-005** (FR-015, FR-018): the count and the list's second timing are a filed task with its date, and their results are recorded; the second timing adds no
+  test that its tag or signed checklist passes.
 
 ## Choices
 
