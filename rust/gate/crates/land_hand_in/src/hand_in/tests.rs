@@ -34,6 +34,7 @@ mod late;
 mod layout;
 mod light;
 mod makefile;
+mod missed_by;
 mod moved;
 mod page;
 mod phases;

@@ -10,12 +10,69 @@ use super::{
     CHANGE, COST, COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
 };
 
-pub(in crate::plan) fn root() -> PathBuf {
+pub(in crate::plan) fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(4)
         .unwrap()
         .to_owned()
+}
+
+// How many questions each list had as these tests were written. The daily helper adds one more with no builder and no test run
+// (S3201), so the pages are read here without those added since.
+const HAD: [(&str, usize); 13] = [
+    ("aim", 4),
+    ("changeover", 10),
+    ("checks", 12),
+    ("hooks", 10),
+    ("lane", 11),
+    ("measurements", 11),
+    ("moves", 8),
+    ("overhaul", 10),
+    ("reviews", 10),
+    ("rule-text", 9),
+    ("speed-ups", 13),
+    ("task-handling", 11),
+    ("token-efficiency", 7),
+];
+
+// The page `text` less each question past the first `had`: its row and its section.
+fn first(text: &str, had: usize) -> String {
+    let past = |l: &str, open: &str, shut: &str| {
+        let n = l.strip_prefix(open).and_then(|l| l.split_once(shut));
+        n.and_then(|(n, _)| n.parse().ok())
+            .is_some_and(|n: usize| n > had)
+    };
+    let (mut out, mut cut) = (String::new(), false);
+    for line in text.split_inclusive('\n') {
+        if line.starts_with("# ") || line.starts_with("## ") {
+            cut = past(line, "## ", ". ");
+        }
+        if !cut && !past(line, "| ", " |") {
+            out += line;
+        }
+    }
+    out
+}
+
+thread_local! {
+    // The lists' pages with the questions they had ([`HAD`]).
+    static PAGES: karo_os::tempdir::TempDir = {
+        let dir = karo_os::tempdir::TempDir::new("questions-pages");
+        let home = "docs/process/question-lists";
+        std::fs::create_dir_all(dir.path().join(home)).unwrap();
+        for (page, had) in HAD {
+            let page = format!("{home}/{page}.md");
+            let text = std::fs::read_to_string(repo().join(&page)).unwrap();
+            std::fs::write(dir.path().join(&page), first(&text, had)).unwrap();
+        }
+        std::fs::copy(repo().join(CHANGE.page()), dir.path().join(CHANGE.page())).unwrap();
+        dir
+    };
+}
+
+pub(in crate::plan) fn root() -> PathBuf {
+    PAGES.with(|d| d.path().to_owned())
 }
 
 pub(in crate::plan) fn of(name: &str) -> &'static List {

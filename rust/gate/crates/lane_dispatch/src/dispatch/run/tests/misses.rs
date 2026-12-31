@@ -46,6 +46,7 @@ impl World {
         let env = |k: &str| match k {
             PROGRAM => of("stub"),
             SHELL => of("shell"),
+            "CLAUDE_CONFIG_DIR" => of(""),
             _ => None,
         };
         let at = At {
@@ -132,4 +133,32 @@ fn a_row_two_days_old_is_filed_with_no_helper() {
     let made = w.at("2026-12-28T01:01:00Z");
     let failed = made[0]["failed"].as_str().unwrap();
     assert!(failed.starts_with("it did not start: "), "{failed}");
+}
+
+// Catches a day closed with no word of what its helper took, where its transcript says it, or with another session's.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_day_is_closed_with_what_its_helper_took() {
+    let w = World::new("misses-cost", "runner", NEW, DONE);
+    let tree = karo_text::layout::Layout::from_common(&w.common).coordinator();
+    let dir = tree.to_string_lossy().replace(['/', '.'], "-");
+    let dir = w.t.path().join("projects").join(dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let said = |utc: &str, out: u64| {
+        json!({"type": "assistant", "timestamp": utc, "message": {"id": "m", "model": "claude-opus-5-6", "usage": {"output_tokens": out}}}).to_string()
+    };
+    std::fs::write(
+        dir.join("before.jsonl"),
+        said("2026-12-26T01:59:00.000Z", 900_000),
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("own.jsonl"),
+        said("2026-12-26T02:00:05.000Z", 50_000),
+    )
+    .unwrap();
+    w.at("2026-12-26T02:00:00Z");
+    w.at("2026-12-26T02:10:00Z");
+    let day = "make question-day SINCE=2026-12-26T02:00:00Z FAILED='' COST=1.00\n";
+    assert_eq!(w.ran(), day);
 }

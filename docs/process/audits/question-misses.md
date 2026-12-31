@@ -15,6 +15,8 @@ covers: LEFT_DAYS
 covers: LEFT_S
 covers: READ_CHARS
 covers: KEPT_CHARS
+covers: OF_BUGS
+covers: SERIOUS
 ---
 
 `GM_ESCALATIONS_FILTERED.correction_names_question` (S1784, S1791). The figures are the trial's,
@@ -25,8 +27,10 @@ each shortfall changes:
 
 - Too many `NONE=`: put their words to the prompt, `miss/corrected.txt`, and measure it again. If that does not help, take the rule out.
 - A row filed by its two days: the helper failed or left it. Its output is under the lane's `agents/question-miss-*.log`, and the page says why.
-- A reworded question that misses again: the wording is not the fault. Ask whether the lists are answered with care at all.
+- A reworded question that misses again: the wording is not the fault. Ask whether the lists are answered with care at all. After two rewordings the
+  day's page asks the session (S3201).
+- Light edits past 5 a week (a GUESS), or most of them from bugs: the lists change too often. Raise `OF_BUGS` (`miss/reword.rs`).
 
-Its bounds (S2255). `LEFT_DAYS` and `LEFT_S`: the two days above, in the guard and in the lane's runner; one is not moved without the other.
+Its bounds (S2255). `OF_BUGS`, 3, and `SERIOUS`, the three severities whose mend is asked (`missed_by.rs` of the hand-in), are GUESSes. `LEFT_DAYS` and `LEFT_S`: the two days above, in the guard and in the lane's runner; one is not moved without the other.
 `READ_CHARS`, 3,000, and `KEPT_CHARS`, 300 (`escalation_hooks/miss.rs`), each a GUESS: what a read is given of each side, and what a row
 keeps of the GM's words where the read's copy is not exact. Too few where a row's words do not show what was corrected.

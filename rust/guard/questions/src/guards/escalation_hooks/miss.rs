@@ -7,8 +7,9 @@
 //
 // The record is `karo-question-misses.jsonl` in the clone's common git directory, one row a miss: `utc`, `words` (the GM's), `work`, `state`
 // (`open`, `named`, `task`, `joined` or `none`), and its answer, `list` and `q`, `why`, `task`, `to` (the row whose cause a joined one
-// has) and `answered`, when. A row's id is its place, from 1. `sent` is the task a question's misses were given to: the second one since the
-// last such task files it (`make task-add`), with nobody asked.
+// has) and `answered`, when. A row's id is its place, from 1. A question that let enough through gets new words from the helper
+// (`miss/reword.rs`), its rows keeping the text before and after (`was`, `now`). `sent` says what the misses were given to: those words, or a
+// task, which is a builder's for good where the helper chose it (`full`). A row that a serious bug opened says so (`from`: `karo_lane::missed`).
 //
 // He may say one thing twice, in other words. A new correction is held against the last day's rows by a read of its own, and one said
 // again joins its row (`again`, his words each time), so that it neither asks twice nor counts as a second miss.
@@ -22,7 +23,8 @@ use std::path::{Path, PathBuf};
 use karo_base::escape::enough;
 use karo_base::state::field;
 use karo_hooks::protocol::Reply;
-use karo_lane::owed_due::stamp;
+use karo_lane::missed::{self, LISTS};
+use karo_lane::owed_due::{locked, stamp};
 use karo_os::tool;
 use karo_records::features::{spec_dir, task_view};
 use karo_text::names::STANDALONE;
@@ -33,6 +35,7 @@ use super::lapse::{Reader, FAILED, LARGE};
 use super::owed::{dir, no, now, ok, record, rows, write_rows};
 
 pub(super) mod day;
+mod reword;
 
 const CORRECTED: &str = include_str!("miss/corrected.txt");
 const AGAIN: &str = include_str!("miss/again.txt");
@@ -43,18 +46,28 @@ const READ_CHARS: usize = 3_000;
 // How much of the GM's words a row keeps where the read's copy of them is not exact.
 // PROCESS: GUESS
 const KEPT_CHARS: usize = 300;
-// The misses of one question, since a task was last given its wording, that file the next task.
-// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-const TWICE: usize = 2;
-
 // How far back a correction may be the same one said again, in seconds.
 // PROCESS: GUESS
 const DAY: u64 = 86_400;
 
-const LISTS: &str = "docs/process/question-lists";
-
 fn file(clone: &Path) -> PathBuf {
-    dir(clone).join("karo-question-misses.jsonl")
+    dir(clone).join(missed::FILE)
+}
+
+// Changes the record as it stands on the disk now, under the lock that `missed::add` takes, so that a row a hand-in adds meanwhile is not
+// written over: what `by` answers, or why nothing was changed. `by` starts no model and no command, for others wait on the lock.
+fn change<T>(
+    clone: &Path,
+    by: impl FnOnce(&mut Vec<Value>) -> Result<T, String>,
+) -> Result<T, String> {
+    locked(&dir(clone), || {
+        let mut all = rows(&file(clone));
+        let said = by(&mut all)?;
+        if write_rows(&file(clone), &all) {
+            return Ok(said);
+        }
+        Err("the record could not be written, so no row is changed".to_owned())
+    })
 }
 
 pub(super) fn tail(text: &str, most: usize) -> String {
@@ -133,22 +146,19 @@ pub(super) fn heard(
     let Some((words, work)) = corrected(gm, before, read)? else {
         return Ok(());
     };
-    let path = file(clone);
     let new = json!({"utc": stamp(now()), "state": "open", "words": words, "work": work});
-    let same = again(&rows(&path), &new, read);
-    // read again after the models, whose seconds a command may have written in
-    let mut all = rows(&path);
-    if let Some(row) = same.and_then(|i| all.get_mut(i)) {
-        let mut said = row["again"].as_array().cloned().unwrap_or_default();
-        said.push(new["words"].clone());
-        row["again"] = Value::Array(said);
-    } else {
-        all.push(new);
-    }
-    if write_rows(&path, &all) {
-        return Ok(());
-    }
-    Err("the record of the GM's corrections could not be written")
+    let same = again(&rows(&file(clone)), &new, read);
+    let kept = change(clone, |all| {
+        if let Some(row) = same.and_then(|i| all.get_mut(i)) {
+            let mut said = row["again"].as_array().cloned().unwrap_or_default();
+            said.push(new["words"].clone());
+            row["again"] = Value::Array(said);
+        } else {
+            all.push(new);
+        }
+        Ok(())
+    });
+    kept.map_err(|_| "the record of the GM's corrections could not be written")
 }
 
 // What `make question-miss` was given beside the row's id.
@@ -159,21 +169,6 @@ struct Given<'a> {
     task: &'a str,
     none: &'a str,
     join: &'a str,
-}
-
-fn known_question(clone: &Path, list: &str, q: &str) -> Result<(), String> {
-    let plain = !list.is_empty() && list.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-    let page = clone.join(LISTS).join(format!("{list}.md"));
-    let text = if plain {
-        std::fs::read_to_string(page).unwrap_or_default()
-    } else {
-        String::new()
-    };
-    let head = format!("## {q}. ");
-    if text.lines().any(|l| l.starts_with(&head)) {
-        return Ok(());
-    }
-    Err(format!("LIST=\"{list}\" Q=\"{q}\" is no question of {LISTS}/: LIST= is a page's name there, as hooks, and Q= the number of its question"))
 }
 
 pub(super) fn known_task(clone: &Path, task: &str) -> Result<(), String> {
@@ -218,7 +213,7 @@ fn answer(clone: &Path, all: &[Value], at: usize, given: &Given) -> Result<Value
         return joined(all, at, given.join);
     }
     let question = !given.list.is_empty() || !given.q.is_empty();
-    let named = || known_question(clone, given.list, given.q);
+    let named = || missed::known(clone, given.list, given.q);
     match (given.none.is_empty(), given.task.is_empty(), question) {
         (false, true, false) if enough(given.none) => {
             Ok(json!({"state": "none", "why": given.none}))
@@ -236,15 +231,15 @@ fn answer(clone: &Path, all: &[Value], at: usize, given: &Given) -> Result<Value
             named()?;
             Ok(json!({"state": "named", "list": given.list, "q": given.q, "why": given.why}))
         }
-        _ => Err("give one of LIST=<list> Q=<number> WHY=\"<why it did not catch it>\", TASK=<id> [LIST= Q=], JOIN=<the row of the same cause>, or NONE=\"<why the words correct nothing>\", each reason in two words or more".to_owned()),
+        _ => Err("give one of LIST=<list> Q=<number, or new-<words>> WHY=\"<why it did not catch it>\", TASK=<id> [LIST= Q=], JOIN=<the row of the same cause>, or NONE=\"<why the words correct nothing>\", each reason in two words or more".to_owned()),
     }
 }
 
 // Files the task that rewords question `q` of `list`; its id, or what the filing said.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-fn send(clone: &Path, list: &str, q: &str) -> Result<String, String> {
-    let title = format!("question {q} of the list {list} is reworded, for it let through {TWICE} things then corrected");
-    let about = format!("Question {q} of {LISTS}/{list}.md let through {TWICE} things the GM then had to correct. It is reworded so that it would have caught both, by the rows of it that make question-misses prints, his words and why it missed each.");
+fn send(clone: &Path, list: &str, q: &str, ids: &str) -> Result<String, String> {
+    let title = format!("question {q} of the list {list} gets new words, for it let through things it should have caught");
+    let about = format!("Question {q} of {LISTS}/{list}.md let through what stands in rows {ids} of make question-misses, and the daily helper gave it no new words. It is reworded, or added where its name is new-<words>, so that it would have caught them all, by their words and why it missed each.");
     file_task(
         clone,
         (&title, &about),
@@ -282,69 +277,64 @@ fn file_task(
     }
 }
 
-// The places in `all` of the misses of `row`'s question that no task was given yet.
-fn unsent(all: &[Value], row: &Value) -> Vec<usize> {
-    let same = |r: &Value| ["list", "q"].iter().all(|k| field(r, k) == field(row, k));
-    let waits = |r: &Value| field(r, "state") == "named" && field(r, "sent").is_empty();
-    (0..all.len())
-        .filter(|&i| waits(&all[i]) && same(&all[i]))
-        .collect()
-}
-
-// `make question-miss`: row `id` answered. A filing that fails leaves it open, so the same command tries again.
+// `make question-miss`: row `id` answered, and the helper told where its question is now due a rewording.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 fn named(clone: &Path, id: &str, given: &Given) -> Reply {
-    let refused = |why: &str| no(&format!("make question-miss: {why}"));
-    let mut all = rows(&file(clone));
+    let (said, event) = match change(clone, |all| answered(clone, all, id, given)) {
+        Ok(done) => done,
+        Err(why) => return no(&format!("make question-miss: {why}")),
+    };
+    record("escalation", event, &said, "question-unnamed");
+    ok(said)
+}
+
+// Row `id` of `all` answered: what the helper is told, and the event it is recorded as.
+fn answered(
+    clone: &Path,
+    all: &mut [Value],
+    id: &str,
+    given: &Given,
+) -> Result<(String, &'static str), String> {
     let at = id.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
     let open = |i: &usize| all.get(*i).is_some_and(|r| field(r, "state") == "open");
     let Some(at) = at.filter(open) else {
-        return refused(&format!(
+        return Err(format!(
             "no open miss ID={id}; make question-misses lists them"
         ));
     };
-    let fields = match answer(clone, &all, at, given) {
-        Ok(fields) => fields,
-        Err(why) => return refused(&why),
-    };
+    let fields = answer(clone, all, at, given)?;
     for (key, value) in fields.as_object().into_iter().flatten() {
         all[at][key] = value.clone();
     }
     all[at]["answered"] = json!(stamp(now()));
     let mut said = format!("miss #{id} is answered");
     let state = field(&all[at], "state").to_owned();
-    let mut missed = unsent(&all, &all[at]);
-    let to = if state == "task" && !given.list.is_empty() {
-        missed.push(at);
-        given.task.to_owned()
-    } else if state == "named" && missed.len() >= TWICE {
-        let (q, list, n) = (given.q, given.list, missed.len());
-        match send(clone, list, q) {
-            Ok(task) => {
-                said = format!("{said}; question {q} of {list} has missed {n} times and is sent back to be reworded: {task}");
-                task
-            }
-            Err(why) => return refused(&format!("question {q} of {list} has missed {n} times, and the task that rewords it could not be filed, so #{id} stays open. Mend what stopped it and run this again:\n{why}")),
-        }
-    } else {
-        missed.clear();
-        String::new()
-    };
-    for i in missed {
-        all[i]["sent"] = json!(to);
+    if state == "task" {
+        all[at]["full"] = json!(true);
     }
-    if !write_rows(&file(clone), &all) {
-        return refused(&format!(
-            "the record could not be written; #{id} stays open"
-        ));
+    if state == "task" && !given.list.is_empty() {
+        // the task has the question's misses, this one and those that wait
+        let same = |r: &Value| {
+            ["list", "q"]
+                .iter()
+                .all(|k| field(r, k) == field(&all[at], k))
+        };
+        let waits = |r: &Value| field(r, "state") == "named" && field(r, "sent").is_empty();
+        let to = |i: &usize| *i == at || (waits(&all[*i]) && same(&all[*i]));
+        let given_to: Vec<usize> = (0..all.len()).filter(to).collect();
+        for i in given_to {
+            all[i]["sent"] = json!(given.task);
+            all[i]["full"] = json!(true);
+        }
+    } else if state == "named" {
+        said.push_str(&reword::owed(clone, all, given.list, given.q));
     }
     let event = if state == "none" {
         "escaped"
     } else {
         "answered"
     };
-    record("escalation", event, &said, "question-unnamed");
-    ok(said)
+    Ok((said, event))
 }
 
 // The answer's fields of a row as they are printed, each after a space.
@@ -376,16 +366,23 @@ fn listed(clone: &Path) -> Reply {
     let wrong = all.iter().filter(|r| field(r, "state") == "none").count();
     let lines: Vec<String> = (1..).zip(&all).map(line).collect();
     ok(format!(
-        "{}\n{wrong} of {} corrected nothing (NONE=)",
+        "{}\n{wrong} of {} corrected nothing (NONE=){}",
         lines.join("\n"),
-        all.len()
+        all.len(),
+        reword::listed(clone, &all)
     ))
 }
 
-// The three commands, each `<name> <clone> ...`; None for any other word.
+// The four commands, each `<name> <clone> ...`; None for any other word.
 pub(super) fn cli(args: &[String]) -> Option<Reply> {
     let arg = |i: usize| args.get(i).map_or("", |a| a.trim());
-    if !["question-miss", "question-misses", "question-day"].contains(&arg(0)) {
+    let verbs = [
+        "question-miss",
+        "question-misses",
+        "question-reword",
+        "question-day",
+    ];
+    if !verbs.contains(&arg(0)) {
         return None;
     }
     let Some(clone) = super::top_of(Path::new(arg(1))) else {
@@ -395,7 +392,14 @@ pub(super) fn cli(args: &[String]) -> Option<Reply> {
         return Some(listed(&clone));
     }
     if arg(0) == "question-day" {
-        return Some(day::close(&clone, arg(2), arg(3)));
+        return Some(day::close(&clone, arg(2), arg(3), arg(4)));
+    }
+    if arg(0) == "question-reword" {
+        let list = arg(2).trim_end_matches(".md");
+        if arg(5).is_empty() {
+            return Some(reword::draft(&clone, list, arg(3), arg(4)));
+        }
+        return Some(reword::full(&clone, list, arg(3), (arg(4), arg(5))));
     }
     let given = Given {
         list: arg(3).trim_end_matches(".md"),

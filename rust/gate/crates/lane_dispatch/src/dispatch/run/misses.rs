@@ -15,6 +15,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use super::super::account::spend;
 use super::restart::{agent_command, bounded, is, text, At, REVIEW_S};
 use crate::{log, moves};
 
@@ -50,10 +51,19 @@ fn unclosed(lines: &[Value]) -> Option<&Value> {
     lines.iter().rfind(last).filter(|l| is(l, ASKED))
 }
 
+// The dollars the helper started at `since` took at list prices, by its transcript; None where it has none, as where no helper ran.
+fn cost(at: At<'_>, since: &str) -> Option<f64> {
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
+    let projects = spend::projects(at.env)?;
+    let session = spend::transcript(&projects, &tree.to_string_lossy(), since)?;
+    Some(spend::of_session(&session).usd)
+}
+
 // Closes the day that began at `since`, `failed` saying why no helper gave its answers; the move written.
 fn close(at: At<'_>, since: &str, failed: &str) -> Vec<Value> {
     let quoted = failed.replace('\'', " ");
-    let hand = format!("make question-day SINCE={since} FAILED='{quoted}'");
+    let cost = cost(at, since).map_or_else(String::new, |usd| format!(" COST={usd:.2}"));
+    let hand = format!("make question-day SINCE={since} FAILED='{quoted}'{cost}");
     let refused = super::launch::release(at.common, at.env, &hand).err();
     let mv = json!({"move": CLOSED, "since": since, "failed": failed, "refused": refused});
     let written = log::append(at.common, at.now, moves::MOVE, &mv);

@@ -41,10 +41,15 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
   ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
   starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`
-  that should have caught it, and why it missed; the task that adds or rewords one; the row whose cause it shares (`JOIN=`); or, as `NONE=`,
+  that should have caught it, or a name for one that no list asks yet (`new-<words>`), and why it missed; the task, where more than words is
+  needed; the row whose cause it shares (`JOIN=`); or, as `NONE=`,
   why his words correct nothing. A row open two days files a task, helper or none. The answers are one page, its path told to the
-  session once. The same correction said again within a day joins its row. The second miss of a question files the task that rewords it, and its
-  count starts again.
+  session once. The same correction said again within a day joins its row. The builder that mends a
+  showstopper, critical or major bug names the question that should have caught it, or `none`, on a line of its hand-in, and that is a miss
+  too. At a question's second miss, one of them the GM's, or its third of bugs alone, the helper gives it new words, or adds it. That is a LIGHT
+  edit: a question said more clearly, or a reminder with no tool or measurement of its own. A day's light edits are one commit with a
+  short history entry, and owe no task, no plan section, no plan review and no look. All else is FULL and a task: a step that runs a tool or takes a
+  measurement, a new list, a rule changed. A question reworded twice that misses again goes to the session.
 - `complaint_proved`: a complaint of the GM's is closed by a test of what they see, never by its fixes landing. Where two reads of their words
   agree that they complain of what they see again and again, a row opens in a kept record (`make complaints`), or the one on record is raised
   again. Each moment is a message of theirs, found in the transcript, at its own time: words that are not in it are refused, and

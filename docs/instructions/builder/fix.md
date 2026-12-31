@@ -32,3 +32,7 @@ it (a hook, a sweep), file the reading as a task, and the report says `not yet r
 
 Before any edit, check `develop` and `staging`: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (468 T104).
+
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+A BUG THAT GOT PAST OUR CHECKS: where its `severity:` is showstopper, critical or major, or it is the second of one cause, `MSG` has a line
+`Missed by: <list> <number>: <why it did not catch it>`, a question of `docs/process/question-lists/`, or `Missed by: none: <the test that catches it>`.

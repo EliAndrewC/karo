@@ -571,6 +571,8 @@ pub(super) fn run_named(
         }
     };
     stretches::part(&f, "ready:kept", (kept, SystemTime::now()));
+    // read now: the hand-in lets the tree go
+    let missed = missed_by::row(&f);
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref (`fixup.rs`)
     let stays = named.bring.then(|| onto_staging::refused(&f)).flatten();
     let done = if let Some(refusal) = stays {
@@ -592,6 +594,7 @@ pub(super) fn run_named(
     if done.code == 0 {
         done.stdout.insert_str(0, &told);
         if !named.bring {
+            done.stdout += &missed_by::noted(f.common(), missed.as_ref());
             kept_work::spent(&f);
             // a refused plan review of a task now in is not asked for at the builder's end (`closed_reviews.rs`)
             if let Some(common) = karo_text::layout::common_dir(f.tree()) {
@@ -703,6 +706,7 @@ mod kept_times;
 mod kept_work;
 mod late;
 mod light;
+mod missed_by;
 mod page;
 mod past_filing;
 mod placing;

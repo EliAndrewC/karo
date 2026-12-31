@@ -34,6 +34,10 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
       "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
@@ -124,6 +128,10 @@
     {
       "file": "docs/process/question-lists/token-efficiency.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/missed_by.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
@@ -374,10 +382,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/miss.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/miss/day.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -391,6 +395,34 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/miss/day.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
@@ -456,6 +488,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/missed.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "rust/guard/shared/lane/src/owed_due.rs",
@@ -572,6 +608,7 @@
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
+    "docs/instructions/builder/fix.md",
     "docs/instructions/main-session.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
@@ -636,6 +673,7 @@
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-1.md",
+    "docs/process/question-lists/CLAUDE.md",
     "docs/process/question-lists/aim.md",
     "docs/process/question-lists/checks.md",
     "docs/process/question-lists/hooks.md",
@@ -647,6 +685,8 @@
     "docs/process/question-lists/token-efficiency.md",
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/tooling-checklist.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/missed_by.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/missed_by.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/complaints.rs",
@@ -706,6 +746,9 @@
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/miss.rs",
     "rust/guard/questions/src/guards/escalation_hooks/miss/day.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/miss/reword/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/miss/reword/text/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/miss/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/news.rs",
@@ -722,6 +765,7 @@
     "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
     "rust/guard/questions/src/guards/escalation_hooks/woken/tests.rs",
+    "rust/guard/shared/lane/src/missed.rs",
     "rust/guard/shared/lane/src/owed_due.rs",
     "rust/guard/shared/lane/src/owed_due/news.rs",
     "rust/guard/shared/lane/src/owed_due/tests.rs",
@@ -780,6 +824,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1546"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1784"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1791"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -904,6 +956,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3183"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3201"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1718,6 +1774,10 @@
       "name": "S3174"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3201"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -2108,6 +2168,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/instructions/main-session.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -2264,6 +2328,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
+      "file": "docs/process/question-lists/CLAUDE.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "docs/process/question-lists/aim.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -2302,6 +2370,14 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/missed_by.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/missed_by.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
@@ -2612,6 +2688,18 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword/text/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/miss/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -2702,6 +2790,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/woken/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/missed.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "rust/guard/shared/lane/src/owed_due.rs",

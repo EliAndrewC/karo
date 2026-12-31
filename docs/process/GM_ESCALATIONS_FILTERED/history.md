@@ -163,3 +163,17 @@
 - **Rejected**: the question's words alone: they asked already what else had changed, and nobody read them as either message was written.
 - **Rejected**: a model reading each message for a comparison: S2164 found a hook on figures held 17 messages of 50, 2 of them rightly.
 - **Reopens**: a later row of `make question-misses` that names question 6 for a comparison told in a message: then words do not hold it.
+
+## Small edits of the question lists are made by the daily helper, and serious bugs count as misses (2026-12-30, S3201, `correction_names_question`)
+
+- **Weighed**: a further attempt after S1784 and S1791, not enough because each second miss filed a task: 12 of them on 2026-12-30 cost 15.68
+  dollars for some 6 to 21 lines each. **The cause**: an edit of a list went the way of a rule's change, whatever its size.
+- **Taken**: the helper, which has read the case, writes a light edit itself, and a day's edits are one commit with a short entry. The GM: a step
+  that runs a tool or takes a measurement "probably does deserve the full kind of builder treatment", so `make question-reword` refuses such words.
+- **Taken**: a serious bug counts as a miss, named by the builder that mends it on a line of its hand-in, which knows the cause.
+- **Taken**: new words at a second miss with one of the GM's among them, else at a third (a GUESS): he does not want the lists changed at every bug.
+- **Rejected**: an agent that reads each bug for the question that missed it: the builder at hand knows, and most bugs are none of a list's.
+- **Rejected**: every bug asked: a minor one is worth a line of nobody's hand-in.
+- **Rejected**: a question reworded for as long as it misses: after two rewordings the words are not the fault, and the session is told.
+- **Rejected**: one more question of the Aim list made lightly: every task answers it, which changes `aim_asked_first`.
+- **Reopens**: light edits past 5 a week, or a light edit that costs more than the 0.92 dollars of the cheapest task.

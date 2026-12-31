@@ -168,60 +168,6 @@ fn a_correction_said_again_joins_its_row() {
     assert!(hear(&d, WRONG, "1") && hear(&d, WRONG, "2"));
 }
 
-// Catches a second miss of a question that sends it nowhere, one of another question counted with it, and a count that does not start again.
-// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
-#[test]
-fn the_second_miss_files_the_task_that_rewords_the_question() {
-    let d = world();
-    let titles = filing(0, "task-add: S90 filed\n");
-    let miss = |id: &str, q: &str| {
-        assert!(hear(&d, WRONG, "none"));
-        answer(&d, [id, "hooks", q, "it asks of the hook alone", "", ""]).stdout
-    };
-    miss("1", "2");
-    miss("2", "1");
-    assert!(titles.borrow().is_empty());
-    let out = miss("3", "2");
-    let told = out.contains("question 2 of hooks has missed 2 times");
-    assert!(told, "{out}");
-    assert!(out.ends_with("reworded: S90\n"), "{out}");
-    let title = titles.borrow()[0].clone();
-    let held = title.contains("DESCRIPTION=Question 2 of docs/process/question-lists/hooks.md ");
-    assert!(held, "{title}");
-    assert!(title.contains("TITLE=question 2 of the list hooks is reworded"));
-    miss("4", "2");
-    assert_eq!(titles.borrow().len(), 1);
-    // a task that already rewords the question takes its misses, so none is filed at the next
-    assert!(hear(&d, WRONG, "none"));
-    assert_eq!(answer(&d, ["5", "hooks", "2", "", "S7", ""]).code, 0);
-    miss("6", "2");
-    assert_eq!(titles.borrow().len(), 1);
-    let sent: Vec<Value> = rows(&file(&d)).iter().map(|r| r["sent"].clone()).collect();
-    let (s90, s7) = (json!("S90"), json!("S7"));
-    let null = Value::Null;
-    assert_eq!(sent, [s90.clone(), null.clone(), s90, s7.clone(), s7, null]);
-}
-
-// Catches a filing that failed taken for one made, which would drop the question's two misses.
-// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
-#[test]
-fn a_filing_that_fails_leaves_the_miss_open() {
-    let d = world();
-    let give = |id: &str| answer(&d, [id, "hooks", "2", "it asks of the hook alone", "", ""]);
-    assert!(hear(&d, WRONG, "none"));
-    give("1");
-    assert!(hear(&d, WRONG, "none"));
-    for (code, out) in [(2, "S91 refused"), (0, "no id")] {
-        let _titles = filing(code, out);
-        let reply = give("2");
-        assert_eq!(reply.code, 2);
-        assert!(reply.stderr.contains("so #2 stays open") && reply.stderr.contains(out));
-        assert_eq!(open(&d), [2]);
-    }
-    let _titles = filing(0, "S92 filed");
-    assert_eq!((give("2").code, open(&d)), (0, vec![]));
-}
-
 // Catches an answer that names no question, no task or no reason let through, and two answers given at once.
 // Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
 #[test]
@@ -259,7 +205,7 @@ fn an_answer_names_what_is_there() {
     let out = listed(&d);
     assert!(out.contains("\n  task task=S7\n"), "{out}");
     assert!(out.contains("\n  none why=a plain question\n"), "{out}");
-    let told = out.ends_with("\n1 of 2 corrected nothing (NONE=)\n");
+    let told = out.contains("\n1 of 2 corrected nothing (NONE=)\n");
     assert!(told, "{out}");
 }
 
@@ -272,7 +218,9 @@ fn a_record_that_cannot_be_written_is_said() {
     // the record is written beside itself and put in its place, which a folder there stops
     std::fs::create_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
     let reply = answer(&d, ["1", "", "", "", "S7", ""]);
-    assert!(reply.stderr.contains("could not be written; #1 stays open"));
+    assert!(reply
+        .stderr
+        .contains("could not be written, so no row is changed"));
     let read = |_: &str, _: &str, _: &str| Some(said(WRONG, "HOLD"));
     assert!(heard(&d, WRONG, "Filed it.", &read).is_err());
     let args = |name: &str| cli(&[name.to_owned(), "/".to_owned()]);
@@ -306,7 +254,8 @@ fn rows_of_one_cause_are_one_miss() {
     assert!(told("3", "1").contains("a second miss"));
     assert!(titles.borrow().is_empty());
     assert_eq!(answer(&d, ["3", "hooks", "2", why, "", ""]).code, 0);
-    assert_eq!(titles.borrow().len(), 1);
+    assert!(titles.borrow().is_empty());
+    assert!(listed(&d).contains("due new words: question 2 of hooks, by #1, #3"));
     assert!(listed(&d).contains("\n  joined to=1\n"));
     assert_eq!(open(&d), [4]);
 }
@@ -403,12 +352,32 @@ fn a_filing_that_fails_leaves_the_rows_open() {
     let page = closed(&d, "2026-01-01T00:00:00Z", "");
     assert_eq!(open(&d), [1]);
     assert!(page.contains("could not be filed, so they stay open: refused: the lane is held"));
-    let close = |since: &str| day::close(&d, since, "").stderr;
+    let close = |since: &str| day::close(&d, since, "", "").stderr;
     assert!(close("soon").contains("is no time"));
+    let _titles = filing(0, "S90 filed");
     std::fs::create_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
     assert!(close("2026-01-01T00:00:00Z").contains("the record could not be written"));
     std::fs::remove_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
     std::fs::remove_dir_all(d.join(".git/karo-question-misses")).unwrap();
     std::fs::write(d.join(".git/karo-question-misses"), "").unwrap();
     assert!(close("2026-01-01T00:00:00Z").contains(".md could not be written"));
+}
+
+// Catches the misses that a task was given asked for again, and an open task a builder is to do offered to the helper.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_task_the_helper_answers_with_takes_the_question_s_misses() {
+    let d = world();
+    for _ in 0..3 {
+        assert!(hear(&d, WRONG, "none"));
+    }
+    let give =
+        |id: &str, why: &str, task: &str| answer(&d, [id, "hooks", "2", why, task, ""]).stdout;
+    give("1", "it asks of the hook alone", "");
+    assert!(give("2", "it asks of the hook alone", "")
+        .contains("question 2 of hooks is due new words, by #1, #2: make question-reword"));
+    give("3", "", "S7");
+    let sent: Vec<Value> = rows(&file(&d)).iter().map(|r| r["sent"].clone()).collect();
+    assert_eq!(sent, vec![json!("S7"); 3]);
+    assert!(!listed(&d).contains("due new words"));
 }

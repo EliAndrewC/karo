@@ -10,7 +10,8 @@ pub(super) fn unready(
     // the work was read whole as it was kept, and the tree is not looked at again to judge it
     let read = kept.map(|sha| kept_work::tree_of(tree, Some(sha)));
     by_reading(tree, read.transpose()?.as_deref(), || {
-        let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
+        let why = f.unready().or_else(|| missed_by::refused(f, tree));
+        let why = why.or_else(|| procedure::refused(f, tree, kept));
         why.map_or_else(|| confirmed::refused(tree, kept), |why| Ok(Some(why)))
     })
 }

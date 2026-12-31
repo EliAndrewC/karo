@@ -13,8 +13,9 @@ only where it does.
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->
 These lists are asked of new work. What stood before them is looked at every 30 days, by that rule, which asks question 3 of `aim.md` of it.
 
-`make question-misses` prints what the GM had to correct himself, and the question of these lists that should have caught it: read a
-question's rows before you reword it.
+`make question-misses` prints what the GM had to correct himself and the serious bugs that got past our checks, with the question of these lists
+that should have caught each: read a question's rows before you reword it. The daily helper does so by itself, and adds a question that only
+reminds (`GM_ESCALATIONS_FILTERED.correction_names_question`).
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `aim.md` - the four questions every task is asked first, whatever its types: is the complaint right, is the thing counted right, does the

@@ -109,6 +109,16 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
     spent
 }
 
+// What the session of the transcript `session` spent, its sub-agents with it, whoever paid.
+#[must_use]
+pub fn of_session(session: &Path) -> Spent {
+    let mut spent = Spent::default();
+    for f in files(session) {
+        spent.add(&count(&std::fs::read_to_string(f).unwrap_or_default()));
+    }
+    spent
+}
+
 // The session transcript of a launch into `tree` at `utc` under `projects` (see the module's comment); none where none is found.
 #[must_use]
 pub fn transcript(projects: &Path, tree: &str, utc: &str) -> Option<PathBuf> {

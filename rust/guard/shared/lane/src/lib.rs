@@ -11,6 +11,7 @@ pub mod lane_hold;
 pub mod deliberate;
 pub mod lane_log;
 pub mod lane_wake;
+pub mod missed;
 pub mod owed_due;
 pub mod piece;
 pub mod pool_hold;

@@ -124,7 +124,7 @@ const SAID: &str = "**Small change.** One bound is mended.\n";
 
 // The setting `small-change-lines` of the repository `root`, committed.
 fn limit(root: &Path, most: &str) {
-    let real = super::super::questions::tests::root().join(".settings/knobs.json");
+    let real = super::super::questions::tests::repo().join(".settings/knobs.json");
     put(
         root,
         ".settings/knobs.json",

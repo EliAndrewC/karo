@@ -66,6 +66,10 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/archive.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     },
@@ -161,6 +165,7 @@
     "rust/gate/crates/plan/src/plan/tests/parts.rs",
     "rust/gate/crates/spec_files/src/coord/handoff.rs",
     "rust/gate/crates/tree/src/checks.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/history_parts.rs",
     "rust/guard/shared/records/src/features/archive/history_parts/tests.rs",
@@ -565,6 +570,10 @@
     },
     {
       "file": "rust/gate/crates/tree/src/checks.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {

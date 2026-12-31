@@ -1,6 +1,6 @@
 // The end of a day's answers to the GM's corrections (`make question-day`), run by the lane's runner once its helper has ended. A
 // correction nobody answered files its task by itself, and one page says what became of each. The page is made from the record and never by
-// the helper, so what the helper left or answered wrongly is on it.
+// the helper, so what the helper left or answered wrongly is on it. The questions it reworded are filed first (`reword.rs`).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -11,8 +11,8 @@ use karo_lane::owed_due::stamp;
 use karo_text::task_parts::{described, titled};
 use serde_json::{json, Value};
 
-use super::super::owed::{dir, no, now, ok, record, rows, write_rows};
-use super::{file, file_task, given_of, told, DAY, LISTS};
+use super::super::owed::{dir, no, now, ok, record, rows};
+use super::{change, file, file_task, given_of, reword, told, DAY, LISTS};
 
 // How long a correction may stand unanswered before it files its own task, in days.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
@@ -29,15 +29,16 @@ fn is(row: &Value, state: &str) -> bool {
     field(row, "state") == state
 }
 
-// Files one task for every row of `all` left open too long, and answers them with it. One and not one a row: a helper that failed for two
-// days would leave dozens. What the filing said, where there was one.
+// Files one task for every row left open too long, and answers them with it. One and not one a row: a helper that failed for two
+// days would leave dozens. What became of it, where there was one; an Err where the record could not be written.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-fn file_left(clone: &Path, all: &mut [Value]) -> Option<String> {
+fn file_left(clone: &Path) -> Result<Option<String>, String> {
+    let all = rows(&file(clone));
     let before = stamp(now().saturating_sub(LEFT_DAYS * DAY));
     let left = |r: &Value| is(r, "open") && field(r, "utc") < before.as_str();
     let left: Vec<usize> = (0..all.len()).filter(|&i| left(&all[i])).collect();
     if left.is_empty() {
-        return None;
+        return Ok(None);
     }
     let ids: Vec<String> = left.iter().map(|i| format!("#{}", i + 1)).collect();
     let ids = ids.join(", ");
@@ -46,15 +47,15 @@ fn file_left(clone: &Path, all: &mut [Value]) -> Option<String> {
     ));
     let about = described(&format!("They stood for {LEFT_DAYS} days with no question of {LISTS}/ named. Name the question that should have caught each, and add or reword what the lists lack. The rows, by make question-misses, are {ids}."));
     match file_task(clone, (&title, &about), "the rows it names, all of them read") {
-        Ok(task) => {
+        Ok(task) => change(clone, |all| {
             for i in left {
                 all[i]["state"] = json!("task");
                 all[i]["task"] = json!(task);
                 all[i]["answered"] = json!(stamp(now()));
             }
-            Some(format!("{ids} stood unanswered for {LEFT_DAYS} days: {task} is filed for them"))
-        }
-        Err(why) => Some(format!("{ids} stood unanswered for {LEFT_DAYS} days and their task could not be filed, so they stay open: {why}")),
+            Ok(Some(format!("{ids} stood unanswered for {LEFT_DAYS} days: {task} is filed for them")))
+        }),
+        Err(why) => Ok(Some(format!("{ids} stood unanswered for {LEFT_DAYS} days and their task could not be filed, so they stay open: {why}"))),
     }
 }
 
@@ -91,29 +92,32 @@ fn page(all: &[Value], since: &str, notes: &[String]) -> String {
 }
 
 // `make question-day`: the rows left too long filed, and the page of what was answered from `since` on written. `failed` says why the
-// helper gave no whole answer, where it gave none.
+// helper gave no whole answer, where it gave none, and `cost` the dollars it took, where they could be counted.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-pub(super) fn close(clone: &Path, since: &str, failed: &str) -> Reply {
+pub(super) fn close(clone: &Path, since: &str, failed: &str, cost: &str) -> Reply {
     let refused = |why: &str| no(&format!("make question-day: {why}"));
     if karo_os::iso::parse(since).is_none() {
         return refused(&format!(
             "SINCE=\"{since}\" is no time, as 2026-12-26T02:00:00Z"
         ));
     }
-    let mut all = rows(&file(clone));
     let mut notes = Vec::new();
     if !failed.is_empty() {
         notes.push(format!(
             "The helper did not finish: {failed}. What it left open is taken up the next day."
         ));
     }
-    if let Some(filed) = file_left(clone, &mut all) {
-        record("escalation", "answered", &filed, "question-unnamed");
-        notes.push(filed);
-        if !write_rows(&file(clone), &all) {
-            return refused("the record could not be written");
+    notes.extend(reword::close(clone, since));
+    reword::cost_kept(clone, since, cost);
+    match file_left(clone) {
+        Ok(None) => {}
+        Ok(Some(filed)) => {
+            record("escalation", "answered", &filed, "question-unnamed");
+            notes.push(filed);
         }
+        Err(why) => return refused(&why),
     }
+    let all = rows(&file(clone));
     let common = dir(clone);
     let at = pages(&common).join(format!("{}.md", stamp(now()).replace(':', "")));
     let put = |path: &Path, text: &str| karo_os::file_swap::put(path, text.as_bytes()).is_ok();
