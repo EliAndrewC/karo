@@ -7,7 +7,7 @@
     },
     {
       "file": "docs/process/question-lists/measurements.md",
-      "citation": "<!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about -->"
+      "citation": "<!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.reworded_without_build -->"
     }
   ],
   "named_by": [
@@ -24,6 +24,10 @@
   "names": [
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
+      "name": ".settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
       "name": "docs/instructions/main-session.md"
     },
     {
@@ -31,8 +35,16 @@
       "name": "docs/process/question-lists/measurements.md"
     },
     {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
+      "name": "S3358"
+    },
+    {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "rust/gate/crates/comments/src/comment_form/only.rs"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
@@ -60,7 +72,31 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3121"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": "S3122"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3355"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3356"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "S3358"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "502 T02"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
@@ -73,6 +109,18 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
       "name": "S3122"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "S3355"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "S3356"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
@@ -111,6 +159,10 @@
     {
       "file": "docs/process/question-lists/measurements.md",
       "rule": "REPORT_TO_GM_READS_ALONE.no_line_asked_about"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     }
   ]
 }

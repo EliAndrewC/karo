@@ -18,3 +18,17 @@
 - **Measurements**:
   - `2026-12-30T20-34-14Z`: of 7 lines of one report that the GM quoted on 2026-12-30, 6 as unclear and 1 as fine, `no_line_asked_about` and
     `nothing_reads_wrong` stop the 6 and pass the 1. Read by who wrote the rules, so no blind trial.
+
+## A report's words and look stand in a template, changed with no build (2026-12-31, S3356, `reworded_without_build`)
+
+- **Weighed**: a first attempt at this for any report. 502 T02 did it for the status line alone (`STATUS_LINE_SAYS_EACH_ONCE.words_in_template`), which
+  stays: it says what that line's own code does. **The cause**: the words of `make ttt` stand in Rust, so S3121, mostly a rewording, changed 14 Rust files.
+- **Weighed**: a decision of its own, or a rule here. Whoever makes a report is sent to this card already, and a rule here is one bullet where a
+  decision is five files; the request left the choice to that. A line the GM asks about is mended by rewording it, so the two are weighed together.
+- **Weighed**: how others do it was not looked up: the way is the GM's, and the status line has worked so since 2026-12-22.
+- **Taken**: `reworded_without_build`, and a clause of question 3 of the Measurement list.
+- **Rejected**: every report moved at once: the GM said "wherever possible", and one nobody rewords gains nothing.
+- **Rejected**: a tool that refuses a report's words in code: it could not tell a report's text from any other.
+- **Rejected**: the rule told as if the tools held to it already: they take only the status line's template from the session, and none from a light
+  tree (`rust/gate/crates/comments/src/comment_form/only.rs`). The card says so until S3358 lands.
+- **Reopens**: a change of wording alone that needed a build, after S3354 and S3355; or a template edit that put a wrong line before the GM.

@@ -1,4 +1,4 @@
-A report shown to the GM reads alone: each line clear, each figure believable, nothing they look for left out
+A report shown to the GM reads alone, leaves out nothing they look for, and is reworded with no build
 
 A report here is a table, a list or a page that a program prints for them or the session lays out for them, whatever it is about.
 
@@ -10,9 +10,16 @@ A report here is a table, a list or a page that a program prints for them or the
   impossible is told in words that show why it is right.
 - `purpose_before_length`: a report leaves out nothing that it is read for. A limit on its length, or on the smallest thing told, gives way to what
   they want to see in it.
+- `reworded_without_build`: a report that a program makes, the status line too, takes its words, order, tables and styling from a template read as
+  the report is made; the program hands it named plain values. A change of the template alone is a documentation task, or a small edit that the
+  coordinating session makes itself and files. It builds nothing and runs no crate's tests: whoever makes it sees that the template reads, and looks
+  at one page made with it. A new figure, or a new way to read a log, is a code task. This holds for a new report and for one that is reworded; a
+  report nobody has reworded is not moved for the rule's sake. `.settings/status-line.jinja` is the first (`make status-line DRAFT=<file>` tries one).
+  Until S3358 lands, the hand-in from a light tree takes no template, and the coordinating session may edit that first one alone, whose change
+  still runs one crate's tests at promotion: instead, a Rust builder hands any other in.
 
 Kept by whoever makes or changes the report: they read one run of it whole, as the GM would, before it is shown. Question 3 of
-`docs/process/question-lists/measurements.md` asks it of a tool, and `docs/instructions/main-session.md`, "Writing to the GM", of the session. Nothing
+`docs/process/question-lists/measurements.md` asks it, and the template, of a tool, and `docs/instructions/main-session.md`, "Writing to the GM", of the session. Nothing
 refuses a report, so there is no escape. Where the GM asks for another form of one report, that form stands for that report.
 
 Not covered: prose in a message (`GM_ESCALATIONS_FILTERED`), and what only a model or a builder reads.

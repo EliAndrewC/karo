@@ -12,6 +12,10 @@ and each time the line was mended and the wish behind it was written nowhere the
   see things not completely add up".
 - `purpose_before_length` (the GM, 2026-12-30): "the whole point is to be able to see where the time goes", and small needless steps "wouldn't happen if
   we suppressed things!" A limit is there against a report nobody could read, "to protect against >100,000 character reports", and is no aim.
+- `reworded_without_build` (the GM, 2026-12-31): "I want the report to be a template where if we want to tweak some wording or formatting or things of
+  that nature, then that can just be done as a quick documentation task that doesn't require a compiler." More parsing or computing "might require a
+  real task with a build slot". It is "the rule of thumb for things like HTML reports that we generate", "wherever possible", so a report that nobody
+  rewords is left as it is: moving it would cost a build to save none. The page is looked at because a template that reads can still print a wrong line.
 
 It stops at reports because prose is judged by other rules, and a form for models is made short for them. No tool holds it: whether a line is clear
 takes a reader, and the maker is a poor one. A reader who does not know our processes would be a better one; no rule asks for one yet.
