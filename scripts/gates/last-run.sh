@@ -3,6 +3,8 @@
 # last-run.sh <make's words> - A SLOW CHECK ASKED AGAIN ON THE SAME CODE PRINTS ITS LAST OUTPUT (489 T86; the GM 2026-12-18: "have the
 # slow commands also put their output somewhere else ... if we run the slow command a second time, then we ... instead just print the
 # output from the previous time"). Run as `make` by a pool builder's Bash call alone (`last_run_hooks.rs`), never by the lane or a tier.
+# CHANGING THIS SCRIPT: other crates' tests run it, asked by no step (S3024; r774 was such a red, of builder-green.sh): make rust-test
+# CRATE="rust/guard/builders rust/gate/crates/land_hand_in rust/gate/crates/lane_flow" ONLY="last_run_hooks::tests hand_in::confirmed::tests flow::tests::cut_call flow::tests::hand_in_red flow::tests::last_check"
 #
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 # GOALS run to their end keep their whole output and exit code in the tree's own git directory, `last-run/<key>.log` and `.rc`. The

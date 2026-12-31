@@ -117,6 +117,7 @@
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/history.md",
     "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
@@ -1147,6 +1148,10 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
     {

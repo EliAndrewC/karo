@@ -20,6 +20,9 @@
 # very tree too, and where it does not the tree is printed for the caller, exit 1, whose checks begin on it. A check added to make builder-checks that reads a task's text is told of here.
 # The reader is rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs. A builder's scratch, .scratch/ and a root *.out, is no part of
 # the tree, as the hand-in leaves it out too (hand_in/scratch.rs).
+# CHANGING THIS SCRIPT, the report's form below too: other crates' tests run it, and turned a promotion red for a change to it (r774). About two
+# minutes, asked by no step (S3024): make rust-test CRATE="rust/gate/crates/land_hand_in rust/gate/crates/lane_flow" ONLY="hand_in::confirmed::tests flow::tests::hand_in_green flow::tests::hand_in_red"
+# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 set -euo pipefail
 CAP=20000  # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused

@@ -138,6 +138,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
     {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -250,6 +254,7 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
     "rust/guard/shared/os/src/tool.rs",
+    "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
     "tests/hooks/test-gate-write-hooks.sh",
@@ -262,11 +267,27 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S156"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S1111"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S1577"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -338,7 +359,15 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S3024"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "497 T36"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "516 T03"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -590,6 +619,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "docs/process/audits/builder-dependents-tests.md"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs"
     },
     {
@@ -614,6 +647,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/guard/command_rules/src/guards/gate_write_hooks.rs"
     },
     {
@@ -623,6 +660,14 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/guard/shared/os/src/tool/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "scripts/gates/last-run.sh"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -711,6 +756,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2912"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S3024"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -1213,6 +1262,10 @@
     {
       "file": "rust/guard/shared/os/src/tool.rs",
       "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "scripts/make/builder-checks.mk",

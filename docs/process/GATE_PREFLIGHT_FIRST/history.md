@@ -107,3 +107,16 @@
   need each crate's whole time kept and right under any load.
 - **Rejected**: each source's words kept by its content: S2366 keeps them, for all trees where many files moved.
 - **Reopens**: the pick ending 1 s or more after the last check in one run in five over a day (27 of 292 today; the share a GUESS).
+
+## What a builder's pick is held to: the crates it was given (2026-12-30, S3024, `builder_checks_cheap_first`)
+
+- **Weighed**: a further attempt after S2413, not enough because other: its figure `unbroken` counted reds that its rule never set out to catch. All
+  six repairs from r774 to r788 with a red Rust test were of a crate the builder's run was not given, none of a test dropped inside a crate that was.
+  **The cause**: the crates tested are those the builder names, and nothing tells of a test in another crate.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. S2413's figure counts crates the run was given alone. `scripts/gates/builder-green.sh` and
+  `scripts/gates/last-run.sh` name their own tests and the command, as the recipe of `make builder-checks` does since S862. The cause is left
+  standing: `CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation` leaves those crates to later on purpose.
+- **Rejected**: testing each crate that declares a moved file, or is built on a changed one: turned down by S862, S1577 and 516 T03 on their cost.
+- **Rejected**: the crates of these two scripts tested by the run itself: one red seen (r774), where some 30 task commits a week change either script.
+- **Reopens**: a promotion red on a test of a crate the builder's run was given and did not pick; or a second red for a change to either script
+  whose builder ran none of the tests its head names.
