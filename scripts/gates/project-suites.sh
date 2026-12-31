@@ -4,9 +4,14 @@
 # A project's suites are written beside the tools' runner and helpers (`$HERE/seen.sh`, `$HERE/../../scripts/...`, a guard's link to
 # guard-shim.sh), which such a tree does not hold. They run in a world laid out for the run: the project's own files, linked, with the
 # tools' beside them wherever the project has none. Nothing is written in the project's tree.
+#
+# `--hookrun <project's tree> <args>` lays out the same world and runs hookrun.sh there with the args: `make guard-messages SUITE=`,
+# which renders one suite's messages into the tree's store and judges them (S3181).
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 set -uo pipefail
-TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the project tree}" && pwd) ONLY=${2:-}
+HOOKRUN=""; [ "${1:-}" != --hookrun ] || { HOOKRUN=1; shift; }
+TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the project tree}" && pwd) ONLY=""
+if [ -n "$HOOKRUN" ]; then shift; else ONLY=${2:-}; fi
 say() { printf 'hooks-test: %s\n' "$*"; }
 gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
 # each run is recorded as it ends, whichever way it ends
@@ -37,7 +42,7 @@ if [ -n "$ONLY" ]; then
   suites=("${named[@]}")
 fi
 for g in ${missing[@]+"${missing[@]}"}; do printf 'GUARD WITHOUT A TEST: %s has no tests/hooks/test-%s\n' "$g" "$g"; done
-[ "${#suites[@]}" -gt 0 ] || { say "this project has no guard suite of its own"; [ "${#missing[@]}" = 0 ]; exit; }
+[ "${#suites[@]}" -gt 0 ] || [ -n "$HOOKRUN" ] || { say "this project has no guard suite of its own"; [ "${#missing[@]}" = 0 ]; exit; }
 
 ranat=$(gate stamp --key hooks 2>/dev/null)
 
@@ -80,6 +85,8 @@ unset KARO_GATE_STARTED KARO_GATE_FRESH KARO_GATE_BUILD KARO_GATE_TREE
 export KARO_PROJECT_TREE=$ROOT
 # a tools' tree builds into its own target, never one named for the world (guard-shim.sh would name it so)
 export KARO_GUARD_TARGET=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TOOLS##*/}}
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+if [ -n "$HOOKRUN" ]; then (cd "$world" && "$world/tests/hooks/hookrun.sh" "$@"); exit; fi
 # PROCESS: NONE - hookrun.sh's bound on one suite, so a hung one ends
 bound=${HOOKS_SUITE_TIMEOUT_S:-1200}
 one() { # <suite>

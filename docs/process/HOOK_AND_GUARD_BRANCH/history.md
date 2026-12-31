@@ -122,3 +122,12 @@
 - **Rejected**: links to the tools laid in the project's own tree: a run cut short leaves them, and they stand in its status.
 - **Rejected**: every suite and `hookrun.sh` taught two roots: the paths are in each suite, the project's own among them.
 - **Reopens**: a suite green in the tools' tree and red in a project for a file the world lacks.
+
+## One suite's guard messages are judged in a project without tools (2026-12-30, S3181, `running_build_named`)
+
+- **Weighed**: a further attempt after S2839, not enough because it left `make guard-messages SUITE=` starting `tests/hooks/hookrun.sh` from the
+  tree's top. **The cause**: the recipes were written when one tree held all.
+- **Taken**: `running_build_named`, unchanged: in such a project the recipe runs `hookrun.sh` in the world `project-suites.sh --hookrun` lays out;
+  part 4 of `test-project-suites.sh` renders and judges a wording there.
+- **Rejected**: a second runner written in `project-suites.sh`: `hookrun.sh` holds the keys, stamps and stored renderings already.
+- **Reopens**: a `guard-messages` run in another project that finds no runner, or judges another tree's wording.

@@ -6,6 +6,7 @@ hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 
 hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 guard-messages: ## [tests] the guard messages the suites rendered that are past their budget (451 T170; no check waits on a review, 534 T03); BUNDLE=1 writes the unreviewed ones for a message-check asked by hand; KEY= VERDICT=PASS|FAIL BY="<agent id>" [OVER="<why>"] records a verdict, VERDICT=BASELINE BY="<its measured characters a session>" leaves a newly rendered wording unreviewed under T177's break-even (451 T174); REHEAD=1 writes every stored head again with its paths masked, no other column moved; SUITE=<guard> runs that one guard's suite into the tree's store and judges its wordings alone - for a red suite's repair and a batch's fix-up, promotion running a changed guard's suite (S2462) and with BUNDLE=1 bundles them without a run; it names the recorded wordings no suite renders now, of the guards it ran, and SUITE=<guard> PRUNE=1 drops that guard's (477 T101)   [BUNDLE=1] [KEY= VERDICT= BY= OVER=] [REHEAD=1] [SUITE=<guard> [PRUNE=1]]
 	@exec < /dev/null; : "NO STEP READS THE CALLER'S STDIN (527 T36): a run in the background holds one that never ends, and a step that read it hung"; \
@@ -20,8 +21,10 @@ guard-messages: ## [tests] the guard messages the suites rendered that are past 
 	: "A LIGHT TREE RUNS ITS SUITE ON DEVELOP'S KEPT GUARD (500 T18, the GM 2026-12-21; 500 T09 had skipped it): its suite ran on no guard - 119 of 128 context-cap-hooks cases red, a guard build started there (500 T04, 2026-12-21T04:36Z) - until tests/hooks/guard-shim.sh named the shared tools there, which scripts/hooks/karo-guard.sh's light rule runs"; \
 	: "ANOTHER SUITE WITH NO RENDERING AT THIS CONTENT IS NO RED OF ONE SUITE'S RUN (S2277), which had a second suite run"; \
 	if [ -n "$(SUITE)" ] && [ -z "$$KEY" ] && [ -z "$(REHEAD)" ]; then h="$$root/tests/hooks/hookrun.sh"; one=$$(mktemp -d); trap 'rm -rf "$$one"' EXIT; \
-	  [ -n "$(BUNDLE)" ] || "$$h" --suite "$$(git rev-parse --path-format=absolute --git-common-dir)" "$$c" "$(SUITE)" || exit 1; \
-	  "$$h" --stored "$$c" "$(SUITE)" "$$one" "$$(git rev-parse --path-format=absolute --git-common-dir)/hooks-test/rendered" $(if $(PRUNE),"$$one/kept") 2> "$$one/said"; s=$$?; if [ "$$s" = 3 ] && [ -z "$(BUNDLE)$(PRUNE)" ]; then s=0; else cat "$$one/said" >&2; fi; [ "$$s" = 2 ] && exit 0; [ "$$s" = 0 ] || [ "$$s" = 3 ] || exit 1; \
+	  : "A PROJECT WITH NO TOOLS OF ITS OWN HOLDS NO RUNNER (S3181): hookrun.sh runs in the world project-suites.sh lays out, as that project's hooks-test runs its suites"; \
+	  if [ -f "$$h" ]; then run() { "$$h" "$$@"; }; else run() { "$(TOOLS_AT)/scripts/gates/project-suites.sh" --hookrun "$$root" "$$@"; }; fi; \
+	  [ -n "$(BUNDLE)" ] || run --suite "$$(git rev-parse --path-format=absolute --git-common-dir)" "$$c" "$(SUITE)" || exit 1; \
+	  run --stored "$$c" "$(SUITE)" "$$one" "$$(git rev-parse --path-format=absolute --git-common-dir)/hooks-test/rendered" $(if $(PRUNE),"$$one/kept") 2> "$$one/said"; s=$$?; if [ "$$s" = 3 ] && [ -z "$(BUNDLE)$(PRUNE)" ]; then s=0; else cat "$$one/said" >&2; fi; [ "$$s" = 2 ] && exit 0; [ "$$s" = 0 ] || [ "$$s" = 3 ] || exit 1; \
 	  o=$(SUITE); o=$${o##*/}; o=$${o#test-}; o=--only=$${o%.sh}; \
 	  if [ -n "$(PRUNE)" ]; then "$$g" messages prune "$$one" "$$r" "$$one/kept" "$$o"; \
 	  elif [ -n "$(BUNDLE)" ]; then "$$g" messages owed "$$one" "$$r" /tmp/karo-check/guard-messages "$$root" "$$o"; \

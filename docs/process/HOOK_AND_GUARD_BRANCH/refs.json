@@ -78,6 +78,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
@@ -178,6 +182,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/make/trees.mk",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -264,6 +272,7 @@
     "scripts/hooks/lib/tool-running.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
+    "scripts/make/hooks.mk",
     "scripts/make/trees.mk",
     "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
@@ -381,6 +390,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2946"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3181"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -524,6 +537,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "tests/hooks/test-project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S1974"
     },
     {
@@ -573,6 +590,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2946"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3181"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -955,6 +976,10 @@
     {
       "file": "scripts/land-tooling.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/make/trees.mk",

@@ -59,7 +59,22 @@ printf 'TOOLS_AT := %s\ninclude $(TOOLS_AT)/Makefile\n' "$TOOLS" > "$P/Makefile"
 OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory hooks-test 2>&1); RC=$?
 [ "$RC" = 0 ] && seen OUT -q "1 of 1 of this project's guard suites green" && ok "the recipe hands the run on" || no "the recipe did not run the project's suite" "(rc=$RC) $OUT"
 
-echo "4. a project with no suite of its own"
+echo "4. make guard-messages SUITE= renders and judges a project's suite, the tools' runner laid beside it"
+# the suite fires a guard of the tools' through its link in the world, so the message is the guard's own
+cat > "$P/tests/hooks/test-no-branch-hooks.sh" <<'EOS'
+#!/usr/bin/env bash
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+printf '{"tool_name":"Bash","tool_input":{"command":"git checkout -b planted"},"cwd":"%s"}' "$HERE" | "$HERE/no-branch-hooks.sh" pretool >/dev/null 2>&1
+[ "$?" = 2 ] || { echo "the guard refused nothing"; exit 1; }
+EOS
+chmod +x "$P/tests/hooks/test-no-branch-hooks.sh"
+OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory guard-messages SUITE=no-branch-hooks 2>&1); RC=$?
+[ "$RC" = 0 ] && seen OUT -q "test-no-branch-hooks.sh green" && seen OUT -q "GUARD MESSAGE" && ok "its wording is rendered and judged" || no "the project's wordings were not judged" "(rc=$RC) $OUT"
+store=$("$TOOLS/scripts/hooks/karo-guard.sh" messages store "$P" 2>/dev/null)
+[ -s "$store/no-branch-hooks.sh.jsonl" ] && ok "the rendering is in the project tree's store" || no "no rendering was stored" "at $store"
+rm "$P/tests/hooks/test-no-branch-hooks.sh"
+
+echo "5. a project with no suite of its own"
 rm -rf "$P/tests"
 run
 [ "$RC" = 0 ] && seen OUT -q "no guard suite of its own" && ok "passes, saying so" || no "a project with no suite was not passed" "(rc=$RC) $OUT"
