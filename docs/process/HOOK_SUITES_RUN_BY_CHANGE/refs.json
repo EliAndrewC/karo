@@ -42,6 +42,14 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
       "file": "rust/guard/src/suite_tools/trace.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
@@ -122,6 +130,8 @@
     "rust/guard/src/suite_tools/deps/own.rs",
     "rust/guard/src/suite_tools/deps/own/readers.rs",
     "rust/guard/src/suite_tools/deps/own/tests.rs",
+    "rust/guard/src/suite_tools/deps/own/tree_root.rs",
+    "rust/guard/src/suite_tools/deps/own/tree_root/tests.rs",
     "rust/guard/src/suite_tools/deps/tests.rs",
     "rust/guard/src/suite_tools/trace.rs",
     "rust/guard/src/suite_tools/trace/tests.rs",
@@ -136,10 +146,6 @@
     "tests/hooks/test-parts.3.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "docs/process/process-decisions/part-6.md"
-    },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "scripts/hooks"
@@ -178,47 +184,11 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "383 T28"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "451 T20"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "451 T21"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "451 T281"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "451 T304"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "461 T182"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "464 T74"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "464 T79"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "467 T38"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "467 T49"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "468 T203"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -227,10 +197,6 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "473 T03"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "477 T84"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -246,27 +212,7 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "499 T04"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "501 T60"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "516 T82"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "522 T66"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "523 T57"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "523 T76"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -278,7 +224,99 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T01"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T02"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "docs/process/process-decisions/part-6.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "383 T28"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "451 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "451 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "451 T281"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "461 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "464 T74"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "464 T79"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "467 T49"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "468 T203"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "477 T84"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "477 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "499 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "501 T60"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "516 T82"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "522 T66"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "523 T57"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
+      "name": "523 T76"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -318,7 +356,1347 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T01"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/gate/crates/plan/src/plan/template.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/plan/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_stop_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/by_hand/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/no_poll_hooks/on_main.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/complaint/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/day.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/reword/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/reword/text.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/reword/text/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/miss/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/main_wait.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/held.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/measure_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/builder_brief_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/coordinator_hooks/takes.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/foreground_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/foreground_hooks/filing.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/foreground_hooks/filing/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/review_round_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/review_round_hooks/caps.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/review_round_hooks/snapshot.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/review_round_hooks/transcript.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/review_round_hooks/unheld.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/session/src/guards/workflow_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/base/src/escape.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/base/src/kept_tree.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/base/src/light_builds.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/base/src/untracked.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/queues.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/planhold.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/reply.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/store.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/agents.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/buckets.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/held_git/src/state.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/held_git/src/state/commands.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/held_git/src/state/diff.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/listed_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/protocol.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/hooks/src/worked.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_log.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_log/built.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_log/promotion.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_log/write.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/agent.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/heartbeat.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/holds_tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/reading.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/stop_tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/missed.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/owed_due/mend.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/category.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/designated.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/first.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/named.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/reviewer.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/run.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/quiet_job.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/quiet_job/untold.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/stop_pass.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane/src/wait_for.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/agent.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/builds_outside.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/context.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/ref_names.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/lane_facts/src/wait_cond.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/kept_build.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/listed.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/session.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/testkit/knobs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/tool.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/os/src/work_base.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/paths/src/coordinator.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/paths/src/guard_files.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/project/src/listed.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/project/src/testkit.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/branches.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/called_out.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/facts.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/lasting.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/light.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/memo.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/departure.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/designated.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/early.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/forms.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/goal.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/held.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/kept.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/place.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/repaired.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/run.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/sweep.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/unpromoted.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/repairs/alone.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/staging_start.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/task_index.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/tool_wait.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/handout/idle/outside.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/handout/idle/stopped.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/queue/src/testkit.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features/numbered.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features/shape.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features/task_turned.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features/tasks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/features/work_type.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/ledger.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/records/src/procedure.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/text/src/builder_pool.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/text/src/layout.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/text/src/names.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/text/src/spelled.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/tree_walk/src/tree.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/tree_walk/src/tree/class.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/tree_walk/src/tree/names.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/tree_walk/src/tree/program/commands/names.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/shared/tree_walk/src/tree/written.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/descent.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/made.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/main_push.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/tiers.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/claims.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/clones.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/audit.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/container/install-chromium.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/container/install-onnxruntime.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/container/setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/any-tree.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/any-tree.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/rust-compiles.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/gates/work-range.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/git-hooks/post-checkout"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/karo-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/karo-hook"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/branches.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/build-folder.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/engines.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/tool-command.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/tool-refresh.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/tool-running.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/builders.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/gate.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/gm.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/hooks-test.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/hooks.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/lane.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/measure.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/plans.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/process.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/queue.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/rust.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/switches.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/tasks.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/tiers.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/make/upkeep.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/guard-cases.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/guard-shim.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/karo-gate-fakes.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/makefile.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/sync-with-main-cases.land.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/sync-with-main-cases.sync.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-builder-stop-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-checks-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-clone-sync-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-event-log-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-gate-write-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-guard-log.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.1.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.10.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.11.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.13.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.15.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.17.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.20.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.22.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.24.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.4.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.5.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.6.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.7.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-gate.9.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-karo-hook.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-ledger-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-main-tree-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-project-tools.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-review-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-stall-watchdog-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
+      "name": "tests/hooks/test-state-sync.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/replay.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "scripts/gates"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "scripts/hooks/lib"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "S3317"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/results.md",
+      "name": "535 T01"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t03-kept/count.sh",
@@ -448,6 +1826,26 @@
     },
     {
       "file": "rust/guard/src/suite_tools/deps/own/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tree_root/tests.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {

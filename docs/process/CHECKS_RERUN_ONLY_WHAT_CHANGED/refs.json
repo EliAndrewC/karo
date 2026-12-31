@@ -142,7 +142,7 @@
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
-    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
@@ -1068,7 +1068,7 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     },
     {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
     },
     {

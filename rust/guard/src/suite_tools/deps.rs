@@ -277,9 +277,14 @@ impl Tree {
 
     // Every shared helper reachable from `seeds`, through helpers: a dependency reached only through another helper still counts.
     fn closure(&self, seeds: Vec<String>) -> BTreeSet<String> {
+        self.closure_past(seeds, &|_| false)
+    }
+
+    // The same, no helper that `skipped` takes followed or held.
+    fn closure_past(&self, seeds: Vec<String>, skipped: &dyn Fn(&str) -> bool) -> BTreeSet<String> {
         let (mut seen, mut stack) = (BTreeSet::new(), seeds);
         while let Some(name) = stack.pop() {
-            if seen.insert(name.clone()) {
+            if !skipped(&name) && seen.insert(name.clone()) {
                 let refs = once(&self.refs, &name, || {
                     self.refs(&name, &self.code(&name)).into()
                 });
@@ -369,29 +374,63 @@ impl Tree {
             .or_else(|| name.contains('/').then(|| self.root.join(name)))
     }
 
-    // The repository-relative paths of the shell sources `guard`'s key holds in `make hooks-test`: its own derivation's and each of its
-    // shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart - the correctness tier selects a suite whose key's shell
-    // sources a delta changed, so a suite it leaves unrun moved its key by Rust alone.
-    pub(super) fn key_paths(&self, guard: &str) -> Vec<String> {
-        self.key_names(guard)
+    // The repository-relative paths of the shell sources that choose `guard`'s suite at the correctness tier: those its key holds in `make
+    // hooks-test`, its own derivation's and each of its shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart, as
+    // `pick_deps` reads them.
+    pub(super) fn pick_paths(&self, guard: &str) -> Vec<String> {
+        self.names_by(guard, &|g| self.pick_deps(g))
             .iter()
             .filter_map(|n| self.path_of(n))
             .map(|p| self.rel(&p))
             .collect()
     }
 
-    // The names those paths are found by.
+    // `deps_for` as the tier reads it: the Makefile and what is reached through it alone left out where the suite cannot read the tree's
+    // own, and the files it names by the tree's root put in. What it reads is asked of the files of `tests/hooks/` it runs, reached through
+    // such files alone: a helper that only a script names is not run by the suite, and the harness reads the root for itself.
+    fn pick_deps(&self, guard: &str) -> Vec<String> {
+        let suite = suite_of(guard);
+        if guard == HELD_WHOLE_TREE || self.globs_tree(guard) || self.globs_tree(&suite) {
+            return self.deps_for(guard);
+        }
+        let seeds = || vec![guard.to_owned(), suite.clone()];
+        let in_tests = |n: &str| self.paths.get(n).is_some_and(|p| p.starts_with(&self.here));
+        // a guard's name there is a link to the harness's shim
+        let harness = |n: &str| {
+            let at = self.paths.get(n).and_then(|p| p.canonicalize().ok());
+            at.is_some_and(|p| own::HARNESS.iter().any(|h| p.ends_with(h)))
+        };
+        let ran = self.closure_past(seeds(), &|n| !in_tests(n) || harness(n));
+        let codes: Vec<Rc<str>> = ran.iter().map(|n| self.code(n)).collect();
+        let codes: Vec<&str> = codes.iter().map(AsRef::as_ref).collect();
+        let (makefile, named) = own::tree_root::reads(&codes);
+        let folder = |p: &String| p.starts_with("scripts") && self.root.join(p).is_dir();
+        let held = makefile || named.iter().any(folder);
+        let make = |n: &str| !held && (n == "Makefile" || n.ends_with(".mk"));
+        let mut names = self.closure_past(seeds(), &make);
+        names.extend(self.real_reads(&names));
+        let indexed = |p: &String| self.index.iter().any(|(_, at)| *at == self.root.join(p));
+        let is_file = |p: &String| p.contains('/') && self.root.join(p).is_file();
+        names.extend(named.into_iter().filter(|p| is_file(p) && !indexed(p)));
+        names.into_iter().collect()
+    }
+
+    // The names `guard`'s key is made of, its shards' among them.
     fn key_names(&self, guard: &str) -> BTreeSet<String> {
+        self.names_by(guard, &|g| self.deps_for(g))
+    }
+
+    // What `deps` says of `guard` and of each shard of its suite.
+    fn names_by(&self, guard: &str, deps: &dyn Fn(&str) -> Vec<String>) -> BTreeSet<String> {
         let (stem, suite) = (own::stem(guard), suite_of(guard));
-        let shards: Vec<&str> = self
+        let shards = self
             .index
             .iter()
             .map(|(n, _)| n.as_str())
-            .filter(|n| *n != suite && own::suite_of(n, stem))
-            .collect();
-        let mut names: BTreeSet<String> = self.deps_for(guard).into_iter().collect();
+            .filter(|n| *n != suite && own::suite_of(n, stem));
+        let mut names: BTreeSet<String> = deps(guard).into_iter().collect();
         for shard in shards {
-            names.extend(self.deps_for(shard));
+            names.extend(deps(shard));
         }
         names
     }

@@ -14,9 +14,11 @@
 //   files name it;
 // - a module of a shared crate its Rust module's code reads directly (`crate::m`, `karo_<piece>::m`; `own/readers.rs`);
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
-// - a shell source the suite's key holds (`Tree::key_paths`): a helper reached only through another helper, and every `scripts/` file
+// - a shell source the suite's key holds (`Tree::pick_paths`): a helper reached only through another helper, and every `scripts/` file
 //   and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures. The tier writes the hooks stamp only where no
-//   suite whose key moved went unrun, so a suite left out here on a shell edit would cost it the stamp.
+//   suite whose key moved went unrun, so a suite left out here on a shell edit would cost it the stamp. The Makefile, and what is reached
+//   through it alone, count only for a suite that can read this tree's own (`own/tree_root.rs`): that costs the stamp on such an edit;
+// - a file of the tree that its suite names by the tree's root (`own/tree_root.rs`).
 //
 // The launcher that nearly every suite names, `karo-gate.sh`, selects only its own suite (and `sync-with-main.sh`'s, as any `scripts/`
 // file does): at this tier the Rust behind a launcher is checked by the crates' own tests, and every suite runs at the develop-to-main
@@ -30,7 +32,7 @@ use karo_hooks::protocol::Reply;
 use karo_paths::guard_files::module_dirs;
 
 // The harness every suite runs under: a change to it selects every suite.
-const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
+pub(super) const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
 // Where a hook, its suite and its helpers live.
 const HOOK_DIRS: [&str; 2] = ["scripts/", "tests/hooks/"];
 
@@ -139,7 +141,7 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
                 || {
                     // a shell source its key holds - a helper reached through another, a scripts/ file the held suite copies - so a
                     // suite the tier leaves unrun moved its key by Rust alone
-                    let held = tree.key_paths(g);
+                    let held = tree.pick_paths(g);
                     changed.iter().any(|p| held.contains(p))
                 }
                 || readers::read_by(root, &module_entries(root, g), &shared)
@@ -177,6 +179,7 @@ pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
 }
 
 mod readers;
+pub(super) mod tree_root;
 
 #[cfg(test)]
 mod tests;

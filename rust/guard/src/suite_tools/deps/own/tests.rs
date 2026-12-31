@@ -292,3 +292,48 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         assert!(ask(&root, &[stranger]).is_empty(), "{stranger}");
     }
 }
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+#[test]
+fn a_makefile_piece_selects_the_suites_that_can_read_the_trees_own() {
+    let root = tree("makefile");
+    for (file, text) in [
+        ("Makefile", "include $(MAKE_PARTS)gate.mk\n"),
+        ("scripts/make/gate.mk", "gate:\n\t@scripts/gates/recipe-helper.sh\n"),
+        ("scripts/gates/recipe-helper.sh", "echo\n"),
+        // one writes a Makefile of its own, one is brought to the name by a library it runs under, and two read the tree's
+        ("tests/hooks/test-pool-idle-hooks.sh", "printf x > \"$T/Makefile\"\n"),
+        ("tests/hooks/test-gate-hooks.sh", ". \"$HERE/../../scripts/hooks/lib/copies.sh\"\n"),
+        (".settings/names.toml", "x\n"),
+        // the harness hands the root on for itself, not for the suite that names it
+        ("tests/hooks/hookrun.sh", "ROOT=\"$HERE/../..\"\nsaid \"$ROOT\" # x\n"),
+        ("tests/hooks/guard-shim.sh", "tree=${here%/tests/hooks}\ncd \"$tree\"\n"),
+        // nor is a helper of the suites run by one that a script alone brings to it
+        ("tests/hooks/sweep.sh", "bash \"$HERE/$1\"\n"),
+        ("scripts/hooks/lib/copies.sh", ". hookrun.sh sweep.sh; COPIED=(scripts Makefile)\n"),
+        // check-5108's project-tools.sh: a folder of scripts copied whole
+        ("tests/hooks/test-parts.1.sh", "cp -r \"$HERE/../../scripts/hooks\" \"$T/\"; echo > \"$T/Makefile\"\n"),
+        ("tests/hooks/test-entry-gate.sh", "make -f \"$HERE/../../Makefile\" gate\n"),
+        ("tests/hooks/test-karo-gate.1.sh", "echo > Makefile\n"),
+        ("tests/hooks/test-karo-gate.2.sh", "ROOT=\"$(cd \"$HERE/../..\" && pwd)\"\ncat \"$ROOT/.settings/names.toml\"; make -C \"$ROOT\" gate # Makefile\necho > \"$T/Makefile\"\n"),
+    ] {
+        put(&root, file, text);
+    }
+    // each guard's own name there is a link to the shim, which takes the root for itself
+    std::os::unix::fs::symlink("guard-shim.sh", root.join("tests/hooks/pool-idle-hooks.sh"))
+        .unwrap();
+    let readers = ["entry-gate.sh", "karo-gate.sh", "parts.sh"];
+    assert_eq!(ask(&root, &["Makefile"]), readers);
+    assert_eq!(ask(&root, &["scripts/make/gate.mk"]), readers);
+    // what a recipe alone names is reached through the Makefile alone
+    assert_eq!(ask(&root, &["scripts/gates/recipe-helper.sh"]), readers);
+    // a file its suite names by the root
+    assert_eq!(ask(&root, &[".settings/names.toml"]), ["karo-gate.sh"]);
+    // the library that names it is still its reader's own source, and validation's key still holds the Makefile
+    assert_eq!(
+        ask(&root, &["scripts/hooks/lib/copies.sh"]),
+        ["gate-hooks.sh"]
+    );
+    let held = Tree::at(&root).deps_for("gate-hooks.sh");
+    assert!(held.iter().any(|n| n == "gate.mk"));
+}

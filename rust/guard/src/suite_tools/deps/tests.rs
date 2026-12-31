@@ -253,7 +253,7 @@ fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() 
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
-fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
+fn a_guards_pick_paths_are_its_shell_sources_and_its_shards() {
     // the correctness tier selects a suite whose key's shell sources changed
     let root = tree("paths");
     put(
@@ -264,7 +264,7 @@ fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
     put(&root, "tests/hooks/test-split.2.sh", "echo\n");
     put(&root, "scripts/hooks/split.sh", "echo\n");
     let t = Tree::at(&root);
-    let paths = t.key_paths("split.sh");
+    let paths = t.pick_paths("split.sh");
     for p in [
         "scripts/hooks/split.sh",
         "tests/hooks/test-split.1.sh",
@@ -276,7 +276,7 @@ fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
     }
     assert!(!paths.iter().any(|q| q.starts_with("rust/")));
     assert!(t
-        .key_paths("a-hooks.sh")
+        .pick_paths("a-hooks.sh")
         .iter()
         .any(|q| q == "scripts/hooks/lib/guardlog.sh"));
 }
@@ -305,7 +305,7 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
     let a = t.deps_for("a-hooks.sh");
     assert!(names(&a, ".claude/workflows/w.js") && !names(&a, "docs/said.md"));
     assert!(t
-        .key_paths("sync-with-main.sh")
+        .pick_paths("sync-with-main.sh")
         .iter()
         .any(|p| p == ".tooling/affects.json"));
     let changed = strings(&[".tooling/affects.json"]);
