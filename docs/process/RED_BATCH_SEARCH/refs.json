@@ -534,6 +534,10 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "name": "specs/closed/features/533-red-promotion-fixed-whole/whole.py"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
