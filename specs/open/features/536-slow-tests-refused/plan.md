@@ -4,6 +4,8 @@
 
 **Estimate**: about 1 point of the week (GUESS; the sum is at the end)
 
+**Price**: 1 to 1.5 points, told 2026-12-31T19:01Z (a GUESS; the sum is at the end)
+
 ## Summary
 
 Five tasks, one after another, each of use by itself. S1638 names a slow new test after a green run of its crate, and refuses one from 500 ms at
