@@ -5,7 +5,7 @@ shared = "/host-l7r-repo"
 # The project that holds the tools themselves; it is always worked.
 factory = "karo"
 # The one other project worked beside it, by the name of its row; empty for none. Changed by hand.
-other = "karo-sample"
+other = ""
 
 [projects.karo]
 path = "/karo"
