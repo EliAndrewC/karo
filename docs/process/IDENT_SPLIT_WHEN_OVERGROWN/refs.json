@@ -91,10 +91,6 @@
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
       "name": "docs/process/placement-checklist.md"
     },
     {
@@ -104,10 +100,6 @@
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
-    },
-    {
-      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
-      "name": "S1371"
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/looks.jsonl",

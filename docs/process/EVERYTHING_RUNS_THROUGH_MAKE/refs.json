@@ -369,55 +369,7 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "scripts/make"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "tests/hooks"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "tests/hooks/test-make-only-hooks.sh"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S1324"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S1341"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S1977"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2159"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2161"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2371"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2429"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2703"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "S2726"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",

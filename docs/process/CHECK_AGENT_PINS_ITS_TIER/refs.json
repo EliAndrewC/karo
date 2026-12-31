@@ -414,10 +414,6 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": ".claude/agents"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": ".settings/agent-models.json"
     },
     {
@@ -442,31 +438,11 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2591"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2596"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2606"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2610"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2614"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2630"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2635"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -482,35 +458,11 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2653"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2778"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2782"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2860"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2863"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2864"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2879"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2887"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",

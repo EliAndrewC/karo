@@ -126,10 +126,6 @@
       "name": "scripts/gates/meets-staging.sh"
     },
     {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
-      "name": "S2034"
-    },
-    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
       "name": "scripts/gates/meets-staging.sh"
     },

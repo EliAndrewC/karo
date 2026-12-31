@@ -164,10 +164,6 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/task_readers.rs"
     },
     {
@@ -200,23 +196,7 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
-      "name": "S1183"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
-      "name": "S1935"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
-      "name": "S2290"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "498 T13"
-    },
-    {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
-      "name": "498 T14"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/replay.py",

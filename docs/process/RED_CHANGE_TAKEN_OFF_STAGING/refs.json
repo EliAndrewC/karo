@@ -228,10 +228,6 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "rust/gate/crates/land_carry/src/eject_revert.rs"
     },
     {
@@ -269,30 +265,6 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S1245"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S1252"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S1964"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S2053"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S2327"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "S2342"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",

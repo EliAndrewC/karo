@@ -130,22 +130,6 @@
       "name": "scripts/statusline-segment"
     },
     {
-      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
-      "name": "S1248"
-    },
-    {
-      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
-      "name": "S1930"
-    },
-    {
-      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
-      "name": "S2839"
-    },
-    {
-      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
-      "name": "S2848"
-    },
-    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
       "name": "S850"
     },

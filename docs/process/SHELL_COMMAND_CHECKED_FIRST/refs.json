@@ -332,22 +332,6 @@
       "name": "rust/guard/shared/text/src/shape/tests"
     },
     {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "S1047"
-    },
-    {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "S1414"
-    },
-    {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "S2007"
-    },
-    {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "S2043"
-    },
-    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/results.md",
       "name": "S1047"
     },

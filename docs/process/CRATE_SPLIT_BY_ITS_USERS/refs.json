@@ -322,10 +322,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "rust/gate/crates/lane"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "rust/gate/src/tests.rs"
     },
     {
@@ -335,14 +331,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "S2237"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "S2363"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-17/477-t740-measure-split-rss/results.md",

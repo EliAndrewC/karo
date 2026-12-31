@@ -164,67 +164,11 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": ".tooling/logs/setting-trials.jsonl"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": ".tooling/templates"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/CLAUDE.md"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/instructions"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/process/process-idents/part-1.md"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/process/question-lists"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/settings"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "rust/gate/crates/trials"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "specs/open/standalone-tasks/measurements"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "S1901"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "S2187"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "S2195"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "503 T69"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "503 T74"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",

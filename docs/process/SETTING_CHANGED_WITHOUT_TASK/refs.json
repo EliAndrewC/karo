@@ -613,10 +613,6 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "docs/process/question-lists/task-handling.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs"
     },
     {
@@ -673,14 +669,6 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "S1686"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "S2265"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2518"
     },
     {
@@ -689,23 +677,11 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "S2655"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "S2662"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2673"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2891"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "S2892"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -718,14 +694,6 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "470 T118"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "503 T70"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
-      "name": "530 T26"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t10-first-sheets/results.md",

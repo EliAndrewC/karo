@@ -227,22 +227,6 @@
       "name": "tests/hooks/test-review-round-hooks.sh"
     },
     {
-      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "S1430"
-    },
-    {
-      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "S1465"
-    },
-    {
-      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "S1467"
-    },
-    {
-      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "S2086"
-    },
-    {
       "file": "docs/process/STALE_TERMS_SEARCHED/measurements/looks.jsonl",
       "name": "S1430"
     },

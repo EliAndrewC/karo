@@ -176,22 +176,6 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": ".tooling/logs/measurement-ruled-out.jsonl"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "docs/process/measurement"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "docs/process/measurement.md"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "rust/gate/crates"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/measurement_doc.rs"
     },
     {
@@ -205,26 +189,6 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "S72"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "S2018"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "S2300"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "S2706"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",

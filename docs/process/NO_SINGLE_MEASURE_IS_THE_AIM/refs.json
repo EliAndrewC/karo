@@ -122,19 +122,11 @@
     },
     {
       "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/ident.json",
-      "name": "docs/process/audits"
-    },
-    {
-      "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/ident.json",
       "name": "docs/process/audits/setting-trials.md"
     },
     {
       "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/ident.json",
       "name": "docs/process/question-lists/measurements.md"
-    },
-    {
-      "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/ident.json",
-      "name": "S2622"
     },
     {
       "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/measurements/looks.jsonl",

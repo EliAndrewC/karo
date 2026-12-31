@@ -510,10 +510,6 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/heal.rs"
     },
     {
@@ -686,30 +682,6 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "tests/hooks/test-karo-gate.21.sh"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "S1203"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "S1283"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "S1749"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "S2068"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "S2903"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "451 T408"
     },
     {
@@ -759,14 +731,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "501 T97"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "502 T61"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "519 T39"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",

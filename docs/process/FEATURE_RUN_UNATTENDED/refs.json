@@ -93,10 +93,6 @@
       "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
     },
     {
-      "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",
-      "name": "S1228"
-    },
-    {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/measurements/looks.jsonl",
       "name": "S1228"
     },

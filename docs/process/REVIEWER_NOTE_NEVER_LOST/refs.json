@@ -282,18 +282,6 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "docs/process/coverage.jsonl"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "docs/process/question-lists"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
     },
     {
@@ -311,42 +299,6 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/coverage/tests.rs"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S1197"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S2171"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T09"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T14"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T16"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T17"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T22"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T23"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "530 T24"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",

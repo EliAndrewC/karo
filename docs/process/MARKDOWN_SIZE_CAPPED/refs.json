@@ -296,14 +296,6 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/sizes.py"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "rust/gate/crates/checks/src/checks/md_size.rs"
     },
     {
@@ -381,22 +373,6 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "rust/guard/shared/records/src/ledger/folder/tests.rs"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "S1237"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "S1266"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "S2001"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "S2312"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",

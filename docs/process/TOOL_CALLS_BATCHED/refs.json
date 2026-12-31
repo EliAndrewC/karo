@@ -283,27 +283,7 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "scripts/hooks/karo-hook"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "tests/hooks/test-wake-calls-hooks.sh"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S139"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S1294"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S1306"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S1307"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",

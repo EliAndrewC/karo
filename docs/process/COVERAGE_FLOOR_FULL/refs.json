@@ -853,30 +853,6 @@
       "name": "tests/hooks/test-builder-brief-hooks.sh"
     },
     {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S1059"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S1187"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S2354"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S2458"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S2700"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "S2734"
-    },
-    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },

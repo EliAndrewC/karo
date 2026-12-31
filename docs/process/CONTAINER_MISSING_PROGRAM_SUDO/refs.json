@@ -71,14 +71,6 @@
       "name": "scripts/container/setup-dev-env.sh"
     },
     {
-      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/ident.json",
-      "name": "S1321"
-    },
-    {
-      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/ident.json",
-      "name": "S1531"
-    },
-    {
       "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/measurements/looks.jsonl",
       "name": "S1321"
     },

@@ -531,18 +531,6 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": ".tooling/logs/review-ledger"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "docs/generated/make-targets.html"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "rust/gate"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs"
     },
     {
@@ -551,19 +539,11 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "rust/guard/shared/os/src/bounded.rs"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "scripts/gates/last-run"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -591,55 +571,11 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S1974"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2833"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2834"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2838"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2839"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2841"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2842"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2843"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2844"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2856"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2861"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2867"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S2946"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -660,18 +596,6 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3198"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "532 T33"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "532 T39"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "532 T40"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",

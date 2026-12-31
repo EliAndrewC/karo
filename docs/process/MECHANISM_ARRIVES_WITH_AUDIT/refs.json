@@ -310,10 +310,6 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "docs/process/audits"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
     {
@@ -347,10 +343,6 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "S2255"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",

@@ -469,14 +469,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "docs/process/audits/plan-index-stamp.md"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "rust/Cargo.lock"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "rust/Cargo.toml"
     },
     {
@@ -505,10 +497,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S1572"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S1867"
     },
     {
@@ -517,39 +505,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S1947"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2033"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2045"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2118"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2215"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2216"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2217"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2715"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
-      "name": "S2984"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",

@@ -179,18 +179,6 @@
       "name": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs"
     },
     {
-      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
-      "name": "S2460"
-    },
-    {
-      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
-      "name": "S2465"
-    },
-    {
-      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
-      "name": "S2517"
-    },
-    {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
       "name": "S2197"
     },

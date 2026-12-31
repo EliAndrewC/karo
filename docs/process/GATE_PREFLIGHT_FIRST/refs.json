@@ -619,10 +619,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "docs/process/audits/builder-dependents-tests.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs"
     },
     {
@@ -655,10 +651,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "rust/guard/shared/os/src/tool.rs"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/guard/shared/os/src/tool/tests.rs"
     },
     {
@@ -671,31 +663,7 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "tests/hooks"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "tests/hooks/test-makefile-layout.sh"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S1111"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S1218"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2202"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2225"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2274"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -703,67 +671,7 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2288"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2320"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2366"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2373"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2374"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2391"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2395"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2413"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2821"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2897"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2898"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2900"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2905"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S2912"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S3024"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "525 T03"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",

@@ -38,7 +38,6 @@
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
-    "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/s2484-task-files/results.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -156,35 +155,7 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": ".claude/agents/builder.md"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": ".settings/pace.json"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "docs/instructions"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "scripts/gates/builder-green.sh"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2220"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2232"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2233"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2473"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
@@ -193,10 +164,6 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2543"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S2577"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",

@@ -2293,14 +2293,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/launches.py"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "docs/process/question-lists/types.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/declines.rs"
     },
     {
@@ -2389,10 +2381,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/shared/lane/src/quiet_job.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
@@ -2405,59 +2393,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S954"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1250"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1251"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1419"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1544"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S1844"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1891"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1959"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1993"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S1997"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2047"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2049"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2126"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2199"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2469,59 +2405,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2328"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2441"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2442"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2442a"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2497"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2508"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2555"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2566"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2570"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2685"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2705"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2707"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2751"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S2914"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2550,14 +2438,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3139"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "530 T12"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "531 T02"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",

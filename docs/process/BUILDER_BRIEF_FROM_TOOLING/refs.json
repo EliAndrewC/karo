@@ -741,22 +741,6 @@
       "name": "tests/hooks/test-workflow-hooks.sh"
     },
     {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "S1220"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "S1884"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "S1947"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "S1983"
-    },
-    {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
       "name": "451 T315"
     },

@@ -203,18 +203,6 @@
       "name": "tests/hooks/test-gate-hooks.sh"
     },
     {
-      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
-      "name": "S1333"
-    },
-    {
-      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
-      "name": "S1334"
-    },
-    {
-      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
-      "name": "S1335"
-    },
-    {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/2026-12-25/s1334-subset-before-gate/results.md",
       "name": "S1334"
     },

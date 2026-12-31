@@ -131,10 +131,6 @@
       "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs"
     },
     {
-      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/ident.json",
-      "name": "S2063"
-    },
-    {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/measurements/looks.jsonl",
       "name": "S2063"
     },

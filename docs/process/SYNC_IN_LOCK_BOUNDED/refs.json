@@ -380,10 +380,6 @@
       "name": "scripts/sync-with-main.sh"
     },
     {
-      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
-      "name": "S1233"
-    },
-    {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements.jsonl",
       "name": "494 T45"
     },

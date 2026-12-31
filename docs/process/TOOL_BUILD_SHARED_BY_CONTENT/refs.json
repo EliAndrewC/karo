@@ -307,10 +307,6 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/drive-writes.sh"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/needless.rs"
     },
     {
@@ -339,19 +335,7 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "S1921"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "S2854"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "S2889"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "503 T80"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",

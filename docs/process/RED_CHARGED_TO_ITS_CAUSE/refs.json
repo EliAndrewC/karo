@@ -119,7 +119,6 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
-    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -581,39 +580,7 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S1304"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2079"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2087"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2139"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2318"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "S2460"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "S2612"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "525 T05"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",

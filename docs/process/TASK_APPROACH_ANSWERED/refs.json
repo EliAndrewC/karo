@@ -517,22 +517,6 @@
       "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
     },
     {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "S2170"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "S2969"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "S2974"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "529 T02"
-    },
-    {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
       "name": "specs/closed"
     },

@@ -105,10 +105,6 @@
       "name": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs"
     },
     {
-      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
-      "name": "S1479"
-    },
-    {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/measurements/looks.jsonl",
       "name": "docs/process/hand-edit-checklist.md"
     },

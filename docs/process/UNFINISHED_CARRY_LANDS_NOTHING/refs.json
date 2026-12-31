@@ -691,22 +691,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": ".settings/switches.toml"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s2756-unread-figures/entries.py"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "docs/process/audits"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/land_base/src/unfinished.rs"
     },
     {
@@ -768,58 +752,6 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/land_run/src/tests.rs"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "specs/open/standalone-tasks"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1280"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1433"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1548"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1587"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1879"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1976"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S1982"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S2024"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S2210"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S2527"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S2674"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S2764"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",

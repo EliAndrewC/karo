@@ -236,34 +236,6 @@
       "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
     },
     {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S1466"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2063"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2074"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2075"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2090"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2807"
-    },
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
-      "name": "S2812"
-    },
-    {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
       "name": "S1466"
     },

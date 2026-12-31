@@ -222,10 +222,6 @@
       "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
     },
     {
-      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
-      "name": "S1231"
-    },
-    {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/measurements/looks.jsonl",
       "name": "S1231"
     }

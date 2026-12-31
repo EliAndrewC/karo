@@ -283,14 +283,6 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": ".settings/project/names.toml"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "rust/gate"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/run_plausible.rs"
     },
     {
@@ -327,35 +319,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "scripts/make"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "scripts/make/gate.mk"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "scripts/sync-with-main.sh"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "S1389"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "S1390"
-    },
-    {
-      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "S2825"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements.jsonl",

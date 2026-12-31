@@ -228,22 +228,6 @@
       "name": "tests/hooks/test-builder-confine-hooks.sh"
     },
     {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "S81"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "S154"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "S1464"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "S1779"
-    },
-    {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
       "name": "S81"
     },

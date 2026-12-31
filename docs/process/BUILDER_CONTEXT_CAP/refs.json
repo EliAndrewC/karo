@@ -185,7 +185,6 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/02.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
-    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/looks.jsonl",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
@@ -660,27 +659,7 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S1907"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2536"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S2538"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2546"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2953"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2954"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",

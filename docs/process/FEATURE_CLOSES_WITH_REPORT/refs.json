@@ -440,26 +440,6 @@
       "name": "rust/guard/shared/records/src/features/tests.rs"
     },
     {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "S1181"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "S1343"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "S1626"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "S1685"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "S1814"
-    },
-    {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements.jsonl",
       "name": "462 T555"
     },

@@ -234,18 +234,6 @@
       "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
     },
     {
-      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
-      "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
-      "name": "specs/open"
-    },
-    {
-      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
-      "name": "S2977"
-    },
-    {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
       "name": "docs/process/GATE_PREFLIGHT_FIRST/refs.json"
     },

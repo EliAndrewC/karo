@@ -789,15 +789,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": ".settings/switches.toml"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/replies.py"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "rust/guard"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -837,10 +829,6 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "scripts/hooks/karo-kept.sh"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "scripts/make"
     },
     {
@@ -853,67 +841,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S1296"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S1330"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S1399"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S1760"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S1918"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2055"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2056"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2091"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2099"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2109"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2113"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2114"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2173"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2220"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2340"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2407"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -925,35 +853,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2766"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2791"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2797"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2801"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2810"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "S2811"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S3027"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "491 T56"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/refusals.py",

@@ -121,10 +121,6 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "rust/gate/crates/places/src/lib.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
@@ -134,18 +130,6 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/os/src/arena/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "S1305"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "S1609"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "532 T97"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",

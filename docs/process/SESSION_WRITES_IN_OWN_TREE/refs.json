@@ -299,14 +299,6 @@
       "name": "tests/hooks/test-main-tree-hooks.sh"
     },
     {
-      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
-      "name": "S1412"
-    },
-    {
-      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
-      "name": "S1413"
-    },
-    {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements.jsonl",
       "name": "451 T91"
     },

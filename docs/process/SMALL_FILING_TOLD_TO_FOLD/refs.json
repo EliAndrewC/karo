@@ -105,10 +105,6 @@
       "name": "rust/gate/crates/task_tick/src/tick/late.rs"
     },
     {
-      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
-      "name": "S1878"
-    },
-    {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
     },

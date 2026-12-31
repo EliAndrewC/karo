@@ -264,10 +264,6 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/Cargo.lock"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs"
     },
     {
@@ -297,22 +293,6 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "tests/hooks/test-last-run-hooks.sh"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "S1937"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "S2325"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "S2397"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "S2894"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",

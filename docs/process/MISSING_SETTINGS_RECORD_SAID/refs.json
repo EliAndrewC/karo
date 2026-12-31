@@ -372,15 +372,7 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": ".settings/project"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": ".settings/project/guards.toml"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": ".settings/project/measures.toml"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -400,23 +392,11 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/measure"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/measure/src/measure.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/measure_session"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/task/src/tests.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/trials"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -472,22 +452,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T20"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T21"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T23"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T27"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "532 T62"
     },
     {
@@ -497,10 +461,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "532 T77"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T86"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",

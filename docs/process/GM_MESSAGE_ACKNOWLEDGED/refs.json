@@ -58,10 +58,6 @@
       "name": "tests/hooks/test-wake-calls-hooks.sh"
     },
     {
-      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
-      "name": "S1482"
-    },
-    {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/measurements/looks.jsonl",
       "name": "S1482"
     }

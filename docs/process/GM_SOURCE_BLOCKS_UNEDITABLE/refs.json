@@ -198,18 +198,6 @@
       "name": "rust/guard/tree_rules/src/guards/source_block_hooks.rs"
     },
     {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
-      "name": "S1349"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
-      "name": "S2089"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
-      "name": "S2430"
-    },
-    {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/looks.jsonl",
       "name": "rust/guard"
     },

@@ -154,10 +154,6 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
-      "name": ".settings/switches.toml"
-    },
-    {
-      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs"
     },
     {
@@ -183,14 +179,6 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S1079"
-    },
-    {
-      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
-      "name": "S1687"
-    },
-    {
-      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
-      "name": "S1688"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",

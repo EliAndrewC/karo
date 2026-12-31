@@ -184,7 +184,6 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -504,10 +503,6 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": ".tooling/logs/review-ledger"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/ledger_readers.rs"
     },
     {
@@ -601,38 +596,6 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "tests/hooks/sync-with-main-cases.land.sh"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S139"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S1340"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S1447"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S1676"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S1926"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S2096"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "S2927"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
-      "name": "502 T61"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/count.py",

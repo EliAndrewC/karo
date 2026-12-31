@@ -298,7 +298,6 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-193.md",
     "docs/instructions/builder/common.md",
-    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
@@ -679,10 +678,6 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "S2351"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",

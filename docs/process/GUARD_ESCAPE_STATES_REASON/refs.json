@@ -395,10 +395,6 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
     },
     {
@@ -424,18 +420,6 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "S1353"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "S2025"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "S2072"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",

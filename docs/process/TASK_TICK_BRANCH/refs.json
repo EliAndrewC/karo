@@ -827,63 +827,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "specs/open/standalone-tasks"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S945"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S962"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1053"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S1220"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1284"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1285"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1502"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1626"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1672"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1765"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S1892"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S2276"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -892,10 +840,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "477 T539"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "486 T13"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -919,10 +863,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "503 T72"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "524 T66"
     },
     {
@@ -932,14 +872,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "527 T09"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "529 T01"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "529 T03"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",

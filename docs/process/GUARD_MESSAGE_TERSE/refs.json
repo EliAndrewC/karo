@@ -455,27 +455,11 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "tests/hooks/test-guard-log.sh"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-ledger-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S137"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S140"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S1462"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -487,15 +471,7 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S1988"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S2462"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S2981"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",

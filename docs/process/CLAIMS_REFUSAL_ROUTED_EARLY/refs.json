@@ -254,14 +254,6 @@
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs"
     },
     {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "S2187"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "503 T71"
-    },
-    {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/looks.jsonl",
       "name": "S2187"
     },

@@ -182,10 +182,6 @@
       "name": "scripts/git-hooks/post-checkout"
     },
     {
-      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
-      "name": "S1981"
-    },
-    {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/results.md",
       "name": "S1981"
     },

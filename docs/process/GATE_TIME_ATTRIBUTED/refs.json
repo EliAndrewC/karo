@@ -435,14 +435,6 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": ".claude/workflows/close-out.js"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "docs/process/audits/citation-trials"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/core/src/measure/time_kind.rs"
     },
     {
@@ -483,47 +475,11 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S1259"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1274"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S1452"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2204"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2285"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2286"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2293"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2403"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2893"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2915"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "S2940"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",

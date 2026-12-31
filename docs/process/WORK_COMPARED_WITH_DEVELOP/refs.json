@@ -396,10 +396,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "rust/gate"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/gate/crates/checks/src/checks/main_refs.rs"
     },
     {
@@ -420,14 +416,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "rust/guard/guide"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/guard/shared/os/src/work_base.rs"
     },
     {
@@ -440,67 +428,7 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S162"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S1163"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1774"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1776"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1946"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1948"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S1987"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2048"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2147"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2148"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2158"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2226"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2258"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2642"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S2658"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "527 T65"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",

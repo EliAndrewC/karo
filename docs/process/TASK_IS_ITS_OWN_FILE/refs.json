@@ -789,103 +789,11 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "specs/open"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "specs/open/standalone-tasks"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1486"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1536"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1850"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1902"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1950"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1997"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2014"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2088"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2094"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2100"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2111"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2451"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2638"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2665"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2681"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2689"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2739"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2816"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2903"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2904"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S2906"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S3103"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",

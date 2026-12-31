@@ -196,10 +196,6 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
-      "name": ".tooling/logs/review-ledger"
-    },
-    {
-      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter.rs"
     },
     {
@@ -216,15 +212,7 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
-      "name": "S2668"
-    },
-    {
-      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
       "name": "S3125"
-    },
-    {
-      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
-      "name": "530 T25"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/2026-12-28/s2646-spec-rounds/results.md",
