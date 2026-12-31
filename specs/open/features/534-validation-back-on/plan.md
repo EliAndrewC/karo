@@ -2,6 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-30
 
+**Price**: 4 to 7 points, told 2026-12-31T03:18:37Z
 **Estimate**: 1 to 2 points of the week up to the stop, 4 to 7 for the whole (GUESS; how it was reached is at the end)
 
 ## Summary
@@ -53,6 +54,9 @@ Validation stays off by the hold of 2026-12-22 (`make lane-hold`; the setting `v
 What it finds is recorded and not mended. A red ends no leg. Its fixes stay in that tree, and the talk decides on them.
 
 ## Tasks
+
+**Mended.** caching-checklist: already covered, by question 3 of docs/process/question-lists/speed-ups.md, which asks of any slow step whether a
+proper cache would make it fast (the GM's ask of 2026-12-30, landed the same day); every speed-up task is given it.
 
 | task | requirements | what will be seen when it is done | after |
 |---|---|---|---|
