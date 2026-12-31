@@ -1,0 +1,15 @@
+{
+  "summary": "About once a day a program and cheap agents read what our work took against what it should have taken",
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {"kind": "looks", "task": "F537.T04", "rule": "checklist_read_cheaply", "past_cases": "caught 1 of 1, stopped 0 of 3", "figures": {"works": {"by_hand": "the look's reader: of the last ten lines that process-review answered in real runs, WRONG ones first, those whose own line on the run's page shows the answer to be false; 0 of 5 on the made page of 2026-12-31, above 2 is a miss (GUESS); no run yet is unjudged", "no_command": "whether an answer is right takes a reader", "clock": false}, "unbroken": {"by_hand": "the look's reader: the tokens of every kind that the agents of the last run spent, in millions, as the run's page adds them up; 1.4 for one reading of each kind on 2026-12-31, above 5 is a miss; no run yet is unjudged", "no_command": "the program that adds them up comes with F537.T01", "clock": false}, "used": {"by_hand": "the look's reader: runs since F537.T05 landed whose page has an answer to every question of a checklist; 0 on 2026-12-31, below 1 two days after that landing is a miss; before it, unjudged", "no_command": "the pages that hold the answers come with F537.T01", "clock": false}}},
+    {"kind": "event", "case": "over half of the last ten tasks that the runs filed did not lower their figure"}
+  ],
+  "enforcement": [
+    {"kind": "checklist", "what": "docs/process/question-lists/review-tasks.md and docs/process/question-lists/review-promotion.md, answered by the agent process-review; what it calls wrong is judged by the agent process-review-cause"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "both agents run on a page with a known fault, by the commands in a run's commands.txt, recorded under measurements/results/"}
+  ]
+}

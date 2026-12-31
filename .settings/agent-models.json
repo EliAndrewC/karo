@@ -167,6 +167,22 @@
     "when": "",
     "where": ""
   },
+  "process-review": {
+    "model": "sonnet",
+    "effort": "low",
+    "why": "the GM, 2026-12-31: 'a pretty low-effort sonnet task when everything is good'; F537.T05 reads its first real run",
+    "tried": "no",
+    "when": "",
+    "where": ""
+  },
+  "process-review-cause": {
+    "model": "opus",
+    "effort": "low",
+    "why": "the GM, 2026-12-31: what looks wrong 'might trigger like a separate low-effort opus'; F537.T05 reads its first real run",
+    "tried": "no",
+    "when": "",
+    "where": ""
+  },
   "question-miss": {
     "model": "opus",
     "effort": "low",

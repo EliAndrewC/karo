@@ -1,0 +1,2 @@
+- What the two agents answer on one page with a known fault in it: the lines that name the fault, the sound lines called wrong, the minutes and the tokens, by the commands in a run's commands.txt.
+- The bounds: a page made by hand shows whether the fault is seen, not how many real faults a day holds. Whoever writes the page and the instructions knows the fault.

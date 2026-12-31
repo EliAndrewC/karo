@@ -334,6 +334,9 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
@@ -1437,6 +1440,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",

@@ -1,0 +1,22 @@
+About once a day a program and cheap agents read what our work took against what it should have taken
+
+- `expected_time_blind`: each step has an expected size of time, one of six from under 0.1 s to minutes, in `.settings/step-estimates.json`. It is worked out from what the step
+  accomplishes and the size of the project, by a reader shown neither its code nor its present time nor its place among the slow ones. It is raised only for something the
+  step was found to accomplish that was left out, written beside it with the date; never because the step is slow.
+- `wide_gap_flagged`: a step is flagged for a wide gap from its expected size, from its own past, or between its usual run and its slowest ones, over several runs. One run
+  on the wrong side of a line flags nothing, and a flag once raised ends only well inside the line. The machine's load is taken out first; where that cannot be done, the step is
+  not judged that day and the page says so.
+- `run_after_a_days_tasks`: the lane's runner starts the review after about a day's worth of finished tasks, never twice within 12 hours, and after 48 at the latest if any task
+  landed (GUESSES). Nobody asks for it and nothing waits for it. It is held to 5 million tokens and to three tasks filed (GUESSES), those that lose most first; past the week's soft cap
+  it files none, and its findings stand on its page. Each task names its figure, what that should become and the command that prints it. Once it has landed the figure is read again:
+  a change that did not help is taken out, unless it also mended a fault. Where over half of the last ten did not help, the runs file nothing more and the GM is told.
+- `checklist_read_cheaply`: an agent at low effort on the cheaper model answers one short checklist for each report, `docs/process/question-lists/review-tasks.md` and
+  `review-promotion.md`: every line that the program numbered and every question, each `FINE` or `WRONG` with its number. Only for what is `WRONG` is a stronger agent started, once for
+  all of it, and it may answer that nothing is owed. A report that does not exist or had nothing to tell is skipped, and the page says so.
+- `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
+  worth knowing within hours; how long things take is asked here.
+
+Until F537.T05 lands nothing starts this review. The first three rules are built by F537.T03, T02 and T01, and until F537.T06 the four-hourly look still judges the minutes of tasks and
+promotions too.
+
+**Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, which comes with F537.T01.

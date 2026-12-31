@@ -1,0 +1,7 @@
+# 2026-12-31: both agents tried on page.md, made by hand from the event log of 2026-12-30 (F537.T04). Each from the tree's root, by its own agent file.
+# Line 2 of the page is the fault put in: its real median was 0.6 s and it lost 1.7 min. The expected sizes are the author's; only a step that waits has none.
+# <report> is the text of the day: tasks.txt by `make ttt TEXT=2026-12-30T120000Z-to-2026-12-31T000000Z FULL=1`, promotion.txt a draft of S3354's, 2026-12-30T21:12Z to 12-31T21:00Z
+claude -p "Checklist: tasks. The page: page.md. The report's text: tasks.txt." --agent process-review --model sonnet --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'
+claude -p "Checklist: promotion. The page: page.md. The report's text: promotion.txt." --agent process-review --model sonnet --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'
+# between run 1 and run 2: the reader told to leave the other heading's lines alone, and P4 to leave out a repair builder's time
+claude -p "The page: page.md. The reports' texts: tasks.txt, promotion.txt. The findings: <each line of run 2 that says WRONG>" --agent process-review-cause --model opus --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'

@@ -128,6 +128,10 @@
     {
       "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     }
   ],
   "named_by": [
@@ -174,6 +178,7 @@
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/hooks/lib/tool-store.sh",
+    "scripts/make/hooks.mk",
     "scripts/make/measure.mk",
     "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.16.sh",
@@ -1475,6 +1480,10 @@
     {
       "file": "scripts/hooks/lib/tool-store.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "tests/hooks/test-karo-gate.13.sh",

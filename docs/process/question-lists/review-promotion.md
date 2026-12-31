@@ -1,0 +1,27 @@
+# The daily checklist for promotions
+
+Load this file when: you are the `process-review` agent and your prompt names the checklist `promotion`, or you change one of its questions.
+
+Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gone through it. No task carries it. Every bar here is a GUESS, but for the two hours, which are his.
+
+<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
+
+A promotion moves finished work onto `develop`. The report is the text of `make promotion-report`. How an answer is written: `.claude/agents/process-review.md`. First answer
+each numbered line that the page has under `promotion`. Then answer these five, each with the number it rests on, or the step.
+
+- **P1. Did the longest promotion need its time for what it carried?** Always asked. Take the longest without a problem and the longest with one: minutes, changes carried, crates
+  compiled, and the largest part of each.
+  - `WRONG` where one took two hours or more, whatever it carried. Else where it took over three times the middle one of its kind and neither its changes nor what it compiled
+    explains that: name the part that held the time.
+- **P2. Did a part take far longer than it does by its own middle?** The list of suites, test programs and compiles that stand far above their own middle.
+  - `WRONG` where one did so in three runs or more, or one run lost over five minutes: name it, both times and how many runs. A single short one is `FINE`.
+- **P3. Was work done twice?** The lines on compiles with nothing to do and on crates compiled again of the same code, those marked needless.
+  - `WRONG` where they come to over a minute in all. What the report calls needed is `FINE`.
+- **P4. Did one thing run alone while others could have run?** What the report says would be saved with the checks side by side, and in the longest promotion each step of a minute or
+  more with nothing beside it.
+  - `WRONG` where over 10 in 100 of the promotions' whole time would be saved, or one check or part of a check ran alone for over five minutes. A repair builder's
+    time is its own work and no such step.
+- **P5. Is there time that no step covers?** The lines `UNCOVERED`.
+  - `WRONG` where one is over 30 seconds, or they come to over 5 in 100 of a promotion.
+
+**Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): how long `develop` took no code while a change waited.

@@ -1,0 +1,197 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/process-review-cause.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
+    },
+    {
+      "file": ".claude/agents/process-review-cause.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks -->"
+    },
+    {
+      "file": ".claude/agents/process-review.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
+    },
+    {
+      "file": "docs/process/question-lists/review-promotion.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
+    },
+    {
+      "file": "docs/process/question-lists/review-tasks.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/process-review-cause.md",
+    ".claude/agents/process-review.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/audits/process-review.md",
+    "docs/process/question-lists/review-promotion.md",
+    "docs/process/question-lists/review-tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "docs/process/question-lists/review-tasks.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T06"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "docs/process/audits/hourly-step-back.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "specs/open/features/537-process-reviewer/request.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T06"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T07"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "docs/process/question-lists/review-promotion.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "docs/process/question-lists/review-tasks.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "docs/process/audits/check-tier-checks.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S1002"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3100"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3137"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3142a"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3259"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3280"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3312"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
+      "name": "537 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/commands.txt",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/commands.txt",
+      "name": "537 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/page.md",
+      "name": "S1002"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/process-review-cause.md",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": ".claude/agents/process-review-cause.md",
+      "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": ".claude/agents/process-review.md",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "docs/process/audits/process-review.md",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "docs/process/question-lists/review-promotion.md",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "docs/process/question-lists/review-tasks.md",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    }
+  ]
+}

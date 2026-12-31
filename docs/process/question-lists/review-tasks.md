@@ -1,0 +1,30 @@
+# The daily checklist for finished tasks
+
+Load this file when: you are the `process-review` agent and your prompt names the checklist `tasks`, or you change one of its questions.
+
+Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gone through it. No task carries it. Every bar here is a GUESS.
+
+<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
+
+The report is the text of `make ttt` with `FULL=1`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
+the page has under `tasks`. Then answer these six, each with the number it rests on, or the step.
+
+- **T1. Do several of the numbered lines have one thing in common?** The same step under several make goals, the same tool, the same day it began.
+  - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
+- **T2. How much of the time went to compiling?** In the table of all tasks, add `compiling` and `waiting for a turn to compile`, and set the sum beside `time`: once at the
+  middle, once at the 90th percentile. Each row is ranked by itself, so this is a rough share.
+  - `WRONG` where either is over a quarter. It was 12 in 100 at the middle and 14 at the 90th on 2026-12-30.
+- **T3. How long did the tests take?** The lines `test:<crate>` on the page, and in the tasks told step by step each step that ran tests: its time beside how many ran.
+  - `WRONG` where a crate's tests take over 10 seconds at the median, or a step that ran under 300 tests took over a minute and compiled nothing. Where it compiled too, the report
+    cannot part the two: say so, and leave it `FINE`.
+- **T4. Did each told task take about as long as its change is large?** Its minutes beside its lines of code: about 3 minutes for up to 10 lines, 5 for up to 40, 8 for up to 150,
+  and more above that.
+  - `WRONG` where one took over three times that and its own steps do not show why. A measurement, a trial or a search is such a reason, and so is a long wait for one: name the
+    step. A task with no code has no such number: judge it by its longest step.
+- **T5. How much time has no step's name?** The report's closing line on time that no step logged.
+  - `WRONG` where it is over 5 in 100 of the told tasks' time, or over a minute of it is unaccounted for.
+- **T6. What could have run side by side?** The report's lists of steps that ran one at a time and need not have.
+  - `WRONG` where one task could have saved over 30 seconds so. Name the steps.
+
+**Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, checks that came back red, turns of the model, waits
+for a command of the builder's own. Seen in passing, they are no finding.

@@ -136,6 +136,8 @@
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
