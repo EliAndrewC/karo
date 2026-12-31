@@ -554,6 +554,8 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/why.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
@@ -2599,6 +2601,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "S962"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S1091"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
