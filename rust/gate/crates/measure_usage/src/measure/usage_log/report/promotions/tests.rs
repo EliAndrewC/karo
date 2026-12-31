@@ -7,7 +7,9 @@ fn near(v: &Value, want: f64) -> bool {
     (v.as_f64().unwrap_or(f64::NAN) - want).abs() < 0.01
 }
 
-// Would catch a promotion put on the wrong side, a rank read off the wrong end, and parts that do not come to the whole.
+// Would catch a promotion put on the wrong side, a rank read off the wrong end, parts that do not come to the whole, a check's bullets that do not come
+// to it, and a column headed by another promotion.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]
 fn the_two_kinds_stand_apart_and_their_parts_add_up() {
     let r = &samples()[0];
@@ -20,7 +22,7 @@ fn the_two_kinds_stand_apart_and_their_parts_add_up() {
         (clean["count"].as_u64(), bad["count"].as_u64()),
         (Some(1), Some(1))
     );
-    assert!(near(&clean["rows"][0]["p10"], 330.0) && near(&bad["rows"][0]["max"], 1806.0));
+    assert!(near(&clean["rows"][0]["told"][0], 330.0) && near(&bad["rows"][0]["told"][3], 1806.0));
     for k in [clean, bad] {
         let parts: f64 = k["rows"]
             .as_array()
@@ -32,12 +34,27 @@ fn the_two_kinds_stand_apart_and_their_parts_add_up() {
         assert!(near(&k["rows"][0]["sum"], parts), "{k}");
     }
     assert_eq!(r["told"].as_array().map(Vec::len), Some(2));
+    let each = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let mut checked = 0;
+    for part in each(&r["told"]).iter().flat_map(|p| each(&p["parts"])) {
+        if !each(&part["steps"]).is_empty() {
+            assert!(near(&part["secs"], sum(&part["steps"])), "{part}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 7);
+    let heads = &r["kinds"][1]["told"];
+    assert_eq!(
+        (&heads[0], each(heads).len()),
+        (&json!({"rank": "p10", "id": "check-2"}), 4)
+    );
     assert_eq!(r["told"][0]["ranks"], json!(["p10", "p50", "p90", "max"]));
     // from two minutes before each snapshot: the changes of the first have none before it, and the third's is beside a run that ended
     assert!(near(&r["idle"]["secs"], 240.0), "{}", r["idle"]);
 }
 
 // Would catch a wait told as the builder's work, and the checks that the builder ran told twice.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]
 fn a_repair_is_told_from_the_red_check_to_develop() {
     let r = &samples()[0];
@@ -68,51 +85,201 @@ fn a_repair_is_told_from_the_red_check_to_develop() {
     assert_eq!(kinds, want);
     assert!(near(&p["sum"], 1806.0) && p["model_told"] == true && p["turns"] == 2);
     let builder = &p["parts"][5];
-    assert_eq!(builder["model"].as_array().map(Vec::len), Some(1));
+    // the time before its first step, which began after the part did, and the two that it is made of; the second ran on into the checks
+    assert_eq!(builder["steps"][0]["is"], "start");
+    let cut: Vec<_> = [1, 3].map(|n| builder["steps"][n]["cut"] == true).into();
+    assert_eq!(cut, [false, true]);
+    assert!(near(&builder["steps"][3]["all"], 900.0));
     // another tree's suite of the same minutes is not this one's
     let again = p["parts"][8]["steps"]
         .as_array()
         .map(|s| s.iter().map(|s| s["name"].clone()).collect::<Vec<_>>());
-    assert_eq!(again, Some(vec![json!("y.sh"), json!("x.sh")]));
+    assert_eq!(
+        again,
+        Some(vec![json!(""), json!("y.sh"), json!("x.sh"), json!("")])
+    );
 }
 
-// Would catch a stretch of silence passed over, one under the limit named, small steps listed one by one, and a span that
-// holds the others told as a step beside them.
+fn sum(of: &Value) -> f64 {
+    let each = of.as_array().into_iter().flatten();
+    each.map(told::secs).sum()
+}
+
+fn at(kind: &str, name: &str, span: (f64, f64), code: i64) -> Step {
+    Step {
+        span,
+        kind: kind.into(),
+        name: name.into(),
+        code,
+        again: false,
+        tree: String::new(),
+        row: json!({}),
+    }
+}
+
+// Each bullet's kind, its seconds to the tenth and how many steps it has.
+fn shape(of: &Value) -> Vec<(String, f64, u64)> {
+    let each = of.as_array().into_iter().flatten();
+    let tenth = |s: f64| (s * 10.0).round() / 10.0;
+    each.map(|b| {
+        let count = b["count"].as_u64().unwrap_or(0);
+        (read::text(&b["is"]), tenth(told::secs(b)), count)
+    })
+    .collect()
+}
+
+fn bullet(is: &str, secs: f64, count: u64) -> (String, f64, u64) {
+    (is.to_owned(), secs, count)
+}
+
+// Would catch two steps of one moment side by side at one level, a step inside another's time told apart from it, short steps one by one, a gap laid
+// into its neighbor, and a level that does not add up.
+// Asserts TASK_USAGE_LOGGED.ttt_together_stands_together, TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]
-fn a_check_names_its_steps_and_what_none_covers() {
-    let r = &samples()[0];
-    let rust = &r["told"][0]["parts"][2];
+fn steps_that_ran_together_stand_under_one_bullet_and_each_level_adds_up() {
+    let steps = [
+        // the shared cache's span holds the rest, and is none of them
+        at("shared-build", "", (0.0, 100.0), 0),
+        at("slot-tell", "a", (2.0, 2.2), 1),
+        Step {
+            row: json!({"compiled": 0}),
+            ..at("build", "a", (2.4, 2.9), 0)
+        },
+        at("slot-tell", "b", (3.0, 3.2), 1),
+        at("build", "a", (10.0, 20.0), 0),
+        // a compile and a test of it overlap, and a second compile stands inside the test
+        at("build", "b", (30.0, 45.0), 0),
+        at("test", "a", (40.0, 60.0), 1),
+        at("build", "c", (50.0, 55.0), 0),
+        // one millisecond is no overlap
+        at("suite", "x.sh", (59.999, 70.0), 0),
+        at("suite", "y.sh", (69.0, 90.0), 0),
+        at("suite", "z.sh", (89.0, 103.0), 0),
+    ];
+    let each: Vec<&Step> = steps.iter().collect();
+    let laid = json!(laid::laid(&each, (0.0, 101.0), ""));
+    let want = [
+        bullet("gap", 2.0, 1),
+        bullet("short", 0.9, 3),
+        bullet("gap", 6.8, 1),
+        bullet("step", 10.0, 1),
+        bullet("gap", 10.0, 1),
+        bullet("group", 30.0, 3),
+        bullet("group", 41.0, 3),
+        bullet("gap", 0.2, 1),
+        bullet("gap", 0.1, 1),
+    ];
+    assert_eq!(shape(&laid), want);
+    assert!((sum(&laid) - 101.0).abs() < 1e-6, "{laid}");
+    // what the program did before the first step and between a compile and the look at the next is known, and no more is
+    let what = [0, 2, 4, 7, 8].map(|n| laid[n]["what"] == "");
+    assert_eq!(what, [false, true, true, true, false]);
+    // of several kinds each stands by the clock of its own steps, and those by themselves under it in their order
+    let mixed = &laid[5];
     assert_eq!(
-        (&rust["steps"][0]["count"], &rust["steps"][0]["names"]),
-        (&json!(2), &json!(["rust/a", "rust/b"]))
+        (&mixed["kinds"][0], &mixed["failed"]),
+        (&json!({"kind": "build", "count": 2}), &json!(1))
     );
-    assert_eq!(rust["steps"][1]["units"][0]["crate"], "a");
-    assert_eq!(rust["bare"].as_array().map(Vec::len), Some(0));
-    // the cache's own span holds the test, and neither ran beside the other
-    let beside: Vec<_> = rust["steps"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|s| (s["over"] == true, s["beside"].as_array().map(Vec::len)))
+    let under = [bullet("kind", 20.0, 2), bullet("step", 20.0, 1)];
+    assert_eq!(shape(&mixed["under"]), under);
+    assert_eq!(sum(&mixed["under"][0]["under"]), 20.0);
+    // of one kind each step stands under it, the longest first, the last one's seconds past the check's end left out
+    let names = laid[6]["under"].as_array().map(|all| {
+        let each = all.iter().map(|s| (read::text(&s["name"]), told::secs(s)));
+        each.map(|(name, secs)| (name, secs.round())).collect()
+    });
+    let of = |name: &str, secs: f64| (name.to_owned(), secs);
+    let want = vec![of("y.sh", 21.0), of("z.sh", 12.0), of("x.sh", 10.0)];
+    assert_eq!(names, Some(want));
+    // the short ones by their kind, with what they were about
+    let short = &laid[1]["under"];
+    assert_eq!(
+        (&short[0]["names"], &short[1]["count"]),
+        (&json!(["a", "b"]), &json!(1))
+    );
+    assert_eq!(
+        (&laid[1]["idle"], &short[1]["idle"]),
+        (&json!(1), &json!(1))
+    );
+    // short ones of one kind need no second level
+    let alike = laid::laid(&[&steps[1], &steps[3]], (2.0, 3.2), "");
+    assert_eq!(
+        (&alike[0]["names"], &alike[0]["under"]),
+        (&json!(["a", "b"]), &json!([]))
+    );
+    // two of one kind that overlapped, among others, are one group of it
+    let twice = [
+        at("test", "a", (0.0, 9.0), 0),
+        at("build", "a", (1.0, 4.0), 0),
+        at("build", "b", (2.0, 5.0), 0),
+    ];
+    let twice = json!(laid::laid(&twice.each_ref(), (0.0, 9.0), ""));
+    let under = [bullet("step", 9.0, 1), bullet("group", 4.0, 2)];
+    assert_eq!(shape(&twice[0]["under"]), under);
+}
+
+// Would catch a check with no step logged told as if nothing were amiss.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_check_with_no_step_says_so_once_it_took_long() {
+    assert!(laid::laid(&[], (0.0, 3.0), "").is_empty());
+    let long = json!(laid::laid(&[], (0.0, 15.0), ""));
+    assert_eq!(shape(&long), [bullet("gap", 15.0, 1)]);
+}
+
+// Would catch a column of several promotions, one that does not add up, and a part that a promotion had not told as one of no time.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn each_column_is_one_promotion_and_adds_up() {
+    let all = read::promotions(SAMPLE.0);
+    let two = [&all[0], &all[1]];
+    let rows = figures(&two, &two);
+    for n in 0..2 {
+        let column: Vec<f64> = rows.iter().filter_map(|r| r["told"][n].as_f64()).collect();
+        assert!((column[0] - two[n].secs()).abs() < 1e-6);
+        assert!((column[0] - column[1..].iter().sum::<f64>()).abs() < 1e-6);
+    }
+    let wait = rows.iter().find(|r| r["kind"] == "wait").unwrap();
+    assert_eq!(
+        (&wait["told"][0], &wait["count"]),
+        (&Value::Null, &json!(1))
+    );
+}
+
+// Would catch a check laid as late as the log's line of it, which after a red one waits for a look at `develop`.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_check_stands_where_it_ran_and_not_where_its_line_was_written() {
+    let line = |event: &str, at: &str, more: &str| {
+        format!(
+            "{{\"utc\":\"2026-12-31T01:{at}Z\",\"event\":\"{event}\",\"id\":\"check-9\"{more}}}\n"
+        )
+    };
+    let ran = ",\"setup_minutes\":0.1,\"code\":2,\"checks\":[{\"target\":\"x\",\"minutes\":2}]";
+    let log =
+        line("snapshot", "00:00", "") + &line("run", "05:00", ran) + &line("moved", "05:10", "");
+    let p = &read::promotions(&log)[0];
+    let parts: Vec<_> = told::parts(p)
+        .iter()
+        .map(|q| (q.kind, q.secs().round()))
         .collect();
-    assert_eq!(beside.iter().filter(|b| b.0).count(), 2);
-    assert!(beside.iter().all(|b| b.1 == Some(0)), "{beside:?}");
-    let waited = &r["told"][1]["parts"][2]["bare"];
-    assert!(near(&waited[1]["secs"], 190.0), "{waited}");
-    assert_eq!(
-        (&waited[0]["after"], waited[1]["after"]["kind"].as_str()),
-        (&Value::Null, Some("slot-wait"))
-    );
+    let want = [
+        ("setup", 6.0),
+        ("check", 120.0),
+        ("asked", 174.0),
+        ("red", 10.0),
+    ];
+    assert_eq!(parts, want);
 }
 
 // Would catch a check of `develop`, run in another tree at the same time, told as the promotion's own.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]
 fn a_step_of_the_check_of_develop_is_none_of_a_promotion() {
     let r = &samples()[0];
-    let suites = r["told"][0]["parts"][3]["steps"]
-        .as_array()
-        .map(|s| s.iter().map(|s| s["name"].clone()).collect::<Vec<_>>());
-    assert_eq!(suites, Some(vec![json!("x.sh"), json!("y.sh")]));
+    let suites = &r["told"][0]["parts"][3]["steps"][1]["under"];
+    let names = [&suites[0]["name"], &suites[1]["name"], &suites[2]];
+    assert_eq!(names, [&json!("y.sh"), &json!("x.sh"), &Value::Null]);
 }
 
 // Would catch a suite run again after it was red called needless, one of another promotion counted, and time told as lost that the longest
@@ -227,6 +394,7 @@ fn what_stands_out_is_counted() {
 }
 
 // Would catch a slowest test read off another crate's line of the attempt's log.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]
 fn a_test_step_has_the_slowest_tests_that_its_own_log_names() {
     let log = "rust-checks: test on rust/b: test result: ok\nrust-checks: test on rust/a: test result: ok\nrust-checks: SLOW: past\nrust-checks: SLOW: its slowest tests: t::x 3 s\n";
@@ -240,11 +408,9 @@ fn a_test_step_has_the_slowest_tests_that_its_own_log_names() {
         row: json!({}),
     };
     let (a, b) = (step("rust/a"), step("rust/b"));
-    let out = told::listed(&[&a, &b], log);
-    assert_eq!(
-        (out[0]["slowest"].as_str(), out[1]["slowest"].as_str()),
-        (Some("t::x 3 s"), Some(""))
-    );
+    let out = laid::laid(&[&a, &b], (0.0, 5.0), log);
+    let slowest = |n: usize| &out[0]["under"][n]["detail"]["slowest"];
+    assert_eq!([slowest(0), slowest(1)], [&json!("t::x 3 s"), &json!("")]);
 }
 
 fn write(dir: &Path, page: &str, text: &str) {

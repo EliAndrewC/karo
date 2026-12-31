@@ -2,7 +2,8 @@
 // of it cost (S3354), as `make ttt` tells it of the tasks: a page for the GM, and a short text for a model.
 //
 // PROMOTIONS WITH A PROBLEM STAND APART from those without: one has a problem where a check of it was red or a repair was made for it. Of each
-// kind the 10th percentile, the middle, the 90th and the longest are told step by step ([`told`]), which are promotions that ran, by rank.
+// kind the 10th percentile, the middle, the 90th and the longest by their whole time are promotions that ran: they are the columns of its table, and
+// are told step by step ([`told`], [`laid`]).
 //
 // THE PROGRAM ONLY COUNTS. Every word, order, table and color is of two templates under `.settings/` ([`super::as_page`]), so that a change of wording
 // needs no build. The page is written, named and kept as that of `make ttt` is ([`super::ttt::page`]), which also tells the repair's builder.
@@ -21,6 +22,7 @@ use read::{Promotion, Step};
 use told::Part;
 
 mod idle;
+mod laid;
 mod read;
 mod told;
 
@@ -39,6 +41,10 @@ const RANKS: [(&str, usize); 4] = [("p10", 1), ("p50", 5), ("p90", 9), ("max", 1
 // A step is named as far longer than its own middle one from this many times it, this many seconds and this many runs of it on.
 // PROCESS: GUESS (check-5119's sync-with-main.sh took 1,204 s, 142 s in its repair; at 3 times a loaded machine alone reaches no list)
 const LONG: (f64, f64, usize) = (3.0, 30.0, 3);
+
+// The table's row of the whole time.
+// PROCESS: NONE (a name, not a setting)
+const WHOLE: (&str, String) = ("whole", String::new());
 
 // The one of `sorted` that stands `tenths` of the way.
 fn at_rank<T>(sorted: &[T], tenths: usize) -> Option<&T> {
@@ -65,23 +71,36 @@ fn key(part: &Part) -> (&'static str, String) {
     }
 }
 
-// The figures of the promotions `all`, of one kind: the whole time, then each part of it, the costliest first.
-fn figures(all: &[&Promotion]) -> Vec<Value> {
-    let mut parts: BTreeMap<(&str, String), Vec<f64>> = BTreeMap::new();
-    for p in all {
-        let mut own: BTreeMap<(&str, String), f64> = BTreeMap::new();
-        for part in told::parts(p) {
-            *own.entry(key(&part)).or_default() += part.secs();
-        }
-        for (key, secs) in own {
-            parts.entry(key).or_default().push(secs);
-        }
+// The seconds of `p` whole and of each part of it.
+fn took(p: &Promotion) -> BTreeMap<(&'static str, String), f64> {
+    let mut own = BTreeMap::from([(WHOLE, p.secs())]);
+    for part in told::parts(p) {
+        *own.entry(key(&part)).or_default() += part.secs();
     }
-    let parts = parts.into_iter();
-    let mut rows: Vec<Value> = parts.map(|((k, name), each)| row(k, &name, each)).collect();
+    own
+}
+
+// The table of the promotions `all`, of one kind: a row for the whole time, then for each part of it, the costliest first. A row has the seconds of the
+// promotions `told`, so that each of their columns adds up, and its own four ranks over all that had it.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+fn figures(all: &[&Promotion], told: &[&Promotion]) -> Vec<Value> {
+    let mut parts: BTreeMap<(&str, String), Vec<f64>> = BTreeMap::new();
+    for (key, secs) in all.iter().flat_map(|p| took(p)) {
+        parts.entry(key).or_default().push(secs);
+    }
+    let told: Vec<_> = told.iter().map(|p| took(p)).collect();
+    let parts = parts.into_iter().map(|(key, each)| {
+        let mut row = row(key.0, &key.1, each);
+        row["told"] = told.iter().map(|own| json!(own.get(&key))).collect();
+        row
+    });
+    let mut rows: Vec<Value> = parts.collect();
     let sum = |v: &Value| v["sum"].as_f64().unwrap_or(0.0);
-    rows.sort_by(|a, b| sum(b).total_cmp(&sum(a)));
-    rows.insert(0, row("whole", "", all.iter().map(|p| p.secs()).collect()));
+    // the whole costs as much as all the others, and stands first where one part is all of it
+    rows.sort_by(|a, b| {
+        let whole = |v: &Value| v["kind"] == WHOLE.0;
+        (whole(b).cmp(&whole(a))).then(sum(b).total_cmp(&sum(a)))
+    });
     rows
 }
 
@@ -95,29 +114,18 @@ fn whole(p: &Promotion, ranks: &[&str], steps: &[Step], made: &[Repaired]) -> Va
         let log = logs
             .entry(at)
             .or_insert_with(|| std::fs::read_to_string(at).unwrap_or_default());
-        let bare = part
-            .run
-            .map(|_| told::bare(&own, part.span))
-            .unwrap_or_default();
-        let unnamed: f64 = bare.iter().map(told::secs).sum();
-        let bare: Vec<Value> = bare
-            .into_iter()
-            .filter(|b| told::secs(b) > told::BARE_S)
-            .collect();
         let builder = made
             .iter()
             .find(|r| part.kind == "builder" && r.id == part.name);
-        // its steps that began in this part: the checks that it ran are told as those
-        let inside =
-            |s: &&Value| (part.span.0..part.span.1).contains(&s["from"].as_f64().unwrap_or(0.0));
-        let model: Vec<&Value> = builder
-            .iter()
-            .flat_map(|r| &r.steps)
-            .filter(inside)
-            .collect();
-        parts.push(json!({"kind": part.kind, "name": part.name, "from": part.span.0, "secs": part.secs(), "code": part.code,
-            "try": part.run.map_or(0, |r| r.0 + 1), "steps": told::listed(&own, log), "covered": part.secs() - unnamed,
-            "unnamed": unnamed, "bare": bare, "model": model}));
+        let bullets = match builder {
+            Some(r) => laid::mended(r, part.span),
+            None if part.run.is_some() => laid::laid(&own, part.span, log),
+            None => Vec::new(),
+        };
+        parts.push(
+            json!({"kind": part.kind, "name": part.name, "secs": part.secs(), "code": part.code,
+            "try": part.run.map_or(0, |r| r.0 + 1), "steps": bullets, "cache": laid::cached(&own)}),
+        );
     }
     let repairs = p.repairs();
     let own: Vec<&Repaired> = made.iter().filter(|r| repairs.contains(&r.id)).collect();
@@ -227,11 +235,16 @@ fn report(
     for problem in [false, true] {
         let own = done.iter().copied().filter(|p| p.problem() == problem);
         let own: Vec<&Promotion> = own.collect();
-        kinds.push(json!({"problem": problem, "count": own.len(), "rows": figures(&own)}));
-        for (rank, tenths) in RANKS {
-            let Some(p) = at_rank(&own, tenths) else {
-                continue;
-            };
+        let four = RANKS.map(|(rank, tenths)| (rank, at_rank(&own, tenths).copied()));
+        let four = four.into_iter().filter_map(|(rank, p)| Some((rank, p?)));
+        let four: Vec<(&str, &Promotion)> = four.collect();
+        let (heads, each): (Vec<Value>, Vec<&Promotion>) = four
+            .iter()
+            .map(|(rank, p)| (json!({"rank": rank, "id": p.id}), *p))
+            .unzip();
+        let rows = figures(&own, &each);
+        kinds.push(json!({"problem": problem, "count": own.len(), "told": heads, "rows": rows}));
+        for (rank, p) in four {
             // one promotion of several ranks is told once
             match chosen.iter_mut().find(|c| c.0.id == p.id) {
                 Some(one) => one.1.push(rank),
@@ -295,13 +308,15 @@ const DAY: f64 = 1_798_675_200.0;
 fn samples() -> Vec<Value> {
     let steps: Vec<Step> = SAMPLE.1.lines().filter_map(read::step).collect();
     let mend = |ids: &[String], from: f64| -> Vec<Repaired> {
-        let step = json!({"from": from + 4500.0, "secs": 60.0, "name": "reading the code", "turns": 2, "compiles": 1, "tests": 1,
-            "rows": [{"name": "the model thinking", "secs": 60.0}], "beside": [{"name": "compiling", "secs": 9.0}]});
+        let under = json!([{"secs": 40.0, "name": "side by side", "under": [{"secs": 40.0, "name": "compiling", "under": []}]},
+            {"secs": 20.0, "name": "the model thinking", "under": []}, {"secs": null, "name": "said `no`", "under": []}]);
+        // the second runs on into the checks
+        let step = |at: f64, secs: f64| json!({"from": from + at, "secs": secs, "name": "reading the code", "turns": 2, "compiles": 1, "tests": 1, "under": under});
         let one = |id: &String| Repaired {
             id: id.clone(),
             turns: 2,
             tokens: 1_500_000,
-            steps: vec![step.clone()],
+            steps: vec![step(4500.0, 60.0), step(5000.0, 900.0)],
         };
         ids.iter().map(one).collect()
     };

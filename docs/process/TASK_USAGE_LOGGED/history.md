@@ -142,3 +142,17 @@
   held against those would show a rise where there is none. The page says that they begin at the first word.
 - **Measurements**: `measurements/2026-12-31/s3376-brief-counted/results.md`.
 - **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3376 trigger.
+
+## The promotion report lays its steps by the time report's own rule, and a column is one promotion (2026-12-31, S3378, `ttt_line_clear_alone`)
+
+- **Weighed**: a further attempt after S3354, not enough because a case was left: it took the time report's page and its repairs, not its layout. The GM: "There is stuff that is
+  running at the same time that is at the same level of indentation", "I still don't see how we get to 17 minutes from that". **The cause**: a layout of its own that listed the
+  logged steps as they came, and a table each row of which was ranked by itself.
+- **Taken**: `ttt/overlap.rs`: what ran together is one function that both reports call; `promotions/laid.rs` lays a check's steps and its gaps by it, so that each level adds up.
+- **Taken**: a repair's steps are read from the function that writes the time report's page, groups and all.
+- **Taken**: a step inside another's time stands beside it: the checks run many at a time, and the log does not say which suite a compile was of.
+- **Taken**: a red run's checks stand where they ran. They were laid back from the log's line, which waits for a look at `develop`: 3 min 48 s late for check-5108.
+- **Taken**: each of the four columns is the promotion of that rank by its whole time. The rows ranked by themselves are a second table, closed.
+- **Rejected**: the shared cache's span as a step: it stands around the compiles and tests, and its middle was neither its start nor its end.
+- **Measurements**: `measurements/2026-12-31/s3378-promotion-sums/results.md`.
+- **Reopens**: a line of the page that the GM asks about, or a look's miss on any of the three figures of the S3378 trigger.

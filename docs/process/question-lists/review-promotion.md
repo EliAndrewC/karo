@@ -18,7 +18,7 @@ each numbered line that the page has under `promotion`. Then answer these five, 
 - **P3. Was work done twice?** The lines on compiles with nothing to do and on crates compiled again of the same code, those marked needless.
   - `WRONG` where they come to over a minute in all. What the report calls needed is `FINE`.
 - **P4. Did one thing run alone while others could have run?** What the report says would be saved with the checks side by side, and in the longest promotion each step of a minute or
-  more with nothing beside it.
+  more that stands under no `together` line.
   - `WRONG` where over 10 in 100 of the promotions' whole time would be saved, or one check or part of a check ran alone for over five minutes. A repair builder's
     time is its own work and no such step.
 - **P5. Is there time that no step covers?** The lines `UNCOVERED`.

@@ -44,7 +44,29 @@ fn a_repair_is_told_by_the_steps_of_a_task() {
     let all: f64 = steps.iter().filter_map(|s| s["secs"].as_f64()).sum();
     assert!((all - 150.0).abs() < 0.01, "{steps:?}");
     assert_eq!(
-        steps[0]["rows"][0],
-        json!({"name": "reading and searching files", "secs": 9.0})
+        steps[0]["under"][0],
+        json!({"name": "reading and searching files", "secs": 9.0, "under": []})
+    );
+    // each step's bullets come to it, but for what a step of one piece says in its title and what has no time
+    for s in steps {
+        let under: Vec<f64> = s["under"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|u| u["secs"].as_f64())
+            .collect();
+        let sum: f64 = under.iter().sum();
+        assert!(
+            under.is_empty() || (sum - s["secs"].as_f64().unwrap()).abs() < 0.01,
+            "{s}"
+        );
+    }
+    let each = steps.iter().flat_map(|s| s["under"].as_array().unwrap());
+    let mut group = each.filter(|u| u["under"] != json!([]));
+    assert!(
+        group
+            .next()
+            .is_some_and(|g| g["under"][1]["secs"].is_number()),
+        "{steps:?}"
     );
 }

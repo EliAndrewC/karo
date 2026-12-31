@@ -17,6 +17,8 @@ pub struct Check {
 // One run of promotion's checks, by its own runner or, with a `repair`, by the builder that mends a red one.
 pub struct Run {
     pub span: (f64, f64),
+    // When the log said how it went: after a red one the runner first asks whether `develop` fails the same tests.
+    pub said: f64,
     pub code: i64,
     pub red: Vec<String>,
     pub checks: Vec<Check>,
@@ -80,12 +82,19 @@ pub fn texts(v: &Value) -> Vec<String> {
     v.as_array().into_iter().flatten().map(text).collect()
 }
 
-// A `run` line. It holds how long each check took and not when: they ran one after another and the line was written as the last ended.
-fn run(r: &Value, at: f64) -> Run {
-    let mut end = at;
+// A `run` line of the promotion taken at `from`, written at `at`. It holds how long each check took and not when: they ran one after another. The
+// runner's line says how long after the promotion was taken the first began; a repair's was written as the last ended.
+fn run(r: &Value, (from, at): (Option<f64>, f64)) -> Run {
+    let took = |c: &Value| c["minutes"].as_f64().unwrap_or(0.0) * 60.0;
+    let all: f64 = r["checks"].as_array().into_iter().flatten().map(took).sum();
+    let began = r["setup_minutes"]
+        .as_f64()
+        .zip(from)
+        .map(|(m, from)| from + m * 60.0);
+    let mut end = began.map_or(at, |b| at.min(b + all));
     let mut checks = Vec::new();
     for c in r["checks"].as_array().into_iter().flatten().rev() {
-        let from = end - c["minutes"].as_f64().unwrap_or(0.0) * 60.0;
+        let from = end - took(c);
         checks.push(Check {
             name: text(&c["target"]),
             span: (from, end),
@@ -95,7 +104,8 @@ fn run(r: &Value, at: f64) -> Run {
     }
     checks.reverse();
     Run {
-        span: (end, at),
+        span: (end, checks.last().map_or(at, |c| c.span.1)),
+        said: at,
         code: r["code"].as_i64().unwrap_or(0),
         red: texts(&r["red"]),
         checks,
@@ -127,9 +137,9 @@ pub fn promotions(lines: &str) -> Vec<Promotion> {
         };
         match r["event"].as_str().unwrap_or_default() {
             "run" => {
-                let mut run = run(&r, at);
+                let mut run = run(&r, (Some(p.from).filter(|_| p.runs.is_empty()), at));
                 // the log's minutes are rounded, and no check began before what stands before it ended
-                let floor = p.runs.last().map_or(p.from, |r| r.span.1);
+                let floor = p.runs.last().map_or(p.from, |r| r.said);
                 run.span.0 = run.span.0.clamp(floor, at);
                 for c in &mut run.checks {
                     c.span = (c.span.0.max(floor), c.span.1.max(floor));

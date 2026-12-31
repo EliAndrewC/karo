@@ -2,7 +2,6 @@
 
 use serde_json::{json, Value};
 
-use super::story::Stretch;
 use super::*;
 
 // What the usage log and the transcripts have of one repair.
@@ -10,21 +9,36 @@ pub(crate) struct Repaired {
     pub id: String,
     pub turns: usize,
     pub tokens: i64,
-    // Each step: its span, what it was for, and what it was made of.
+    // Each step: its start and seconds, what it was for, and under it what it was made of, as that report's page has it.
     pub steps: Vec<Value>,
 }
 
-fn step(s: &Stretch, title: &str) -> Value {
-    let rows = |rows: &story::Rows| -> Vec<Value> {
-        let mut each: Vec<(&String, &f64)> = rows.iter().filter(|r| *r.1 > REST).collect();
-        each.sort_by(|a, b| b.1.total_cmp(a.1));
-        let said = |row: &str| whole::shown(&s.shown(row)).replace('`', "");
-        let each = each.into_iter();
-        each.map(|(row, secs)| json!({"name": said(row), "secs": secs}))
-            .collect()
-    };
-    json!({"from": s.span.0, "secs": s.secs(), "name": whole::shown(title).replace('`', ""), "turns": s.turns,
-        "compiles": s.made.compiles, "tests": s.made.tests, "rows": rows(&s.rows), "beside": rows(&s.beside)})
+// The bullets `lines` of one level, each with those deeper than it, up to the next of its own level, under it.
+fn bullets(lines: &[&str]) -> Vec<Value> {
+    let deep = |line: &str| line.len() - line.trim_start().len();
+    let mut out = Vec::new();
+    let mut rest = lines;
+    while let Some((line, next)) = rest.split_first() {
+        let more = next.iter().take_while(|l| deep(l) > deep(line)).count();
+        let (own, after) = next.split_at(more);
+        let (said, secs) = whole::taken(line.trim_start().trim_start_matches("* "));
+        // its time stands in its own field
+        let time = secs.map(told::short_clock).unwrap_or_default();
+        let said = said.strip_prefix(time.as_str()).unwrap_or(said);
+        out.push(json!({"secs": secs, "name": plain(said.trim_matches([',', ':', ' '])), "under": bullets(own)}));
+        rest = after;
+    }
+    out
+}
+
+fn plain(text: &str) -> String {
+    whole::shown(text).replace('`', "")
+}
+
+fn step(s: &told::Told) -> Value {
+    let under: Vec<&str> = s.under.lines().collect();
+    json!({"from": s.from, "secs": s.secs, "name": plain(&s.title), "turns": s.turns.unwrap_or(0), "compiles": s.made.compiles, "tests": s.made.tests,
+        "under": bullets(&under)})
 }
 
 // The repairs `ids` that the usage log under `common` holds whole, none of a repair that no model worked on. `since` is the start of the first.
@@ -37,11 +51,11 @@ pub(crate) fn repairs(
 ) -> Vec<Repaired> {
     let main = karo_project::text("{branches.main}").to_owned();
     let done: Vec<(String, String)> = ids.iter().map(|id| (main.clone(), id.clone())).collect();
+    // the words are those of the tasks' report, of a repair and of the time that no step covers
+    Files::of(root, common);
     if done.is_empty() {
         return Vec::new();
     }
-    // its words are those of the tasks' report
-    Files::of(root, common);
     let got = read(&log(common), &done, since - BACK_S, &mut |_, _| None);
     let projects = super::super::super::folders::projects(common, &home.join(".claude/projects"));
     let index = Index::new(&projects, since - BACK_S);
@@ -60,9 +74,7 @@ pub(crate) fn repairs(
         let mut steps = Vec::new();
         for (n, b) in w.builders.iter().enumerate() {
             teller.next(n + 1 < w.builders.len());
-            for s in &b.told {
-                steps.push(step(s, &told::heading(s, &teller.steps(s))));
-            }
+            steps.extend(told::steps(b, &mut teller, &answers).iter().map(step));
         }
         Repaired {
             id: key(task).1.join(","),

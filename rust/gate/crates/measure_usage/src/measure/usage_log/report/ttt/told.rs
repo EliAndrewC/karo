@@ -396,9 +396,20 @@ pub(super) fn tell((rank, w): (&str, &Whole), totals: &Value, answers: &Answers)
     out
 }
 
-// The steps of the builder `b`, each a bullet with what it was made of under it.
-fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> String {
-    let mut out = String::new();
+// One step of a builder: its title, when it began, how long it took, what began in it, and as bullets what it was made of.
+pub(super) struct Told {
+    pub(super) title: String,
+    pub(super) from: f64,
+    pub(super) secs: f64,
+    // None of what came before the model's first turn.
+    pub(super) turns: Option<usize>,
+    pub(super) made: Made,
+    pub(super) under: String,
+}
+
+// The steps of the builder `b`, in the order that they happened.
+pub(super) fn steps(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> Vec<Told> {
+    let mut out = Vec::new();
     let told = b.told.iter();
     let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
     for step in by_turn(told, |t| t.0.kind.turns(t.0.turns)) {
@@ -432,10 +443,29 @@ fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> Strin
             }
             parts += &under;
         }
-        let began = began(step.iter().map(|t| (t.0.kind.turns(t.0.turns), t.0.made)));
-        let took = whole::took(secs);
-        let _ = writeln!(out, "* **{}: {title}** ({began}){took}", clock(secs));
-        out.push_str(&parts);
+        let mut made = Made::default();
+        for (s, _) in &step {
+            made += s.made;
+        }
+        out.push(Told {
+            title,
+            from: step[0].0.span.0,
+            secs,
+            turns: step.iter().map(|t| t.0.kind.turns(t.0.turns)).sum(),
+            made,
+            under: parts,
+        });
+    }
+    out
+}
+
+// The same, each a bullet with what it was made of under it.
+fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> String {
+    let mut out = String::new();
+    for s in steps(b, teller, answers) {
+        let (began, took) = (began([(s.turns, s.made)].into_iter()), whole::took(s.secs));
+        let _ = writeln!(out, "* **{}: {}** ({began}){took}", clock(s.secs), s.title);
+        out.push_str(&s.under);
     }
     out
 }

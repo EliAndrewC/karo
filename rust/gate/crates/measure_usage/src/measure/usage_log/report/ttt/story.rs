@@ -22,6 +22,7 @@ use super::calls::{
 };
 use super::given::gave_lines;
 use super::names::{self, name, waits, Helps, Waits};
+use super::overlap::{together, OVERLAP};
 use super::steps::{made, Made, Step};
 use super::words::{put, said as word, several};
 use super::{script, short, whole, why, REST};
@@ -111,20 +112,9 @@ impl Side {
 // The groups of the steps that overlapped, of `moments`: each its seconds, and the steps on in it, the one that it is booked to first.
 fn side_by_side(moments: &[(f64, Vec<&Step>)]) -> Vec<Side> {
     let of = |on: &[&Step]| -> BTreeSet<*const Step> { on.iter().map(|s| at(s)).collect() };
-    let mut sets: Vec<BTreeSet<*const Step>> = Vec::new();
-    for (_, on) in moments.iter().filter(|m| m.1.len() > 1) {
-        let mut one = of(on);
-        sets.retain(|set| {
-            let apart = set.is_disjoint(&one);
-            if !apart {
-                one.extend(set);
-            }
-            apart
-        });
-        sets.push(one);
-    }
+    let shared = moments.iter().filter(|m| m.1.len() > 1);
     let mut out = Vec::new();
-    for set in sets {
+    for set in together(shared.map(|m| of(&m.1))) {
         let own = moments.iter().filter(|m| !set.is_disjoint(&of(&m.1[..1])));
         let own: Vec<&(f64, Vec<&Step>)> = own.collect();
         let labels = labels(&own);
@@ -540,11 +530,6 @@ fn part_of(outer: &Step, inner: &Step) -> bool {
         || named.is_some_and(|rest| rest.starts_with(':'))
         || (asks && inner.step != outer.step))
 }
-
-// The least seconds that two steps overlap to have run side by side: the log's times are of whole milliseconds, and a step's start is often
-// one before the end of the step it came after.
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const OVERLAP: f64 = 0.005;
 
 // Whether the two ran side by side.
 fn beside(a: &Step, b: &Step) -> bool {

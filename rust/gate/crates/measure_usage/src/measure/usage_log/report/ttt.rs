@@ -35,6 +35,8 @@ use brief::Briefs;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
+pub(super) use names::{ending, gap, starting, GAP_S};
+pub(super) use overlap::{together, OVERLAP};
 pub(super) use repair::{repairs, Repaired};
 pub use steps::Again;
 use steps::{Built, Steps};
@@ -48,6 +50,7 @@ mod given;
 mod look;
 mod machine;
 mod names;
+mod overlap;
 pub(super) mod page;
 mod parts;
 mod places;
@@ -64,11 +67,11 @@ mod words;
 
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
-const REST: f64 = 0.05;
+pub(super) const REST: f64 = 0.05;
 
 // The seconds from which a gap that nothing tells has a bullet of its own.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
-const GAP: f64 = 1.0;
+pub(super) const GAP: f64 = 1.0;
 
 // From how many tasks on they are told by rank. Of fewer each is told, by its number (the GM, 2026-12-30, S3105: "in cases where we have fewer than
 // 4 things, the TTT report ... shouldn't show the same data in multiple columns").

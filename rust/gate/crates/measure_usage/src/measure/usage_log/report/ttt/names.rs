@@ -49,6 +49,11 @@ pub fn starting() -> &'static str {
     said("gaps", "starting")
 }
 
+// Ending a `make`.
+pub fn ending() -> &'static str {
+    said("gaps", "ending")
+}
+
 // The longest gap that [`gap`] names, in seconds: one longer held something else too.
 // PROCESS: GUESS (the longest that its steps stood apart in builders' runs was 5.4 s, 2026-12-30)
 pub const GAP_S: f64 = 10.0;
