@@ -129,3 +129,13 @@
 - **Taken**: `files_held`: the sources and manifests of the folders that `names.toml` lists as `guard-libraries`. A test of `rust/maps/guards` holds each library of `rust/maps` in its manifest to that list. The shell's route reads the same folders.
 - **Rejected**: the three modules inside `rust/maps/guards`: the project's tasks and checks would be built on its guards.
 - **Reopens**: an edit that loosened a guard's rule in a file that asked no reason.
+
+## The figure of unsaid guard edits counts the hand-ins alone (2026-12-30, S3027, `builders_source_at_hand_in`)
+
+- **Weighed**: a further attempt after S2473, not enough because other: the change held, and its figure `unbroken` counted commits that the rule does not ask.
+  Look 2 read 5: four of the lane's reverts and a rename made by hand in F532.T40. **The cause**: the words said "commits on staging", where the rule speaks of a builder's hand-in.
+- **Taken**: `reasons.py` sorts the commits by who made them and counts each kind; the figures of S2473 and S2220 are read by it, and S2541's words name it. 0 of 199 hand-ins since the landing.
+- **Rejected**: a `GUARD_EDIT_OK:` line written into the lane's reverts: the revert names the commit it takes back and why, so the line would say nothing new.
+- **Rejected**: the three commits of F532.T40 called good: they have no reason. They were made outside a builder's tree, so S3027's own `unbroken` counts such commits apart.
+- **Measurements**: `measurements/2026-12-30/s3027-reasons/results.md`.
+- **Reopens**: a builder's hand-in that `reasons.py` counts among the others, or a guard's source changed by hand with no reason after this.
