@@ -8,7 +8,7 @@ with its call and paid the queue again, so the check no longer runs inside the c
     a second. The other targets were each added when a cut call was seen to lose one: `decide`, `plan-delta` and `process-refs` do little
     themselves, but build the tree's gate first. `make guard-messages SUITE=` waits for a
     compiler place with its suite's build. Its output is not kept: its answer hangs on the tree's store of messages, which the key does
-    not hold.
+    not hold. `rust-recheck`, the lane's one step over named crates, is also how a builder measures coverage by hand.
   - A goal beside one of these may write, so `make` runs the two itself, held to the call.
   - Crates are sorted because each step runs every crate it is given, so the answer does not hang on their order.
   - `timeout 170` ends the call before the harness moves it, at 180 s, so the harness never stops one.

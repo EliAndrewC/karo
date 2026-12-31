@@ -46,6 +46,7 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
         of -sk --no-print-directory --directory=/t -j 2 rust-test
         of -C/t -j rust-test --jobs=3 -j4 --jobs 5
         of -k rust-test builder-checks FRESH=
+        of rust-recheck STEP=cover CRATE='a b'
         of builder-done T=T06 FRESH=1
         for words in '' 'rust-test other' '-f Makefile rust-test' '-n rust-test' 'rust-test FRESH=1' '--file=x rust-test' 'CRATE=a'; do
           read_words $words; echo "$how"
@@ -63,6 +64,7 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
             "check|rust-test|/t||||",
             "check|rust-test|/t||||",
             "check|rust-test builder-checks|.||||",
+            "check|rust-recheck|.||a b||",
             "check|builder-done|.|||1|",
             "make",
             "make",
@@ -121,6 +123,7 @@ fn crates_in_another_order_or_named_twice_are_the_same_ask() {
         PWD=/t
         asked_as rust-test CRATE='b a'
         CRATE='b a' asked_as rust-test
+        asked_as rust-recheck STEP=cover CRATE='b a' | tail -n +2
         "#,
         &[
             "a b c",
@@ -133,6 +136,9 @@ fn crates_in_another_order_or_named_twice_are_the_same_ask() {
             "CRATE=a\\ b",
             "/t",
             "rust-test",
+            "CRATE=a\\ b",
+            "rust-recheck",
+            "STEP=cover",
             "CRATE=a\\ b",
         ],
     );
@@ -149,10 +155,10 @@ fn the_launcher_s_own_variables_are_no_knob_of_a_check() {
         r"
         export KARO_GATE_BUILD=x KARO_GATE_FRESH=/b KARO_GATE_STARTED=/b KARO_GATE_TREE=t KARO_GATE_KEPT=k KARO_RUST_FRESH='' OTHER=1
         knobs
-        export KARO_GATE_OWN_BUILD=1 KARO_RUST_FRESH=1 KARO_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r
+        export KARO_GATE_OWN_BUILD=1 KARO_RUST_FRESH=1 KARO_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r STEP=cover
         echo $(knobs)
         ",
-        &["BUILDER_COVER CRATE DEFER_FORM_OK KARO_GATE_OWN_BUILD KARO_RUST_FRESH KARO_TESTS_X ONLY RUST_OWN"],
+        &["BUILDER_COVER CRATE DEFER_FORM_OK KARO_GATE_OWN_BUILD KARO_RUST_FRESH KARO_TESTS_X ONLY RUST_OWN STEP"],
     );
 }
 
@@ -187,7 +193,7 @@ fn a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check() {
         export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 KARO_GATE_STARTED=1
         PWD=/t
         asked_as builder-done T=T06
-        printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\n' | hand_words
+        printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\nSTEP=lint\n' | hand_words
         ",
         &[
             "/t",

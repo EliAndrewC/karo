@@ -174,3 +174,18 @@
 - **Taken**: `hand_in_followed`, in the script, its guard and the target's own recipe. The bounds and the reading of a held tree that know a
   hand-in know it too: a run gone on without its builder is no tree standing idle.
 - **Reopens**: a repair begun anew after a cut call, or two of them over one tree.
+
+## One step over named crates is followed too (2026-12-31, S3401, `run_followed_not_restarted`, `long_make_foreground`)
+
+- **Weighed**: a further attempt after 497 T64, 500 T89 and S123, each of which added the targets then seen to lose a run. Not enough, because
+  a case was left: `rust-recheck` was written for the lane, and builders came to run it by hand. `hooks-test` and `doc-checks`, cut so too, are S3406's.
+- **Taken**: `make rust-recheck` in the script, its guard and the two other lists of a builder's long makes. Its `STEP` is part of the
+  key, given as a word or in the environment. The lane's own runs of it stay `make`'s.
+- **Rejected**: the stopped call's line telling the builder to use the background, as the task asked: a headless builder's background run is
+  stopped at 10 minutes, and `long_make_foreground` turns it to the foreground. The line says that the same command follows the run, however
+  many calls that takes.
+- **Rejected**: every make held unless it is named as writing: one missing from that list would be answered with an old output and its work
+  never done.
+- **Reopens**: a cut call of `rust-recheck` whose next ask begins anew with the code unmoved, or an answer given for another step.
+- **Measurements**: the builders' calls of it, and those cut.
+  - `measurements/2026-12-31/s3401-recheck-cuts/` - 4 calls cut and their run lost, of 31 since 2026-12-28.

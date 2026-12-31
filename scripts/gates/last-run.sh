@@ -63,6 +63,8 @@
 # ONE GUARD'S SUITE TOO, `guard-messages SUITE=` (S123): its cargo waits in line for a compiler place behind other trees, and three calls of
 # it, cut at 118, 170 and 170 s on 2026-12-25, each left the line and began again. It is followed, never kept: what it judges is the
 # tree's store of messages and the record of verdicts, no part of the key. Its other forms (KEY=, BUNDLE=, PRUNE=, REHEAD=) are make's own.
+# SO IS ONE STEP OVER NAMED CRATES, `rust-recheck` (S3401): a builder's four coverage runs by it, cut at 170 s on 2026-12-31, each began
+# again. Its STEP is one of the knobs, or two steps named in the environment would be one ask.
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; KARO_HAND_IN_HELD says it is held.
@@ -81,7 +83,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test builder-done promotion-fix decide plan-delta process-refs guard-messages '
+GOALS=' builder-checks crate-checks rust-test rust-recheck builder-done promotion-fix decide plan-delta process-refs guard-messages '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -384,7 +386,7 @@ knobs() {
     case $n in
       KARO_GATE_BUILD | KARO_GATE_FRESH | KARO_GATE_KEPT | KARO_GATE_STARTED | KARO_GATE_TREE) ;;
       KARO_RUST_FRESH) [ -z "$KARO_RUST_FRESH" ] || found+=("$n") ;;
-      BUILDER_* | CRATE | ONLY | RUST_OWN | DEFER_FORM_OK | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
+      BUILDER_* | CRATE | ONLY | STEP | RUST_OWN | DEFER_FORM_OK | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
     esac
   done
   in_byte_order "${found[@]}"
@@ -411,7 +413,7 @@ command_asked() {
 
 # A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
 # Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
-hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|KARO_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
+hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|STEP|RUST_OWN|DEFER_FORM_OK|KARO_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
 # The words $@, the directory and the knobs: with the code and the files beside it they ran on, the key's parts.
 asked_as() { if [ -n "$hand" ]; then asked_words "$@" | hand_words; else asked_words "$@"; fi; }
 # What the pool's registry holds the tree for, where the goals ask the plan review, whose task make takes from there when T= is left out
@@ -666,7 +668,7 @@ stopped_call() {
   kill $(jobs -p) 2>/dev/null
   local stop=''
   [ -n "$hand" ] || stop="; to stop it: kill -- -$(cat "$d/pid")"
-  echo "last-run: this call was stopped, $what goes on - the same command again follows it to its end$stop" >&2
+  echo "last-run: this call was stopped, $what goes on - the same command again follows it to its end, however many calls that takes$stop" >&2
   exit 143
 }
 follow() { [ -z "$over" ] || { cat "$d/$1"; return; }; tail -n +1 -s 0.1 -f --pid="$pid" "$d/$1" 7>&-; }

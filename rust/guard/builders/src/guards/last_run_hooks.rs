@@ -59,6 +59,7 @@ pub(crate) const SLOW: &[&str] = &[
     "builder-checks",
     "crate-checks",
     "rust-test",
+    "rust-recheck",
     HAND_INS[0],
     HAND_INS[1],
     "decide",

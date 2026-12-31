@@ -695,6 +695,7 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
         "lint-fix",
         "builder-checks",
         "rust-test",
+        "rust-recheck",
         "builder-done",
         "promotion-fix",
     ] {

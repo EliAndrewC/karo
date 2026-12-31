@@ -22,8 +22,8 @@ Of a session's full gate, held by the measure guard (`rust/guard/run_state/src/g
 
 Of a pool builder's slow check, held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of `make`:
 
-- `last_output_answers`: `builder-checks`, `crate-checks`, `rust-test`, `decide`, `plan-delta` or `process-refs` asked again in the same
-  words, with no file of the tree changed since, prints its last run's whole output and gives its exit code, and nothing runs. A tree
+- `last_output_answers`: `builder-checks`, `crate-checks`, `rust-test`, `rust-recheck`, `decide`, `plan-delta` or `process-refs` asked again
+  in the same words, with no file of the tree changed since, prints its last run's whole output and gives its exit code, and nothing runs. A tree
   keeps the last 20 outputs (`KEEP`, a GUESS). To see another part, `grep` it. `LAST_RUN_OK="<why>"` runs it again, for a flaky test; with
   no reason it is refused. The lane's, the tiers' and the main session's checks always run.
 - `red_output_given_whole`: a red one of these, or a red `make builder-done`, whose call printed only part of it (`tail`, `head`, `grep`, a

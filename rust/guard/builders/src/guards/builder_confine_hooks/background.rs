@@ -27,6 +27,7 @@ pub(crate) const LONG: &[&str] = &[
     "lint-fix",
     "builder-checks",
     "rust-test",
+    "rust-recheck",
     "builder-done",
     "promotion-fix",
 ];

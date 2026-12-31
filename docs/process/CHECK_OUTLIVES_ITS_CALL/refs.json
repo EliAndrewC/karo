@@ -184,6 +184,14 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3401"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3406"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "468 T263"
     },
     {
@@ -296,6 +304,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S3401"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "533 T04"
     },
     {
@@ -361,6 +373,22 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-29/s2894-lock-moved/results.md",
       "name": "S2894"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3401-recheck-cuts/cuts.py",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3401-recheck-cuts/results.md",
+      "name": "rust/guard/shared/set_down"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3401-recheck-cuts/results.md",
+      "name": "S3324"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3401-recheck-cuts/results.md",
+      "name": "S3401"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
