@@ -15,6 +15,7 @@ use crate::builder_queue::perf::performance;
 use crate::builder_queue::policy::{self, Ranked, Ranking};
 use karo_base::state::field;
 use karo_records::features::lookup::{feature, is_feature_id, task, At, Feature, Folder};
+use karo_records::features::shape::rollout::Wait;
 use karo_records::features::task_view;
 
 fn re(pattern: &str) -> Regex {
@@ -107,7 +108,7 @@ pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, Stri
 const GM_ANSWER: &str = "the GM's answer to a question naming it";
 
 // What a task cannot start for yet, as the passed-over reason says it; none where it can start. It waits where its `(waits: ...)`
-// clause is unmet (`karo_records::features::waits`), where it comes `after T<n>` an open task, where an open task's line says it
+// clause is unmet (`karo_records::features::waits`), where it is a piece of an overhaul whose trials run ([`rollout_waits`]), where it comes `after T<n>` an open task, where an open task's line says it
 // `lands before` it, or where an open GM question names it. The scheduling policy, its class pick ([`policy_pick`]) and the Stop
 // all ask this one reading, so none names a task that another would not start. `boxes` are the feature's open boxes; the event log
 // is read only for a clause that names a day after a landing.
@@ -140,6 +141,9 @@ pub(super) fn waits(
         on.retain(|t| seen.insert(*t));
         return Ok(Some(on.join(", ")));
     }
+    if let Some(on) = rollout_waits(root, feature, (id, title)) {
+        return Ok(Some(on.on));
+    }
     if let Some(at) = until_waits(title) {
         return Ok(Some(format!("the time its line gives, {at}")));
     }
@@ -150,6 +154,14 @@ pub(super) fn waits(
     }
     // asked last, so that it is said only where nothing else holds the task: the ready-for-the-GM list reads it so
     Ok(asks_the_gm(root, feature, id).then(|| GM_ANSWER.to_owned()))
+}
+
+// What the task `id` of `feature`, its line `title`, waits on while its overhaul's trials run (`karo_records::features::shape::rollout`), read
+// where the queue looks for tasks.
+// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
+#[must_use]
+pub fn rollout_waits(root: &Path, feature: &str, task: (&str, &str)) -> Option<Wait> {
+    karo_records::features::shape::rollout::waits(super::facts::newest(root), feature, task)
 }
 
 // The tasks and features outside its own that a task's line, `title`, waits on and that are open yet, as the line names them.

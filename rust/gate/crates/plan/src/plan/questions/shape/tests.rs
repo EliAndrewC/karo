@@ -155,3 +155,39 @@ fn a_gate_holds_its_phase_until_each_question_is_answered() {
     }
     assert!(run(at, &["shape", "600"]).1.contains("no gate is left"));
 }
+
+// Would catch: the trials ended on their answers alone, a bad last trial or a missing go unsaid; and a gate no good trial opens.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout.
+#[test]
+fn the_gate_that_ends_the_trials_looks_at_the_last_one() {
+    let dir = karo_os::tempdir::TempDir::new("shape-gate-trials");
+    let at = dir.path();
+    let d = at.join("specs/open/features/600-x");
+    std::fs::create_dir_all(&d).unwrap();
+    let page = at.join(SHAPES[0].page);
+    std::fs::create_dir_all(page.parent().unwrap()).unwrap();
+    std::fs::copy(root().join(SHAPES[0].page), page).unwrap();
+    std::fs::write(d.join("spec.md"), "**Shape**: Overhaul\n").unwrap();
+    let kept = d.join("shape.md");
+    let trial = "| trial | expected minutes | minutes | causes |\n|---|---|---|---|\n| 1 | 5 | 101 | none |\n";
+    std::fs::write(&kept, format!("**Phase**: trials\n\n{trial}")).unwrap();
+    let (code, said) = run(at, &["shape", "600", "end"]);
+    let held = code == 2 && said.contains("its questions are now in");
+    assert!(held, "{said}");
+    let (_, said) = run(at, &["shape", "600"]);
+    let held_2 = said.contains("not answered") && said.contains("; the last trial, 1, took 101");
+    assert!(held_2, "{said}");
+    let text = std::fs::read_to_string(&kept).unwrap();
+    let answered = text.replace(
+        &format!("{ANSWER}{PROMPT}"),
+        &format!("{ANSWER}`S12` shows it"),
+    );
+    std::fs::write(&kept, &answered).unwrap();
+    let (code, said) = run(at, &["shape", "600", "end"]);
+    let held_3 = code == 2 && said.contains("600-x stays in trials - the last trial, 1, took 101");
+    assert!(held_3, "{said}");
+    std::fs::write(&kept, answered.replace("101", "6")).unwrap();
+    let (code, said) = run(at, &["shape", "600", "end"]);
+    let held_4 = code == 0 && said.contains("now Overhaul, rollout");
+    assert!(held_4, "{said}");
+}

@@ -1,4 +1,4 @@
-// The brief's refusals for a task's line: a ticked task ([`ticked`]), one that only ticks others ([`tick_task`]), one whose own wait has not landed ([`unlanded`]), one with no
+// The brief's refusals for a task's line: a ticked task ([`ticked`]), one that only ticks others ([`tick_task`]), one whose own wait has not landed ([`unlanded`]), a piece of an overhaul whose trials run ([`rollout`]), one with no
 // line ([`unlined`]) and one whose tree would start at a `develop` that lacks its line ([`unpromoted_wait`]); and where the builder
 // reads a line its tree lacks ([`unpromoted`]). The last two are asked of the lines [`lines_to_start`] leaves.
 
@@ -83,6 +83,17 @@ pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
         let title = rest.strip_prefix(t.as_str())?.trim_start();
         let at = karo_queue::builder_queue::readings::until_waits(title)?;
         Some(format!("builder-brief: refused - {t} waits until {at}, which its line's (waits: ...) names (501 T51). Brief it from then; a wait that no longer holds is reworded out of its line first\n"))
+    })
+}
+
+// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
+// The refusal of a piece of an overhaul whose trials are not over: the first task of `lines` (feature `key`) that the record of its
+// feature's phase holds (`rollout_waits`, the ranking's own reading); none where each is the trial or no such piece. Asked as [`unlanded`] is.
+pub(super) fn rollout(clone: &Path, key: &str, lines: &[(&String, String)]) -> Option<String> {
+    lines.iter().find_map(|(t, line)| {
+        let title = line.split_once(t.as_str())?.1.trim_start();
+        let wait = karo_queue::builder_queue::readings::rollout_waits(clone, key, (t, title))?;
+        Some(format!("builder-brief: refused - {t} waits on {} (538 T14), and no escape passes it. {}. The record is read on {STAGING}, so a change of it is filed there first\n", wait.on, wait.then, STAGING = *STAGING))
     })
 }
 

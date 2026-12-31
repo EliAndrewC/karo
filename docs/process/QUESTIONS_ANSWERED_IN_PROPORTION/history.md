@@ -172,3 +172,14 @@
 - **Taken**: the line is put back as the reviewed text has it, by the function that does so for the answers due after the work.
 - **Rejected**: the answer asked before the dispatch: it would add a turn to every task asked.
 - **Reopens**: a decision of the plan found written on that line, where no review saw it.
+
+## The gate that ends an overhaul's trials looks at the trials (2026-12-31, 538 T14, `overhaul_proven_before_rollout`)
+
+- **Weighed**: a further attempt after 495 T43 and S1091, not enough because nothing enforced the rule: the questions ask whether the trials get
+  cheaper, and any answer that names something passed. On 2026-12-31 the 13 pieces of what became 538 were let go after a first trial of 101
+  minutes, its causes known. **The cause**: whether a trial was good was left to the judgment of the session that wanted to go on.
+- **Taken**: the gate reads the trials' table in `shape.md`: refused over twice the expected minutes, with none, with a cause of any trial open, and with
+  the GM's go asked for and not written. The pieces wait on that gate, which `BUILDER_SCHEDULING_POLICY.wait_never_passed` holds.
+- **Rejected**: the GM's go asked of every overhaul: "the goal in the long run is for me to not need to look at that" (the GM, 2026-12-31).
+- **Rejected**: the causes of the last trial alone: one left open since an earlier trial is as known.
+- **Reopens**: a good trial refused by the bar of twice, or a rollout stopped by a fault its last trial had shown.

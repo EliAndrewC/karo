@@ -525,10 +525,10 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
-    "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/03.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -3762,12 +3762,12 @@
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
       "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

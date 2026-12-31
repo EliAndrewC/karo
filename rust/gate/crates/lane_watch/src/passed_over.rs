@@ -376,14 +376,16 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
     ]);
     let moved = starts::moves(&map.unwrap_or_default());
     let starts = Starts::read(&text, &moved);
-    let ground = Ground {
-        holds: pool_hold::read(common),
-        crates: Crates::read(&crate::git::pool_tree(common)),
-        named: std::cell::RefCell::default(),
-    };
     // every task open at any moment of it is weighed before the starts are judged from its beginning
     let mut end = past.clone();
     end.go_to(s.to);
+    let clone = crate::git::pool_tree(common);
+    let ground = Ground {
+        holds: pool_hold::read(common),
+        crates: Crates::read(&clone),
+        named: std::cell::RefCell::default(),
+        pieces: free::pieces(&clone, &end.lines),
+    };
     let known = known(asks, &end, &moved);
     let c = count(&s, past, &starts, &known, &ground);
     let names: Vec<&String> = c.passed.keys().collect();

@@ -79,6 +79,10 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 
 # Trials: one at a time, each one improving the procedure
 
+<!-- PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed -->
+The pieces are filed with `SHAPE=rollout`, and no builder is given one before the rollout but the one task that the line `**Trial**: T03` of the
+feature's `shape.md` names, read on `staging`.
+
 ## 5. Did the trials run the way the rollout will?
 
 - **SETTLED BY**: one line for each trial: which kind of piece, how large, and in what kind of working copy and by which steps it
@@ -91,7 +95,8 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 ## 6. Was each fault fixed at its cause, and was the fix working before the next trial?
 
 - **SETTLED BY**: for each fault, its cause in one sentence, the other places with the same cause, and the test that covers them
-  all. Then the place the fix has to reach before a trial uses it, and that it is there.
+  all. Then the place the fix has to reach before a trial uses it, and that it is there. Each cause is a task, its id in the `causes` column
+  of question 7's table: the gate stays shut while one is open.
 - **DEEPER WHEN**: a fault comes back after its fix. Then the next trial waits, and the cause is looked for again from the start,
   with every earlier case of it side by side.
 - **What happened**: one check refused correct work and was fixed eight times, for one case each time. Trial 14 stopped where
@@ -100,8 +105,10 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 
 ## 7. Are the trials getting cheaper and their faults milder?
 
-- **SETTLED BY**: one table with a line for each trial: minutes, tokens, the size of the piece, the faults that count, how bad
-  each was, and which had been seen before.
+- **SETTLED BY**: one table in the feature's `shape.md` with a line for each trial, the latest last: `trial`, tokens, the size of the piece,
+  `expected minutes` ([expected-times.md](expected-times.md)), `minutes`, the faults that count, how bad each was, which had been seen
+  before, and `causes`. The gate reads the columns named here in quotes, and stays shut while the last trial has no expected minutes or took more
+  than twice them (GUESS).
 - **DEEPER WHEN**: three trials in a row (GUESS) show no improvement, or a trial cost far more than the size of its piece
   explains. Then stop and ask whether something earlier is wrong: the design, the example, or the tools everything runs on. That
   is one reading of the table and the faults' causes, not a new review of each trial.
@@ -112,7 +119,8 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 ## 8. Has the stopping rule been met, and has the GM said go?
 
 - **SETTLED BY**: the trials that meet the rule, by number, and, where question 3 was asked of him, his words. For the conversions the rule is three in a row that
-  need no fix to the procedure or to anything general, and then he is asked.
+  need no fix to the procedure or to anything general, and then he is asked. Where he asked to see the trials first, `shape.md` has the line
+  `**The GM's go**:` from the start, and the gate stays shut until it holds the day and his words in quotation marks.
 - **DEEPER WHEN**: a trial's result is in doubt. Then it does not count, and another is run.
 - **What happened**: loosening the rule was proposed after trial 14, and he declined. A fault that wastes time in many conversions
   is worth fixing first, even when the conversions come out right.

@@ -247,7 +247,9 @@ impl Walk<'_> {
         let holds = self.holds.clone();
         let f = self.feature(key)?;
         let title = f.facts.open.get(id)?;
-        if readings::until_waits(title).is_some() {
+        if readings::until_waits(title).is_some()
+            || readings::rollout_waits(clone, &f.name, (id, title)).is_some()
+        {
             return None;
         }
         let mut lands = readings::Lands::new();

@@ -501,6 +501,38 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     assert_eq!(come.code, 0, "{}", come.stderr);
 }
 
+// A piece of an overhaul whose trials run is refused before any tree is taken, past the date its line gives and past `SCHED_OK`, and the
+// piece named as the trial is briefed. Found 2026-12-31: 13 pieces let go after a trial ten times too slow.
+// Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
+#[test]
+fn a_piece_of_an_overhaul_in_its_trials_is_refused_unless_it_is_the_trial() {
+    let (dir, root) = world("brief-rollout");
+    let mut e = env(&dir);
+    e.sched = "a test's pass of the pick".to_owned();
+    let d = root.join("specs/open/features/9001-x");
+    task_files(&d, "# Tasks\n\n- [ ] T01 [shape: Overhaul, rollout] one (waits: 2026-01-01T00:00Z)\n- [ ] T02 [shape: Overhaul, rollout] two\n".to_owned());
+    let spec = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        &format!("{spec}\n**Shape**: Overhaul\n"),
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/shape.md",
+        "**Phase**: trials\n**Trial**: T02\n",
+    );
+    karo_gate_task_tree::world::filed_on_develop(&root);
+    let no = past(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    assert_eq!((no.code, no.stdout.as_str()), (2, ""));
+    let said =
+        "builder-brief: refused - T01 waits on the trials of its overhaul: 9001 is still in trials";
+    assert!(no.stderr.starts_with(said), "{}", no.stderr);
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    let trial = past(&words(&["T02", "9001", "fix"]), &root, &e, "");
+    assert_eq!(trial.code, 0, "{}", trial.stderr);
+}
+
 // A fix's block and a measurement's name their plan section and review, the hand-in waiting on them, and each its own steps.
 #[test]
 fn a_fix_s_and_a_measurement_s_block_name_their_steps_and_hand_in() {

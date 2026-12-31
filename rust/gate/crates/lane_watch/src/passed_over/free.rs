@@ -1,16 +1,18 @@
-// Whether a waiting task could have started at a moment, and what kept it where it could not: a wait on another task, its files in a
-// builder's tree, or a hold. Only a hold in the GM's own words, or one of a kind of work they put off, excuses it. A hold of the
+// Whether a waiting task could have started at a moment, and what kept it where it could not: a wait on another task or on its
+// overhaul's trials, its files in a builder's tree, or a hold. Only a hold in the GM's own words, or one of a kind of work they put off, excuses it. A hold of the
 // session's own does not, or holding a task would make the figure good.
 //
 // The pool's holds are kept as they stand and not as they stood, so one lifted since is not seen: its task counts as free.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_lane::pool_hold::{category, Held};
 use karo_queue::builder_queue::policy::held::{named_in, Crates};
+use karo_queue::builder_queue::readings::rollout_waits;
 use karo_queue::builder_queue::{overlap, Entry};
 use karo_records::features::{lookup, open_work, task_view, waits};
 
@@ -34,7 +36,7 @@ pub enum Kept {
 impl Kept {
     pub fn said(self) -> &'static str {
         match self {
-            Self::Waits => "it waited on another task",
+            Self::Waits => "it waited on another task, or on its overhaul's trials",
             Self::Files => "a builder held its files",
             Self::PutOff => "the GM had put it off",
         }
@@ -103,6 +105,19 @@ pub struct Ground {
     pub crates: Crates,
     // the paths of each line asked before: the same few tasks are asked at every start
     pub named: RefCell<BTreeMap<String, Vec<String>>>,
+    // the pieces of an overhaul that wait for its trials ([`pieces`]), as its phase stands now and not as it stood
+    pub pieces: BTreeSet<String>,
+}
+
+// The tasks of `lines` that an overhaul's trials keep from starting (`rollout_waits`, the ranking's own reading in the tree `clone`).
+// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
+pub fn pieces(clone: &Path, lines: &BTreeMap<String, String>) -> BTreeSet<String> {
+    let waits = |name: &str, line: &str| {
+        let (key, id) = name.split_once(' ')?;
+        rollout_waits(clone, key, (id, line.lines().next()?))
+    };
+    let held = lines.iter().filter(|(n, l)| waits(n, l).is_some());
+    held.map(|(n, _)| n.clone()).collect()
 }
 
 impl Ground {
@@ -155,7 +170,7 @@ impl Ground {
         if searches(line) || self.hold(name, m.at).0 {
             return Some(Kept::PutOff);
         }
-        if waits(name, line, m) {
+        if self.pieces.contains(name) || waits(name, line, m) {
             return Some(Kept::Waits);
         }
         let own = self.paths(std::iter::once(line));

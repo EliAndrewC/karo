@@ -8,10 +8,12 @@
 //
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::lookup::{features, place_of, At, Which};
 use super::successors;
+
+pub mod rollout;
 
 // What opens the line of a spec that names the shape.
 pub const LINE: &str = "**Shape**:";
@@ -124,41 +126,55 @@ impl Now {
     }
 }
 
-// The spec of the feature at `d`, "" where it has none.
-fn spec(d: &Path) -> String {
-    std::fs::read_to_string(d.join("spec.md")).unwrap_or_default()
+// The file `name` of the feature whose directory is `path` from the root, "" where it has none.
+fn text(at: At, path: &str, name: &str) -> String {
+    let mut held = at.texts(path, &[name.to_owned()]);
+    held.remove(name).flatten().unwrap_or_default()
 }
 
-// The number the feature's directory opens with.
-fn number(d: &Path) -> String {
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    name.split('-').next().unwrap_or_default().to_owned()
+// The number the feature's directory `path` opens with.
+fn number(path: &str) -> &str {
+    let name = path.rsplit('/').next().unwrap_or_default();
+    name.split('-').next().unwrap_or_default()
 }
 
-// The feature whose `**Successors**:` line names the one at `d`, none where it follows none.
-fn before(root: &Path, d: &Path) -> Option<PathBuf> {
-    let own = number(d);
-    let all = features(At::Tree(root), Which::All).unwrap_or_default();
-    let mut dirs = all.into_iter().map(|f| root.join(f.path));
-    dirs.find(|p| number(p) != own && successors(&spec(p)).contains(&own))
+// The feature whose `**Successors**:` line names the one at `path`, none where it follows none. The specs are read at one asking.
+fn before(at: At, path: &str) -> Option<String> {
+    let own = number(path);
+    let all = features(at, Which::All).unwrap_or_default();
+    let specs: Vec<String> = all
+        .iter()
+        .filter_map(|f| f.path.strip_prefix("specs/"))
+        .map(|p| format!("{p}/spec.md"))
+        .collect();
+    let texts = at.texts("specs", &specs);
+    let mut dirs = all.into_iter().map(|f| f.path);
+    dirs.find(|p| {
+        let spec = p.strip_prefix("specs/").map(|p| format!("{p}/spec.md"));
+        let text = spec.and_then(|s| texts.get(&s)).and_then(Option::as_deref);
+        number(p) != own && text.is_some_and(|t| successors(t).iter().any(|s| s == own))
+    })
 }
 
-// What the feature at `d` says of its shape, its own line first and then those of the features it follows.
-//
-// # Errors
-// The name that is no shape's, and where it stands.
-pub fn of(d: &Path) -> Result<Option<Now>, String> {
-    let (root, _) = place_of(d);
-    let mut read: Vec<PathBuf> = Vec::new();
-    let mut here = d.to_owned();
+// A feature's shape and phase, with the record they were read from: its text, "" where no feature has begun one, and the number of the
+// feature it belongs to, which a successor's own is not.
+struct Record {
+    now: Now,
+    kept: String,
+    home: String,
+}
+
+// What the feature whose directory is `path` says of its shape, its own line first and then those of the features it follows.
+fn record(at: At, path: &str) -> Result<Option<Record>, String> {
+    let mut read: Vec<String> = Vec::new();
+    let mut here = path.to_owned();
     let mut shape: Option<&'static Shape> = None;
     loop {
-        let text = spec(&here);
-        match (said(&text), shape) {
+        let spec = text(at, &here, "spec.md");
+        match (said(&spec), shape) {
             (Said::Unknown(word), _) => {
                 return Err(format!(
-                    "{}/spec.md: `{LINE} {word}` names no shape: {}",
-                    here.display(),
+                    "{here}/spec.md: `{LINE} {word}` names no shape: {}",
                     names()
                 ))
             }
@@ -169,19 +185,37 @@ pub fn of(d: &Path) -> Result<Option<Now>, String> {
             (Said::Nothing, _) => {}
         }
         read.push(here.clone());
-        let kept = std::fs::read_to_string(here.join(FILE)).unwrap_or_default();
+        let kept = text(at, &here, FILE);
         let phase = value(&kept, PHASE);
         if let Some(shape) = shape.filter(|s| s.phases.is_empty() || !phase.is_empty()) {
-            let at = shape.phases.iter().position(|p| *p == phase);
-            let at = at.unwrap_or(if phase == OVER { shape.phases.len() } else { 0 });
-            return Ok(Some(Now { shape, at }));
+            let place = shape.phases.iter().position(|p| *p == phase);
+            let place = place.unwrap_or(if phase == OVER { shape.phases.len() } else { 0 });
+            return Ok(Some(Record {
+                now: Now { shape, at: place },
+                home: number(&here).to_owned(),
+                kept,
+            }));
         }
-        match before(&root, &here).filter(|p| !read.contains(p)) {
+        match before(at, &here).filter(|p| !read.contains(p)) {
             Some(earlier) => here = earlier,
             None => break,
         }
     }
-    Ok(shape.map(|shape| Now { shape, at: 0 }))
+    Ok(shape.map(|shape| Record {
+        now: Now { shape, at: 0 },
+        // a record with no phase yet may name its trial
+        kept: text(at, path, FILE),
+        home: number(path).to_owned(),
+    }))
+}
+
+// The shape and the phase of the feature at `d`.
+//
+// # Errors
+// The name that is no shape's, and where it stands.
+pub fn of(d: &Path) -> Result<Option<Now>, String> {
+    let (root, path) = place_of(d);
+    Ok(record(At::Tree(&root), &path)?.map(|r| r.now))
 }
 
 #[cfg(test)]

@@ -6,7 +6,7 @@ use karo_lane::pool_hold::Held;
 use karo_queue::builder_queue::policy::held::Crates;
 use karo_queue::builder_queue::Entry;
 
-use super::{Ground, Kept, Moment};
+use super::{pieces, Ground, Kept, Moment};
 
 const HELD_AT: &str = "2026-12-28T05:00:00Z";
 
@@ -40,7 +40,26 @@ fn ground(holds: Vec<Held>) -> Ground {
         holds,
         crates: Crates::default(),
         named: RefCell::default(),
+        pieces: BTreeSet::new(),
     }
+}
+
+// Catches a piece of an overhaul counted as passed over while the trials run, and the trial itself said to wait.
+// Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
+#[test]
+fn a_piece_waits_for_the_trials_of_its_overhaul() {
+    let dir = karo_os::tempdir::TempDir::new("passed-over-pieces");
+    let d = dir.join("specs/open/features/503-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("spec.md"), "**Shape**: Overhaul\n").unwrap();
+    std::fs::write(d.join("shape.md"), "**Trial**: T9\n").unwrap();
+    let line = "[shape: Overhaul, rollout] a";
+    let lines = ["503 T8", "503 T9"].map(|n| (n.to_owned(), line.to_owned()));
+    let mut g = ground(Vec::new());
+    assert_eq!(kept(&g, line, &[], false), None);
+    g.pieces = pieces(dir.path(), &BTreeMap::from(lines));
+    assert_eq!(g.pieces, BTreeSet::from(["503 T8".to_owned()]));
+    assert_eq!(kept(&g, line, &[], true), Some(Kept::Waits));
 }
 
 // Catches a task counted as passed over that could not have started, and one said to wait on work that is done.

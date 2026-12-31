@@ -1,7 +1,8 @@
 // THE QUESTIONS OF A FEATURE'S SHAPE (`karo_records::features::shape` reads the shape and the phase). They are asked once, for the feature, at
 // the gate where a phase ends: `make feature-shape F=<n> GATE=1` writes the phase's questions into the feature's `shape.md`, refuses while
 // one has no answer that can be looked up, then puts the next phase there. The rows of the page's table say which phase asks what; one
-// marked `rollout, before it starts` is asked at the gate that opens that phase.
+// marked `rollout, before it starts` is asked at the gate that opens that phase. The gate that ends an overhaul's trials looks at the trials
+// too ([`trials`]).
 //
 // A TASK is asked none of them. What it is asked ([`added`]) stands in the page's last table, joined to one question in the form of the other
 // lists, so that `make decide` and the hand-in ask for its answer as they do for theirs.
@@ -163,16 +164,21 @@ pub(in crate::plan) fn gate(root: &Path, d: &Path, end: bool) -> Result<(String,
     } else {
         "its questions are not written yet: GATE=1 writes them".to_owned()
     };
+    let trials = trials::unproven(root, number, &text, now);
     let at = path
         .strip_prefix(root)
         .unwrap_or(&path)
         .display()
         .to_string();
     if !end {
-        let open = if open.is_empty() {
+        let left: Vec<String> = [open, trials]
+            .into_iter()
+            .filter(|w| !w.is_empty())
+            .collect();
+        let open = if left.is_empty() {
             "all answered: GATE=1 ends the phase".to_owned()
         } else {
-            open
+            left.join("; ")
         };
         return Ok((
             format!("feature-shape: {name}: {} - {open} ({at})\n", now.told()),
@@ -187,6 +193,12 @@ pub(in crate::plan) fn gate(root: &Path, d: &Path, end: bool) -> Result<(String,
     }
     if !open.is_empty() {
         return Ok((format!("feature-shape: {name} stays in {phase} - {open} ({at}). An answer names what was seen, or says `not settled: <what is missing>` ({RULES})\n"), true));
+    }
+    if !trials.is_empty() {
+        return Ok((
+            format!("feature-shape: {name} stays in {phase} - {trials} ({at})\n"),
+            true,
+        ));
     }
     let next = Now {
         at: now.at + 1,
@@ -228,6 +240,8 @@ pub(in crate::plan) fn cli(words: &[String], root: &Path) -> Option<crate::Reply
         Err(why) => no(format!("feature-shape: {why}\n")),
     })
 }
+
+mod trials;
 
 #[cfg(test)]
 mod tests;

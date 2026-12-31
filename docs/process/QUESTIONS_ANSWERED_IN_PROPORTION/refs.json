@@ -194,6 +194,10 @@
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/shape/trials.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
@@ -282,6 +286,10 @@
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
     {
+      "file": "rust/guard/shared/records/src/features/shape/rollout.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
       "file": "scripts/make/plans.mk",
       "citation": "# PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
@@ -348,6 +356,8 @@
     "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/shape.rs",
     "rust/gate/crates/plan/src/plan/questions/shape/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/shape/trials.rs",
+    "rust/gate/crates/plan/src/plan/questions/shape/trials/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/tests.rs",
     "rust/gate/crates/plan/src/plan/small.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
@@ -365,6 +375,8 @@
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
     "rust/guard/shared/records/src/features/shape.rs",
+    "rust/guard/shared/records/src/features/shape/rollout.rs",
+    "rust/guard/shared/records/src/features/shape/rollout/tests.rs",
     "rust/guard/shared/records/src/features/shape/tests.rs",
     "scripts/make/plans.mk",
     "scripts/make/tasks.mk"
@@ -585,6 +597,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "530 T14"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "538 T14"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
@@ -829,6 +845,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2680"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "538 T14"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s1092-list-trial/cost.tsv",
@@ -1662,7 +1682,19 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/shape/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/shape/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/shape/trials.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/shape/trials/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
@@ -1795,6 +1827,14 @@
     {
       "file": "rust/guard/shared/records/src/features/shape.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shape/rollout.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shape/rollout/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
     },
     {
       "file": "rust/guard/shared/records/src/features/shape/tests.rs",

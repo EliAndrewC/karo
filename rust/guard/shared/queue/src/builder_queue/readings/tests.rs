@@ -404,6 +404,21 @@ fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
     }
 }
 
+// A piece of an overhaul is passed over until its trials end, but for the one they name.
+// Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
+#[test]
+fn a_piece_of_an_overhaul_waits_for_its_trials() {
+    let (_dir, c) = world("rollout-waits");
+    let d = c.join("specs/open/features/385-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("spec.md"), "**Shape**: Overhaul\n").unwrap();
+    std::fs::write(d.join("shape.md"), "**Trial**: T08\n").unwrap();
+    let title = "[shape: Overhaul, rollout] [touches: none] a piece";
+    let on = |id: &str| waits_on(&c, "385-x", &[], (id, title), &mut Lands::default()).unwrap();
+    assert!(on("T07").unwrap().starts_with("the trials of its overhaul"));
+    assert_eq!(on("T08"), None);
+}
+
 // Would catch: a feature's task files read again by each class walk of one ranking, or its boxes kept past the ranking.
 #[test]
 fn a_features_open_boxes_are_read_once_a_ranking() {

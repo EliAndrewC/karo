@@ -257,6 +257,7 @@
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -3180,7 +3181,7 @@
       "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {

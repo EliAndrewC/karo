@@ -556,6 +556,13 @@ pub fn waits_outside(line: &str) -> Vec<&str> {
     tag(line, WAITS_ON).map_or_else(Vec::new, |said| said.split(", ").collect())
 }
 
+// The shape and phase that the box line `line` of a task's own file, or its title alone, says it is of (`Overhaul, rollout`), as its field
+// `shape` has them; none for a line without the tag.
+#[must_use]
+pub fn shape_of(line: &str) -> Option<&str> {
+    tag(line, "[shape: ")
+}
+
 // What `task` waits on: the tasks of its own feature by their ids there, and the rest as its header names them.
 fn waits(file: &Listed, task: &TaskFile) -> (Vec<String>, Vec<String>) {
     let home = task_file(file.id()).map(|(feature, _)| feature);

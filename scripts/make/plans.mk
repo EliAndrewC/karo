@@ -22,7 +22,7 @@ speed-aims:     ## [performance] whether the sums of the speed-ups hold (S2303):
 
 # PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
 .PHONY: feature-shape
-feature-shape:  ## [project] the shape of a feature (its spec's **Shape**: line) and the phase it is in; GATE=1 ends the phase: its questions written into the feature's shape.md, refused while one is not answered, then the next phase (S1091)   F=<feature> [GATE=1]
+feature-shape:  ## [project] the shape of a feature (its spec's **Shape**: line) and the phase it is in; GATE=1 ends the phase: its questions written into the feature's shape.md, refused while one is not answered, or while the last trial of an overhaul was slow or a cause of one is open, then the next phase (S1091, 538 T14)   F=<feature> [GATE=1]
 	@if [ -z "$(F)" ]; then printf 'make feature-shape: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" plan shape "$(F)" $(if $(GATE),end,)
 

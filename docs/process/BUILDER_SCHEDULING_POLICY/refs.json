@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->"
     },
     {
+      "file": "docs/process/question-lists/overhaul.md",
+      "citation": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/readers.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
@@ -20,6 +24,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
       "citation": "// PROCESS: `BUILDER_SCHEDULING_POLICY.departure_refused`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/free.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
@@ -72,6 +80,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
@@ -246,6 +258,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/remember.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
@@ -264,6 +280,10 @@
     {
       "file": "rust/guard/shared/records/src/features/line_tags.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shape/rollout.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
     },
     {
       "file": "scripts/make/builders.mk",
@@ -364,6 +384,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -389,6 +411,7 @@
     "docs/process/audits/builder-brief-command.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/question-lists/overhaul.md",
     "docs/process/reviewer-notes/part-16.md",
     "rust/gate/crates/checks/src/checks/builder_steps/readers.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/readers/tests.rs",
@@ -403,6 +426,8 @@
     "rust/gate/crates/lane_flow/src/flow/tests/halves.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/lane_watch/src/passed_over/free.rs",
+    "rust/gate/crates/lane_watch/src/passed_over/free/tests.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
@@ -490,11 +515,14 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
     "rust/guard/shared/queue/src/sched_escape.rs",
     "rust/guard/shared/queue/src/sched_pass.rs",
     "rust/guard/shared/records/src/features/line_tags.rs",
+    "rust/guard/shared/records/src/features/shape/rollout.rs",
+    "rust/guard/shared/records/src/features/shape/rollout/tests.rs",
     "scripts/make/builders.mk",
     "scripts/make/queue.mk",
     "scripts/make/tasks.mk"
@@ -518,55 +546,11 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/process/audits/declined-pool-idle-ranking-parts.md"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/process/audits/ranking-asks-refs-once.md"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1223"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1339"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1717"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1751"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1768"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1790"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S1810"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S1930"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2133"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S2203"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S2287"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -587,10 +571,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2852"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "S3110"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -618,55 +598,11 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T222"
+      "name": "499 T41"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T228"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T626"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "489 T05"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "491 T01"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "501 T23"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "503 T70"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "511 T22"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "511 T23"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "527 T09"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "528 T51"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "528 T73"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "531 T01"
+      "name": "538 T14"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -975,6 +911,122 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/03.md",
       "name": "528 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "docs/process/audits/declined-pool-idle-ranking-parts.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "docs/process/audits/ranking-asks-refs-once.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1223"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1717"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S1810"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2203"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2287"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2665"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S2852"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "S3110"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "461 T222"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "461 T228"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "477 T626"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "491 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "527 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "528 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "528 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/04.md",
+      "name": "531 T01"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -5443,6 +5495,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
       "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
@@ -5495,6 +5555,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
     },
     {
+      "file": "docs/process/question-lists/overhaul.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/readers.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
@@ -5541,6 +5605,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/free.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/passed_over/free/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
@@ -5959,6 +6031,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/remember.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
@@ -5981,6 +6061,14 @@
     {
       "file": "rust/guard/shared/records/src/features/line_tags.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shape/rollout.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shape/rollout/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
     },
     {
       "file": "scripts/make/builders.mk",

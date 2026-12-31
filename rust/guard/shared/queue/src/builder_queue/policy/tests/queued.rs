@@ -60,6 +60,13 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
         karo_os::testkit::tasks::add(&tasks, format!("- [ ] T01 (waits: {time}) first\n"));
         assert_eq!(now(&clone).len(), queued, "{time}");
     }
+    // nor is a piece of an overhaul before its rollout
+    put(&tasks.join("spec.md"), "**Shape**: Overhaul\n");
+    for (phase, queued) in [("trials", 0), ("rollout", 2)] {
+        put(&tasks.join("shape.md"), &format!("**Phase**: {phase}\n"));
+        karo_os::testkit::tasks::add(&tasks, "- [ ] T01 [shape: Overhaul, rollout] first\n");
+        assert_eq!(now(&clone).len(), queued, "{phase}");
+    }
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.

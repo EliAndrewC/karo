@@ -35,6 +35,8 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   `REASON=` is required and logged.
 - `wait_never_passed`: `make builder-brief` refuses, before a tree is taken, a task whose line's `(waits: ...)` names a task of its
   feature still open and outside the brief, or a time still ahead; no escape passes it, `SCHED_OK` neither. A lane repair is not asked.
+  So too a piece of an overhaul, `shape: Overhaul, rollout` in its file, before its feature's rollout, but for the one task that the
+  `**Trial**:` line of the feature's `shape.md` names; the ranking passes the others over.
 - `category_held`: every open task of a category on hold is passed over, one filed later too: the map's while `map-work` is off,
   research's (`RESEARCH_WAITS_ON_SWITCH.tasks_passed_over`, the map project's), and each `make pool-hold CATEGORY="type:<type> /<domain> F<n>" REASON=` names,
   lifted by `CLEAR=1 CATEGORY=`. A builder at work on one hands in and is not started again where it stops short, unless

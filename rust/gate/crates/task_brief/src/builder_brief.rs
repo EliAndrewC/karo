@@ -689,7 +689,11 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // a ticked task is no work to brief, so it is refused before any tree is taken; a lane repair is briefed for its entry, which
     // `repair_of` found open
     if repair.is_none() {
-        let waits = || unlanded(&all, &lines).or_else(|| untimely(&lines));
+        let waits = || {
+            unlanded(&all, &lines)
+                .or_else(|| untimely(&lines))
+                .or_else(|| waits::rollout(&clone, &key, &lines))
+        };
         let ticks = tick_task(&a, &key, &lines);
         let misread = karo_base::escape::enough(sizing_ok);
         let tick = || ticks.clone().filter(|_| !misread);
