@@ -142,6 +142,43 @@ fn an_hour_whose_builders_tokens_are_a_twentieth_gives_no_number_in_any_of_the_f
     unknown(&log, "", &full, &["S1 (300 lines, 0.00 million)"]);
 }
 
+// Catches an honest small task refused for its model's low price: S3115's own tokens, 30 lines built on Sonnet; and hidden work let by for it:
+// a twentieth of them, and a day of Sonnet's at a twentieth.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_task_is_asked_for_as_much_work_whichever_model_did_it() {
+    let sonnet = |row: &mut Value| row["parts"][0]["model"] = json!("claude-sonnet-5-6");
+    let small = |share: u64| {
+        let mut log = day(700_000, 800_000);
+        sonnet(&mut log[2]);
+        log[2]["parts"][0]["tokens"] = json!({"fresh": 22 / share, "cache_write": 51_393 / share,
+            "cache_read": 348_921 / share, "output": 5_444 / share});
+        log
+    };
+    let lines = |id: &str| if id == "S1" { 30 } else { 300 };
+    known(&small(1), "", &lines);
+    let said = format!("{FEW}: standalone S1 (30 lines, 0.01 million)");
+    unknown(&small(20), "", &lines, &[&said]);
+    let mut log = day(35_000, 40_000);
+    let tasks = log.iter_mut().filter(|r| r.get("parts").is_some());
+    tasks.for_each(sonnet);
+    unknown(&log, "", &|_| 300, &["S3 (300 lines, 0.0"]);
+}
+
+// Catches the work of a fix round, a builder that a close-out sent, taken for work not seen: eight tasks from 2026-12-21 to 2026-12-25.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_fix_rounds_tokens_are_its_tasks() {
+    let rounds = |task_s: u64, hour_s: u64| {
+        let mut log = day(task_s, hour_s);
+        let tasks = log.iter_mut().filter(|r| r.get("parts").is_some());
+        tasks.for_each(|r| r["parts"][0]["agent"] = json!("fix round"));
+        log
+    };
+    known(&rounds(700_000, 800_000), "", &|_| 300);
+    unknown(&rounds(35_000, 40_000), "", &|_| 300, &[FEW]);
+}
+
 // Catches a number over an hour in which a session's use elsewhere is not all seen, by the hour's line or, where none is written yet, by
 // what the sampler kept.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.

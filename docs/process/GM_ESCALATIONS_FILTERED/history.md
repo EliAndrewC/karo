@@ -136,3 +136,14 @@
   on the good side of the 12.01 before the change.
 - **Rejected**: changing the rule or the number for it: how a look reads a command's empty answer is S2743's.
 - **Reopens**: the same command over whole known hours printing a number on the bad side of 12.01.
+
+## The bar for work whose tokens are not seen is asked of the work, not of its model's price (2026-12-31, S3170, `complaint_proved`)
+
+- **Weighed**: a first attempt at honest tasks refused, which S3082 brought with it. **The cause**: its bar measures how much work was seen, but was
+  asked of tokens at each model's own price, and only of parts the log calls `builder`.
+- **Taken**: `complaint_proved` served: the bar weighs every model's tokens at Opus 5.5's price; what the reports print keeps each model's own.
+- **Taken**: a fix round's tokens are its task's builder's. The eight tasks whose transcripts S3082 took for not found were all built by one, and their tokens stand in the log.
+- **Rejected**: a lower bar: a twentieth of the tokens would pass more often. A bar for each model: a new one for each release, set on few tasks.
+- **Measurements**: read 2026-12-31 over the 2,703 tasks finished since 2026-12-21: of 2,021 that changed lines 9 were under the bar (S3115 on Sonnet, the
+  eight fix rounds on Opus), now 0; at a twentieth of the tokens 1,928 are, all 57 of Sonnet's among them, in 206 of 209 hours, as many hours as before.
+- **Reopens**: an honest task under the bar, or a `NUMBER` over hours whose builders' tokens are cut to a twentieth.
