@@ -12,6 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session abov
 HERE=$(cd "$(dirname "$0")" && pwd)
 source "$HERE/fresh-gate.sh"; name_fresh_gate "the guard log's session name"  # this tree's own gate, never an old one (S1933)
 source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK=$HERE/clone-sync-hooks.sh
 SYNC=$HERE/../../scripts/sync-with-main.sh
 # GUARD_EDIT_OK: feature 168 - clone-sync-hooks.sh now RECORDS its five refusals, so this suite
@@ -440,6 +441,7 @@ git init -q --bare "$BM/remote.git"; git -C "$BM/remote.git" symbolic-ref HEAD r
 git clone -q "$BM/remote.git" "$BM/main" 2>/dev/null
 git -C "$BM/main" config user.email t@t; git -C "$BM/main" config user.name t
 printf '.clones/\n' > "$BM/main/.gitignore"; echo one > "$BM/main/f"
+names_in_tests "$HERE/../.." "$BM/main" || exit 1  # what an engine path is, read where the hook is started
 git -C "$BM/main" add -A; git -C "$BM/main" commit -qm one; git -C "$BM/main" push -q origin HEAD:main
 git clone -q "$BM/remote.git" "$BM/main/.clones/work" 2>/dev/null
 git -C "$BM/main/.clones/work" config user.email t@t; git -C "$BM/main/.clones/work" config user.name t
@@ -454,7 +456,7 @@ echo dirty > "$BM/main/.clones/work/scratch.txt"
 
 bm() {
   OUT=$(printf '{"session_id":"sid-bm","tool_name":"%s","tool_input":{"command":"%s"}}' "${2:-Bash}" "$1" \
-        | CLONE_MAIN="$BM/main" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1)
+        | ( cd "$BM/main" && CLONE_MAIN="$BM/main" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1 ))
   # GUARD_EDIT_OK: no CLONE_BEHIND_FETCH_AGE any more - the notice makes no network call at all, so
   # there is nothing to throttle and no seam to set. It reads the mirror's origin/main, which
   # sync-with-main refreshes on every message AND after every push.

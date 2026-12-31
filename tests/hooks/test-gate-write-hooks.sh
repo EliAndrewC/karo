@@ -3,6 +3,7 @@
 # else (feature 385 T02, plan D13). GUARD_EDIT_OK: feature 385 - the new guard's test companion.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/gate-write-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
@@ -100,8 +101,9 @@ printf 'def f(x):\n    """Research: a claim - NONE"""\n    return x\n' > "$S/map
 printf '// Research: a claim - NONE\nfn f(x: i32) -> i32 {\n    x + 1\n}\n' > "$S/rust/x/m.rs"
 printf '{}\n' > "$S/docs/generated/claims-index.json"
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$S/Makefile"
+names_in_tests "$HERE/../.." "$S" || exit 1  # where the claims' index stands
 git -C "$S" add -A; git -C "$S" -c user.email=t@t -c user.name=t commit -qm base
-"$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-snap "$S/.git/gate-tree.json"
+( cd "$S" && scripts/gates/karo-gate.sh preflight --root "$S" --tree-snap "$S/.git/gate-tree.json" )
 ( cd "$S" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
 gate_stands "$S"
 DOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
@@ -119,10 +121,10 @@ HEREDOC_COMMIT='{"tool_name":"Bash","tool_input":{"command":"cat >> rust/x/m.rs 
 check "a heredoc append, then its commit on the next line: refused (451 T530)" 2 "$(run "$S" "$HEREDOC_COMMIT")"
 check "...naming the append" yes "$(grep -q 'a shell write of rust/x/m.rs' "$R/err" && echo yes || echo no)"
 git -C "$S" -c user.email=t@t -c user.name=t commit -qam claims
-check "...and the gate's tree check reads the run as unmoved" 0 "$("$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
+check "...and the gate's tree check reads the run as unmoved" 0 "$(cd "$S" && scripts/gates/karo-gate.sh preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
 sed -i 's/x + 1/x + 2/' "$S/rust/x/m.rs"
 check "a commit holding code: refused" 2 "$(run "$S" "$COMMIT")"
-check "...and the tree check names it" 1 "$("$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
+check "...and the tree check names it" 1 "$(cd "$S" && scripts/gates/karo-gate.sh preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
 # 451 T531: with the tree moved, a commit only in the text `cat` writes to a file outside the tree is no commit; the same text piped
 # into a shell runs, and is held as one
 NOTE='{"tool_name":"Bash","tool_input":{"command":"cat > /tmp/t531-suite-note.md <<'"'"'EOF'"'"'\ngit add -A && git commit -qm x\nEOF"}}'
