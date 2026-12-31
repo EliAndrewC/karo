@@ -3,7 +3,6 @@
   "summary": "The status line says each fact once, counts only work under way or sure to start, and takes its words from a template",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S3363", "rule": "words_in_template", "minor": "wording: two words off the line, and the tests no longer hold its wording; nothing the line counts or decides changes"},
     {
       "kind": "event",
       "case": "the GM or a session finding a fact twice on the line, or a count on it that the work does not bear out; or a change of wording alone that needed a change of the code"
