@@ -61,6 +61,8 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/for-other-projects.md",
@@ -331,6 +333,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.class_mended"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",

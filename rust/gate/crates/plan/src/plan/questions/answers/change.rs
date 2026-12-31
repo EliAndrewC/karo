@@ -19,6 +19,7 @@ use super::{fault, read, said_in, Asked, Block};
 
 mod damage;
 mod earlier;
+pub mod every_case;
 mod left_out;
 pub mod past_cases;
 pub mod preference;
@@ -154,6 +155,7 @@ fn unanswered(
         .flatten();
     let whys: Vec<String> = (1..=QUESTIONS)
         .filter_map(|n| wrong(&section, &block.asked, n))
+        .chain(every_case::wrong(&section, block))
         .chain(seventh)
         .chain(eighth)
         .chain(unsaid(root, &section, block))

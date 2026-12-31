@@ -31,8 +31,8 @@ pub mod shape;
 pub(super) use answers::form_told;
 pub use answers::should;
 pub use answers::{
-    aims_refusal, change_note, change_refusal, damage_named, earlier_attempts, past_cases,
-    preference, refusal, six_answered,
+    aims_refusal, change_note, change_refusal, damage_named, earlier_attempts, every_case,
+    past_cases, preference, refusal, six_answered,
 };
 pub(super) use answers::{measured, measured_sort, with_later, AIMS_FORM};
 pub use change::{change_block, changes_a_rule, noted_wanted, CHANGE};

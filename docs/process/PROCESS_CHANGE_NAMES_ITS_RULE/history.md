@@ -144,3 +144,20 @@
 - **Weighed**: the exception kept, or taken out. **The cause**: the review of a whole batch is taken out with its setting, so no hand-in stands past `builder`.
 - **Taken**: out: the question is asked at every hand-in but a build half's and a procedure task's, as it has been at `builder`.
 - **Reopens**: a builder asked who owes no plan section.
+
+## A further attempt counts every case of its trouble, found by a search (2026-12-31, S2188, `every_case_counted`, `changes_counted`)
+
+- **Weighed**: a further attempt after 529 T05, not enough because a question was missing: `unnamed_refused` has each change name its rule and the attempts
+  before it, and nothing asked a retry which cases it leaves. 39% of 931 finished changes were tried again, no fewer from one day to the next.
+  **The cause**: a retry mends the case that was met, and nobody lists the others. Of 220 retries whose reason was a case left, 114 were tried again.
+- **Weighed**: S2095, S1839 and 529 T12 (which attempts are named), S2550 and S3147 (what is shown): other troubles, and they stand.
+- **Taken**: the count in the third answer, refused by `make decide` where the second says it is a further attempt. A tool holds it, since
+  `FAULT_FIXED_AT_ITS_CAUSE.class_mended` has asked for every site in words since 2026-12-21 and is not enough.
+- **Taken**: `a case was left` as a reason, since 291 of 435 stood under `other`; and `left by plan` for a step of a job cut into steps, which is no repeat.
+- **Taken**: F529.T05's trigger taken out. Its first figure is a share of all changes since the first, which no change can bring to 10% any more, and
+  S2188's three ask the same of the further attempts from now on.
+- **Rejected**: the line of 10% raised to what is measured: the retries are real.
+- **Rejected**: asked of a first attempt too: its fix is asked for its other sites by `fix.md`, and the six stand at 4.9% of the tokens against 5%.
+- **Rejected**: asked of a hand fix: question 5 of its checklist asks for every site already.
+- **Measurements**: `measurements/2026-12-31/s2188-tried-again/results.md`.
+- **Reopens**: further attempts that listed every case tried again as often as before, or counts written with no search run.

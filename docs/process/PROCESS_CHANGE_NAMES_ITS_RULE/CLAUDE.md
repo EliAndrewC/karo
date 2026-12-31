@@ -34,6 +34,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   entries and refuses nothing for them. The decision's other entries it shows beside its
   dispatch, and those of any decision that name a file the work changes or touches. What is answered, the plan's
   reviewer judges.
+- `every_case_counted`: a further attempt at a trouble counts every case of it, found by a search, in its third answer: ``every case: 12 found by
+  `<the search>`, 9 mended, 3 filed as S7``, or `no case left: <why>`. `make decide` refuses it without, a small change's too. A hand fix is not asked.
 - `past_cases_counted`: a task whose field adds a rule or changes one is asked a seventh: how many past cases of the fault it would have caught, and
   how many sound ones it would have stopped, before it is built. It is answered `caught 14 of 20, stopped 1 of 30` with what lists them, or `none on
   record: <where that was looked for>`. A program counts over any number; an agent that must read each starts with about 5 and 2. `make decide` and the
@@ -55,7 +57,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   of the answers judged, and which of the criterion's five it blocked on. A block then cleared on other answers was borne out; one
   cleared on the same answers was withdrawn, or overruled by the round arbiter. A clear row by `make decide` is a block whose findings were
   mended, none naming a harm.
-- `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the
+- `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why (a step
+  `left by plan` is none), how many of those that listed every case were, what the
   questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
   one is counted beside them. Of the rules that Sonnet and Opus read on the same answers it prints the blocks Sonnet let by and its false alarms, with their tasks. It calls no reviewer too harsh or too lenient:
   `REVIEWER_CALIBRATION.one_ident` does that, for every reviewer by one measure.

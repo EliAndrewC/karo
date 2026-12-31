@@ -7,7 +7,8 @@
 // refused is read by the rules it cites (`adds A.one` with no sentence, `serves A.one, serves B.two`).
 //
 // A REPEAT is told by the words of a history entry: "a further attempt after <tasks>, not enough because <reason>", the reason one of the
-// table in `docs/process/tooling-checklist.md` ([`REASONS`]) or `other`. One that its task did not call so is told by three things: a verdict
+// table in `docs/process/tooling-checklist.md` ([`REASONS`]) or `other`. A step of a job that was cut into steps says `left by plan`: it is no
+// repeat, and is counted apart ([`PLANNED`]). One that its task did not call so is told by three things: a verdict
 // that blocked on `Attempts`; the words "<task> was a further attempt after" in a later entry; and, to be read by hand, two changes of one
 // rule of which none says it is a further attempt.
 //
@@ -24,7 +25,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use karo_gate_core::scatter;
 use karo_gate_plan::plan::hand_fix;
-use karo_gate_plan::plan::questions::six_answered;
+use karo_gate_plan::plan::questions::{every_case, six_answered};
 use karo_gate_plan::plan::rule::{self, Said};
 use karo_records::features::lookup::{features, At, Which};
 use karo_records::features::review_record::{DIR as REVIEWS, MOVED_FROM, RULE_ROUNDS, SECONDS};
@@ -37,7 +38,8 @@ use super::usage_log;
 mod pairs;
 
 // The reasons of the checklist's table, by their opening words.
-const REASONS: [&str; 6] = [
+const REASONS: [&str; 7] = [
+    "a case was left",
     "a plain bug",
     "the rule was too loose",
     "nothing enforced the rule",
@@ -46,6 +48,9 @@ const REASONS: [&str; 6] = [
     "a reviewer did not see it",
 ];
 const OTHER: &str = "other";
+// The reason of a step that the one before had left to it.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
+const PLANNED: &str = "left by plan";
 const ATTEMPTS: &str = "Attempts";
 const ARBITER: &str = "round-arbiter";
 
@@ -93,6 +98,8 @@ struct Change {
     task: String,
     rules: Vec<String>,
     altered: Option<Vec<usize>>,
+    // is a further attempt that lists every case of its trouble
+    counted: bool,
 }
 
 // The rules that a task's field names, each `<IDENT>.<rule>`.
@@ -134,6 +141,7 @@ fn changes(root: &Path) -> Result<Finished, String> {
                 task: spoken(file.id()),
                 rules,
                 altered,
+                counted: every_case::is_counted(&task.text),
             });
         }
     }
@@ -149,6 +157,8 @@ struct Repeats {
     called: BTreeSet<String>,
     // those a later entry says were one, uncalled
     uncalled: BTreeSet<String>,
+    // how many entries are a step of a job cut into steps
+    planned: usize,
 }
 
 // The files of every decision's history.
@@ -175,6 +185,11 @@ fn repeats(root: &Path) -> Repeats {
             let own = tasks(entry.lines().next().unwrap_or_default());
             let flat = entry.split_whitespace().collect::<Vec<_>>().join(" ");
             for c in REPEAT.captures_iter(&flat).map_while(Result::ok) {
+                if c[2].starts_with(PLANNED) {
+                    out.called.extend(own.iter().cloned());
+                    out.planned += 1;
+                    continue;
+                }
                 let reason = REASONS
                     .into_iter()
                     .find(|r| c[2].starts_with(r))
@@ -386,6 +401,24 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
     let shares: Vec<_> = kept.iter().map(|(all, six)| (*six, *all)).collect();
     let error = scatter::ratio(&shares).map(|e| 100.0 * e);
     let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}%{} of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}%{} of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), scatter::behind(scatter::share(again, all.len())), scatter::behind(error), kept.len());
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted
+    let listed: Vec<&Change> = all.iter().filter(|c| c.counted).collect();
+    let more = listed
+        .iter()
+        .filter(|c| repeats.after.contains_key(&c.task));
+    let more = more.count();
+    // of none there is no share, which a look would else read as within its line
+    let part = if listed.is_empty() {
+        "no share yet".to_owned()
+    } else {
+        let error = scatter::behind(scatter::share(more, listed.len()));
+        format!("{:.1}%{error}", share(more, listed.len()))
+    };
+    let _ = writeln!(
+        md,
+        "Of the further attempts that listed every case, {}, tried again: {part}, {more}.",
+        listed.len()
+    );
     md.push_str("\n| change | rules | the six, % of its tokens | answers that changed the work | tried again by, and why it was not enough |\n|---|---|---|---|---|\n");
     for c in all {
         let cost = took
@@ -438,6 +471,7 @@ fn repeated(all: &[Change], repeats: &Repeats, blocked: &BTreeSet<String>) -> St
             whys.iter().filter(|(_, w)| *w == reason).count()
         );
     }
+    let _ = writeln!(md, "\nNo repeat, a step {PLANNED}: {}", repeats.planned);
     let mut of: BTreeMap<&String, Vec<&String>> = BTreeMap::new();
     for c in all {
         c.rules

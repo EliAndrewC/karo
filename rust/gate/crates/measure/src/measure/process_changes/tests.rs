@@ -64,7 +64,16 @@ fn world() -> TempDir {
     let open = file("S7", "serves A.one", "2");
     put(root, "specs/open/standalone-tasks/S7.md", &open);
     put(root, "docs/process/A/history.md", "# A\n\n## One (2026-12-01, S1)\n\n- **Taken**: `one`.\n\n## Again (2026-12-02, S2)\n\n- **Weighed**: a further attempt after S1, F529.T03, not enough because the rule was\n  too loose: x.\n");
-    put(root, "docs/process/B/history/01.md", "# B\n\n## Two (2026-12-03, 483 T46, T47)\n\n- **Weighed**: a further attempt after S9, not enough because other: y.\n- S3 was a further attempt after S9.\n");
+    put(root, "docs/process/B/history/01.md", "# B\n\n## Two (2026-12-03, 483 T46, T47)\n\n- **Weighed**: a further attempt after S9, not enough because other: y.\n- S3 was a further attempt after S9.\n\n## Three (2026-12-03, S8)\n\n- **Weighed**: a further attempt after S4, not enough because left by plan: z.\n\n## Four (2026-12-03, S10)\n\n- **Weighed**: a further attempt after S9, not enough because a case was left: w.\n");
+    // S2 and S3 list every case, and S2 is tried again
+    for id in ["S2", "S3"] {
+        let at = root.join(format!("specs/closed/standalone-tasks/{id}.md"));
+        let text = std::fs::read_to_string(&at).unwrap();
+        let third =
+            "\n3. **Why?**\n   - **Answer**: every case: 2 found by `x`, 2 mended\n\n**Changed";
+        std::fs::write(&at, text.replace("\n**Changed", third)).unwrap();
+    }
+    put(root, "docs/process/C/history.md", "# C\n\n## Five (2026-12-04, S11)\n\n- **Weighed**: a further attempt after S2, not enough because a case was left: v.\n");
     let log = [
         line("S1", None, 5, Some(5)),
         line("S1", None, 900, Some(30)),
@@ -143,10 +152,13 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     for want in [
         "their rule judged by nobody: 1\n",
         "It was used: 5 changes answered the six questions (1 more named",
-        "It works: 20.0% ± 17.07 of them were tried again, 1 (",
+        "It works: 40.0% ± 18.70 of them were tried again, 2 (",
+        "listed every case, 2, tried again: 50.0%",
+        "- a case was left: 2\n",
+        "No repeat, a step left by plan: 1\n",
         "the six took 2.0% ± 1.00 of the tokens of the 2 whose cost was kept",
         "| S1 | A.one | 3.0 | 2, 3 | S2: the rule was too loose |",
-        "| S2 | A.one | 1.0 | none | none |",
+        "| S2 | A.one | 1.0 | none | S11: a case was left |",
         "| S3 | B.two | not kept | not said | none |",
         "| S8 | C.one, C.two | not kept | none | none |",
         "of the 4 that say: 1: 0; 2: 2; 3: 1; 4: 0;",
@@ -165,6 +177,16 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     ] {
         assert!(got.contains(want), "{want}\n{got}");
     }
+}
+
+// Would catch no further attempt with its cases listed told as none tried again, which a look would read as a figure within its line.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted.
+#[test]
+fn no_share_is_given_of_no_further_attempt() {
+    let dir = TempDir::new("process-changes-none");
+    let got = report(dir.path(), dir.path()).unwrap();
+    let held = got.contains("every case, 0, tried again: no share yet, 0.");
+    assert!(held, "{got}");
 }
 
 // Would catch a block withdrawn on the same answers told as borne out because the answers had changed between, one the arbiter overruled

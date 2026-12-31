@@ -39,6 +39,10 @@
     },
     {
       "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted -->"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->"
     },
     {
@@ -72,6 +76,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
@@ -180,6 +192,18 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
@@ -521,6 +545,7 @@
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
@@ -609,6 +634,8 @@
     "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/every_case/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/past_cases.rs",
@@ -692,6 +719,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "name": "S7"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "name": "S1509"
     },
     {
@@ -745,6 +776,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2095"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2188"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1756,6 +1791,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2212"
     },
     {
@@ -1837,10 +1876,6 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S3211"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
-      "name": "529 T05"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -2541,6 +2576,70 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-30/s3197-would-be-asked/results.md",
       "name": "S3197"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S1399"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2048"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2324"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2421"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2567"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2700"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2834"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S2915"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "S3091"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/results.md",
+      "name": "533 T13"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/retries.py",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/retries.py",
+      "name": "specs/closed/features"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
@@ -5062,6 +5161,10 @@
     },
     {
       "file": "docs/process/tooling-checklist.md",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice"
     },
     {
@@ -5130,6 +5233,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
     },
     {
@@ -5151,6 +5258,10 @@
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
@@ -5271,6 +5382,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",

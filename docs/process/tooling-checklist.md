@@ -82,10 +82,13 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 ## 3. Why was each earlier attempt not enough, and what in this work mends that?
 
 - **SETTLED BY**: for the latest attempt, and each earlier one whose reason differs, one reason in these words, with what shows it, and what this work
-  brings against it, here in brackets: a plain bug (the test that would have caught it); the rule was too loose (the rule reworded on its card);
+  brings against it, here in brackets: a case was left (every case listed, below); a plain bug (the test that would have caught it); the rule was too loose (the rule reworded on its card);
   nothing enforced the rule (a tool, or else a question or a reviewer's criterion); the wrong checklist was used (what let it be picked, mended);
   a question was missing (the question, on its list); a reviewer did not see it (the criterion or the bundle that would have shown it); or
-  `other: ` with your own. A first attempt says so.
+  `other: ` with your own. A first attempt says so. A step of a job that was cut into steps beforehand says `left by plan`, and is no repeat.
+  <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted -->
+- A further attempt also counts every case of the trouble, found by a search and not from memory: ``every case: 12 found by `<the search>`, 9 mended, 3
+  filed as S7``, the last two adding up to the first, or `no case left: <why>`. `make decide` refuses it without.
 - After two attempts or more, also **the cause under them all**, in one sentence opening "The cause:": what gives rise to the trouble, never how
   it shows. Say whether this work takes that cause away or leaves it standing. Work that changes only how it shows leaves it standing, and then
   the cause is mended first, here or in an open task named.
@@ -96,6 +99,7 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 
 | why it was not enough | what the same work brings |
 |---|---|
+| a case was left | every case of it, listed by a search and each mended or filed |
 | a plain bug | the test that would have caught it, and no more |
 | the rule was too loose | the rule reworded on its card, so that the case is plainly inside it |
 | nothing enforced the rule | something that does: a tool first, a checklist question or a reviewer's criterion where no tool can |

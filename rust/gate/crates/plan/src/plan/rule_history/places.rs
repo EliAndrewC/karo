@@ -14,7 +14,7 @@ use super::super::rule::{card_path, HOME};
 pub const ENTRY_FORM: &str = "\
 ## <what was decided, in one sentence> (<YYYY-MM-DD>, <task>, `<rule>`)
 
-- **Weighed**: <a first attempt at this trouble; or a further attempt after <task>, not enough because <why>>. **The cause**: <what gives rise to it>.
+- **Weighed**: <a first attempt at this trouble; or a further attempt after <task>, not enough because <a case was left, a plain bug, the rule was too loose, nothing enforced the rule, a question was missing, left by plan (a step of a job cut into steps) or other>: <what shows it>>. **The cause**: <what gives rise to it>.
 - **Taken**: <the choice, and why>.
 - **Rejected**: <another way>: <why not>.
 - **Measurements**: `measurements/<YYYY-MM-DD>/<task>-<name>/results.md`.

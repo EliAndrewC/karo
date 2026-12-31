@@ -28,8 +28,8 @@ mod change;
 pub mod should;
 mod unfinished;
 pub use change::{
-    change_note, change_refusal, damage_named, earlier_attempts, past_cases, preference,
-    six_answered,
+    change_note, change_refusal, damage_named, earlier_attempts, every_case, past_cases,
+    preference, six_answered,
 };
 
 // What an answer names that can be looked up: code in backquotes, a link, a path, a file, a task, a ruling, a decision or a requirement by
