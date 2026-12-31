@@ -1,13 +1,42 @@
 // The history of a repository in memory: a commit's ancestors, the commits `log` and `rev-list` go over, the best commits two share, and
 // the lines of a file by the commit each came with.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use super::read::changes_id;
 use super::state::{changes, under, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
 use crate::Said;
+
+// `all` as `--topo-order` lists it: none before a commit that descends from it, and each line of a merge told to its end, the last parent's
+// first (git's `sort_in_topological_order`). A test that asks for it needs no real git, whose starts made it slow.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+fn by_lines(all: Vec<&Commit>) -> Vec<&Commit> {
+    let mut children: BTreeMap<&str, usize> = all.iter().map(|c| (&c.id[..], 0)).collect();
+    for parent in all.iter().flat_map(|c| &c.parents) {
+        if let Some(n) = children.get_mut(&parent[..]) {
+            *n += 1;
+        }
+    }
+    let by_id: BTreeMap<&str, &Commit> = all.iter().map(|c| (&c.id[..], *c)).collect();
+    let mut next = all;
+    next.retain(|c| children[&c.id[..]] == 0);
+    next.reverse();
+    let mut out = Vec::new();
+    while let Some(c) = next.pop() {
+        out.push(c);
+        for parent in &c.parents {
+            if let Some(n) = children.get_mut(&parent[..]) {
+                *n -= 1;
+                if *n == 0 {
+                    next.push(by_id[&parent[..]]);
+                }
+            }
+        }
+    }
+    out
+}
 
 impl Repo {
     // `c` and every commit it descends from, each once, the nearest first.
@@ -135,9 +164,21 @@ impl Repo {
             }
             return Some(tips);
         }
-        let all = self.over(tips, left, &w, &specs);
-        let line = !w.has("--topo-order") || all.iter().all(|c| c.parents.len() < 2);
-        assert!(line, "the test's git in memory: --topo-order past a merge");
+        if !w.has("--topo-order") {
+            return Some(self.over(tips, left, &w, &specs));
+        }
+        // git orders the whole history and then leaves commits out by their parents; one followed by a path or by its first parents alone
+        // is another history, which past a merge is not worked out here
+        if !specs.is_empty() || w.has("--first-parent") {
+            let part = self.over(tips, left, &w, &specs);
+            let line = part.iter().all(|c| c.parents.len() < 2);
+            assert!(line, "the test's git in memory: --topo-order past a merge");
+            return Some(part);
+        }
+        let mut all = by_lines(self.over(tips.clone(), left.clone(), &Words::of(&[]), &[]));
+        let kept = self.over(tips, left, &w, &[]);
+        let kept: BTreeSet<&str> = kept.iter().map(|c| &c.id[..]).collect();
+        all.retain(|c| kept.contains(&c.id[..]));
         Some(all)
     }
 

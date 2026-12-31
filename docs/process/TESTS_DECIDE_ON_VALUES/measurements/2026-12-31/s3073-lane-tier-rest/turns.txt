@@ -1,0 +1,16 @@
+before cpu 11.61 wall 12.573 load 54.19 202 passed; 0 failed
+after cpu 9.18 wall 9.402 load 53.79 204 passed; 0 failed
+after cpu 13.10 wall 12.036 load 54.87 204 passed; 0 failed
+before cpu 32.90 wall 15.799 load 55.52 202 passed; 0 failed
+before cpu 17.72 wall 8.283 load 56.76 202 passed; 0 failed
+after cpu 8.08 wall 3.442 load 55.26 204 passed; 0 failed
+after cpu 6.89 wall 3.094 load 54.04 204 passed; 0 failed
+before cpu 10.21 wall 4.578 load 53.23 202 passed; 0 failed
+before cpu 10.29 wall 4.860 load 53.62 202 passed; 0 failed
+after cpu 7.36 wall 3.298 load 53.62 204 passed; 0 failed
+after cpu 7.95 wall 3.851 load 52.69 204 passed; 0 failed
+before cpu 11.87 wall 7.228 load 54.47 202 passed; 0 failed
+before cpu 11.40 wall 5.915 load 54.31 202 passed; 0 failed
+after cpu 8.59 wall 4.931 load 56.04 204 passed; 0 failed
+after cpu 8.59 wall 4.864 load 57.24 204 passed; 0 failed
+before cpu 13.98 wall 15.425 load 63.60 202 passed; 0 failed

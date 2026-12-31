@@ -1,107 +1,3 @@
-## The status line's template read once a process (2026-12-28, S2333)
-
-- **Weighed**: a first attempt at this trouble; S2301 mended the crate's git starts and left it aside, naming this task. `segment`'s 109 tests
-  start next to no process and took half of `lane`'s processor time. The template library built optimized, or the template kept once read.
-- **Taken**: `slow_test_rewritten`, unchanged: the built-in template is read once a process, where each of the 244 lines the tests draw read it
-  again, a third of `segment`'s time.
-- **Rejected**: the library optimized: 148 processor seconds to build against 30, in every target directory (502 T02).
-- **Measurements**: `measurements/2026-12-28/git-starts/lane-tests.md` - each step's share, and the 1.5 s of the crate's other tests: programs
-  they start.
-- **Reopens**: `segment`'s tests again the larger part of `lane`'s time, with one step of a line's drawing over a fifth of it.
-
-## Two tests of `lane` start fewer programs (2026-12-28, S2347)
-
-- **Weighed**: a first attempt at these two, which S2333 measured and left. Their time is the programs they start: a script and `make`s for
-  each case of `quiet_job`'s, and the lane's own command and a real `git`, as programs, in that of `make builders-set`.
-- **Taken**: `slow_test_rewritten`, unchanged: three scripts for seven, the same cases in them; and the recipe run over a gate that notes its
-  calls, whose words the test then runs by a call on the git in memory. The quiet job's stand-in `make` starts fewer programs too.
-- **Rejected**: a stand-in for `make` itself: what the first test asks is whether the real one is reached and the stand-in left behind.
-- **Measurements**: `measurements/2026-12-28/lane-child-programs/` - 231 programs and forks before, 105 after; 1.40 processor seconds, 0.57 after.
-- **Reopens**: a fault in the recipe of `make builders-set`, or in the stand-in, that these tests let through.
-
-## The lane's five whole runs leave the real git where they run twice (2026-12-28, S2346)
-
-- **Weighed**: a further attempt after S2314, not enough because it left the five it shares with `lane_snapshot` for this task. The cause: one
-  set of tests runs in two crates, each for the coverage of its own lines, and the world it stands on could only be the real git.
-- **Taken**: `no_process_started`, unchanged. The crate that runs the tests gives their world its ground: `lane_snapshot` the real git,
-  `lane_batch` the one in memory with the Makefile's recipes done in Rust. The gate beside a review and the lint head start take a given
-  answer first, as the landing does. One gate is still started there, the one that is read while it runs; its recipe asks git nothing.
-- **Taken**: `unknown_git_stops_test`: the git in memory learns `diff --quiet -w --ignore-blank-lines` and `merge-tree --name-only`, each held
-  to the real one by a script.
-- **Rejected**: the five dropped from `lane_batch`: its own lines would lose the tests that drive them. A shell that reads the recipes, as
-  `lane_dispatch`'s tests have: more to keep than the few recipes.
-- **Measurements**: `measurements/2026-12-28/lane-batch-starts/` - 2,780 starts of git before, 26 after.
-- **Reopens**: a recipe changed in `lane_snapshot`'s Makefile and not in `lane_batch`'s `src/tests/held.rs`, which its tests let through.
-
-## Slow tests mended in what lies under them (2026-12-28, S2345)
-
-- **Weighed**: a further attempt after 491 T41 and T46 (of 491 T24's bars), which rewrote these tests, not enough because nothing enforced the
-  bar: S1924 added one of 5.7 s two days later (S1638 is to name such a test). And after S2313, not enough because the cause was not yet found: with the starts of the real git gone, 319 tests
-  still took 46 processor seconds. A profile of them all named it. The cause: an answer already held is asked again of the disk, or worked out
-  again, at every step, commit or file. The tests rewritten one by one, our crates optimized in tests, or that cause taken out.
-- **Taken**: `slow_test_rewritten`, unchanged, by the last: the walk up `/proc`, a git directory's real paths and its reading once a line logged, and the git in memory's
-  listings, renames, index rows and log patterns. No test was changed, and every crate that stands on them gains.
-- **Rejected**: our crates optimized: it slows every build, as `rust/Cargo.toml` says (477 T661, S1594).
-- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its second part - 34.3 to 18.7 billion instructions, 3.64 to 1.81 million system calls, 55.4 to 47.9 processor seconds.
-- **Reopens**: the crate's tests above 25 s in the mean of promotion, or an answer kept that had changed.
-
-## The hand-in's rolls tried on the tree alone (2026-12-28, S2370)
-
-- **Weighed**: a further attempt after S2345, not enough because it mended what lies under the tests and left them running 332 whole hand-ins.
-  The cause: a test of one decision reaches it through the whole hand-in, since the function that decides took the hand-in's own state. All the
-  modules rewritten at once, or the dearest first.
-- **Taken**: `slow_test_rewritten`, unchanged. `plan::rolled` takes a tree, a feature and its tasks, and six of its eight tests call it so; two whole
-  hand-ins still show that its result is committed. The conversion closed out from a successor no longer fills a feature to its cap: the
-  filing there is tried in `task_add/src/task_add/tests/cap.rs`. The git in memory works out a text's id once a thread.
-- **Rejected**: a file on disk read again only where its times moved, in the git in memory: two writes in one tick of the clock look alike.
-- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its third part. S2412 takes the other modules.
-- **Reopens**: a roll that works alone and is lost in a hand-in, or the crate's tests above 25 s in the mean of promotion.
-
-## What a described world spends its time on (2026-12-28, S2348)
-
-- **Weighed**: a further attempt after 491 D1, 491 T24, 491 T58 with T37, S2301, S2324, S2345 and S2370. Those of 491 were not enough because nothing
-  enforced the rule for a program other than git. S2301 and S2324 were not enough because each counted git alone, so 1,990 `make` a run went by
-  unseen. S2345 and S2370 mended an answer worked out again and again, this trouble's other half, and started from no count of programs. The cause: a described world
-  started any program it did not know, in silence, where the git in memory stops the test.
-- **Taken**: `no_process_started`: a described world stops the test at a program that it neither answers nor names. It names `date`, `sh` and
-  `timeout`, and a program given by its whole path. It answers `false`, and a `make` asked where no Makefile stands, in make's own words, which
-  a test holds to the real one. A `make` where a Makefile stands is started as before.
-- **Taken**: `slow_test_rewritten`: the git in memory makes a file's directory only where there is none. S2345 and S2370 landed three more parts of this while it was
-  built, which stand in their form: a log's dates, a tree's top and a text's id, each worked out once.
-- **Rejected**: the git in memory at opt-level 2: a third less processor time for these tests, and more than that lost in compiling it
-  (`RUST_BUILD_SETTINGS.own_crates_unoptimized` stands).
-- **Rejected**: a count of the programs started, as for git: a stop needs no number to keep, and names the program to whoever writes the test.
-- **Measurements**: `measurements/2026-12-28/lane-tier-in-memory/results.md`; the time by turns CANNOT TELL, the counts fall. The tests stand some
-  13 times above what they need, which goes on in S2421.
-- **Reopens**: the git in memory compiled from nothing under once in five whole runs of `lane_tier`'s tests (112 to 171 before S2363), or a
-  described world whose `make` a test needed answered otherwise.
-
-## The hand-in's refusals tried on the function that decides (2026-12-28, S2412)
-
-- **Weighed**: a further attempt after S2370, not enough because it took one module and left the rest to this. The cause: a test of one
-  refusal reaches it through the whole hand-in, and the git in memory opened every file of a tree at each question. The rest at once, or
-  first where the deciding function can be called as it stands.
-- **Taken**: `slow_test_rewritten`, unchanged, by the second: ten modules, each keeping a whole hand-in that shows the decision used. The git
-  in memory opens a file only where the question compares its text, and names the others from the listing. S2431 takes the modules left.
-- **Rejected**: the races for `staging`'s tip rewritten: what they try is the order of the hand-in's own steps. A file kept from one question
-  to the next: S2370's reason against it stands.
-- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its fourth part - 327 to 280 whole hand-ins, 16.3 to 14.3 billion
-  instructions, 1.72 to 1.47 million system calls.
-- **Reopens**: a refusal that holds alone and is lost in a hand-in, or the crate's tests above 25 s in the mean of promotion.
-
-## The builder's own run counts a module whole (2026-12-28, S2415)
-
-- **Weighed**: a further attempt after S2301, not enough because its check counted only what a run ran, and a builder's runs the tests that
-  the change reaches: a module past the cap was green for every builder and red in promotion, which spent 19.4 minutes over 45 changes on it.
-  Ten modules stood past it with no row, as a crate's kept green was never counted. The cause: a count of a part was taken for the whole's.
-- **Taken**: `real_git_tests_kept_few`, unchanged. Where a reached test starts git and its module's others could take it past the cap, those run too, for the count alone.
-- **Taken**: a run through `cargo test` (`FRESH=1`) counts as well. Promotion asks `develop` by one whether a red crate is red there too; it
-  said all five were sound, so the 45 changes were searched for one to blame.
-- **Taken**: nine of the ten modules within the cap, most by the git in memory in place of a real repository or of none; S2412 mends the tenth.
-- **Rejected**: every module's count kept from its last whole run: one more list to keep true, and wrong as soon as another change lands.
-- **Rejected**: a row for each of the ten: the number would stand for good where a line of the fixture mends it.
-- **Reopens**: a promotion red by the count over a module that one change alone took past it.
-
 ## What stands around a question to the git in memory (2026-12-28, S2421)
 
 - **Weighed**: a further attempt after S2348, which mended the programs started and an answer worked out twice, and was not enough because it took the rest for the
@@ -179,3 +75,15 @@
 - **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its fifth part - 294 to 232 whole hand-ins, 13.2 to 11.7 billion
   instructions, 1.68 to 1.41 million system calls; fifteen faults put in, each caught in its own module.
 - **Reopens**: a refusal that holds alone and is lost in a hand-in, or over 250 whole hand-ins in the crate's tests outside `e2e`.
+
+## The last tests of the tier on the real git, and three rules tried apart (2026-12-31, S3073, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S2457, not enough because it took one module's rule apart and left the rest here. **The cause**: most of that
+  rest went when 533 T06 deleted promotion's search. Of the six tests then left at 100 ms, three ran on the real git for one question the git in
+  memory did not answer, and three tried each case of a rule by a `make` or a step.
+- **Taken**: the git in memory lists a merged history by `--topo-order` in git's own order, held to it in `tests/e2e/logs.rs`. A failed test's second
+  run is judged on answers given, the register's answer is given to `vouched`, and the first tier's settings are read from the recipe as `make -n` writes it.
+- **Taken**: every case is kept; what the two split tests asked stands in them and in the two named beside them in the record.
+- **Rejected**: the recipe test by `make -n` alone: nothing would then show a coverage run following the tests.
+- **Measurements**: `measurements/2026-12-31/s3073-lane-tier-rest/results.md` - 618 to 28 git starts a run, 11.7 to 8.3 processor seconds.
+- **Reopens**: a test of the crate on the real git outside `e2e`, or an order of the git in memory's that git's own does not give.

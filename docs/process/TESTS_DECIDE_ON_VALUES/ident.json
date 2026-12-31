@@ -3,6 +3,7 @@
   "summary": "A test costs no more than its proof needs: a unit test of the Rust tooling hands its code values and starts no process",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3073", "rule": "slow_test_rewritten", "figures": {"works": {"target": "look-script SCRIPT=docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/s3073-lane-tier-rest/counts.py", "figure": "REAL GIT WORLDS ([0-9.]+)", "above": 0, "before": 3, "clock": false}, "unbroken": {"by_hand": "the session: repairs in <git common dir>/karo-lane/repairs.jsonl since the landing for a fault that lane_tier's tests or the git in memory's --topo-order let through; 0 on 2026-12-31, above 0 is a miss", "no_command": "whether a repair is for a fault these tests let through is a judgment", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/s3073-lane-tier-rest/counts.py", "figure": "RULES GIVEN VALUES ([0-9.]+)", "below": 2, "clock": false}}},
     {
       "kind": "event",
       "case": "over 5 e2e modules past the cap of 5 tests (a GUESS; 2 on 2026-12-25), or a census of the tests' times that finds a tenth of them at 100 ms or more (a GUESS)"

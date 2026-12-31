@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use karo_os::tempdir::TempDir;
 use serde_json::json;
 
-use super::command;
+use super::{command, judged};
 use crate::attribute::failed;
+use crate::snapshot::asked::by_name;
 use crate::snapshot::{again, make, untested};
 
 const BUILD: &str = r#"
@@ -127,6 +128,7 @@ fn a_pass_with_no_answer_for_the_tests_is_none() {
 #[test]
 fn a_failed_test_of_any_language_is_run_again_at_once_alone() {
     let red = answered("answer: test failed\tshop\tt::a\tt::b");
+    let (dir, attempt) = project(BUILD);
     for (second, exit, passed, still) in [
         (
             "answer: test part\tshop",
@@ -166,11 +168,18 @@ fn a_failed_test_of_any_language_is_run_again_at_once_alone() {
             json!(["t::a", "t::b"]),
         ),
     ] {
-        let (dir, attempt) = project(BUILD);
-        let root = dir.path();
-        put(root, "changed", &red);
-        put(root, "all-again", &answered(second));
-        assert_eq!(make(root, "rust-changed", &attempt), exit, "{second}");
+        // the one project for them all, each run's output given and no `make` started
+        std::fs::write(&attempt, format!("before\n{red}")).unwrap();
+        let mut asked = Vec::new();
+        let mut run = |target: &str, out: &Path| {
+            asked.push(target.to_owned());
+            std::fs::write(out, answered(second)).unwrap();
+            2 * i32::from(["failed", "broke"].iter().any(|w| second.contains(w)))
+        };
+        let of = (dir.path(), "rust-changed");
+        let came = judged(of, (&attempt, "before\n".len()), 2, &mut run);
+        assert_eq!(came, exit, "{second}");
+        assert_eq!(asked, [by_name("shop", &["t::a".into(), "t::b".into()])]);
         let text = std::fs::read_to_string(&attempt).unwrap();
         let said = again::said(&text);
         assert_eq!(said.len(), 1, "{text}");
@@ -186,7 +195,13 @@ fn a_failed_test_of_any_language_is_run_again_at_once_alone() {
             still
         );
     }
-    // a red whose tests are not all named, and a run by name itself, are run once
+}
+
+// Catches a red whose tests are not all named, or a run by name itself, run a second time.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_red_not_wholly_named_and_a_run_by_name_are_run_once() {
+    let red = answered("answer: test failed\tshop\tt::a\tt::b");
     let (dir, attempt) = project(BUILD);
     let root = dir.path();
     put(root, "changed", &answered("answer: test broke\tshop"));

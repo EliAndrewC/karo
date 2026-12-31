@@ -115,7 +115,7 @@ fn staging_takes_develop(w: &World) -> String {
 // Would catch the prefix run without the mend `develop` holds, red again on what was mended (check-5111, 2026-12-31).
 #[test]
 fn a_prefix_lacking_a_mend_of_develop_runs_on_to_the_commit_that_took_it() {
-    let (w, _origin) = with_origin(World::real("first-mend"));
+    let (w, _origin) = world("first-mend");
     handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
     handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
     develop_takes(&w, "mend.txt");
@@ -135,7 +135,7 @@ fn a_prefix_lacking_a_mend_of_develop_runs_on_to_the_commit_that_took_it() {
 // Would catch the same where `staging` took the mend at its tip, as the promotion's repair leaves it.
 #[test]
 fn a_mend_taken_in_at_the_tip_leaves_the_whole_snapshot_alone_to_run() {
-    let (w, _origin) = with_origin(World::real("first-mend-tip"));
+    let (w, _origin) = world("first-mend-tip");
     handed_in(&w, "T01", BLOCKING, "fix.txt");
     handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
     develop_takes(&w, "mend.txt");
@@ -153,7 +153,7 @@ fn a_mend_taken_in_at_the_tip_leaves_the_whole_snapshot_alone_to_run() {
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_prefix_lacking_a_filing_alone_is_taken_first_as_it_stands() {
-    let (w, _origin) = with_origin(World::real("first-filing"));
+    let (w, _origin) = world("first-filing");
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
     handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
     develop_takes(&w, "specs/open/features/78-y/note.md");

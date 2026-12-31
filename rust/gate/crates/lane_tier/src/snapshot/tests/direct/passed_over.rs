@@ -67,37 +67,55 @@ fn a_change_known_not_to_apply_is_tried_again_only_once_main_has_moved() {
     assert!(made.head != main && made.took.len() == 1 && made.stuck.is_empty());
 }
 
-// It would catch one change with a mechanism no entry names keeping back the others, or one built on it pushed without it.
-// Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.
-#[test]
-fn a_blocking_change_the_register_refuses_keeps_back_no_other() {
-    let (w, origin) = world("direct-refused-one");
-    let before = bare_main(&origin);
+// A world whose main has moved on, with a blocking change that adds a mechanism no entry names and one built on it.
+fn refused_and_built_on(tag: &str) -> (World, PathBuf) {
+    let (w, origin) = world(tag);
     handed_in_to(&w, "78-y", "T02", "T02 an ordinary task", "ahead.txt");
     put(&hand(&w), AGENT, "---\nname: new-check\n---\n");
     handed_in(&w, "T01", BLOCKING, "");
     put(&hand(&w), AGENT, "---\nname: new-check\n---\nmore\n");
     handed_in(&w, "T05", "T05 [blocking] built on it", "");
-    // neither passes: nothing is left to push, and each is named
+    (w, origin)
+}
+
+// It would catch main moved where no change passes, or a change left out unnamed. The register's answer is given, not asked.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.
+#[test]
+fn where_no_change_passes_nothing_is_pushed_and_each_is_named() {
+    let (w, origin) = refused_and_built_on("direct-refused-all");
+    let before = bare_main(&origin);
     let hand_ins = log::hand_ins(&log::pool(&w.common));
     let picks: Vec<&log::HandIn> = hand_ins.iter().filter(|h| h.feature != "78").collect();
     let tree = brought(&w.common, "").unwrap();
     let made = direct::pick(&tree, &before, &picks, &[]);
     assert_eq!(made.took.len(), 2);
-    let why = direct::vouched(&tree, &before, &made).unwrap_err();
-    for part in [
-        "77 T01: audit-register: REFUSED",
-        AGENT,
-        "; 77 T05: built on a refused change",
-    ] {
-        assert!(why.contains(part), "{part}: {why}");
-    }
-    // one that passes goes, and the two are named
+    let asked = RefCell::new(Vec::new());
+    let refuses = |c: &str| {
+        asked.borrow_mut().push(c.to_owned());
+        Err("no entry".to_owned())
+    };
+    let why = direct::vouched(&tree, &before, &made, &refuses).unwrap_err();
+    assert_eq!(why, "77 T01: no entry; 77 T05: built on a refused change");
+    // the whole, then the first alone; what is built on it is not asked of
+    assert_eq!(asked.borrow().len(), 2);
+    assert_eq!(asked.borrow()[0], made.head);
+}
+
+// It would catch one change with a mechanism no entry names keeping back the others, or one built on it pushed without it.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.
+#[test]
+fn a_blocking_change_the_register_refuses_keeps_back_no_other() {
+    let (w, origin) = refused_and_built_on("direct-refused-one");
     handed_in(&w, "T06", "T06 [blocking] another", "fix.txt");
     let l = promoted(&w);
     assert_eq!(l["pushed"], true, "{l}");
     assert_eq!(l["picked"], bare_main(&origin));
-    assert_eq!(l["refused"].as_array().unwrap().len(), 2, "{l}");
+    let refused = l["refused"].as_array().unwrap();
+    assert_eq!(refused.len(), 2, "{l}");
+    let first = refused[0].as_str().unwrap();
+    let named = first.starts_with("77 T01: audit-register: REFUSED") && first.contains(AGENT);
+    assert!(named, "{l}");
+    assert_eq!(refused[1], "77 T05: built on a refused change");
     let files = main_files(&origin);
     assert!(
         files.contains("fix.txt") && !files.contains(AGENT),
