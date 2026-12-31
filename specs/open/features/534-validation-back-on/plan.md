@@ -43,8 +43,8 @@ A fix nobody has read is still applied, and a test it turns red adds it to the l
 
 ### D3. The practice run goes around the runner (T04; FR-011)
 
-Validation's switch stays off, and the runner forms no batch while it is off. So the run calls the same steps by their commands, in a tree of its own at one
-`develop` commit, and calls nothing that pushes. It says nothing of the runner's own code, and its record says so. It has three legs:
+Validation stays off by the hold of 2026-12-22 (`make lane-hold`; the setting `validation` itself reads `on`), and the runner forms no batch while it is held. So the run calls the same steps by their commands, in a tree of its own at one
+`develop` commit, and calls nothing that pushes. It says nothing of the runner's own code, and its record says so, for the GM to be told (FR-013). It has three legs:
 
 1. As it stands: the cheap fixes, then every check, each step timed.
 2. Again with nothing changed: whatever is not answered from kept results is a rebuild, a cache miss or a repeat to explain.
@@ -64,9 +64,15 @@ What it finds is recorded and not mended. A red ends no leg. Its fixes stay in t
 - T01, T02 and T03 can be built side by side. Each is one builder's work.
 - T02 meets the code of 533's promotion (`lane_tier/src/snapshot/review.rs`, `promotion_fix/review.rs`). Only the review goes from it.
 - T02 and T03 each change the text of the process rules they touch, in the same task: `GUARD_MESSAGE_TERSE.review_owed`,
-  `RED_BATCH_SEARCH.red_promotion_given_whole`, and those their search finds.
+  `RED_BATCH_SEARCH.red_promotion_given_whole`, `PLAN_REVIEWED_BEFORE_TICK.builder_tier`, `BUILDER_PRE_REVIEW` (its trial and next check-in end with the
+  setting), and those their search finds.
+- T02: the setting's built-in default is `develop-to-main`, so each reader is set to act as at `builder`, never as at the default.
+- T03 keeps the list of places S3160 draws from in a file before it writes them off, or waits until S3160 has drawn. It takes the ask for `message-check`
+  out of `docs/instructions/builder/fixup.md`, `docs/instructions/builder/common.md`, `rust/gate/crates/lane_base/src/attribute.rs` and
+  `rust/gate/crates/lane_batch/src/run/fixup/step.rs`. The close-out's own ask for `process-drift` stays.
 - T04 starts from the times already kept (`agreed.md`, "What was done by hand"): the lint fixer took 51 minutes, one crate after another
-  (observed 2026-12-30, method: the hand run). It asks why.
+  (observed 2026-12-30, method: the hand run). It asks why, and
+  gives the fixer's time over the crates a batch changed, which settles whether it is cheap (FR-007).
   It reads `make static`'s last output (`karo-handoffs/static-2026-12-30.txt`) and does not take the list of leftovers again.
 
 ## STOP: the GM is shown what the run found
@@ -80,7 +86,7 @@ The session shows it to the GM and talks over the rest with them (FR-013). No ta
 | What the run found is mended, biggest first, and the run repeated until clean | FR-018, FR-001 to FR-004 where the run shows them unmet | the talk with the GM |
 | The new way of handling a failure, from 533's parts, with the checklist for the Sonnet builder | FR-014 to FR-017 | the talk; how 533 has done on real failures by then |
 | One real batch, watched; what is left of the batch of 2026-12-22 is closed first | FR-019 | the two steps above, and the GM's word |
-| The old search removed, the documents updated, the tasks the spec calls moot closed | FR-020 | that batch on `main` |
+| The old search and the old fix-up's leftovers removed, the documents updated, the tasks the spec calls moot closed | FR-020 | that batch on `main` |
 
 ## How the estimate was reached
 
