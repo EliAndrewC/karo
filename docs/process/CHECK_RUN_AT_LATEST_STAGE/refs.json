@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
@@ -219,6 +223,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/standing.rs",
     "rust/gate/crates/rustc/src/rustc/tests/untested.rs",
     "rust/gate/crates/rustc/src/rustc/untested.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
@@ -340,6 +345,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S2473"
     },
     {
@@ -348,11 +357,19 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3297"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3298"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3314"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -529,6 +546,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S2357"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1083,6 +1104,46 @@
       "name": "532 T35"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/flows.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/flows.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/looks.py",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S3080"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md",
+      "name": "532 T49"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1455,6 +1516,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/standing.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/untested.rs",

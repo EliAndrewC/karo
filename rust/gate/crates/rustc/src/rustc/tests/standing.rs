@@ -4,6 +4,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::changed::{based, ran};
+use super::fakes::git;
 use super::*;
 
 // `b`, which reads `scripts/`, tested whole once, then the script and `a`, which `b` is built on, both moved.
@@ -56,6 +57,42 @@ fn a_crate_picked_for_a_file_it_reads_is_tested_on_the_program_that_stands() {
     let whole = world.map(|w| World { own: None, ..w });
     assert_eq!(answer(&whole, "test", &[], false).code, 0);
     assert_eq!(builds(&whole, from), ["b"]);
+}
+
+// The break of 2026-12-30 (r783) in small. Catches a crate that names what the change altered passed on the old program, its other tests
+// never run, because a file its tests read moved too.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion.
+#[test]
+fn a_crate_that_names_what_the_change_altered_is_built_though_a_file_it_reads_moved_too() {
+    for (now, built) in [("    2\n", vec!["a", "b"]), ("    1\n", vec!["a"])] {
+        let (root, world) = based("stands-caller");
+        let lib = |body: &str| format!("pub fn held() -> u8 {{\n{body}}}\n");
+        let a = root.join("rust/a/src/lib.rs");
+        std::fs::write(&a, lib("    1\n")).unwrap();
+        std::fs::write(
+            root.join("rust/b/src/lib.rs"),
+            "fn f() { pkg_a::held(); }\n",
+        )
+        .unwrap();
+        git(&root, &["commit", "-qam", "items"]);
+        git(&root, &["branch", "-f", "base"]);
+        let whole = world.map(|w| World { own: None, ..w });
+        assert_eq!(answer(&whole, "test", &[], false).code, 0);
+        let world = whole.map(|w| World {
+            own: Some("base".to_owned()),
+            ..w
+        });
+        std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
+        std::fs::write(&a, lib(now) + "pub fn fresh() {}\n").unwrap();
+        let from = calls(&world).len();
+        let done = answer(&world, "test", &[], false);
+        assert_eq!(done.code, 0, "{}", done.stderr);
+        assert_eq!(builds(&world, from), built, "{}", done.stdout);
+        let stood = done.stdout.contains("the test program that stands");
+        assert_eq!(stood, built == ["a"], "{}", done.stdout);
+        let named = "1 crate(s) built on them name a public item the change altered and are tested too (S1991) - rust/b\n";
+        assert_eq!(done.stdout.contains(named), !stood, "{}", done.stdout);
+    }
 }
 
 // Catches a change sent back for a program that was only old, its red told to the runner, or a true red lost.

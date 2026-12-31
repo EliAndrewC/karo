@@ -2,7 +2,8 @@
 // A CRATE TESTED ONLY FOR A FILE ITS TESTS READ IS NOT COMPILED FOR IT. Promotion (`--own`, `changed.rs`) picks a crate where a file of
 // its own moved, and where only a file its tests declare they read did. Building the second kind compiles every crate below it that
 // moved too: 27 to 31% of promotion's compiling in the two days to 2026-12-26
-// (`specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`). So its reading tests, or all of them where it names no
+// (`specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`). So, unless it names a public item the change altered
+// (`changed/callers.rs`: its other tests can fail too, and need the new program), its reading tests, or all of them where it names no
 // `readers`, first run on the program its tests last passed whole on, where that stands (`kept/program.rs`).
 //
 // - Green: the crate is done, and nothing is compiled. No green of it is kept, since the program may be behind in a crate below; the

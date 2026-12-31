@@ -177,7 +177,8 @@ fn owns_but(
 #[derive(Default)]
 pub(super) struct Picked {
     pub(super) found: Vec<PathBuf>,
-    // Those of `found` picked for a file their tests declare they read, no file of their own having moved (`standing.rs`).
+    // Those of `found` picked for a file their tests declare they read alone: no file of their own moved, and they name no public item
+    // the change altered (`standing.rs`).
     pub(super) reading: Vec<PathBuf>,
     // The line saying which were picked.
     pub(super) line: String,
@@ -214,7 +215,7 @@ pub(super) fn pick(
         .into_iter()
         .partition(|m| owns_but(kept, (&world.root, cmd), m, (&files, &shift), &quiet));
     // a lint's own inputs are a test's less the declared reads
-    let reading = picked
+    let mut reading: Vec<PathBuf> = picked
         .iter()
         .filter(|m| !owns_but(kept, (&world.root, "lint"), m, (&files, &shift), &quiet))
         .cloned()
@@ -244,9 +245,14 @@ pub(super) fn pick(
     if cmd == "test" {
         let base = crate::plan::git_line(&world.root, &["merge-base", rev, "HEAD"]);
         let code = files.difference(&quiet).cloned().collect();
-        let callers = callers::of(&world.root, &base, &kept.all, &code, &left);
+        // PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion
+        // Asked of a crate picked for a moved read too: its readers alone, on the program that stood before the change, met nothing of
+        // what the change altered in the crates below it (S3111 broke `lane_flow` so on 2026-12-30, met on `develop` as r783).
+        let asked: Vec<PathBuf> = left.iter().chain(&reading).cloned().collect();
+        let callers = callers::of(&world.root, &base, &kept.all, &code, &asked);
         if !callers.is_empty() {
-            left.retain(|m| callers.contains(m));
+            reading.retain(|m| !callers.contains(m));
+            left = asked.into_iter().filter(|m| callers.contains(m)).collect();
             let _ = writeln!(
                 line,
                 "rust-checks: {cmd} {knob}={rev}: {} crate(s) built on them name a public item the change altered and are tested too (S1991) - {}",

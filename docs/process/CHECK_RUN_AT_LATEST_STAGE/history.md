@@ -155,3 +155,15 @@
 - **Taken**: both ask `bearing` of `karo_gate_rustc_base`.
 - **Rejected**: `builder-green.sh` recording resolved directories: it would give the script a third rule of resolution.
 - **Reopens**: a hand-in refused as no green over a crate that its tree's green names.
+
+## A crate picked for a file it reads is asked what it names too (2026-12-31, S2357, `callers_at_promotion`)
+
+- **Weighed**: a further attempt after S1991 and S2092, not enough because of a plain bug: the callers were asked only of the crates the first pick
+  left out. One picked for a document its tests read ran those tests alone, on the old program. S3111 broke `lane_flow` so (r783), and 22 of
+  109 promotions held such a crate.
+- **Taken**: those crates are asked too, and one that names what the change altered is built and tested whole. About 0.3 crates more a promotion.
+  r744 and r751, met through an unchanged public function, are not mended by it: S3314.
+- **Rejected**: the callers' tests run by every builder: most reds since are met in the change's own promotion, where 516 T03 left them, and
+  nothing here overturns its cost.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md`.
+- **Reopens**: a crate that names what a change altered, run by its readers alone at that change's promotion and red later.

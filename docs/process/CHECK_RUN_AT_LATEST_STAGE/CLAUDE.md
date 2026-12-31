@@ -9,8 +9,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A red a change caused
   takes that change back out of `staging`: mend it, hand it in again. No escape. Beside it stands one more check, that no builder step was
   added unweighed (`BUILDER_STEP_WEIGHED.asked_at_promotion`).
-- `callers_at_promotion`: promotion tests as well each crate that names a public item the change altered or took away, in a crate it builds
-  on: a red there takes the change that altered it back out. In doubt before the hand-in: `make rust-test CRATE=<dir> ONLY=<module>`.
+- `callers_at_promotion`: promotion builds and tests as well each crate that names a public item the change altered or took away, in a crate
+  it builds on, also where a file that crate's tests read moved too: a red there takes the change that altered it back out. In doubt before the hand-in: `make rust-test CRATE=<dir> ONLY=<module>`.
 - `dependents_at_validation`: any other crate only built on a changed one is neither compiled nor tested before validation, which runs
   every crate but those `HELD_CODE_LEFT_UNCHECKED.held_code_left_out` leaves out.
 - `make_lists_in_builder`: where the work changes a make file under `scripts/make/`, `make builder-checks` also refuses a target it adds
