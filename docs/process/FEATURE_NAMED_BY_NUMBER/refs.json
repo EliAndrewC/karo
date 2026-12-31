@@ -240,7 +240,15 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
       "name": "S2290"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "S2945"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
