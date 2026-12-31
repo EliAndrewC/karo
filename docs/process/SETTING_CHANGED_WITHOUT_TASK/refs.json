@@ -888,6 +888,10 @@
       "name": "530 T26"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
+      "name": "532 T31"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
       "name": "docs/settings/knobs.json"
     },
