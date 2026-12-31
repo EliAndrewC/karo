@@ -218,6 +218,17 @@ is "print-fresh in a builder's tree that edited a tool source: its cheap binary"
 is "built once, asked twice; none at the tool profile's place or in the store" "$TMP/b1-target/cheap/karo-gate 1 no 0" \
   "$(KARO_GATE_PRINT_FRESH=1 lgate) $(owns) $([ -e "$TMP/b1-target/tool/karo-gate" ] && echo yes || echo no) $(grep -lx 'echo "cheap $\*"' "$TOOLS"/store/*/* "$TOOLS"/good.*/* 2>/dev/null | wc -l)"
 is "the run it names (KARO_GATE_FRESH) runs it" "cheap x 1" "$(KARO_GATE_FRESH="$TMP/b1-target/cheap/karo-gate" lgate x) $(owns)"
+# A LAUNCHER ENDED BETWEEN CARGO AND THE COPY LEAVES THE OLD BINARY STALE (S3233): with the green stamp written before the copy, the
+# next call took the old binary for current. The copy is failed here; a timeout ending the launcher there leaves the same files
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+sed -e 's/said=cheap ;;/said=newer ;;/' -e 's|chmod +x "$CARGO_TARGET_DIR/$d/$b"; done|chmod +x "$CARGO_TARGET_DIR/$d/$b"; echo "$b: $PWD/rust/gate/lib.rs" > "$CARGO_TARGET_DIR/$d/$b.d"; done|' "$TMP/cargo-own" > "$TMP/cargo-newer"
+chmod +x "$TMP/cargo-newer"; mkdir -p "$TMP/nocp"
+printf '#!/bin/sh\ncase $2 in *.new.*) exit 1 ;; esac\nexec %s "$@"\n' "$(command -v cp)" > "$TMP/nocp/cp"; chmod +x "$TMP/nocp/cp"
+echo "$TMP/b1-target/cheap/karo-gate: $L/rust/gate/lib.rs" > "$TMP/b1-target/cheap/karo-gate.d"
+sleep 0.05; echo c > "$L/rust/gate/lib.rs"; sleep 0.05
+is "a build whose copy failed: none named" "" "$(PATH="$TMP/nocp:$PATH" KARO_GATE_CARGO="$TMP/cargo-newer" KARO_GATE_PRINT_FRESH=1 lgate)"
+is "...the next call builds again, and names the new one" "newer x" "$("$(KARO_GATE_CARGO="$TMP/cargo-newer" KARO_GATE_PRINT_FRESH=1 lgate)" x)"
+rm -f "$TMP/b1-target/cheap/karo-gate"; echo b > "$L/rust/gate/lib.rs"; KARO_GATE_PRINT_FRESH=1 lgate > /dev/null; echo own > "$OWN_CALLS"
 # THE TESTS' COMPILER CACHE IS ITS BUILD'S TOO (S1947): their wrapper where it is there; with a kept karo-rust that knows the step, its
 # settings, and that server stopped after
 # Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

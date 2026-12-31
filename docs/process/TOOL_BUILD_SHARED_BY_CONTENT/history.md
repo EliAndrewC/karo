@@ -213,3 +213,14 @@
   matched any command; they are gone from it.
 - **Rejected**: only the crates of the area's name: `make split-count` is tried by building `split`, which one program alone holds.
 - **Reopens**: a task that needed `OWN_BUILD_OK` to try a crate that is its program's alone, or a program built for a crate it shares.
+
+## A build's green stamp is written once its binary is in place (2026-12-31, S3233, `unchanged_tool_not_built`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: `scripts/gates/karo-gate.sh` ran `build_slot_ended` before the cheap
+  build's copy to `<target>/cheap/`. b1's build of `karo-gate-measure` was ended by a 60 s timeout mid-copy (a 30 MB
+  `karo-gate-measure.new.3867715` left beside it, 2026-12-31): the new stamp said no listed source was newer, so `stale` touched
+  the old binary and ran it as current.
+- **Taken**: the stamp is moved into place after the binary is, and the binary's time is set before the move; a failed build ends
+  its stamp where it did. `test-karo-gate.6.sh` fails the copy and asks that the next call build again.
+- **Rejected**: `stale` comparing the binary with cargo's own output: one more look on every call, for a fault of one build's end.
+- **Reopens**: a tree's own build run as current with code older than the tree's.

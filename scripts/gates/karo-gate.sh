@@ -829,7 +829,9 @@ elif stale; then
     fi
     if [ "$rc" -eq 0 ]; then echo "karo-gate: rebuilt and linked" >&2; else echo "karo-gate: the rebuild after dropping the stale state failed too:" >&2; fi
   fi
-  build_slot_ended "$BIN.began" "$rc"
+  # THE GREEN STAMP IS WRITTEN ONCE THE BINARY IS IN PLACE (S3233), below: here for a failed build alone. Written before the cheap
+  # build'\''s copy, a launcher a timeout ended mid-copy left the old binary beside a new stamp, and `stale` took it for current
+  [ "$rc" -eq 0 ] || build_slot_ended "$BIN.began" "$rc"
   build_slot_drop
   shared_cache_off "$TREE" "$TARGET" "$real"
   phase_gate=$(build_slot_writer "$TARGET" "${KARO_TOOLS_DIR:-$real/.cache/l7r-tools}")
@@ -859,7 +861,7 @@ elif stale; then
   if [ -n "$CHEAP" ]; then
     built=$TARGET/debug/${BIN##*/}
     [ ! -e "$built.d" ] || cp "$built.d" "$BIN.d"
-    cp "$built" "$BIN.new.$$" && mv -f "$BIN.new.$$" "$BIN" || exit 1
+    cp "$built" "$BIN.new.$$" && touch -r "$BIN.began.new.$BASHPID" "$BIN.new.$$" && mv -f "$BIN.new.$$" "$BIN" || exit 1
   fi
   # NEVER LEFT INSTRUMENTED (T247): a binary that carries LLVM's profile counters (`__llvm_prf_cnts`, a section only an instrumented build
   # has: 0 of the 19 tool binaries in every clone's target, 2026-11-25) is removed, not run, whatever put the flag in - read here, at a
@@ -871,7 +873,8 @@ elif stale; then
   fi
   # cargo leaves an up-to-date binary's time alone, and a source newer than it would ask again on every call. The time is the build's
   # START: stamped at its end, a source edited while it ran read older than the binary and was never built (489 T63)
-  touch -r "$BIN.began" "$BIN" 2>/dev/null || touch "$BIN"
+  touch -r "$BIN.began.new.$BASHPID" "$BIN" 2>/dev/null || touch "$BIN"
+  build_slot_ended "$BIN.began" "$rc"
   build_id
   tool_store_put "${BIN##*/}"
 fi
