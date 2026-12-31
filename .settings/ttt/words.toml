@@ -1,0 +1,436 @@
+# THE WORDS OF `make ttt`'S PAGE that stand for a thing its program knows by name (S3355): change one here, and the next page has it, with no
+# build. The page's sentences, order and tables are in `report.jinja` beside this, its look in `page.jinja`. `make ttt CHECK=1` says in a
+# second whether the three can be read, and names a word that is missing. The key on the left is the program's: a new one is a change of code.
+
+# WHAT EACH LOGGED STEP IS CALLED, then what it must wait for, "" where it is the first of its command. One with no second waits for nothing.
+[steps]
+"slot-wait" = ["waiting for a turn to compile (only so many compiles run at once)", "the size of the compile to be worked out"]
+"lock-wait" = ["waiting for another compile in the same folder to end", "that compile to end"]
+"build" = ["compiling", "a turn to compile"]
+"check" = ["compiling the crates that use the changed code", "a turn to compile"]
+"test" = ["running the tests", "the compile to end"]
+"test-standing" = ["running tests already compiled", "the choice of the tests"]
+"tool-build" = ["building our own tools", "the edits to be saved"]
+"shared-build" = ["starting or stopping the shared compile cache", "the start or the end of the compile"]
+"shared-began" = ["clearing libraries that an earlier build made outside the shared cache", "a turn to compile"]
+"shared-back" = ["putting back the shared cache's copies of libraries that the task no longer changes", "the compile to end"]
+"shared-fill" = "compiling libraries into the shared cache, ready for later builds"
+"cache-stop" = ["starting or stopping the shared compile cache", "the compile to end"]
+"times-kept" = ["saving the compiled files' timestamps, so that unchanged code is not compiled again", "the compile to end"]
+"times-back" = ["restoring the compiled files' timestamps, so that unchanged code is not compiled again", "a turn to compile"]
+"run-start" = ["checking for a saved result of this same command on unchanged code", "the edits to be saved"]
+"run-keep" = ["saving this command's result, to reuse if it is run again on unchanged code", "the run to end"]
+"kept-read" = "checking which crates' tests passed before and need no new run"
+"make-start" = ["starting the `make` command", "the look for a saved result"]
+"tool-start" = ["starting the project's checking tool", "the look for a saved result"]
+"green-tree" = ["recording which version of the files is being checked", "the edits to be saved"]
+"base" = ["finding the commit to compare the change against", "the look for a saved result"]
+"format" = "formatting"
+"comments" = "checking whether only comments changed"
+"unwired" = "looking for Rust files that nothing uses"
+"reach-pick" = ["working out which tests the change affects", "the commit to compare against"]
+"own-pick" = ["working out which changed crates to test", "the crates' earlier results to be read"]
+"suite-pick" = ["working out which guards' test suites to run", "the look for a saved result"]
+"suite-checks" = ["checking the scripts after the test suites", "the test suites to end"]
+"slot-tell" = ["working out how large the compile is, which decides its queue", "the choice of the tests"]
+"slot-small" = ["checking whether the compile is small, which gives it a shorter queue", "the choice of the tests"]
+"meets-staging" = "checking that the change still merges with staging"
+"check:md-size" = "checking that no document is too long"
+"check:process-idents" = "checking that the process rules named in comments exist"
+"check:split-ties" = "checking that the shared tools do not depend on the map project"
+"check:feature-sets" = "checking that no library is built twice with different options"
+"check:make-lists" = "checking that each `make` command stands in its list"
+"check:merge-rules" = "checking that each new file has a rule for merging it"
+"check:spec-lint" = "checking that the task files are laid out as they must be"
+"check:comment-form" = "checking that code comments are in the right form"
+"found:make" = ["starting the `make` command", ""]
+"found" = ["finding which builder's folder holds the task", "the part of its command before it"]
+"ready" = ["checking that the task may be handed in", "the folder to be found"]
+"ready:kept" = ["checking that the task may be handed in", "the folder to be found"]
+"carry" = ["applying the change to the newest staging code", "the check that the task may be handed in"]
+"apply" = ["applying the change to the newest staging code", "the check that the task may be handed in"]
+"base:hand-in" = ["applying the change to the newest staging code", "the check that the task may be handed in"]
+"resume" = ["taking the hand-in up again after a conflict", "the conflict mended"]
+"settle" = ["checking for leftover merge-conflict markers", "the change applied to staging's code"]
+"tick" = ["closing the task: its file checked, moved to the finished ones and put in the lists", "the change applied to staging's code"]
+"write:own" = ["writing the task's own record files, as part of handing in", "the task to be closed"]
+"write:rows" = ["saving the review's result", "the task to be closed"]
+"write:lists" = ["bringing the generated lists of tasks and commands up to date, as part of handing in", "the task to be closed"]
+"write" = ["writing the task records and lists that go with the change, as part of handing in", "the task to be closed"]
+"first-pass" = ["running the last checks before the commit", "the files written"]
+"commit" = ["committing", "the last checks to end"]
+"swap" = ["committing", "the last checks to end"]
+"usage" = ["writing down the week's usage", "the commit on staging"]
+"keep:release" = ["freeing the builder's working folder for the next task", "the commit on staging"]
+"keep:next" = ["looking up the next task", "the commit on staging"]
+"keep:list" = ["listing the tasks handed in that are not on staging yet", "the commit on staging"]
+"keep" = ["recording that the task is handed in", "the commit on staging"]
+"decide:start" = ["preparing the plan for review: starting", ""]
+"decide:read" = ["preparing the plan for review: reading the task's plan", "the part of its command before it"]
+"decide:lint" = ["preparing the plan for review: checking its layout", "the part of its command before it"]
+"decide:approach" = ["preparing the plan for review: checking that it says how the work is done", "the part of its command before it"]
+"decide:questions" = ["preparing the plan for review: checking that its questions are answered", "the part of its command before it"]
+"decide:cited" = ["preparing the plan for review: finding the process rules cited in the code it changed", "the part of its command before it"]
+"decide:checklist" = ["preparing the plan for review: checking its checklist", "the part of its command before it"]
+"decide:rule" = ["preparing the plan for review: finding the process rule it changes and what was tried before", "the part of its command before it"]
+"decide:size" = ["preparing the plan for review: counting the lines changed", "the part of its command before it"]
+"decide:bundle" = ["preparing the plan for review: gathering what the reviewer reads", "the part of its command before it"]
+"decide:told" = ["preparing the plan for review: listing what the hand-in will ask for", "the part of its command before it"]
+"decide:change" = ["preparing the plan for review: reading what the task changed so far", "the part of its command before it"]
+"task-add:start" = ["filing a follow-up task: starting", ""]
+"task-add:read" = ["filing a follow-up task: reading the tasks there are", "the part of its command before it"]
+"task-add:holds" = ["filing a follow-up task: looking for a like task already filed", "the part of its command before it"]
+"task-add:checks" = ["filing a follow-up task: checking what was written", "the part of its command before it"]
+"task-add:asks" = ["filing a follow-up task: working out which of the project's questions it must answer", "the part of its command before it"]
+"task-add:id" = ["filing a follow-up task: taking its number", "the part of its command before it"]
+"task-add:lists" = ["filing a follow-up task: reading the question lists", "the part of its command before it"]
+"task-add:lock" = ["filing a follow-up task: waiting for another filing to end", "the part of its command before it"]
+"task-add:rule" = ["filing a follow-up task: finding the process rule it names", "the part of its command before it"]
+"task-add:commit" = ["filing a follow-up task: committing it", "the part of its command before it"]
+"plan-section:start" = ["reading the task's plan: starting", ""]
+"plan-section:read" = ["reading the task's plan", "the part of its command before it"]
+"test-starts:start" = ["counting the programs that the tests start: starting", ""]
+"test-starts:read" = ["counting the programs that the tests start", "the part of its command before it"]
+"split-count" = ["counting which files a split of the project would move", ""]
+"task-time" = ["making the report of where the tasks' time went", ""]
+"lane-start" = ["starting the program that promotes staging to develop", "the commit on staging"]
+
+# WHAT A `make` DOES BETWEEN TWO OF ITS STEPS, where it logs none.
+[gaps]
+starting = "starting the `make` command"
+ending = "ending the `make` command"
+tool = "starting the project's checking tool"
+sizing = "working out what must be compiled"
+tests = "starting the tests"
+crates = "finding the crates to compile or test"
+checks = "ending the checks"
+
+# WHAT EACH `make` COMMAND IS ASKED FOR. One that is not here is told by its own line of help. Those with the words of `ttt` are named beside them.
+# A second word `look` marks one that only looks something up: two of them in one command are told as one, by `records` of `purposes`.
+[makes]
+how-sure = "asking how sure the comparison of two measurements is"
+callgrind = "profiling to find what is slow"
+figures = "running the recorded measurements again"
+question-misses = ["looking up what the GM had to correct", "look"]
+test-starts = "counting the programs that the tests start"
+split-count = "counting which files a split of the project would move"
+task-time = "running a report of the builders' time and cost"
+where-time = "running a report of the builders' time and cost"
+ttt = "running a report of the builders' time and cost"
+tasks-landed = "running a report of the builders' time and cost"
+pace = "running a report of the builders' time and cost"
+pace-report = "running a report of the builders' time and cost"
+tiers = "running a report of the builders' time and cost"
+tier-counts = "running a report of the builders' time and cost"
+token-spend = "running a report of the builders' time and cost"
+week-usage = "running a report of the builders' time and cost"
+task-time-turns-and-tokens = "running a report of the builders' time and cost"
+builder-turns = "running a report of the builders' time and cost"
+builder-steps-cost = "running a report of the builders' time and cost"
+throttle-spend = "running a report of the builders' time and cost"
+high-effort = "running a report of the builders' time and cost"
+busy-spend = "running a report of the builders' time and cost"
+test-times = "running a report of the builders' time and cost"
+trials = "running a report of the builders' time and cost"
+sampler-report = "running a report of the builders' time and cost"
+process-looks = "running a report of the builders' time and cost"
+screen-turns = "running a report of the builders' time and cost"
+plan-section = "reading the plan"
+task-add = "filing a task"
+decide = "getting the plan ready for its review"
+plan-delta = "getting the plan ready for its review"
+plan-verdict = "getting the plan ready for its review"
+wait-reply = "waiting for the plan review"
+help = ["looking up what a project command does", "look"]
+targets = ["looking up what a project command does", "look"]
+make-help = ["looking up what a project command does", "look"]
+rule-history = ["looking up what was decided before", "look"]
+settled = ["looking up what was decided before", "look"]
+process-refs = ["looking up what was decided before", "look"]
+process-changes = ["looking up what was decided before", "look"]
+past-cases = ["looking up what was decided before", "look"]
+guard-log = ["looking up what was run and refused before", "look"]
+bash-calls = ["looking up what was run and refused before", "look"]
+complaints = ["looking up what was run and refused before", "look"]
+passed-over = ["looking up what was run and refused before", "look"]
+owed = ["looking up which reviews and checks are still to be done", "look"]
+claims-owed = ["looking up which reviews and checks are still to be done", "look"]
+owe = "noting which reviews and checks are still to be done"
+owed-done = "noting which reviews and checks are still to be done"
+task-files = "looking over the tasks and who works them"
+queue = "looking over the tasks and who works them"
+pool = "looking over the tasks and who works them"
+pool-status = "looking over the tasks and who works them"
+builder-trees = "looking over the tasks and who works them"
+builder-steps = "looking over the tasks and who works them"
+lane = "looking over the tasks and who works them"
+crate-users = ["looking up what uses the changed code", "look"]
+docs = ["looking up the project's pages", "look"]
+switches = ["looking up the project's pages", "look"]
+running-build = ["looking up the builds", "look"]
+tool-builds = ["looking up the builds", "look"]
+split-rename = "renaming or reformatting with the project's own commands"
+format = "renaming or reformatting with the project's own commands"
+guard-edit = "renaming or reformatting with the project's own commands"
+rust-test = "running tests"
+hooks-test = "running tests"
+quick = "running tests"
+builder-checks = "running the checks"
+crate-checks = "running the checks"
+static = "running the checks"
+doc-checks = "running the checks"
+coverage = "running the checks"
+builder-done = "handing in"
+guard-messages = "looking which of the guards' messages need a review"
+builder-brief = "asking for the next task"
+builder-next = "asking for the next task"
+
+# THE HEADS THAT THE TEXT FORM KNOWS ITS PLACE BY (`make ttt TEXT=`): `report.jinja` takes them from here.
+[heads]
+each = "each task"
+ranks = "10th percentile | middle | 90th percentile | greatest"
+ranked = "Each row is ranked by itself, so a column is not one task."
+busy = "How busy the machine was, from the start of the first task to the end of the last:"
+took = "What it took:"
+happened = "What happened, in order:"
+turns = "Turns that could have been one with the turn before, in one command:"
+alone = "Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):"
+waited = "the others could not"
+
+# WHAT FOLLOWS HOLDS FIGURES: `{n}` in a word is what the program puts there. A word may leave one out or move it, but not name one that its key lacks.
+
+# HOW MANY OF A THING: first the words for one, then those for any other number.
+[counts]
+turn = ["{n} turn", "{n} turns"]
+compile = ["{n} compile", "{n} compiles"]
+test = ["{n} test", "{n} tests"]
+test-run = ["{n} test run", "{n} test runs"]
+only-failed = "1 compile that failed"
+of-them-failed = "{n} of them failed"
+
+# What stands between two things in one line: two steps, two pieces of work, two commands run at once, two scripts.
+[joins]
+then = ", then "
+and = " and "
+both = ", and "
+beside = " beside "
+scripts = "; then "
+
+# WHICH TASKS ARE TOLD where there are four or more, each by its place in time.
+[ranks]
+"10th percentile" = "10th percentile"
+median = "median"
+"90th percentile" = "90th percentile"
+slowest = "the slowest"
+and-slowest = "and the slowest"
+
+# WHAT A STEP WAS, by the kind of its command.
+[kinds]
+hand-in = "handing in"
+check = "check run"
+onto = "bringing the work onto the newest staging code"
+file = "filing tasks for what it found and left"
+plan = "writing up the change in the task's documents"
+write = "writing the change"
+report = "telling the scheduler and the session how it went"
+review = "the plan review"
+own = "commands of its own"
+read = "reading the task and the code"
+read-more = "reading more of the code"
+sending = "sending the plan to its review"
+last-message = "the last message of this builder, before another takes over"
+
+# WHAT A CHECK DID, then in brackets or after a `;` how it ended.
+[checks]
+compiled-ran = "compiling and running {tests}"
+compiled = "compiling the code"
+ran = "running {tests}"
+the-tests = "the tests"
+messages = "looking which of the guards' messages need a review"
+form = "checking the form of the documents and comments"
+checks = "running the project's checks"
+before = "running the checks, then {step}"
+some-broke = " (some did not compile)"
+tests-broke = " (the tests did not compile)"
+broke = " (it did not compile)"
+failed = " (some failed)"
+kept = " (this code was tested before, so no test ran)"
+none-reach = " (no test covers the change, so none ran)"
+conflicts = " (it conflicts with others' changes)"
+faults = " (it found faults)"
+not-shown = "; stopped before compiling, by what is not shown"
+error = "; its command ended in an error"
+stopped = "; stopped: {one}"
+stopped-two = "; stopped: {one} and {two}"
+stopped-more = "; stopped: {one} and {n} more faults"
+
+# WHAT STOPPED A CHECK.
+[stops]
+guarded = "a guard refused the command"
+timed-out = "it ran past its time limit"
+conflicts = "it conflicts with others' changes"
+no-answer = "the look for conflicts took too long"
+rule = "a process rule is named wrongly or not at all"
+long = "a page is too long"
+assertion = "an assertion is laid out wrongly"
+names-project = "the shared tools name the project"
+list = "a new command is missing from its list"
+merge-rule = "a new file has no rule for merging it"
+twice = "a library would be built twice"
+comment = "a comment is in the wrong form"
+
+# WHAT THE ANSWER TO A `make` SAID, a line under its step.
+[answers]
+cut-off = "`make {make}` was cut off at its time limit after {took}; its check went on"
+refused = "`make {make}` never ran, the guard `{guard}` refused it: {why}"
+red = "`make {make}` came back red after {took}: {why}"
+said = "`make {make}`: {said}"
+ran = "{tests} ran"
+not-said = "tests ran; its output does not say how many"
+no-reason = "no test ran; its output does not say why"
+kept = "no test ran, this code was tested before"
+none-reach = "no test ran, none reaches the change"
+broke = "no test ran, as the code or its tests did not compile"
+stopped = "no test ran, a check before the tests found a fault"
+
+# WHY FILES WERE CHANGED.
+[edits]
+mending = "mending a conflict"
+records = "updating the process records"
+plan = "writing down the plan"
+documents = "writing the documents"
+own-script = "writing a script of its own"
+tests = "adding tests"
+first = "first version of the change"
+more = "more of the change"
+broke = "fixing what did not compile"
+failed = "fixing what the tests found"
+refused = "fixing what the checks found"
+review = "changes after the plan review"
+
+# WHAT A WAIT WAS FOR.
+[waits]
+earlier = "waiting for an earlier command to end"
+earlier-for = "waiting for an earlier command to end: {what}"
+review = "waiting for the plan review"
+checks = "waiting for the checks to end"
+profiler = "waiting for a profiler started earlier to end"
+run = "waiting for a run to end"
+something = "waiting for something else to end"
+
+# WHAT A COMMAND OF THE BUILDER'S OWN WAS FOR.
+[purposes]
+trial = "compiling a trial copy of the code"
+tests = "running tests by hand"
+trying = "trying its own change"
+tool = "running the project's tool by hand"
+logs = "counting in the logs and the builders' transcripts"
+by-script = "changing files by a script"
+by-command = "changing files by a command"
+reading = "reading figures out of files with a script"
+history = "going through the history"
+searching = "searching the files"
+comparing = "comparing two results"
+copies = "getting copies of files ready"
+machine = "looking at what else runs on the machine"
+figures = "working out figures with a script"
+unsaid = "running a program, what for is not said"
+faults = "putting faults in, to see the tests catch them"
+profiling = "profiling to find what is slow"
+make-timed = "timing 'make {make}'"
+make-timed-changed = "timing its changed 'make {make}'"
+make-tried = "trying 'make {make}' on the real project"
+make-tried-changed = "trying its changed 'make {make}' on the real project"
+timed-two = "timing the old version against the new"
+timed = "timing how long the program takes"
+compared = "comparing the old version's output with the new one's"
+records = "looking things up in the project's records"
+
+# WHAT A COMMAND IS CALLED, and the time beside its logged steps. In `line`, `program`, `script` and the like the part in backticks opens the whole command.
+[commands]
+reviewer = "starting the reviewer"
+read = "reading and searching files"
+saving = "saving the edits"
+saving-and = "saving the edits, and {what}"
+written-out = "running a program written out in the command"
+line = "running `{line}`"
+program = "{what} (`{program}`)"
+which = "looking which programs are installed (`which`)"
+make = "running `make {make}`"
+make-for = "{what} (`make {make}`)"
+make-part = "running `make {make}`, its part `{part}`"
+by-hand = "our own tool run by hand, its part `{part}`"
+one-report = "{what} ('make {make}')"
+unknown-make = "'make {make}'"
+unknown-make-help = "'make {make}' ({help})"
+agent = "the agent `{agent}`, {turns} in all"
+of-crates = "{step} of {crates}"
+one-of = "{step} ({n} of {all})"
+saving-starting = "saving the edits and starting the `make` command"
+after-make = "the commands that follow the `make`: {names}"
+after-make-more = "the commands that follow the `make`: {names} and {n} more"
+output = "the command's output going back to the model"
+unknown = "unaccounted for"
+unknown-places = "unaccounted for, in {n} places"
+side = ", side by side:"
+side-own = ": the builder's own steps, one after another, at the same time as what stands below them:"
+
+# WHAT A SCRIPT IS CALLED: with the opening line of its own text, by its name alone, and one with no such line.
+[scripts]
+own = "running its own script `{name}`: {says}"
+own-name = "running its own script `{name}`"
+own-silent = "running a script of its own (`{name}`)"
+project = "running the project's script `{name}`: {says}"
+project-name = "running the project's script `{name}`"
+project-silent = "running a script of the project's (`{name}`)"
+silent = "running a script (`{name}`)"
+
+# THE MODEL'S OWN TIME: what it wrote. `who` opens each of them, and is left out where the list is the model's alone.
+[model]
+who = "the model "
+looking = "the model working out what to read, and writing the commands"
+files = "the model writing {files}"
+the-edits = "the edits"
+notes = "the notes for the next builder"
+check = "the model writing the command that starts the tests or checks"
+report-hand-in = "the model writing how it went, for the scheduler and the session, and the command that hands in"
+commit = "the model writing the commit message and the command that hands in"
+hand-in = "the model writing the command that hands in"
+onto = "the model writing the command that brings the work onto the newest staging code"
+file = "the model writing the titles of the tasks it files"
+report = "the model telling the scheduler and the session how it went"
+review = "the model writing to the reviewer, and reading its answer"
+own = "the model writing its own commands and scripts"
+wait = "the model writing a command that waits for an earlier one to end"
+own-time = "{step}, the model's own time"
+
+# WHAT A TURN WAITED FOR that could not go with the turn before.
+[turns]
+before = "the command before"
+make = "`make {make}`"
+failed = "the answer of {what}, which had failed"
+read = "what it had read"
+name = "a name that the turn before first showed"
+lines = "the line numbers that the turn before first showed"
+end = "the end of {what}"
+reading = "reading `{file}`"
+
+# THE LISTS ON THE SCREEN (`make ttt LISTS=1`), in fewer words, and the last lines there.
+[screen]
+thinking = "the model thinking, and writing the commands"
+looking = "the model working out what to read"
+edits = "writing and saving the edits"
+reading = "reading"
+agent = "another agent, {agent}"
+text = "For a model, never the page: make ttt TEXT={name}"
+page = "The report, every step told: {at}"
+no-page = "not written, {why}"
+
+# THE TEXT FORM (`make ttt TEXT=`): what stands before and after its lines.
+[text]
+forms = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 2c, compiles; 1f, those of them that failed; 2r, test runs."
+small = "The small steps of each, what ran beside them: make ttt TEXT={name} STEP=<task>.<n>, or STEP=<task>"
+small-full = "The small steps of each, what ran beside them and the whole commands: make ttt TEXT={name} STEP=<task>.<n> FULL=1, or STEP=<task> FULL=1"
+left-out = "Left out: the short steps by name, the commands' text, what could have gone together, the machine's figures over all the tasks, the table of ranks. All of it: make ttt TEXT={name}{step} FULL=1"
+short-steps = "{n} misc actions"
+added-up = ", their times added up"

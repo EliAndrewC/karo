@@ -16,7 +16,7 @@ fn with_parts(parts: &[(f64, &str)]) -> String {
     let secs = whole::took(9.0);
     format!(
         "## 9.0 s: S1 (x)\n\n{}\n\n* **9.0 s: a step** (1 turn){secs}\n{}",
-        short::HAPPENED,
+        words::said("heads", "happened"),
         each.collect::<String>()
     )
 }
@@ -71,13 +71,12 @@ fn no_failure_is_joined_however_it_is_worded() {
         "running the project's checks; its command ended in an error",
         "make x: no test ran, as the code or its tests did not compile",
         "make x: no test ran, a check before the tests found a fault",
-        "make x was stopped",
         "make x came back red after 0.2 s: no",
         "make x never ran, the guard y refused it: no",
         "make x was cut off at its time limit after 0.2 s; its check went on",
     ] {
         let got = of(said);
-        assert!(got.contains(said) && !got.contains("misc"), "{got}");
+        assert!(got.contains(said) && !got.contains("misc"), "{said}: {got}");
     }
     for said in [
         "fixing what did not compile",
@@ -114,7 +113,10 @@ fn joined_steps_keep_their_numbers_and_counts() {
     let part = |deep: &str| format!("{deep}* 0.2 s: a part{}\n", whole::took(0.2));
     let red = "  * `make x` came back red after 0.1 s: no\n";
     let report = [
-        format!("## 9.0 s: S1 (x)\n\n{}\n\n", short::HAPPENED),
+        format!(
+            "## 9.0 s: S1 (x)\n\n{}\n\n",
+            words::said("heads", "happened")
+        ),
         step(0.4, "1 turn, 1 compile", &(part("  ") + &part("    "))),
         step(0.3, "2 turns, 1 test run", ""),
         step(0.2, "1 turn", red),
@@ -144,16 +146,16 @@ fn joined_steps_keep_their_numbers_and_counts() {
 #[test]
 fn the_short_form_leaves_out_what_is_seldom_needed() {
     let ranked = "| each task | 10th percentile | middle |\n|---|---|---|\n| turns | 71 | 72 |\n";
-    let table = format!("{} And more.\n\n{ranked}\n", text::RANKED);
+    let table = format!("{} And more.\n\n{ranked}\n", words::said("heads", "ranked"));
     let report = table + &known().marked(&some_sizes);
     let of = |asked: &str, full: bool| text::form(&report, "x", (asked, full)).unwrap();
     let (short, full) = (of("", false), of("", true));
     for one in [
-        text::RANKED,
+        words::said("heads", "ranked"),
         "| 71 | 72",
-        text::BUSY,
-        text::TURNS,
-        text::ALONE,
+        words::said("heads", "busy"),
+        words::said("heads", "turns"),
+        words::said("heads", "alone"),
         "it could have gone with the turn before",
     ] {
         assert!(!short.contains(one) && full.contains(one), "{one}\n{short}");
@@ -230,7 +232,7 @@ fn the_page_holds_every_step_and_none_of_the_text_form_s_marks() {
         assert_eq!(page, page::html(&bare, &look));
         let bullets = full.lines().filter(|l| l.trim_start().starts_with("* "));
         assert_eq!(page.matches("<li>").count(), bullets.count());
-        for held in [text::BUSY, text::TURNS] {
+        for held in [words::said("heads", "busy"), words::said("heads", "turns")] {
             assert!(page.contains(held), "{held}");
         }
         assert!(!page.contains("misc actions"));

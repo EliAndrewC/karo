@@ -1,0 +1,8 @@
+# S3355: this task's tests kept at 10 ms or more. Milliseconds: the run of make rust-test ONLY=ttt::, 2026-12-31, at load 57.
+test	crate	status	ms	why
+measure::usage_log::report::ttt::tests::reworded::a_report_in_other_words_says_the_same	karo_gate_measure_usage	kept	929	no program, over the upper bar: two whole reports, each made before and after every word is changed, are compared line by line; a smaller report would hold fewer of the words, which are what is tried
+measure::usage_log::report::ttt::words::tests::what_is_wrong_with_a_file_is_said	karo_gate_measure_usage	kept	186	no program, over the upper bar: the three real files are parsed and filled with every part of the report, as `make ttt CHECK=1` does it, four times
+measure::usage_log::report::ttt::words::tests::a_word_an_order_and_a_color_change_by_the_files_alone	karo_gate_measure_usage	kept	161	no program, over the upper bar: the real files are parsed and the page is made by them twice, then checked: that the files alone change it is what is tested
+measure::usage_log::report::ttt::words::tests::each_word_that_the_code_names_is_in_the_file	karo_gate_measure_usage	kept	86	the text of every source file of the report is read, as that is what is checked
+measure::usage_log::report::ttt::words::tests::a_task_is_found_whatever_its_heading_says	karo_gate_measure_usage	kept	41	the real template is parsed and filled with a whole report
+measure::usage_log::report::ttt::words::tests::a_word_that_does_not_fit_its_figures_is_named	karo_gate_measure_usage	kept	25	the real list of words is parsed and checked whole

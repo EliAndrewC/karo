@@ -11,6 +11,9 @@ const BREAK: char = '\u{E003}';
 // What a bullet took to the last digit, between the two at its end: the text form adds short steps up before it rounds them, and the page shows none.
 const TOOK: char = '\u{E004}';
 const TAKEN: char = '\u{E005}';
+// A task's name in its heading, between the two: the text form finds a task by it, whatever words `report.jinja` puts around it.
+const NAME: char = '\u{E006}';
+const NAMED: char = '\u{E007}';
 
 // A piece of a line: as it stands, or what is shown and what it stands for.
 #[derive(Debug, PartialEq, Eq)]
@@ -21,7 +24,7 @@ pub enum Piece<'a> {
 
 // `shown`, standing for `all`.
 pub fn kept(shown: &str, all: &str) -> String {
-    let clean = all.replace([OPENS, THEN, ENDS, BREAK, TOOK, TAKEN], "");
+    let clean = all.replace([OPENS, THEN, ENDS, BREAK, TOOK, TAKEN, NAME, NAMED], "");
     let all = clean.trim_end().replace('\n', &BREAK.to_string());
     format!("{OPENS}{shown}{THEN}{all}{ENDS}")
 }
@@ -37,8 +40,19 @@ pub fn taken(line: &str) -> (&str, Option<f64>) {
     end.map_or((line, None), |(line, secs)| (line, secs.parse().ok()))
 }
 
-// `text` with no bullet's seconds kept.
+// The task's name `name`, marked as one.
+pub fn named(name: &str) -> String {
+    format!("{NAME}{name}{NAMED}")
+}
+
+// The task's name that `line` marks.
+pub fn name_in(line: &str) -> Option<&str> {
+    Some(line.split_once(NAME)?.1.split_once(NAMED)?.0)
+}
+
+// `text` with no bullet's seconds kept, and no name marked.
 pub fn untimed(text: &str) -> String {
+    let text = text.replace([NAME, NAMED], "");
     let each = text.split(TOOK);
     each.map(|part| part.split_once(TAKEN).map_or(part, |(_, rest)| rest))
         .collect()

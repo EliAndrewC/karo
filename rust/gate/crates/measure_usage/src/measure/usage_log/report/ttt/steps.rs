@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::super::super::super::events::ts;
 use super::super::super::read::{Agent, Head};
 use super::names::WHOLE;
-use super::several;
+use super::words::{put, said, several};
 
 #[derive(Debug, Clone, Default)]
 pub struct Step {
@@ -165,9 +165,12 @@ impl Made {
     // Its compiles in words, those that failed said: `2 compiles, 1 of them failed`.
     pub fn compiled(self) -> String {
         match (self.compiles, self.failed) {
-            (1, 1) => "1 compile that failed".to_owned(),
+            (1, 1) => said("counts", "only-failed").to_owned(),
             (n, 0) => several(n, "compile"),
-            (n, failed) => format!("{}, {failed} of them failed", several(n, "compile")),
+            (n, failed) => {
+                let failed = put("counts", "of-them-failed", &[("n", &failed)]);
+                format!("{}, {failed}", several(n, "compile"))
+            }
         }
     }
 }

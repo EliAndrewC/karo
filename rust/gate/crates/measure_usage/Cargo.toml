@@ -27,7 +27,7 @@ karo_held_git = { path = "../../../guard/shared/held_git" }
 [package.metadata.karo]
 # the steps that the makes' own code names, each of which `make ttt` has words for
 reads = ["rust/gate/crates/measure_time/src/", "rust/gate/crates/plan/src/", "rust/gate/crates/split/src/", "rust/gate/crates/task_add/src/", "rust/gate/programs/common/src/"]
-readers = ["measure::usage_log::report::ttt::tests::bullets::each_step_has_a_turn"]
+readers = ["measure::usage_log::report::ttt::tests::bullets::each_step_has_a_turn", "measure::usage_log::report::ttt::words::tests::each_word_that_the_code_names_is_in_the_file"]
 
 [lints]
 workspace = true

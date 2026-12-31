@@ -8,53 +8,40 @@
 // the page, as they are asked for.
 // PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm, TASK_USAGE_LOGGED.ttt_text_short_unless_asked
 
-use std::fmt::Write as _;
+use std::fmt::{Display, Write as _};
 use std::path::PathBuf;
 
 use super::ids_of;
 use super::look::time;
 use super::page::SOURCE;
-use super::short;
 use super::told::short_clock;
 use super::whole::{self, pieces, Piece};
-
-// The heads of the two lists of what could have gone together, the first by how it opens. The full first level holds what stands under them by
-// name (S3123: a count alone told a model that there were some, and not which), up to those that had to wait, which open with the third.
-// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
-pub const TURNS: &str = "Turns that could have been one with the turn before, in one command:";
-pub const ALONE: &str =
-    "Steps inside one command that ran one at a time, and could have run at the same time as others (each added up over the builder's commands):";
-pub const WAITED: &str = "the others could not";
-
-const FORMS: &str = "2h3m, 2m5s, 0.4s: a time. After a step's: 3t, turns of the model that began in it; 2c, compiles; 1f, those of them that failed; 2r, test runs.";
-
-// The head of the figures of the machine over all the tasks, and what is said of a table of ranks.
-pub const BUSY: &str =
-    "How busy the machine was, from the start of the first task to the end of the last:";
-pub const RANKED: &str = "Each row is ranked by itself, so a column is not one task.";
-const RANKS: &str = "each task | 10th percentile | ";
+use super::words;
 
 // How long a step that is joined to the short ones beside it takes at most, in seconds.
 // SOURCE: the GM, 2026-12-31: "all individually under one second".
 // PROCESS: TASK_USAGE_LOGGED.ttt_text_short_unless_asked
 const SHORT_S: f64 = 1.0;
 
-// What a line says that tells of a failure or a stop, in the words of `parts.rs` and `told.rs`: it is never joined, being what the reader looks for.
-// A bare `did not compile` would hold the edits that mend it too.
+// The words that tell of a failure or a stop: a line of one is never joined, being what the reader looks for.
 // PROCESS: GUESS (the GM did not say so of his 18 bullets, none of which had failed)
-const FAILED: [&str; 12] = [
-    "(it found faults)",
-    " did not compile)",
-    "(some failed)",
-    "(it conflicts with ",
-    "; stopped",
-    "; its command ended in an error",
-    "no test ran, as the code or its tests did not compile",
-    "no test ran, a check before the tests found a fault",
-    " was stopped",
-    " came back red ",
-    " never ran, ",
-    " was cut off ",
+const FAILED: [(&str, &str); 16] = [
+    ("checks", "faults"),
+    ("checks", "some-broke"),
+    ("checks", "tests-broke"),
+    ("checks", "broke"),
+    ("checks", "failed"),
+    ("checks", "conflicts"),
+    ("checks", "not-shown"),
+    ("checks", "error"),
+    ("checks", "stopped"),
+    ("checks", "stopped-two"),
+    ("checks", "stopped-more"),
+    ("answers", "broke"),
+    ("answers", "stopped"),
+    ("answers", "red"),
+    ("answers", "refused"),
+    ("answers", "cut-off"),
 ];
 
 // A time in its short form.
@@ -81,17 +68,17 @@ fn timed(said: &str) -> String {
 // `3 turns, 1 compile` as `3t 1c`.
 fn counts(said: &str) -> String {
     let each = said.split(", ").filter_map(|one| {
-        let (n, what) = one.split_once(' ')?;
         // `1 compile that failed`, and `2 compiles, 1 of them failed`
-        if what == "compile that failed" {
+        if words::is("counts", "only-failed", one) {
             return Some("1c 1f".to_owned());
         }
-        if what == "of them failed" {
+        if let Some(n) = words::held("counts", "of-them-failed", "n", one) {
             return Some(format!("{n}f"));
         }
-        let letter = [("turn", 't'), ("compile", 'c'), ("test run", 'r')];
-        let letter = letter.iter().find(|l| what.starts_with(l.0))?;
-        Some(format!("{n}{}", letter.1))
+        let letters = [("turn", 't'), ("compile", 'c'), ("test-run", 'r')];
+        let of =
+            |(key, letter): (&str, char)| Some(format!("{}{letter}", words::number(key, one)?));
+        letters.into_iter().find_map(of)
     });
     each.collect::<Vec<_>>().join(" ")
 }
@@ -109,6 +96,8 @@ enum What {
 struct Line {
     what: What,
     said: String,
+    // the task that a heading names
+    name: String,
     // whether the first level holds it, and whether the short form leaves it out
     first: bool,
     seldom: bool,
@@ -122,6 +111,7 @@ impl Line {
         Self {
             what,
             said,
+            name: String::new(),
             first: true,
             seldom: false,
             secs: None,
@@ -151,6 +141,11 @@ fn step(item: &str, n: usize) -> Option<(String, String)> {
 // The report `text` line by line, as the full form has it or the short one. A task's steps are numbered on through its builders.
 fn lines(text: &str, full: bool) -> Vec<Line> {
     let mut out: Vec<Line> = Vec::new();
+    // the heads that a list is known by; what stands under those of what could have gone together is in the first level by name (S3123: a count
+    // alone told a model that there were some, and not which), up to those that had to wait
+    let head = |key: &str| words::said("heads", key);
+    let first = head("ranks").split(" | ").next().unwrap_or_default();
+    let ranks = format!("{} | {first} | ", head("each"));
     // whether the lines are of a task's steps, and the last one's number
     let (mut steps, mut n) = (false, 0);
     // whether they are of what could have gone together, and whether the short form leaves them out
@@ -160,6 +155,8 @@ fn lines(text: &str, full: bool) -> Vec<Line> {
         .filter(|l| !l.is_empty() && !l.starts_with("|---"))
     {
         let (line, secs) = whole::taken(line);
+        let name = whole::name_in(line).unwrap_or_default().to_owned();
+        let line = &whole::untimed(line);
         let (mut said, mut commands) = (String::new(), Vec::new());
         for piece in pieces(line) {
             match piece {
@@ -177,9 +174,12 @@ fn lines(text: &str, full: bool) -> Vec<Line> {
         let item = bare.strip_prefix("* ");
         let mut now = if let Some(title) = said.strip_prefix("## ") {
             (steps, n, together, seldom) = (false, 0, false, false);
-            Line::new(What::Head, format!("## {}", timed(title)))
+            Line {
+                name,
+                ..Line::new(What::Head, format!("## {}", timed(title)))
+            }
         } else if let Some(row) = said.strip_prefix("| ").and_then(|l| l.strip_suffix(" |")) {
-            seldom |= row.starts_with(RANKS);
+            seldom |= row.starts_with(&ranks);
             Line::new(What::Said, row.to_owned())
         } else if let Some((said, counts)) = item.and_then(|i| step(i, n + 1)) {
             n += 1;
@@ -188,18 +188,18 @@ fn lines(text: &str, full: bool) -> Vec<Line> {
                 ..Line::new(What::Step(n), said)
             }
         } else if let Some(item) = item {
-            together &= !item.starts_with(WAITED);
+            together &= !item.starts_with(head("waited"));
             let item = timed(item).replace('`', "").replace("**", "");
             Line {
                 first: !steps || together,
                 ..Line::new(What::Item(deep), format!("{}- {item}", " ".repeat(deep)))
             }
         } else {
-            steps |= said == short::HAPPENED;
-            together = said == ALONE || said.starts_with(TURNS);
-            seldom = together || said == BUSY;
+            steps |= said == head("happened");
+            together = said == head("alone") || said.starts_with(head("turns"));
+            seldom = together || said == head("busy");
             if !full {
-                said = said.replace(RANKED, "").trim_start().to_owned();
+                said = said.replace(head("ranked"), "").trim_start().to_owned();
             }
             Line {
                 seldom: said.is_empty(),
@@ -224,8 +224,10 @@ fn lines(text: &str, full: bool) -> Vec<Line> {
 fn part(lines: Vec<Line>, asked: &str) -> Vec<Line> {
     let of = |task: &str| {
         let is = |l: &Line| {
-            let name = l.said.split(' ').nth(2).unwrap_or_default();
-            let name = name.trim_end_matches(',');
+            // a page of before S3355 marks no name: it is the third word there
+            let third = || l.said.split(' ').nth(2).unwrap_or_default();
+            let name = Some(l.name.as_str()).filter(|n| !n.is_empty());
+            let name = name.unwrap_or_else(third).trim_end_matches(',');
             l.what == What::Head && (name == task || ids_of(name).iter().any(|id| id == task))
         };
         lines.iter().position(is)
@@ -263,7 +265,8 @@ fn short_step(lines: &[Line], at: usize, deep: usize) -> Option<usize> {
     let under = lines[at + 1..].iter();
     let under = under.take_while(|l| l.deep().is_some_and(|d| d > deep));
     let end = at + 1 + under.count();
-    let failed = |l: &Line| l.counts.contains('f') || FAILED.iter().any(|f| l.said.contains(f));
+    let failed =
+        |l: &Line| l.counts.contains('f') || FAILED.iter().any(|f| words::tells(f.0, f.1, &l.said));
     (!lines[at..end].iter().any(failed)).then_some(end)
 }
 
@@ -292,21 +295,23 @@ fn joined(lines: Vec<Line>) -> Vec<Line> {
         if let [first, .., last] = row[..] {
             let secs = row.iter().filter_map(|r| lines[*r].secs).sum();
             let took = timed(&short_clock(secs));
+            let many = words::put("text", "short-steps", &[("n", &row.len())]);
             let said = match (lines[first].what, lines[last].what) {
                 (What::Step(from), What::Step(to)) => {
                     let counts = summed(&lines[first..end]);
-                    format!("{from}-{to}. {took}{counts}: {} misc actions", row.len())
+                    format!("{from}-{to}. {took}{counts}: {many}")
                 }
                 _ => {
                     // of what overlapped, the sum is more than the clock that the group shows
                     let over = lines[..first].iter().rev().find(|l| l.deep() < Some(deep));
-                    let beside = over.is_some_and(|l| l.said.ends_with(", side by side:"));
-                    let sum = if beside { ", their times added up" } else { "" };
-                    format!(
-                        "{}- {took} {} misc actions{sum}",
-                        " ".repeat(deep),
-                        row.len()
-                    )
+                    let beside =
+                        over.is_some_and(|l| l.said.ends_with(words::said("commands", "side")));
+                    let sum = if beside {
+                        words::said("text", "added-up")
+                    } else {
+                        ""
+                    };
+                    format!("{}- {took} {many}{sum}", " ".repeat(deep))
                 }
             };
             out.push(Line {
@@ -342,11 +347,13 @@ pub fn form(text: &str, name: &str, (asked, full): (&str, bool)) -> Option<Strin
     let mut out = String::new();
     if asked.is_empty() {
         lines.retain(|l| l.first);
-        let whole = if full { " and the whole commands" } else { "" };
-        let end = if full { " FULL=1" } else { "" };
-        out = format!(
-            "{FORMS}\nThe small steps of each, what ran beside them{whole}: make ttt TEXT={name} STEP=<task>.<n>{end}, or STEP=<task>{end}\n"
-        );
+        let with: [(&str, &dyn Display); 1] = [("name", &name)];
+        let small = if full {
+            words::put("text", "small-full", &with)
+        } else {
+            words::put("text", "small", &with)
+        };
+        out = format!("{}\n{small}\n", words::said("text", "forms"));
     }
     for line in lines {
         let gap = line.what == What::Head && !out.is_empty();
@@ -358,11 +365,8 @@ pub fn form(text: &str, name: &str, (asked, full): (&str, bool)) -> Option<Strin
         } else {
             format!(" STEP={asked}")
         };
-        let _ = writeln!(
-            out,
-            "Left out: the short steps by name, the commands' text, what could have gone together, the machine's figures over all the tasks, the table of ranks. \
-             All of it: make ttt TEXT={name}{step} FULL=1"
-        );
+        let left = words::put("text", "left-out", &[("name", &name), ("step", &step)]);
+        let _ = writeln!(out, "{left}");
     }
     Some(out)
 }

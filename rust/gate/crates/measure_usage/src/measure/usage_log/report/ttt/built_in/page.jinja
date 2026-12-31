@@ -1,0 +1,45 @@
+{# HOW THE PAGE OF `make ttt` LOOKS (S3116, S3355): its colors, faces and head. Change it here and the next page has it, with no build: `make ttt CHECK=1`
+   says in a second whether it can be read. `body` is the report, its order and words `report.jinja`'s.
+
+   THE SIX COLORS OF A TIME, `t1` under a second to `t6` an hour and more, are the GM's own bands (2026-12-30). From quiet to strong, by weight and ground
+   beside color, so that a reader who cannot tell red from green tells them apart: gray and blue at the text's own weight, the third heavier, the last three
+   heaviest, and of those the last two by the ground behind them. Each has a contrast of 5.4 or more with what is behind it, light and dark.
+
+   A wider letter, a narrower page or a deeper list moves how much fits on a line, which the program works out for a page of 1100px (`line` in `look.rs`). #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The tasks' time, turns and tokens</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; font: 15px/1.5 system-ui, sans-serif;
+  color: light-dark(#1f2328, #e6e6e6); background: light-dark(#fff, #16181c); }
+a { color: light-dark(#0550ae, #82b7ff); }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #8886; padding: 3px 10px; text-align: left; }
+li, p, td, th, blockquote { position: relative; }
+blockquote { margin-left: 0; padding-left: 14px; border-left: 3px solid #8886; }
+code, .all { font: 0.88em/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+code { overflow-wrap: anywhere; padding: 0.15em 0.4em; border-radius: 5px; background: light-dark(#eceef1, #2f343c); }
+.cut { cursor: help; text-decoration: underline dotted; text-underline-offset: 4px; }
+.all { position: absolute; left: 0; top: 100%; z-index: 2; box-sizing: border-box; width: max-content; max-width: 100%;
+  max-height: 60vh; overflow: auto; padding: 10px 12px; cursor: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-weight: 400; border: 1px solid #888; border-radius: 6px; background: light-dark(#fff, #22262d);
+  box-shadow: 0 4px 16px #0005; visibility: hidden; transition: visibility 0s 0.25s; }
+.cut:hover .all, .cut:focus .all { visibility: visible; transition-delay: 0s; }
+.key .t { margin-right: 14px; }
+.t { white-space: nowrap; }
+.t1 { font-weight: 400; color: light-dark(#6a6a6a, #9c9c9c); }
+.t2 { font-weight: 400; color: light-dark(#1c67ab, #74b4f2); }
+.t3 { font-weight: 600; color: light-dark(#7a2fb5, #d3a6ff); }
+.t4 { font-weight: 800; color: light-dark(#8f4c00, #ffb454); }
+.t5 { font-weight: 800; color: light-dark(#a01414, #ffaca6); background: light-dark(#ffe3df, #571d1a); padding: 0 4px; border-radius: 4px; }
+.t6 { font-weight: 800; color: #fff; background: #a01414; padding: 0 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<p class="key">Times: <span class="t t1">under 1 s</span><span class="t t2">1 to 10 s</span><span class="t t3">10 to 60 s</span><span class="t t4">1 to 10 min</span><span class="t t5">10 min to 1 h</span><span class="t t6">1 h and more</span><span class="cut" tabindex="0">dotted<span class="all">what the line had no room for</span></span>: point at it to see it whole</p>
+{{ body }}
+</body>
+</html>

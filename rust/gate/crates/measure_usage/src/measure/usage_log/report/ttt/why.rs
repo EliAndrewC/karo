@@ -15,11 +15,14 @@
 // EACH IS READ AT A GLANCE ([`glance`]): some dozen words, no file and no code in it.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 
+use std::fmt::Display;
+
 use super::super::super::read::Call;
 use super::calls::{bare, purpose, runs, targets, Scripts, CHECKS};
 use super::names::Helps;
 use super::script::{code, named, with};
 use super::short::asked;
+use super::words::{looks, put, said as word};
 
 // The words of one bullet.
 // PROCESS: GUESS (the GM, 2026-12-30, of longer ones: "It puts too much on each individual bullet point")
@@ -262,13 +265,12 @@ const CLOCKS: [&str; 6] = [
 
 // Two pieces of work as one name, the first alone where both are too much for one.
 pub fn both(mut each: Vec<String>) -> Option<String> {
-    let looks = |e: &String| e.starts_with("looking up");
     if each.iter().filter(|e| looks(e)).count() > 1 {
         each.retain(|e| !looks(e));
-        each.insert(0, "looking things up in the project's records".to_owned());
+        each.insert(0, word("purposes", "records").to_owned());
     }
     each.truncate(2);
-    let all = each.join(" and ");
+    let all = each.join(word("joins", "and"));
     let short = all.split(' ').count() <= WORDS;
     Some(if short { all } else { each.swap_remove(0) }).filter(|s| !s.is_empty())
 }
@@ -286,7 +288,7 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
     }
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
     let apart = |c: char| !(c.is_ascii_alphanumeric() || "-_./".contains(c));
-    let word = |name: &str| {
+    let holds = |name: &str| {
         let mut words = [&bare, &text].into_iter().flat_map(|t| t.split(apart));
         words.any(|w| w == name)
     };
@@ -308,47 +310,50 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
     let two = [&text, &its_code]
         .iter()
         .any(|t| t.contains("old") && t.contains("new"))
-        || word("before") && word("after");
+        || holds("before") && holds("after");
     let mut out: Vec<String> = Vec::new();
     if none && has(&["-mut.", "mutant", "mutat"]) {
-        return Some("putting faults in, to see the tests catch them".to_owned());
+        return Some(word("purposes", "faults").to_owned());
     }
     if has(&["cargo build", "cargo run", "rustc "]) {
-        out.push("compiling a trial copy of the code".to_owned());
+        out.push(word("purposes", "trial").to_owned());
     }
     if has(&["cargo test"]) {
-        out.push("running tests by hand".to_owned());
+        out.push(word("purposes", "tests").to_owned());
     }
     if has(&PROFILERS) {
-        out.push("profiling to find what is slow".to_owned());
+        out.push(word("purposes", "profiling").to_owned());
     }
     let changed = call.command.contains("OWN_BUILD=1");
     // a check's own seconds are the check's: asked here is what stood beside it
     let mut made = targets(&call.command);
     made.retain(|t| !CHECKS.contains(&t.as_str()) && t != "builder-done");
     if let Some(target) = made.first().filter(|_| made_timed || changed) {
-        let its = if changed { "its changed " } else { "" };
-        let verb = if timed { "timing" } else { "trying" };
-        let on = if timed { "" } else { " on the real project" };
-        out.push(format!("{verb} {its}'make {target}'{on}"));
+        let with: [(&str, &dyn Display); 1] = [("make", target)];
+        out.push(match (timed, changed) {
+            (true, false) => put("purposes", "make-timed", &with),
+            (true, true) => put("purposes", "make-timed-changed", &with),
+            (false, false) => put("purposes", "make-tried", &with),
+            (false, true) => put("purposes", "make-tried-changed", &with),
+        });
     } else if timed && none {
         // what was timed says more than what was asked beside it
         let what = if two {
-            "the old version against the new"
+            word("purposes", "timed-two")
         } else {
-            "how long the program takes"
+            word("purposes", "timed")
         };
-        out.push(format!("timing {what}"));
+        out.push(what.to_owned());
     } else if !made.is_empty() {
         let mut each: Vec<String> = made.iter().map(|t| asked(t, helps)).collect();
         each.sort();
         each.dedup();
         if each.len() > 1 {
-            each.retain(|e| e != super::short::LOOKED_UP);
+            each.retain(|e| e != super::short::looked_up());
         }
         out.append(&mut each);
-    } else if none && two && (word("cmp") || word("diff")) {
-        out.push("comparing the old version's output with the new one's".to_owned());
+    } else if none && two && (holds("cmp") || holds("diff")) {
+        out.push(word("purposes", "compared").to_owned());
     }
     // whatever else the command ran, the script is told by its name
     with(script, both(out))

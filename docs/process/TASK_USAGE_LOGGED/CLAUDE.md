@@ -48,7 +48,7 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   happened, with the model's turns, compiles and test runs that began in it, its parts under it, and another builder taking over a line of its own.
   Last, the turns and the steps that could have gone with another. A compile is called needless only where the crate, and every library under it, was
   the same as one its tree or another builder's had. Commands, files and targets stand in inline code, a time in one of six colors by its length, a
-  task's number is a link to its file on `develop`: `ttt/look.rs` alone holds that, and none of it is in the text form.
+  task's number is a link to its file on `develop`: `ttt/look.rs` finds them, the colors are `page.jinja`'s, and none of it is in the text form.
 
 A model's read of a page is refused (`ttt-page-hooks`); `TTT_PAGE_OK="<why>"` lets a Bash command look at the page's own form. Nothing else here refuses a
 call.

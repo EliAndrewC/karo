@@ -15,6 +15,7 @@ fn look() -> Look {
             file("F88.T1", "open"),
         ]),
         targets: Helps::from([("ttt".to_owned(), "the report".to_owned())]),
+        page: String::new(),
     }
 }
 
@@ -183,7 +184,7 @@ fn a_row_keeps_every_command_it_stands_for() {
         of(&format!("{script} (`x.py`) beside {script} (`z.py`)")),
         format!("{script} ({x}) beside {script} ({y})")
     );
-    let unsaid = calls::UNSAID;
+    let unsaid = calls::unsaid();
     assert_eq!(of(unsaid), whole::kept(unsaid, "bash -c $B"));
     assert_eq!(of("formatting"), "formatting");
 }
@@ -230,7 +231,7 @@ Steps inside one command that ran one at a time, and could have run at the same 
 - 1.0s formatting
 - 2.0s looking for Rust files that nothing uses
 ";
-    assert!(!first.contains(text::WAITED), "{first}");
+    assert!(!first.contains(words::said("heads", "waited")), "{first}");
     assert!(own.contains(want), "{own}");
     assert!(
         first.contains("\neach task | F494.T1 | F494.T2\ntime | 2 min 30 s | 9 min 0 s\n"),
@@ -282,10 +283,9 @@ fn the_text_form_loses_nothing_of_the_page() {
     let mut commands = 0;
     for w in [known(), two_builders()] {
         let full = w.marked(&some_sizes);
-        let tasks = full.lines().filter_map(|l| l.strip_prefix("## "));
-        let tasks = tasks.filter_map(|t| t.split_once(": ")?.1.split_whitespace().next());
+        let tasks = full.lines().filter_map(whole::name_in);
         let of = |asked: &str| text::form(&full, "x", (asked, true)).unwrap();
-        let steps = tasks.fold(of(""), |out, task| out + &of(task.trim_end_matches(',')));
+        let steps = tasks.fold(of(""), |out, task| out + &of(task));
         for line in full
             .lines()
             .filter(|l| !l.is_empty() && !l.starts_with("|---"))
@@ -315,7 +315,7 @@ fn the_text_form_loses_nothing_of_the_page() {
             assert!(steps.contains(said), "{said}\n{steps}");
         }
         assert!(
-            !steps.contains("**") && !steps.contains(|c| ('\u{E000}'..='\u{E005}').contains(&c))
+            !steps.contains("**") && !steps.contains(|c| ('\u{E000}'..='\u{E007}').contains(&c))
         );
     }
     assert!(commands > 0);

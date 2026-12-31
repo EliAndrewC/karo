@@ -48,3 +48,12 @@
 - **Rejected**: that check as a step of `make builder-checks`: no template has yet been broken, and every builder would pay for it.
 - **Rejected**: the slowest cases of a suite, which no log keeps: S3366.
 - **Reopens**: a rewording of it that needed a build; or a second report whose code repeats this one's, 534 T09's on validation being the next.
+
+## The page of `make ttt` takes its every word from files (2026-12-31, S3355, `reworded_without_build`)
+
+- **Weighed**: a further attempt after S3356 and S3354, not enough because the first made the rule and moved no report, and the second made a new one. **The cause**: the words
+  of `make ttt` stood in the functions that find its figures, so S3121, mostly a rewording, changed 14 Rust files.
+- **Taken**: `.settings/ttt/`, three files, and `make ttt CHECK=1`; how is in `TASK_USAGE_LOGGED`'s history of the same day.
+- **Taken**: `measure/template.rs`, which reads a report's file, keeps the last that read and tries one, is of no report, for the next to use.
+- **Rejected**: one template reader for both reports: S3354's joins a line that ends in a tag to the next, and its two templates are written for that.
+- **Reopens**: a rewording of the page that needed a build.

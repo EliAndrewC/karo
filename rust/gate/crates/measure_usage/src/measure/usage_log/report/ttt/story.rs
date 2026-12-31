@@ -12,31 +12,29 @@
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt::Display;
 
 use super::super::super::super::events::fixed;
 use super::super::super::read::{Agent, Call};
 use super::calls::{
-    after_make, beside_make, by_program, changes_files, edits, hands, kind, main_ones, on_page,
-    targets, waits_beside, writes, Asked, Kind, Scripts, CHANGING, EARLIER,
+    after_make, beside_make, by_program, changes_files, earlier, edits, hands, kind, main_ones,
+    on_page, targets, waits_beside, writes, Asked, Kind, Scripts,
 };
 use super::given::gave_lines;
 use super::names::{self, name, waits, Helps, Waits};
 use super::steps::{made, Made, Step};
-use super::{several, short, whole, why, REST};
+use super::words::{put, said as word, several};
+use super::{script, short, whole, why, REST};
 
-// What a second that nothing tells is called, with no word of the steps beside it: some 40 lines that quoted both were the hardest on the page to
-// read (the GM, 2026-12-30, S3124: "can you make the long lines easier to read"). Its row is this and, past [`AT`], when it began, so that each
+// What stands after the word for a second that nothing tells (`unknown` of the commands), which has no word of the steps beside it: some 40 lines that quoted both were the hardest on the page to
+// read (the GM, 2026-12-30, S3124: "can you make the long lines easier to read"). Its row is that word and, past this, when it began, so that each
 // gap can be counted; [`Stretch::shown`] drops that.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
-pub const UNKNOWN: &str = "unaccounted for";
 const AT: char = '@';
-
-// What stands between the names of two commands that one call ran at once.
-const BESIDE: &str = " beside ";
 
 // Whether `row` is a gap that nothing tells.
 pub fn is_gap(row: &str) -> bool {
-    row.strip_prefix(UNKNOWN)
+    row.strip_prefix(word("commands", "unknown"))
         .is_some_and(|rest| rest.starts_with(AT))
 }
 
@@ -171,7 +169,11 @@ fn labels(moments: &[&(f64, Vec<&Step>)]) -> BTreeMap<*const Step, String> {
     let label = |s: &Step| {
         let crates: Vec<&str> = s.crates.iter().map(|c| why::file(c)).collect();
         if twice.contains(&named(s)) && !crates.is_empty() {
-            format!("{} of {}", named(s), crates.join(", "))
+            put(
+                "commands",
+                "of-crates",
+                &[("step", &named(s)), ("crates", &crates.join(", "))],
+            )
         } else {
             named(s)
         }
@@ -185,7 +187,11 @@ fn labels(moments: &[&(f64, Vec<&Step>)]) -> BTreeMap<*const Step, String> {
         let apart = each.len() > 1 && twice.contains(&named(each[0]));
         for (n, s) in (1..).zip(&each) {
             let said = if apart {
-                format!("{label} ({n} of {})", each.len())
+                put(
+                    "commands",
+                    "one-of",
+                    &[("step", &label), ("n", &n), ("all", &each.len())],
+                )
             } else {
                 label.clone()
             };
@@ -297,18 +303,19 @@ impl Stretch {
     // commands at once has each one's.
     // PROCESS: TASK_USAGE_LOGGED.ttt_shows_where_time_goes
     pub fn shown(&self, row: &str) -> String {
-        if let Some(waited) = self.waited.as_ref().filter(|_| row == EARLIER) {
+        if let Some(waited) = self.waited.as_ref().filter(|_| row == earlier()) {
             return waited.clone();
         }
         if is_gap(row) {
-            return UNKNOWN.to_owned();
+            return word("commands", "unknown").to_owned();
         }
         let Some(all) = self.wholes.get(row) else {
-            let mut each: Vec<String> = row.split(BESIDE).map(str::to_owned).collect();
+            let beside = word("joins", "beside");
+            let mut each: Vec<String> = row.split(beside).map(str::to_owned).collect();
             if each.len() > 1 {
                 each = each.iter().map(|r| self.shown(r)).collect();
             }
-            return each.join(BESIDE);
+            return each.join(beside);
         };
         let all = all.join("\n\n");
         match row
@@ -321,12 +328,10 @@ impl Stretch {
             }
             None => {
                 // a script's name stands in the words, not after them
-                let of = row.split_once(" script `");
-                match of.and_then(|(on, rest)| Some((on, rest.split_once('`')?))) {
-                    Some((on, (name, rest))) => {
-                        let name = whole::kept(&format!("`{name}`"), &all);
-                        format!("{on} script {name}{rest}")
-                    }
+                let name = script::name_in(row).map(|name| format!("`{name}`"));
+                let of = name.filter(|name| row.contains(name.as_str()));
+                match of {
+                    Some(name) => row.replacen(&name, &whole::kept(&name, &all), 1),
                     None => whole::kept(row, &all),
                 }
             }
@@ -345,7 +350,11 @@ impl Stretch {
             let secs = b.min(self.span.1) - a.max(self.span.0);
             if secs > 0.0 {
                 let turns = several(other.turns.len(), "turn");
-                let row = format!("the agent `{}`, {turns} in all", other.kind);
+                let row = put(
+                    "commands",
+                    "agent",
+                    &[("agent", &other.kind), ("turns", &turns)],
+                );
                 for why in &mut self.whys {
                     *why.beside.entry(row.clone()).or_default() += secs;
                 }
@@ -450,8 +459,6 @@ fn windows(agent: &Agent) -> Vec<Window> {
     out
 }
 
-const HANDED_ON: &str = "the notes for the next builder";
-
 // The files that `calls` write, by their names alone.
 fn files(calls: &[Call]) -> String {
     let edited = calls.iter().filter(|c| c.tool != "Bash");
@@ -459,45 +466,38 @@ fn files(calls: &[Call]) -> String {
     let mut names: Vec<&str> = edited
         .filter_map(|c| match c.command.rsplit('/').next() {
             // named by a session's id, which tells a reader nothing
-            Some(_) if c.command.contains("karo-handoffs/") => Some(HANDED_ON),
+            Some(_) if c.command.contains("karo-handoffs/") => Some(word("model", "notes")),
             name => name,
         })
         .collect();
     names.dedup();
     if names.is_empty() {
-        "the edits".to_owned()
+        word("model", "the-edits").to_owned()
     } else {
         names.join(", ")
     }
 }
 
-// The model's own time before it reads: `choosing which files to read` was taken for a step of Claude Code's (the GM, 2026-12-31, S3222).
-pub const LOOKING: &str = "the model working out what to read, and writing the commands";
-
-pub const COMMITS: &str = "the model writing the commit message and the command that hands in";
-pub const HANDS_IN: &str = "the model writing the command that hands in";
-pub const BRINGS: &str =
-    "the model writing the command that brings the work onto the newest staging code";
-
 // What the thinking before a command wrote, said to be the model's: no command ran then.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 fn wrote(kind: Kind, calls: &[Call]) -> String {
-    match kind {
-        Kind::Read => LOOKING.to_owned(),
-        Kind::Write | Kind::Plan => format!("the model writing {}", files(calls)),
-        Kind::Check => "the model writing the command that starts the tests or checks".to_owned(),
-        Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
-            "the model writing how it went, for the scheduler and the session, and the command that hands in".to_owned()
-        }
-        Kind::HandIn if calls.iter().any(|c| c.command.contains("MSG=")) => COMMITS.to_owned(),
-        Kind::HandIn => HANDS_IN.to_owned(),
-        Kind::Onto => BRINGS.to_owned(),
-        Kind::File => "the model writing the titles of the tasks it files".to_owned(),
-        Kind::Report => "the model telling the scheduler and the session how it went".to_owned(),
-        Kind::Review => "the model writing to the reviewer, and reading its answer".to_owned(),
-        Kind::Own => "the model writing its own commands and scripts".to_owned(),
-        Kind::Wait => "the model writing a command that waits for an earlier one to end".to_owned(),
-    }
+    let has = |text: &str| calls.iter().any(|c| c.command.contains(text));
+    let said = match kind {
+        Kind::Write | Kind::Plan => return put("model", "files", &[("files", &files(calls))]),
+        // `choosing which files to read` was taken for a step of Claude Code's (the GM, 2026-12-31, S3222)
+        Kind::Read => word("model", "looking"),
+        Kind::Check => word("model", "check"),
+        Kind::HandIn if has("karo-reports") => word("model", "report-hand-in"),
+        Kind::HandIn if has("MSG=") => word("model", "commit"),
+        Kind::HandIn => word("model", "hand-in"),
+        Kind::Onto => word("model", "onto"),
+        Kind::File => word("model", "file"),
+        Kind::Report => word("model", "report"),
+        Kind::Review => word("model", "review"),
+        Kind::Own => word("model", "own"),
+        Kind::Wait => word("model", "wait"),
+    };
+    said.to_owned()
 }
 
 fn overlap(s: &Step, (a, b): (f64, f64)) -> f64 {
@@ -661,7 +661,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         };
         let edits = changes_files(&own.command);
         let why = if edits {
-            CHANGING.to_owned()
+            word("purposes", "by-command").to_owned()
         } else {
             why::why(&own, words)
         };
@@ -683,7 +683,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         .iter()
         .any(|c| !targets(&c.command).is_empty() && waits_beside(&c.command));
     let beside = beside.or_else(|| {
-        let words = "waiting for something else to end".to_owned();
+        let words = word("waits", "something").to_owned();
         waited.then(|| (words.clone(), words))
     });
     // what the commands of a call that stand after its last `make` are called, of a gap from `from` to `to` that they filled
@@ -697,15 +697,15 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let mut each: Vec<String> = filled.flat_map(|c| after_make(&c.command)).collect();
         each.dedup();
         let named: Vec<String> = each.iter().take(3).map(|p| format!("`{p}`")).collect();
-        let more = match each.len() {
-            0 => return None,
-            n if n > 3 => format!(" and {} more", n - 3),
-            _ => String::new(),
-        };
         let named = named.join(", ");
-        Some(format!(
-            "the commands that follow the `make`: {named}{more}"
-        ))
+        match each.len() {
+            0 => None,
+            n if n > 3 => {
+                let with: [(&str, &dyn Display); 2] = [("names", &named), ("n", &(n - 3))];
+                Some(put("commands", "after-make-more", &with))
+            }
+            _ => Some(put("commands", "after-make", &[("names", &named)])),
+        }
     };
     let mut began = w.span.0;
     for (i, (row, secs, ..)) in told_as.iter().enumerate() {
@@ -725,11 +725,11 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
             each.sort();
             each.dedup();
-            said = Some(each.join(", and "));
+            said = Some(each.join(word("joins", "both")));
             let saved = if edited {
-                "saving the edits and starting the `make` command"
+                word("commands", "saving-starting")
             } else {
-                names::STARTING
+                names::starting()
             };
             let last = side(i.checked_sub(1));
             let follow = || after(from, from + secs);
@@ -750,7 +750,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                         .collect();
                     each.sort();
                     each.dedup();
-                    let row = each.join(BESIDE);
+                    let row = each.join(word("joins", "beside"));
                     if each.len() > 1 {
                         let mut side = Side {
                             secs: *secs,
@@ -781,7 +781,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 (last, next) => {
                     let what = match (last, next) {
                         (None, _) => Some(saved),
-                        (_, None) => Some("the command's output going back to the model"),
+                        (_, None) => Some(word("commands", "output")),
                         // no step of one run leads to another's
                         _ if apart => None,
                         _ => names::gap(told_as[i - 1].3[1], told_as[i + 1].3[0]),
@@ -789,7 +789,8 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     let what = what.filter(|_| *secs <= names::GAP_S);
                     gap = Some(what.is_none());
                     // to the thousandth of a second, as the log's own times are
-                    let unknown = || format!("{UNKNOWN}{AT}{}", fixed(from, 3));
+                    let unknown =
+                        || format!("{}{AT}{}", word("commands", "unknown"), fixed(from, 3));
                     what.map_or_else(unknown, str::to_owned)
                 }
             }
@@ -993,34 +994,35 @@ pub fn turns(
             let was = kinds(last);
             let first = last.first().map_or("", |c| c.command.as_str());
             let on = targets(first).first().map_or_else(
-                || "the command before".to_owned(),
-                |t| format!("`make {t}`"),
+                || word("turns", "before").to_owned(),
+                |t| put("turns", "make", &[("make", t)]),
             );
             let red = last.iter().any(|c| answers.get(&c.id).is_some_and(|a| a.1));
             let shown = names_in(&asked).any(|w| text.contains(w) && !said.contains(w));
             let written = [Kind::Write, Kind::Plan, Kind::Report];
             let waited = if red {
-                Some(format!("the answer of {on}, which had failed"))
+                Some(put("turns", "failed", &[("what", &on)]))
             } else if was == Kind::Read && now != Kind::Read {
-                Some("what it had read".to_owned())
+                Some(word("turns", "read").to_owned())
             } else if was == Kind::Read && shown {
-                Some("a name that the turn before first showed".to_owned())
+                Some(word("turns", "name").to_owned())
             } else if was == Kind::Read && gave_lines(&asked, (search, text), &said) {
-                Some("the line numbers that the turn before first showed".to_owned())
+                Some(word("turns", "lines").to_owned())
             } else if was == Kind::Read || written.contains(&was) {
                 None
             } else {
-                Some(format!("the end of {on}"))
+                Some(put("turns", "end", &[("what", &on)]))
             };
             let line = match now {
                 Kind::Read => match why::changed(&calls).first() {
-                    Some(name) => format!("reading `{}`", why::file(name)),
-                    None => "reading and searching files".to_owned(),
+                    Some(name) => put("turns", "reading", &[("file", &why::file(name))]),
+                    None => word("commands", "read").to_owned(),
                 },
                 Kind::Write | Kind::Plan | Kind::Report if edits(one) => {
                     // a turn is the model's own already
                     let on = wrote(now, &agent_calls(&calls));
-                    on.trim_start_matches("the model ").to_owned()
+                    let who = word("model", "who");
+                    on.strip_prefix(who).unwrap_or(&on).to_owned()
                 }
                 _ => called
                     .get(&one.id)

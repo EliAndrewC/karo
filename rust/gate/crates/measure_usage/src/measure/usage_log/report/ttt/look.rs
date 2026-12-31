@@ -1,4 +1,4 @@
-// HOW THE PAGE LOOKS (S3116): its colors, faces and links, all here and apart from the data, so that the next wish of the GM's changes one file.
+// WHAT THE PAGE DRESSES (S3116): the times, the code and the links in a line. Its colors and faces are `.settings/ttt/page.jinja`'s ([`super::words`]).
 // Of 2026-12-30: "different colors for times: under 1s, 1-10s, 10-60s, 60-600s, 600-3600s, >3600s", "the way backticks format things in
 // markdown", and a task's number as a link to its file on GitHub. None of it is in the text form.
 //
@@ -15,36 +15,7 @@ use super::names::Helps;
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const BANDS: [f64; 5] = [1.0, 10.0, 60.0, 600.0, 3600.0];
 
-// From quiet to strong, by weight and ground beside color, so that a reader who cannot tell red from green tells them apart: gray and blue at the
-// text's own weight, the third heavier, the last three heaviest, and of those the last two by the ground behind them. Each has a contrast of
-// 5.4 or more with what is behind it, light and dark.
-pub const STYLE: &str = "\
-    :root { color-scheme: light dark; }\n\
-    body { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; font: 15px/1.5 system-ui, sans-serif;\n\
-      color: light-dark(#1f2328, #e6e6e6); background: light-dark(#fff, #16181c); }\n\
-    a { color: light-dark(#0550ae, #82b7ff); }\n\
-    table { border-collapse: collapse; }\n\
-    td, th { border: 1px solid #8886; padding: 3px 10px; text-align: left; }\n\
-    li, p, td, th, blockquote { position: relative; }\n\
-    blockquote { margin-left: 0; padding-left: 14px; border-left: 3px solid #8886; }\n\
-    code, .all { font: 0.88em/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n\
-    code { overflow-wrap: anywhere; padding: 0.15em 0.4em; border-radius: 5px; background: light-dark(#eceef1, #2f343c); }\n\
-    .cut { cursor: help; text-decoration: underline dotted; text-underline-offset: 4px; }\n\
-    .all { position: absolute; left: 0; top: 100%; z-index: 2; box-sizing: border-box; width: max-content; max-width: 100%;\n\
-      max-height: 60vh; overflow: auto; padding: 10px 12px; cursor: auto; white-space: pre-wrap; overflow-wrap: anywhere;\n\
-      font-weight: 400; border: 1px solid #888; border-radius: 6px; background: light-dark(#fff, #22262d);\n\
-      box-shadow: 0 4px 16px #0005; visibility: hidden; transition: visibility 0s 0.25s; }\n\
-    .cut:hover .all, .cut:focus .all { visibility: visible; transition-delay: 0s; }\n\
-    .key .t { margin-right: 14px; }\n\
-    .t { white-space: nowrap; }\n\
-    .t1 { font-weight: 400; color: light-dark(#6a6a6a, #9c9c9c); }\n\
-    .t2 { font-weight: 400; color: light-dark(#1c67ab, #74b4f2); }\n\
-    .t3 { font-weight: 600; color: light-dark(#7a2fb5, #d3a6ff); }\n\
-    .t4 { font-weight: 800; color: light-dark(#8f4c00, #ffb454); }\n\
-    .t5 { font-weight: 800; color: light-dark(#a01414, #ffaca6); background: light-dark(#ffe3df, #571d1a); padding: 0 4px; border-radius: 4px; }\n\
-    .t6 { font-weight: 800; color: #fff; background: #a01414; padding: 0 4px; border-radius: 4px; }\n";
-
-// The letters that fit on one line of the page, in a list `deep` levels down, `bold` where the line is, by the widths in [`STYLE`]: a line of
+// The letters that fit on one line of the page, in a list `deep` levels down, `bold` where the line is, by the widths of `page.jinja`: a line of
 // 1060 pixels, each level 40 less.
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 pub fn line(deep: usize, bold: bool) -> usize {
@@ -53,25 +24,6 @@ pub fn line(deep: usize, bold: bool) -> usize {
 // Tenths of a pixel that a letter takes, plain and bold.
 // PROCESS: GUESS (measured in the browser on 2026-12-30: 8.1 and 8.7 at most, over the 2,656 bullets of two pages, in DejaVu Sans, a wide font)
 const LETTER: [usize; 2] = [82, 88];
-
-// What the page says of itself at its head.
-pub fn key() -> String {
-    let bands = [
-        "under 1 s",
-        "1 to 10 s",
-        "10 to 60 s",
-        "1 to 10 min",
-        "10 min to 1 h",
-        "1 h and more",
-    ];
-    let bands = (1..).zip(bands);
-    let each = bands.map(|(n, said)| format!("<span class=\"t t{n}\">{said}</span>"));
-    format!(
-        "<p class=\"key\">Times: {}<span class=\"cut\" tabindex=\"0\">dotted<span class=\"all\">what the line had no room for</span></span>: \
-         point at it to see it whole</p>\n",
-        each.collect::<String>()
-    )
-}
 
 // What the page's links and code are known by.
 #[derive(Debug, Default)]
@@ -82,6 +34,8 @@ pub struct Look {
     pub files: HashMap<String, String>,
     // The `make` targets there are.
     pub targets: Helps,
+    // The template of the page; empty the built-in one.
+    pub page: String,
 }
 
 impl Look {
@@ -115,6 +69,7 @@ impl Look {
             address,
             files,
             targets,
+            page: String::new(),
         }
     }
 }

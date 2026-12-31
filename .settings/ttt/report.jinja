@@ -1,0 +1,343 @@
+{# THE REPORT OF `make ttt` (S3355): its order, headings, tables and sentences, filled as the report is made. Change it here and the next page has it, with
+   no build: `make ttt CHECK=1` says in a second whether it can be read, and `make ttt SINCE= UNTIL=` shows a page made with it.
+
+   A line that opens with `# `, `## `, `> `, `* ` or `| ` is a title, a task's title, a quotation, a bullet (two spaces deeper a level) or a table's row, and
+   any other is a paragraph; `**bold**` and `code` as in markdown. `heads` are the heads of `words.toml`, which the text form knows its place by: change
+   them there. The fields:
+     done, from, to            how many tasks were finished, and between which times
+     lacking                   the tasks not in the usage log yet
+     account                   where the builders' time went: the figures that the macro `account_of` says
+     all, found                how many tasks are told, and of how many a transcript is found
+     ranked                    whether they are told by rank; of fewer than four each has a column
+     lost                      the tasks of which the usage log lacks work, each with the time
+     columns, cells            the names of the table's columns; its cells by the row, no row where nothing happened
+     machine                   how busy the machine was: cores, and each figure by its name, over all the time and by the builder; none where no sample is kept
+     told                      the tasks told: rank, name, took, size (crates, code, tests, other), titles, measures, totals, lost (clocks, more), builders
+     told[].totals             turns, own and others of them, tokens, points, built (compiles, failed, crates, unfinished, fetched, tests), machine
+     told[].builders           n, took, after (how long after the one before), full (that one's context), steps, and what could have gone together:
+                               turns, free (n, what), bound (n, what, why); alone (took, step), waited (took, step, on)
+     unnamed                   the time that no step logged: share, clock, unknown
+   Those of the parts that only the screen has:
+     tasks                     (`lines`) every task, the shortest first: name, what, took
+     task                      (`task`) one told task, as one of `told`; `found`, whether a transcript of its builder is
+     gap                       (`handover`) between two builders: n of the later one, after, full (the earlier one's context)
+     turns, steps              (`together`) what could have gone together: all, how many there were; free, the turns (n, what) and the steps (took, step)
+     times, longest            (`end`) the slowest task's time by the middle one's; the longest step: took, task, step #}
+{% macro count(n, one) %}{{ n }} {{ one }}{{ "" if n == 1 else "s" }}{% endmacro %}
+{# The first three of `all` by name, each in 60 letters, the others by their number #}
+{% macro named(all) %}{% for one in all[:3] %}{{ one[:60] }}{{ "..." if one | length > 60 }}{{ "; " if not loop.last }}{% endfor %}{% if all | length > 3 %} and {{ all | length - 3 }} more{% endif %}{% endmacro %}
+{% macro title() %}# The time, turns and tokens of the {{ count(done, "task") }} finished {{ from }} to {{ to }}{% endmacro %}
+{% macro no_step() %}Time that no step logged, known only by what came before and after it: {{ unnamed.share }}% of these tasks' time, {{ unnamed.clock }}, of which {{ unnamed.unknown }} is unaccounted for.{% endmacro %}
+{# HOW BUSY THE MACHINE WAS, and what a task took, a figure a bullet with the sign `mark`; of several builders each one's own stands in brackets #}
+{% macro own(of) %}{% if of.builders | length > 1 %} ({% for one in of.builders %}builder {{ loop.index }}: {{ one }}{{ ", " if not loop.last }}{% endfor %}){% endif %}{% endmacro %}
+{% macro busy(machine, mark) %}
+{% if not machine %}
+{{ mark }} how busy the machine was: no sample of it was kept
+{% else %}
+{% for name, of in machine.each %}
+{% if name == "programs" %}
+{{ mark }} {{ of.all }} programs at a time ran or waited to run on average, on {{ machine.cores }} cores{{ own(of) }}
+{% elif name == "memory" %}
+{{ mark }} {{ of.all }} GB of memory was in use on average{{ own(of) }}
+{% elif name == "processor" %}
+{{ mark }} {{ of.all }}% of the time some program waited for the processor{{ own(of) }}
+{% elif name == "disk" %}
+{{ mark }} {{ of.all }}% of the time every program waited for the disk{{ own(of) }}
+{% elif name == "speed" %}
+{{ mark }} the processor ran at {{ of.all }} GHz{{ own(of) }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+{% macro totals_of(t, mark) %}
+{% if t.others %}
+{{ mark }} {{ t.turns }} turns of the model: {{ t.own }} of the task's builders, told below, and {{ t.others }} of the reviewers they started
+{% else %}
+{{ mark }} {{ count(t.turns, "turn") }} of the model
+{% endif %}
+{{ mark }} {{ t.tokens }} million tokens
+{% if t.points %}
+{{ mark }} {{ t.points }} points of the week's usage limit, of 100
+{% endif %}
+{% set b = t.built %}
+{% if b %}
+{{ mark }} {% if b.compiles == 1 and b.failed == 1 %}1 compile that failed{% else %}{{ count(b.compiles, "compile") }}{% if b.failed %}, {{ b.failed }} of them failed{% endif %}{% endif %}
+{{ mark }} {{ count(b.crates, "crate") }} compiled{% if b.unfinished %}, and {{ b.unfinished }} that a failed compile left unfinished{% endif %}
+{{ mark }} {{ count(b.fetched, "crate") }} taken ready-made from the shared cache
+{{ mark }} {{ count(b.tests, "test run") }}
+{{ busy(t.machine, mark) }}
+{% endif %}
+{% endmacro %}
+{# WHERE THE BUILDERS' TIME WENT: what came of the work, then why a place stood empty, in full and in the table's few words #}
+{% set came = {
+  "finished": "on the tasks finished in this time, those of the next table",
+  "handed_in": "on tasks handed in that were not on `develop` yet by the end of it",
+  "unfinished": "on tasks not finished by the end of it",
+  "repair": "on repairs of work that failed a check after its hand-in",
+  "withdrawn": "on tasks given up, as their work was found done already or not needed",
+} %}
+{% set causes = {
+  "between": ["between two tasks, the next builder started within 2 min", "between two tasks"],
+  "nothing": ["no task was left to start", "no task left"],
+  "waits": ["a task was left, but it waits for another task to be done", "tasks waiting for others"],
+  "overlaps": ["a task was left, but it changes files of a task at work", "tasks changing the same files"],
+  "memory": ["the machine had no memory free for one more builder", "no memory free"],
+  "paused": ["the builders were paused", "paused"],
+  "gm": ["a task was left, but it waits for the GM's word", "waiting for the GM"],
+  "held": ["a task was left, but it is held back until a set time, by a note or for its size", "tasks held back"],
+  "refused": ["a task was left, but its builder could not be started", "builder not started"],
+  "untold": ["no task could start; whether any was left was not logged then", "no task could start, why not logged"],
+  "silent": ["the log gives no cause: the program that starts the builders had written nothing new", "no cause in the log"],
+  "other": ["for another reason that the log gives", "another reason"],
+} %}
+{% macro account_line(a) %}Of the builders' {{ a.whole }}, {{ a.at_work }} went on work and in {{ a.empty }} a place stood empty{% if a.causes %} (most of it, {{ a.causes[0].took }}: {{ causes[a.causes[0].why][1] }}){% endif %}; empty for a cause not known: {{ a.unknown }}%.{% endmacro %}
+{% macro account_of(a) %}
+Where the builders' time went, in minutes of one builder's place:
+
+* **{{ a.whole }} in all**: {% if a.least == a.most %}{{ count(a.most, "place") }}{% else %}{{ a.least }} to {{ a.most }} places{% endif %} for builders, over {{ a.long }}
+* **{{ a.at_work }} at work**:
+{% for w in a.work %}
+  * {{ w.took }} {{ came[w.came] }}
+{% endfor %}
+* **{{ a.empty }} with a place empty** (in brackets, the longest time without a break):
+{% for c in a.causes %}
+  * {{ c.took }} {{ causes[c.why][0] }} ({{ c.longest }})
+{% if c.why == "overlaps" %}
+{% for f in a.files %}
+    * {{ f.took }} by `{{ f.path }}`
+{% endfor %}
+{% if a.more_files %}
+    * {{ a.more_files.took }} by {{ count(a.more_files.n, "other path") }}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if a.adds %}
+* The parts add up to the whole
+{% else %}
+* The parts come to {{ a.parts }}, which is not the whole
+{% endif %}
+* An empty place is no loss by itself: work started only to fill one gains nothing
+{% if a.past %}
+* Not counted above: {{ a.past.took }} of builders started beyond the places, {{ a.past.repairs }} of it on repairs
+{% endif %}
+{% if a.light %}
+* Not counted above: {{ a.light }} of builders of documents alone, which take no place
+{% endif %}
+{% if a.told %}
+{% set apart = {"past": "beyond the places", "light": "of documents alone", "before": "before this time began, so cut off here", "no_builder": "of which no builder is found"} %}
+* The tasks of the next table took {{ a.told.took }} in all: {{ a.told.counted }} is counted above{% for one in a.told.apart %}, {{ one.took }} {{ apart[one.what] }}{% endfor %}
+{% endif %}
+{% if a.missing %}
+* Builders from before {{ a.missing }} are missing: what they wrote is deleted by now
+{% endif %}
+{% if a.kept %}
+* Stopped tasks kept their working folders for {{ a.kept.took }}: no place stood empty for it, another task took it
+{% set on = {"after": "it waits for ", "until": "it waits until ", "why": "its builder said: ", "unsaid": "the log does not say what it waits for"} %}
+{% for k in a.kept.each %}
+  * {{ k.took }} {{ k.task }}: {{ on[k.on] }}{{ k.what }}
+{% endfor %}
+{% if a.kept.more %}
+  * {{ a.kept.more.took }} by {{ a.kept.more.n }} more
+{% endif %}
+{% endif %}
+
+| from, by the {{ "day" if a.days else "hour" }} | in all | at work | empty | why, mostly |
+|---|---|---|---|---|
+{% for r in a.rows %}
+| {{ r.at }} | {{ r.whole }} | {{ r.work }} | {{ r.empty }} | {{ causes[r.why][1] if r.why else "-" }} |
+{% endfor %}
+{% endmacro %}
+{# THE TABLE: a row's key, then what it is called, in their order on the page #}
+{% set rows = [
+  ("time", "time"),
+  ("turns", "turns"),
+  ("tokens", "tokens, millions"),
+  ("points", "points of the week's usage limit, of 100"),
+  ("compiles", "compiles"),
+  ("failed", "compiles that failed"),
+  ("compiling", "compiling"),
+  ("slot", "waiting for a turn to compile"),
+  ("crates", "crates compiled, a crate twice counted twice"),
+  ("unfinished", "crates that a failed compile left unfinished"),
+  ("fetched", "crates taken ready-made from the shared cache"),
+  ("changed", "crates changed"),
+  ("tests", "test runs"),
+  ("handing_in", "handing in"),
+  ("reading", "reading and writing code"),
+  ("code", "lines of code changed"),
+  ("test_lines", "lines of tests changed"),
+  ("other_lines", "lines changed that are not code, documents mostly"),
+  ("under", "NEEDED AGAIN: crates compiled again, a library that they use having changed"),
+  ("under_s", "NEEDED AGAIN: time compiling crates for that reason, each crate's own added up"),
+  ("again", "NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged"),
+  ("again_s", "NEEDLESS: time compiling them again, each crate's own added up"),
+  ("missed", "NEEDLESS: libraries that another builder had compiled already, unchanged, not found in the shared cache (at least)"),
+  ("missed_s", "NEEDLESS: time compiling what another builder had compiled, each crate's own added up"),
+] %}
+{% macro table() %}
+{% set names = heads.ranks | split(" | ") | list if ranked else columns %}
+| {{ heads.each }} | {{ names | join(" | ") }} |
+|---|{% for name in names %}---|{% endfor %}
+{% for key, name in rows %}
+{% if cells[key] %}
+| {{ name }} | {{ cells[key] | join(" | ") }} |
+{% endif %}
+{% endfor %}
+{% endmacro %}
+{# A TASK'S HEAD: what it is, and what opens the list of what it took #}
+{% macro head(t) %}
+
+## {{ t.took }}: {{ t.name }}{% if t.rank %}, {{ t.rank }}{% endif %} ({% if t.size %}{{ t.size.crates }} crates changed; {{ t.size.code }} lines of code, {{ t.size.tests }} of tests, {{ t.size.other }} other{% else %}its commits not found{% endif %})
+{% if t.titles %}
+
+The task, as it was filed:
+{% endif %}
+{% for title in t.titles %}
+
+> {{ title }}
+{% endfor %}
+{% if t.measures %}
+
+This task is itself a measurement, so the scripts that its builder wrote and ran are its work.
+{% endif %}
+
+{{ heads.took }}
+
+{% endmacro %}
+{# WHAT COULD HAVE GONE TOGETHER in one builder's work #}
+{% macro together(b) %}
+
+{{ heads.turns }} {{ b.free | length }} of {{ b.turns }} (by rule: they use nothing that its answer first showed)
+
+{% for t in b.free %}
+* turn {{ t.n }}: {{ t.what }}; it could have gone with the turn before
+{% endfor %}
+{% if b.bound %}
+* {{ heads.waited }} go with the turn before:
+{% endif %}
+{% for t in b.bound %}
+  * turn {{ t.n }}: {{ t.what }}; it waited for {{ t.why }}
+{% endfor %}
+{% if b.alone or b.waited %}
+
+{{ heads.alone }}
+
+{% for s in b.alone %}
+* {{ s.took }}: {{ s.step }}
+{% else %}
+* none of them
+{% endfor %}
+{% if b.waited %}
+* {{ heads.waited }}, for each needs what comes before it:
+{% endif %}
+{% for s in b.waited %}
+  * {{ s.took }}, {% if s.on is none %}what it waits for is not known{% elif s.on %}waits for {{ s.on }}{% else %}first in its command{% endif %}: {{ s.step }}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+{% macro builder(b, several) %}
+{% if several %}
+
+Builder {{ b.n }}, {{ b.took }}{% if b.after %}, taking over from builder {{ b.n - 1 }}{% if b.full %}, which had filled its context{% endif %}, {{ b.after }} after it ended (time that no figure counts){% endif %}:
+{% endif %}
+
+{{ b.steps }}{{ together(b) }}{% endmacro %}
+{% macro one(t) %}{{ head(t) }}
+{{ totals_of(t.totals, "*") }}
+{% if not t.builders %}
+
+No transcript of its builder is found, so it cannot be told.
+{% else %}
+{% if t.lost %}
+
+NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {{ t.lost.clocks }}, {{ t.lost.more }} more than the log has builders at work, so the tokens and points above are too low.
+{% endif %}
+
+{{ heads.happened }}
+{% for b in t.builders %}{{ builder(b, t.builders | length > 1) }}{% endfor %}
+{% endif %}
+{% endmacro %}
+{# THE REPORT. `part` is what is asked: one of the lists on the screen, else the whole #}
+{% if part == "top" %}
+{{ title() }}
+{% set lacks %}{% if lacking %}Not in the usage log yet, so in no figure (`make usage-fill`): {{ named(lacking) }}.{% endif %}{% endset %}
+
+{% if all %}
+{% if lacking %}{{ lacks }} {% endif %}{% if ranked %}{{ heads.ranked }} {% endif %}{% if found != all %}What a transcript tells is of {{ found }} of {{ all }} tasks, the others' not found. {% endif %}{% if lost %}The usage log lacks work of these, so their tokens count too low: {{ named(lost) }}. {% endif %}{% if account %}{{ account_line(account) }}{% endif %}
+
+{% else %}
+{{ lacks }}
+
+No task to tell.
+
+{% if account %}
+{{ account_of(account) }}
+{% endif %}
+{% endif %}
+{% elif part == "lines" %}
+{% for t in tasks %}
+* {{ t.name }}{% if t.what %} ({{ t.what }}){% endif %}: {{ t.took }}
+{% endfor %}
+{% elif part == "table" %}
+{{ table() }}
+{% elif part == "task" %}
+{{ head(task) }}
+{{ totals_of(task.totals, "-") }}
+
+{% if found %}{{ heads.happened }}{% else %}No transcript of its builder is found, so its steps cannot be told.{% endif %}
+
+{% elif part == "handover" %}
+{% set order = ["first", "second", "third", "fourth", "fifth", "sixth"] %}
+{% macro who(n) %}{% if n <= 6 %}{{ order[n - 1] }}{% else %}{{ n }}th{% endif %}{% endmacro %}
+{{ who(gap.n) | capitalize }} builder takes over, {{ gap.after }} later{% if gap.full %}: the {{ who(gap.n - 1) }} had filled its context{% endif %}.
+{% elif part == "together" %}
+What could have gone together:
+
+{% set free = turns.free | map(attribute="n") | sum %}
+- turns that could have been one command with the turn before: {{ free }} of {{ turns.all }}
+{% for t in turns.free %}
+  - {% if t.n > 1 %}{{ t.n }} turns: {% endif %}{{ t.what }}
+{% endfor %}
+- small steps inside a command that could have run beside others: {{ steps.free | length }} of {{ steps.all }}
+{% for s in steps.free %}
+  - {{ s.took }}: {{ s.step }}
+{% endfor %}
+- what each of the others had to wait for is on the page
+{% elif part == "end" %}
+{% if times or longest %}
+What stood out: {% if times %}the slowest task took {{ times }} times the median{% if longest %}; {% endif %}{% endif %}{% if longest %}the longest step told is {{ longest.took }} of {{ longest.task }}: {{ longest.step }}{% endif %}.
+
+{% endif %}
+{{ no_step() }}
+{% else %}
+{{ title() }}
+
+A line that opens with `the model` is Claude thinking and writing, with nothing else running but what a line says ran beside it.
+{% if lacking %}
+
+No whole line in the usage log yet, so in no figure below (`make usage-fill`): {{ lacking | join("; ") }}.
+{% endif %}
+{% if ranked or found != all %}
+
+{% if ranked %}{{ heads.ranked }}{% endif %}{% if found != all %}{{ " " if ranked }}The compiles, crates compiled and fetched, test runs, handing in, and reading and writing are of the tasks whose builder's transcript is found, {{ found }} of {{ all }}.{% endif %}
+
+{% endif %}
+{% if lost %}
+
+The usage log lacks work of these, so their tokens and points are too low by it: {{ lost | join("; ") }}.
+{% endif %}
+{% if account %}
+
+{{ account_of(account) }}
+{% endif %}
+
+{{ table() }}
+
+{{ heads.busy }}
+
+{{ busy(machine, "*") }}
+{% for t in told %}{{ one(t) }}{% endfor %}
+
+
+{{ no_step() }}
+{% endif %}

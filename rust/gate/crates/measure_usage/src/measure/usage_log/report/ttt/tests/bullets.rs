@@ -153,8 +153,7 @@ Second builder takes over, 1m 8s later: the first had filled its context.
 ";
     assert!(told.starts_with(want), "{told}");
     // both builders' in one
-    let want = "\
-
+    let want = "
 What could have gone together:
 
 - turns that could have been one command with the turn before: 3 of 9
@@ -165,7 +164,7 @@ What could have gone together:
 - what each of the others had to wait for is on the page
 ";
     assert!(told.contains(want), "{told}");
-    let seventh = short::handover(6, 0.0, false);
+    let seventh = short::handover(6, 0.0, false, &mut words::Files::default());
     assert_eq!(seventh, "\n7th builder takes over, 0s later.\n\n");
 }
 

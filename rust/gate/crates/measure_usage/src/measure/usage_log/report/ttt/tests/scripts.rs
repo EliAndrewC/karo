@@ -59,7 +59,7 @@ fn a_script_is_told_as_the_script_it_is_and_by_one_name() {
         format!("saving the edits, and {NAMED}")
     );
     // what no words tell is not added
-    assert_eq!(calls::on_page(&again, calls::UNSAID), "saving the edits");
+    assert_eq!(calls::on_page(&again, calls::unsaid()), "saving the edits");
     // the list of the turns has the same name, and a described command its own words
     let mut two = [calls[1].clone(), calls[1].clone()];
     two[0].id = "a".to_owned();

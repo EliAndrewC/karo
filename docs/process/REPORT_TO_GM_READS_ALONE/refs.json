@@ -10,7 +10,15 @@
       "citation": "<!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.reworded_without_build -->"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/template.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/template.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/words.rs",
       "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
     }
   ],
@@ -24,8 +32,13 @@
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
+    "rust/gate/crates/measure_usage/src/measure/template.rs",
+    "rust/gate/crates/measure_usage/src/measure/template/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/template.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs"
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/reworded.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/words.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/words/tests.rs"
   ],
   "names": [
     {
@@ -51,6 +64,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": ".settings/promotion-report.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": ".settings/ttt"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
@@ -211,11 +228,31 @@
       "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/template.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/template/tests.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/template.rs",
       "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/reworded.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/words.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/words/tests.rs",
       "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     }
   ]

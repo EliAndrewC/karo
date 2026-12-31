@@ -195,6 +195,7 @@ _doc-checks:
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check measurement-doc .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check spec-lint --delta .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check file-scale .
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure ttt --check --root . || [ $$? != 1 ] # 2: a tool older than the flag
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" make-docs . --check
 	@$(call WHERE_LISTED,commands,record) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record check glossary
 	@$(call WHERE_LISTED,checks,partial-citations) if "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check needs partial-citations; then "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check partial-citations .; fi

@@ -347,9 +347,14 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let from = secs(T0);
     let (first, second) = ((from - 15.0, from + 5.0), (from + 35.0, from + 45.0));
     let got = machine.told((first.0, second.1), &[first, second]);
-    let want =
-        "15 programs at a time ran or waited to run on average, on 22 cores (builder 1: 10, builder 2: 20)";
-    assert_eq!(got[0], want);
+    assert_eq!(got["cores"], "22");
+    let want = json!(["programs", {"all": "15", "builders": ["10", "20"]}]);
+    assert_eq!(got["each"][0], want);
+    let mut data = words::sample("");
+    data["machine"] = got;
+    let said = words::Files::default().report("", data);
+    let want = "* 15 programs at a time ran or waited to run on average, on 22 cores (builder 1: 10, builder 2: 20)";
+    assert!(said.contains(want), "{said}");
 }
 
 // S3108's plan review: S2457's hand-in, asked by the builder's own script, was told as "going through the history", and the task as handed in in 0 s.
@@ -674,10 +679,10 @@ fn a_line_that_a_reader_did_not_understand_says_what_happened() {
         ]
     );
     let mut wait = told.iter().find(|s| s.kind == Kind::Wait).unwrap().clone();
-    assert_eq!(wait.shown(calls::EARLIER), calls::EARLIER);
+    assert_eq!(wait.shown(calls::earlier()), calls::earlier());
     let timing = "waiting for an earlier command to end: timing it";
     wait.waited = Some(timing.to_owned());
-    assert_eq!(wait.shown(calls::EARLIER), timing);
+    assert_eq!(wait.shown(calls::earlier()), timing);
     let wrote = |s: &Stretch| {
         s.rows
             .contains_key("the model writing the notes for the next builder")
@@ -695,5 +700,5 @@ fn a_line_that_a_reader_did_not_understand_says_what_happened() {
         "why"
     );
     // of the steps that a page lists as bound, the first of its command waits for nothing
-    assert_eq!(waits("decide:start", "decide"), Waits::For(names::FIRST));
+    assert_eq!(waits("decide:start", "decide"), Waits::For(""));
 }

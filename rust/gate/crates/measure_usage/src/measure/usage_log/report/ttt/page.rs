@@ -15,14 +15,13 @@ use karo_text::builder_pool;
 
 use super::look::{self, Look};
 use super::whole::{self, Piece};
+use super::words;
 
 const DIR: &str = "karo-ttt-pages";
 // How the file of the report's own text ends, after the page's name.
 pub const SOURCE: &str = "-source.txt";
 // PROCESS: GUESS (a report is read the day it is asked for; it can be made again from the logs)
 const KEPT_S: u64 = 7 * 86_400;
-
-const HEAD: &str = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>The tasks' time, turns and tokens</title>\n<style>\n";
 
 // A line's text: its code, its bold, and what it cut; `timed` where its times are the report's own.
 fn inline(text: &str, look: &Look, timed: bool) -> String {
@@ -61,11 +60,7 @@ fn inline(text: &str, look: &Look, timed: bool) -> String {
 
 // The report `text` as a page.
 pub fn html(text: &str, look: &Look) -> String {
-    let mut out = format!(
-        "{HEAD}{}</style>\n</head>\n<body>\n{}",
-        look::STYLE,
-        look::key()
-    );
+    let mut out = String::new();
     let inline = |text: &str| inline(text, look, true);
     // how deep the list stands open, and whether a table does
     let (mut depth, mut table) = (0_usize, false);
@@ -118,7 +113,8 @@ pub fn html(text: &str, look: &Look) -> String {
         out.push_str(&said);
     }
     out.push_str(&"</ul>\n".repeat(depth));
-    out + "</body>\n</html>\n"
+    // the template filled when it was read, so it fills now
+    words::page(&look.page, out.trim_end()).unwrap_or_default()
 }
 
 // Where the folder that holds the projects stands on the GM's own machine, whose browser opens the page.

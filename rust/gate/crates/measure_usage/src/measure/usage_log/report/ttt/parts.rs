@@ -11,13 +11,13 @@
 
 use super::super::super::activity::runs_suites;
 use super::super::super::read::Call;
-use super::calls::{
-    edits, kind, only_brings, targets, writes, Kind, CHECKS, EARLIER, ONTO, UNSAID,
-};
+use super::calls::{earlier, edits, kind, only_brings, targets, unsaid, writes, Kind, CHECKS};
 use super::steps::Made;
 use super::story::{Answers, Did, Rows, Stretch, Why};
+use super::told::NoTest;
 use super::why::{changed, of_tests, own_words};
-use super::{cut_off, several, tested, Whole};
+use super::words::{put, said, several};
+use super::{cut_off, tested, Whole};
 
 // The seconds past which what a check's command ran beside its `make` is a step: under it the `make` was only starting.
 // PROCESS: GUESS (a make target's own start takes some tenths of a second)
@@ -32,9 +32,9 @@ pub struct Checks {
     unsaid: bool,
     refused: bool,
     // What stopped it, each once, and whether it was stopped before it compiled.
-    stops: Vec<&'static str>,
+    stops: Vec<Stop>,
     early: bool,
-    why: Option<&'static str>,
+    why: Option<NoTest>,
     // Whether they only asked about the guards' messages.
     messages: bool,
     // Whether its command first brought the work onto `staging`, and whether what did not compile was tests alone.
@@ -78,7 +78,7 @@ impl Checks {
         out
     }
 
-    fn stopped_by(&mut self, stops: Vec<&'static str>) {
+    fn stopped_by(&mut self, stops: Vec<Stop>) {
         for stop in stops {
             if !self.stops.contains(&stop) {
                 self.stops.push(stop);
@@ -89,14 +89,20 @@ impl Checks {
     // How it ended where it was refused: by what, as far as its answer shows it.
     fn stopped(&self, compiled: bool) -> String {
         match self.stops[..] {
-            [] if self.early => "; stopped before compiling, by what is not shown".to_owned(),
-            [] if compiled => " (it found faults)".to_owned(),
-            [] => "; its command ended in an error".to_owned(),
-            [one] => format!("; stopped: {one}"),
-            [one, two] => format!("; stopped: {one} and {two}"),
-            [one, ref more @ ..] => {
-                format!("; stopped: {one} and {} more faults", more.len())
-            }
+            [] if self.early => said("checks", "not-shown").to_owned(),
+            [] if compiled => said("checks", "faults").to_owned(),
+            [] => said("checks", "error").to_owned(),
+            [one] => put("checks", "stopped", &[("one", &one.said())]),
+            [one, two] => put(
+                "checks",
+                "stopped-two",
+                &[("one", &one.said()), ("two", &two.said())],
+            ),
+            [one, ref more @ ..] => put(
+                "checks",
+                "stopped-more",
+                &[("one", &one.said()), ("n", &more.len())],
+            ),
         }
     }
 
@@ -122,7 +128,7 @@ impl Checks {
     // A command that did two things names both.
     fn words(&self) -> String {
         if self.onto {
-            return format!("{ONTO}, then {}", self.checked());
+            return [Kind::Onto.title(), &self.checked()].join(said("joins", "then"));
         }
         self.checked()
     }
@@ -130,21 +136,17 @@ impl Checks {
     fn checked(&self) -> String {
         let compiled = self.did.compiled > self.did.fetched || self.did.broke;
         let tests = match self.ran {
-            0 if self.unsaid => Some("the tests".to_owned()),
+            0 if self.unsaid => Some(said("checks", "the-tests").to_owned()),
             0 => None,
             n => Some(several(n, "test")),
         };
         let mut out = match (compiled, tests) {
-            (true, Some(tests)) => format!("compiling and running {tests}"),
-            (true, None) => "compiling the code".to_owned(),
-            (false, Some(tests)) => format!("running {tests}"),
-            (false, None) if self.messages => {
-                return "looking which of the guards' messages need a review".to_owned()
-            }
-            (false, None) if self.did.form => {
-                "checking the form of the documents and comments".to_owned()
-            }
-            (false, None) => "running the project's checks".to_owned(),
+            (true, Some(tests)) => put("checks", "compiled-ran", &[("tests", &tests)]),
+            (true, None) => said("checks", "compiled").to_owned(),
+            (false, Some(tests)) => put("checks", "ran", &[("tests", &tests)]),
+            (false, None) if self.messages => return said("checks", "messages").to_owned(),
+            (false, None) if self.did.form => said("checks", "form").to_owned(),
+            (false, None) => said("checks", "checks").to_owned(),
         };
         let none = self.ran == 0 && !self.unsaid;
         if self.refused && !self.did.broke && !self.did.failed {
@@ -152,81 +154,78 @@ impl Checks {
         }
         out.push_str(match () {
             // the tests of one crate ran, and another's did not compile
-            () if self.did.broke && !none => " (some did not compile)",
-            () if self.did.broke && self.tests => " (the tests did not compile)",
-            () if self.did.broke => " (it did not compile)",
-            () if self.did.failed => " (some failed)",
-            () if none && self.why == Some(super::told::KEPT) => {
-                " (this code was tested before, so no test ran)"
-            }
-            () if none && self.why == Some(super::told::NONE_REACH) => {
-                " (no test covers the change, so none ran)"
-            }
+            () if self.did.broke && !none => said("checks", "some-broke"),
+            () if self.did.broke && self.tests => said("checks", "tests-broke"),
+            () if self.did.broke => said("checks", "broke"),
+            () if self.did.failed => said("checks", "failed"),
+            () if none && self.why == Some(NoTest::Kept) => said("checks", "kept"),
+            () if none && self.why == Some(NoTest::NoneReach) => said("checks", "none-reach"),
             () => "",
         });
         out
     }
 }
 
-// What the answer to a check says stopped it: how a line of it opens, what that line holds, and the plain words for it. The lines are those that
+// What stopped a check. The first two no check found: what is changed after them does not mend a check's fault.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Stop {
+    Guarded,
+    TimedOut,
+    Conflicts,
+    NoAnswer,
+    Rule,
+    Long,
+    Assertion,
+    NamesProject,
+    List,
+    MergeRule,
+    Twice,
+    Comment,
+}
+
+impl Stop {
+    fn said(self) -> &'static str {
+        match self {
+            Self::Guarded => said("stops", "guarded"),
+            Self::TimedOut => said("stops", "timed-out"),
+            Self::Conflicts => said("stops", "conflicts"),
+            Self::NoAnswer => said("stops", "no-answer"),
+            Self::Rule => said("stops", "rule"),
+            Self::Long => said("stops", "long"),
+            Self::Assertion => said("stops", "assertion"),
+            Self::NamesProject => said("stops", "names-project"),
+            Self::List => said("stops", "list"),
+            Self::MergeRule => said("stops", "merge-rule"),
+            Self::Twice => said("stops", "twice"),
+            Self::Comment => said("stops", "comment"),
+        }
+    }
+}
+
+// What the answer to a check says stopped it: how a line of it opens, and what that line holds. The lines are those that
 // `make builder-checks`, the guards and the shell print; read in 1,380 red answers of the four days to 2026-12-30.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const STOPS: [(&str, &str, &str); 12] = [
-    ("PreToolUse:", "BLOCKED", GUARDED),
-    ("Exit code 143", "", TIMED_OUT),
-    (
-        "meets-staging: refused",
-        "conflicts with",
-        "it conflicts with others' changes",
-    ),
-    (
-        "meets-staging: refused",
-        "was not answered",
-        "the look for conflicts took too long",
-    ),
-    (
-        "check-process-idents: ",
-        " problem(s) in",
-        "a process rule is named wrongly or not at all",
-    ),
-    ("md-size: ", ", over the ", "a page is too long"),
-    (
-        "rust-checks: an assert's message",
-        "",
-        "an assertion is laid out wrongly",
-    ),
-    (
-        "check-split-ties: a side or a word",
-        "",
-        "the shared tools name the project",
-    ),
-    (
-        "check-make-lists: ",
-        " belongs in ",
-        "a new command is missing from its list",
-    ),
+const STOPS: [(&str, &str, Stop); 12] = [
+    ("PreToolUse:", "BLOCKED", Stop::Guarded),
+    ("Exit code 143", "", Stop::TimedOut),
+    ("meets-staging: refused", "conflicts with", Stop::Conflicts),
+    ("meets-staging: refused", "was not answered", Stop::NoAnswer),
+    ("check-process-idents: ", " problem(s) in", Stop::Rule),
+    ("md-size: ", ", over the ", Stop::Long),
+    ("rust-checks: an assert's message", "", Stop::Assertion),
+    ("check-split-ties: a side or a word", "", Stop::NamesProject),
+    ("check-make-lists: ", " belongs in ", Stop::List),
     (
         "check-merge-rules: ",
         ": a new file with no rule",
-        "a new file has no rule for merging it",
+        Stop::MergeRule,
     ),
-    (
-        "check-feature-sets: ",
-        " add `",
-        "a library would be built twice",
-    ),
-    (
-        "check-comment-form: ",
-        "wrote open with",
-        "a comment is in the wrong form",
-    ),
+    ("check-feature-sets: ", " add `", Stop::Twice),
+    ("check-comment-form: ", "wrote open with", Stop::Comment),
 ];
-// The two that no check found: what is changed after them does not mend a check's fault.
-const GUARDED: &str = "a guard refused the command";
-const TIMED_OUT: &str = "it ran past its time limit";
 
-fn stops(text: &str) -> Vec<&'static str> {
-    let on = |s: &&(&str, &str, &str)| {
+fn stops(text: &str) -> Vec<Stop> {
+    let on = |s: &&(&str, &str, Stop)| {
         let mut lines = text.lines();
         lines.any(|l| l.starts_with(s.0) && l.contains(s.1))
     };
@@ -279,7 +278,7 @@ impl Part {
             return self.checks.cut || self.checks.messages && next.checks.messages;
         }
         let same = self.kind != Kind::Check && next.kind != Kind::Check && self.said == next.said;
-        same && (self.said != UNSAID || next.waits)
+        same && (self.said != unsaid() || next.waits)
     }
 
     // `next` after all of `all`.
@@ -310,8 +309,6 @@ enum Found {
     Review,
     Conflict,
 }
-
-const MENDING: &str = "mending a conflict";
 
 // Whether the answer `text` says that work brought onto `staging` stopped at a conflict, now marked in the files.
 fn conflicts(text: &str) -> bool {
@@ -382,7 +379,7 @@ impl<'a> Teller<'a> {
         let files = changed(&calls.iter().collect::<Vec<_>>());
         if self.found == Found::Conflict {
             self.written = true;
-            return (Kind::Write, MENDING.to_owned());
+            return (Kind::Write, said("edits", "mending").to_owned());
         }
         let page = |f: &&str| f.ends_with(".md") || f.ends_with(".json");
         if !files.is_empty() && files.iter().all(page) {
@@ -395,10 +392,10 @@ impl<'a> Teller<'a> {
     fn pages(&self, files: &[&str]) -> String {
         let records = !files.is_empty() && files.iter().all(|f| f.contains("docs/process/"));
         let said = match () {
-            () if records => "updating the process records",
-            () if self.code && !self.written => "writing down the plan",
+            () if records => said("edits", "records"),
+            () if self.code && !self.written => said("edits", "plan"),
             () if self.code => Kind::Plan.title(),
-            () => "writing the documents",
+            () => said("edits", "documents"),
         };
         said.to_owned()
     }
@@ -407,28 +404,28 @@ impl<'a> Teller<'a> {
     fn code(&mut self, calls: &[Call], files: &[&str]) -> String {
         let scratch = |c: &Call| c.command.contains("/tmp/") || c.command.contains("/ext/");
         if files.is_empty() && calls.iter().any(scratch) {
-            return "writing a script of its own".to_owned();
+            return said("edits", "own-script").to_owned();
         }
         let tests = !files.is_empty() && files.iter().all(|f| of_tests(f));
         let why = match self.found {
-            Found::Broke => Some("fixing what did not compile"),
-            Found::Failed => Some("fixing what the tests found"),
-            Found::Refused => Some("fixing what the checks found"),
-            Found::Review => Some("changes after the plan review"),
+            Found::Broke => Some(said("edits", "broke")),
+            Found::Failed => Some(said("edits", "failed")),
+            Found::Refused => Some(said("edits", "refused")),
+            Found::Review => Some(said("edits", "review")),
             Found::Nothing | Found::Conflict => None,
         };
         if tests && (why.is_none() || !self.written) {
-            return "adding tests".to_owned();
+            return said("edits", "tests").to_owned();
         }
         if !self.written {
             self.written = true;
-            return "first version of the change".to_owned();
+            return said("edits", "first").to_owned();
         }
         if let Some(why) = why {
             return why.to_owned();
         }
-        let said = calls.iter().rev().find_map(own_words);
-        said.unwrap_or_else(|| "more of the change".to_owned())
+        let own = calls.iter().rev().find_map(own_words);
+        own.unwrap_or_else(|| said("edits", "more").to_owned())
     }
 
     // What the wait `call` was for: the run whose output or whose script it names, else the last that went on without its call. A wait for a
@@ -436,7 +433,7 @@ impl<'a> Teller<'a> {
     fn waited(&self, call: Option<&Call>) -> String {
         let command = call.map_or("", |c| c.command.as_str());
         if command.contains("ait-reply FORM=") {
-            return "waiting for the plan review".to_owned();
+            return said("waits", "review").to_owned();
         }
         let answer = |c: &Call| self.answers.get(&c.id).map_or("", |a| a.0.as_str());
         let id = command.split_once("/tasks/").map_or("", |t| t.1);
@@ -454,7 +451,7 @@ impl<'a> Teller<'a> {
             .iter()
             .any(|p| program.contains(p))
         {
-            return "waiting for a profiler started earlier to end".to_owned();
+            return said("waits", "profiler").to_owned();
         }
         let by_name = || {
             let mut runs = self.begun.iter().rev();
@@ -467,7 +464,7 @@ impl<'a> Teller<'a> {
         };
         let named = last(&|a| !id.is_empty() && a.contains(id));
         let run = named.or_else(by_name).or_else(went_on);
-        run.map_or_else(|| EARLIER.to_owned(), |(_, what)| what.clone())
+        run.map_or_else(|| earlier().to_owned(), |(_, what)| what.clone())
     }
 
     // The steps of the stretch `s`.
@@ -487,7 +484,7 @@ impl<'a> Teller<'a> {
             Kind::Check => {
                 one.said.clear();
                 one.checks = Checks::of(s, self.answers);
-                let outside = [GUARDED, TIMED_OUT];
+                let outside = [Stop::Guarded, Stop::TimedOut];
                 let conflict = conflicts(&told(s, self.answers));
                 self.found = match &one.checks {
                     _ if conflict => Found::Conflict,
@@ -500,25 +497,25 @@ impl<'a> Teller<'a> {
                     _ => Found::Nothing,
                 };
                 self.begun
-                    .push((s.calls.clone(), "waiting for the checks to end".to_owned()));
+                    .push((s.calls.clone(), said("waits", "checks").to_owned()));
             }
             Kind::Write => (one.kind, one.said) = self.edit(&s.edits),
             Kind::HandIn | Kind::Onto => {
                 if conflicts(&told(s, self.answers)) {
                     self.found = Found::Conflict;
-                    one.said += " (it conflicts with others' changes)";
+                    one.said += said("checks", "conflicts");
                 } else if self.found == Found::Conflict {
                     self.found = Found::Nothing;
                 }
                 let made = |t: &String| CHECKS.contains(&t.as_str());
                 if s.calls.iter().any(|c| targets(&c.command).iter().any(made)) {
-                    one.said = format!("running the checks, then {}", one.said);
+                    one.said = put("checks", "before", &[("step", &one.said)]);
                 }
             }
-            Kind::Read if self.read => one.said = "reading more of the code".to_owned(),
+            Kind::Read if self.read => one.said = said("kinds", "read-more").to_owned(),
             Kind::Read => self.read = true,
             Kind::Plan if self.found == Found::Conflict && s.calls.iter().any(edits) => {
-                one.said = MENDING.to_owned();
+                one.said = said("edits", "mending").to_owned();
             }
             Kind::Plan => {
                 let wrote = s.calls.iter().filter(|c| edits(c) || writes(&c.command));
@@ -526,15 +523,15 @@ impl<'a> Teller<'a> {
             }
             // a builder that another takes over from writes no final message, and none is written before the work
             Kind::Report if self.handed => {
-                one.said = "the last message of this builder, before another takes over".to_owned();
+                one.said = said("kinds", "last-message").to_owned();
             }
             Kind::Report if self.code && !self.written => {
-                one.said = "reading more of the code".to_owned();
+                one.said = said("kinds", "read-more").to_owned();
             }
             Kind::Review if !s.calls.iter().any(waits_for_it) => {
-                one.said = "sending the plan to its review".to_owned();
+                one.said = said("kinds", "sending").to_owned();
             }
-            Kind::Review => one.said = "waiting for the plan review".to_owned(),
+            Kind::Review => one.said = said("waits", "review").to_owned(),
             _ => {}
         }
         self.answered(s);
@@ -594,8 +591,7 @@ impl<'a> Teller<'a> {
                 self.begun.push((vec![call.clone()], why.clone()));
             }
             let waits = why.is_none();
-            let said = why.unwrap_or_else(|| self.waited(call));
-            let mut one = part(said, of);
+            let mut one = part(why.unwrap_or_else(|| self.waited(call)), of);
             one.waits = waits;
             Part::add(&mut out, one);
         }

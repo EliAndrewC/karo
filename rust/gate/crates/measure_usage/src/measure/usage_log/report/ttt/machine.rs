@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::super::super::events::{fixed, ts};
 use super::super::super::super::shared::{iso_of, samples};
@@ -73,40 +73,26 @@ impl Machine {
         (count > 0.0).then(|| sum / count)
     }
 
-    // The machine over `whole`, a figure a line, in plain words; beside each what it was in each of the `parts`, where they are several.
-    pub fn told(&self, whole: (f64, f64), parts: &[(f64, f64)]) -> Vec<String> {
+    // The machine over `whole`, as fields: each figure by its name, and beside it what it was in each of the `parts`. None where no sample of it is kept.
+    pub fn told(&self, whole: (f64, f64), parts: &[(f64, f64)]) -> Value {
         if self.mean(whole, 0).is_none() {
-            return vec!["how busy the machine was: no sample of it was kept".to_owned()];
+            return Value::Null;
         }
         let said = |span: (f64, f64), n: usize, places: usize| {
             let mean = self.mean(span, n);
             mean.map_or_else(|| "unknown".to_owned(), |v| fixed(v, places))
         };
-        let cores = said(whole, 1, 0);
-        let on = format!(" programs at a time ran or waited to run on average, on {cores} cores");
         let each = [
-            (0, 0, "", on.as_str()),
-            (2, 1, "", " GB of memory was in use on average"),
-            (
-                3,
-                0,
-                "",
-                "% of the time some program waited for the processor",
-            ),
-            (4, 1, "", "% of the time every program waited for the disk"),
-            (5, 1, "the processor ran at ", " GHz"),
+            ("programs", 0, 0),
+            ("memory", 2, 1),
+            ("processor", 3, 0),
+            ("disk", 4, 1),
+            ("speed", 5, 1),
         ];
-        let line = |(n, places, before, after): (usize, usize, &str, &str)| {
-            let of = (1..).zip(parts);
-            let of = of.map(|(i, p)| format!("builder {i}: {}", said(*p, n, places)));
-            let of = of.collect::<Vec<_>>().join(", ");
-            let of = if parts.len() > 1 {
-                format!(" ({of})")
-            } else {
-                String::new()
-            };
-            format!("{before}{}{after}{of}", said(whole, n, places))
+        let of = |(name, n, places): (&str, usize, usize)| {
+            let own: Vec<String> = parts.iter().map(|p| said(*p, n, places)).collect();
+            json!([name, {"all": said(whole, n, places), "builders": own}])
         };
-        each.map(line).to_vec()
+        json!({"cores": said(whole, 1, 0), "each": each.map(of)})
     }
 }

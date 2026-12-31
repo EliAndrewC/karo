@@ -94,10 +94,6 @@
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
     {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
-      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
-    },
-    {
       "file": "rust/gate/crates/pace/src/pace/crates.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
@@ -191,7 +187,6 @@
     "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
     "rust/gate/crates/pace/src/pace/crates.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
@@ -2749,10 +2744,6 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
     {

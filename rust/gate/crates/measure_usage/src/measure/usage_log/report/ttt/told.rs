@@ -1,12 +1,13 @@
 // A task told on the full report: its stretches in order, what each was made of, what ran side by side, and what its tests came to.
 
-use std::fmt::Write as _;
+use std::fmt::{Display, Write as _};
 
 use super::super::super::read::Call;
 use super::script::brief;
 use super::steps::Made;
 use super::story::{Answers, Rows, Side, Stretch};
 use super::*;
+use serde_json::json;
 
 // Seconds of a row, one too short for a figure said to be so.
 pub(super) fn short_clock(s: f64) -> String {
@@ -34,7 +35,7 @@ pub(super) fn rows(out: &mut String, deep: usize, (own, sides): (&Rows, &[Side])
         e.0 <= GAP && matches!(e.1, Ok(row) if story::is_gap(row))
     };
     let gaps: Vec<f64> = each.iter().filter(|e| short(e)).map(|e| e.0).collect();
-    let gaps_told = format!("{}, in {} places", story::UNKNOWN, gaps.len());
+    let gaps_told = put("commands", "unknown-places", &[("n", &gaps.len())]);
     if gaps.len() > 1 {
         each.retain(|e| !short(e));
         each.push((gaps.iter().sum(), Ok(&gaps_told)));
@@ -71,12 +72,15 @@ pub(super) fn one_piece(title: &str, secs: f64, under: &str) -> Option<String> {
     let piece = line.trim_start().strip_prefix("* ")?.split_once(": ")?.1;
     let plain = |text: &str| whole::shown(text).replace('`', "");
     let (own, said) = (plain(title), plain(piece));
-    let did = said.strip_prefix("the model ");
+    let did = said.strip_prefix(words::said("model", "who"));
+    let edits = put(
+        "model",
+        "files",
+        &[("files", &words::said("model", "the-edits"))],
+    );
     Some(match did {
         _ if said.starts_with(&own) => piece.to_owned(),
-        Some(did) if did == own || did == "writing the edits" => {
-            format!("{title}, the model's own time")
-        }
+        Some(did) if did == own || said == edits => put("model", "own-time", &[("step", &title)]),
         _ => format!("{title}: {piece}"),
     })
 }
@@ -84,14 +88,14 @@ pub(super) fn one_piece(title: &str, secs: f64, under: &str) -> Option<String> {
 // What ran side by side: how long by the clock, and each a level deeper, all at one level. A piece of several rows is one of them, whole.
 // PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
 pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
-    timed(out, deep, side.secs, ", side by side:");
+    timed(out, deep, side.secs, words::said("commands", "side"));
     let mut each = side.each.clone();
     if side.outside && side.rows.len() > 1 {
         timed(
             out,
             deep + 1,
             side.secs,
-            ": the builder's own steps, one after another, at the same time as what stands below them:",
+            words::said("commands", "side-own"),
         );
         rows(out, deep + 2, (&side.rows, &side.sides), s);
     } else if side.outside {
@@ -128,17 +132,35 @@ pub(super) const NONE_RAN: [&str; 6] = [
 ];
 // What `rust-checks` says of crates whose tests all passed on this very code.
 const UNMOVED: &str = "read has moved since";
-pub(super) const KEPT: &str = "no test ran, this code was tested before";
-pub(super) const NONE_REACH: &str = "no test ran, none reaches the change";
-const BROKE: &str = "no test ran, as the code or its tests did not compile";
-const STOPPED: &str = "no test ran, a check before the tests found a fault";
-pub(super) const NOT_SAID: &str = "tests ran, how many is not said";
-pub(super) const NO_REASON: &str = "no test ran, why is not said";
+
+// Why a check says no number of tests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum NoTest {
+    Broke,
+    // This very code was tested before.
+    Kept,
+    NoneReach,
+    // Tests ran, and how many is not said.
+    NotSaid,
+    NoReason,
+}
+
+impl NoTest {
+    fn said(self) -> &'static str {
+        match self {
+            Self::Broke => words::said("answers", "broke"),
+            Self::Kept => words::said("answers", "kept"),
+            Self::NoneReach => words::said("answers", "none-reach"),
+            Self::NotSaid => words::said("answers", "not-said"),
+            Self::NoReason => words::said("answers", "no-reason"),
+        }
+    }
+}
 
 // What the answer to one check says of tests: how many ran, why none did, and whether it came back red.
 pub(super) struct Tested {
     pub(super) ran: usize,
-    pub(super) why: Option<&'static str>,
+    pub(super) why: Option<NoTest>,
     pub(super) red: bool,
 }
 
@@ -152,11 +174,11 @@ pub(super) fn tested(call: &Call, s: &Stretch, answers: &Answers) -> Option<Test
     let ran = ran(text);
     let why = match () {
         () if ran > 0 || *red => None,
-        () if says(&["could not compile"]) => Some(BROKE),
-        () if says(&["kept output", "already green", UNMOVED]) => Some(KEPT),
-        () if says(&NONE_RAN) => Some(NONE_REACH),
-        () if s.rows.contains_key("running the tests") => Some(NOT_SAID),
-        () => Some(NO_REASON),
+        () if says(&["could not compile"]) => Some(NoTest::Broke),
+        () if says(&["kept output", "already green", UNMOVED]) => Some(NoTest::Kept),
+        () if says(&NONE_RAN) => Some(NoTest::NoneReach),
+        () if s.rows.contains_key(words::said("steps", "test")) => Some(NoTest::NotSaid),
+        () => Some(NoTest::NoReason),
     };
     Some(Tested {
         ran,
@@ -172,18 +194,6 @@ pub(super) fn cut_off(text: &str) -> bool {
         "and was moved to the background",
     ];
     words.iter().any(|w| text.contains(w))
-}
-
-// `n` of a thing, one or several.
-pub(super) fn several<N: PartialEq<N> + From<u8> + std::fmt::Display>(n: N, what: &str) -> String {
-    if n == N::from(1) {
-        return format!("{n} {what}");
-    }
-    // `turn of the model`: turns of the model
-    match what.split_once(" of ") {
-        Some((one, of)) => format!("{n} {one}s of {of}"),
-        None => format!("{n} {what}s"),
-    }
 }
 
 // What the answers of a stretch's calls say: a refusal's first words, a run cut off at its time limit, the tests run or why none was.
@@ -209,9 +219,7 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
             bullet(
                 out,
                 deep,
-                &format!(
-                    "`make {first}` was cut off at its time limit after {took}; its check went on"
-                ),
+                &put("answers", "cut-off", &[("make", first), ("took", &took)]),
             );
             continue;
         }
@@ -220,7 +228,9 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
         let refused = refused.filter_map(|l| l.split_once("BLOCKED (")?.1.split_once("): "));
         if let Some((guard, why)) = refused.last().filter(|_| *red) {
             let why = whole::first(why, 160);
-            let line = format!("`make {first}` never ran, the guard `{guard}` refused it: {why}");
+            let with: [(&str, &dyn Display); 3] =
+                [("make", first), ("guard", &guard), ("why", &why)];
+            let line = put("answers", "refused", &with);
             bullet(out, deep, &line);
             continue;
         }
@@ -230,33 +240,30 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
             let why = why
                 .or_else(|| text.lines().find(|l| !l.starts_with("Exit code")))
                 .unwrap_or_default();
-            bullet(
-                out,
-                deep,
-                &format!(
-                    "`make {first}` came back red after {took}: {}",
-                    whole::first(why, 160)
-                ),
-            );
+            let why = whole::first(why, 160);
+            let with: [(&str, &dyn Display); 3] = [("make", first), ("took", &took), ("why", &why)];
+            bullet(out, deep, &put("answers", "red", &with));
             continue;
         }
         if let Some(tested) = tested(call, s, answers) {
             let said = match (tested.ran, tested.why) {
-                (0, Some(NOT_SAID)) => "tests ran; its output does not say how many".to_owned(),
-                (0, Some(NO_REASON)) => "no test ran; its output does not say why".to_owned(),
+                (0, Some(why @ (NoTest::NotSaid | NoTest::NoReason))) => why.said().to_owned(),
                 (0, why) => {
-                    let said = match why {
-                        _ if text.contains("stopped before compiling") => STOPPED,
-                        Some(KEPT) => KEPT,
-                        Some(BROKE) => BROKE,
-                        _ => NONE_REACH,
+                    let said = if text.contains("stopped before compiling") {
+                        words::said("answers", "stopped")
+                    } else {
+                        why.unwrap_or(NoTest::NoneReach).said()
                     };
                     let behind = says(&["could not compile"]).or_else(|| says(&NONE_RAN));
                     whole::kept(said, behind.unwrap_or_default())
                 }
-                (n, _) => format!("{} ran", several(n, "test")),
+                (n, _) => put("answers", "ran", &[("tests", &several(n, "test"))]),
             };
-            bullet(out, deep, &format!("`make {first}`: {said}"));
+            bullet(
+                out,
+                deep,
+                &put("answers", "said", &[("make", first), ("said", &said)]),
+            );
         }
     }
 }
@@ -273,58 +280,22 @@ pub(super) fn alone(builders: &[Builder]) -> (Alone<'_>, Alone<'_>) {
     all.into_iter().partition(|a| a.1 .1 == Waits::Nothing)
 }
 
-// Question 13's two lists for `builder`: the turns, and the steps, each a bullet that says what it was, and what it waited for where it did.
-pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
+// Question 13's two lists for `builder`, as fields: the turns and the steps, each with what it waited for where it did.
+fn together(builder: &Builder, answers: &Answers) -> Value {
     let turns = story::turns(&builder.agent, answers, &builder.scripts);
-    let free = turns.iter().filter(|t| t.2.is_none()).count();
-    let _ = writeln!(
-        out,
-        "\n{} {free} of {} (by rule: they use nothing that its answer first showed)\n",
-        text::TURNS,
-        turns.len()
-    );
-    for (n, what, _) in turns.iter().filter(|t| t.2.is_none()) {
-        let line = format!("turn {n}: {what}; it could have gone with the turn before");
-        bullet(out, 0, &line);
-    }
-    if free < turns.len() {
-        bullet(
-            out,
-            0,
-            &format!("{} go with the turn before:", text::WAITED),
-        );
-    }
-    for (n, what, why) in &turns {
-        if let Some(why) = why {
-            bullet(out, 1, &format!("turn {n}: {what}; it waited for {why}"));
-        }
-    }
-    let (free, bound) = alone(std::slice::from_ref(builder));
-    if free.is_empty() && bound.is_empty() {
-        return;
-    }
-    let _ = write!(out, "\n{}\n\n", text::ALONE);
-    for (step, (took, _)) in &free {
-        bullet(out, 0, &format!("{}: {step}", clock(*took)));
-    }
-    if free.is_empty() {
-        bullet(out, 0, "none of them");
-    }
-    if !bound.is_empty() {
-        bullet(
-            out,
-            0,
-            &format!("{}, for each needs what comes before it:", text::WAITED),
-        );
-    }
-    for (step, (took, waits)) in &bound {
-        let what = match waits {
-            Waits::For(names::FIRST) => "first in its command".to_owned(),
-            Waits::For(what) => format!("waits for {what}"),
-            _ => "what it waits for is not known".to_owned(),
+    let (free, bound): (Vec<_>, Vec<_>) = turns.iter().partition(|t| t.2.is_none());
+    let turn = |t: &&(usize, String, Option<String>)| json!({"n": t.0, "what": t.1, "why": t.2});
+    let of = |all: Vec<_>| all.iter().map(turn).collect::<Value>();
+    let (alone, waited) = alone(std::slice::from_ref(builder));
+    let step = |(step, (took, waits)): &(&str, (f64, Waits))| {
+        let on = match waits {
+            Waits::For(what) => Some(*what),
+            _ => None,
         };
-        bullet(out, 1, &format!("{}, {what}: {step}", clock(*took)));
-    }
+        json!({"took": clock(*took), "step": step, "on": on})
+    };
+    json!({"turns": turns.len(), "free": of(free), "bound": of(bound),
+        "alone": alone.iter().map(step).collect::<Value>(), "waited": waited.iter().map(step).collect::<Value>()})
 }
 
 // The heading of the stretch `s`, whose steps are `parts`: what each was for, in the words that the screen has for it; a wait that is told by
@@ -333,8 +304,8 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
     let mut out: Vec<String> = Vec::new();
     for part in parts {
         let mut words = part.words();
-        if s.kind == Kind::Wait && !words.starts_with("waiting") {
-            words = format!("waiting for an earlier command to end: {words}");
+        if s.kind == Kind::Wait && !waits_said(&words) {
+            words = put("waits", "earlier-for", &[("what", &words)]);
         }
         if !out.contains(&words) {
             out.push(words);
@@ -343,7 +314,12 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
     if out.len() > 1 {
         out = out.iter().map(|w| brief(w)).collect();
     }
-    out.join(", then ")
+    out.join(words::said("joins", "then"))
+}
+
+// Whether `words` say that something was waited for: one of our own waits, or a builder's own word for its command.
+fn waits_said(words: &str) -> bool {
+    words.starts_with("waiting") || words::any("waits", words)
 }
 
 // The things of `all` that one turn of the model did, together: one that began in no turn of its own goes with the one before it, whose turn made
@@ -372,120 +348,84 @@ pub(super) fn began(each: impl Iterator<Item = (usize, Made)>) -> String {
         let _ = write!(out, ", {}", made.compiled());
     }
     if made.tests > 0 {
-        let _ = write!(out, ", {}", several(made.tests, "test run"));
+        let _ = write!(out, ", {}", several(made.tests, "test-run"));
     }
     out
 }
 
-// The heading of the task `w`, the `rank` one, no rank where every task is told: its time, its number and its size; under it its titles, whole.
-pub(super) fn headed(rank: &str, w: &Whole, took: &str) -> String {
-    let rank = if rank.is_empty() {
-        String::new()
-    } else {
-        format!(", {rank}")
-    };
-    let mut out = format!("\n## {took}: {}{rank} ({})\n", w.name, w.sized());
-    if !w.titles.is_empty() {
-        out.push_str("\nThe task, as it was filed:\n");
-    }
-    for title in &w.titles {
-        let _ = write!(out, "\n> {title}\n");
-    }
-    if w.measures {
-        out.push_str("\nThis task is itself a measurement, so the scripts that its builder wrote and ran are its work.\n");
-    }
-    out + &format!("\n{}\n\n", short::TOOK)
+// The head of the task `w`, the `rank` one, as fields: no rank where every task is told.
+pub(super) fn headed(rank: &str, w: &Whole, took: &str) -> Value {
+    let size = w.size.map(|[crates, code, tests, other]| {
+        json!({"crates": crates, "code": code, "tests": tests, "other": other})
+    });
+    json!({"rank": rank, "name": whole::named(&w.name), "took": took, "size": size, "titles": w.titles, "measures": w.measures})
 }
 
-pub(super) fn tell(
-    out: &mut String,
-    (name, w): (&str, &Whole),
-    totals: &[String],
-    answers: &Answers,
-) {
-    out.push_str(&headed(name, w, &clock(w.secs())));
-    for total in totals {
-        bullet(out, 0, total);
-    }
-    if w.builders.is_empty() {
-        out.push_str("\nNo transcript of its builder is found, so it cannot be told.\n");
-        return;
-    }
-    if let Some(lost) = w.lost() {
-        let _ = writeln!(
-            out,
-            "\nNOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to {}, {} more than the log has builders at \
-             work, so the tokens and points above are too low.",
-            clock(w.clocks()),
-            clock(lost)
-        );
-    }
-    let _ = writeln!(out, "\n{}", short::HAPPENED);
+// The task `w` whole, as fields.
+pub(super) fn tell((rank, w): (&str, &Whole), totals: &Value, answers: &Answers) -> Value {
+    let mut out = headed(rank, w, &clock(w.secs()));
+    out["totals"] = totals.clone();
+    let lost = w.lost();
+    out["lost"] = json!(lost.map(|l| json!({"clocks": clock(w.clocks()), "more": clock(l)})));
     let mut end = None;
     let mut teller = parts::Teller::of(w, answers);
+    let mut builders = Vec::new();
     for (n, b) in w.builders.iter().enumerate() {
         teller.next(n + 1 < w.builders.len());
-        if w.builders.len() > 1 {
-            let gap = end.map_or(0.0, |e| b.span.0 - e);
-            let full = n > 0 && short::filled(&w.builders[n - 1], answers);
-            let full = if full {
-                ", which had filled its context"
-            } else {
-                ""
-            };
-            let after = if gap > 0.0 {
-                let gap = clock(gap);
-                format!(", taking over from builder {n}{full}, {gap} after it ended (time that no figure counts)")
-            } else {
-                String::new()
-            };
-            let _ = writeln!(
-                out,
-                "\nBuilder {}, {}{after}:",
-                n + 1,
-                clock(b.span.1 - b.span.0)
-            );
-        }
-        out.push('\n');
+        let gap = end.map_or(0.0, |e| b.span.0 - e);
         end = Some(b.span.1);
-        let told = b.told.iter();
-        let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
-        for step in by_turn(told, |t| t.0.turns) {
-            let mut titles: Vec<String> = step.iter().map(|t| t.1.clone()).collect();
-            if titles.len() > 1 {
-                titles = titles.iter().map(|t| brief(t)).collect();
-            }
-            titles.dedup();
-            let secs: f64 = step.iter().map(|t| t.0.secs()).sum();
-            let mut title = titles.join(", then ");
-            let deep = if step.len() > 1 { 2 } else { 1 };
-            let mut parts = String::new();
-            for (s, name) in &step {
-                // the row of a wait names the command that it waited for, as its title does
-                let mut s = (*s).clone();
-                s.waited = Some(name.clone())
-                    .filter(|t| t.starts_with("waiting") && !t.contains(", then "));
-                let s = &s;
-                let mut under = String::new();
-                rows(&mut under, deep, (&s.rows, &s.sides), s);
-                notes(&mut under, deep, s, answers);
-                let one = one_piece(name, s.secs(), &under);
-                if one.is_some() {
-                    under.clear();
-                }
-                let one = one.unwrap_or_else(|| name.clone());
-                if step.len() > 1 {
-                    timed(&mut parts, 1, s.secs(), &format!(": {one}"));
-                } else {
-                    title = one;
-                }
-                parts += &under;
-            }
-            let began = began(step.iter().map(|t| (t.0.turns, t.0.made)));
-            let took = whole::took(secs);
-            let _ = writeln!(out, "* **{}: {title}** ({began}){took}", clock(secs));
-            out.push_str(&parts);
-        }
-        together(out, b, answers);
+        let mut one = together(b, answers);
+        one["n"] = json!(n + 1);
+        one["took"] = json!(clock(b.span.1 - b.span.0));
+        one["after"] = json!(if gap > 0.0 { clock(gap) } else { String::new() });
+        one["full"] = json!(n > 0 && short::filled(&w.builders[n - 1], answers));
+        one["steps"] = json!(steps_of(b, &mut teller, answers));
+        builders.push(one);
     }
+    out["builders"] = json!(builders);
+    out
+}
+
+// The steps of the builder `b`, each a bullet with what it was made of under it.
+fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> String {
+    let mut out = String::new();
+    let told = b.told.iter();
+    let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
+    for step in by_turn(told, |t| t.0.turns) {
+        let mut titles: Vec<String> = step.iter().map(|t| t.1.clone()).collect();
+        if titles.len() > 1 {
+            titles = titles.iter().map(|t| brief(t)).collect();
+        }
+        titles.dedup();
+        let secs: f64 = step.iter().map(|t| t.0.secs()).sum();
+        let then = words::said("joins", "then");
+        let mut title = titles.join(then);
+        let deep = if step.len() > 1 { 2 } else { 1 };
+        let mut parts = String::new();
+        for (s, name) in &step {
+            // the row of a wait names the command that it waited for, as its title does
+            let mut s = (*s).clone();
+            s.waited = Some(name.clone()).filter(|t| waits_said(t) && !t.contains(then));
+            let s = &s;
+            let mut under = String::new();
+            rows(&mut under, deep, (&s.rows, &s.sides), s);
+            notes(&mut under, deep, s, answers);
+            let one = one_piece(name, s.secs(), &under);
+            if one.is_some() {
+                under.clear();
+            }
+            let one = one.unwrap_or_else(|| name.clone());
+            if step.len() > 1 {
+                timed(&mut parts, 1, s.secs(), &format!(": {one}"));
+            } else {
+                title = one;
+            }
+            parts += &under;
+        }
+        let began = began(step.iter().map(|t| (t.0.turns, t.0.made)));
+        let took = whole::took(secs);
+        let _ = writeln!(out, "* **{}: {title}** ({began}){took}", clock(secs));
+        out.push_str(&parts);
+    }
+    out
 }

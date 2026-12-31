@@ -23,6 +23,7 @@ mod given;
 mod onto;
 mod purpose;
 mod repairs;
+mod reworded;
 mod scripts;
 mod short_form;
 mod tasks;
@@ -246,13 +247,16 @@ impl World {
 
     // The same with what its lines cut.
     fn marked(&self, sizes: Sizes<'_>) -> String {
+        self.made(sizes).full.unwrap()
+    }
+
+    fn made(&self, sizes: Sizes<'_>) -> Report {
         let home = self.dir.join("home");
         let homes = (home.join(".claude/projects"), home.as_path());
         let root = self.dir.join("root");
         let again = &recompiled;
         let asked = Asked { sizes, again };
-        let got = run(&root, ("24h", ""), (&homes.0, homes.1), asked, NOW).unwrap();
-        got.full.unwrap()
+        run(&root, ("24h", ""), (&homes.0, homes.1), asked, NOW).unwrap()
     }
 }
 

@@ -127,10 +127,6 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -180,10 +176,6 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
@@ -446,6 +438,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": ".settings/ttt"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3017"
     },
     {
@@ -531,6 +527,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3347"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3355"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -907,6 +907,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3347"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3355"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1693,10 +1697,6 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
-    },
-    {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",

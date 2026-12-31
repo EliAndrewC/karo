@@ -118,3 +118,14 @@
 - **Rejected**: an aim for the empty minutes: work started only to fill a place gains nothing, and the page says so.
 - **Measurements**: `measurements/2026-12-31/s3347-builders-time/results.md`.
 - **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3347 trigger.
+
+## The page's every word, its order and its look stand in files, changed with no build (2026-12-31, S3355, `ttt_line_clear_alone`)
+
+- **Weighed**: a further attempt after S3121, S3222 and S3230, not enough because left by plan (a step of a job cut into steps): each line that was not clear was a
+  change of Rust, so S3121, mostly a rewording, changed 14 Rust files. **The cause**: the words stood in the code that finds the figures.
+- **Taken**: `.settings/ttt/`: `report.jinja`, `page.jinja` and `words.toml`, by the way of the status line (`measure/template.rs`). The words that the text form
+  knows its place by stand in `words.toml`, so that a rewording does not lose it a list.
+- **Taken**: a built-in copy of the three, for a tree with none and a key newer than the file. It may fall behind the files: the files are what is shown.
+- **Taken**: every sentence, not the headings alone: the program asks which sentence a text is by its key, so that a rewording breaks nothing that reads it.
+- **Rejected**: the files built into the program: a change of a word would then compile and run the crate's tests.
+- **Reopens**: a change of the page's order, table, headings, colors or step names that needed a build.

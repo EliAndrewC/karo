@@ -15,19 +15,17 @@
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_lane::lane_log::lines_with;
 use karo_lane_facts::at_work::{self, Stay};
 use karo_text::names::POOL_LOG;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::super::super::events::{fixed, ts};
 use super::super::super::super::shared::iso_of;
 use super::super::{id_key, number};
-use super::told::{bullet, several};
-use super::{called, head, line, whole_number};
+use super::{called, whole_number};
 
 // How soon after a place falls empty its next builder comes, in seconds, for the time to be the change from one task to the next.
 // PROCESS: GUESS (278 of the 1516 empty minutes of 2026-12-31T09:00Z to 18:00Z were followed by a start within it)
@@ -45,11 +43,6 @@ const BY_DAY_S: f64 = 48.0 * 3600.0;
 // PROCESS: GUESS
 const NAMED: usize = 8;
 
-// How the account opens, and what it says of itself.
-pub const HEAD: &str = "Where the builders' time went, in minutes of one builder's place:";
-const GAIN: &str =
-    "* An empty place is no loss by itself: work started only to fill one gains nothing\n";
-
 // What came of a builder's work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Came {
@@ -61,15 +54,14 @@ enum Came {
 }
 
 impl Came {
-    fn said(self) -> &'static str {
+    // Its key in `report.jinja`, which has its words.
+    fn key(self) -> &'static str {
         match self {
-            Self::Finished => "on the tasks finished in this time, those of the next table",
-            Self::HandedIn => "on tasks handed in that were not on `develop` yet by the end of it",
-            Self::Unfinished => "on tasks not finished by the end of it",
-            Self::Repair => "on repairs of work that failed a check after its hand-in",
-            Self::Withdrawn => {
-                "on tasks given up, as their work was found done already or not needed"
-            }
+            Self::Finished => "finished",
+            Self::HandedIn => "handed_in",
+            Self::Unfinished => "unfinished",
+            Self::Repair => "repair",
+            Self::Withdrawn => "withdrawn",
         }
     }
 }
@@ -92,38 +84,21 @@ enum Why {
 }
 
 impl Why {
-    fn said(self) -> &'static str {
+    // Its key in `report.jinja`, which has its words.
+    fn key(self) -> &'static str {
         match self {
-            Self::Between => "between two tasks, the next builder started within 2 min",
-            Self::Nothing => "no task was left to start",
-            Self::Waits => "a task was left, but it waits for another task to be done",
-            Self::Overlaps => "a task was left, but it changes files of a task at work",
-            Self::Memory => "the machine had no memory free for one more builder",
-            Self::Paused => "the builders were paused",
-            Self::Gm => "a task was left, but it waits for the GM's word",
-            Self::Held => "a task was left, but it is held back until a set time, by a note or for its size",
-            Self::Refused => "a task was left, but its builder could not be started",
-            Self::Untold => "no task could start; whether any was left was not logged then",
-            Self::Silent => "the log gives no cause: the program that starts the builders had written nothing new",
-            Self::Other => "for another reason that the log gives",
-        }
-    }
-
-    // The same in the table's few words.
-    fn brief(self) -> &'static str {
-        match self {
-            Self::Between => "between two tasks",
-            Self::Nothing => "no task left",
-            Self::Waits => "tasks waiting for others",
-            Self::Overlaps => "tasks changing the same files",
-            Self::Memory => "no memory free",
+            Self::Between => "between",
+            Self::Nothing => "nothing",
+            Self::Waits => "waits",
+            Self::Overlaps => "overlaps",
+            Self::Memory => "memory",
             Self::Paused => "paused",
-            Self::Gm => "waiting for the GM",
-            Self::Held => "tasks held back",
-            Self::Refused => "builder not started",
-            Self::Untold => "no task could start, why not logged",
-            Self::Silent => "no cause in the log",
-            Self::Other => "another reason",
+            Self::Gm => "gm",
+            Self::Held => "held",
+            Self::Refused => "refused",
+            Self::Untold => "untold",
+            Self::Silent => "silent",
+            Self::Other => "other",
         }
     }
 }
@@ -246,7 +221,8 @@ struct Hour {
 struct Kept {
     task: String,
     secs: f64,
-    on: String,
+    // the key in `report.jinja` of what it waits for, and the name of that
+    on: (&'static str, String),
 }
 
 // The time of a window's builders, in seconds of one builder's place.
@@ -384,10 +360,10 @@ fn kept(
         });
         let said = said.last().map_or(&Value::Null, |l| &l.1);
         let on = match (text(said, "after"), text(said, "until"), text(said, "why")) {
-            ("", "", "") => "the log does not say what it waits for".to_owned(),
-            ("", "", why) => format!("its builder said: {}", why.replace('`', "")),
-            ("", until, _) => format!("it waits until {until}"),
-            (after, _, _) => format!("it waits for {}", called(after)),
+            ("", "", "") => ("unsaid", String::new()),
+            ("", "", why) => ("why", why.replace('`', "")),
+            ("", until, _) => ("until", until.to_owned()),
+            (after, _, _) => ("after", called(after)),
         };
         out.push(Kept {
             task: called(detail),
@@ -581,189 +557,79 @@ impl Account {
         out
     }
 
-    // The account in one line, for the screen.
-    pub fn line(&self) -> String {
-        let causes = self.causes();
-        let most = causes.first().map_or_else(String::new, |(why, s)| {
-            format!(" (most of it, {}: {})", minutes(s.secs), why.brief())
-        });
-        let empty = self.stood_empty();
+    // The account as fields, for `report.jinja`; `told` the tasks that the page tells of, and all their time by the page.
+    pub fn told(&self, told: Option<(&Ids, f64)>) -> Value {
+        let (causes, empty) = (self.causes(), self.stood_empty());
         let unknown = causes
             .iter()
             .filter(|c| [Why::Untold, Why::Silent, Why::Other].contains(&c.0));
         let unknown = added(unknown.map(|c| &c.1.secs));
-        format!(
-            "Of the builders' {}, {} went on work and in {} a place stood empty{most}; empty for a cause not known: {}%.",
-            minutes(self.whole),
-            minutes(self.at_work()),
-            minutes(empty),
-            fixed(100.0 * unknown / f64::max(empty, 1.0), 0)
-        )
-    }
-
-    // The account as the page tells it; `told` the tasks that the page tells of, and all their time by the page.
-    pub fn told(&self, told: Option<(&Ids, f64)>) -> String {
-        let mut out = format!("{HEAD}\n\n");
-        let places = match self.places {
-            (least, most) if least == most => several(most, "place"),
-            (least, most) => format!("{least} to {most} places"),
-        };
+        let parts = self.at_work() + empty;
         let long = self.span.1 - self.span.0;
-        let whole = format!(
-            "**{} in all**: {places} for builders, over {}",
-            minutes(self.whole),
-            minutes(long)
-        );
-        bullet(&mut out, 0, &whole);
-        let work = format!("**{} at work**:", minutes(self.at_work()));
-        bullet(&mut out, 0, &work);
-        for (came, secs) in &self.work {
-            bullet(&mut out, 1, &format!("{} {}", minutes(*secs), came.said()));
-        }
-        let empty = format!(
-            "**{} with a place empty** (in brackets, the longest time without a break):",
-            minutes(self.stood_empty())
-        );
-        bullet(&mut out, 0, &empty);
-        for (why, s) in self.causes() {
-            let long = minutes(s.longest);
-            bullet(
-                &mut out,
-                1,
-                &format!("{} {} ({long})", minutes(s.secs), why.said()),
-            );
-            if why == Why::Overlaps {
-                self.files(&mut out);
-            }
-        }
-        let parts = self.at_work() + self.stood_empty();
-        bullet(
-            &mut out,
-            0,
-            &if (parts - self.whole).abs() <= OFF * self.whole {
-                "The parts add up to the whole".to_owned()
-            } else {
-                format!(
-                    "The parts come to {}, which is not the whole",
-                    minutes(parts)
-                )
-            },
-        );
-        out.push_str(GAIN);
-        self.beside(&mut out, told);
-        self.stopped(&mut out);
-        self.table(&mut out);
-        out
-    }
-
-    // The files that a task at work had and the tasks left needed, the longest first.
-    fn files(&self, out: &mut String) {
+        let some = |secs: f64| (secs > 0.0).then(|| minutes(secs));
+        let work = self.work.iter();
+        let work = work.map(|(came, secs)| json!({"took": minutes(*secs), "came": came.key()}));
+        let causes = causes.iter().map(|(why, s)| {
+            json!({"took": minutes(s.secs), "why": why.key(), "longest": minutes(s.longest)})
+        });
         let mut files: Vec<(&String, &f64)> = self.files.iter().collect();
         files.sort_by(|a, b| b.1.total_cmp(a.1));
-        for (path, secs) in files.iter().take(NAMED) {
-            bullet(out, 2, &format!("{} by `{path}`", minutes(**secs)));
-        }
-        let rest = added(files.iter().skip(NAMED).map(|f| f.1));
-        if rest > 0.0 {
-            let n = several(files.len() - NAMED, "other path");
-            bullet(out, 2, &format!("{} by {n}", minutes(rest)));
-        }
-    }
-
-    // What is in no part of the whole, and how the tasks' own times on the page stand to it.
-    fn beside(&self, out: &mut String, told: Option<(&Ids, f64)>) {
-        let (past, repairs) = self.past;
-        if past > 0.0 {
-            let said = format!(
-                "Not counted above: {} of builders started beyond the places, {} of it on repairs",
-                minutes(past),
-                minutes(repairs)
-            );
-            bullet(out, 0, &said);
-        }
-        if self.light > 0.0 {
-            let said = format!(
-                "Not counted above: {} of builders of documents alone, which take no place",
-                minutes(self.light)
-            );
-            bullet(out, 0, &said);
-        }
-        if let Some((tasks, page)) = told {
-            let mut sum = [0.0; 4];
-            for (own, spent) in &self.spent {
-                if !own.is_disjoint(tasks) {
-                    for (sum, s) in sum.iter_mut().zip(spent) {
-                        *sum += s;
-                    }
-                }
-            }
-            let [at, past, light, before] = sum;
-            let mut said = format!(
-                "The tasks of the next table took {} in all: {} is counted above",
-                minutes(page),
-                minutes(at)
-            );
-            let each = [
-                (past, "beyond the places"),
-                (light, "of documents alone"),
-                (before, "before this time began, so cut off here"),
-                (page - added(sum.iter()), "of which no builder is found"),
-            ];
-            for (secs, what) in each {
-                if secs.abs() > OFF * page {
-                    let _ = write!(said, ", {} {what}", minutes(secs));
-                }
-            }
-            bullet(out, 0, &said);
-        }
-        if let Some(since) = self.missing {
-            let said = format!(
-                "Builders from before {} are missing: what they wrote is deleted by now",
-                iso_of(since)
-            );
-            bullet(out, 0, &said);
-        }
-    }
-
-    // The trees that a stopped task kept.
-    fn stopped(&self, out: &mut String) {
-        if self.kept.is_empty() {
-            return;
-        }
-        let secs = added(self.kept.iter().map(|k| &k.secs));
-        let said = format!(
-            "Stopped tasks kept their working folders for {}: no place stood empty for it, another task took it",
-            minutes(secs)
+        let named = files.iter().take(NAMED);
+        let named = named.map(|(path, secs)| json!({"took": minutes(**secs), "path": path}));
+        let kept = self.kept.iter().take(NAMED);
+        let kept = kept.map(
+            |k| json!({"took": minutes(k.secs), "task": k.task, "on": k.on.0, "what": k.on.1}),
         );
-        bullet(out, 0, &said);
-        for k in self.kept.iter().take(NAMED) {
-            bullet(out, 1, &format!("{} {}: {}", minutes(k.secs), k.task, k.on));
-        }
-        let rest = added(self.kept.iter().skip(NAMED).map(|k| &k.secs));
-        if rest > 0.0 {
-            let n = self.kept.len() - NAMED;
-            bullet(out, 1, &format!("{} by {n} more", minutes(rest)));
-        }
-    }
-
-    // A row an hour, or a day.
-    fn table(&self, out: &mut String) {
-        out.push('\n');
-        let by = if self.span.1 - self.span.0 > BY_DAY_S {
-            "from, by the day"
-        } else {
-            "from, by the hour"
-        };
-        head(out, &[by, "in all", "at work", "empty", "why, mostly"]);
-        for h in &self.hours {
+        let rows = self.hours.iter().map(|h| {
             let empty = added(h.empty.values());
             let most = h.empty.iter().max_by(|a, b| a.1.total_cmp(b.1));
-            let most = most.filter(|_| empty > 0.0).map_or("-", |m| m.0.brief());
-            let cells = [minutes(h.whole), minutes(h.work), minutes(empty)];
-            let cells = [vec![iso_of(h.at)], cells.to_vec(), vec![most.to_owned()]].concat();
-            line(out, &cells);
-        }
+            let most = most.filter(|_| empty > 0.0).map(|m| m.0.key());
+            json!({"at": iso_of(h.at), "whole": minutes(h.whole), "work": minutes(h.work), "empty": minutes(empty), "why": most})
+        });
+        let past =
+            some(self.past.0).map(|took| json!({"took": took, "repairs": minutes(self.past.1)}));
+        let stopped = (!self.kept.is_empty()).then(|| {
+            json!({"took": minutes(added(self.kept.iter().map(|k| &k.secs))), "each": kept.collect::<Value>(),
+                "more": more(self.kept.iter().map(|k| &k.secs))})
+        });
+        json!({"whole": minutes(self.whole), "long": minutes(long), "least": self.places.0, "most": self.places.1,
+            "at_work": minutes(self.at_work()), "work": work.collect::<Value>(), "empty": minutes(empty), "causes": causes.collect::<Value>(),
+            "files": named.collect::<Value>(), "more_files": more(files.iter().map(|f| f.1)),
+            "parts": minutes(parts), "adds": (parts - self.whole).abs() <= OFF * self.whole,
+            "past": past, "light": some(self.light), "told": told.map(|t| self.of_tasks(t)), "missing": self.missing.map(iso_of), "kept": stopped,
+            "days": long > BY_DAY_S, "rows": rows.collect::<Value>(),
+            "unknown": fixed(100.0 * unknown / f64::max(empty, 1.0), 0)})
     }
+
+    // How the times of the tasks `tasks` on the page, `page` in all, stand to the account.
+    fn of_tasks(&self, (tasks, page): (&Ids, f64)) -> Value {
+        let mut sum = [0.0; 4];
+        for (own, spent) in &self.spent {
+            if !own.is_disjoint(tasks) {
+                for (sum, s) in sum.iter_mut().zip(spent) {
+                    *sum += s;
+                }
+            }
+        }
+        let [at, past, light, before] = sum;
+        let none = page - added(sum.iter());
+        let each = [
+            ("past", past),
+            ("light", light),
+            ("before", before),
+            ("no_builder", none),
+        ];
+        let each = each.iter().filter(|(_, secs)| secs.abs() > OFF * page);
+        let each = each.map(|(what, secs)| json!({"what": what, "took": minutes(*secs)}));
+        json!({"took": minutes(page), "counted": minutes(at), "apart": each.collect::<Value>()})
+    }
+}
+
+// What of `each`, the times of a list, stands past the first [`NAMED`]: how many, and their sum; none where there is none.
+fn more<'a>(each: impl Iterator<Item = &'a f64> + Clone) -> Option<Value> {
+    let n = each.clone().skip(NAMED).count();
+    let secs = added(each.skip(NAMED));
+    (n > 0).then(|| json!({"n": n, "took": minutes(secs)}))
 }
 
 #[cfg(test)]

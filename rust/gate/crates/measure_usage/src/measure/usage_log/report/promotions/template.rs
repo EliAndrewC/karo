@@ -7,29 +7,15 @@
 
 use std::path::Path;
 
-use minijinja::{AutoEscape, Environment, UndefinedBehavior, Value};
+use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 
 use super::super::super::super::shared::iso_of;
 use super::super::ttt::clock;
+use crate::measure::template::value;
 
 pub const PAGE: &str = "promotion-report.html.jinja";
 pub const TEXT: &str = "promotion-report.txt.jinja";
 pub const DIR: &str = ".settings";
-
-// `v` as a template takes it.
-fn value(v: &serde_json::Value) -> Value {
-    use serde_json::Value as Json;
-    match v {
-        Json::Null => Value::from(()),
-        Json::Bool(b) => Value::from(*b),
-        Json::Number(n) => n
-            .as_i64()
-            .map_or_else(|| Value::from(n.as_f64()), Value::from),
-        Json::String(s) => Value::from(s.as_str()),
-        Json::Array(all) => all.iter().map(value).collect(),
-        Json::Object(all) => Value::from_pairs(all.iter().map(|(k, v)| (k.as_str(), value(v)))),
-    }
-}
 
 // `text` with its tags leaving no blank of their own, as Jinja's `trim_blocks` and `lstrip_blocks` have it, which this build of the library
 // lacks: the indent before a line's first tag goes, and the line's end after a last one. That end is kept in a comment, so that a fault is

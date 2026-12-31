@@ -6,6 +6,7 @@ use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
+use super::super::words::Files;
 use super::*;
 
 // The window's first second, 2026-12-31T09:00:00Z.
@@ -78,6 +79,18 @@ impl World {
     }
 }
 
+// The account `a` as the page has it.
+fn page(a: &Account, told: Option<(&Ids, f64)>) -> String {
+    Files::default().report("top", json!({"account": a.told(told)}))
+}
+
+// The account in the screen's one line.
+fn line(a: &Account) -> String {
+    let data = json!({"account": a.told(None), "all": 1, "found": 1});
+    let said = Files::default().report("top", data);
+    said.trim_end().lines().last().unwrap().to_owned()
+}
+
 // The lines of `text` that are bullets, without their marks.
 fn bullets(text: &str) -> Vec<&str> {
     let each = text
@@ -134,7 +147,7 @@ fn the_parts_of_a_known_window_come_to_the_minutes_laid_out_by_hand() {
     let a = w
         .account(120, &[("494-lane", "T1"), ("494-lane", "T2")])
         .unwrap();
-    let told = a.told(Some((&ids("494 T1,T2"), 90.0 * 60.0)));
+    let told = page(&a, Some((&ids("494 T1,T2"), 90.0 * 60.0)));
     let said = bullets(&told);
     let expected = [
         "**360 min in all**: 3 places for builders, over 120 min",
@@ -166,7 +179,7 @@ fn the_parts_of_a_known_window_come_to_the_minutes_laid_out_by_hand() {
         "| 2026-12-31T10:00:00Z | 180 min | 51 min | 129 min | paused |",
     ];
     assert_eq!(rows, hours);
-    let line = a.line();
+    let line = line(&a);
     assert!(line.starts_with("Of the builders' 360 min, 150 min went on work and in 210 min a place stood empty (most of it, 75 min: paused)"), "{line}");
     assert!(line.ends_with("empty for a cause not known: 0%."), "{line}");
 }
@@ -218,8 +231,37 @@ fn each_line_of_the_runner_s_gives_its_own_cause() {
     ];
     assert_eq!(all, each);
     assert_eq!(whys(NO_TASK, &overlap, Some(left), 1), [Why::Overlaps]);
-    for why in each.iter().chain(&[Why::Untold, Why::Silent, Why::Other]) {
-        assert!(!why.said().is_empty() && !why.brief().is_empty());
+    // the template has the words of each, in full and in the table's few: of an unknown key it prints none
+    let mut a = known().account(120, &[]).unwrap();
+    let rest = [
+        Why::Between,
+        Why::Memory,
+        Why::Paused,
+        Why::Untold,
+        Why::Silent,
+        Why::Other,
+    ];
+    for why in each.iter().chain(&rest) {
+        let stood = Stood {
+            secs: 60.0,
+            longest: 60.0,
+            run: (0.0, 0.0),
+        };
+        a.empty = [(*why, stood)].into();
+        a.hours[0].empty = [(*why, 60.0)].into();
+        let told = page(&a, None);
+        let full = told
+            .lines()
+            .find_map(|l| l.strip_prefix("  * 1 min ")?.strip_suffix(" (1 min)"));
+        assert!(full.is_some_and(|f| f.len() > 9), "{why:?}: {told}");
+        let row = told.lines().find(|l| l.starts_with("| 2026")).unwrap();
+        let brief = row
+            .split(" | ")
+            .last()
+            .unwrap()
+            .trim_end_matches('|')
+            .trim();
+        assert!(brief.len() > 5, "{why:?}: {row}");
     }
 }
 
@@ -242,7 +284,7 @@ fn a_silent_builder_is_at_work_yet_and_one_past_the_count_takes_no_place() {
     let at = |m: i64| ts(&when(m)).unwrap();
     let window = |now: i64| ((at(0), at(60)), at(-600), at(now));
     let of = |now: i64| account(&common, &[w.dir.join("projects")], window(now), &[]).unwrap();
-    let told = of(60).told(None);
+    let told = page(&of(60), None);
     let said = bullets(&told);
     assert_eq!(
         said[0],
@@ -253,7 +295,7 @@ fn a_silent_builder_is_at_work_yet_and_one_past_the_count_takes_no_place() {
         "Not counted above: 15 min of builders started beyond the places, 0 min of it on repairs";
     assert!(said.contains(&past), "{told}");
     // one that stopped, and that nobody has noted yet
-    let later = of(120).told(None);
+    let later = page(&of(120), None);
     assert!(later.contains("**55 min at work**"), "{later}");
     let held = later.contains("5 min F494.T1: the log does not say what it waits for");
     assert!(held, "{later}");
@@ -267,14 +309,14 @@ fn what_is_past_the_names_is_summed_and_a_sum_that_fails_is_said() {
     let kept = |n: usize| Kept {
         task: format!("S{n}"),
         secs: 60.0,
-        on: "it waits".to_owned(),
+        on: ("after", "S9".to_owned()),
     };
     a.kept = (0..10).map(kept).collect();
     a.files = (0..10).map(|n| (format!("f{n}"), 60.0)).collect();
     a.whole = 400.0 * 60.0;
     a.missing = Some(a.span.0);
     // 14 minutes that no transcript tells
-    let told = a.told(Some((&ids("494 T1,T2"), 104.0 * 60.0)));
+    let told = page(&a, Some((&ids("494 T1,T2"), 104.0 * 60.0)));
     for said in [
         "    * 2 min by 2 other paths",
         "  * 2 min by 2 more",
@@ -287,10 +329,10 @@ fn what_is_past_the_names_is_summed_and_a_sum_that_fails_is_said() {
     a.kept.clear();
     a.empty.clear();
     a.hours[0].empty.clear();
-    let told = a.told(None);
+    let told = page(&a, None);
     let held = !told.contains("Stopped tasks") && told.contains("| 0 min | - |");
     assert!(held, "{told}");
-    assert!(a.line().contains("in 0 min a place stood empty; empty for"));
+    assert!(line(&a).contains("in 0 min a place stood empty; empty for"));
 }
 
 // A week has a row a day, and a count that moved is told from the least to the most.
@@ -318,7 +360,7 @@ fn a_long_window_has_a_row_a_day_and_a_task_held_until_a_time_says_so() {
         }
         w.lane.push(early.to_string());
     }
-    let told = w.account(3 * 1440, &[]).unwrap().told(None);
+    let told = page(&w.account(3 * 1440, &[]).unwrap(), None);
     assert!(told.contains("1 to 2 places for builders"), "{told}");
     let held = told.contains("F494.T1: it waits until 2027-01-02T00:00:00Z");
     assert!(held, "{told}");
@@ -346,8 +388,8 @@ fn hours_after_the_runner_s_last_word_are_a_cause_not_known() {
         &json!({"builders": 1}),
     );
     let a = w.account(130, &[]).unwrap();
-    let told = a.told(None);
+    let told = page(&a, None);
     assert!(!told.contains("between two tasks"), "{told}");
     assert!(told.contains("120 min the log gives no cause"), "{told}");
-    assert!(a.line().ends_with("empty for a cause not known: 100%."));
+    assert!(line(&a).ends_with("empty for a cause not known: 100%."));
 }

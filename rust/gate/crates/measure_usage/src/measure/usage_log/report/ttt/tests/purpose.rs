@@ -111,11 +111,17 @@ fn a_row_is_said_in_plain_words() {
         [0.4, 120.0, 115.0, 3700.0].map(short::brief),
         ["0s", "2m", "1m 55s", "1h 1m"]
     );
-    let many = ["a", "b", "c", "d"].map(str::to_owned);
-    assert_eq!(
-        [short::named(&many), short::named(&many[..2])],
-        ["a; b; c and 1 more", "a; b"]
-    );
+    let long = "x".repeat(61);
+    for (lacking, want) in [
+        (json!(["a", "b", "c", "d"]), "a; b; c and 1 more".to_owned()),
+        (json!(["a", long]), format!("a; {}...", "x".repeat(60))),
+    ] {
+        let said = words::Files::default().report("top", json!({"lacking": lacking}));
+        assert!(
+            said.contains(&format!("(`make usage-fill`): {want}.")),
+            "{said}"
+        );
+    }
 }
 
 // THE FAULT OF 2026-12-30 (S3059): 6 min of S2749 told as "running a script of its own", and "running the project's owed".

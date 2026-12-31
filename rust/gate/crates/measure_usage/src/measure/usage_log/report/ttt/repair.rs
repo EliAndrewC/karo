@@ -40,6 +40,8 @@ pub(crate) fn repairs(
     if done.is_empty() {
         return Vec::new();
     }
+    // its words are those of the tasks' report
+    Files::of(root, common);
     let got = read(&log(common), &done, since - BACK_S, &mut |_, _| None);
     let projects = super::super::super::folders::projects(common, &home.join(".claude/projects"));
     let index = Index::new(&projects, since - BACK_S);

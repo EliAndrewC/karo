@@ -5,6 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use super::super::super::super::shared::program;
 use super::super::super::read::Call;
 use super::script;
+use super::words::{put, said};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
@@ -45,23 +46,21 @@ pub const CHECKS: [&str; 8] = [
     "doc-checks",
 ];
 
-// What `make builder-done ONTO_STAGING=1` is for: it hands in nothing.
-pub const ONTO: &str = "bringing the work onto the newest staging code";
-
 impl Kind {
+    // What a step of it was.
     pub fn title(self) -> &'static str {
         match self {
-            Self::HandIn => "handing in",
-            Self::Check => "check run",
-            Self::Onto => ONTO,
-            Self::File => "filing tasks for what it found and left",
-            Self::Plan => "writing up the change in the task's documents",
-            Self::Write => "writing the change",
-            Self::Report => "telling the scheduler and the session how it went",
-            Self::Review => "the plan review",
+            Self::HandIn => said("kinds", "hand-in"),
+            Self::Check => said("kinds", "check"),
+            Self::Onto => said("kinds", "onto"),
+            Self::File => said("kinds", "file"),
+            Self::Plan => said("kinds", "plan"),
+            Self::Write => said("kinds", "write"),
+            Self::Report => said("kinds", "report"),
+            Self::Review => said("kinds", "review"),
             // a wait is told by what it waited for (`heading`)
-            Self::Own | Self::Wait => "commands of its own",
-            Self::Read => "reading the task and the code",
+            Self::Own | Self::Wait => said("kinds", "own"),
+            Self::Read => said("kinds", "read"),
         }
     }
 }
@@ -179,7 +178,7 @@ pub fn each_made(command: &str, of: impl Fn(&str) -> String) -> Vec<String> {
     let brings = only_brings(command);
     let made = targets(command);
     let said = made.iter().map(|t| match t.as_str() {
-        "builder-done" if brings => ONTO.to_owned(),
+        "builder-done" if brings => Kind::Onto.title().to_owned(),
         t => of(t),
     });
     said.collect()
@@ -265,7 +264,7 @@ pub fn kind(call: &Call) -> Kind {
     };
     match call.tool.as_str() {
         _ if edits(call) => return written(),
-        "Agent" | "Task" | "SendMessage" => return Kind::Review,
+        tool if AGENTS.contains(&tool) => return Kind::Review,
         "Bash" => {}
         _ => return Kind::Read,
     }
@@ -398,20 +397,15 @@ pub fn waits_beside(command: &str) -> bool {
     bare.contains("tail --pid=") || parts(&bare).iter().filter_map(first).any(sleeps)
 }
 
-// What words of a command say that it was for, the first that any holds: no command says so itself, and a script's text is not asked (S3222).
+// What words of a command say that it was for, by its key in the purposes, the first that any holds: no command says so itself, and a script's text
+// is not asked (S3222).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const FOR: [(&[&str], &str); 8] = [
-    (&["cargo "], "compiling a trial copy of the code"),
-    (
-        // a built test program run by its path is known by its own options
-        &["tests/", "test.sh", "--exact", "--test-threads"],
-        "running tests by hand",
-    ),
-    (&["trial", "-try.", "/try"], "trying its own change"),
-    (
-        &["karo-gate", "l7r-gate", "/release/", "/debug/"],
-        "running the project's tool by hand",
-    ),
+    (&["cargo "], "trial"),
+    // a built test program run by its path is known by its own options
+    (&["tests/", "test.sh", "--exact", "--test-threads"], "tests"),
+    (&["trial", "-try.", "/try"], "trying"),
+    (&["karo-gate", "l7r-gate", "/release/", "/debug/"], "tool"),
     (
         &[
             ".claude/projects",
@@ -420,40 +414,35 @@ const FOR: [(&[&str], &str); 8] = [
             "builder-pool.log",
             "\"tool_use\"",
         ],
-        "counting in the logs and the builders' transcripts",
+        "logs",
     ),
-    (&[".write(", "write_text"], "changing files by a script"),
-    (
-        &["json.load", "open(", "read_text"],
-        "reading figures out of files with a script",
-    ),
-    (&["git "], "going through the history"),
+    (&[".write(", "write_text"], "by-script"),
+    (&["json.load", "open(", "read_text"], "reading"),
+    (&["git "], "history"),
 ];
 
 // What a program is for, by its own name, where no word of the command says more.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
-const PROGRAMS: [(&[&str], &str); 7] = [
-    (&["sed", "perl", "patch"], CHANGING),
-    (&["find", "rg"], "searching the files"),
-    (&["cmp", "diff", "comm"], "comparing two results"),
-    (
-        &["tar", "cp", "rsync", "unzip"],
-        "getting copies of files ready",
-    ),
-    (
-        &["ps", "pgrep", "top"],
-        "looking at what else runs on the machine",
-    ),
-    (
-        &["python3", "awk", "jq"],
-        "working out figures with a script",
-    ),
-    (&["tail", "sleep"], "waiting for a run to end"),
+const PROGRAMS: [(&[&str], &str); 6] = [
+    (&["sed", "perl", "patch"], "by-command"),
+    (&["find", "rg"], "searching"),
+    (&["cmp", "diff", "comm"], "comparing"),
+    (&["tar", "cp", "rsync", "unzip"], "copies"),
+    (&["ps", "pgrep", "top"], "machine"),
+    (&["python3", "awk", "jq"], "figures"),
 ];
+// Those that only wait.
+const IDLE: [&str; 2] = ["tail", "sleep"];
 
 // A wait for a command that went on without its call.
-pub const EARLIER: &str = "waiting for an earlier command to end";
-pub const UNSAID: &str = "running a program, what for is not said";
+pub fn earlier() -> &'static str {
+    said("waits", "earlier")
+}
+
+// A program that nothing says the purpose of.
+pub fn unsaid() -> &'static str {
+    said("purposes", "unsaid")
+}
 
 // The words that stand before the program a command runs, and are not it.
 const BEFORE: [&str; 7] = ["timeout", "nohup", "time", "exec", "bash", "sh", "cd"];
@@ -599,17 +588,18 @@ pub fn purpose(call: &Call) -> String {
     let said = ran.find_map(|p| of(p));
     // a program written out in the command: what its code does, and no word of its texts
     let handed = script::code(&call.command);
-    if let Some(said) = said.or_else(|| of(&handed)) {
-        return said.to_owned();
+    if let Some(key) = said.or_else(|| of(&handed)) {
+        return self::said("purposes", key).to_owned();
     }
-    let known = program(&runs).and_then(|name| PROGRAMS.iter().find(|p| p.0.contains(&name)));
-    known.map_or(UNSAID, |p| p.1).to_owned()
+    let program = program(&runs);
+    if program.is_some_and(|name| IDLE.contains(&name)) {
+        return self::said("waits", "run").to_owned();
+    }
+    let known = program.and_then(|name| PROGRAMS.iter().find(|p| p.0.contains(&name)));
+    known
+        .map_or(unsaid(), |p| self::said("purposes", p.1))
+        .to_owned()
 }
-
-// What a command that writes files alone is told by.
-const SAVING: &str = "saving the edits";
-
-pub const CHANGING: &str = "changing files by a command";
 
 // Whether the command `run`, which stood beside a `make`, changes the files that the `make` then reads: builders write perl for that alone. The words that
 // it puts in, `cargo test` say, tell nothing of what it is for.
@@ -658,32 +648,45 @@ pub fn on_page(call: &Call, why: &str) -> String {
         let row = told(call);
         // a command that saved edits and then ran something is named by each (S3222)
         let ran = |p: &String| !p.contains("<<") && !changes_files(p);
-        let both = row == SAVING && why != UNSAID && call.tool == "Bash" && runs.iter().any(ran);
+        let both = saves(call) && why != unsaid() && call.tool == "Bash" && runs.iter().any(ran);
         return if both {
-            format!("{row}, and {why}")
+            put("commands", "saving-and", &[("what", &why)])
         } else {
             row
         };
     }
     match script_of(&runs).or_else(|| program(&runs).map(str::to_owned)) {
-        Some(name) if name == "which" => {
-            "looking which programs are installed (`which`)".to_owned()
-        }
+        Some(name) if name == "which" => said("commands", "which").to_owned(),
         Some(name) if why.contains(&format!("`{}`", short(&name, super::short::NAME))) => {
             why.to_owned()
         }
         // a name that only the shell knows tells a reader nothing
-        Some(name) if !name.starts_with('$') && name != "true" => format!("{why} (`{name}`)"),
+        Some(name) if !name.starts_with('$') && name != "true" => {
+            put("commands", "program", &[("what", &why), ("program", &name)])
+        }
         _ => why.to_owned(),
     }
 }
 
-// Whether [`on_page`] says `call` by its purpose and its program: its own line is then the whole that the page keeps behind it.
+// Whether [`on_page`] says `call` by its purpose and its program: its own line is then the whole that the page keeps behind it. So it is of a
+// command that [`told`] has no other word for than its own line, a `make` that the words do not know among them.
 pub fn by_program(call: &Call) -> bool {
-    let row = told(call);
-    ["running `", "running a program"]
-        .iter()
-        .any(|r| row.starts_with(r))
+    let made = targets(&call.command);
+    match (AGENTS.contains(&call.tool.as_str()), made.first()) {
+        (true, _) => false,
+        (_, Some(_)) if made.iter().any(|t| t == "wait-reply") => false,
+        (_, Some(first)) => {
+            let brings = first == "builder-done" && only_brings(&call.command);
+            !brings && super::short::known(first).is_none()
+        }
+        _ => kind(call) == Kind::Own,
+    }
+}
+
+// Whether the seconds of `call` that no step tells are told as the edits saved.
+fn saves(call: &Call) -> bool {
+    let other = AGENTS.contains(&call.tool.as_str()) || !targets(&call.command).is_empty();
+    !other && [Kind::Write, Kind::Plan, Kind::Report].contains(&kind(call))
 }
 
 // The file name of the script that the command whose parts are `runs` ran.
@@ -707,25 +710,29 @@ pub fn short(command: &str, n: usize) -> String {
     format!("{cut}...")
 }
 
+// The tools that send an agent its work.
+const AGENTS: [&str; 3] = ["Agent", "Task", "SendMessage"];
+
 // The seconds of `call` that no step tells, by what it ran.
 pub fn told(call: &Call) -> String {
     let made = targets(&call.command);
-    match (call.tool.as_str(), kind(call)) {
-        ("Agent" | "Task" | "SendMessage", _) => "starting the reviewer".to_owned(),
-        (_, _) if made.iter().any(|t| t == "wait-reply") => {
-            "waiting for the plan review".to_owned()
+    let known = match kind(call) {
+        _ if AGENTS.contains(&call.tool.as_str()) => said("commands", "reviewer"),
+        _ if made.iter().any(|t| t == "wait-reply") => said("waits", "review"),
+        _ if !made.is_empty() => {
+            let each = each_made(&call.command, super::names::made);
+            return each.join(said("joins", "and"));
         }
-        (_, _) if !made.is_empty() => each_made(&call.command, super::names::made).join(" and "),
-        (_, Kind::Read) => "reading and searching files".to_owned(),
-        (_, Kind::Write | Kind::Plan | Kind::Report) => SAVING.to_owned(),
-        (_, Kind::Wait) => EARLIER.to_owned(),
+        Kind::Read => said("commands", "read"),
+        Kind::Write | Kind::Plan | Kind::Report => said("commands", "saving"),
+        Kind::Wait => earlier(),
         _ => {
             let main = main_part(&bare(&call.command));
-            if main.contains("<<") {
-                "running a program written out in the command".to_owned()
-            } else {
-                format!("running `{}`", short(&main, 60))
+            if !main.contains("<<") {
+                return put("commands", "line", &[("line", &short(&main, 60))]);
             }
+            said("commands", "written-out")
         }
-    }
+    };
+    known.to_owned()
 }

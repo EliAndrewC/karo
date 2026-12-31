@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
@@ -29,9 +29,7 @@ use super::super::phases::{each, Logged, TAIL};
 use super::super::read::{agents, Agent, Call, Head, Index};
 use super::super::{log, secs};
 use super::token_spend::of_a_point;
-use super::{
-    common_of, float, head, line, millions, percentiles, read, weigh, Known, Task, BACK_S,
-};
+use super::{common_of, float, millions, percentiles, read, weigh, Known, Task, BACK_S};
 use crate::Reply;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
@@ -40,7 +38,8 @@ pub(super) use repair::{repairs, Repaired};
 pub use steps::Again;
 use steps::{Built, Steps};
 use story::{Answers, Stretch};
-use told::{began, bullet, by_turn, cut_off, headed, several, tell, tested};
+use told::{began, by_turn, cut_off, headed, tell, tested};
+use words::{pair, put, said, several, Files};
 
 mod calls;
 mod given;
@@ -59,6 +58,7 @@ mod text;
 mod told;
 mod whole;
 mod why;
+mod words;
 
 // The share of a stretch that its last rows, named in one line, stay under; and that a told task's own clock may differ from the log's by.
 // PROCESS: GUESS (the GM, 2026-12-29: no row for the rest above 5%)
@@ -86,10 +86,6 @@ pub struct Asked<'a> {
     pub sizes: Sizes<'a>,
     pub again: Recompiled<'a>,
 }
-
-// What the page says once of the steps that are the model's own time.
-// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
-const THE_MODEL: &str = "A line that opens with `the model` is Claude thinking and writing, with nothing else running but what a line says ran beside it.";
 
 // One of a task's builders, told.
 struct Builder {
@@ -187,18 +183,9 @@ impl Whole<'_> {
         let told = self.builders.iter().flat_map(|b| &b.told);
         told.map(|s| s.turns).sum()
     }
-
-    fn sized(&self) -> String {
-        self.size.map_or_else(
-            || "its commits not found".to_owned(),
-            |[crates, code, tests, other]| {
-                format!("{crates} crates changed; {code} lines of code, {tests} of tests, {other} other")
-            },
-        )
-    }
 }
 
-// A row of the table: its name, how its values are written, and each task's.
+// A row of the table: its key, how its values are written, and each task's.
 type Column<'a> = (
     &'a str,
     fn(f64) -> String,
@@ -209,9 +196,9 @@ fn plain(x: f64) -> String {
     fixed(x, 0)
 }
 
-// The table, of a few tasks a column for each in the order of `all`, its times written by `clock`. A row where nothing happened for any of
-// them is none.
-fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
+// The cells of the table by the key of their row, of a few tasks one for each in the order of `all`, the times written by `clock`. A row where
+// nothing happened for any of them is none.
+fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
     let told = |w: &Whole, x: f64| (!w.builders.is_empty()).then_some(x);
     let size = |w: &Whole, n: usize| w.size.map(|s| whole_number(s[n]));
     let hundredth = |x: f64| fixed(x, 2);
@@ -227,37 +214,38 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
     let columns: [Column; 24] = [
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(whole_number(w.turns()))),
-        ("tokens, millions", hundredth, &|w| Some(float(w.task.sum.tokens) / 1e6)),
-        ("points of the week's usage limit, of 100", hundredth, &|w| w.points),
+        ("tokens", hundredth, &|w| {
+            Some(float(w.task.sum.tokens) / 1e6)
+        }),
+        ("points", hundredth, &|w| w.points),
         ("compiles", plain, &compiles),
-        ("compiles that failed", plain, &failed),
+        ("failed", plain, &failed),
         ("compiling", clock, &|w| Some(w.minutes(super::COMPILE))),
-        ("waiting for a turn to compile", clock, &|w| Some(w.minutes("waiting on a build slot"))),
-        ("crates compiled, a crate twice counted twice", plain, &crates),
-        ("crates that a failed compile left unfinished", plain, &unfinished),
-        ("crates taken ready-made from the shared cache", plain, &fetched),
-        ("crates changed", plain, &|w| size(w, 0)),
-        ("test runs", plain, &tests),
-        ("handing in", clock, &|w| told(w, w.in_kind(&[Kind::HandIn]))),
-        ("reading and writing code", clock, &|w| told(w, w.in_kind(&[Kind::Read, Kind::Write]))),
-        ("lines of code changed", plain, &|w| size(w, 1)),
-        ("lines of tests changed", plain, &|w| size(w, 2)),
-        ("lines changed that are not code, documents mostly", plain, &|w| size(w, 3)),
-        ("NEEDED AGAIN: crates compiled again, a library that they use having changed", plain, &under),
-        ("NEEDED AGAIN: time compiling crates for that reason, each crate's own added up", clock, &under_s),
-        ("NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged", plain, &again),
-        ("NEEDLESS: time compiling them again, each crate's own added up", clock, &again_s),
-        ("NEEDLESS: libraries that another builder had compiled already, unchanged, not found in the shared cache (at least)", plain, &missed),
-        ("NEEDLESS: time compiling what another builder had compiled, each crate's own added up", clock, &missed_s),
+        ("slot", clock, &|w| {
+            Some(w.minutes("waiting on a build slot"))
+        }),
+        ("crates", plain, &crates),
+        ("unfinished", plain, &unfinished),
+        ("fetched", plain, &fetched),
+        ("changed", plain, &|w| size(w, 0)),
+        ("tests", plain, &tests),
+        ("handing_in", clock, &|w| {
+            told(w, w.in_kind(&[Kind::HandIn]))
+        }),
+        ("reading", clock, &|w| {
+            told(w, w.in_kind(&[Kind::Read, Kind::Write]))
+        }),
+        ("code", plain, &|w| size(w, 1)),
+        ("test_lines", plain, &|w| size(w, 2)),
+        ("other_lines", plain, &|w| size(w, 3)),
+        ("under", plain, &under),
+        ("under_s", clock, &under_s),
+        ("again", plain, &again),
+        ("again_s", clock, &again_s),
+        ("missed", plain, &missed),
+        ("missed_s", clock, &missed_s),
     ];
-    let named: Vec<String> = all.iter().map(|w| whole::first(&w.name, 60)).collect();
-    let mut heads = vec!["each task"];
-    if all.len() < FEW {
-        heads.extend(named.iter().map(String::as_str));
-    } else {
-        heads.extend(["10th percentile", "middle", "90th percentile", "greatest"]);
-    }
-    head(out, &heads);
+    let mut out = json!({});
     for (name, said, of) in columns {
         let mut each: Vec<f64> = all.iter().filter_map(of).collect();
         each.sort_by(f64::total_cmp);
@@ -267,16 +255,16 @@ fn table(out: &mut String, all: &[Whole], clock: fn(f64) -> String) {
         }
         if all.len() < FEW {
             let own = |w: &Whole| of(w).map_or_else(|| "-".to_owned(), said);
-            let cells = std::iter::once(name.to_owned()).chain(all.iter().map(own));
-            line(out, &cells.collect::<Vec<_>>());
+            out[name] = all.iter().map(own).collect();
             continue;
         }
         let at = |tenths: usize| {
             let rank = (each.len() * tenths).div_ceil(10).checked_sub(1);
             rank.map_or_else(|| "-".to_owned(), |r| said(each[r]))
         };
-        line(out, &[name.to_owned(), at(1), at(5), at(9), at(10)]);
+        out[name] = json!([at(1), at(5), at(9), at(10)]);
     }
+    out
 }
 
 // The answers in the transcripts `files`, for the told tasks alone: they are most of a transcript.
@@ -296,38 +284,18 @@ fn answers<'a>(files: impl Iterator<Item = &'a PathBuf>) -> Answers {
     out
 }
 
-// What the task `w` took, a figure a line: the usage log's, its builds', and the machine's while its builders worked.
-fn totals(w: &Whole, machine: &machine::Machine) -> Vec<String> {
+// What the task `w` took, as fields: the usage log's, its builds', and the machine's while its builders worked.
+fn totals(w: &Whole, machine: &machine::Machine) -> Value {
     let (sum, b) = (&w.task.sum, &w.built);
-    let mut out = vec![
-        match (w.own_turns(), w.others) {
-            (_, 0) => several(w.turns(), "turn of the model"),
-            (own, others) => format!(
-                "{} turns of the model: {own} of the task's builders, told below, and {others} of the reviewers they started",
-                w.turns()
-            ),
-        },
-        format!("{} million tokens", millions(float(sum.tokens))),
-    ];
-    out.extend(
-        w.points
-            .map(|p| format!("{} points of the week's usage limit, of 100", fixed(p, 2))),
-    );
+    let mut out = json!({"turns": w.turns(), "own": w.own_turns(), "others": w.others, "tokens": millions(float(sum.tokens)),
+        "points": w.points.map(|p| fixed(p, 2)), "built": null, "machine": null});
     // none is known of a task whose builder is not found
-    let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) else {
-        return out;
-    };
-    out.push(b.made.compiled());
-    let crates = several(b.crates, "crate");
-    out.push(match b.unfinished {
-        0 => format!("{crates} compiled"),
-        n => format!("{crates} compiled, and {n} that a failed compile left unfinished"),
-    });
-    let fetched = several(b.fetched, "crate");
-    out.push(format!("{fetched} taken ready-made from the shared cache"));
-    out.push(several(b.made.tests, "test run"));
-    let spans: Vec<(f64, f64)> = w.builders.iter().map(|b| b.span).collect();
-    out.extend(machine.told((first.span.0, last.span.1), &spans));
+    if let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) {
+        out["built"] = json!({"compiles": b.made.compiles, "failed": b.made.failed, "crates": b.crates, "unfinished": b.unfinished,
+            "fetched": b.fetched, "tests": b.made.tests});
+        let spans: Vec<(f64, f64)> = w.builders.iter().map(|b| b.span).collect();
+        out["machine"] = machine.told((first.span.0, last.span.1), &spans);
+    }
     out
 }
 
@@ -484,6 +452,8 @@ struct Report {
     short: String,
     full: Option<String>,
     look: look::Look,
+    // what did not read of the files that the page is made by
+    notes: Vec<String>,
     // the folder that the page goes in
     dir: PathBuf,
     span: (String, String),
@@ -498,6 +468,7 @@ fn run(
 ) -> Result<Report, String> {
     let common = common_of(root)?;
     let lines = log(&common);
+    let mut files = Files::of(root, &common);
     let hi = if until.is_empty() {
         secs(now)
     } else {
@@ -519,12 +490,6 @@ fn run(
         .iter()
         .filter(|t| t.known == Known::Whole)
         .collect();
-    let mut top = format!(
-        "# The time, turns and tokens of the {} finished {} to {}\n",
-        several(got.done, "task"),
-        iso_of(lo),
-        iso_of(hi)
-    );
     let mut lacking: Vec<String> = got.missing.iter().map(|n| called(n)).collect();
     lacking.extend(
         got.tasks
@@ -532,37 +497,21 @@ fn run(
             .filter(|t| t.known != Known::Whole)
             .map(|t| called(&t.name)),
     );
-    let mut out = top.clone();
-    let _ = writeln!(out, "\n{THE_MODEL}");
     let (projects, home) = homes;
     let projects = super::super::folders::projects(&common, projects);
     let window = ((lo, hi), lo - BACK_S, secs(now));
     let account = places::account(&common, &projects, window, &done);
-    let mut notes = Vec::new();
-    if !lacking.is_empty() {
-        notes.push(format!(
-            "Not in the usage log yet, so in no figure (`make usage-fill`): {}.",
-            short::named(&lacking)
-        ));
-        let _ = writeln!(
-            out,
-            "\nNo whole line in the usage log yet, so in no figure below (`make usage-fill`): {}.",
-            lacking.join("; ")
-        );
-    }
+    // what the report says of the whole time, on the screen and on the page
+    let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
+        "lost": [], "account": account.as_ref().map(|a| a.told(None))});
     if known.is_empty() {
-        for note in notes {
-            let _ = writeln!(top, "\n{note}");
-        }
-        top.push_str("\nNo task to tell.\n");
-        if let Some(account) = &account {
-            let _ = write!(top, "\n{}", account.told(None));
-        }
+        let top = files.report("top", data);
         return Ok(Report {
             lines: top.clone(),
             short: top,
             full: None,
             look: look::Look::default(),
+            notes: files.notes,
             dir: page::dirs(root, &common).swap_remove(0),
             span: (iso_of(lo), iso_of(hi)),
         });
@@ -576,12 +525,12 @@ fn run(
     let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);
-    let files = ["ls-files", "--", "*.py", "*.sh", "*.pl"];
-    let files = karo_gate_core::record::repo::git(root, &files);
-    let files: Vec<String> = files.lines().map(str::to_owned).collect();
+    let own = ["ls-files", "--", "*.py", "*.sh", "*.pl"];
+    let own = karo_gate_core::record::repo::git(root, &own);
+    let own: Vec<String> = own.lines().map(str::to_owned).collect();
     let mut all: Vec<Whole> = known
         .iter()
-        .map(|t| whole(t, &index, &logs, (&again, &helps), (root, &files)))
+        .map(|t| whole(t, &index, &logs, (&again, &helps), (root, &own)))
         .collect();
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
@@ -596,61 +545,29 @@ fn run(
     // the shortest first, by the time told
     all.sort_by(|a, b| a.secs().total_cmp(&b.secs()));
     let few = all.len() < FEW;
-    let mut said = Vec::new();
-    if !few {
-        notes.push(text::RANKED.to_owned());
-        said.push(text::RANKED.to_owned());
-    }
     let found = all.iter().filter(|w| !w.builders.is_empty()).count();
-    if found < all.len() {
-        notes.push(format!(
-            "What a transcript tells is of {found} of {} tasks, the others' not found.",
-            all.len()
-        ));
-        said.push(format!(
-            "The compiles, crates compiled and fetched, test runs, handing in, and reading and writing are of the tasks whose \
-             builder's transcript is found, {found} of {}.",
-            all.len()
-        ));
-    }
-    if !said.is_empty() {
-        let _ = writeln!(out, "\n{}", said.join(" "));
-    }
     let lost: Vec<String> = all
         .iter()
         .filter_map(|w| Some(format!("{} ({})", w.name, clock(w.lost()?))))
         .collect();
-    if !lost.is_empty() {
-        notes.push(format!(
-            "The usage log lacks work of these, so their tokens count too low: {}.",
-            short::named(&lost)
-        ));
-        let _ = write!(
-            out,
-            "\nThe usage log lacks work of these, so their tokens and points are too low by it: {}.\n",
-            lost.join("; ")
-        );
+    let tasks = known.iter().flat_map(|t| places::ids(&t.key)).collect();
+    let page = all.iter().map(Whole::secs).sum();
+    let account = account.map(|a| a.told(Some((&tasks, page))));
+    for (field, value) in [
+        ("found", json!(found)),
+        ("ranked", json!(!few)),
+        ("lost", json!(lost)),
+        ("account", json!(account)),
+    ] {
+        data[field] = value;
     }
-    if let Some(account) = &account {
-        let tasks = known.iter().flat_map(|t| places::ids(&t.key)).collect();
-        let page = all.iter().map(Whole::secs).sum();
-        let _ = write!(out, "\n{}", account.told(Some((&tasks, page))));
-        notes.push(account.line());
-    }
-    out.push('\n');
-    if !notes.is_empty() {
-        let _ = writeln!(top, "\n{}", notes.join(" "));
-    }
-    let mut each = top.clone() + "\n";
-    top.push('\n');
-    table(&mut out, &all, clock);
-    table(&mut top, &all, short::brief);
+    let top = files.report("top", data.clone()) + "\n";
+    let columns = all.iter().filter(|_| few);
+    let columns: Vec<String> = columns.map(|w| whole::first(&w.name, 60)).collect();
+    let of_ranks = json!({"cells": cells(&all, short::brief), "columns": columns, "ranked": !few});
+    let table = files.report("table", of_ranks);
     let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
     let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
-    let _ = write!(out, "\n{}\n\n", text::BUSY);
-    for figure in machine.told((lo, hi), &[]) {
-        bullet(&mut out, 0, &figure);
-    }
     let ids: Vec<String> = all.iter().flat_map(|w| ids_of(&w.name)).collect();
     let titles = titles(root, &ids);
     for w in &mut all {
@@ -659,22 +576,29 @@ fn run(
         w.measures = own.iter().any(|t| t.1);
         w.titles = own.iter().map(|t| t.0.clone()).collect();
     }
-    for w in &all {
-        bullet(
-            &mut each,
-            0,
-            &format!("{}: {}", short::numbered(w), clock(w.secs())),
-        );
-    }
+    let line = |w: &Whole| {
+        let (name, what) = short::numbered(w);
+        json!({"name": name, "what": what, "took": clock(w.secs())})
+    };
+    let each = files.report(
+        "lines",
+        json!({"tasks": all.iter().map(line).collect::<Value>()}),
+    );
     let told: Vec<(String, &Whole)> = if few {
         all.iter().map(|w| (String::new(), w)).collect()
     } else {
         // the slowest is told, and one of each of three ranks
         let ranked: Vec<&Task> = all.iter().rev().map(|w| w.task).collect();
         let mut told = percentiles(&ranked);
+        for (rank, _) in &mut told {
+            let own = rank
+                .split(", ")
+                .map(|r| pair("ranks", r).map_or(r, |p| p.0));
+            *rank = own.collect::<Vec<_>>().join(", ");
+        }
         match told.last_mut().filter(|t| t.1.key == ranked[0].key) {
-            Some(last) => last.0.push_str(", and the slowest"),
-            None => told.push(("the slowest".to_owned(), ranked[0])),
+            Some(last) => last.0 += &format!(", {}", said("ranks", "and-slowest")),
+            None => told.push((said("ranks", "slowest").to_owned(), ranked[0])),
         }
         let whole = |key: &str| all.iter().find(|w| w.task.key == key);
         let told = told.into_iter();
@@ -683,11 +607,11 @@ fn run(
     };
     let answers = answers(told.iter().flat_map(|t| &t.1.files));
     let (mut unnamed, mut unknown, mut told_s) = (0.0, 0.0, 0.0);
-    let mut tasks = String::new();
+    let (mut tasks, mut each_told) = (String::new(), Vec::new());
     for (name, w) in &told {
         let totals = totals(w, &machine);
-        tell(&mut out, (name, w), &totals, &answers);
-        tasks.push_str(&short::task((name, w), &totals, &answers));
+        each_told.push(tell((name, w), &totals, &answers));
+        tasks.push_str(&short::task((name, w), &totals, &answers, &mut files));
         for s in w.builders.iter().flat_map(|b| &b.told) {
             unnamed += s.unnamed;
             unknown += s.unknown;
@@ -695,31 +619,47 @@ fn run(
         }
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
-    let unnamed = format!(
-        "Time that no step logged, known only by what came before and after it: {share}% of these tasks' time, {}, of which {} is unaccounted for",
-        clock(unnamed),
-        clock(unknown)
-    );
-    let _ = writeln!(out, "\n{unnamed}.");
+    let in_no_step = json!({"share": share, "clock": clock(unnamed), "unknown": clock(unknown)});
+    for (field, value) in [
+        ("columns", json!(columns)),
+        ("cells", cells(&all, clock)),
+        ("machine", machine.told((lo, hi), &[])),
+        ("told", json!(each_told)),
+        ("unnamed", in_no_step.clone()),
+    ] {
+        data[field] = value;
+    }
+    let mut out = files.report("", data);
     let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
     // the middle one of an even number is the shorter of the two
     let middle = &all[(all.len() - 1) / 2];
     let times = (!few).then(|| all[all.len() - 1].secs() / middle.secs());
-    let stood_out = short::stood_out(&whole, &answers, times);
-    let short = whole::shown(&format!("{top}{tasks}\n{stood_out}{unnamed}.\n"));
+    let end = json!({"times": times.map(|t| fixed(t, 1)), "longest": short::longest(&whole, &answers), "unnamed": in_no_step});
+    let end = files.report("end", end);
+    let short = whole::shown(&format!("{top}{table}{tasks}\n{end}"));
     // a target's help that a line cut short stands whole behind it
     for (target, help) in &helps {
-        let said = |help: &str| format!("'make {target}' ({help})");
+        let said = |help: &str| {
+            put(
+                "commands",
+                "unknown-make-help",
+                &[("make", target), ("help", &help)],
+            )
+        };
         let cut = calls::short(help, short::NAME);
         if cut.ends_with("...") {
             out = whole::turned(&out, &said(&cut), &said(&whole::kept(&cut, help)));
         }
     }
     Ok(Report {
-        lines: each,
+        lines: top + &each,
         short,
         full: Some(out),
-        look: look::Look::of(root, helps),
+        look: look::Look {
+            page: files.page(),
+            ..look::Look::of(root, helps)
+        },
+        notes: files.notes,
         dir: page::dirs(root, &common).swap_remove(0),
         span: (iso_of(lo), iso_of(hi)),
     })
@@ -730,19 +670,27 @@ fn run(
 pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
     let [since, until, root] = ["--since", "--until", "--root"].map(Spec::value);
     let [text, step] = ["--text", "--step"].map(Spec::value);
-    let [lists, full] = ["--lists", "--full"].map(Spec::flag);
-    let specs = [since, until, root, text, step, lists, full];
+    let [lists, full, check] = ["--lists", "--full", "--check"].map(Spec::flag);
+    let specs = [since, until, root, text, step, lists, full, check];
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists] | --text <page> [--step <task>[.<n>]] [--full]\n{why}\n");
+            let usage = format!("usage: karo-gate measure ttt [--root <tree>] --since 24h|ISO [--until ISO] [--lists] | --text <page> [--step <task>[.<n>]] [--full] | --check\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
+    if p.on("--check") {
+        let faults = words::check(Path::new(p.text("--root", ".")));
+        let said: String = faults.iter().map(|f| format!("ttt: {f}\n")).collect();
+        return reply(String::new(), said, i32::from(!faults.is_empty()));
+    }
     let page = p.text("--text", "");
     if !page.is_empty() || !p.text("--step", "").is_empty() {
         let root = Path::new(p.text("--root", "."));
-        let dirs = common_of(root).map(|c| page::dirs(root, &c));
+        let dirs = common_of(root).map(|c| {
+            Files::of(root, &c);
+            page::dirs(root, &c)
+        });
         let asked = (p.text("--step", ""), p.on("--full"));
         let read = dirs.and_then(|d| text::read(&d, page, asked));
         return match read {
@@ -770,13 +718,15 @@ pub fn cli(args: &[String], now: u64, home: &Path, asked: Asked) -> Reply {
                 let name = page::name(span);
                 let at = match page::write(&got.dir, &name, &full, &got.look) {
                     Ok((at, name)) => {
-                        let _ =
-                            writeln!(said, "\nFor a model, never the page: make ttt TEXT={name}");
+                        let _ = writeln!(said, "\n{}", put("screen", "text", &[("name", &name)]));
                         page::link(&at)
                     }
-                    Err(why) => format!("not written, {why}"),
+                    Err(why) => put("screen", "no-page", &[("why", &why)]),
                 };
-                let _ = writeln!(said, "\nThe report, every step told: {at}");
+                let _ = writeln!(said, "\n{}", put("screen", "page", &[("at", &at)]));
+            }
+            for note in got.notes {
+                let _ = writeln!(said, "\n{note}");
             }
             reply(said, String::new(), 0)
         }
