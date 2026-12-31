@@ -1,6 +1,7 @@
 // The labels a filing is given: worked out where its files or its opening clause settle them, else asked.
 
 use super::asks::{by_hand, laid, last, ANSWERS};
+use super::own_file::AGAIN;
 
 // A title whose description alone names a label's thing.
 const PASSING: &str = "a hook is told twice";
@@ -20,7 +21,7 @@ fn a_filing_s_labels_are_worked_out_or_asked() {
         } else {
             "why"
         };
-        env.extend([("TASK_FILES", files), ("TASK_LABELS", labels)]);
+        env.extend([("TASK_FILES", files), ("TASK_LABELS", labels), AGAIN]);
         env.push(("TASK_DESCRIPTION", seen));
         let said = by_hand(&root, &["--form", "file"], title, &env);
         let at = said.stdout.split(" filed in ").nth(1);

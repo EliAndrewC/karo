@@ -5,7 +5,7 @@ use karo_gate_core::ci::fixtures::put;
 use super::super::asks::Asks;
 use super::super::saving::asked;
 use super::super::speed_up::{CLOSE_OUT, WATCHDOG};
-use super::own_file::{changed, file, put_lists, refused, world, KIND};
+use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
 const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
@@ -49,7 +49,7 @@ fn a_filing_that_names_a_cost_says_what_it_saves_or_that_it_saves_nothing() {
     );
     assert_eq!(changed(&root), before);
     let filed = |more: (&'static str, &'static str)| {
-        let (said, wrote) = file(&root, &[], title, &with(&[more]));
+        let (said, wrote) = file(&root, &[], title, &with(&[more, AGAIN]));
         assert_eq!(said.code, 0, "{}", said.stderr);
         wrote.moved[0].after.clone().unwrap()
     };
