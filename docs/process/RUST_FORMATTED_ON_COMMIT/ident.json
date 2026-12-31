@@ -6,30 +6,6 @@
     {
       "kind": "event",
       "case": "the gate's rust format --check red on a commit of more than 0 of the last 50 landed tasks (a GUESS; 1 of 259 measured 2026-12-20, the hook having found no rustfmt on the PATH), or a commit found made with the hook skipped"
-    },
-    {
-      "kind": "looks",
-      "task": "S3103",
-      "rule": "once_at_commit",
-      "past_cases": "caught 376 of 376, stopped 4 of 140",
-      "figures": {
-        "works": {
-          "by_hand": "the look's reader: event log Phase lines of step `format` under make `builder-checks`, any run whose tree holds S3103; 376 in the day to 2026-12-30T18:24Z, above 0 is a miss",
-          "no_command": "make builder-steps-cost counts a day whole and cannot tell a tree that holds S3103 from one that does not",
-          "clock": false
-        },
-        "unbroken": {
-          "by_hand": "the look's reader: promotion runs since the last look red in the coverage step for an assert's message, or in rust format --check, on a commit a hand-in holding S3103 made; above 0 is a miss",
-          "no_command": "the red and the hand-in that made its commit stand in two records",
-          "clock": false,
-          "ongoing": true
-        },
-        "used": {
-          "by_hand": "the look's reader: event log Phase lines of step `format` under make `builder-done`; 0 is a miss",
-          "no_command": "the count is wanted for these few looks alone",
-          "clock": false
-        }
-      }
     }
   ],
   "enforcement": [
