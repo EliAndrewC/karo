@@ -126,7 +126,10 @@ place of their own copy, so that a trial's mend is made once. F534's plan names 
 - **Also side by side**: D3's estimate, which needs no code.
 - T01 does not hold up the trials, since the `ON=session` holds stand until it is in force. It holds up the stop.
 - T02's run answers question 4 of `overhaul.md`. S3324 answers question 3: a coverage run says that a piece is right.
+- Each crate that T02's run names as slow gets a task, landed before any trial or rollout piece that holds that crate is handed out; the piece waits on it.
 - T01 and T02 are for Opus; T03 is a plain measurement.
+
+**Mended.** T02 slow crates: a line under the table gives each crate so named a task, landed before any piece that holds it. No decision changed.
 
 ## The price
 
