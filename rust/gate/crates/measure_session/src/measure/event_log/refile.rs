@@ -76,7 +76,8 @@ const START_SLACK: f64 = 60.0;
 const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
 // The branch whose tasks are read beside the tree's own ([`Facts::has`]): hand-ins and filings land there first. The name is the
 // landing's own `STAGING`, repeated because this crate does not build on that one.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 fn re(p: &str) -> Regex {
     karo_text::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
@@ -216,7 +217,7 @@ impl Facts {
             let number = feature.split('-').next().unwrap_or(feature);
             all.push('\n');
             all.push_str(&karo_records::features::tasks::all_text_at(
-                &self.root, STAGING, number,
+                &self.root, *STAGING, number,
             ));
             let ids = all
                 .lines()

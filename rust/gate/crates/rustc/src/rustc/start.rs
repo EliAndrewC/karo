@@ -24,7 +24,11 @@ pub(super) fn of(root: &Path) -> Option<String> {
     let develop = || {
         Some(crate::plan::git_line(
             root,
-            &["merge-base", "develop", "HEAD"],
+            &[
+                "merge-base",
+                karo_project::text("{branches.develop}"),
+                "HEAD",
+            ],
         ))
     };
     own_start(root)

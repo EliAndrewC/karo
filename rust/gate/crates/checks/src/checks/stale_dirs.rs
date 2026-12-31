@@ -121,7 +121,7 @@ fn selftest() -> Outcome {
     put(karo_text::data_dir::path("alive/mod.py"));
     mk("tests/data");
     put("tests/data/fixture.json");
-    mk("pool/leftover/__pycache__");
+    mk(karo_project::text("{folders.made}/leftover/__pycache__"));
     let got: Vec<String> = stale_dirs(&root)
         .iter()
         .map(|p| relative(p, &root))

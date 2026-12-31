@@ -99,7 +99,10 @@ pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     let blobs = git(&[
         "rev-parse",
         &format!("{rev}:{LIST}"),
-        &format!("refs/heads/develop:{LIST}"),
+        &format!(
+            "refs/heads/{develop}:{LIST}",
+            develop = karo_project::text("{branches.develop}")
+        ),
     ]);
     let mut blobs = blobs.lines();
     let same = blobs.next() == blobs.next();
@@ -109,7 +112,15 @@ pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     let before = if same {
         Some(rows.clone())
     } else {
-        at(repo, git(&["merge-base", rev, "refs/heads/develop"]).trim())
+        at(
+            repo,
+            git(&[
+                "merge-base",
+                rev,
+                karo_project::text("refs/heads/{branches.develop}"),
+            ])
+            .trim(),
+        )
     };
     let Some(before) = before else {
         return Vec::new();

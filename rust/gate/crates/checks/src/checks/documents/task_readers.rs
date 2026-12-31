@@ -13,7 +13,8 @@ use fancy_regex::Regex;
 use super::{files_under, re, read, rel};
 
 // The patterns left: the file, words of the pattern's line, and the reason. Each reads a mark that our own tools write, and no prose.
-const EXEMPT: &[(&str, &str, &str)] = &[
+static EXEMPT: karo_project::Kept<Vec<(&str, &str, &str)>> = karo_project::Kept::new(|| {
+    vec![
     (
         "rust/gate/crates/task_add/src/task_add/task_move/rewrite.rs",
         r"\((\d+) T\d+",
@@ -25,7 +26,7 @@ const EXEMPT: &[(&str, &str, &str)] = &[
         "the same mark, on a line turned into a file",
     ),
     (
-        "rust/gate/crates/claims/src/claims/carry.rs",
+        karo_project::text("{packages.claims}/src/claims/carry.rs"),
         r"\Aknown: ",
         "the line on a known drift that the same file writes",
     ),
@@ -49,7 +50,8 @@ const EXEMPT: &[(&str, &str, &str)] = &[
         "",
         "this check, whose self-test seeds each refused form",
     ),
-];
+]
+});
 
 // In a pattern's source: a feature's number and the space that must follow it, then, as group 1, what is allowed up to a task's id.
 // The number is `\d{3}`, `[0-9]{3}`, `\d{3,4}`, `\d+`, or `\d{{3}}` in a `format!`; what may stand between it and the space

@@ -319,8 +319,15 @@ pub fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     static REPO: LazyLock<Kept> = LazyLock::new(|| {
         Kept::of("kept-repo", |dir| {
             init(dir);
-            commit(dir, "map-data/m.py", "x = 1\n");
-            git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+            commit(dir, karo_project::text("{folders.data}/m.py"), "x = 1\n");
+            git(
+                dir,
+                &[
+                    "update-ref",
+                    karo_project::text("refs/remotes/origin/{branches.main}"),
+                    "HEAD",
+                ],
+            );
         })
     });
     let dir = scratch(tag);
@@ -359,8 +366,15 @@ pub fn held_repo(tag: &str) -> karo_os::tempdir::TempDir {
 fn based(dir: &Path) {
     git(dir, &["config", "user.email", "t@t"]);
     git(dir, &["config", "user.name", "t"]);
-    commit(dir, "map-data/m.py", "x = 1\n");
-    git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    commit(dir, karo_project::text("{folders.data}/m.py"), "x = 1\n");
+    git(
+        dir,
+        &[
+            "update-ref",
+            karo_project::text("refs/remotes/origin/{branches.main}"),
+            "HEAD",
+        ],
+    );
 }
 
 #[cfg(test)]

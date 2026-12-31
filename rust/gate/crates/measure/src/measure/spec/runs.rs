@@ -270,7 +270,11 @@ fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
 // Each `<rev>:docs/generated/claims-index.json`'s blob name, "" where the revision holds no such file.
 fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
     let input = revs.iter().fold(String::new(), |mut acc, r| {
-        let _ = writeln!(acc, "{r}:docs/generated/claims-index.json");
+        let _ = writeln!(
+            acc,
+            "{r}:{claims_index}",
+            claims_index = karo_project::text("{files.claims-index}")
+        );
         acc
     });
     let text = batch_check(root, &input).unwrap_or_default();
@@ -309,7 +313,7 @@ fn priced(
             "--until=2026-10-26T23:59:59",
             "--format=%h %p",
             "--",
-            "docs/generated/claims-index.json",
+            karo_project::text("{files.claims-index}"),
         ],
     );
     // `git log --format=%h %p` prints no empty line; a root commit has no parent and is skipped

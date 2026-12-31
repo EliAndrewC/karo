@@ -278,8 +278,14 @@ pub(super) fn problems(
         }
     }
     asked_of(rows, ran, &mut found);
-    let base =
-        karo_gate_core::record::repo::git_out(root, &["merge-base", "HEAD", "refs/heads/develop"]);
+    let base = karo_gate_core::record::repo::git_out(
+        root,
+        &[
+            "merge-base",
+            "HEAD",
+            karo_project::text("refs/heads/{branches.develop}"),
+        ],
+    );
     let before =
         karo_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
     // with no list at the base there is nothing a row was added to

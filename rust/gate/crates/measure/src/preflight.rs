@@ -31,20 +31,25 @@ const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
 // Tracked files the gate itself writes: `make seeds`, which the gate runs while the port switch is at rust-only, rewrites the seeds known
 // to fail.
-const GATE_WRITES: [&str; 1] = ["rust/phases/known-seeds.txt"];
+static GATE_WRITES: karo_project::Kept<[&str; 1]> =
+    karo_project::Kept::new(|| [karo_project::text("{packages.phases}/known-seeds.txt")]);
 // The records the claims round writes, which no phase of the gate reads. `FEATURE_RECORDS` are the active feature's own.
-const RECORDS: &[&str] = &[
-    "docs/generated/claims-index.json",
-    "docs/generated/claims-pages.json",
-];
-const FEATURE_RECORDS: &[&str] = &[
-    "found.jsonl",
-    // the notes a check listed and did not file
-    "noted.jsonl",
-    "arbiter.jsonl",
-    "claims-carried.jsonl",
-    "tasks.md",
-];
+static RECORDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{files.claims-index}"),
+        karo_project::text("{files.claims-pages}"),
+    ]
+});
+static FEATURE_RECORDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        "found.jsonl",
+        // the notes a check listed and did not file
+        "noted.jsonl",
+        "arbiter.jsonl",
+        karo_project::text("{files.claims-carried}"),
+        "tasks.md",
+    ]
+});
 // The name each run is recorded under in the `usage_log`, which `make tool-yield` reads.
 const USAGE_LOG_TOOL: &str = "preflight";
 

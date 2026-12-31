@@ -76,7 +76,7 @@ pub fn tools(root: &Path) {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     karo_gate_core::write_executable(
         &root.join("scripts/gates/karo-gate.sh"),
-        "#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|building-maps) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
+        karo_project::text("#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|{checks.drawn-maps}) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n"),
     );
     put(
         root,
@@ -157,7 +157,7 @@ pub fn repo(name: &str) -> karo_os::tempdir::Held<PathBuf> {
     put(&d, ".git/info/exclude", UNTRACKED);
     gits(
         &d,
-        "git commit -q --allow-empty -m base && git update-ref refs/remotes/origin/main HEAD",
+        karo_project::text("git commit -q --allow-empty -m base && git update-ref refs/remotes/origin/{branches.main} HEAD"),
     );
     // the main checkout of the develop branch layout: the registry names the coordinator's tree, so the resolver gives the checkout as
     // its own main, with no mirror

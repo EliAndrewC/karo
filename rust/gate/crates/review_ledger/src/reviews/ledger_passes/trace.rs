@@ -267,9 +267,10 @@ pub(super) fn belongs(
     };
     for q in questions {
         let prefix = format!("{q}-");
-        let pages = entries(&repo.join("research/questions"), &|n| {
-            n.starts_with(&prefix) && n.ends_with(".html")
-        });
+        let pages = entries(
+            &repo.join(karo_project::text("{folders.facts}/questions")),
+            &|n| n.starts_with(&prefix) && n.ends_with(".html"),
+        );
         for page in pages {
             if read(&page)?.contains(&key) {
                 return Ok(true);

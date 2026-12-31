@@ -139,8 +139,12 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
     // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
     let reviewed = if karo_records::features::lookup::is_home_dir(&dir) {
-        karo_gate_plan::plan::standalone_held(root, "origin/main...HEAD", "HEAD")
-            .map_or(Reviewed::Sections, Reviewed::SectionsOwed)
+        karo_gate_plan::plan::standalone_held(
+            root,
+            karo_project::text("origin/{branches.main}...HEAD"),
+            "HEAD",
+        )
+        .map_or(Reviewed::Sections, Reviewed::SectionsOwed)
     } else if crate::arbiter::spec_verdict(&dir).is_empty() {
         Reviewed::SpecOwed
     } else {

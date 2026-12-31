@@ -18,7 +18,12 @@ use super::marks::{marks, sign, Mark};
 
 // The names main goes by, as git is asked for it.
 // NAMES MAIN: the words this scan looks for
-const NAMES: [&str; 2] = ["origin/main", "refs/heads/main"];
+static NAMES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("origin/{branches.main}"),
+        karo_project::text("refs/heads/{branches.main}"),
+    ]
+});
 
 // Where the sources judged stand, the folders of the project's own tools beside them (`tools` of its names).
 const JUDGED: [&str; 3] = ["rust/gate", "rust/guard", "scripts"];

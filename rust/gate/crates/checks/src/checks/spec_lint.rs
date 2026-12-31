@@ -58,8 +58,11 @@ fn re(pattern: &str) -> Regex {
     karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static POINTER: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bR\d+\b|research\.md|research/[\w.-]+\.md"));
+static POINTER: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"\bR\d+\b|research\.md|{folders.facts}/[\w.-]+\.md",
+    ))
+});
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b(FR|SC)-(\d{3}[a-z]?)\b"));
 static RANGE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bFR-(\d{3})[a-z]?\s*(?:-|to)\s*FR-(\d{3})[a-z]?\b"));

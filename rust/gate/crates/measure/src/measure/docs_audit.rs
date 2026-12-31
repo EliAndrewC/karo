@@ -312,7 +312,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     };
     // 1. docs/generated, each file kept.
     for f in under(GENERATED) {
-        let frozen = f.strip_prefix("docs/generated/placement-stages-frozen/");
+        let frozen = f.strip_prefix(karo_project::text("{folders.stages-kept}/"));
         if frozen.is_some_and(|n| {
             Path::new(n)
                 .extension()

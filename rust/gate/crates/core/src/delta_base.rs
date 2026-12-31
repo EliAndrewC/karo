@@ -69,13 +69,14 @@ pub fn of(root: &Path) -> String {
 #[must_use]
 pub fn unchecked(root: &Path) -> Option<String> {
     named(root).or_else(|| {
-        let at = git(root, &["merge-base", "HEAD", STAGING]);
+        let at = git(root, &["merge-base", "HEAD", *STAGING]);
         Some(at.trim().to_owned()).filter(|b| !b.is_empty())
     })
 }
 
 // `land_base`'s `branches::STAGING`, a crate above this one.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // A base GIVEN on this thread, in place of the process's variable: `make land` asks the claims in its own process, which never
 // sees the variable it hands its child processes, so the claims door takes the base as an argument and gives it here. An empty

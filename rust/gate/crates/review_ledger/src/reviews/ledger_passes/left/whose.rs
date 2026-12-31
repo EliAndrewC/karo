@@ -69,9 +69,10 @@ pub(super) struct Clues<'a, 'b> {
 
 impl<'a, 'b> Clues<'a, 'b> {
     pub(super) fn new(repo: &'a Path, transcripts: &'b mut Transcripts<'a>) -> Self {
-        let sessions =
-            std::fs::read_to_string(common_git_dir(repo).join("page-sessions/index.txt"))
-                .unwrap_or_default();
+        let sessions = std::fs::read_to_string(
+            common_git_dir(repo).join(karo_project::text("{folders.reading-runs}/index.txt")),
+        )
+        .unwrap_or_default();
         Self {
             repo,
             transcripts,

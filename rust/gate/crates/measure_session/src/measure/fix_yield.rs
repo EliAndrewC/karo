@@ -31,15 +31,17 @@ use crate::Reply;
 
 const DAY: f64 = 86_400.0;
 // A commit touching only these made no tool change.
-const RECORDS: &[&str] = &[
-    "specs/",
-    "dev/",
-    "docs/",
-    ".settings/",
-    ".tooling/logs/",
-    "research/",
-    "tests/",
-];
+static RECORDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        "specs/",
+        "dev/",
+        "docs/",
+        ".settings/",
+        ".tooling/logs/",
+        karo_project::text("{folders.facts}/"),
+        "tests/",
+    ]
+});
 
 type Row = Map<String, Value>;
 

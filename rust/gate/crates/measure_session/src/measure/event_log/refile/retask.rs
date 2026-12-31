@@ -21,7 +21,8 @@ fn session(root: &Path, from: &Path, sid: &str, dry: bool, out: &mut String) -> 
     let Some((feature, task)) = karo_event_log::agents::page_session_brief(root, sid) else {
         let _ = writeln!(
             out,
-            "retask: {sid}: no page-session brief naming a task in the index, left"
+            "retask: {sid}: no {reading_run} brief naming a task in the index, left",
+            reading_run = karo_project::text("{checks.reading-run}")
         );
         return Ok(());
     };

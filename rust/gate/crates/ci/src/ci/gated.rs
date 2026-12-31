@@ -114,7 +114,7 @@ fn would_be_tree(root: &Path) -> Result<String, String> {
     let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge-tree",
         "--write-tree",
-        "origin/main",
+        karo_project::text("origin/{branches.main}"),
         "HEAD",
     ]));
     let (clean, out) = done.map_or((false, String::new()), |d| {
@@ -142,7 +142,7 @@ fn verdict_of(conditions: &[Condition]) -> String {
 // The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
 // NAMES MAIN: lands on main
 fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
-    let delta_now = delta::compute_delta(root, "origin/main")?;
+    let delta_now = delta::compute_delta(root, karo_project::text("origin/{branches.main}"))?;
     let st = state::read(root)?;
     let lane = stamp::lane_attempt();
     let attempt = lane.as_deref();
@@ -160,8 +160,8 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
         Err(why) => {
             let _ = writeln!(
                 text,
-                "the merge with origin/main CONFLICTS - merge main locally, resolve, commit:\n  {}",
-                why.chars().take(400).collect::<String>()
+                "the merge with origin/{main} CONFLICTS - merge main locally, resolve, commit:\n  {}",
+                why.chars().take(400).collect::<String>(), main = karo_project::text("{branches.main}")
             );
             return Ok((text, "REFUSE(merge-conflict)".to_owned()));
         }
@@ -216,7 +216,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     let answer = match words.as_slice() {
         ["status", "--route"] => {
             fetch(root);
-            delta::compute_delta(root, "origin/main")
+            delta::compute_delta(root, karo_project::text("origin/{branches.main}"))
                 .map(|d| reply(format!("{}\n", d.route()), String::new(), 0))
         }
         ["status"] => {

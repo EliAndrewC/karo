@@ -50,3 +50,8 @@ Left, for T53: 61 no row names, 43 task-id lookups, 28 in a file of data, 15 con
 **The talk about the price**, 2026-12-29: the GM had been told 3 to 5% of a week, and it was passed. At 13:36Z they wrote: "I'm disappointed we reached this much usage without being done. I guess our
 estimates of both time and tokens were massive underestimates, huh?" At 13:37Z they were given the spend, later the figure of 13 to 15 points for the whole, and they went on: with the split past 68% (Q17), with a cap of
 80% (Q18, about 17:50Z), and at about 18:33Z: "I guess you can coordinate with the host session to actually do the move and stuff."
+
+**The third batch** (T51, 2026-12-31): `make split-names` over the gate's `arbiter`, `checks`, `ci`, `core`, `measure`, `measure_session`, `trials`, `review_ledger`, `review_worlds`, `rustc` and the programs
+`measure` and `reviews`; T25's `bundle` and `owed` are no package's folder now. 37 files changed. **A fault of the script for the batches**: it took names out of the scans `agent_waves`, `derived_quick`
+and `docs_mechanism`, which read files this repository holds and gives no name for, and `make builder-checks` stayed green while `check tree-scans` went red. Those three files were put back, for T53.
+A batch runs `check tree-scans` with its own build before its hand-in. Points of the week: not measured.

@@ -222,7 +222,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
             "--no-merges",
             "--format=@%s",
             "--numstat",
-            "staging",
+            karo_project::text("{branches.staging}"),
         ],
     ));
     let small = |t: &str| size.get(t).is_some_and(|n| (1..=10).contains(n));

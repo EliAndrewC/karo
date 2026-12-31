@@ -13,7 +13,15 @@ use super::{git_text, named_root, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "rust/gate/crates/checks/rust-tooling.md";
 // What holds records and texts, no tool.
-const SKIP: [&str; 5] = ["specs/", "research/", "dev/", "docs/", "pool/"];
+static SKIP: karo_project::Kept<[&str; 5]> = karo_project::Kept::new(|| {
+    [
+        "specs/",
+        karo_project::text("{folders.facts}/"),
+        "dev/",
+        "docs/",
+        karo_project::text("{folders.made}/"),
+    ]
+});
 const PROVEN_FATES: [&str; 4] = ["one for one", "partial", "rewritten", "replaced"];
 
 fn pattern(text: &str) -> Regex {

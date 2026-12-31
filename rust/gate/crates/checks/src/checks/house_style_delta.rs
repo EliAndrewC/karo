@@ -224,7 +224,11 @@ fn selftest() -> Outcome {
     write("base.md", "the pre-existing colour stays\n");
     git(&["add", "-A"]);
     git(&["commit", "-qm", "base"]);
-    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&[
+        "update-ref",
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+        "HEAD",
+    ]);
     write("new.md", "a fresh centre here\n");
     write(
         "base.md",

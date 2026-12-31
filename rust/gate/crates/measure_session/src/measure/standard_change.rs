@@ -208,7 +208,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
                 "grep",
                 "-l",
                 FIELD,
-                "staging",
+                karo_project::text("{branches.staging}"),
                 "--",
                 "specs/*/standalone-tasks/*.md",
             ],

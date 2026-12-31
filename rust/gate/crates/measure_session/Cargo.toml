@@ -6,6 +6,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
 memchr = { workspace = true }
 karo_gate_core = { path = "../core" }

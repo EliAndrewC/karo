@@ -10,7 +10,8 @@ use std::process::Command;
 use super::{settle, Pass};
 
 // The ref whose ledger is read.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // The passes of `owed` still owed once `staging`'s ledger in `repo` is read; `owed` itself where `repo` has no `staging`.
 //
@@ -25,12 +26,17 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     let dir = karo_records::ledger::folder::DIR;
     let names = git(
         repo,
-        &["ls-tree", "--name-only", STAGING, &format!("{dir}/")],
+        &["ls-tree", "--name-only", *STAGING, &format!("{dir}/")],
     );
     let text: String = names
         .lines()
         .filter(|f| karo_records::ledger::folder::is_ledger(f))
-        .map(|f| git(repo, &["show", &format!("{STAGING}:{f}")]))
+        .map(|f| {
+            git(
+                repo,
+                &["show", &format!("{STAGING}:{f}", STAGING = *STAGING)],
+            )
+        })
         .collect::<Vec<_>>()
         .join("\n");
     if text.is_empty() {

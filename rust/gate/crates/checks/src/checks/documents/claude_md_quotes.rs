@@ -11,7 +11,7 @@ use super::{files_in, files_under, re, read, rel};
 const QUOTE: &str = r#"((?:[\w./-]+/)?CLAUDE\.md|docs/instructions/main-session\.md)`?[,:]?\s*(?:section\s+)?(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
 static NESTED: karo_project::Kept<[&str; 5]> = karo_project::Kept::new(|| {
     [
-        "research/CLAUDE.md",
+        karo_project::text("{folders.facts}/CLAUDE.md"),
         "tests/CLAUDE.md",
         karo_text::data_dir::path("CLAUDE.md"),
         "scripts/CLAUDE.md",

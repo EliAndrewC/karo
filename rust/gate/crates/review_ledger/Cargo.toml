@@ -13,6 +13,7 @@ publish = false
 reads = ["Makefile", "scripts/make/"]
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
 karo_gate_core = { path = "../core" }
 karo_gate_reviews = { path = "../reviews" }

@@ -46,7 +46,14 @@ pub(super) const CHAIN: [&str; 8] = [
 // sizes cost a session time or tokens. The engine's crates (`rust/building_maps`, `rust/phases`, `rust/parked`) are left out: their numbers that
 // pass the word filter are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims and `make tunables`, and no cost of
 // the process. The project's own tools are read beside them ([`scope`]).
-const CONST_SCOPE: [&str; 4] = ["rust/guard/", "rust/gate/", "rust/browser/", "rust/embed/"];
+static CONST_SCOPE: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
+    [
+        "rust/guard/",
+        "rust/gate/",
+        karo_project::text("{packages.browser}/"),
+        karo_project::text("{packages.likeness}/"),
+    ]
+});
 
 // The types a threshold constant is declared with: the integers, the floats and `Duration`.
 const NUMERIC: [&str; 15] = [
@@ -471,7 +478,7 @@ fn landing_phases(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
         let path = rev
             .and_then(|r| line.strip_prefix(r)?.strip_prefix(':'))
             .unwrap_or(line);
-        if in_const_scope(path, &CONST_SCOPE) {
+        if in_const_scope(path, &*CONST_SCOPE) {
             for name in phase_names(&file_at(root, rev, path)) {
                 out.entry(name).or_insert_with(|| path.to_owned());
             }

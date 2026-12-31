@@ -9,6 +9,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 # with `testkit`: this crate stands in test builds alone
 karo_gate_core = { path = "../core", features = ["testkit"] }
 karo_text = { path = "../../../guard/shared/text" }

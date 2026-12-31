@@ -138,10 +138,10 @@ fn report_fix(done: &Ran) -> String {
             "  it refused {} profile(s) cut short or empty: {}\n  the crate's coverage was run again once before this line, tests \
              and report, and the report failed the same way (a report over the profiles left would list lines a test reaches as \
              unreached: a cut profile loses its process's counts)\n  fix: a process the tests start is killed, or ends, before \
-             its profile is written - wait for its exit where a clock kills it (462 T575, rust/browser/src/cdp.rs `close`); \
+             its profile is written - wait for its exit where a clock kills it (462 T575, {browser}/src/cdp.rs `close`); \
              where the tests start none, ask again\n",
             cut.len(),
-            some(&cut)
+            some(&cut), browser = karo_project::text("{packages.browser}")
         );
     }
     if done.code == 0 {
