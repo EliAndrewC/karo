@@ -122,3 +122,4 @@ Ours, not the GM's words:
 
 - 2026-12-31, round 1: FAITHFUL, 1 mended (validation's steps named in Scope).
 - 2026-12-31, the fourth subject, round 1: CHANGES REQUIRED, 5 items (small misses count as short; which misses have a task; the cause reader told of changes; compiles tested in SC-008; figures of T09, T10 labeled), applied.
+- 2026-12-31, the fourth subject, round 2: FAITHFUL.
