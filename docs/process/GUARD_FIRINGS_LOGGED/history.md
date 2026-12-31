@@ -182,3 +182,11 @@
 - **Taken**: under `refusals_budgeted`, what sent builders into it is taken away, and `WHO_MAY_WRITE_WHERE` states a budget for the rest, 0.1 a
   builder (a GUESS). What was weighed and measured stands in that decision's `history.md`, "what sent builders into the outside-tree refusal".
 - **Reopens**: the rule over its budget.
+
+## The first look's follow-up to S2246, withdrawn with nothing changed (2026-12-28, standalone S2660)
+
+- **Weighed**: a further attempt at `refusals_budgeted`, filed because look 1 read S2246's `works` as 1.21 against its line of 1.2.
+- **Taken**: withdrawn, the rule as it was: S2620 had weighed this very miss as chance (18 builders, standard error 0.26). The same command
+  at 2026-12-28T23:13Z gave 0.81 over 98 builders.
+- **Rejected**: a change to the budget on that reading: it lay 0.01 past the line, well inside the error.
+- **Reopens**: a later look at S2246 past its line.

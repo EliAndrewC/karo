@@ -193,3 +193,10 @@
 - **Reopens**: a run lost to a cut, or waits past five minutes by 3 builders in 100.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-29/s2771-waits/results.md`.
 
+## The same look at S2556 filed again, withdrawn with nothing changed (2026-12-28, standalone S2709)
+
+- **Weighed**: a further attempt at `cache_kept_as_needed`, filed on the reading S2705 answers above: 9,575 k tokens written for an hour, line 500 k.
+- **Taken**: withdrawn, nothing changed by it. `launches.py` from 2026-12-28T20:30:11Z, read at 23:05Z: 0 k for an hour by every agent of the lane's
+  but builders.
+- **Rejected**: a change to the rule: the tokens were the watchdog's old build and trials, as S2705 found.
+- **Reopens**: what reopens S2705's entry.

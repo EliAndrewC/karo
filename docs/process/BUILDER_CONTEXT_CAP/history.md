@@ -106,3 +106,11 @@
 - **Rejected**: the cut, since those that stop read no more loosely than the rest (42% and 44% in no used block): their tasks are larger.
 - **Reopens**: a way to keep out half of what is read and never used, at no more turns.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3142a-stops-at-the-cap/results.md`.
+
+## The first look's follow-up to S2211, withdrawn with nothing changed (2026-12-28, standalone S2685, `call_reads_barred`)
+
+- **Weighed**: a further attempt at `call_reads_barred`, filed because look 1 read S2211's `unbroken` as 15.4% of sessions past the cap, line 12%.
+- **Taken**: withdrawn, nothing changed by it: S2538, with S2542, had answered the same reading. The read bar is not the cause of the share past
+  the cap, and S2211's looks ended (`history/03.md`, "the bar at 16,000 bytes").
+- **Rejected**: a second change to the bar for the one reading.
+- **Reopens**: what reopens S2538's entry.
