@@ -149,8 +149,12 @@ setup; any "$T/none"
 ok "no file that bash reads: exit 0, nothing said, none made" '[ "$RC" = 0 ] && [ ! -s "$T/out" ] && [ ! -e "$T/none" ]'
 echo 'export KEPT=1' > "$T/every-bash"; any "$T/every-bash"; any "$T/every-bash"
 ok "a bash started after it has the variable, what stood there kept" \
-   '[ "$(BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
+   '[ "$(MAKEFILES= BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
 ok "a second run adds nothing" '[ "$(wc -l < "$T/every-bash")" = 2 ]'
+# would catch the variable set over a caller's own makefile, whose targets make then does not find (r793)
+ok "a bash given a makefile of its caller's keeps it" '[ "$(MAKEFILES=/a/rules.mk BASH_ENV="$T/every-bash" bash -c "echo \$MAKEFILES")" = /a/rules.mk ]'
+printf 'export KEPT=1\nexport MAKEFILES=%s\n' "$HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" > "$T/older-bash"; any "$T/older-bash"
+ok "the line first written, which set it over the caller's, is replaced" '[ "$RC" = 0 ] && cmp -s "$T/older-bash" "$T/every-bash"'
 
 echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
 # the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it

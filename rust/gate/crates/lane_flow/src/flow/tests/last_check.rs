@@ -48,6 +48,8 @@ fn briefed_after(w: &World, last: &str) -> String {
         c.arg(&own).args(["builder-checks", crates]);
         c.current_dir(&w.tree).env("MAKEFILES", &rules);
         for name in [
+            // the container's file that every bash reads, which may name another makefile
+            "BASH_ENV",
             "MAKEFLAGS",
             "MAKELEVEL",
             "GIT_DIR",

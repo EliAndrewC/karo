@@ -156,11 +156,18 @@ fi
 
 # THE FACTORY'S TARGETS ARE FOUND IN A PROJECT WITH NO MAKEFILE (F532.T57): the container's BASH_ENV names a file that every bash reads as it
 # starts, a session's and a headless builder's among them, and one line there names the running build's `any-tree.mk` to every make. That file
-# says where it does nothing. Until the running build has it, make passes the missing file over. No such file, or one not ours to write: nothing.
+# says where it does nothing. A bash started with a makefile of its caller's named there keeps it, as `kept_build::under_make` does: the line first
+# written set ours over it, and what the caller asked of make found no target (r793), so that one is taken out where it stands.
+# Until the running build has it, make passes the missing file over. No such file, or one not ours to write: nothing.
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 make_anywhere() {
-    local file=${BASH_ENV:-} line="export MAKEFILES=$HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk"
+    local file=${BASH_ENV:-} ours=$HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk line kept
+    line="export MAKEFILES=\${MAKEFILES:-$ours}"
     [ -f "$file" ] && [ -w "$file" ] || return 0
+    if grep -qxF "export MAKEFILES=$ours" "$file"; then
+        kept=$(grep -vxF "export MAKEFILES=$ours" "$file" || true)
+        printf '%s' "${kept:+$kept$'\n'}" > "$file"
+    fi
     grep -qxF "$line" "$file" || printf '%s\n' "$line" >> "$file"
 }
 if [ "${1:-}" = "--make-anywhere" ]; then

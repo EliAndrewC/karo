@@ -59,6 +59,8 @@ impl Asked {
             .args(["builder-done", "T=T01", "F=900", "MSG=a subject"])
             .current_dir(&self.tree)
             .env("MAKEFILES", self.side.join("rules.mk"))
+            // the container's file that every bash reads, which may name another makefile
+            .env_remove("BASH_ENV")
             .env_remove("MAKEFLAGS")
             .env_remove("MAKELEVEL")
             .env_remove("GIT_DIR")
