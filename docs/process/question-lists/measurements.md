@@ -5,8 +5,7 @@ task-add` writes its questions into each new task of the type Measurement (S1089
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh came after the sign-off (S1546). How the list did on past cases,
-and which questions were left out: [measurements-tried.md](measurements-tried.md).
+it. The eleventh came after the sign-off (S1546). Past cases, and questions left out: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. A review
@@ -36,6 +35,9 @@ figure, with nothing compared and no tool made or changed.
 **A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
 counted, and is the number measured or a guess?
 
+**A trial or a count only proposed**, in a message, a plan or a filing, is first asked the opening of question 1: is the change guess and
+check? Then propose the change instead.
+
 # The questions
 
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
@@ -43,30 +45,28 @@ counted, and is the number measured or a guess?
 
 ## 1. What will be decided from it?
 
-- **SETTLED BY**: one or two sentences, before the start: the decision, the figure of what should get better and that of at least one thing
-  that must not get worse (no single measure is the aim, `NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`), and which answers lead to
-  which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not done. Then
-  which of two it is, by what a wrong choice would cost, whom it reaches, how soon it would show and how it is undone. **Guess and
-  check**: cheap, soon seen and undone in one step, so the change is made and watched, and not measured first. **Measure twice, cut
-  once**: it costs real time or tokens, harms what others share, or is dear to undo, so it is measured before. Where two things are
-  compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter there is anyway:
+- **SETTLED BY**: first, is the change **guess and check**: cheap, reaching few, soon seen and undone in one step? Then make it now and watch
+  it: no trial, no further trial and no more counting comes before it. Or **measure twice, cut once**: it costs real time or tokens, harms
+  what others share, or is dear to undo, so it is measured before. A trial that a rule asks for is run once, at the rule's size (an agent on
+  a cheaper model or effort: ten hard cases, twenty at most, `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`); a setting goes by
+  `SETTING_CHANGED_WITHOUT_TASK`. Then, of what is measured, before the start: the decision, the figure of what should get better and that of
+  at least one thing that must not get worse (`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`), and which answers lead to which choice.
+  Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not done. Where two things are
+  compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter:
   `make how-sure MATTERS=<it>`. **Of a trial or a sample, also the fewest cases that could settle it**: they are run first, with no
-  others set up, and what result ends it there, or calls for how many more, is written before (an agent on a cheaper model or effort: ten
-  hard cases, twenty at most, `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`). Its size is set by that, not by a limit on its cost. And
-  does the choice rest on a cost or a state that we are already working to change? If so: the task or the goal that is changing it, the
-  figure aimed for, and what the choice would be at that figure.
+  others set up, and what result ends it there, or calls for how many more, is written before. Its size is set by that, not by a limit on
+  its cost. And does the choice rest on a cost or a state that we are already working to change? If so: the task or the goal that is
+  changing it, the figure aimed for, and what the choice would be at that figure.
 - **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
   well. Or the run that is needed is longer than can be had: then try the two by turns, or say before the start that it will not settle it.
   Or the choice would come out otherwise at the figure aimed for: then rest it on something that does not move with that cost, or make it
   for now only, and say at what figure it is made again.
-- **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more of, was not
-  the figure that decided. And the builders were held at 6 for a measurement that nothing called for: going to 8 was one command to undo.
-  And the size under which a change skips its review was to be set by weighing today's costs. The GM, 2026-12-26: "you're comparing current
-  costs which we know are excessive and we're trying to get down." It was set by how often a review finds something instead (S1836).
-  And a cheaper setting of one agent was tried on 60 cases at two efforts, all set up at the start (S2644). The GM, 2026-12-29: "60 seems
-  like way more than necessary."
-- **It would have caught**: those trials, before they began; the wait at 6; that weighing of costs; and most of the 60.
-- **From**: RN-072; the filing checklist's third item; rows 7 and 45 of `make question-misses` (S2116, S3014). Answers RN-072. Answers RN-228.
+- **What happened**: more builders at once were tried, and taken back over memory, not the figure meant to decide. They were held at 6 for a
+  measurement nothing called for: 8 was one command to undo. A limit was to be set by costs we were bringing down (S1836). A cheaper setting
+  of one agent was tried on 60 cases, all set up at the start (S2644). The GM, 2026-12-29: "60 seems like way more than necessary." And three
+  messages to the GM planned more trials or counting before a guess-and-check change ([the cases](measurements-tried.md)).
+- **It would have caught**: each of these before it began, and most of the 60.
+- **From**: RN-072; the filing checklist's third item; rows 7, 35, 45, 51 and 58 of `make question-misses` (S2116, S3014, S3016). Answers RN-072. Answers RN-228.
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 

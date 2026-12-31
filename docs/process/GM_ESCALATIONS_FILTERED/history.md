@@ -125,3 +125,14 @@
 - **Rejected**: ten and twenty for every trial: his words were on an agent's trial, and a builder's setting needs some 42 to 342 tasks an arm (the sheet's "Span").
 - **Taken**: the page is held under 20,000 bytes (S2116's look), so the table of the filing checklist's items went: each question's **From** line names its item.
 - **Reopens**: a later row of `make question-misses` on a trial or a sample larger than it needed to be, whose question 1 was answered.
+
+## A trial or a count is asked, before it is proposed, whether the change is guess and check (2026-12-31, S3016, `correction_names_question`)
+
+- **Weighed**: a further attempt after 530 T14 and S2116, not enough because the sort was asked only once a task was taken up; rows 35, 51 and
+  58 of `make question-misses` were plans in messages. **The cause**: a list is asked of tasks, and the session decides in messages.
+- **Taken**: question 1 of `docs/process/question-lists/measurements.md` opens with the sort, and a line of `docs/instructions/main-session.md`
+  asks it before a trial, a count or a wait for figures is proposed. Tried on paper on five proposals: `docs/process/question-lists/measurements-tried.md`.
+- **Rejected**: rewording the question alone: in none of the three was it asked.
+- **Rejected**: a model that reads each message for it: a cost on every message, for three misses; the line is tried first.
+- **Rejected**: letting a check's cheaper model skip its trial: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial` stands, run once at its size.
+- **Reopens**: a later row of `make question-misses` that names question 1 for a trial, a count or a wait put before such a change.

@@ -34,6 +34,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   builder follows its brief and `docs/instructions/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+- Before you propose a trial, a count or a wait for figures, in a message or a filing: would the change itself be cheap, soon seen and undone in
+  one step? Then make it and watch it (question 1 of `docs/process/question-lists/measurements.md`).
 - Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing: asked for X, build X,
   never "X except where Y".
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a

@@ -20,7 +20,7 @@ question's rows before you reword it.
 - `aim.md` - the four questions every task is asked first, whatever its types: is the complaint right, is the thing counted right, does the
   change hide the fault, what is it for and what would its limits hide. Written from the GM's words (S1783, S3097); they have not read the page.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
-- `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
+- `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count, a message to the GM or a trial only proposed answers.
 - `measurements-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
 - `task-handling.md` - the eleven questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
   written after the sign-off (S1095), so the GM has not read it yet.
