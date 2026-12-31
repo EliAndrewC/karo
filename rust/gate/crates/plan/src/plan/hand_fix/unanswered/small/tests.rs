@@ -87,6 +87,38 @@ fn a_small_change_of_no_rule_is_kept_only_where_it_touches_a_card() {
     );
 }
 
+// Would catch: a small change whose task's file has no `kind` taken for map work, and so landing judged by nobody, as S962 (its field adds a
+// rule) and S954 (its commit touches a card) did; and one with no `kind` that changes no rule sent to a reviewer.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_small_change_with_no_kind_is_kept_as_any_process_change_is() {
+    let (root, _dir) = world();
+    let common = root.join(".git");
+    let from = git_line(&root, &["rev-parse", "HEAD"]);
+    let closed = root.join("specs/closed/standalone-tasks");
+    for (id, rule, card) in [
+        ("S962", "adds A.two: a word", false),
+        ("S954", "serves A.one", true),
+        ("S904", "serves A.one", false),
+    ] {
+        let title = "(moved from 477 T603) [kind: mechanism/tooling] a word";
+        let text = format!("---\nid: {id}\ntitle: {title}\nrule: {rule}\n---\n{SMALL}");
+        write(&closed, &format!("{id}.md"), &text);
+        if card {
+            write(&root, "docs/process/A/CLAUDE.md", id);
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", &format!("{id}: a word{BY}")]);
+    }
+    keep_landed(&root, &common, &from, "HEAD").unwrap();
+    let mut kept: Vec<_> = all(&common)
+        .iter()
+        .map(|r| r["subject"].to_string())
+        .collect();
+    kept.sort();
+    assert_eq!(kept, ["\"S954: a word\"", "\"S962: a word\""]);
+}
+
 // The file of T7 of the feature 900, done, with `form` in place of its plan review.
 fn of_feature(form: &str) -> String {
     let six = SMALL.split_once("### S7").unwrap().1;

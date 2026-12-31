@@ -53,7 +53,8 @@ fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<Closed> {
     let header = task_file::split(&text).ok()?.0;
     let field = |key: &str| header.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
     let rule = field("rule").unwrap_or_default();
-    let mapped = field("kind").is_none_or(|k| k.contains("/map"));
+    // a file moved from a feature's list, or written by hand, may have no `kind`; only one that says map is map work
+    let mapped = field("kind").is_some_and(|k| k.contains("/map"));
     let ours = !mapped && !rule.is_empty() && (alters(rule) || c.files.iter().any(|p| is_card(p)));
     if !closed || !ours {
         return None;

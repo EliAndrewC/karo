@@ -117,3 +117,13 @@
 - **Rejected**: rules cited over a whole file, a constant or a make target: only a function's own citation says that its body carries the rule out.
 - **Measurements**: `measurements/2026-12-30/s3197-would-be-asked/results.md`.
 - **Reopens**: a cited rule found untrue whose change had answered `none`, or one made untrue by a change that was not asked.
+
+## A task whose file names no kind is process work, not map work, when it is chosen for its first look (2026-12-30, S2982, `small_change_judged_at_first_look`)
+
+- **Weighed**: a further attempt after S2587, not enough because other: it narrowed which small changes are judged and left the line, from S2212,
+  that read a missing `kind` as map work. **The cause**: a field that may be missing was read as saying map, which let a change by with no word.
+- **Weighed**: 9 closed standalone tasks have a rule and no `kind`, most moved from a feature's list with the kind in the title: 4 owed a look and
+  had none (S962, S954, S945, S2442a), and 5 owed none (observed 2026-12-30, method: a grep of the files against their commits' cards and the kept rows).
+- **Taken**: only a `kind` that says map is map work. A map task is asked for no rule, so one with neither is still passed over.
+- **Rejected**: the kind read from the title where the field is missing: S2442a has it in neither place.
+- **Reopens**: a row kept of map work, or a change passed over for a field it lacks.
