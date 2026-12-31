@@ -79,7 +79,8 @@ fn a_run_takes_one_place_for_all_its_builds_a_red_one_s_included_and_none_for_it
     ];
     assert_eq!(builds, made);
     let joins = joins(&world);
-    assert_eq!(joins.len(), 5, "{joins:?}");
+    // the red joined build, which `builds` lists once, goes on past the red crate in a call of its own
+    assert_eq!(joins.len(), 6, "{joins:?}");
     assert!(one_place(&joins), "{joins:?}");
     let looks = std::fs::read_to_string(world.target.join("looks"));
     assert_eq!(looks.unwrap(), "free\n");

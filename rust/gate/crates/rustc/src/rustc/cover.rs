@@ -15,7 +15,9 @@ use super::{
     tests_tmp, Ran, World,
 };
 
+mod past;
 mod red;
+pub(super) use past::{errors, WORDS as PAST_RED};
 use red::Step;
 
 // The flags `show-env` adds to RUSTFLAGS for coverage. Every crate of the workspace is built with them, and that build is kept from run
@@ -178,6 +180,8 @@ fn test_binaries(stdout: &str) -> BTreeMap<PathBuf, PathBuf> {
     stdout
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        // a program of the crate, or its tests, is not the library's
+        .filter(|v| v["target"]["kind"][0] != "bin" && v["target"]["kind"][0] != "test")
         .filter_map(|v| {
             let exe = v.get("executable")?.as_str()?;
             let manifest = v.get("manifest_path")?.as_str()?;
@@ -195,12 +199,13 @@ type Built = Result<PathBuf, Ran>;
 
 // The coverage builds, together. Cargo locks a build directory, so crates built one call each would wait for one another; one call for
 // all the owed crates of a directory compiles them side by side, and its JSON names each crate's test binary, so no crate's run
-// builds again. A failed build of several is asked again a crate at a time, so that the failure is charged to the crate that has it.
+// builds again. A failed build of several goes on past the crate that does not compile (`past.rs`), and only a crate whose failure cargo
+// does not name is asked again alone.
 //
 // A link that fails because a killed build left its incremental state mixed (`rust-lld: undefined hidden symbol`) is healed once for the
 // group, by the test build's own heal (`stale.rs`), over this build's directory, under the build's slot and inside its `cover-build`
-// line's span. `heal` is false for the crate-by-crate builds after a group's heal was tried, so a heal that did not mend the link is
-// never tried again for each crate.
+// line's span. `heal` is false for a crate asked alone after a group's heal was tried, so a heal that did not mend the link is
+// not tried again for each crate, but true for one whose own link failed so past the group's: the heal dropped only what cargo had named.
 fn build(
     world: &World,
     env: &BTreeMap<String, String>,
@@ -222,8 +227,8 @@ fn build(
     }
     let at_least = knob(world, WIDE_CRATES, WIDE_CRATES_DEFAULT);
     let workspace = at_least > 0 && group.len() >= at_least;
-    // the build slot (`slot.rs`) is taken before the phase's clock starts, so that a wait is a line of its own, and let go before a
-    // failed group is asked again a crate at a time; a workspace build holds one wide slot, and every one only under
+    // the build slot (`slot.rs`) is taken before the phase's clock starts, so that a wait is a line of its own, and held until
+    // the group has gone on past a crate that failed; a workspace build holds one wide slot, and every one only under
     // `KARO_COVER_EVERY_SLOT`
     let every = workspace && knob(world, EVERY_SLOT, EVERY_SLOT_DEFAULT) > 0;
     let mut env = env.clone();
@@ -234,7 +239,7 @@ fn build(
         super::slot::around_as(world, "cover-build", group, &args, &mut env)
     };
     let at = karo_event_log::guards::event_log_hooks::began();
-    let _held = super::phase::opened(world, "cover-build", group, at);
+    let held = super::phase::opened(world, "cover-build", group, at);
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);
     let mut built = ask();
     let heal = heal && built.code != 0 && built.stderr.contains(stale::SIGN);
@@ -248,15 +253,20 @@ fn build(
             eprint!("{}", built.stderr);
         }
     }
-    drop(slot);
+    drop(held);
     let count = super::phase::Compiled::of(&built);
     super::phase::wrote_compiled(world, "cover-build", group, (at, built.code), &count);
+    // PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
+    let past =
+        (built.code != 0 && group.len() > 1).then(|| past::built(world, &env, group, &built));
+    drop(slot);
     said.push_str(&took(&format!("build of {} crate(s)", group.len()), began));
-    if built.code != 0 && group.len() > 1 {
-        return group
-            .iter()
-            .flat_map(|m| build(world, &env, (&[m], !heal), said))
-            .collect();
+    if let Some(past) = past {
+        let each = past.into_iter().flat_map(|(m, one)| match one {
+            Ok(one) => vec![(m, one)],
+            Err(mixed) => build(world, &env, (&[&m], mixed || !heal), said),
+        });
+        return each.collect();
     }
     let binaries = test_binaries(&built.stdout);
     group

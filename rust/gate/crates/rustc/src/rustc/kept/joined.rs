@@ -15,14 +15,15 @@
 // call over two families would join their features, so that cargo compiled them again for each crate's own ask. The crates the guard and
 // the gate share have the same features in both (S1867), so the second family's call finds them built.
 //
-// A RED JOINED BUILD says nothing of its own: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
-// names itself, as the coverage's does. Those builds follow on the place the joined one took (`slot/stay.rs`), so they wait for nothing. The lane reads it so too: its red `build` line, naming several crates, is no red unit
-// (`lane_base`'s `attribute.rs`).
+// A RED JOINED BUILD is no crate's answer: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
+// names itself. But first the error is told at once, and the build goes on past that crate (`--keep-going`) in a second call, so that
+// each other ask finds its binary built, or names the crate it waits on. Those builds follow on the place the joined one took (`slot/stay.rs`), so they wait for nothing. The lane reads it
+// so too: its red `build` line, naming several crates, is no red unit (`lane_base`'s `attribute.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::super::cover::package_name;
+use super::super::cover::{errors, package_name, PAST_RED};
 use super::super::run::{cargo_call, run_in};
 use super::super::{family, phase, reaching, slot, Ran};
 use super::{
@@ -71,47 +72,69 @@ pub(in crate::rustc) fn owed<'a>(
 }
 
 // `owed` built, joined a family. Returns the crates whose own ask still has something to compile: the one of a family with no other to
-// build, and every one of a family whose joined build was red.
+// build, and every one of a family whose joined build was red, whose errors are said at once and put in `told`.
 // PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
-pub(in crate::rustc) fn build<'a>(world: &World, cmd: &str, owed: Vec<Owed<'a>>) -> Vec<Owed<'a>> {
+pub(in crate::rustc) fn build<'a>(
+    world: &World,
+    cmd: &str,
+    owed: Vec<Owed<'a>>,
+    told: &mut String,
+) -> Vec<Owed<'a>> {
     let mut groups: BTreeMap<PathBuf, Vec<Owed<'a>>> = BTreeMap::new();
     for one in owed {
         groups.entry(family(one.0)).or_default().push(one);
     }
     groups
         .into_values()
-        .filter(|group| group.len() < 2 || !built(world, cmd, group))
+        .filter(|group| group.len() < 2 || !built(world, cmd, group, told))
         .flatten()
         .collect()
 }
 
 // One family's builds in one cargo call, its `build` line (a compile's `check`) naming every crate of it. Returns whether it passed.
-fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
+fn built(world: &World, cmd: &str, group: &[Owed<'_>], told: &mut String) -> bool {
     let crates: Vec<&Path> = group.iter().map(|(m, ..)| *m).collect();
     let tolds: Vec<&Told> = group.iter().map(|(.., told)| told).collect();
-    let mut args = words_of(cmd);
-    let step = if cmd == "check" {
-        args.push(phase::JSON);
-        "check"
+    // `cargo test` has no `--keep-going`; the units are the same ones either way
+    let (step, mut args, mut past) = if cmd == "check" {
+        let args = [words_of(cmd), vec!["--message-format=json"]].concat();
+        ("check", args.clone(), [args, vec!["--keep-going"]].concat())
     } else {
-        "build"
+        let past = [&PAST_RED[..], &["--message-format=json"]].concat();
+        ("build", words_of(cmd), past)
     };
-    args.extend(group.iter().flat_map(|(_, name, _)| ["-p", name]));
+    for args in [&mut args, &mut past] {
+        args.extend(group.iter().flat_map(|(_, name, _)| ["-p", name]));
+    }
     let (words, mut env) = cargo_call(world, &args, crates[0], &[], None);
     let slot = slot::around_as(world, step, &crates, &words, &mut env);
     world.shared.wrap(world, &words, &mut env);
     let began = karo_event_log::guards::event_log_hooks::began();
-    let _held = phase::opened(world, step, &crates, began);
+    let held = phase::opened(world, step, &crates, began);
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });
-    drop(slot);
+    drop(held);
     let count = phase::Compiled::of(&ran);
     phase::wrote_compiled(world, step, &crates, (began, ran.code), &count);
     if ran.code == 0 {
         world.together.built(cmd, &crates, &ran.stdout);
+        return true;
     }
-    ran.code == 0
+    let found = errors(&ran.stdout).into_values().collect::<String>();
+    if !found.is_empty() {
+        let count = group.len();
+        (world.at_once)(&format!("rust-checks: a build of {count} crates failed; those not built on the failed one go on:\n{}", found.trim_end()));
+        told.push_str(&found);
+    }
+    let began = karo_event_log::guards::event_log_hooks::began();
+    let _held = phase::opened(world, step, &crates, began);
+    let (words, _) = cargo_call(world, &past, crates[0], &[], None);
+    let ran = run_in(Some(&world.root), &world.cargo, &words, &env);
+    drop(slot);
+    let count = phase::Compiled::of(&ran);
+    phase::wrote_compiled(world, step, &crates, (began, ran.code), &count);
+    false
 }
 
 // The build `go` runs, every one of `tolds`' keys kept where it passed (`Told::keeping`, one inside the next).

@@ -15,7 +15,8 @@
 // A RUN OF ONE CRATE has nothing to join, so it is asked at once and told its lane by that ask alone.
 //
 // The stay is then closed, and every other crate is asked, which compiles nothing. A crate whose build is red is built once more, in
-// cargo's own words and healed where its link needs it (`rebuilt`), on the same place: it is the run's answer for that crate.
+// cargo's own words and healed where its link needs it (`rebuilt`), on the same place: it is the run's answer for that crate, and said at
+// once too, before any test, so that a run stopped early has told it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -76,11 +77,12 @@ pub(super) fn built<'a>(
     let alone: Vec<bool> = owed.iter().flatten().map(|(.., t)| t.alone()).collect();
     let few = world.critical.count == 0 && few_short(&alone);
     let mut left: Vec<(usize, PathBuf, bool)> = Vec::new();
+    let mut said = String::new();
     for (i, (part, owed)) in parts.iter().zip(owed).enumerate() {
         let own = if few {
             owed
         } else {
-            joined::build(world, part.cmd, owed)
+            joined::build(world, part.cmd, owed, &mut said)
         };
         left.extend(own.iter().map(|(m, _, t)| (i, m.to_path_buf(), t.alone())));
     }
@@ -92,6 +94,15 @@ pub(super) fn built<'a>(
     let mut early: BTreeMap<(usize, PathBuf), One> = BTreeMap::new();
     for (i, manifest, _) in left {
         let one = asked(world, &parts[i], &manifest, true);
+        // a run of one crate has its answer at once
+        if let Some(red) = one.2.as_ref().filter(|r| r.code != 0 && !only_one) {
+            if unsaid(&red.stderr, &said) {
+                let dir = shown(world, &manifest);
+                let words = red.stderr.trim_end();
+                (world.at_once)(&format!("rust-checks: {dir} does not compile:\n{words}"));
+                said.push_str(&red.stderr);
+            }
+        }
         early.insert((i, manifest), one);
     }
     drop(place);
@@ -106,6 +117,18 @@ pub(super) fn built<'a>(
             })
         })
         .collect()
+}
+
+// Whether a red build's `words` hold an error that `said` does not, or none at all.
+pub(super) fn unsaid(words: &str, said: &str) -> bool {
+    let lines: Vec<&str> = words.lines().collect();
+    // an error's place, on the line after it, tells it from another of the same words
+    let mut errors = (0..lines.len())
+        .filter(|i| lines[*i].starts_with("error"))
+        .filter(|i| !lines[*i].starts_with("error: could not compile"))
+        .map(|i| lines[i..lines.len().min(i + 2)].join("\n"))
+        .peekable();
+    errors.peek().is_none() || errors.any(|e| !said.contains(&e))
 }
 
 // A part's crates in their order, each as `one` gives it.

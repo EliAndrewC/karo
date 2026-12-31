@@ -123,3 +123,16 @@
 - **Taken**: `one_pool`, eight as it stands. The sheets and the setting's text read the processor by its stall, speed and power limit, and say of
   twelve that it was taken back on load alone.
 - **Reopens**: a count of places, or a word on one, resting on load again.
+
+## A red joined build goes on past the crate that does not compile (2026-12-31, S3409, `builds_joined_by_family`)
+
+- **Weighed**: a first attempt at this trouble: after a red joined build the other crates were built one at a time, 35 of them in 341 s on
+  2026-12-31, the error untold meanwhile. **The cause**: cargo stops at the first failure, and `cargo test` has no `--keep-going`.
+- **Taken**: `cargo build --tests --profile test --keep-going`, which has it and makes the same files. A red joined build, of tests
+  or of coverage, tells its errors at once and then makes that call; the coverage reads from cargo's messages which crates failed. A link
+  that failed on a killed build's mixed state is no crate's error: the crate is asked alone, which heals it.
+- **Rejected**: that call in place of the first: the error would wait for every other crate, and the coverage would link the programs' tests
+  too on each green run, `cargo build` having no word for the libraries' tests alone.
+- **Rejected**: the group asked again without the crate that failed: one more round for each crate that fails.
+- **Measurements**: `measurements/2026-12-31/standalone-s3409-past-red/results.md`.
+- **Reopens**: a crate compiled again by its own ask after a green joined build, or a cargo whose `test` takes `--keep-going`.

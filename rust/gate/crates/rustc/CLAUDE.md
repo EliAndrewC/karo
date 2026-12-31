@@ -21,7 +21,7 @@
 | `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `imports.rs`, `rewrite.rs`, `joined.rs`), and what it undoes of its own writes (`undo.rs`); several at once (`wide.rs`) |
 | `rustc/fn_length.rs`, `fn_length/split.rs`, `assertline.rs`, `dead.rs` | a function refused as too long; an assert line no passing test reaches; a `pub fn` nothing calls |
 | `rustc/fmtfile.rs` | `make format FILE=` or `CRATE=` |
-| `rustc/cover.rs`, `cover/red.rs` | the coverage run, and which step of it failed |
+| `rustc/cover.rs`, `cover/past.rs`, `cover/red.rs` | the coverage run, its builds past a crate that does not compile, and which step of it failed |
 | `rustc/slot.rs`, `slot/` | how many compilers run at once and what waits for what (`slot/policy.rs`, `slot/pool.rs`); why: `docs/process/audits/build-slot.md` |
 | `rustc/nice.rs`, `runlock.rs`, `target_lock.rs` | which build gets the processor first; one run at a time in a build directory; a wait on cargo's own lock |
 | `rustc/alive.rs`, `drain.rs`, `left.rs`, `failed.rs`, `tmpfs.rs` | a test run that is slow or hangs, whose output pipe stays open, that leaves a process behind; where a red run's output is kept; the tests' `TMPDIR` |

@@ -7,6 +7,7 @@ use super::fakes::{self, errs, lcov_cargo, says, world_of, Call};
 use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with, Ran};
 
 mod e2e;
+mod past;
 
 // Coverage instruments the workspace's crates only: the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
 // wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
@@ -48,7 +49,7 @@ fn coverage_instruments_the_workspace_s_crates_only() {
 }
 
 // The coverage builds together: a family's owed crates in one cargo call, each named by its package, a family of one by its
-// manifest alone; a failed build of several asked again a crate at a time, and a crate with no binary named failing by name.
+// manifest alone; a failed build of several in which cargo names no crate asked again a crate at a time (`past.rs` has the rest), and a crate with no binary named failing by name.
 #[test]
 fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate() {
     let (root, g, mid, low) = nested_crates();

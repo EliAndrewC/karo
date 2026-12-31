@@ -58,6 +58,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds."
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
@@ -355,6 +359,7 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/off_pool.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/report/short/tests.rs",
     "rust/gate/crates/memory/src/mem_limit.rs",
+    "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/kept/alone.rs",
     "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
     "rust/gate/crates/rustc/src/rustc/lint.rs",
@@ -375,6 +380,7 @@
     "rust/gate/crates/rustc/src/rustc/target_lock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
     "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover/past.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs",
@@ -453,6 +459,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2891"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S3409"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -729,6 +739,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S3409"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
@@ -3715,6 +3729,10 @@
       "name": "501 T40"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s3409-past-red/results.md",
+      "name": "S3409"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",
       "name": "S1680"
     }
@@ -3803,6 +3821,10 @@
     {
       "file": "rust/gate/crates/memory/src/mem_limit.rs",
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
@@ -3935,6 +3957,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
       "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover/past.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/critical.rs",

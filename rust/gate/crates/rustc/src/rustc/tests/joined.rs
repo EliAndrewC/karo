@@ -30,7 +30,17 @@ fn cargo(c: &fakes::Call) -> Ran {
         }
     }
     if std::fs::read_to_string(c.beside.join("red")).is_ok_and(|red| words.contains(&red)) {
-        return fakes::errs(101, "error[E0308]: mismatched types\n");
+        let v = serde_json::json!({"reason": "compiler-message", "manifest_path": "/none/lane/Cargo.toml",
+            "message": {"level": "error", "rendered": "error[E0308]: mismatched types\n"}});
+        let stdout = if words.contains(" -p ") {
+            format!("{v}\n")
+        } else {
+            String::new()
+        };
+        return Ran {
+            stdout,
+            ..fakes::errs(101, "error[E0308]: mismatched types\n")
+        };
     }
     let fresh = r#"{"reason":"compiler-artifact","package_id":"x","fresh":false"#;
     let kind = if words.contains(" -p ") {
@@ -167,7 +177,7 @@ pub(super) fn run_on(
     let made = calls(world).split_off(before);
     let builds = made
         .iter()
-        .filter(|c| c.starts_with(opens))
+        .filter(|c| c.starts_with(opens) && !c.contains(" --keep-going "))
         .map(|c| {
             let packages: Vec<&str> = c.split(" -p ").skip(1).collect();
             let crate_of = || c.rsplit('/').nth(1).unwrap().to_owned();
@@ -240,6 +250,9 @@ fn a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself(
     std::fs::write(world.target.join("red"), "lane").unwrap();
     let (done, builds, exes) = ran(&root, &world);
     assert_eq!(done.code, 1);
+    // catches the joined build stopping at the red crate, which leaves each other crate to a build of its own
+    let joined = "build --tests --profile test --keep-going --quiet --message-format=json ";
+    assert!(calls(&world).iter().any(|c| c.starts_with(joined)));
     assert_eq!(builds[..3], ["pkg-land+pkg-lane", "land", "lane"]);
     assert!(exes.contains(&EACH[1].to_owned()), "{exes:?}");
     let why = done.stderr;
@@ -461,12 +474,68 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     std::fs::write(world.target.join("red"), "lane").unwrap();
     let (done, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!((done.code, compiles.len()), (1, 4), "{compiles:?}");
+    assert!(calls(&world).iter().any(|c| c.contains(" --keep-going ")));
     let why = done.stderr;
     assert!(
         why.contains("check FAILED on rust/gate/crates/lane"),
         "{why}"
     );
     assert!(!why.contains("FAILED on rust/gate/crates/land"), "{why}");
+}
+
+// Catches a compile error first told once the tests have run, or told before it is known, or twice; and a crate built outside a joined call
+// left untold. A run stopped early has then told nobody.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+#[test]
+fn a_compile_error_is_told_before_anything_else_is_built_or_tested() {
+    for (cmd, red, first) in [
+        (
+            "test",
+            "lane",
+            "a build of 2 crates failed; those not built on the failed one go on",
+        ),
+        (
+            "check",
+            "lane",
+            "a build of 2 crates failed; those not built on the failed one go on",
+        ),
+        ("test", "rust/guard/", "rust/guard does not compile"),
+        // no joined call, a crate of each family: both red with one error, said once
+        (
+            "test",
+            "Cargo.toml",
+            "rust/gate/crates/lane does not compile",
+        ),
+    ] {
+        let (_root, world) = shape();
+        std::fs::write(world.target.join("red"), red).unwrap();
+        let calls_at = world.target.join("calls");
+        let (told, heard) = std::sync::mpsc::channel();
+        let world = world.map(|w| World {
+            at_once: Box::new(move |l| {
+                let made = std::fs::read_to_string(&calls_at).unwrap();
+                let late =
+                    made.contains(" --keep-going ") && red == "lane" || made.contains("exe ");
+                told.send((l.to_owned(), late)).unwrap();
+            }),
+            ..w
+        });
+        let named = [
+            "rust/gate/crates/land",
+            "rust/gate/crates/lane",
+            "rust/guard",
+        ];
+        let named = &named[usize::from(red == "Cargo.toml")..];
+        let done = answer(&world, cmd, &own(named), false);
+        assert_eq!(done.code, 1);
+        let words = format!("rust-checks: {first}:\nerror[E0308]: mismatched types");
+        // the fake names one package in every build
+        let heard = heard
+            .try_iter()
+            .filter(|(l, _)| !l.starts_with("BUILT TWICE"));
+        let heard: Vec<_> = heard.collect();
+        assert_eq!(heard, [(words, false)], "{cmd} {red}");
+    }
 }
 
 // Catches the gate's crates and the guard's named in one cargo call: outside libraries are held to one feature set within a family
@@ -489,4 +558,20 @@ fn no_cargo_call_names_crates_of_both_the_gate_and_the_guard() {
             );
         }
     }
+}
+
+// Catches a second crate's error taken for one already said because its first line is the same, and one said twice.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+#[test]
+fn an_error_is_told_from_another_of_the_same_words_by_its_place() {
+    use super::super::once::unsaid;
+    let at = |line: u8| format!("error[E0425]: cannot find value `x`\n --> a.rs:{line}\n");
+    let ends = "error: could not compile `a` (lib test) due to 1 previous error\n";
+    let said = at(1);
+    assert!(!unsaid(&(at(1) + ends), &said));
+    assert!(unsaid(&(at(2) + ends), &said));
+    assert!(
+        unsaid(ends, &said),
+        "a failure with no error of its own is said"
+    );
 }
