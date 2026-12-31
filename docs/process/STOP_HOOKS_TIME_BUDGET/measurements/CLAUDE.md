@@ -10,3 +10,5 @@
   starts with nothing read again. A guard that read the whole log at each call would show about 0, as a missing file does.
   Every session's calls read by the coordinator's tree, so its file alone is asked: a builder tree's is written by its make steps.
 - `make call-cost` runs both, for the looks of S2299.
+- `make look-script SCRIPT=docs/process/STOP_HOOKS_TIME_BUDGET/measurements/call-cost-reds.sh ARGS=<time>`: the red runs of `rust/guard` since that time that name
+  `an_ordinary_call_builds_no_pattern` (S3224); it reads `karo-events/rust-failed` of the git common directory and writes nothing.

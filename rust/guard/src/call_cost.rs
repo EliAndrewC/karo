@@ -3,6 +3,9 @@
 // pattern with a `\b` in it was over a hundred engines (`karo_text::regex`'s header). Counted and not timed, so a loaded machine changes
 // nothing: each call here is decided by every guard in a process of its own, this test run again as that process, and what it built is
 // read from `regex::BUILT`. The remedy for a red: `karo_text::regex::Lazy`, the pattern built only for a text that could hold a match.
+// THE CHILD SAYS IT IS A PROGRAM, as `karo-guard`'s `main` does (S3224): a test process reads `karo_text::env` from an empty map, so its
+// guards read the machine's `/proc` whatever the variables said, and a `make done` running anywhere turned this test red. Its environment
+// is cleared too, so that nothing the session exported reaches it.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 
 use std::process::Command;
@@ -22,12 +25,17 @@ fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
     std::fs::write(dir.join("t.jsonl"), "").unwrap();
     let payload = json!({"hook_event_name": event, "session_id": "cost", "transcript_path": dir.join("t.jsonl"), "cwd": clone,
         "tool_name": tool, "tool_use_id": "toolu_cost", "tool_input": input, "tool_response": {"stdout": "a", "stderr": ""}});
+    let proc = dir.join("proc");
+    // the search path, and where a coverage build writes what the child ran
+    let kept = ["PATH", "TMPDIR", "LLVM_PROFILE_FILE"];
     let out = Command::new(std::env::current_exe().unwrap())
         .args([
             "--exact",
             "call_cost::an_ordinary_call_builds_no_pattern",
             "--nocapture",
         ])
+        .env_clear()
+        .envs(std::env::vars_os().filter(|(name, _)| kept.iter().any(|k| name == k)))
         .current_dir(&clone)
         .env(CHILD, payload.to_string())
         .env("HOME", &log)
@@ -35,20 +43,30 @@ fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
         .env("KARO_EVENTS_DIR", &log)
         .env("MEASURE_STATE_DIR", &log)
         .env("KARO_SELF_CHECK", "1")
-        .env(karo_os::session::PROC_ENV, dir.join("proc"))
-        .env_remove(karo_lane_facts::agent::ENV)
+        .env(karo_os::session::PROC_ENV, &proc)
         .output()
         .unwrap();
     let said = String::from_utf8_lossy(&out.stdout);
-    let line = said.lines().find_map(|l| l.strip_prefix("S2299 built "));
-    serde_json::from_str(line.unwrap_or_else(|| panic!("the child said {said}"))).unwrap()
+    let line = |head: &str| {
+        said.lines()
+            .find_map(|l| l.strip_prefix(head))
+            .unwrap_or_else(|| panic!("the child said {said}"))
+    };
+    assert_eq!(line("S3224 proc "), proc.to_string_lossy());
+    serde_json::from_str(line("S2299 built ")).unwrap()
 }
 
-// Would catch a guard that builds a pattern for a command or a path that cannot match it, before the call or after it.
+// Would catch a guard that builds a pattern for a command or a path that cannot match it, before the call or after it, and a child whose
+// guards read the machine's processes instead of the empty folder it is given.
 // Asserts STOP_HOOKS_TIME_BUDGET.other_hook_asked_why.
 #[test]
 fn an_ordinary_call_builds_no_pattern() {
     if let Some(payload) = std::env::var_os(CHILD) {
+        karo_text::env::started();
+        println!(
+            "S3224 proc {}",
+            karo_text::env::var(karo_os::session::PROC_ENV)
+        );
         let input: Value = serde_json::from_str(&payload.to_string_lossy()).unwrap();
         let event = input["hook_event_name"].as_str().unwrap().to_owned();
         let _ = super::cli(&[event], &input.to_string(), &super::guards());
