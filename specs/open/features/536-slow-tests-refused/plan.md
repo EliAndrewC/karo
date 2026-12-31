@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-31
 
-**Estimate**: 1 to 3 points of the week (GUESS; the sum is at the end)
+**Estimate**: about 1 point of the week (GUESS; the sum is at the end)
 
 ## Summary
 
@@ -54,7 +54,8 @@ is named only (FR-016).
 **Figures.** measured 2026-12-31 (S1638's results page); the two bars are the GM's ruling, the sizes chosen here are GUESSES.
 
 S1638 reads the names of the functions that a change adds. T01 compares the function's own lines, indentation aside, with those the crate had where the change began:
-the same lines anywhere, and the test is only moved; the name with other lines, and it is changed; no such name, and it is new. Git is asked only where a test is past a bar.
+the same lines anywhere, and the test is only moved; the name with other lines, and it is changed; no such name, and it is new. A test is also only moved, not new, where the
+same lines of its function are among the tests that the change takes out of any crate, so that splitting a crate refuses none of its old tests. Git is asked only where a test is past a bar.
 
 - Left out, as S1638 leaves it out: a test that a macro writes, which has no lines of its own. T01 counts those of 10 ms or more; past 1 in 100 of such tests
   (GUESS), a task is filed for them.
@@ -141,5 +142,6 @@ All GUESSES, reckoned from the usage log (`make task-time-turns-and-tokens SINCE
 - Tooling tasks of the same kind (`mechanism`) took mostly 11 to 17 M each in those two days, a few 24 to 41 M. T01 and T02 are put at the upper end, T05 below it.
 - Together 66 M. By price, tokens weigh 0.143 of their count: 9.4 M. The session's part and the subagents' bring that to 1.64 times: 15.5 M. T05 on Sonnet costs
   about half as much a token, which takes off under 1 M.
-- A point of the week went with 10.3 M in the middle of the days measured, and with 5.3 to 13.1 M over nine days: 1.5 points in the middle, and from 1.2 to 2.9.
+- **About 1 point of the week** (GUESS): 15 repairs of 2026-12-31 took 27.6 M tokens and about 0.4 points, by the coordinating session's figures, not measured again here,
+  so 66 M is 66 / 27.6 x 0.4 = 0.96; the usage-log rates above, at 10.3 M by price a point, give 1.5.
 - T03's timing costs machine time and few tokens: about 13,400 tests (observed 2026-12-31, method: `git grep` of `#[test]`), an hour or two (GUESS).
