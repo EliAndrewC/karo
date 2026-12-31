@@ -111,6 +111,11 @@ impl Drop for Killed {
 #[test]
 fn a_task_whose_own_commit_was_promoted_is_closed_as_built_and_its_tick_promoted() {
     let w = World::new("flow-built-by-hand");
+    // no plan review stands, or the box closes as a landing's
+    std::fs::remove_file(karo_records::features::review_record::path(
+        &w.root.join(super::SPEC),
+    ))
+    .unwrap();
     let c = &w.coordinator;
     put(c, "notes/by-hand.md", "the first task's work\n");
     git(c, &["add", "-A"]);
@@ -165,6 +170,11 @@ fn a_task_ticked_under_its_builder_ends_with_its_tree_freed() {
 #[test]
 fn a_find_filed_beside_a_task_already_built_is_filed_and_promoted_with_its_withdrawal() {
     let w = World::new("flow-built-filed");
+    // no plan review stands, or the box closes as a landing's
+    std::fs::remove_file(karo_records::features::review_record::path(
+        &w.root.join(super::SPEC),
+    ))
+    .unwrap();
     let find = karo_gate_core::ci::fixtures::task_file(super::SPEC, "T09");
     karo_gate_core::ci::fixtures::tasks(&w.tree, super::SPEC, &["T09 a find"]);
     let args = ["T01".to_owned(), FEATURE.to_owned()];

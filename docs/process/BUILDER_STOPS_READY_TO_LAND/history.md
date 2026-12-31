@@ -113,3 +113,9 @@
 - **Taken**: `not_ready_held` passes a build half's hand-in made since the stopping builder's launch, as
   `PLAN_REVIEWED_BEFORE_TICK.build_half_later` leaves the section to the closing half. A `Leaves open:` hand-in of any other kind is held.
 - **Reopens**: a closing half's builder that stops, its section unreviewed, on its build half's hand-in.
+
+## The stop that passed past review-tier `builder` (2026-12-31, F534.T02, `builder_tier_only`)
+
+- **Weighed**: the pass kept, or taken out. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and with it the values at which a builder owed no section.
+- **Taken**: out: `not_ready_held` asks every builder, as it has since 2026-12-09.
+- **Reopens**: a builder held for a section that its brief tells it not to write.

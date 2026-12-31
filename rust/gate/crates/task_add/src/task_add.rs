@@ -5,8 +5,7 @@
 // a note under ([`fold::into`]).
 //
 // THE TEXT under the file's header is the SECTION= file, whose `{T}` stands for the id. With no file given, the plan gate's template goes
-// there. Past review-tier `builder` no section is written, unless there is a SECTION= file or PERF=1 or the filing checklist gives it
-// text ([`stubless`]).
+// there.
 //
 // IT ARCHIVES NOTHING. That is left to the writer onto `staging` (`make file-staged`, or a hand-in's commit), after its merge: were each
 // filing to do so, two trees would make the same move and their merge would conflict.
@@ -365,14 +364,8 @@ fn researched(root: &Path, of: (bool, bool), asks: &mut Asks) -> research::Filed
 }
 
 // The filing checklist's first answers, as [`checklist::asked`] writes them; `measured` is whether the task is given the Measurement list.
-fn listed(
-    at: (&Path, &Path),
-    title: &str,
-    section: &Path,
-    measured: bool,
-    asks: &mut Asks,
-) -> String {
-    let list = checklist::asked(at, title, section, asks.who(), measured);
+fn listed(root: &Path, title: &str, section: &Path, measured: bool, asks: &mut Asks) -> String {
+    let list = checklist::asked(root, title, section, asks.who(), measured);
     asks.or(list, &["FIGURES", "POPULATION", "BEFORE"], String::new)
 }
 
@@ -403,11 +396,10 @@ pub fn takes(root: &Path, feature: &str) -> bool {
     lookup::is_home(feature) || placed(root, feature).is_ok_and(|d| cap::refusal(&d).is_none())
 }
 
-// Refuses a title that is no task to file: a finding some task already carries, a small mend, or a setting's trial apart from its page.
+// Refuses a title that is no task to file: a small mend, or a setting's trial apart from its page.
 fn no_task(root: &Path, title: &str, env: Env) -> Result<(), Reply> {
-    carried::refusal(root, title, env)
-        // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
-        .or_else(|| trivial::refusal(task_words::parted(title).0, env))
+    // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
+    trivial::refusal(task_words::parted(title).0, env)
         .or_else(|| setting_trial::refusal(root, title))
         .map_or(Ok(()), Err)
 }
@@ -497,7 +489,7 @@ fn note(
     let d = asks.or(d, &[], || root.clone());
     let (section, section_path) = asks.section(cwd, section);
     let into = asks.or(fold::into::asked(env, &section, physical), &[], String::new);
-    listed((&root, &d), title, &section_path, false, asks);
+    listed(&root, title, &section_path, false, asks);
     let (quick_ok, lines) = asks.or(quick_of(&root, env), &[], Default::default);
     asks.end()?;
     let _held = lock(&root, &d, env)?;
@@ -594,17 +586,9 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
     }
 }
 
-// Whether a filing writes no section: it has no SECTION= file and nothing to add after one (`extra`, PERF=1's questions or the
-// filing checklist), and past review-tier `builder` a builder writes no plan section, so a template would never be filled.
-fn stubless(d: &Path, section: &str, extra: bool) -> bool {
-    section.is_empty() && !extra && !karo_lane_facts::knobs::review_tier_at(d).at_builder()
-}
-
 // What the section of a filing titled `title` opens with: the SECTION= file's text, or its kind's template where none is given.
-fn base_text(stubless: bool, title: &str, section: &str, path: &Path) -> Result<String, String> {
-    if stubless {
-        Ok(String::new())
-    } else if section.is_empty() {
+fn base_text(title: &str, section: &str, path: &Path) -> Result<String, String> {
+    if section.is_empty() {
         Ok(section_for(title))
     } else {
         read_strict(path)
@@ -617,7 +601,6 @@ fn red_exit_note(section: &str) -> String {
 
 mod asks;
 mod cap;
-pub mod carried;
 mod change;
 mod checked;
 mod checklist;
@@ -656,6 +639,7 @@ mod speed_up;
 mod subject;
 pub mod task_move;
 pub mod trivial;
+mod twice;
 mod waits;
 mod wide;
 pub mod wrote;

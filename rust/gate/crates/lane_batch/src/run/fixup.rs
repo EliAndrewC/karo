@@ -79,7 +79,6 @@ pub mod across;
 pub mod fixed;
 pub mod fold;
 pub mod head;
-pub mod late;
 pub mod state;
 pub mod step;
 pub mod stuck;
@@ -221,11 +220,6 @@ fn at(common: &Path, line: &Value) -> Option<state::At> {
     })
 }
 
-// The fix-up's commit, where it arrived: the commit at the `fixup` line's `ref` whose parent is its `base` (the module's doc).
-fn arrived(common: &Path, line: &Value) -> Option<String> {
-    state::taken(line, at(common, line)?)
-}
-
 // Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
 #[must_use]
 pub fn waits(l: &Lane, b: &Batch) -> bool {
@@ -300,7 +294,7 @@ impl Fix {
 
     // Drops the commit for the rest of the batch where a candidate formed again without the changes held out of it could not take
     // it (`hold_out` in `lane_snapshot/src/run/snapshot/out.rs`): one `fixed` line, `code` 1, so that neither this run's later
-    // candidates nor a later run take it, nor record a review's findings as fixed by it.
+    // candidates nor a later run take it.
     //
     // # Errors
     //
@@ -402,8 +396,7 @@ pub const FOLDED: &str = "folded";
 pub const T0: &str = "t0";
 
 // Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, from the log under the common directory `common`; where the line
-// names an `attempt`, only for that attempt's file `attempt`. The gate beside a tier review shares its number with the next
-// attempt, which a fix-up owed beside the review must not answer. The line names its repair, as [`ask`] writes every one.
+// names an `attempt`, only for that attempt's file `attempt`. The line names its repair, as [`ask`] writes every one.
 #[must_use]
 pub fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
     let own = |x: &&Value| {
@@ -500,16 +493,15 @@ fn ask(
 // [`owed`] asks it, with the `fixup` line marked [`EARLY`] and one `owed` line saying the gate still runs. Nothing is done where
 // the ref cannot be kept: the attempt's end asks.
 //
-// `beside`, the lint and format reds so far, is given for a gate beside the owed tier review or fix-up check, and for every gate
-// where the runner dispatches builders. The lint head start is then made first, in a tree of its own ([`head::beside`]), since the
+// `beside`, the lint and format reds so far, is given for every gate where the runner dispatches builders. The lint head start is then made first, in a tree of its own ([`head::beside`]), since the
 // gate holds the lane's tree to its end:
 //
-// - A head start that would be taken whole is held ([`head::Head::Held`]). No builder starts and the `owed` line is deferred. For a
-//   gate beside the review, the poll takes the head start once the gate and the review's reply are in with no other red joined
-//   (`head::held`), else it briefs the builder (`unbriefed`). For any other gate, the attempt's end makes the head start again in
+// - A head start that would be taken whole is held ([`head::Head::Held`]). No builder starts and the `owed` line is deferred. Where the gate
+//   ended with the batch still waiting, the poll takes the head start with no other red joined (`head::held`), else it briefs the
+//   builder (`unbriefed`). Otherwise the attempt's end makes the head start again in
 //   the lane's tree, and takes it or briefs the builder ([`owed`]).
 // - Otherwise the builder is owed now, its line naming the head start: the runner starts it where it dispatches builders, else the
-//   line wakes the session. The gate's later reds, and a red review's late reply ([`reply_after`]), are appended to the repair
+//   line wakes the session. The gate's later reds are appended to the repair
 //   ([`wake`]). They ride the `owed` line of a builder at work, whose hand-in is refused until it mends them; one that ended with
 //   nothing handed in is started again on the entry as it then stands. The attempt's end ([`owed`]) makes no second head start for
 //   a builder the runner started here.
@@ -582,7 +574,7 @@ fn owe_early(
 // Adds later reds to the one fix-up, so that one pass mends them all: batch `id`'s fix-up, asked by the `fixup` line `asked` while
 // a gate ran ([`early`]), takes the `units` it lacks into its repair entry in place ([`amend`]), and one `owed` line names the reds
 // added ([`wake`]), so that the builder at work hears of them, or one not yet at work is briefed. `how` says where they came from
-// (`its gate still running`, `its tier review's reply`). Nothing is written where every unit is in the entry already, so a red is
+// (`its gate still running`). Nothing is written where every unit is in the entry already, so a red is
 // said once.
 //
 // # Errors
@@ -712,32 +704,6 @@ fn strings(list: &Value) -> Vec<String> {
 #[must_use]
 pub fn units_of(entry: &Value) -> Vec<String> {
     strings(&entry["units"])
-}
-
-// Joins the tier review's reply to a fix-up owed beside the review, so that one fix-up answers both sets of reds: where batch `b`
-// awaits its fix-up's commit ([`waits`]), was asked for it while the gate beside its review ran (its last `fixup` line is
-// [`EARLY`]), and the reply is now recorded red, the reply's `units` are appended to that repair ([`append`]). It is done at the
-// step's poll because the lane is the entry's one writer, and its runner polls such a batch at every step. A reply that comes after
-// the commit arrived is not taken here (`late`).
-//
-// # Errors
-//
-// [`append`]'s.
-pub fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), String> {
-    let Some(line) = asked(&b.lines, &b.id).filter(|x| x[EARLY] == true) else {
-        return Ok(());
-    };
-    if units.is_empty() || !waits(l, b) {
-        return Ok(());
-    }
-    append(
-        l,
-        &b.id,
-        line,
-        units,
-        "its tier review's reply recorded red",
-    )
-    .map(|_| ())
 }
 
 #[cfg(test)]

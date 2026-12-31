@@ -1,8 +1,7 @@
-// The decisions of a batch of develop's own commits ([`super`]): whether its last red still holds `develop`, which commits its
-// review reads, what an attempt asks of its candidate, and what its gate comes to. They are functions of what the caller read, so
+// The decisions of a batch of develop's own commits ([`super`]): whether its last red still holds `develop`, which commits are
+// its own, and what its gate comes to. They are functions of what the caller read, so
 // they are tested with no git and no `make`.
 
-use karo_gate_reviews::reviews::tier_review::State;
 use serde_json::Value;
 
 use super::super::{ALONE, REVIEW_ONLY};
@@ -62,7 +61,7 @@ pub(super) fn unfixed(b: &Last) -> Option<(String, String)> {
     Some((id.clone(), why))
 }
 
-// The commits of `chain` the review reads: `review`'s, and each other but the `merges` whose `files` (one a line) name an engine path.
+// The commits of `chain` that are the batch's own: `review`'s, and each other but the `merges` whose `files` (one a line) name an engine path.
 pub(super) fn own(
     chain: Vec<String>,
     merges: &[String],
@@ -76,7 +75,7 @@ pub(super) fn own(
         .collect()
 }
 
-// The feature the first integrate repair among the batch's reviewed commits names in `pool` (its `detail`'s first word), `lines` the
+// The feature the first integrate repair among the batch's own commits names in `pool` (its `detail`'s first word), `lines` the
 // batch's own.
 pub(super) fn named(lines: &[Value], pool: &[Value]) -> Option<String> {
     let commits = lines.first()?[REVIEW_ONLY].as_array()?;
@@ -85,31 +84,6 @@ pub(super) fn named(lines: &[Value], pool: &[Value]) -> Option<String> {
     };
     let word = |x: &Value| Some(x["detail"].as_str()?.split_whitespace().next()?.to_owned());
     pool.iter().filter(own).find_map(word)
-}
-
-// What an attempt asks of its candidate.
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum Ask {
-    // main could not be merged into it, which ends the batch with a repair `why` `main`
-    Main,
-    // its tier review is owed: asked for now (`Owe`), or asked for before and waited for (`Wait`)
-    Owe,
-    Wait,
-    // its review is red, in these units
-    Red(Vec<String>),
-    Gate,
-}
-
-// What is asked of the candidate, `merged` whether main is in it, `state` its review's (none where the tier asks for none), `said`
-// whether the review was asked for before.
-pub(super) fn ask(merged: bool, state: Option<State>, said: bool) -> Ask {
-    match state {
-        _ if !merged => Ask::Main,
-        Some(State::Owed) if said => Ask::Wait,
-        Some(State::Owed) => Ask::Owe,
-        Some(red @ State::Red(_)) => Ask::Red(red.units()),
-        Some(State::Green) | None => Ask::Gate,
-    }
 }
 
 // The units that a gate which exited `code` is red in, read from its Phase lines over `span` and from its output; none where it is

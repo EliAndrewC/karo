@@ -16,7 +16,6 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |  | `snapshot/untested.rs`: a batch promoted with its Rust tests not run, owed to the session and tested by the next |  |
 |  | `snapshot/reverts.rs`: a snapshot refused because it undoes what `develop` holds; `closes.rs` because it closes a feature that owes its report |  |
 |  | `snapshot/promoted.rs`, `kept.rs`: the line a move writes, and a green that could not be moved to; `direct.rs` a blocking task put straight onto `main` |  |
-|  | `snapshot/review.rs`: the tier review, where `review-tier` is `staged-to-develop` |  |
 |  | `snapshot/whole.rs`: a red given whole to one builder, and no snapshot while its repair is open |  |
 |  | `snapshot/red.rs`: what a red snapshot is red in, by its run's Phase lines (`red/red_lines.rs`) and output; nothing here searches for the change at fault |  |
 |  | `tiers.rs`: `make tiers`; `tiers/off_staging.rs` the settings that differ from `staging`'s; the knobs are read in the guard's `karo_lane::tiers` |  |

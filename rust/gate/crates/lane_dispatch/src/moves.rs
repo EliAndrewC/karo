@@ -9,13 +9,9 @@
 // - `moot`: a fix-up whose batch has ended and whose commit is carried, closed as `make repair-moot` closes it
 //   (`crate::moot::routine`), its done refs parked, so no hand-in's listing names it again; and an owed repair whose change
 //   `origin/main` already holds (`crate::moot::on_main`).
-// - `woke` (`crate::dispatch`): a tier-cycle agent the runner dispatched that ended with no reply recorded. Its `owed` line is written
-//   again unmoved, so the dispatch is the session's. The dispatch itself, `dispatch`, is logged where the `owed` line is written (the
-//   snapshot run's `review.rs`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or fix-up check goes to a headless
-//   `claude -p --agent tier-cycle`, which its hooks know by the environment marker `KARO_LANE_AGENT` (`karo_lane::lane_wake::agent`).
-// - `reap` (`crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its work is done,
-//   as when a Stop hook's waiter holds it open for hours. Its work is done once its reply is recorded, its commit has arrived, its run
-//   has ended, or its batch has ended (and, for a fix-up builder, its repair is answered too). It is sent TERM, then KILL a minute on,
+// - `reap` (`crate::dispatch::reap`): the runner's fix-up builder, still alive past its grace after its work is done,
+//   as when a Stop hook's waiter holds it open for hours. Its work is done once its commit has arrived, its run
+//   has ended, or its batch has ended and its repair is answered. It is sent TERM, then KILL a minute on,
 //   each logged. The correctness tier's repair builder is ended the same way once its hand-in has answered every task its brief named
 //   (`dispatch/builder/tier.rs`'s `reap`).
 //
@@ -75,8 +71,6 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         // A fix-up that came owed under a wind-down, briefed once the hold is lifted.
         made.extend(crate::dispatch::builder::wound::rewind(common, &env));
     }
-    // A tier-cycle agent the runner started that ended with no reply recorded: its owed line written again, a wake.
-    made.extend(crate::dispatch::wake(common, now, &crate::dispatch::proc()));
     // An agent the runner started that outlives its work, ended past its grace, the reap logged. The run list's sweep is not made here:
     // the runner runs it on a thread of its own every poll (`crate::dispatch::run::with_beside`), so that a batch step's gate leaves no
     // free tree idle. What follows a builder's end ([`ended`]) and the end of a builder whose final message stands

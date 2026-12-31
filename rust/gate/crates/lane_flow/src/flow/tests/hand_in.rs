@@ -10,9 +10,9 @@ use karo_records::gm_questions::{self, Level, New, Status};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
+use super::{handed, reviewed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
-const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\ntype: Lane\n---\n\nWhy.\n";
+const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\ntype: Lane\nrule: none: the flow's own work\n---\n\nWhy.\n";
 
 // `files` written over `staging`'s tip as one filing's commit there, which it gives back.
 pub(super) fn filed(w: &World, files: &[(&str, &str)]) -> String {
@@ -51,14 +51,20 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
         format!("{SPEC}/tasks/closed/F900.T01.md"),
     );
     let was = t01_a_file(&w, OWN);
+    World::plan_reviewed(&w.tree, SPEC);
     assert!(!w.ticked_at(&was, "T01"));
     handed(&w.hand_in());
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
     let changed = w.changed(&tip);
-    for path in [WORK, &open, &closed] {
+    // git names a moved file by its new place
+    for path in [WORK, &closed] {
         assert!(changed.iter().any(|c| c == path), "{path}: {changed:?}");
     }
+    assert_eq!(
+        git(&w.root, &["ls-tree", "--name-only", &tip, "--", &open]),
+        ""
+    );
     assert!(!changed.contains(&lists), "{changed:?}");
     assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, "T02"));
     assert!(w.promote());
@@ -178,6 +184,7 @@ fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
         &w,
         &[(&format!("{SPEC}/tasks/F900.T01.md"), &late.unwrap())],
     );
+    World::plan_reviewed(&w.tree, SPEC);
     handed(&w.hand_in());
     assert!(w.promote());
     for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
@@ -190,20 +197,6 @@ fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
         let parts = "title: a slip\ndescription: a slip (folded into T01 late";
         assert!(own.contains(parts), "{own}");
     }
-}
-
-// The verdicts of `plan`'s blocks and of its T01 section, each at the digest of its text, as `make plan-verdict` records them.
-fn reviewed(plan: &str, verdict: &str) -> serde_json::Value {
-    let mut blocks = serde_json::Map::new();
-    for (key, text, _) in karo_os::plan_text::blocks(plan) {
-        let sha = karo_base::sha256::hex(text.as_bytes());
-        let entry = serde_json::json!({"verdict": verdict, "sha256": sha, "text": text, "reviewed": "2026-12-20"});
-        blocks.insert(key, entry);
-    }
-    let section = karo_os::plan_text::task_sections(plan)["T01"].clone();
-    let sha = karo_base::sha256::hex(section.as_bytes());
-    let task = serde_json::json!({"verdict": verdict, "section_sha256": sha, "section_text": section, "reviewed": "2026-12-20"});
-    serde_json::json!({"feature": "900-flow", "blocks": blocks, "tasks": {"T01": task}})
 }
 
 // T01's hand-in refused, `staging` still at `was`, until the process rule of `task` is judged, which it then is.
@@ -239,7 +232,7 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     let base = std::fs::read_to_string(w.root.join(refs)).unwrap();
     let was = w.tip(STAGING);
-    w.review_by_builder();
+    w.every_rule_judged();
     // ten code lines: a smaller change owes no Approach items (S1839), so its hand-in would not ask that T02 be named
     put(&w.tree, "notes/more.txt", &"the flow's work\n".repeat(10));
     // the work touches the naming file and carries the refs.json out of date
@@ -309,7 +302,7 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
 #[test]
 fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() {
     let w = World::new("flow-hand-in-conflict");
-    w.review_by_builder();
+    w.every_rule_judged();
     let (old, new) = ("rust/a/src/q/kept.rs", "rust/b/src/q/kept.rs");
     let rest: String = (0..20).fold(String::new(), |mut folded, n| {
         let _ = writeln!(folded, "// Line {n}.");
@@ -591,19 +584,23 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
     assert!(w.ticked_at(&tip, "T01"));
 }
 
-// T01's work is also the whole of a standalone task, named by its bare id: `ALSO=S5` ticks it in the hand-in's one commit, as
-// `ALSO=standalone:S5` does. It would catch the id read as a task of T01's own feature, whose tick is refused (503 T72 with S1383).
+// T01's work is also the whole of a standalone task, named by its bare id: `ALSO=S2` ticks it in the hand-in's one commit, as
+// `ALSO=standalone:S2` does. It would catch the id read as a task of T01's own feature, whose tick is refused (503 T72 with S1383).
 #[test]
 fn a_standalone_task_built_here_is_named_by_its_bare_id() {
-    const FILED: &str = "specs/open/standalone-tasks/S5.md";
-    for (tag, also) in [("bare", "S5"), ("keyed", "standalone:S5")] {
+    const FILED: &str = "specs/open/standalone-tasks/S2.md";
+    for (tag, also) in [("bare", "S2"), ("keyed", "standalone:S2")] {
         let w = World::new(&format!("flow-also-standalone-{tag}"));
-        let own = super::standalone::OWN.replace("id: S2", "id: S5");
+        let own = super::standalone::OWN;
         put(&w.root, FILED, &own);
         git(&w.root, &["add", "-A"]);
-        git(&w.root, &["commit", "-qm", "S5: filed"]);
+        git(&w.root, &["commit", "-qm", "S2: filed"]);
         git(&w.root, &["update-ref", STAGING, "HEAD"]);
         git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+        // its section is written where the work is done
+        let worked = format!("{own}\n### S2 (the flow's own task)\n\nThe same work answers it.\n");
+        put(&w.tree, FILED, &worked);
+        World::plan_reviewed(&w.tree, super::standalone::HOME);
         put(&w.tree, super::WORK, "the flow's work\n");
         let args = ["T01".to_owned(), super::FEATURE.to_owned()];
         let var = |name: &str| match name {
@@ -615,7 +612,7 @@ fn a_standalone_task_built_here_is_named_by_its_bare_id() {
         let tip = w.tip(STAGING);
         assert!(w.ticked_at(&tip, "T01"), "{tag}");
         let files = super::standalone::files(&w, &tip);
-        assert_eq!(files, ["specs/closed/standalone-tasks/S5.md"], "{tag}");
+        assert_eq!(files, ["specs/closed/standalone-tasks/S2.md"], "{tag}");
     }
 }
 
@@ -643,7 +640,7 @@ fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
         ("flow-count-first", format!("{host}{own}"), "T02", false),
     ] {
         let w = World::new(tag);
-        w.review_by_builder();
+        w.every_rule_judged();
         put(
             &w.tree,
             "docs/records/measurements/2026-12-25/count/results.md",

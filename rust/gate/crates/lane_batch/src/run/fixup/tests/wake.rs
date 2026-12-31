@@ -55,39 +55,6 @@ fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_sta
     assert!(karo_lane::lane_wake::take_unread(&d.common).is_empty());
 }
 
-// A red reply recorded while the fix-up owed beside its review is still waited for joins that one repair, with one wake.
-#[test]
-fn a_red_reply_joins_the_early_fix_up_still_waited_for_with_one_wake_and_no_other() {
-    let t = no_repo("lane-reply-after");
-    let l = lane(t.path());
-    let r = entry(t.path(), &["lib lint", "lib/a.txt cover-run"]);
-    let asked = |early: bool| Batch {
-        id: ID.to_owned(),
-        changes: Vec::new(),
-        lines: vec![json!({"event": KIND, "batch": ID, "repair": r, "base": "b0", "early": early})],
-        state: BatchState::Fixing,
-    };
-    let reply = strings(&["review f1 scope"]);
-    // a fix-up the attempt's end asked, and a reply with no finding open: nothing
-    assert_eq!(reply_after(&l, &asked(false), &reply), Ok(()));
-    assert_eq!(reply_after(&l, &asked(true), &[]), Ok(()));
-    assert!(of(t.path(), "owed").is_empty());
-    // said once, though every poll asks
-    assert_eq!(reply_after(&l, &asked(true), &reply), Ok(()));
-    assert_eq!(reply_after(&l, &asked(true), &reply), Ok(()));
-    let wakes = of(t.path(), "owed");
-    assert_eq!(wakes.len(), 1);
-    assert_eq!(wakes[0]["appended"], json!(reply));
-    let said = wakes[0]["line"].as_str().unwrap();
-    let how = "its tier review's reply recorded red";
-    assert!(said.contains(how), "{said}");
-    let units = units_of(&entry_of(&l, &r));
-    assert_eq!(
-        units,
-        ["lib lint", "lib/a.txt cover-run", "review f1 scope"]
-    );
-}
-
 // A wake for reds appended before the runner's builder starts is held for its one brief; once it started, the wake rides its line.
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {

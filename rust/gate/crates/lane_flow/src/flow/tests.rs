@@ -134,6 +134,9 @@ const TASKS: [&str; 2] = [
     "T02 [kind: mechanism/tooling] the flow's second task",
 ];
 
+// The process rule each task's file names, as a filing asks it: work that has none.
+pub(super) const RULE: &str = "none: the flow's own work";
+
 // The feature's `tasks.md`, which holds no task: each is a file of its own.
 const TASKS_MD: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\n";
 
@@ -229,27 +232,40 @@ impl World {
         }
     }
 
-    // Review-tier `builder`: a task's tick asks its plan review.
-    pub fn review_by_builder(&self) {
+    // Every task's rule is judged.
+    pub fn every_rule_judged(&self) {
         let by = karo_lane::tiers::By {
-            why: "the flow test asks the plan review",
+            why: "the flow test asks every rule's judgment",
             who: "t",
             utc: "2026-12-14T00:00:00Z",
         };
         let clone = karo_lane_facts::knobs::clone_of(&self.common);
-        let set = |knob, to| karo_lane::tiers::set(&clone, knob, to, by).unwrap();
-        set(karo_lane_facts::knobs::REVIEW_TIER, "builder");
         // the lot takes every task, whatever a flow numbers its own
-        set(karo_lane_facts::knobs::RULE_JUDGED_ONE_IN, "1");
+        karo_lane::tiers::set(&clone, karo_lane_facts::knobs::RULE_JUDGED_ONE_IN, "1", by).unwrap();
     }
 
-    // The verdict of `rule-check` on `task`, whose section in the feature at `spec` holds no answer and whose file names no rule.
+    // The verdict of `rule-check` on `task`, whose section in the feature at `spec` holds no answer and whose file names [`RULE`].
     pub fn rule_judged(&self, spec: &str, task: &str) {
         use karo_records::features::review_record::{store, value, RULES, RULE_CHECK};
         let dir = self.tree.join(spec);
         let was = value(&dir).unwrap_or_default();
         let mut now = was.clone();
-        now[RULES][task] = serde_json::json!({"answers_sha256": karo_base::sha256::hex(b"\n"), "declared": RULE_CHECK, "verdict": "CLEAR", "reviewed": "2026-12-28"});
+        now[RULES][task] = serde_json::json!({"answers_sha256": no_answers(), "declared": RULE_CHECK, "verdict": "CLEAR", "reviewed": "2026-12-28"});
+        store(&dir, &was, &now).unwrap();
+    }
+
+    // The plan of the feature at `spec` reviewed CLEAR as the tree `tree` holds it, beside what its record held.
+    pub fn plan_reviewed(tree: &Path, spec: &str) {
+        use karo_records::features::review_record::{store, value};
+        let dir = tree.join(spec);
+        let was = value(&dir).unwrap_or_default();
+        let mut now = was.clone();
+        let clear = reviewed(&karo_gate_core::ci::fixtures::whole_plan(&dir), "CLEAR");
+        for of in ["blocks", "tasks"] {
+            for (key, verdict) in clear[of].as_object().unwrap() {
+                now[of][key] = verdict.clone();
+            }
+        }
         store(&dir, &was, &now).unwrap();
     }
 
@@ -531,4 +547,38 @@ const GATES: &[&str] = &[
 // A hand-in that ended with its commit: exit 0.
 fn handed(said: &Reply) {
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+}
+
+// The digest a verdict on a process rule holds where the task names [`RULE`] and its section answers nothing.
+fn no_answers() -> String {
+    karo_base::sha256::hex(format!("{RULE}\n").as_bytes())
+}
+
+// The verdicts of `plan`'s blocks and of its tasks' sections, each at the digest of its text, as `make plan-verdict` records them.
+fn reviewed(plan: &str, verdict: &str) -> serde_json::Value {
+    let mut blocks = serde_json::Map::new();
+    for (key, text, _) in karo_os::plan_text::blocks(plan) {
+        let sha = karo_base::sha256::hex(text.as_bytes());
+        let entry = serde_json::json!({"verdict": verdict, "sha256": sha, "text": text, "reviewed": "2026-12-20"});
+        blocks.insert(key, entry);
+    }
+    let mut tasks = serde_json::Map::new();
+    for (task, section) in karo_os::plan_text::task_sections(plan) {
+        let sha = karo_base::sha256::hex(section.as_bytes());
+        let entry = serde_json::json!({"verdict": verdict, "section_sha256": sha, "section_text": section, "reviewed": "2026-12-20"});
+        tasks.insert(task, entry);
+    }
+    serde_json::json!({"feature": "900-flow", "blocks": blocks, "tasks": tasks})
+}
+
+// The files of the open `tasks` of the feature at `spec` in the tree `root`, each naming [`RULE`].
+fn ruled(root: &Path, spec: &str, tasks: &[&str]) {
+    for task in tasks {
+        let id = task.split(' ').next().unwrap();
+        let file = root.join(karo_gate_core::ci::fixtures::task_file(spec, id));
+        let text = std::fs::read_to_string(&file).unwrap();
+        let named = text.replacen("\nkind: ", &format!("\nrule: {RULE}\nkind: "), 1);
+        assert_ne!(named, text, "{text}");
+        std::fs::write(&file, named).unwrap();
+    }
 }

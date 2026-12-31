@@ -122,26 +122,6 @@ pre "make -C $C watchdog"
 pre "make -C $C watchdog-stop REASON=\"rightly idle now\""
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT"; }
 flock -u 9; exec 9>&-
-# --- 477 T216: a session's tier-cycle for a batch whose runner-started tier-cycle runs, or whose reply is recorded, is refused
-# Asserts ONE_AGENT_PER_JOB.one_tier_cycle_a_batch.
-agent() {  # agent <prompt> -> sets RC and OUT
-  OUT=$(jq -nc --arg p "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Agent", cwd: $d, tool_input: {subagent_type: "tier-cycle", prompt: $p}}' | "$HOOK" pretool 2>&1)
-  RC=$?
-}
-TC="MODE review: TREE=$C BATCH=461-1 BUNDLE=$CM/karo-lane/reviews/461-1.md"
-printf '{"event": "owed", "batch": "461-1", "review": "%s", "moved": true, "pid": 13, "agent_log": "%s"}\n' "$CM/karo-lane/reviews/461-1.md" "$CM/karo-lane/agents/461-1.log" >> "$CM/karo-lane/lane.jsonl"
-mkdir -p "$P/13"; printf '13 (claude) S 1 2 3' > "$P/13/stat"; printf 'KARO_LANE_AGENT=461-1\0' > "$P/13/environ"
-agent "$TC"
-[ "$RC" -eq 2 ] && grep -qF "batch 461-1's tier review is already dispatched: the lane's runner started its tier-cycle (pid 13" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle beside the runner's running one is not refused, got rc=$RC: $OUT"; }
-agent "$TC"$'\nTIER_CYCLE_OK: x'
-[ "$RC" -eq 2 ] && grep -qF 'TIER_CYCLE_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare TIER_CYCLE_OK passes, got rc=$RC: $OUT"; }
-rm -r "$P/13"
-agent "$TC"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle after the runner's ended with no reply is refused, got rc=$RC: $OUT"; }
-printf '{"event": "reviewed", "batch": "461-1"}\n' > "$CM/karo-lane/findings.jsonl"
-agent "$TC"
-[ "$RC" -eq 2 ] && grep -qF "batch 461-1's tier review reply is already recorded" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle over a recorded reply is not refused, got rc=$RC: $OUT"; }
-rm "$CM/karo-lane/findings.jsonl"
 printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/karo-lane/lane.jsonl"
 expect_allow 'the batch landed'
 # --- 477 T295: a session's spec-cycle (or spec-amend) on a feature whose spec-cycle still runs is refused, naming it (483 on

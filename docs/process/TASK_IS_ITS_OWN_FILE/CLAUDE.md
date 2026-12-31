@@ -21,7 +21,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   with an unknown one, is malformed. A finished task owes none.
 - `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
   lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A
-  `FOLD_INTO=` note and a tier review's finding are not asked.
+  `FOLD_INTO=` note is not asked.
 - `need_asked`: a filing whose types name Speed-up and not Map says whether what it makes faster is needed at all, and until when:
   `NEEDED="<what goes wrong if it is never run again>; until <what ends its need>"`, or `; for good`. Where nothing goes wrong it is refused: file the removal.
   Where the need ends soon, file the removal for then. A program's own filing is not asked.
@@ -33,7 +33,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   `TOKENS=no:"<why>"`. A place at the compiler and a guard's escape, named so, are no such tokens. A program's filing is not asked: one
   that takes a step off the builders carries the type.
 - `subject_asked`: a filing whose types are Speed-up, Token-efficiency or Move alone, which say what is done and not on what, is refused until it names what
-  the work is on too. Measurement alone stands. A tier review's finding is not asked.
+  the work is on too. Measurement alone stands.
 - `labels_looked_at`: how rightly new tasks are typed is looked at from time to time. Once `filing-look-every` (1,000, a GUESS) tasks are
   filed since the last look, promotion's runner files the next as a task. Its builder types `filing-look-sample` (100, a GUESS) of them
   again by `make filing-labels`, which shows no label until it has, rules on each difference, and changes what a filing is asked, or
@@ -41,7 +41,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
   `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
   `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
-  nothing, and is refused where it names code to land: file it as its code change. A tier review's finding is `docs` where every file it
+  nothing, and is refused where it names code to land: file it as its code change. A program's filing is `docs` where every file it
   names is a document. A `FOLD_INTO=` note is not asked.
 - `long_docs_apart`: a task any part of which needs a compiler is one task, unless the part that needs none would take `docs-apart-min`
   minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.

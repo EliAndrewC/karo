@@ -138,3 +138,9 @@
 - **Rejected**: setting the tip in `looks-small.json` back: a hand edit of the lane's state that reads two days of commits over.
 - **Rejected**: rows written by hand: `keep_landed` decides what is owed a look, and a hand's row would skip that.
 - **Reopens**: a second change of `closed_by` that leaves landed changes unjudged, which would ask that the pass itself read them again.
+
+## A hand-in past review-tier `builder` is no longer let by unasked (2026-12-31, F534.T02, `cited_rules_asked`)
+
+- **Weighed**: the exception kept, or taken out. **The cause**: the review of a whole batch is taken out with its setting, so no hand-in stands past `builder`.
+- **Taken**: out: the question is asked at every hand-in but a build half's and a procedure task's, as it has been at `builder`.
+- **Reopens**: a builder asked who owes no plan section.

@@ -159,8 +159,8 @@ pub(super) fn heading_ids(heading: &str) -> Vec<String> {
 }
 
 // The sections that may move: every section whose tasks are all ticked, its verdict unasked. THE TICK IS THE GATE, as it is for the task's
-// line, which moves to tasks-done.md unasked: at review-tier `builder` a tick is refused an unreviewed section, and past it a builder asks
-// no plan review, so a verdict asked here would keep every finished section in plan.md, for each plan-section, decide, plan-delta and
+// line, which moves to tasks-done.md unasked: a tick is refused an unreviewed section, and a verdict
+// asked again here would keep every finished section in plan.md, for each plan-section, decide, plan-delta and
 // review bundle to read.
 //
 // Found in the plan's own files, where [`take`] looks for them: in the whole plan the last of them is followed by the open tasks' files, and

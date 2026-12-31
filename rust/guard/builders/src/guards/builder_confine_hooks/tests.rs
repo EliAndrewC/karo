@@ -469,7 +469,7 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let w = world("plan", &["T06"], "");
     let plan = w.tree.join("specs/open/features/470-x/plan.md");
     put(&plan, "# Plan\n\n### T06 (why)\n\nthe section\n");
-    let read = json!({"file_path": plan, "offset": 10, "limit": 40});
+    let read = json!({"file_path": plan});
     let said = w.ask("a1", "Read", &read, &w.tree);
     let text = refusal(&said).expect("refused");
     assert!(text.contains("make plan-section T=T06 F=470"), "{text}");
@@ -572,12 +572,8 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
 
 // Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
-fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit() {
+fn a_read_with_a_limit_passes_before_its_section_s_edit() {
     let w = world("plan-tier", &["T06"], "");
-    karo_os::testkit::knobs::write(
-        &w.clone,
-        &json!({"review-tier": {"state": "builder"}}).to_string(),
-    );
     let plan = w.tree.join("specs/open/features/470-x/plan.md");
     put(&plan, "# Plan\n\n### T06 (why)\n");
     let part = json!({"file_path": plan, "offset": 1, "limit": 20});

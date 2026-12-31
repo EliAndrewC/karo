@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->"
     },
     {
-      "file": ".claude/agents/tier-cycle.md",
-      "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->"
-    },
-    {
       "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->"
     },
@@ -160,7 +156,6 @@
   ],
   "named_by": [
     ".claude/agents/spec-cycle.md",
-    ".claude/agents/tier-cycle.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-61.md",
@@ -725,10 +720,6 @@
   "rules": [
     {
       "file": ".claude/agents/spec-cycle.md",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
-    },
-    {
-      "file": ".claude/agents/tier-cycle.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
     },
     {

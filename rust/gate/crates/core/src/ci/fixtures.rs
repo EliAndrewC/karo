@@ -197,6 +197,37 @@ pub fn task_text(dir: &Path, home: &str, id: &str, text: &str) {
     put(dir, &rel, &format!("{held}\n{text}"));
 }
 
+// The tasks `ids` of the feature whose directory is `home`, and each block and task section its plan holds, reviewed CLEAR as `make
+// plan-verdict` records it, outside git: a world whose test is not of the plan gate meets no refusal of it. A feature with no plan.md is
+// given one that decides nothing, not committed; the standalone tasks have none.
+//
+// # Panics
+//
+// Where a file or the record cannot be written.
+pub fn plan_clear(dir: &Path, home: &str, ids: &[&str]) {
+    use serde_json::json;
+    let d = dir.join(home);
+    if !d.join("plan.md").is_file() && !karo_records::features::lookup::is_home_dir(&d) {
+        put(&d, "plan.md", "# Plan\n");
+    }
+    let plan = whole_plan(&d);
+    let mut now = json!({"tasks": {}, "blocks": {}});
+    for id in ids {
+        now["tasks"][*id] = json!({"verdict": "CLEAR", "reviewed": "2026-12-13"});
+    }
+    for (key, text, _) in karo_os::plan_text::blocks(&plan) {
+        let sha = karo_base::sha256::hex(text.as_bytes());
+        now["blocks"][key] =
+            json!({"verdict": "CLEAR", "sha256": sha, "text": text, "reviewed": "2026-12-13"});
+    }
+    for (task, text) in karo_os::plan_text::task_sections(&plan) {
+        let sha = karo_base::sha256::hex(text.as_bytes());
+        now["tasks"][task] = json!({"verdict": "CLEAR", "section_sha256": sha, "section_text": text, "reviewed": "2026-12-13"});
+    }
+    let was = karo_records::features::review_record::value(&d).unwrap_or_default();
+    karo_records::features::review_record::store(&d, &was, &now).unwrap();
+}
+
 // The path of the open task `id` of the feature whose directory is `home`.
 #[must_use]
 pub fn task_file(home: &str, id: &str) -> String {

@@ -75,16 +75,10 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
 }
 
 pub(super) fn repo() -> karo_os::tempdir::TempDir {
-    repo_at("builder")
-}
-
-// A repository whose clone record sets the review tier to `tier`; `repo()` is the builder's.
-pub(super) fn repo_at(tier: &str) -> karo_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     // every rule judged, whatever a test's tasks are numbered
-    let record =
-        serde_json::json!({"review-tier": {"state": tier}, "rule-judged-one-in": {"state": "1"}});
+    let record = serde_json::json!({"rule-judged-one-in": {"state": "1"}});
     karo_os::testkit::knobs::write(&root, &record.to_string());
     root
 }
@@ -137,7 +131,6 @@ mod questions;
 mod shared;
 mod show;
 mod stub;
-mod tier;
 mod withdrawn;
 
 #[test]

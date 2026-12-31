@@ -493,19 +493,20 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     );
 }
 
-// What a trigger owes a task is asked at every review tier, though its section is not.
+// What a trigger owes a task is asked beside its section.
 // Asserts TASK_APPROACH_ANSWERED.trigger_answered.
 #[test]
-fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
-    let dir = held_repo("owed-past-tier");
+fn a_part_a_trigger_owes_holds_the_tick() {
+    let dir = held_repo("owed-part");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let tasks = "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n";
     task_files(&root.join("specs/open/features/9001-x"), tasks);
-    plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
+    let own = "# plan\n\n### T05 the task\n\n### T05 Approach (checklist part A)\n\n1. **one** answered\n";
+    plan_files(&d, own);
+    karo_gate_core::ci::fixtures::plan_clear(&root, "specs/open/features/9001-x", &["T05"]);
     let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
     put(&root, "docs/process/approach-checklist.md", list);
-    crate::tests::at_tier(&root, "develop-to-main");
     let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section| {
         let ids = words(&["T05"]);
@@ -526,8 +527,9 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
         "{}",
         ticked.stderr
     );
-    let answered = "# plan\n\n### T05 part B (2026-10-17T21:45Z)\n\n1. the law\n";
-    plan_files(&root.join("specs/open/features/9001-x"), answered);
+    let answered = format!("{own}\n### T05 part B (2026-10-17T21:45Z)\n\n1. the law\n");
+    plan_files(&d, answered);
+    karo_gate_core::ci::fixtures::plan_clear(&root, "specs/open/features/9001-x", &["T05"]);
     assert_eq!(asked(Section::Owed), "");
 }
 
@@ -578,9 +580,8 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
 
 // Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
-fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_gate_and_at_builder_is_refused(
-) {
-    let dir = held_repo("review-tier");
+fn a_task_with_no_plan_section_is_refused_by_the_plan_gate() {
+    let dir = held_repo("no-section");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     // T05 has no plan section at all, and no review
@@ -597,10 +598,6 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
             .refusal
     };
     assert!(asked().contains("plan decisions have no current CLEAR review"));
-    crate::tests::at_tier(&root, "develop-to-main");
-    let got = asked();
-    let asks = got.contains("CLEAR review") || got.contains("Approach");
-    assert!(!asks, "{got}");
 }
 
 // While the tiers are live (`staging` stands) a hand `make tick` in a tree with `main` checked out is refused, naming the filing
@@ -612,8 +609,6 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let dir = held_repo("tick-on-main");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    let switches = serde_json::json!({"review-tier": {"state": "builder"}});
-    karo_os::testkit::knobs::write(&root, &switches.to_string());
     git(&root, &["branch", "staging"]);
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -651,7 +646,6 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
 }
 
 mod at_filing;
-mod briefed_tier;
 mod fix_ticked;
 mod fix_worked;
 mod late;

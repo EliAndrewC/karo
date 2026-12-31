@@ -45,7 +45,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `cited_rules_asked`: a builder whose change alters the body of a function, of Rust or shell, that cites a rule its task does not name says, in one line of its
   section, whether the change makes that rule untrue: `**Cited rules.** none`, or the rule and what was put right. Tests, moves, renames and formatting
   are no change, and a new function is left out. `make decide` prints the rules with their sentences, by name alone past five; `make
-  builder-checks` tells it again; the hand-in refuses it unanswered, but not a build half's, one past the builder's review tier or a procedure task's. No agent is started and no review reads the answer. A trial: once
+  builder-checks` tells it again; the hand-in refuses it unanswered, but not a build half's or a procedure task's. No agent is started and no review reads the answer. A trial: once
   forty others than S3197 have answered and none named a rule, it is asked no more (`make cited-rules`).
 - `first_tasks_say_what_changed`: under them, the first twenty tasks say which answers changed what was done, by number, or `none`.
   `make decide` asks for the line until twenty have it.

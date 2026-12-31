@@ -69,7 +69,7 @@ impl<'a> Make<'a> {
     fn answer(mut self) -> Option<Output> {
         let target = self.cmd.get_args().nth(1).unwrap().to_string_lossy();
         let ran = match &*target {
-            "done" if self.here("stream-red") && !self.holds("fixed.txt") => return None,
+            "land" if self.streamed() => return None,
             "carry" => self.carry(),
             "land" => self.land(),
             "done" => self.done(),
@@ -87,6 +87,13 @@ impl<'a> Make<'a> {
             stdout: self.out.into_bytes(),
             stderr: self.err.into_bytes(),
         })
+    }
+
+    // Whether the gate is one read as it runs (`stream.rs`): a landing past its first pass, red till the fix-up has added its file.
+    fn streamed(&self) -> bool {
+        self.here("stream-red")
+            && !self.holds("fixed.txt")
+            && self.env("KARO_LAND_FIRST_PASS").is_empty()
     }
 
     // The value of the command's word `<key>=`, empty where it has none.

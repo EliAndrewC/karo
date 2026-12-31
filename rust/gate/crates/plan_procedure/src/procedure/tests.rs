@@ -58,13 +58,11 @@ pub(super) fn ended(code: i32, out: &str, err: &str) -> Output {
     }
 }
 
-// A repository at review tier `builder`, where a tick asks the plan review a close-out's row stands for.
+// A repository, where a tick asks the plan review a close-out's row stands for.
 pub(super) fn repo() -> karo_os::tempdir::TempDir {
     karo_os::log::quiet();
     let root = karo_os::tempdir::TempDir::new("plan-procedure-repo");
     git(&root, &["init", "-q", "-b", "main"]);
-    let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    karo_os::testkit::knobs::write(&root, &record.to_string());
     root
 }
 

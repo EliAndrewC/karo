@@ -43,17 +43,12 @@ pub fn held(common: &Path) -> String {
 
 // The keys of the lane rule's two holds that leave the work waiting on this session: a review dispatch it owes, and a stall.
 #[must_use]
-pub fn owed(line: &str) -> String {
-    format!("owed {line}")
-}
-#[must_use]
 pub fn stalled(since: &str) -> String {
     format!("stalled {since}")
 }
 
-// Whether `why` passes the hold over `key`: an owed dispatch or a stall passes only for a stop the GM asked for or the soft cap's
+// Whether `why` passes the hold over `key`: a stall passes only for a stop the GM asked for or the soft cap's
 // set-down.
-// PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop
 // PROCESS: COORDINATOR_KEPT_AWAKE.lane_wait_running
 #[must_use]
 pub fn excuses(key: &str, why: &str) -> bool {
@@ -65,14 +60,12 @@ pub fn excuses(key: &str, why: &str) -> bool {
         "set down",
         "setting down",
     ];
-    !(key.starts_with("owed ") || key.starts_with("stalled "))
-        || why.contains("GM")
-        || words.iter().any(|w| low.contains(w))
+    !key.starts_with("stalled ") || why.contains("GM") || words.iter().any(|w| low.contains(w))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{excuses, file, given, held, hold, owed, stalled};
+    use super::{excuses, file, given, held, hold, stalled};
 
     // Would catch a pass taken for another hold than the one it was given to.
     // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
@@ -91,16 +84,14 @@ mod tests {
         assert_eq!((given(&d, "owed", "j"), given(&d, "x", "k")), (None, None));
     }
 
-    // Would catch an owed dispatch or a stall passed on a claim that the runners will wake the session.
-    // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
+    // Would catch a stall passed on a claim that the runners will wake the session.
     // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
     #[test]
-    fn an_owed_dispatch_and_a_stall_pass_on_two_grounds_alone() {
-        for key in [owed("a line"), stalled("1")] {
-            assert!(!excuses(&key, "the runners will wake me"));
-            assert!(excuses(&key, "the GM asked to stop"));
-            assert!(excuses(&key, "the Soft Cap was met"));
-        }
+    fn a_stall_passes_on_two_grounds_alone() {
+        let key = stalled("1");
+        assert!(!excuses(&key, "the runners will wake me"));
+        assert!(excuses(&key, "the GM asked to stop"));
+        assert!(excuses(&key, "the Soft Cap was met"));
         assert!(excuses("batch 1 is open", "the runners will wake me"));
     }
 }

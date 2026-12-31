@@ -7,7 +7,7 @@ use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::record::Stop;
-use super::super::super::tests::{repo_at, run};
+use super::super::super::tests::{repo, run};
 use super::super::tests::{put, row, world, LINE};
 use super::{later, mended, owed, prompt, shapes_process, standing, Read};
 use karo_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
@@ -105,17 +105,6 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
     ] {
         assert_eq!(shapes_process(path), shapes, "{path}");
     }
-}
-
-// Would catch the rule asked of a builder at a tier where no builder asks for a review.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
-#[test]
-fn past_the_builder_s_tier_nothing_is_asked() {
-    let root = repo_at("develop-to-main");
-    let dir = root.join("specs/open/features/999-x");
-    task_files(&dir, format!("# Tasks\n\n{LINE}"));
-    plan_files(&dir, SMALL);
-    assert_eq!(is_owed(&dir, SMALL, &[]), None);
 }
 
 fn verdict(dir: &Path, ruling: &str) -> Value {
@@ -458,7 +447,7 @@ fn a_task_with_a_plan_review_owes_its_rule_a_verdict_of_its_own() {
 #[test]
 fn one_change_in_five_is_judged_and_the_others_owe_their_answers() {
     let lot = |dir: &Path, n: &str| {
-        let set = json!({"review-tier": {"state": "builder"}, "rule-judged-one-in": {"state": n}});
+        let set = json!({"rule-judged-one-in": {"state": n}});
         karo_os::testkit::knobs::write(&dir.join("../../../.."), &set.to_string());
     };
     let owes = |task: &str, n: &str| {

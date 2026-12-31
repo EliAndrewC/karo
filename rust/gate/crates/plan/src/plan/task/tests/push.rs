@@ -1,4 +1,4 @@
-// THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its own section alone, so a
+// THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Each builder's review clears its own section alone, so a
 // busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and a push that asked every ticked task's
 // section and every block outside a task's section would be refused though each landing task's own section is CLEAR. The tick is scoped the
 // same way.

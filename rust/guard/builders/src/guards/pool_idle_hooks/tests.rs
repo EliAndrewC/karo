@@ -317,148 +317,11 @@ fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_a
     karo_text::env::unset("POOL_IDLE_ROOT");
 }
 
-// A lane whose open batch 464-1 awaits its tier review (its `owed` line naming `bundle`), a `make lane-wait` of the clone running.
-fn owed_world(tag: &str, bundle: &str) -> (TempDir, PathBuf, PathBuf) {
-    let (dir, clone, proc) = lane_world(tag);
-    let batch = json!({"event": "batch", "batch": "464-1", "changes": ["abcdef1"]});
-    let owed = json!({"event": "owed", "batch": "464-1", "line": format!("lane: batch 464-1 waits - its tier review is owed: dispatch ONE `spec-fidelity` agent, its prompt `MODE 4, batched: read {bundle} and reply as it says`"), "review": bundle});
-    put(
-        &clone.join(".git/karo-lane/lane.jsonl"),
-        &format!("{batch}\n{owed}\n"),
-    );
-    process(&proc, "12", "/x/karo-gate\0lane\0wait\0", &clone);
-    (dir, clone, proc)
-}
-
 // The Stop's input with `message` and a transcript at `transcript`.
 fn stop_in(message: &str, transcript: &Path) -> Value {
     let mut s = stop(message);
     s["transcript_path"] = json!(transcript);
     s
-}
-
-// While the lane's open batch awaits a tier review or fix-up check that this session has not dispatched, its Stop is held, naming
-// the dispatch, whether or not a lane-wait runs. `make stop-pass` passes it only with a reason that names a stop the GM asked
-// for or the soft cap's set-down.
-// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
-#[test]
-fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or_the_soft_cap() {
-    let bundle = "/c/.git/karo-lane/reviews/464-1.md";
-    let (dir, clone, proc) = owed_world("owed", bundle);
-    let transcript = dir.join("t.jsonl");
-    put(
-        &transcript,
-        "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
-    );
-    let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
-    assert!(matches!(&said, Lane::Owed(line) if line.contains(bundle)));
-    // The whole hook blocks the stop on it.
-    karo_text::env::set("POOL_IDLE_ROOT", &clone);
-    karo_text::env::set("POOL_IDLE_PROC", &proc);
-    let mut event = Event {
-        name: "Stop".to_owned(),
-        input: stop_in("Waiting.", &transcript),
-    };
-    let out = run(&mut event, &[GUARD]).stdout;
-    karo_text::env::unset("POOL_IDLE_PROC");
-    karo_text::env::unset("POOL_IDLE_ROOT");
-    assert!(
-        out.contains("\"decision\":\"block\"") && out.contains("a tier review dispatch is owed")
-    );
-    let block = lane_refusal(&said).unwrap();
-    let head = "pool-idle: a tier review dispatch is owed on the lane";
-    assert!(block.starts_with(head), "{block}");
-    assert!(block.contains("MODE 4, batched: read"), "{block}");
-    // a stop the GM asked for passes it, and no other ground (`stop_pass::excuses`)
-    passed(&clone, "the GM asked to stop for tonight");
-    let again = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
-    assert_eq!(again, Lane::Quiet);
-    std::fs::remove_file(karo_lane::stop_pass::file(&clone.join(".git"))).unwrap();
-    // dispatched in this session: quiet
-    let call = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "spec-fidelity", "prompt": format!("MODE 4, batched: read {bundle} and reply as it says")}}]}});
-    put(&transcript, &format!("{call}\n"));
-    assert_eq!(
-        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
-        Lane::Quiet
-    );
-}
-
-// The reply recorded (`reviewed`; a fix-up check's `fixed` or `voided` under its commit) owes no dispatch; a fix-up check's owed line
-// still owed holds as the review's does.
-// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
-#[test]
-fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
-    let bundle = "/c/.git/karo-lane/reviews/464-1-check.md";
-    let (_dir, clone, proc) = owed_world("check", bundle);
-    let findings = clone.join(".git/karo-lane/findings.jsonl");
-    put(
-        &findings,
-        "{\"event\": \"reviewed\", \"batch\": \"464-1\"}\n",
-    );
-    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    let lane = clone.join(".git/karo-lane/lane.jsonl");
-    let mut text = std::fs::read_to_string(&lane).unwrap();
-    let check = json!({"event": "owed", "batch": "464-1", "line": "its fix-up c0ffee is owed its check", "review": bundle, "fixup": "c0ffee"});
-    text.push_str(&check.to_string());
-    text.push('\n');
-    put(&lane, &text);
-    assert!(matches!(
-        judge_lane(&stop("done"), Some(&clone), &proc),
-        Lane::Owed(_)
-    ));
-    let fixed = "{\"event\": \"fixed\", \"batch\": \"464-1\", \"commit\": \"c0ffee\"}\n";
-    put(
-        &findings,
-        &format!("{{\"event\": \"reviewed\", \"batch\": \"464-1\"}}\n{fixed}"),
-    );
-    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-}
-
-// A dispatch that this session's transcript does not hold - made before a resume, by another session, or by an agent the session
-// dispatched - is read from the lasting mark that every session's event log carries: an Agent call's launch line (`PostToolUse`)
-// whose `bundle` names the owed bundle, at or after the owed line. A call refused before launch (its `PreToolUse` alone), another
-// bundle, or one made before the owed line does not count.
-// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
-#[test]
-fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
-    let bundle = "/c/.git/karo-lane/reviews/464-1-fixup.md";
-    let (dir, clone, proc) = owed_world("logged", bundle);
-    let lane = clone.join(".git/karo-lane/lane.jsonl");
-    let text = std::fs::read_to_string(&lane).unwrap().replace(
-        "\"event\":\"owed\"",
-        "\"utc\":\"2026-11-30T02:06:53Z\",\"event\":\"owed\"",
-    );
-    put(&lane, &text);
-    let transcript = dir.join("t.jsonl");
-    put(&transcript, "");
-    let events = karo_text::layout::log_path(&clone, "464-x");
-    let row = |t: &str, ev: &str, b: &str| {
-        json!({"t": t, "sid": "other", "ev": ev, "tool": "Agent", "agent": "spec-fidelity", "bundle": b, "by": "a84"}).to_string()
-    };
-    let held = [
-        row("2026-11-30T02:07:00.000Z", "PreToolUse", bundle),
-        row(
-            "2026-11-30T02:07:00.000Z",
-            "PostToolUse",
-            "/c/.git/karo-lane/reviews/464-2.md",
-        ),
-        row("2026-11-30T01:00:00.000Z", "PostToolUse", bundle),
-    ];
-    put(&events, &format!("{}\n", held.join("\n")));
-    assert!(matches!(
-        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
-        Lane::Owed(_)
-    ));
-    let made = row(
-        "2026-11-30T02:07:01.000Z",
-        "PostToolUse",
-        ".git/karo-lane/reviews/464-1-fixup.md",
-    );
-    put(&events, &format!("{}\n{made}\n", held.join("\n")));
-    assert_eq!(
-        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
-        Lane::Quiet
-    );
 }
 
 // A clone whose `origin/main` and `develop` last moved at `date` (their commits and reflog entries; `None` is now), `develop` one
@@ -615,12 +478,11 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
 }
 
 // A session that the lane's runner started (its environment marker set) is not the coordinator: the Stop that would hold the
-// coordinator over the owed dispatch passes it, as it passes a subagent.
+// coordinator over a stalled lane passes it, as it passes a subagent.
 // Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_never_held() {
-    let bundle = "/c/.git/karo-lane/reviews/468-1.md";
-    let (dir, clone, proc) = owed_world("runner-agent", bundle);
+    let (dir, clone, proc) = stalled_world("runner-agent", Some("2026-11-30T12:26:00Z"));
     let transcript = dir.join("t.jsonl");
     put(
         &transcript,

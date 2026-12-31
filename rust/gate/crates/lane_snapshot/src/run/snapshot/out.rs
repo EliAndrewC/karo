@@ -17,7 +17,7 @@
 //   `staging` it is the filing, which no other commit of the chain holds. A merge that brings a held change leaves with it.
 // - The batch's own commits are never read as built on. Its fix-up is taken hunk by hunk where its pick stops
 //   (`red::hunks::carry_leaving`), and at once, never picked whole, where it touches what a held change made; those paths are left
-//   out. One that cannot be taken is dropped and its review voided. A revert of an earlier ejection, which only a batch of an older
+//   out. One that cannot be taken is dropped. A revert of an earlier ejection, which only a batch of an older
 //   log has, is picked like any commit; where its pick stops, it is passed by if its change left with the held ones, else made
 //   again by `git revert`.
 //
@@ -51,7 +51,7 @@ pub(in crate::run) use crate::run::snapshot_base::{held_all, origin_of, HELD_OUT
 use step::{Desc, Do, Link, Outcome, Stopped};
 
 // What a hold-out came to: the changes built on the held ones, in chain order, and whether the batch's fix-up could not be taken
-// again even hunk by hunk (`dropped`: the run records it and voids its review).
+// again even hunk by hunk (`dropped`: the run records it).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct HeldOut {
     pub built_on: Vec<String>,

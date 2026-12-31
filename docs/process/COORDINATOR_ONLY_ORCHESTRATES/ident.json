@@ -16,7 +16,6 @@
     {"tests": "tests/hooks/test-wake-calls-hooks.sh", "why": "the notices and the log of the same guard, TOOL_CALLS_BATCHED's and GM_MESSAGE_ACKNOWLEDGED's; hunt_handed_over is asserted on its own case"},
     {"tests": "rust/gate/crates/lane_watch/src/turns/tests.rs", "why": "the count of turns, STATUS_LINE_SAYS_EACH_ONCE.busy_day_said; busy_day_filed is asserted on its own test"},
     {"tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs", "why": "the other settings of the record and how it is read, plumbing no card rule states; long_calls_leave_turn is asserted on the foreground cap's own test"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs::the_entry_answers_a_refused_filing_as_it_stands", "why": "plumbing: the command's entry passes the task crate's refusal on"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/archive_stop.rs", "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"},
     {"tests": "rust/guard/shared/lane_facts/src/agent/tests.rs", "why": "whether a lane agent lives and a session is the runner's or another's child, COORDINATOR_KEPT_AWAKE's ground; it cites the card for the runner-started session, no rule asserted"},
     {"tests": "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs::the_helper_panics_where_no_refusal_came", "why": "a seam: the test helper's own failure"},

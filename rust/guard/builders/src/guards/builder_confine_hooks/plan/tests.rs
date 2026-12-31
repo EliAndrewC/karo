@@ -25,14 +25,11 @@ fn a_plan_file_is_plan_md_plan_done_md_or_one_under_archive_plan_done() {
 
 // Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
-fn the_read_tool_reads_a_plan_file_whole_or_in_part() {
+fn the_read_tool_reads_a_plan_file_whole() {
     let p = "/nowhere/specs/open/features/472-x/plan.md";
     assert_eq!(read("Read", &json!({"file_path": p})), vec![p]);
-    // a limit off review-tier builder (no git directory reads the default, develop-to-main) is still a read
-    assert_eq!(
-        read("Read", &json!({"file_path": p, "offset": 9, "limit": 40})),
-        vec![p]
-    );
+    // a part, as before an edit of the builder's own section, is free
+    assert!(read("Read", &json!({"file_path": p, "offset": 9, "limit": 40})).is_empty());
     assert!(read(
         "Read",
         &json!({"file_path": "/nowhere/specs/open/features/472-x/tasks.md"})

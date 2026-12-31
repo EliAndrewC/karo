@@ -142,6 +142,26 @@ fn a_recorded_verdict_naming_a_rule_since_renamed_is_not_refused_and_the_citatio
     assert!(!out.stderr.contains("claims-index.json"), "{}", out.stderr);
 }
 
+// Would catch: an agent's answer saved by a measurement's run refused for a rule taken out since, so that no rule it names can be taken out
+// (F534.T02); or the same words let through beside the runs.
+#[test]
+fn a_rule_named_in_a_measurement_s_saved_run_is_not_asked() {
+    let root = repo("pi-rules-runs");
+    card(&root, CARD);
+    let run_of = format!("{DIR}/OTHER_RULE/measurements/results/2026-12-26T18-18-32Z/answers/a.md");
+    let beside = format!("{DIR}/OTHER_RULE/measurements/a.md");
+    for at in [&run_of, &beside] {
+        put(&root, at, "it rests on NEW_RULE.gone_rule\n");
+    }
+    refs(&root);
+    let out = run(&root, &[]);
+    refused(
+        &out,
+        &format!("{beside}:1 names NEW_RULE.gone_rule, no rule of"),
+    );
+    assert!(!out.stderr.contains(&run_of), "{}", out.stderr);
+}
+
 // Would catch: a look's record refused for the words an agent wrote in it, a retired rule's name or its own decision's in full, so that no
 // look and no reading is filed (S2713); the same words let through in another file of that name or of that folder; or the record rewritten.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.

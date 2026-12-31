@@ -194,8 +194,8 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(root.join(".git/task-add-9001-x.lock").is_file());
-    // with no git directory the review tier is the default, past `builder`: no plan stub
-    assert_eq!(own_lines(&root, "T02", "a line"), (1, 0));
+    // its plan stub too, as any filing
+    assert_eq!(own_lines(&root, "T02", "a line"), (1, 1));
 }
 
 // Two trees of one checkout, each filing a task of one feature with nothing committed between, take two ids: the second tree reads

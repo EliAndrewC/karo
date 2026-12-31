@@ -72,3 +72,9 @@
 - **Measurements**: `measurements/2026-12-28/standalone-s1981-left-commits/` - 7 checkouts by hand in two days left a commit `staging`
   lacked, and the hook keeps for each.
 - **Reopens**: a commit by hand found on no ref and not on `staging`, or more than 5 left commits standing a day unanswered (a GUESS).
+
+## The task lines a batch's review filed (2026-12-31, F534.T02, `one_committer_at_a_time`)
+
+- **Weighed**: that filing in the list of those that take the lock. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and its command with it.
+- **Taken**: out of the list. The others hold the lock as before.
+- **Reopens**: what reopens the entries above.

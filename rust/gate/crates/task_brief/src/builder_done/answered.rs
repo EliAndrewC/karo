@@ -42,8 +42,8 @@ impl Found {
 
     // A red promotion's one repair answered: `develop` stands at `sha`, and `staging` holds it. Its `done` line is an integrate repair's
     // (`"base": "staged"`), with no done ref and no `handed_in`, since both branches hold the work and no lane batches it. A merge into
-    // `staging` whose conflict the builder resolved, `by_hand`, has a line of its own beside it, so that the batch's tier review reads
-    // that commit too.
+    // `staging` whose conflict the builder resolved, `by_hand`, has a line of its own beside it, so that the batch names that
+    // commit among its review-only ones.
     #[must_use]
     pub fn promoted(&self, sha: &str, by_hand: Option<&str>) -> Reply {
         let env = (self.doors.env)();

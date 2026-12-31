@@ -1,4 +1,4 @@
-// A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW, at review-tier `builder`: a standalone task of wording alone that names a
+// A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW: a standalone task of wording alone that names a
 // process rule, held for the verdict on it, and a small change or one of documents alone, which waits for its answers alone.
 
 use karo_gate_core::ci::fixtures::put;
@@ -24,8 +24,8 @@ fn a_process_change_of_words_is_handed_in_once_its_rule_is_judged() {
 fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     let w = World::new(world);
     let was = filed_beside(&w, &[("docs/process/A/CLAUDE.md", "- `one`: a.\n")]);
-    w.review_by_builder();
-    let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
+    w.every_rule_judged();
+    let named = OWN.replace(super::RULE, "changes A.one");
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
     // The line under the six, which `make process-changes` counts and `make decide` refuses a section without.
@@ -97,8 +97,8 @@ fn a_small_process_change_is_handed_in_with_its_rule_unjudged() {
 fn handed_in_unjudged(world: &str, form: &str, file: &str) {
     let w = World::new(world);
     let was = filed(&w);
-    w.review_by_builder();
-    let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
+    w.every_rule_judged();
+    let named = OWN.replace(super::RULE, "changes A.one");
     let own = format!("{named}\n{form}");
     put(&w.tree, OPEN, &own);
     put(&w.tree, file, "# the word\n");

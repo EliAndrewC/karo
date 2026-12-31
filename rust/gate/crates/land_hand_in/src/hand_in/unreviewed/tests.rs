@@ -9,12 +9,10 @@ use super::notice;
 
 const HOME: &str = "specs/open/features/476-x";
 
-// A repository at review-tier `builder` holding feature 476, its T04 ticked and T05 open, with no plan review: its root, and the
+// A repository holding feature 476, its T04 ticked and T05 open, with no plan review: its root, and the
 // base commit.
 fn world() -> (karo_os::tempdir::TempDir, String) {
     let root = held_repo("hand-in-unreviewed");
-    let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    karo_os::testkit::knobs::write(&root, &record.to_string());
     put(
         &root,
         "specs/open/features/476-x/plan.md",

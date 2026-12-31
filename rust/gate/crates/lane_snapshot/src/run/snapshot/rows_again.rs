@@ -107,7 +107,6 @@ pub(super) fn eject(
                 reds,
                 one_pass: Vec::new(),
                 verdict: Verdict::Unplaced,
-                review: Vec::new(),
                 own: Vec::new(),
                 stray: Verdict::Unplaced,
                 lint: Lint::default(),

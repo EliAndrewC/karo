@@ -838,7 +838,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
 // first prompt after rows that carry no message. Past the cap it is held as a dispatched builder is, its handoff named
 // for its brief's task and its session id; in the band it finishes its stop point; its dispatch of a claims agent is
 // refused. The same session without the runner's variable (the main session), or a lane agent whose prompt holds no
-// `BUILDER-BRIEF` marker (the tier-cycle agent), passes.
+// `BUILDER-BRIEF` marker (a rule check's), passes.
 #[test]
 fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
@@ -892,7 +892,7 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     drop(main);
     // The main session, for which nothing is read, and a lane agent whose first prompt holds no marker: both pass.
     assert_eq!(at(&quick, &none), None);
-    write("Run the tier review of lane-9", 350_000);
+    write("Judge the rule of lane-9", 350_000);
     assert_eq!(at(&quick, &lane), None);
     // in its wrap-up band: its stop point's make target through, a source edit refused
     write(brief, CONTEXT_CAP_TOKENS + 10_000);

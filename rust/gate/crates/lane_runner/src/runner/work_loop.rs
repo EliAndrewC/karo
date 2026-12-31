@@ -115,8 +115,8 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             last = (run.now)();
             seen.extend(now_on);
         }
-        // These hold the idle clock beside a hand-in and a batch run. A batch that waits for the session (its tier review, its
-        // fix-up or the fix-up's check) does, so that a reply recorded after `LANE_IDLE_S` is still taken at the next poll. A
+        // These hold the idle clock beside a hand-in and a batch run. A batch that waits for the session (its
+        // fix-up) does, so that a hand-in made after `LANE_IDLE_S` is still taken at the next poll. A
         // run-list builder this runner started does, so that its end is read and said.
         let run_builder = crate::dispatch::run::in_flight(common, Path::new("/proc"));
         let stepped = if stalled.is_some() {
@@ -193,14 +193,10 @@ fn taken_up(
     Ok(log::batches(&log::read(common)).pop().filter(Batch::open))
 }
 
-// Whether the lane's open batch waits for the session, read from the log as `make lane` reads it. A reply that has arrived is left
-// to the step that takes it.
+// Whether the lane's open batch waits for the session, read from the log as `make lane` reads it. A fix-up that has arrived
+// is left to the step that takes it.
 fn awaits_session(common: &Path) -> bool {
-    log::batches(&log::read(common)).iter().any(|b| {
-        b.open()
-            && matches!(
-                b.state,
-                log::BatchState::Fixing | log::BatchState::Reviewing
-            )
-    })
+    log::batches(&log::read(common))
+        .iter()
+        .any(|b| b.open() && b.state == log::BatchState::Fixing)
 }

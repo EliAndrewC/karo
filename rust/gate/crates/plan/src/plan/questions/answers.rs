@@ -1,6 +1,6 @@
 // What is refused of a task's question lists: a question due and not answered, an answer that names nothing to look up, a question or a
 // whole list taken out in silence. `make decide` asks for what is due before the work, and the tick, the
-// hand-in's own among them, for all of it, at every review tier.
+// hand-in's own among them, for all of it.
 //
 // WHAT CANNOT BE TOLD HERE is whether the thing an answer names bears it out: the plan's reviewer opens one or two (`bundle.rs`).
 //

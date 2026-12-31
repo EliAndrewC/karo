@@ -130,9 +130,6 @@ pub fn owed(
     let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| super::judged(l))?;
     let root = karo_records::features::lookup::place_of(spec_dir).0;
-    if !knobs::review_tier_at(&root).at_builder() {
-        return None;
-    }
     let host = host_of(spec_dir, task);
     let unasked = |h: &inside::Host| {
         checklist::judged_landed(&h.section) || procedure::replaces_review(spec_dir, &h.task)

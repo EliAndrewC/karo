@@ -11,7 +11,7 @@ utc = "2026-12-27T15:32:33Z"
 
 [review-tier]
 state = "builder"
-why = "477 T290, the builder pre-review trial on the GM's proposal of 2026-12-09 (477 request.md): each builder's plan reviewed before it hands in, measured against 477 T289's baseline at 2 days or 25 landings and 7 days or 100 (docs/process/BUILDER_PRE_REVIEW)"
+why = "kept for tools built before F534.T02 alone: they add a row of their own for this setting and with no line here would read its old default, develop-to-main; nothing newer reads it, and F534.T05 takes the line out (set by 477 T290, the GM's proposal of 2026-12-09)"
 who = "Eli Courtwright"
 utc = "2026-12-09T14:00:00Z"
 

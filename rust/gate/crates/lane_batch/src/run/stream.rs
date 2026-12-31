@@ -11,7 +11,7 @@
 //
 // At `lane-dispatch` `session` that line lets the session brief a builder. At `runner` the runner starts the builder itself, once
 // the lint head start, made in a tree of its own, leaves something red (`fixup::head::beside`). A head start that would answer the
-// repair whole starts no builder yet: it is taken up at the gate's end, or beside a review once the reply is in too. Owing the
+// repair whole starts no builder yet: it is taken up at the gate's end. Owing the
 // fix-up does not stop the gate, and the fix-up's commit is taken only at a later step
 // (`rust/gate/crates/lane_snapshot/src/run/fixup_poll.rs`), so the batch's next attempt waits for both.
 //
@@ -20,23 +20,10 @@
 // batch as carried, and an ejection would leave its commit on a base that is gone. The next attempt reads that red again, at the
 // cost of one more gate, the algorithmically easier route.
 //
-// At `review-tier` `develop-to-main` a snapshot batch is gated by `make done` beside its owed tier review, and a red reply has the
-// candidate gated alone where no gate beside the review stands (`rust/gate/crates/lane_snapshot/src/run/snapshot/review.rs`). Both
-// are read here too. The gate alone of a red review owes the fix-up with the review's units beside its own first red
-// ([`Watch::also`]). A fix-up owed beside the review has its commit taken only once the review's reply is recorded, so that the
-// next attempt reads both. The gate beside a review has the number of the next attempt, so each early `fixup` line names its
-// attempt's file, and its end finds it by that (`fixup::early_at`).
-//
-// A gate beside an owed review ([`Watch::beside`]) also fetches and reads `origin/main` every [`MAIN_S`] seconds (or the
-// environment's [`MAIN_KNOB`]). Once main holds every change of the set ([`overtaken`]) the gate and every process under it are
-// stopped, and the batch ends as superseded: the runner is inside the gate, and nothing else would tell it that the gate judges
-// what has already landed.
-//
 // Once the fix-up is owed the reading goes on, and is made once more at the gate's end ([`later`]). Each red that the repair lacks
 // and one pass fixes - another crate's lint, or the cover step's files, which always come after lint - is added to the same repair
 // entry in place, so that the builder at work mends it in the same pass. Left out, it would meet the next attempt with the fix-up
-// spent, and be ejected or halved. A red reply to the review joins the same repair at the runner's next poll
-// (`fixup::reply_after`).
+// spent, and be ejected or halved.
 //
 // Reds that come together get one wake. One shared crate's error turns every crate built on it red, a crate a reading, and each
 // would wake the coordinating session by itself. So a later reading amends the repair at once, for a builder that reads the entry
@@ -71,17 +58,11 @@ pub const WAKE_KNOB: &str = "KARO_APPEND_WAKE_S";
 // Its default, a guess (`docs/process/audits/lane-append-wake.md`): the sixteen wakes that one shared crate's error gave came 5 to
 // 70 s apart, so 90 s holds such a run as one. The cost is up to that long before a builder at work hears of the first red held.
 pub const WAKE_S: f64 = 90.0;
-// The environment's knob for the seconds between two readings of `origin/main` while a gate runs beside an owed review.
-pub const MAIN_KNOB: &str = "KARO_LANE_MAIN_S";
-// Its default, a guess: a reading is one `git fetch` of main and one `git log` over the batch's changes, about a second, and the
-// gates that main was seen to overtake ran on for 2 to 11 minutes, so 30 s saves nearly all of that.
-pub const MAIN_S: f64 = 30.0;
 // How often the running `make` is asked whether it ended. The attempt's end is read at most this late.
 const TICK: Duration = Duration::from_millis(100);
 
 // The attempt being watched: batch `id`'s attempt `n` of `todo` in `tree`, its output in the file `attempt`, begun at `t0` (the
-// event log's stamp), its Phase lines filed under `spec`. `mixed` says that the set is of several features. `also` holds the units
-// that a fix-up owed now answers beside the gate's own reds: a red tier review's.
+// event log's stamp), its Phase lines filed under `spec`. `mixed` says that the set is of several features.
 pub struct Watch<'a> {
     pub id: &'a str,
     pub tree: &'a Path,
@@ -92,10 +73,6 @@ pub struct Watch<'a> {
     pub t0: &'a str,
     pub spec: &'a str,
     pub mixed: bool,
-    pub also: &'a [String],
-    // Whether the gate is beside an owed tier review or fix-up check. `origin/main` is then read as it runs, and the gate is
-    // stopped once main holds every change of `todo` ([`overtaken`]).
-    pub beside: bool,
 }
 
 // The seconds that the environment's `knob` gives, or `default` where it gives no number of 0 or more.
@@ -124,14 +101,11 @@ pub fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus
     child.wait()
 }
 
-// The reader: what the decider reads before the gate is waited on ([`Desc`]). `origin/main` is read only for a gate beside the
-// review.
+// The reader: what the decider reads before the gate is waited on ([`Desc`]).
 fn described(l: &Lane, w: &Watch) -> Desc {
-    let main = w.beside.then(|| seconds(l, MAIN_KNOB, MAIN_S));
     Desc {
         every: seconds(l, KNOB, EVERY_S),
         hold: seconds(l, WAKE_KNOB, WAKE_S),
-        main: main.unwrap_or(f64::INFINITY),
         reads: !w.halving && !fixup::Fix::read(l, w.id).spent,
     }
 }
@@ -141,13 +115,6 @@ fn described(l: &Lane, w: &Watch) -> Desc {
 fn act(l: &Lane, w: &Watch, (child, began): (&mut Child, Instant), a: Do) -> Result<What, String> {
     Ok(match a {
         Do::Watch(until) => watched(child, began, until)?,
-        Do::Main => What::Main(overtaken(l, w.todo, Some(w.tree))),
-        // main took every change while the gate beside the review ran; the caller ends the batch
-        Do::Stop => {
-            stop(child.id());
-            child.wait().map_err(words)?;
-            What::Stopped
-        }
         Do::Say(held) => What::Said(say(l, w, &held).is_ok()),
         Do::Early => early(l, w).map_or(What::Failed, What::Owed),
         Do::Later => later(l, w).map_or(What::Failed, |(r, added)| What::Added(r, added)),
@@ -187,32 +154,6 @@ fn say(l: &Lane, w: &Watch, held: &Held) -> Result<(), String> {
         (&held.units, held.how),
         root.as_deref(),
     )
-}
-
-// Whether `origin/main` holds every change of `todo`, by the lane's one rule of what counts as carried (`held_by`), which also
-// tells that a batch awaiting its fix-up is superseded (`fixup/stuck.rs`). False for an empty set. Where `fetch` gives a tree,
-// main is fetched there first, since the runner, inside the gate, fetches nothing else meanwhile.
-#[must_use]
-pub fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
-    if let Some(tree) = fetch {
-        let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
-    }
-    let commits: Vec<String> = todo.iter().map(|h| h.commit.clone()).collect();
-    let held = karo_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &commits);
-    step::takes_all(&commits, &held)
-}
-
-// Stops the gate `pid`: it and every process under it are sent TERM (`dispatch::builder::descendants`), never its process group,
-// which is the runner's own.
-fn stop(pid: u32) {
-    use crate::dispatch::builder::{descendants, signal, Target, SIGTERM};
-    let below = descendants(Path::new("/proc"), pid);
-    let pids: Vec<Target> = std::iter::once(pid)
-        .chain(below)
-        .map(Target::Process)
-        .collect();
-    // sent by kill(2), since a `kill` program could fail to start at the process limit, and never to pid 0 or 1
-    signal(&pids, SIGTERM);
 }
 
 // The text of every red step of `make static` so far ([`attribute::static_reds`]; `scripts/gates/static-run.sh` writes one line a
@@ -291,15 +232,15 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
         return Ok(false);
     }
     let (reds, changes, _) = so_far(l, w);
-    // the reds so far, as the lint head start reads them. It is made now for a gate beside the review and, where the runner starts
-    // the builder, for every gate, since the builder then starts at this red with the head start made first
+    // the reds so far, as the lint head start reads them. Where the runner starts the builder it is made now, since the builder
+    // then starts at this red with the head start made first
     let lint = fixup::head::of(&reds);
-    let units = step::owing(&reds, &changes, w.also);
+    let units = step::owing(&reds, &changes);
     if units.is_empty() {
         return Ok(false);
     }
     let at = w.attempt.to_string_lossy();
-    let side = w.beside || karo_lane::tiers::runner_dispatches(l.common);
+    let side = karo_lane::tiers::runner_dispatches(l.common);
     fixup::early(
         l,
         (w.id, w.tree),

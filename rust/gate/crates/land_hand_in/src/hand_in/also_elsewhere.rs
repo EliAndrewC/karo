@@ -13,7 +13,7 @@
 // such a task is `make task-withdraw` in the builder's own tree: its box and its stub go in the hand-in's one commit.
 //
 // Asked only where the tick would ask that section: not of a build half, a batch's fix-up or an integrate repair, nor of a task that is
-// ticked, was briefed past review-tier `builder`, or whose procedure replaces the plan review. A section somebody filled is left to the tick.
+// ticked, or whose procedure replaces the plan review. A section somebody filled is left to the tick.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
@@ -101,5 +101,4 @@ fn stub_asked(tree: &Path, feature: &str, task: &str) -> bool {
         && (matches!(without_stub(&plan_parts::full(&dir), task), Ok(Some(_)))
             || filed::unchanged(&dir, task))
         && !replaces_plan_review(&dir, task)
-        && tick::briefed::of(tree, feature, &[task.to_owned()]).at_builder()
 }

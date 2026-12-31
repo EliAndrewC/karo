@@ -562,35 +562,14 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     );
 }
 
-// A batch that awaits its tier review reads so in `make lane`, and none of its hand-ins is listed as waiting.
-#[test]
-fn status_reads_a_batch_awaiting_its_tier_review_as_waiting() {
-    let dir = repo("lane-reviewing");
-    let common = dir.path().join(".git");
-    for (event, fields) in [
-        ("batch", json!({"batch": "lane-1", "changes": []})),
-        ("owed", json!({"batch": "lane-1", "review": "/b.md"})),
-    ] {
-        log::append(&common, "2026-11-30T05:00:01Z", event, &fields).unwrap();
-    }
-    let said = ask(&["status"], dir.path());
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    for line in [
-        "lane: batch lane-1 awaiting its tier review, 0 change(s)",
-        "lane: 0 hand-in(s) on the lane, 0 waiting",
-    ] {
-        assert!(said.stdout.contains(line), "{}", said.stdout);
-    }
-}
-
 mod builders_set;
 mod e2e;
 mod over_git;
 
-// The moot's and the tier review's verbs reach their own refusals from the clone, a repair named or not.
+// The moot's verb reaches its own refusals from the clone, a repair named or not.
 #[test]
-fn the_moot_and_review_verbs_are_asked_of_the_clone() {
-    let dir = repo("lane-moot-review");
+fn the_moot_verb_is_asked_of_the_clone() {
+    let dir = repo("lane-moot");
     let bare = ask(&["moot"], dir.path());
     assert_ne!(bare.code, 0);
     assert!(bare.stderr.contains("make repair-moot"), "{}", bare.stderr);
@@ -602,8 +581,6 @@ fn the_moot_and_review_verbs_are_asked_of_the_clone() {
     let named = ask_as(&["moot"], dir.path(), &env);
     assert_ne!(named.code, 0);
     assert!(named.stderr.contains("r1"), "{}", named.stderr);
-    let owed = ask(&["review", "state", "lane-1"], dir.path());
-    assert_eq!(owed.code, 3, "{}{}", owed.stdout, owed.stderr);
 }
 
 // The session's word over a restart review and the count of the reviews reach their own replies from the clone: a STOP on record whose

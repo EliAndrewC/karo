@@ -6,13 +6,10 @@
 //   conflicts too.
 // - While `develop` stands there the snapshot is not run again. Once it moves, the promotion is tried again on the same run.
 // - Where `staging` moves past the snapshot, the next one starts as usual. It holds the filings, and so needs no merge.
-//
-// A snapshot held for its tier review (`review.rs`) ends its hold as it is kept, and the `moved` line of the retry names the
-// review.
 
 use serde_json::{json, Value};
 
-use super::{line, lines, moved_to, review, Tier};
+use super::{line, moved_to, strings, Tier};
 use karo_gate_land_base::branches::short;
 
 // The line's event, and the `why` of its `owed` line.
@@ -35,22 +32,13 @@ pub(super) fn keep(
     t: &Tier,
     (id, s, d): (&str, &str, &str),
     (minutes, reported): (f64, &[String]),
-    reviewed: bool,
     (stands, why): (&str, &str),
 ) -> Result<(), String> {
     line(
         t.common,
         KEPT,
-        &json!({"id": id, "snapshot": s, "develop": d, "stands": stands, "minutes": minutes, "reported": reported,
-                "reviewed": reviewed, "why": why}),
+        &json!({"id": id, "snapshot": s, "develop": d, "stands": stands, "minutes": minutes, "reported": reported, "why": why}),
     )?;
-    if reviewed && review::standing(&lines(t.common)).is_some() {
-        line(
-            t.common,
-            review::RELEASED,
-            &json!({"id": id, "snapshot": s, "kept": true}),
-        )?;
-    }
     let said = format!(
         "lane: the correctness tier's snapshot {id} ({}) ran green ({minutes} min beside the builders) but does not merge with the filings develop took meanwhile: {why} - its green is kept, develop stays at {}; settle the conflict in the coordinator's tree and make file-staged MSG=\"<subject>\": the promotion is tried again as develop moves, or the next snapshot of staging takes both",
         short(s),
@@ -67,14 +55,13 @@ pub(super) fn keep(
 pub(super) fn again(t: &Tier, held: &Value) -> Result<(), String> {
     let of = |k: &str| held[k].as_str().unwrap_or_default();
     let tree = (t.tree)(of("snapshot"))?;
-    let reported = review::strings(&held["reported"]);
+    let reported = strings(&held["reported"]);
     let minutes = held["minutes"].as_f64().unwrap_or_default();
     moved_to(
         t,
         &tree,
         (of("id"), of("snapshot"), of("develop")),
         (minutes, &reported),
-        held["reviewed"] == true,
     )
     .map(drop)
 }

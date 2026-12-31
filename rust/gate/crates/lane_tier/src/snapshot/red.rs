@@ -9,13 +9,12 @@
 use std::path::Path;
 
 use karo_gate_land_base::branches::STAGING;
-use karo_lane::lane_log::ejected;
 use serde_json::Value;
 
 use red_lines::events;
 
 use super::asked::{self, Answer};
-use super::{copies, green, review, Tier, REPORTED_STEPS};
+use super::{moved_to, strings, Tier, REPORTED_STEPS};
 use crate::attribute::{self, Red};
 use crate::log;
 use crate::place::Place;
@@ -29,7 +28,6 @@ pub(super) struct Snap<'a> {
     pub attempt: &'a Path,
     pub span: (&'a str, &'a str),
     pub red: &'a [String],
-    pub chain: &'a [String],
     // what `develop` answered of its failed tests while its checks ran (`asked.rs`)
     pub asked: &'a [Answer],
 }
@@ -47,27 +45,6 @@ pub(super) fn taken_out_after(chain: &[String], lane: &[Value], last: usize) -> 
         .filter(on)
         .filter_map(|l| Some((at(&l["reverted"])?, at(&l["to"])?)))
         .any(|(out, revert)| out <= last && last < revert)
-}
-
-fn is_merge(tree: &Path, sha: &str) -> bool {
-    crate::git::git(tree, &["rev-parse", "-q", "--verify", &format!("{sha}^2")]).is_some()
-}
-
-// The tier's own reverts on `staging`: the `to` of every `revert` line.
-fn reverts(lane: &[Value]) -> Vec<String> {
-    lane.iter()
-        .filter(|l| l["event"] == "revert")
-        .filter_map(|l| l["to"].as_str().map(str::to_owned))
-        .collect()
-}
-
-// Whether a change of the chain is one a review reads: no merge, not ejected, no revert of the tier's and no
-// copy it wrote again (`copies.rs`).
-pub(super) fn ejectable(tree: &Path, sha: &str, lane: &[Value]) -> bool {
-    !is_merge(tree, sha)
-        && !ejected(sha, lane)
-        && !reverts(lane).iter().any(|r| log::names(sha, r))
-        && !copies::own(tree, sha)
 }
 
 // The reds of a run by its red Phase lines `events` and its `output`, a reported check's left out.
@@ -101,16 +78,14 @@ pub(super) fn moves(t: &Tier, snap: &Snap) -> Result<(), String> {
         .cloned()
         .unwrap_or_default();
     let mut reported = snap.red.to_vec();
-    reported.extend(review::strings(&run["reported"]));
+    reported.extend(strings(&run["reported"]));
     // the tests asked again may have left the tree elsewhere
     let tree = (t.tree)(snap.s)?;
-    green(
+    moved_to(
         t,
         &tree,
         (snap.id, snap.s, snap.d),
-        snap.chain,
         (run["minutes"].as_f64().unwrap_or_default(), &reported),
-        review::asked_for(t.common, snap.id),
     )
 }
 

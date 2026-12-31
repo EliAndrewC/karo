@@ -186,10 +186,8 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     write(&common, &pool).unwrap();
     let mv = json!({"move": crate::dispatch::run::REFUSED, "task": "495 T40 (repair r7)", "run": "r", "said": "refused: no tree"});
     crate::log::append(&common, "2026-12-19T19:47:00Z", crate::moves::MOVE, &mv).unwrap();
-    let events = t.path().join("events");
     let live = Live {
         common: &common,
-        events: &events,
         transcript: None,
     };
     let picks = ["495 T40".to_owned()];

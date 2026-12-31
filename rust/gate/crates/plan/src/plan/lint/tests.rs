@@ -176,7 +176,7 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     );
 }
 
-// Past review-tier `builder` `make task-add` files a task with no plan section, and such a task owes its Approach block when its section
+// A task filed with no plan section owes its Approach block when its section
 // is written, at its own `make decide`: asked here, it would refuse every other builder's `make plan-delta`. A task with a section of its
 // own still owes its block.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.

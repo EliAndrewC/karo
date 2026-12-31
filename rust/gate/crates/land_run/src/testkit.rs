@@ -338,7 +338,6 @@ fn files() -> &'static Path {
             "| ledger |\n",
         );
         // the builder's review tier, the process these tests are written for
-        karo_os::testkit::knobs::write(&root, "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
         put(
             &root,

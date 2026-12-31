@@ -50,12 +50,6 @@ pub(super) fn decide(
     let section = sections.remove(&lead).filter(|_| missing.is_none());
     let (Some(dir), Some(section)) = (dir, section) else {
         let named = missing.unwrap_or_else(|| words[2].clone());
-        // At a review tier past the builder's, a builder's task owes no plan section and no `make decide`: its commit's Decisions list is
-        // what the tier's batched review reads (`tier_review_owed`).
-        let tier = karo_lane_facts::knobs::review_tier_at(root);
-        if verb == "decide" && !tier.at_builder() {
-            return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
-        }
         return fail(format!("{verb}: no plan section names {named} in feature {} - put the task's decisions under a heading that names it; a ticked task's repair writes a section of its own, `### {named} repair r<m> (<why>)`, never in the archived one\n", words[1]), 2);
     };
     if let Some(why) = bundle_refusal(&members, &section, &sections, &words[1]) {

@@ -1,6 +1,6 @@
 // THE COORDINATOR'S FILING, THEN `make file-staged`. `make task-add` in the coordinator's tree first rolls over a plan.md the
 // stub would carry past the md-size bar (`plan_parts::write_room`, which stages plan.md and its parts), then writes its box and stub, and
-// commits them alone (`review::at_once::filed`). The next `make file-staged COMMITTED=1` files clean: were the rolled plan.md left staged
+// commits them alone (`filing::at_once::filed`). The next `make file-staged COMMITTED=1` files clean: were the rolled plan.md left staged
 // without the stub, the filing door would refuse it as unfinished work in the clone.
 
 use std::fmt::Write as _;
@@ -78,7 +78,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     // its own door a stand-in: the filing below is the next `make file-staged COMMITTED=1`'s, run for real
     let gate = w.root.parent().unwrap().join("gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    let said = crate::review::at_once::filed(c, (kept, wrote), true, &gate);
+    let said = crate::filing::at_once::filed(c, (kept, wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(c, &["diff", "--cached", "--name-only"]), "");
     let said = karo_gate_land_filing::file_staged::file_committed(c, None);
@@ -362,13 +362,7 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
 ) {
     let w = World::new("flow-filing-no-review");
     let c = &w.coordinator;
-    let by = || karo_lane::tiers::By {
-        why: "the flow test asks each builder's plan review",
-        who: "t",
-        utc: "2026-12-23T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
-    karo_lane::tiers::set(&clone, karo_lane_facts::knobs::REVIEW_TIER, "builder", by()).unwrap();
+    std::fs::remove_file(karo_records::features::review_record::path(&c.join(SPEC))).unwrap();
     let file = || {
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "T02 closed"]);

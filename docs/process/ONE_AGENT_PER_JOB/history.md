@@ -50,3 +50,11 @@
 - **Taken**: a feature whose ask file stands refuses the session's drafter, and `make spec-cycle` refuses a second ask. Not covered: an
   agent already running when the program is asked.
 - **Reopens**: a feature drafted by the agent and the program at once.
+
+## A second review of a batch: its rule goes with the review (2026-12-31, F534.T02)
+
+- **Weighed**: `one_tier_cycle_a_batch` kept for whatever agent the runner may start next, or taken out. **The cause**: the review it guarded is taken
+  out, with its agent and its log of replies, so there is nothing for the refusal to read.
+- **Taken**: out, with `TIER_CYCLE_OK`. `one_drafter_a_feature` stands as it was.
+- **Rejected**: a rule for every agent of the runner's: a builder's second dispatch is refused at its brief already.
+- **Reopens**: two agents on one job of the runner's, at work at once.

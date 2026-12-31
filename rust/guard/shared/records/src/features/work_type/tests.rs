@@ -92,8 +92,8 @@ fn what_a_line_only_names_is_no_sign_of_its_type() {
     }
 }
 
-// Would catch: every finding a tier review carries typed Lane and Review by the words its title opens with, or one with no sign of its own
-// left with no type, which the filing refuses.
+// Would catch: every finding a tier review carried, before F534.T02 took it out, typed by the words its title opens with, or one with no sign
+// of its own left with no type, which the filing refuses.
 #[test]
 fn a_carried_finding_is_typed_by_what_it_says_and_not_by_its_title_s_opening() {
     // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
@@ -106,7 +106,7 @@ fn a_carried_finding_is_typed_by_what_it_says_and_not_by_its_title_s_opening() {
             "a flaky test",
             "Check",
         ),
-        (format!("finding f360 {on}"), "a word", "Lane, Review"),
+        (format!("finding f360 {on}"), "a word", "Lane"),
     ] {
         let line = format!("- [ ] T1 the tier review of batch lane-284: {opening} - {says}");
         assert_eq!(of(&line), types, "{line}");

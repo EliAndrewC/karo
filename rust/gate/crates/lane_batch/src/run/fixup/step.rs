@@ -6,7 +6,7 @@
 // before. Neither is done where the runner's builder started at the early red.
 // 2. An over-long guard message that no ejection answers, with the one fix-up spent, stops the runner outside a halving.
 // 3. A halving, a spent fix-up, or a red with nothing one pass fixes goes on as if there were no fix-up. So does one placed on no
-// change, unless a red review, an over-long guard message or a first-pass row that a fix-up fixes is part of it.
+// change, unless an over-long guard message or a first-pass row that a fix-up fixes is part of it.
 // 4. A red of another kind beside it goes on with the verdict narrowed to what no fix-up answers.
 // 5. Else the fix-up is asked, its lint head start made, and its builder owed unless that head start was taken whole.
 
@@ -23,12 +23,8 @@ use crate::run::seam::{drive, Action};
 use crate::run::{stopped, HandIn, Lane, Redden};
 
 // What the reader reads before the step: whether the fix-up was owed while the gate ran, whether a halving is under way, whether
-// the one fix-up is spent, and the red as the attempt left it (`review`: a red tier review rides it).
+// the one fix-up is spent, and the red as the attempt left it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "four independent facts the reader found, no state among them"
-)]
 pub struct Desc {
     pub early: bool,
     pub halving: bool,
@@ -37,7 +33,6 @@ pub struct Desc {
     pub one_pass: Vec<String>,
     pub verdict: Verdict,
     pub stray: Verdict,
-    pub review: bool,
 }
 
 impl Desc {
@@ -51,7 +46,6 @@ impl Desc {
             one_pass: out.one_pass.clone(),
             verdict: out.verdict.clone(),
             stray: out.stray.clone(),
-            review: !out.review.is_empty(),
         }
     }
 }
@@ -174,10 +168,9 @@ fn first(d: &Desc) -> Action<Do, Fin> {
     if d.spent && !d.halving && !messages.is_empty() {
         return Action::End(Fin::Stop(messages));
     }
-    // A red review's units ride the red: the fix-up answers them and every one-pass red, placed or not. An unplaced red would
-    // otherwise go to a bisection, which pushes its green prefixes with the review's findings still open. An over-long guard message
+    // An unplaced red goes to a bisection. An over-long guard message
     // rides too: one that the base holds is red in every prefix, so a bisection would eject a change of the set for it.
-    let unplaced = d.verdict == Verdict::Unplaced && !d.review && riding(&d.one_pass).is_empty();
+    let unplaced = d.verdict == Verdict::Unplaced && riding(&d.one_pass).is_empty();
     if d.halving || d.spent || d.one_pass.is_empty() || unplaced {
         return Action::End(Fin::On(d.verdict.clone()));
     }

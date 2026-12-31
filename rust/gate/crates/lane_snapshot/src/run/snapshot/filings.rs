@@ -5,7 +5,7 @@
 // 1. `origin/main` is fetched (a failure stops nothing) and `develop`'s tip D is read against it. Nothing is done where D holds
 //    nothing that main lacks. Nothing is done either where D does not hold main, main having moved since `staging` took it: the
 //    correctness tier takes main into `staging` and moves `develop` onto the merge, and the next step reads that tip.
-// 2. A span with an integrate repair's commit ([`super::review_only`]), which owes the tier review, or with an engine path
+// 2. A span with an integrate repair's commit ([`super::review_only`]), or with an engine path
 //    (`karo_gate_tree::delta::is_engine`, the push's own rule), which owes a gate, is landed as a batch of its own
 //    ([`super::alone`]). A tip whose batch ended red stands held. The step then answers true, which keeps the runner from going
 //    idle, and an `owed` line [`HELD`] for D is written again each time [`HOLD_WAIT_S`] has passed since the last, so that the hold
@@ -16,7 +16,7 @@
 //    step answers true until the tier has moved `develop` to a tip of its own.
 // 4. Else a filings batch: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the number of commits), main
 //    fast-forwarded to D (`crate::snapshot::direct`, never forced), the mirror refreshed, a `push` line, the `landed` line (no
-//    hand-in, so nothing landed and no tick) and one `owed` line. It needs no gate and no review: nothing in it is engine code or a
+//    hand-in, so nothing landed and no tick) and one `owed` line. It needs no gate: nothing in it is engine code or a
 //    change, and the correctness tier ran its checks green on D. A push that is refused or fails ends the batch the same way with
 //    [`HELD`]'s `owed` line, so that the same tip is pushed again only once [`HOLD_WAIT_S`] has passed, not at each poll.
 
@@ -103,7 +103,7 @@ enum Road {
     Nothing,
     // held, and the runner kept from going idle (steps 2 and 3)
     Held,
-    // engine code or an integrate repair with no hand-in: a batch of its own, reviewed and gated
+    // engine code or an integrate repair with no hand-in: a batch of its own, gated
     Alone,
     // the filings batch
     Push,

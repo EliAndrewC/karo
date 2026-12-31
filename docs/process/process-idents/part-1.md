@@ -216,9 +216,9 @@ The checker refuses such an entry with no `agent`, an `agent` with no file, and 
 
 <!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->
 The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed each decision's context (`F479/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"), and the session's answer he
-approved was a few shared agents fed each decision's criteria with the work. The lane's tier review (`make tier-review DO=bundle`,
-and a fix-up's check) reads each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the
-kinds a citation is read from - and, for each ident cited whose entry names `spec-fidelity` (the tier review's agent), adds its
+approved was a few shared agents fed each decision's criteria with the work. Until F534.T02 took it out, the lane's tier review
+read each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the
+kinds a citation is read from - and, for each ident cited whose entry named `spec-fidelity` (that review's agent), added its
 criteria as they stand at the last citing change, under `## The process decisions' reviewer criteria`, a `### <IDENT>` heading
 each. The reading is `checks`' `process_idents::criteria` (`cited`, `for_agent`); another agent's bundle takes the same functions
 when a criterion first names it.

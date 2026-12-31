@@ -170,7 +170,7 @@ fn a_reading_too_long_for_the_block_is_cut_and_says_how_to_read_it_whole() {
     assert!(n > CAP - 40, "{n}: the reading is cut to what fits");
     let start = format!("fix its red on top, green; your hand-in is ONE commit there. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the gate's output {log} (red red); nothing reverted: docs/a.md");
     assert!(out.contains(&start), "{out}");
-    let whole = " ... (cut; whole: `grep '\"r686\"' <git common dir>/karo-lane/repairs.jsonl`)\nSTOP POINT (fix): the REPAIR line's work, its tests with it - then ";
+    let whole = " ... (cut; whole: `grep '\"r686\"' <git common dir>/karo-lane/repairs.jsonl`)\nSTOP POINT (fix): the approach known, the plan section, ";
     assert!(out.contains(whole), "{out}");
     assert!(out.ends_with("push or rewrite history.\n"), "{out}");
 }

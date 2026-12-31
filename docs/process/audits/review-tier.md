@@ -4,14 +4,12 @@ title: the tier where a task's review is asked
 for: the knob review-tier names where a task's plan review runs - builder (each builder writes its plan section, runs make decide and has its review CLEAR before it hands in), staged-to-develop (the correctness tier reviews each snapshot before it moves develop, its findings ejected: the lane's snapshot/review.rs, 483 T55) or develop-to-main (the default: one review batched over the Decisions lists and code of the changes the tier lands, beside lint and coverage) - read by l7r_lane::tiers::review_tier_at for the plan gate, make decide, the tick's plan ask (rust/gate/crates/task_tick/src/tick/refusal.rs), the hand-in and its Decisions list (rust/gate/crates/land_hand_in/src/hand_in.rs, hand_in/decisions.rs) and the brief's STOP POINT (rust/gate/crates/task_brief/src/builder_brief.rs), and by review_tier for the snapshot's ask (rust/gate/crates/lane_snapshot/src/run/snapshot/review.rs); a record that does not read is builder, the stricter reading (461 T171, T173); staged-to-develop was refused by 483 T51 while no tier asked its review, and taken again once 483 T55 wired it
 measured: 2026-11-28
 measurement: the blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from the reviewer's text and the code each forced - 26 task episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each; of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6 (docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results.md)
-command: make tiers; make rust-test CRATE=rust/guard/shared/lane_facts ONLY="knobs::tests"; make rust-test CRATE=rust/gate/crates/lane_batch ONLY="run::snapshot"; make rust-test CRATE=rust/gate/crates/lane_tier ONLY="snapshot::tests::review"
+command: make rule-history RULE=PLAN_REVIEWED_BEFORE_TICK.builder_tier
 falsifier: the develop-to-main tier's findings log, by class, shows a dependent had to change - an interface others use changed, or the mechanism redone, after a builder built on it at develop - in a larger share of findings than the 3 of 26 the classified baseline found; or the batched review's reds hold main longer than the builders' reviews cost (123 s a pass's median, 266 s its 90th percentile over 2,017 plan-review rows, read 2026-11-27, in the reviewer's context)
 threshold: a dependent changed in more than 1 finding in 5 over the first twenty findings (GUESS; it reopens the knob, staged-to-develop the setting to try, its review wired by 483 T55)
 cost: at develop-to-main, one plan-review dispatch a batch over every change's Decisions list, and a finding fixed by the batch's fix-up builder; at builder, a plan section, make decide and a review round each task
 last-audited: never
 cadence-days: 30
-covers: review-tier
-covers: REVIEW_TIER
 ---
 
 The rulings behind it, the GM's words (`F461/request.md`, 2026-11-28, late evening):
@@ -69,3 +67,8 @@ read by hand, 30 were for a part of the task left out, none for wording, and a l
 dropping the review, dropping it for docs, local or speed tasks (80 of the 212 blocks), dropping second reviews (32 of them), and turning
 the batch review back on. Filed: S131 and S132. What the review misses was not measured, and the trial's own check-ins, 492 T07 and T08, are
 overdue (`F494/measurements/2026-12-25/494-t14-review-worth/results.md`).
+
+The setting's end (F534.T02, 2026-12-31). The GM, of the whole-batch review: "it sounds like the "whole-batch review" is something we already
+moved to the builders and should simply eliminate" (`F534/request.md`). The review, its command, its agent and the setting are taken out with their
+code. Each builder's own plan review stays, always owed. The review last ran on 2026-12-09. The figures above are kept as the record of why the
+builders' reviews stand in its place.

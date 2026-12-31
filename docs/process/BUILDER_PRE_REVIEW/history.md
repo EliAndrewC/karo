@@ -118,3 +118,12 @@
   2026-12-28 with `KIND=` and a title alone, `make task-add` still asked for eight other fields.
 - **Rejected**: every field in each message, which would copy into some twenty places a list the refusal keeps in one.
 - **Reopens**: a filing refused because a printed line gave a kind its title already had.
+
+## The trial's setting ends, its measure stays (2026-12-31, F534.T02; the GM)
+
+- **Weighed**: `set_to_builder` and `check_ins`, kept or taken out, once the batch's review is gone. **The cause**: the trial compared two places for a
+  review, and one of them no longer exists, so there is no value to go back to.
+- **Taken**: both out, with figure (2), the findings of the batch's review. The two check-ins were taken on 2026-12-25 and kept the setting.
+- **Taken**: the other four figures keep their numbers, so that a reading compares with the trial's own; `kind_tagged` and `follow_ups_by_kind` stand.
+- **Rejected**: the whole measure taken out: it still shows what the builders' reviews cost and what they leave behind.
+- **Reopens**: a wish to move the review away from the builders again.

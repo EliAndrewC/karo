@@ -233,17 +233,12 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     assert!(owed, "{refusal}");
 }
 
-// Past review-tier `builder` the push asks only the tier's batched review, but a procedure task with no close-out row is held there
-// as at `builder`, and passes once closed out: a box ticked by hand must not carry it to main.
+// The push holds a procedure task with no close-out row, and passes it once closed out: a box ticked by hand must not carry it to main.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
-fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
+fn the_push_holds_a_procedure_task_on_its_close_out() {
     let (root, dir) =
         reviewed("# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
-    let tiers = json!({"review-tier": {"state": "develop-to-main"}});
-    karo_os::testkit::knobs::write(&root, &tiers.to_string());
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the tier"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let range = format!("{}...HEAD", base.trim());
     task_files(&dir, TAGGED);

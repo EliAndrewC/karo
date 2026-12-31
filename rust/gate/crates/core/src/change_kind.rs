@@ -8,8 +8,8 @@
 // builders, guards, reviews) from the map engine (the settlements, buildings, research and their pages), whose rates are read
 // apart.
 //
-// A FOLLOW-UP COUNTS UNDER ITS PARENT: a box a change's own diff adds (filed by its builder), and a tier review's finding on it
-// that is carried as a task, are counted under the kind of the change that caused them, never their own. The follow-up's own
+// A FOLLOW-UP COUNTS UNDER ITS PARENT: a box a change's own diff adds (filed by its builder), and a finding on it
+// that was carried as a task, are counted under the kind of the change that caused them, never their own. The follow-up's own
 // tag counts its own follow-ups when it lands in turn, so a carried finding is filed tagged ([`carried`]).
 //
 // The tag's reading and writing, the kinds and their follow limits live in the shared crate ([`karo_os::change_kind`]), since
@@ -161,7 +161,7 @@ fn of_tasks(root: &Path, title: &str) -> Option<&'static str> {
         .map(|t| t.domain)
 }
 
-// The tag a tier review's carried finding is filed with (`rust/gate/crates/lane_dispatch/src/review/carry.rs`): a local fix - a
+// The tag a finding filed by a tool takes: a local fix - a
 // finding on a landed change is mended where it stands - in the domain of the first task `title` names, or of `parents`, the tasks of the
 // change it is on; else of the files it names; else the word its reviewer gave. None where none of these says it: neither domain is a
 // default, since each has a checklist of its own. Filed untagged, it would count as no kind once it landed.

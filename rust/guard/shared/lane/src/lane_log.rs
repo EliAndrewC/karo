@@ -462,10 +462,6 @@ fn mentions(line: &Value, commit: &str) -> bool {
     all.any(|s| names(commit, s))
 }
 
-// The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (`lane_snapshot::run::snapshot::review`): a
-// batch with such a line reads [`BatchState::Reviewing`].
-pub const REVIEW_FIELD: &str = "review";
-
 // A batch's state.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum BatchState {
@@ -475,9 +471,6 @@ pub enum BatchState {
     Halving,
     // Red only in what one pass fixes, nothing ejected: open, its changes carried, waiting for its fix-up builder's commit.
     Fixing,
-    // Held before its gate for its tier review: from an `owed` line carrying [`REVIEW_FIELD`] until a `taken` or `run` line, or another
-    // that [`state_of`] reads, moves it on.
-    Reviewing,
     Pushing,
     Landed,
     Stopped,
@@ -490,7 +483,6 @@ impl fmt::Display for BatchState {
             Self::Gating(n) => write!(f, "gating {n}"),
             Self::Halving => f.write_str("halving"),
             Self::Fixing => f.write_str("awaiting its fix-up"),
-            Self::Reviewing => f.write_str("awaiting its tier review"),
             Self::Pushing => f.write_str("pushing"),
             Self::Landed => f.write_str("landed"),
             Self::Stopped => f.write_str("stopped"),
@@ -520,8 +512,7 @@ impl Batch {
 // - `carry` (its carries ended), `eject`, `again`, `taken`, a snapshot batch's `revert`, a `flaky` line whose set runs again and a `stop`
 //   marked [`OPEN_FIELD`] are gating the next attempt.
 // - A green `run` and a `push` are pushing; a red `run` and an `attribute` are halving.
-// - `fixup` awaits its fix-up, and an `owed` line carrying [`REVIEW_FIELD`] its tier review, each until another line of this list moves the
-//   batch on.
+// - `fixup` awaits its fix-up, until another line of this list moves the batch on.
 // - `landed` and any other `stop` end it.
 // - Every other line changes nothing: a plain `owed`, `beside`, `fixed`, `recheck`, the runner's own.
 #[must_use]
@@ -531,7 +522,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
     for l in lines {
         state = match l["event"].as_str().unwrap_or_default() {
             // `again`: the lane answers a refusal itself (the ledger's row, a held gate lock, the disk floor) and runs the set again.
-            // `taken`: a step took up the batch the session held, its reply recorded or its fix-up arrived, so the attempt is under way.
+            // `taken`: a step took up the batch the session held, its fix-up arrived, so the attempt is under way.
             // Read as still awaiting the session, its runner would look idle and be killed. `revert`: a snapshot batch's ejected change is
             // reverted on its candidate and the rest runs again, after the round arbiter's `stop` line too, since that stop held the change
             // and not the batch. Read as stopped, the batch would no longer be the lane's, and its next attempt would be refused.
@@ -548,7 +539,6 @@ pub fn state_of(lines: &[Value]) -> BatchState {
             }
             "attribute" => BatchState::Halving,
             "fixup" => BatchState::Fixing,
-            "owed" if l[REVIEW_FIELD].is_string() => BatchState::Reviewing,
             "push" => BatchState::Pushing,
             "landed" => BatchState::Landed,
             // the revert of a change held out may never be written on the candidate, so this stop itself starts the next attempt

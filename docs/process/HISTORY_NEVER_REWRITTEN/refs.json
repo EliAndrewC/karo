@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
     },
     {
-      "file": ".claude/agents/tier-cycle.md",
-      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
-    },
-    {
       "file": ".claude/agents/verdict-apply.md",
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
     },
@@ -93,7 +89,6 @@
   "named_by": [
     ".claude/agents/close-out-runner.md",
     ".claude/agents/spec-cycle.md",
-    ".claude/agents/tier-cycle.md",
     ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-107.md",
     "docs/instructions/any-session.md",
@@ -233,10 +228,6 @@
     },
     {
       "file": ".claude/agents/spec-cycle.md",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
-      "file": ".claude/agents/tier-cycle.md",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

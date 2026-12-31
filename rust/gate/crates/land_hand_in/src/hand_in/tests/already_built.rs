@@ -36,7 +36,9 @@ fn of(root: &Path, at: &str, id: &str) -> String {
 // `staging` holds - as a brief reads a task's line from `staging` while its tree stands at `develop`.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    filed(&root, "9001 filed", &["T01 one", "T02 two"], &[]);
+    // no plan review: a reviewed task is a landing and no withdrawal
+    karo_gate_core::ci::fixtures::tasks(&root, super::HOME, &["T01 one", "T02 two"]);
+    commit(&root, "9001 filed", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     (dir, root, tree)
 }
@@ -317,6 +319,8 @@ fn of_two_tasks_the_one_ticked_meanwhile_is_left_and_the_other_withdrawn() {
 // The staging that holds T01 as 9001's last open box.
 fn last_box(root: &Path) -> String {
     karo_gate_core::ci::fixtures::tick(root, HOME, &["T02"]);
+    // the feature's plan reviewed; T01, with no section, has no verdict of its own
+    karo_gate_core::ci::fixtures::plan_clear(root, HOME, &["T02"]);
     commit(root, "T02 done", &[]);
     git(root, &["update-ref", STAGING, "HEAD"]);
     tip(root)
@@ -466,6 +470,10 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
 // A pool tree held for the lane's repair r9 (`main r9`), briefed with `REPAIR=r9`.
 fn repair_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = world(tag);
+    // the repaired task's plan was reviewed before its change landed
+    karo_gate_core::ci::fixtures::plan_clear(&root, HOME, &["T01"]);
+    commit(&root, "9001 planned", &[]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
     let held = builder_pool::Tree {
         tree: tree.clone(),
         feature: "main".to_owned(),

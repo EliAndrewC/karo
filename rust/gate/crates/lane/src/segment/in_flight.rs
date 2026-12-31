@@ -7,7 +7,6 @@
 
 use std::path::Path;
 
-use karo_gate_reviews::reviews::tier_review;
 use serde_json::Value;
 
 use super::{last_batch, promoting, promotion_line, promotion_run, Promoting};
@@ -37,9 +36,8 @@ fn begins(x: &Value) -> bool {
 
 // What the lane's runner (validation) would lose at `now`.
 pub(crate) fn validation(common: &Path, now: f64) -> String {
-    let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
     newest(common, |lines| {
-        let Some(b) = last_batch(lines, &replies) else {
+        let Some(b) = last_batch(lines) else {
             return "no batch open, nothing to lose".to_owned();
         };
         let id = b.line["batch"].as_str().unwrap_or_default();

@@ -4,13 +4,12 @@
 // it.
 //
 // What is reaped, in the runner's sweep after every step (`crate::moves`): each agent the runner started (a moved `owed` line of
-// a batch names its pid: the tier review, the fix-up check, the fix-up builder) that still lives with its batch's marker
+// a batch names its pid: the fix-up builder) that still lives with its batch's marker
 // (`agent::lives`), once its work is done and it has been quiet for [`REAP_S`]. The quiet counts from the later of the moment the
 // work was done and its output file's last write. Its work is done ([`done`]) where one of these holds:
 //
 // - Its batch ended, landed or stopped, and nothing it does is read any more. A fix-up builder's hand-in is still taken after
 //   that, so a builder's work is done only once a `done` or `moot` line of the pool's log answers its repair ([`answered`]).
-// - Its reply is recorded: the review's `reviewed`, or the check's `fixed` or `voided` of its fix-up commit.
 // - It is a builder and its fix-up commit has arrived at the batch's ref.
 // - Its run ended, whatever its record says ([`ran_out`]). This is read from its output file and not from the processes under it,
 //   because a hook's waiter cannot be told from a builder's own `make` by its command line.
@@ -18,7 +17,7 @@
 // Its process group, its process and every process under it are sent TERM, and one `reap` move is logged. Still alive [`KILL_S`]
 // after that, they are sent KILL, with a second `reap` move; then nothing more.
 //
-// There is a grace because a builder writes its report file after its hand-in, and any agent its final message after its reply,
+// There is a grace because a builder writes its report file after its hand-in, and its final message after that,
 // so its work is done before its process is. A builder whose final message stands in its transcript is ended sooner, by
 // `super::finished`.
 //
@@ -27,7 +26,7 @@
 
 use std::path::Path;
 
-use karo_lane::lane_log::{batches, Batch, REVIEW_FIELD};
+use karo_lane::lane_log::{batches, Batch};
 use karo_lane::lane_wake::agent::{LOG, MOVED, PID};
 use karo_lane_facts::agent;
 use serde_json::{json, Value};
@@ -67,7 +66,7 @@ fn done(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
 pub const RAN_OUT: &str = "its run ended";
 
 // The moment the work of agent line `line` of batch `b` stands done by its record, and why: its batch ended (a fix-up builder's
-// once its repair is answered, [`answered`]), its fix-up's commit arrived, or its reply recorded.
+// once its repair is answered, [`answered`]), or its fix-up's commit arrived.
 fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
     let at = |l: &Value| l["utc"].as_str().and_then(karo_os::iso::parse);
     if !b.open() {
@@ -85,22 +84,8 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
         };
         return Some((end, "its batch ended"));
     }
-    if line[FIELD].is_string() {
-        return arrived(common, b).map(|t| (t, "its fix-up's commit arrived"));
-    }
-    line[REVIEW_FIELD].as_str()?;
-    let fixup = line["fixup"].as_str();
-    let findings = log::lines_of(
-        &karo_text::names::lane_dir(common).join(karo_lane::lane_wake::owed::FINDINGS),
-    );
-    let reply = findings.iter().find(|f| {
-        f["batch"] == b.id.as_str()
-            && match fixup {
-                Some(c) => f["commit"] == c && (f["event"] == "fixed" || f["event"] == "voided"),
-                None => f["event"] == "reviewed",
-            }
-    })?;
-    Some((at(reply).unwrap_or(0.0), "its reply is recorded"))
+    line[FIELD].as_str()?;
+    arrived(common, b).map(|t| (t, "its fix-up's commit arrived"))
 }
 
 // The moment a `done` or `moot` line of the pool's log under `common` answers repair `repair` (its `repair_of`), the last one's

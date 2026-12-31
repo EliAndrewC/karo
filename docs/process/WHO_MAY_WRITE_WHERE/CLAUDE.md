@@ -18,7 +18,7 @@ reset shell needs:
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/open/features/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`;
 - `agent_edits_not_swept`: the main session's `git add` or `git commit` whose paths take a file that a `spec-cycle`, `spec-amend`,
-  `tier-cycle`, `close-out-runner` or `verdict-apply` has edited and nobody has committed. Instead: the session's own paths, named.
+  `close-out-runner` or `verdict-apply` has edited and nobody has committed. Instead: the session's own paths, named.
 
 **Given a tree of its own**, by `make paperwork-tree FOR=<dispatch>`:
 

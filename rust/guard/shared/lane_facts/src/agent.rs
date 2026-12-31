@@ -1,11 +1,10 @@
-// An agent the lane's runner started: a headless `claude -p --agent tier-cycle` in the clone for a batch's owed tier review or
-// fix-up check, in place of an `owed` line that wakes the coordinating session, because each such wake costs that session several
+// An agent the lane's runner started: a headless `claude -p` in the clone, a fix-up's or a repair's builder, in place of an `owed` line that wakes the coordinating session, because each such wake costs that session several
 // model calls over its whole context.
 //
 // Its identity is an environment marker, [`ENV`], set by the runner on the process it starts (the batch's id its value) and so on
 // every hook that process runs. A top-level session carries no `agent_id`, so without the marker every hook reads one in the clone
 // as the coordinator: the prompt hook would take the lane's unread lines at its first prompt, and the pool-idle Stop guard would
-// hold its Stop over an owed dispatch or the heartbeat. Every hook that tells the coordinator by a payload with no `agent_id`
+// hold its Stop over the heartbeat. Every hook that tells the coordinator by a payload with no `agent_id`
 // therefore passes such a session: those two, the coordinator's rules (`coordinator-hooks`), the calls-per-wake count
 // (`wake-calls-hooks`), the GM's filter and its promises (`escalation-hooks`, whose state the clone shares, so the agent's Stop
 // would spend the coordinator's one refusal) and the idle check (`set_down_hooks::idle`, whose wake would prompt a headless session

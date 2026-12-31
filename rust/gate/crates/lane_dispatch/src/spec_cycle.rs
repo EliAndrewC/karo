@@ -22,7 +22,7 @@ pub mod sweep;
 
 // The drafter and the reviewer.
 pub const DRAFTER: &str = "spec-amend";
-pub const REVIEWER: &str = crate::review::AGENT;
+pub const REVIEWER: &str = "spec-fidelity";
 // The last round a cycle may take: past it the round arbiter rules, as the guard on a round holds too.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const ROUNDS: usize = 5;

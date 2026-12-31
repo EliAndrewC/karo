@@ -49,7 +49,7 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
         stderr: String::new(),
         code: 0,
     };
-    let kept = crate::review::at_once::filed(c, (reply, wrote), true, gate);
+    let kept = crate::filing::at_once::filed(c, (reply, wrote), true, gate);
     let filed = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(filed.code, 0, "{}\n{}", filed.stdout, filed.stderr);
     kept

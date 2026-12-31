@@ -522,7 +522,7 @@ fn run(
         .iter()
         .map(|f| karo_text::settings_dir::tracked(tree, f))
         .collect::<Vec<_>>();
-    // the tree's commit lock, held to the reply: no tier-cycle commit lands in the clone while the filing runs
+    // the tree's commit lock, held to the reply: no agent's commit lands in the clone while the filing runs
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let _lock = karo_gate_reviews::reviews::clone_lock::held(
         tree,
@@ -569,8 +569,8 @@ fn run(
     Ok(reply)
 }
 
-// The clone's HEAD filed, nothing committed (`make file-staged COMMITTED=1`): the commits a tool made on it alone - the fix-up check's
-// carry (`make tier-review DO=fixed`, the lane crate's `review::own`) and the ledger's rows (`make ledger-owed COMMIT=`) - are brought
+// The clone's HEAD filed, nothing committed (`make file-staged COMMITTED=1`): the commits a tool made on it alone, as
+// the ledger's rows are (`make ledger-owed COMMIT=`), are brought
 // under `staging` by steps 3 to 5, step 2 skipped. Every uncommitted change, the session's own tasks.md edit too, is left as it stands
 // and named, since a plain filing would sweep the session's edits into the tool's filing.
 #[must_use]

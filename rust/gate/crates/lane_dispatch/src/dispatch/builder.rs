@@ -1,5 +1,5 @@
 // The runner's own fix-up builder. Where the clone's `lane-dispatch` knob is `runner`, a red batch's owed fix-up (`owed` in
-// `lane_batch/src/run/fixup.rs`) is started by the runner itself, as its tier-cycle agent is ([`super`]), so no batch waits for
+// `lane_batch/src/run/fixup.rs`) is started by the runner itself ([`super`]), so no batch waits for
 // the coordinating session to read a line and brief a builder:
 //
 // - The lane's lint head start is made first (`fixup/head.rs`).
@@ -29,10 +29,8 @@
 // work is never stopped for them: its hand-in names them (`hand_in/fixup/later.rs` in the land crate). A lint red the head start
 // fixes whole starts no builder at all; the head start's commit is the fix-up.
 //
-// The prompt is a list of what to mend ([`prompt`]'s `mend`, made by [`mend`]): the `owed` line, then each tier review finding
-// the batch has open, its text whole. The builder fixes the small ones in its one commit, a small behavior fix with its test
-// among them, and says in its Decisions list why one pass cannot fix any it leaves. The fix-up check reviews both, and only what
-// it leaves open is filed, by `make tier-review DO=fixed` (`docs/instructions/builder/fixup.md`).
+// The prompt is a list of what to mend ([`prompt`]'s `mend`, here the `owed` line whole). The builder fixes the red in its one
+// commit and says in its Decisions list why one pass cannot fix any it leaves (`docs/instructions/builder/fixup.md`).
 
 use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;
@@ -175,55 +173,6 @@ pub fn carried(line: &str) -> String {
         log::DIR,
         log::FILE
     )
-}
-
-// What the builder mends: `line`, the `owed` line, then each tier review finding batch `batch` has open as it stands
-// (`tier_review::standing`; a finding on a change the batch ejected or holds out owes nothing here), as `review <id> (<class>, on
-// <change>): <text>`. The text is given because the block's RED line names a finding by its unit alone, and the headless builder
-// has no session to ask. Then each trivial finding an earlier fix-up check folded (`tier_review::fold`), as `folded <id> of
-// <batch> ...`; [`owe_with`] marks those as handed to this batch once its builder starts.
-#[must_use]
-pub fn mend(common: &Path, batch: &str, line: &str) -> Vec<String> {
-    mend_folding(common, batch, line).0
-}
-
-// [`mend`]'s list and the folds it names, which a started builder is handed (`tier_review::fold::hand`).
-fn mend_folding(
-    common: &Path,
-    batch: &str,
-    line: &str,
-) -> (
-    Vec<String>,
-    Vec<karo_gate_reviews::reviews::tier_review::fold::Folded>,
-) {
-    use karo_gate_reviews::reviews::tier_review::{self, fold, State};
-    let mut out = vec![line.to_owned()];
-    let log = tier_review::read(common);
-    if let State::Red(open) = tier_review::standing(common, batch) {
-        // `standing` reads its open findings from these same lines, so each has its line here.
-        for (id, class) in open {
-            let found = log
-                .iter()
-                .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str());
-            if let Some(f) = found {
-                let on = f["commit"].as_str().unwrap_or_default();
-                let text = f["text"].as_str().unwrap_or_default();
-                out.push(format!(
-                    "review {id} ({}, on {}): {text}",
-                    class.word(),
-                    on.get(..10).unwrap_or(on)
-                ));
-            }
-        }
-    }
-    let folds = fold::pending(&log, batch);
-    for f in &folds {
-        out.push(format!(
-            "folded {} of {} ({}, a trivial finding folded here in place of a task, 468 T152): {} - mend it in this commit where it still stands, outside the batch's files too; your Decisions list says why for one you leave",
-            f.id, f.batch, f.class, f.text
-        ));
-    }
-    (out, folds)
 }
 
 // Runs the brief `brief` (the `owed` line's `make builder-brief` command) under the shell (`env`'s [`SHELL`], else `sh`) in the
@@ -440,7 +389,7 @@ pub fn owe_with(
             return Ok(None);
         }
     }
-    let (items, folds) = mend_folding(common, batch, &line);
+    let items = [line.clone()];
     // while its brief is under way, the tree it makes ready stays outside the builder count until this fix-up's line is written
     if let Some(t) = &turn {
         t.briefs();
@@ -464,8 +413,6 @@ pub fn owe_with(
     if let Some(b) = &built {
         let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
         log::append(common, &now, moves::MOVE, &mv)?;
-        // the folds its list named are marked as handed to this batch, so no later fix-up is handed them again
-        karo_gate_reviews::reviews::tier_review::fold::hand(common, &now, batch, &folds)?;
     }
     Ok(built)
 }

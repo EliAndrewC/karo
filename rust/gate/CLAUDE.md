@@ -40,7 +40,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 |---|---|
 | [`plan`](crates/plan/CLAUDE.md) | a plan's sections, what review it owes, a verdict, the plan lint |
 | [`plan_procedure`](crates/plan_procedure/CLAUDE.md) | `make procedure-close`, `procedure-take`, `procedure-sort`, `procedure-apply`; the `karo-gate plan` command line, above `plan`'s |
-| [`reviews`](crates/reviews/CLAUDE.md) | the tier review, the GM-review queue, why a feature may not close; what the two crates below read |
+| [`reviews`](crates/reviews/CLAUDE.md) | the GM-review queue, why a feature may not close; what the two crates below read |
 | [`checkpoint`](crates/checkpoint/CLAUDE.md) | the hourly checkpoint, and the clock of a feature's own time |
 | [`review_ledger`](crates/review_ledger/CLAUDE.md) | the review ledger, a pass's row, the census and the reviewers' calibration |
 | [`review_worlds`](crates/review_worlds/CLAUDE.md) | the scratch worlds the tests of those three stand in |
@@ -76,7 +76,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`lane`](crates/lane/CLAUDE.md) | `karo-gate lane`'s command line, the status segment, a hold |
 | [`lane_flow`](crates/lane_flow/CLAUDE.md) | the flow test: the lane's real steps on a scratch repository |
 | [`lane_base`](crates/lane_base/CLAUDE.md) | what the six below read: the log, the locks, a red's attribution |
-| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, the tier review's bundle |
+| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks |
 | [`lane_watch`](crates/lane_watch/CLAUDE.md) | `make lane-wait` and the coordinator's watchdog |
 | [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier: a snapshot of `staging` checked, `develop` moved to it |
 | [`lane_batch`](crates/lane_batch/CLAUDE.md) | a batch run, attributed, fixed up and landed |

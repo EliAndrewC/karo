@@ -47,12 +47,8 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     if let Some(open) = batches.iter().find(|b| b.open()).cloned() {
         // no log held through a poll that may run the batch again, as through a new batch below
         drop((batches, lane));
-        // an open batch is run by its resume alone, but for three things a step takes up: a fix-up's commit that arrived, a tier
-        // review's reply that was recorded, and a develop that has moved for a batch waiting on it
-        return Ok(fixup_poll::poll(l, &open)?
-            || snapshot::review::poll(l, &open)?
-            || unowned::develop::poll(l, &open)?
-            || filed);
+        // an open batch is run by its resume alone, but for two things a step takes up: a fix-up's commit that arrived, and a develop that has moved for a batch waiting on it
+        return Ok(fixup_poll::poll(l, &open)? || unowned::develop::poll(l, &open)? || filed);
     }
     let named = refs();
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();

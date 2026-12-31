@@ -41,7 +41,7 @@ const SIGNS: &[(&str, &str)] = &[
     ),
     (
         "Review",
-        r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:review|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|tier-cycle|\b(?:plan|tier) review",
+        r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:review|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|\bplan review",
     ),
     (
         "Rule text",

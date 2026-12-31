@@ -1,7 +1,7 @@
 A refusal that is no change's fault would refuse that change's repair as well, and every other change after it. The snapshot is frozen, so
 running it again meets the same rows however the fault is mended on `develop`.
 
-Two mends come before these rules, because each keeps the batch, where ending it voids its tier review. A row on a feature's `tasks.md` or
+Two mends come before these rules, because each keeps the batch, where ending it throws away its gate's work. A row on a feature's `tasks.md` or
 its archive that `staging` has mended is answered by taking those files from `staging`. A row that one pass over the code mends, a line no
 test reaches, a lint or a format, goes to the batch's one fix-up: one builder's one commit for all of them.
 
@@ -14,7 +14,7 @@ test reaches, a lint or a format, goes to the batch's one fix-up: one builder's 
     by one.
   - A batch that froze no snapshot stops the runner on any such row, since there is no later `develop` to form it on.
 - `named_file_ends_batch`: the file's owner can mend it, and no builder of the batch can. The owner is the last commit outside the batch
-  that wrote it, else the feature whose `specs/` directory holds it, else main. Ending voids the batch's tier review, the cost of a
+  that wrote it, else the feature whose `specs/` directory holds it, else main. Ending costs the batch its gate run, the price of a
   filing's fault. The line comes once for the same files, so that one fault wakes the session once.
   - Where the only row is record checks that `develop` already answers in full, the line says nothing is the session's to do.
 - `tip_asked_before_batch`: without it, any filing that moves `develop` forms a batch that runs for minutes into the same refusal. The check

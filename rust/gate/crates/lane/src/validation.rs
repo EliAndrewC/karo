@@ -25,7 +25,7 @@ pub fn status_line(common: &Path, now: f64) -> String {
         format!("; batch {} parked as it stands", open.join(", "))
     };
     format!(
-        "lane: {said} - the landing tier forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair{parked}; the run list's builders and the promotion to develop go on, and main not moving is no stall - {}\n",
+        "lane: {said} - the landing tier forms no batch, runs no gate attempt and dispatches no fix-up or repair{parked}; the run list's builders and the promotion to develop go on, and main not moving is no stall - {}\n",
         karo_lane::validation::restore()
     )
 }

@@ -2,7 +2,6 @@
   "check-tier-checks": {"takes": "targets", "default": "rust-changed hooks-changed"},
   "check-tier-wait-s": {"takes": "seconds", "default": "0"},
   "land-tier-wait-s": {"takes": "seconds", "default": "0"},
-  "review-tier": {"takes": ["builder", "staged-to-develop", "develop-to-main"], "default": "develop-to-main"},
   "builders": {"takes": "count", "default": "4"},
   "tree-spare": {"takes": "whole", "default": "3"},
   "builders-light": {"takes": "whole", "default": "2"},

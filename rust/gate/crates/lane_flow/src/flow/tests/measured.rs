@@ -1,5 +1,5 @@
-// A MEASUREMENT THROUGH THE HAND-IN: a standalone task whose Measurement question list stands in the plan review's place, at review-tier
-// `builder`.
+// A MEASUREMENT THROUGH THE HAND-IN: a standalone task whose Measurement question list stands in the plan review's place, where a
+// section is owed.
 
 use karo_gate_core::ci::fixtures::put;
 
@@ -14,7 +14,7 @@ use super::{handed, World, STAGING};
 fn a_measurement_is_handed_in_on_its_list_with_no_plan_review() {
     let w = World::new("flow-standalone-measured");
     let was = filed(&w);
-    w.review_by_builder();
+    w.every_rule_judged();
     let brief = serde_json::json!({"utc": "2026-12-24T18:01:00Z", "event": "brief", "tree": w.tree, "detail": "standalone S2", "kind": "measurement"});
     let log = w.common.join("builder-pool.log");
     let had = std::fs::read_to_string(&log).unwrap_or_default();

@@ -202,8 +202,8 @@ fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {
         builder_transcript(&sub, true),
         Some(("a1".to_owned(), d.path().join("s/subagents/agent-a1.jsonl")))
     );
-    // the runner's tier-cycle agent: no marker in its first prompt
-    std::fs::write(&own, row("Run the tier review of lane-9")).unwrap();
+    // an agent of the runner's with no marker in its first prompt
+    std::fs::write(&own, row("Judge the rule of lane-9")).unwrap();
     assert_eq!(headless(&input, true), None);
     // no session id, no transcript
     std::fs::write(&own, row(marker)).unwrap();

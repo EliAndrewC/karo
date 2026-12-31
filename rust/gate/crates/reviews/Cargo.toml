@@ -1,4 +1,4 @@
-# The review checks' shared tooling (feature 449 T92's split): the tier review, why a feature may not close, the GM-review queue, the
+# The review checks' shared tooling (feature 449 T92's split): why a feature may not close, the GM-review queue, the
 # commit lock. What a delta owes is `karo_maps_reviews`, and the ledger `karo_gate_review_ledger`, both on this one (527 T60).
 [package]
 name = "karo_gate_reviews"

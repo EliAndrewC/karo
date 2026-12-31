@@ -1,30 +1,20 @@
-// The runner's own dispatch of a batch's tier-cycle agent. Where the clone's `lane-dispatch` knob is `runner`
-// (`karo_lane::tiers::runner_dispatches`), the runner itself starts the agent for a snapshot batch's owed tier review or fix-up
-// check (`owed` and `check_owed` in `lane_tier/src/snapshot/review.rs`): a headless `claude -p --agent tier-cycle` in the clone,
-// on the prompt the `owed` line names. The environment marker `KARO_LANE_AGENT` (`karo_lane::lane_wake::agent`) keeps its hooks
-// from reading it as the coordinator. The `owed` line is then written "moved", which wakes no one: a wake costs the coordinating
-// session several model calls, each re-reading its whole context.
+// The runner's own dispatch of an agent: a headless `claude -p`, detached, its output to a file of the lane's directory. The environment
+// marker `KARO_LANE_AGENT` (`karo_lane::lane_wake::agent`) keeps its hooks from reading it as the coordinator. The `owed` line of a
+// builder it starts ([`builder`]) is written "moved", which wakes no one: a wake costs the coordinating session several model calls, each
+// re-reading its whole context. The coordinator is woken only where that builder ends with nothing handed in, or cannot be started.
 //
-// The coordinator is woken only where the agent ends without its reply recorded ([`wake`], in the runner's sweep after every
-// step, `crate::moves`). The moved line is then written again unmoved, naming the agent's output file, and the session dispatches
-// the agent itself. A start that fails writes the line unmoved at once. Each dispatch and each wake is a `move` line of the
-// lane's log (`dispatch`, `woke`), which `make task-time` counts with the runner's other moves.
-//
-// DECISION, resting on no live measurement: the knob's default is `session`, since how a session started by the runner fares
-// under some of the hooks was only read from their code, and `make ledger-owed` may not find its dispatches; `make tiers
-// SET=lane-dispatch=runner REASON=` turns it on. At the same knob the runner starts the fix-up's builder too ([`builder`]).
+// DECISION, resting on no live measurement: the default of the knob `lane-dispatch` is `session`, since how a session started by the runner
+// fares under some of the hooks was only read from their code; `make tiers SET=lane-dispatch=runner REASON=` turns it on.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use karo_lane::{
-    lane_wake::agent, lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID,
-};
+use karo_lane::{lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID};
 use karo_lane_facts::agent::ENV;
 use serde_json::{json, Map, Value};
 
-use crate::{log, moves};
+use crate::log;
 
 pub mod account;
 pub mod alone;
@@ -49,14 +39,10 @@ pub const TEST: &str = "KARO_TEST";
 pub const DIR: &str = "agents";
 // The variable that has Claude Code write its prompt cache for 5 minutes, at 1.25 of a token's price, and not for an hour, at 2.
 pub const SHORT_CACHE: &str = "FORCE_PROMPT_CACHING_5M";
-// The agents whose cache is kept an hour ([`keep_cache`]): the one that waits minutes on an agent of its own, its gaps not measured. A
-// builder's are few since its checks and reviews got short (`measurements/2026-12-28/builders-cache-life/` of the ident).
-const HOUR_KEPT: [&str; 1] = [crate::review::CYCLE];
 // The move a dispatch logs.
 pub const DISPATCH: &str = "dispatch";
-// The move a wake logs: the runner's agent ended with no reply recorded.
+// The move a wake logs: a builder the runner started ended with nothing handed in.
 pub const WOKE: &str = "woke";
-
 // An agent the runner started: its process and its output file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sent {
@@ -76,22 +62,6 @@ impl Sent {
     }
 }
 
-// The command the runner starts: `program` (`claude`) headless on the `tier-cycle` agent, its permissions those every lane
-// session runs under, its prompt fed to it ([`start_fed`]); [`send`] adds [`cache_flags`].
-#[must_use]
-pub fn command(program: &str) -> Vec<String> {
-    [
-        program,
-        "-p",
-        "--agent",
-        crate::review::CYCLE,
-        "--permission-mode",
-        "bypassPermissions",
-    ]
-    .map(str::to_owned)
-    .to_vec()
-}
-
 // The program a dispatch starts: the one `env` names ([`PROGRAM`], a test's stand-in), else `claude`. Under a test (`tested`, any
 // process but the gate's own binary, or [`TEST`] in `env`) there is none, and the dispatch is refused as a start that failed: a
 // test that sets the knob to `runner` and names no program would otherwise start the real `claude` and spend tokens.
@@ -100,33 +70,13 @@ pub fn program(env: &dyn Fn(&str) -> Option<String>, tested: bool) -> Option<Str
     env(PROGRAM).or_else(|| (!tested && env(TEST).is_none()).then(|| "claude".to_owned()))
 }
 
-// Starts the agent for batch `batch` on `prompt` in the clone of `common`, where the knob is `runner`; `env`, the runner's
-// environment, names the program ([`program`]). None where the knob is `session`, the program is refused or the start failed: the
-// `owed` line is then written unmoved, for the session to dispatch.
-#[must_use]
-pub fn send(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    batch: &str,
-    prompt: &str,
-) -> Option<Sent> {
-    if !karo_lane::tiers::runner_dispatches(common) {
-        return None;
-    }
-    let program = program(env, crate::gate::exe().is_none())?;
-    let tree = karo_text::layout::Layout::from_common(common).coordinator();
-    let mut cmd = command(&program);
-    cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
-    start_asked(common, &tree, batch, &cmd, (prompt, &[])).ok()
-}
-
 // The flags that let headless launches share more of the prompt cache. The one point such launches share is the end of the system
 // prompt; everything after it is written fresh each time. So the skills list and the claude.ai connectors are dropped, which no
 // lane agent uses (`--disable-slash-commands --strict-mcp-config`), and the user CLAUDE.md under `home` is moved into the system
 // prompt: excluded where it would load (`claudeMdExcludes`) and, where `append`, appended from the live file
 // (`--append-system-prompt-file`). A flag's list of excludes may replace the project settings' own, so it repeats the tree's
 // CLAUDE.md, which they exclude; it names the main checkout's too, so neither root file loads. Measured on a first request, this
-// saves about half of a builder's input cost and a quarter of a tier-cycle's.
+// saves about half of a builder's input cost.
 //
 // Where `home` holds no such file only the first two flags are given, since appending a missing file would fail the launch. A
 // builder's launch passes no `append`, so the user's file never reaches it, which keeps its prompt smaller; its agent's
@@ -168,35 +118,10 @@ fn launch_flags(home: Option<&str>, tree: &Path, append: bool, unlisted: &[Strin
     flags
 }
 
-// Sets on `command`, an agent's launch with `args`, how long its prompt cache is kept: 5 minutes, or an hour for one of
-// [`HOUR_KEPT`], which must not inherit the shorter time from a runner that a short-kept agent started.
+// Sets on `command`, an agent's launch, that its prompt cache is kept 5 minutes and not an hour, whatever the runner itself inherited.
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
-fn keep_cache(command: &mut Command, args: &[String]) {
-    let hour = args
-        .windows(2)
-        .any(|w| w[0] == "--agent" && HOUR_KEPT.contains(&w[1].as_str()));
-    if hour {
-        command.env_remove(SHORT_CACHE);
-    } else {
-        command.env(SHORT_CACHE, "1");
-    }
-}
-
-// [`send`] for an `owed` line (`moved` in `lane_tier/src/snapshot/review.rs`): where an agent started, its fields are added to
-// `fields`, the line.
-#[must_use]
-pub fn moved(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    batch: &str,
-    prompt: &str,
-    fields: &mut Value,
-) -> Option<Sent> {
-    let sent = send(common, env, batch, prompt)?;
-    if let Some(m) = fields.as_object_mut() {
-        m.extend(sent.fields());
-    }
-    Some(sent)
+fn keep_cache(command: &mut Command) {
+    command.env(SHORT_CACHE, "1");
 }
 
 // `cmd` started for batch `batch` in the clone of `common`, detached (its own process group, no input), the marker in its
@@ -319,7 +244,7 @@ fn start_with(
     let mut command = Command::new(program);
     crate::ask::no_caller_words(&mut command);
     account.apply(&mut command);
-    keep_cache(&mut command, args);
+    keep_cache(&mut command);
     command.envs(path.map(|p| ("PATH", p)));
     command
         .args(args)
@@ -399,57 +324,6 @@ fn settle(proc: &Path, pid: u32, batch: &str) {
     {
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
-}
-
-// The `move` line of a dispatch made: its batch, process, output file and the bundle it reads; none made, nothing written.
-//
-// # Errors
-//
-// The log that cannot be written.
-pub fn logged(common: &Path, batch: &str, sent: Option<&Sent>, bundle: &str) -> Result<(), String> {
-    let Some(sent) = sent else { return Ok(()) };
-    let fields = json!({"move": DISPATCH, "batch": batch, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), "bundle": bundle});
-    log::append(
-        common,
-        &karo_gate_core::record::repo::utc_now(),
-        moves::MOVE,
-        &fields,
-    )
-}
-
-// The wake (see the module's comment): each moved `owed` line whose agent ended with no reply recorded (`agent::stranded`, which
-// reads `proc`) is written again unmoved at `now`, and a `woke` move is logged. Returns the log's last line after each.
-#[must_use]
-pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
-    let mut made = Vec::new();
-    // a stranded line is an `owed` event's, an object
-    let objects = agent::stranded(common, proc)
-        .into_iter()
-        .filter_map(|l| l.as_object().cloned());
-    for mut m in objects {
-        let out = m
-            .get(LOG)
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_owned();
-        for k in ["utc", "event", MOVED, PID, LOG] {
-            m.remove(k);
-        }
-        let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
-        let woke = format!(
-            "lane: the runner's {} agent ended with no reply recorded ({}) - {said}",
-            crate::review::CYCLE,
-            outputs(&out)
-        );
-        m.insert("line".to_owned(), json!(woke));
-        let batch = m.get("batch").cloned().unwrap_or_default();
-        let fields = Value::Object(m);
-        let mv = json!({"move": WOKE, "batch": batch, "agent_log": out});
-        if log::append(common, now, "owed", &fields).is_ok() {
-            made.extend(log::written(common, now, moves::MOVE, &mv));
-        }
-    }
-    made
 }
 
 #[cfg(test)]

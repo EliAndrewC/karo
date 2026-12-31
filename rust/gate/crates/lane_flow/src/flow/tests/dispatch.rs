@@ -43,12 +43,10 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();
     let pick = ("900 T02".to_owned(), refusing);
     // the sweep's brief at `utc`, and whether the watchdog, asked just after it, finds the tree
-    let events = w.root.join("events");
     let swept = |utc: &str| {
         let _ = dispatch_all(&w.common, &env, (utc, 60.0), &|_| Some(pick.clone()), 1);
         let live = crate::watchdog::find::Live {
             common: &w.common,
-            events: &events,
             transcript: None,
         };
         let now = karo_os::iso::parse(utc).unwrap();

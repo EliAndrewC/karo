@@ -11,7 +11,7 @@
 // The class table ([`KEEPS`], a GUESS table; `docs/process/audits/fixup-kept-results.md`) gives each class of red a fix-up answers
 // and the checks that passed beside it which its fix keeps. The batch's next attempt keeps a check only where every red the fix-up
 // answered is of a class that keeps it, so it keeps none where a red is of no class (a build, a first-pass row, a guard message).
-// Where any red is a test's, a coverage run's or a tier review's ([`REVIEW`]), it keeps them only in the crates the fix-up's commit
+// Where any red is a test's or a coverage run's, it keeps them only in the crates the fix-up's commit
 // does not touch ([`UNTOUCHED`]). The reds it answered are those of its `fixup` line and every red appended since, as its repair
 // entry holds them ([`answered`]); the line's own reds alone would keep too much.
 //
@@ -85,25 +85,12 @@ pub const KEEPS: &[(&str, &[&str], bool)] = &[
     ("cover-run", CRATE_CHECKS, true),
 ];
 
-// The class table's row for a tier review's red (GUESS, as [`KEEPS`]): `review <finding> <class>` keeps the crate checks only in
-// the crates the fix-up's commit does not touch, as a test or a coverage red does. A scope, redo or edge fix changes Rust code, and
-// even a prose fix can edit a comment in it, so the crates it touches run again; the rest stand until the next landing's gate. Two
-// kinds are not here and keep nothing: an `interface` finding, since a crate built on the changed one is untouched by the commit
-// and yet reads the new interface, and a finding whose class is none of [`REVIEW_CLASSES`].
-const REVIEW: (&str, &[&str], bool) = ("review", CRATE_CHECKS, true);
-// The review classes [`REVIEW`] answers (`tier_review::Class::word`).
-const REVIEW_CLASSES: [&str; 4] = ["edge", "redo", "scope", "prose"];
-
 // The class table's row of red `unit`; none where it is of no class.
 fn class(unit: &str) -> Option<&'static (&'static str, &'static [&'static str], bool)> {
     // a first-pass row's or a guard message's text may end in a step's word: neither is a crate's red
     let rows = [crate::attribute::ROW_UNIT, crate::attribute::MESSAGE_UNIT];
     if rows.iter().any(|r| unit.starts_with(r)) {
         return None;
-    }
-    if let Some(finding) = unit.strip_prefix("review ") {
-        let word = finding.split_once(' ').map(|(_, w)| w);
-        return word.filter(|w| REVIEW_CLASSES.contains(w)).map(|_| &REVIEW);
     }
     KEEPS
         .iter()

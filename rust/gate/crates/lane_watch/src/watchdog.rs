@@ -565,7 +565,6 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
     let events = events_dir(common);
     let live = find::Live {
         common,
-        events: &events,
         transcript: transcript.as_deref(),
     };
     let now = real::now;
@@ -574,7 +573,6 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
     let readers = find::Readers {
         due: &|| asked.due(),
         free_pick: &|| asked.findings(apart::PICK).pop(),
-        dispatch: &|| asked.dispatch(),
         open: &|| karo_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), k.orphan_s, proc.as_path()),
@@ -784,10 +782,7 @@ pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64)
         return reply(String::new(), said.to_owned(), 2);
     };
     match knobs(env) {
-        Ok((_, _, act_s)) => {
-            let events = events_dir(common);
-            lines_reply(Ok(judge::report(common, &events, act_s, (since, now))))
-        }
+        Ok((_, _, act_s)) => lines_reply(Ok(judge::report(common, act_s, (since, now)))),
         Err(e) => reply(String::new(), e, 2),
     }
 }

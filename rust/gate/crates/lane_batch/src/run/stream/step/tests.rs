@@ -1,7 +1,6 @@
-// The running gate's reading, on numbers: a gate that ends at a second, its reds written at theirs and main taking its changes at
-// its own, all read by the clock that stamps the outcomes. No gate, no `git`, no time waited.
+// The running gate's reading, on numbers: a gate that ends at a second and its reds written at theirs, all read by the clock that stamps the outcomes. No gate, no `git`, no time waited.
 
-use super::super::super::fixup::tests::{changes, gap, phase, reds, row, strings};
+use super::super::super::fixup::tests::{changes, gap, phase, reds, row};
 use super::*;
 use crate::run::seam::drive;
 
@@ -10,7 +9,6 @@ use crate::run::seam::drive;
 struct Paced {
     ends: f64,
     reds: Vec<(f64, &'static str)>,
-    takes: Option<f64>,
     // the calls whose line cannot be written: a reading, a wake
     no_read: bool,
     no_say: bool,
@@ -58,11 +56,6 @@ impl Paced {
                 self.at = until;
                 What::Due
             }
-            Do::Main => What::Main(self.takes.is_some_and(|t| t <= self.at)),
-            Do::Stop => {
-                self.did.push(format!("{} stopped", self.at));
-                What::Stopped
-            }
             Do::Say(held) => {
                 self.note(held.how, &held.units);
                 What::Said(!self.no_say)
@@ -94,12 +87,11 @@ impl Paced {
     }
 }
 
-// Read every 5 s, a wake held `hold`, main never looked at.
+// Read every 5 s, a wake held `hold`.
 fn every_5(hold: f64) -> Desc {
     Desc {
         every: 5.0,
         hold,
-        main: f64::INFINITY,
         reads: true,
     }
 }
@@ -178,34 +170,6 @@ fn a_hold_the_gate_does_not_outlast_is_said_at_its_end() {
     assert_eq!(p.did[2..], ["20 its gate still running a lint"]);
 }
 
-// Main is read at its own pace beside the attempt. The gate is stopped once main holds every change, what is held is said, and
-// nothing more is read.
-#[test]
-fn a_gate_main_overtakes_is_stopped_and_one_it_does_not_runs_to_its_end() {
-    let d = Desc {
-        main: 30.0,
-        ..every_5(90.0)
-    };
-    let reds = [(1.0, "lib lint"), (31.0, "a lint"), (58.0, "b lint")];
-    let gate = || Paced::of(200.0, &reds);
-    let p = Paced {
-        takes: Some(40.0),
-        ..gate()
-    }
-    .run(&d);
-    assert_eq!(
-        p.did,
-        [
-            "5 owed lib lint",
-            "35 added a lint",
-            "60 stopped",
-            "60 its gate still running a lint"
-        ]
-    );
-    let p = gate().run(&d);
-    assert_eq!((p.at, p.repair.len()), (200.0, 3));
-}
-
 #[test]
 fn a_halving_or_a_fix_up_already_spent_reads_nothing_of_the_attempt() {
     let d = Desc {
@@ -237,22 +201,19 @@ fn a_line_that_cannot_be_written_ends_the_reading_and_never_the_gate() {
 const MESSAGE: &str = "GUARD MESSAGE OVER BUDGET: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";
 
 #[test]
-fn only_a_red_one_pass_fixes_placed_on_a_change_owes_the_fix_up_early_the_review_s_units_after_it()
-{
+fn only_a_red_one_pass_fixes_placed_on_a_change_owes_the_fix_up_early() {
     let set = changes(&["lib/a.txt"]);
-    let also = strings(&["review f1 scope"]);
     let lint = reds(&[phase("lint", "lib")], "");
-    assert_eq!(owing(&lint, &set, &[]), ["lib lint"]);
-    assert_eq!(owing(&lint, &set, &also), ["lib lint", "review f1 scope"]);
+    assert_eq!(owing(&lint, &set), ["lib lint"]);
     let cover = reds(&[], &gap("lib/a.txt"));
-    assert_eq!(owing(&cover, &set, &[]), ["lib/a.txt cover-run"]);
-    // another kind's red, one on no change, a first-pass row and an over-long guard message: each the attempt's end's
-    assert!(owing(&reds(&[phase("test", "lib")], ""), &set, &also).is_empty());
-    assert!(owing(&lint, &changes(&["z.txt"]), &also).is_empty());
+    assert_eq!(owing(&cover, &set), ["lib/a.txt cover-run"]);
+    // another kind's red, one on no change, a first-pass row and an owed guard message: each the attempt's end's
+    assert!(owing(&reds(&[phase("test", "lib")], ""), &set).is_empty());
+    assert!(owing(&lint, &changes(&["z.txt"])).is_empty());
     let claim = "claims-gate.sh: a claim owed (lib/a.txt::reach#the-reach): make claims-owed";
-    assert!(owing(&reds(&[], &row(claim)), &set, &also).is_empty());
+    assert!(owing(&reds(&[], &row(claim)), &set).is_empty());
     let message = reds(&[], MESSAGE);
-    assert!(message[0].rides() && owing(&message, &set, &also).is_empty());
+    assert!(message[0].rides() && owing(&message, &set).is_empty());
 }
 
 #[test]
@@ -274,7 +235,7 @@ fn a_first_pass_row_one_pass_fixes_owes_nothing_while_the_gate_runs() {
     let text = "push-checks: sync-with-main: spec-lint found something - it said: specs/open/features/1-a/spec.md:2: no label";
     let read = reds(&[], &row(text));
     assert!(read[0].one_pass() && read[0].is_row());
-    assert!(owing(&read, &changes(&["specs/open/features/1-a/spec.md"]), &[]).is_empty());
+    assert!(owing(&read, &changes(&["specs/open/features/1-a/spec.md"])).is_empty());
 }
 
 // A hooks-test that ended with no summary: each red suite is added by its log, and the phase that named no red is added too.
@@ -295,14 +256,4 @@ fn a_later_reading_adds_each_red_suite_by_its_log_and_a_failed_phase_that_named_
             "hooks g.sh.5 (log /c/b.log)"
         ]
     );
-}
-
-#[test]
-fn main_takes_the_batch_only_where_it_holds_its_every_change() {
-    let (one, two) = ("c1".to_owned(), "c2".to_owned());
-    let held = |of: &[&String]| of.iter().map(|c| (*c).clone()).collect();
-    let set = [one.clone(), two.clone()];
-    assert!(takes_all(&set, &held(&[&one, &two])));
-    assert!(!takes_all(&set, &held(&[&one])));
-    assert!(!takes_all(&[], &held(&[&one])));
 }

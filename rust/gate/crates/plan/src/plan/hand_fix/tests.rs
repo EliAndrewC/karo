@@ -181,7 +181,7 @@ fn an_unknown_word_or_an_unwritten_file_is_no_success() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged.
 #[test]
 fn one_landed_change_in_five_waits_for_its_judge() {
-    let root = super::super::tests::repo_at("builder");
+    let root = super::super::tests::repo();
     let over = |n: &str| {
         let set = serde_json::json!({"rule-judged-one-in": {"state": n}}).to_string();
         karo_os::testkit::knobs::write(&root, &set);

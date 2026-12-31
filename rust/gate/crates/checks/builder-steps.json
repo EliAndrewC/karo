@@ -1472,8 +1472,7 @@
         "builder-done",
         "crate-checks",
         "lint-fix",
-        "task-add",
-        "tier-review"
+        "task-add"
       ],
       "bytes": 5340
     },

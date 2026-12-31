@@ -53,7 +53,7 @@ pub(super) fn pass(clone: &Path, rule: &str, why: &str) -> Reply {
         ));
     }
     if !stop_pass::excuses(&key, why) {
-        return no("make stop-pass: an owed dispatch or a stall passes only for a stop the GM asked for or the soft cap's set-down, which WHY= names");
+        return no("make stop-pass: a stall passes only for a stop the GM asked for or the soft cap's set-down, which WHY= names");
     }
     let path = stop_pass::file(&dir(clone));
     let mut all = rows(&path);

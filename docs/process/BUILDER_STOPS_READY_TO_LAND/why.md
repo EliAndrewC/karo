@@ -30,9 +30,6 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   hand-in: the closing half's came after it, and is held though no new start is on record.
 - **What neither hold reaches.** `background_held` and `not_ready_held` hold a `SubagentStop`. A headless builder, a
   `claude -p` process of its own, ends by its session's `Stop`, which is recorded and never held; no source says why.
-- **`builder_tier_only`: past that tier nothing is owed.** The builder writes no plan section and runs no `make decide` there, its
-  review being the tier's batched one, so the hold would ask for what its brief forbids. `BUILDER_PRE_REVIEW` sets the tier; a
-  setting that cannot be read counts as `builder`, the stricter reading.
 - **`review_replaced`: another judgment takes the review's place.** A procedure whose opening check says
   `replaces: plan review` is judged by its close-out, the session's dispatch after the hand-in, which the builder cannot run. A
   task landing no code answers a filing checklist when it is filed; that lifts the review alone, and a found-and-left deferral in

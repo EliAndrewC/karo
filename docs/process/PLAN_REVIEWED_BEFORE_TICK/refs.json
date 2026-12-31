@@ -42,20 +42,12 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records -->"
     },
     {
-      "file": ".claude/agents/tier-cycle.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
-    },
-    {
       "file": "docs/instructions/builder/build-half.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->"
     },
     {
       "file": "docs/instructions/builder/closing-half.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
     },
     {
       "file": "docs/instructions/builder/fix.md",
@@ -88,14 +80,6 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
-      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -152,10 +136,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
@@ -322,22 +302,6 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
-    },
-    {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
@@ -368,14 +332,6 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/checklist.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/briefed.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/briefed.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
@@ -452,7 +408,6 @@
     ".claude/agents/plan-review.md",
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
-    ".claude/agents/tier-cycle.md",
     ".settings/knobs.json",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
@@ -461,12 +416,8 @@
     ".tooling/logs/review-ledger/2026-12-34.md",
     "docs/instructions/builder/build-half.md",
     "docs/instructions/builder/closing-half.md",
-    "docs/instructions/builder/common.md",
     "docs/instructions/builder/fix.md",
-    "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
-    "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
-    "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -539,7 +490,6 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/ident.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
-    "docs/process/TASK_APPROACH_ANSWERED/why.md",
     "docs/process/TASK_TICK_BRANCH/CLAUDE.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
@@ -572,10 +522,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs",
-    "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
-    "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/measured.rs",
-    "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
@@ -622,9 +569,7 @@
     "rust/gate/crates/plan/src/plan/tests/shared.rs",
     "rust/gate/crates/plan/src/plan/tests/show.rs",
     "rust/gate/crates/plan/src/plan/tests/stub.rs",
-    "rust/gate/crates/plan/src/plan/tests/tier.rs",
     "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
-    "rust/gate/crates/plan/src/plan/tier.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/told.rs",
@@ -636,7 +581,6 @@
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
-    "rust/gate/crates/task_tick/src/tick/briefed.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/gate/crates/task_tick/src/wording/small.rs",
@@ -659,6 +603,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": ".claude/agents/spec-fidelity.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -802,6 +750,22 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "464 T06"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "464 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "464 T138"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "477 T290"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "477 T311"
     },
     {
@@ -851,6 +815,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "533 T12"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "534 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "534 T05"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1342,6 +1314,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
     },
     {
@@ -1430,6 +1406,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs"
     },
     {
@@ -1454,7 +1434,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "533 T12"
+      "name": "534 T02"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -4515,10 +4495,6 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
-      "file": ".claude/agents/tier-cycle.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
       "file": "docs/instructions/builder/build-half.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
@@ -4527,28 +4503,12 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
       "file": "docs/instructions/builder/fix.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/why.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -4621,6 +4581,10 @@
     {
       "file": "docs/process/audits/build-half-at-hand-in.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/process/audits/review-tier.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "docs/process/claims-blocks.json",
@@ -4739,20 +4703,8 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/measured.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "rust/gate/crates/lane_tier/src/promotion_fix/review.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
@@ -4825,10 +4777,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
@@ -5024,10 +4972,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
     },
     {
@@ -5107,20 +5051,8 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/tests/tier.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/tier.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
@@ -5165,10 +5097,6 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/briefed.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",

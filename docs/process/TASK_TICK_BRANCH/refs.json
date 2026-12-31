@@ -655,10 +655,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs"
     },
     {
@@ -704,10 +700,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests/briefed_tier.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

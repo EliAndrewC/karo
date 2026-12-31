@@ -25,7 +25,7 @@
 // - A red that names no unit is never bisected ([`whole`]): cargo could not load the workspace, or a preflight refused, so no
 //   change is named, and halving the batch cannot find a fault that no change holds alone. It files one `integrate` repair, `why`
 //   `develop`, on the whole candidate, nothing ejected. The batch ends with nothing landed, and no snapshot batch forms until that
-//   repair is on `develop` (its [`WHOLE`] line, read by `spent::waits`).
+//   repair is on `develop` (its [`WHOLE`] line, read by `repair_waits::waits`).
 // - A push that fails twice files one `integrate` repair, `why` `push`, and ends the batch. It has no `eject` line, which would
 //   keep its changes out of the next snapshots as ejected, though they failed nothing.
 //
@@ -78,8 +78,7 @@ pub(in crate::run) struct Out {
     pub gone: Vec<String>,
     pub landed: Vec<String>,
     pub end: Option<String>,
-    // The candidate formed again could not take the batch's fix-up. The run then writes that on the log and voids the fix-up's
-    // review.
+    // The candidate formed again could not take the batch's fix-up. The run then writes that on the log.
     pub dropped: bool,
 }
 

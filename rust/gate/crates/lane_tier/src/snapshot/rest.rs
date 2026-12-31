@@ -3,14 +3,12 @@
 // questions every few seconds keeps a processor busy for as long as the wait lasts.
 //
 // What moves a pass ([`marks`]): `staging`, `develop` or `origin/main` (fetched first, so that main landed elsewhere is seen at
-// its poll), the lane's log (a ruling, a carry, a changed setting), the pool's (a hand-in, a moot), the tier review's replies,
+// its poll), the lane's log (a ruling, a carry, a changed setting), the pool's (a hand-in, a moot),
 // and the repair entries. They are read before the pass, so that what lands while it runs is read by the next one. A tip still
 // inside `check-tier-wait-s` never rests, since its seconds pass with nothing moving. Where git names no tip nothing rests
 // either.
 
 use std::path::Path;
-
-use karo_gate_reviews::reviews::tier_review;
 
 use super::beside::Way;
 use super::{fetch, pass, whole, Seen, Tier};
@@ -73,7 +71,6 @@ pub(super) fn marks(common: &Path) -> Option<Vec<String>> {
     let files = [
         log::path(common),
         common.join(karo_text::names::POOL_LOG),
-        tier_review::path(common),
         crate::repairs::path(common),
     ];
     let written = files.iter().map(|f| {

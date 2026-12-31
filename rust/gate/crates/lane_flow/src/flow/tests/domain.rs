@@ -23,7 +23,7 @@ fn a_task_of_no_domain_is_not_handed_in_and_a_tooling_task_is_by_its_own_checkli
             ("docs/process/tooling-checklist.md", &list("1. one\n")),
         ],
     );
-    w.review_by_builder();
+    w.every_rule_judged();
     put(&w.tree, WORK, &LARGE.repeat(60));
     let block = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **Which rule?**\n   - **Answer**: <what>\n";
     let section =

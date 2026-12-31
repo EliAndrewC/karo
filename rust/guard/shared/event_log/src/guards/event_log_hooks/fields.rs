@@ -22,19 +22,6 @@ pattern!(STATUS, r"<status>([^<]+)</status>");
 pattern!(SUMMARY, r"<summary>([^<]*)</summary>");
 pattern!(EXIT_CODE, r"exit code (-?\d+)");
 pattern!(BLOCKS_LINE, r"(?m)^Blocks:[ \t]*(\S[^\n]*?)[ \t]*$");
-// `=` is left out of a path's characters because a prompt may name the bundle `BUNDLE=<file>`, and a mark that held the key would
-// not be the end of the bundle's path
-pattern!(
-    REVIEW_BUNDLE,
-    r#"([^\s`"'<>)=]*karo-lane/reviews/[^\s`"'<>)=]+\.md)"#
-);
-// The lane review bundle that a prompt reads, its path alone: the Agent line's `bundle`, which `lane_wake::owed::logged` matches as
-// the end of the owed bundle's path. A test of the gate's asks it of the lane's own review prompts, so that the two stay in step.
-#[must_use]
-pub fn review_bundle(prompt: &str) -> Option<String> {
-    first_group(&REVIEW_BUNDLE, prompt)
-}
-
 gated!(
     BLOCKS_ENV,
     |t| t.contains("KARO_BLOCKS="),
@@ -263,11 +250,6 @@ pub(super) fn tool_fields(
                 "unit".into(),
                 Value::from(u.trim_end_matches([',', ';', '.'])),
             );
-        }
-        // the bundle marks that a review has been dispatched. `lane_wake::owed::logged` reads it for a dispatch that the asking
-        // session's own transcript does not hold: one made before a resume, by another session, or by one of its agents
-        if let Some(b) = review_bundle(&prompt) {
-            out.insert("bundle".into(), Value::from(b));
         }
         if prompt.contains("REVIEW_ROUNDS_OK=") {
             out.insert("waiver".into(), Value::from(1));

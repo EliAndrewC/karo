@@ -22,8 +22,6 @@ fn watch<'a>(tree: &'a Path, attempt: &'a Path) -> Watch<'a> {
         t0: "2026-11-28T03:00:00.000Z",
         spec: "461-x",
         mixed: false,
-        also: &[],
-        beside: false,
     }
 }
 
@@ -32,14 +30,12 @@ fn paced(key: &str) -> Option<String> {
     match key {
         KNOB => Some(" 0 ".to_owned()),
         WAKE_KNOB => Some("-1".to_owned()),
-        MAIN_KNOB => Some("7".to_owned()),
         _ => None,
     }
 }
 
 #[test]
-fn the_paces_are_the_environment_s_main_s_beside_the_review_alone_and_a_halving_or_a_spent_fix_up_reads_nothing(
-) {
+fn the_paces_are_the_environment_s_and_a_halving_or_a_spent_fix_up_reads_nothing() {
     let t = no_repo("lane-stream-described");
     let l = Lane {
         env: &paced,
@@ -48,15 +44,13 @@ fn the_paces_are_the_environment_s_main_s_beside_the_review_alone_and_a_halving_
     let w = watch(t.path(), t.path());
     let d = described(&l, &w);
     // a pace below 0 is no pace: the default
-    assert_eq!((d.every, d.hold, d.main), (0.0, WAKE_S, f64::INFINITY));
+    assert_eq!((d.every, d.hold), (0.0, WAKE_S));
     assert!(d.reads);
-    let beside = Watch {
-        beside: true,
+    let halved = Watch {
         halving: true,
         ..watch(t.path(), t.path())
     };
-    let d = described(&l, &beside);
-    assert_eq!((d.main, d.reads), (7.0, false));
+    assert!(!described(&l, &halved).reads);
     l.append(fixup::KIND, &json!({"batch": "lane-9", "repair": "r1"}))
         .unwrap();
     assert!(!described(&l, &w).reads);
@@ -104,7 +98,7 @@ fn a_reading_with_the_external_drive_away_owes_nothing() {
 
 // The `sleep` that is stopped is this test's own child, its pid from the spawn.
 #[test]
-fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
+fn a_gate_still_running_at_the_second_asked_is_due() {
     let t = no_repo("lane-stream-stop");
     let l = lane(t.path());
     let w = watch(t.path(), t.path());
@@ -114,10 +108,8 @@ fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
         .unwrap();
     let began = Instant::now();
     let due = act(&l, &w, (&mut gate, began), Do::Watch(0.0));
-    let main = act(&l, &w, (&mut gate, began), Do::Main);
-    let stopped = act(&l, &w, (&mut gate, began), Do::Stop);
-    assert_eq!((due, main), (Ok(What::Due), Ok(What::Main(false))));
-    assert_eq!(stopped, Ok(What::Stopped));
+    assert_eq!(due, Ok(What::Due));
+    gate.kill().unwrap();
     assert!(!gate.wait().unwrap().success());
 }
 

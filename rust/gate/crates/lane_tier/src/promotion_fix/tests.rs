@@ -143,8 +143,7 @@ impl World {
             push: &|_, _| Err("nothing blocking is here".to_owned()),
             mirror: &|_| Ok(()),
             refresh: &|_| did.borrow_mut().push("refresh".to_owned()),
-            // a review is looked for twice, 10 ms apart
-            env: &|name| (name == super::review::WAIT).then(|| "0.01".to_owned()),
+            env: &|_| None,
             second: None,
         };
         let r = promotion_fix(&tier, cwd, Words::plain(msg, guard));
@@ -436,7 +435,7 @@ fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
     let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
     let kept = |repair: &str| {
         let run = json!({"id": "check-7", "repair": repair, "snapshot": to, "from": d, "code": 0, "minutes": 2.0,
-                         "reported": [], "checks": [], "review": "r9-1"});
+                         "reported": [], "checks": []});
         std::fs::write(dir.join(super::MOVE), run.to_string()).unwrap();
     };
     // killed before the swap: nothing is said moved, and the checks run
@@ -454,7 +453,6 @@ fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
     assert_eq!(events, ["run", "moved"]);
     assert_eq!(own[1]["from"], d.as_str());
     assert_eq!(own[1]["snapshot"], to.as_str());
-    assert_eq!(own[1]["review"], "r9-1");
     assert!(!dir.join(super::MOVE).exists());
     // another repair's is not this one's move
     let w = World::new("promotion-fix-killed-other");
@@ -550,168 +548,4 @@ fn a_merge_is_asked_what_neither_parent_holds() {
     w.stopped(&r, (2, "rust/gate/ours.rs:3 (`ours`)"), &d);
     assert!(!r.stderr.contains("theirs.rs"), "{}", r.stderr);
     assert_eq!(git(&w.tree, &["rev-parse", "MERGE_HEAD"]), side);
-}
-
-// The world's clone at `review-tier` `staged-to-develop`.
-fn reviewed_world(tag: &str) -> World {
-    let w = World::new(tag);
-    let home = karo_lane_facts::knobs::clone_of(&w.common);
-    let staged = r#"{"review-tier": {"state": "staged-to-develop"}}"#;
-    karo_os::testkit::knobs::write(&home, staged);
-    w
-}
-
-impl World {
-    // The reply `text` recorded for the review `id`, as its agent records it.
-    fn replied(&self, id: &str, text: &str) {
-        let reply = self.common.join(format!("{id}.reply"));
-        std::fs::write(&reply, text).unwrap();
-        let args = ["record", id, reply.to_str().unwrap()];
-        let r = crate::review::cli(&args, &self.common, &self.tree, "2026-12-30T22:00:00Z");
-        assert_eq!(r.code, 0, "{} {}", r.stdout, r.stderr);
-    }
-
-    // The red snapshot check-7's review asked, of `changes`.
-    fn asked(&self, changes: &[&str]) {
-        let owed =
-            json!({"id": "check-7", "batch": "check-7", "review": "b.md", "changes": changes});
-        crate::tier::line(&self.common, "owed", &owed).unwrap();
-    }
-
-    // The reviews asked so far, each with the changes it reads.
-    fn reviews(&self) -> Vec<(String, Vec<String>)> {
-        let own = lines(&self.common);
-        let owed = own.iter().filter(|l| l["event"] == "owed");
-        let read = |l: &Value| serde_json::from_value(l["changes"].clone()).unwrap();
-        owed.map(|l| (l["id"].as_str().unwrap().to_owned(), read(l)))
-            .collect()
-    }
-
-    // The command with every check green, stopped for its review: `words` told and `develop` still at `d`.
-    fn held(&self, words: &str, d: &str) {
-        let (r, _) = self.green();
-        assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
-        assert!(r.stderr.contains(words), "{}", r.stderr);
-        assert_eq!(self.tip(DEVELOP), d);
-    }
-}
-
-const CLEAR: &str = "VERDICT: CLEAR\n";
-
-fn found(on: &str, what: &str) -> String {
-    let on = &on[..10];
-    format!("FINDING {on} | redo | dependent: no | occurred: yes | {what}\nVERDICT: FINDINGS\n")
-}
-
-// Would catch a mend put onto `develop` that no review read, a review asked at each run, and a `moved` line the push to main cannot ask by.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn a_mend_waits_for_a_review_of_all_it_carries_where_the_tier_asks_one() {
-    let w = reviewed_world("promotion-fix-review");
-    let (d, change) = (w.tip(DEVELOP), w.tip(STAGING));
-    put(&w.tree, "w.rs", "mended\n");
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    let mend = git(&w.tree, &["rev-parse", "HEAD"]);
-    let all = vec![change, mend.clone()];
-    assert_eq!(w.reviews(), [("r9-1".to_owned(), all.clone())]);
-    // a filing taken meanwhile is no change to review, and the same review is waited for
-    w.develop_takes(FILED, "filed\n");
-    let d = w.tip(DEVELOP);
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    assert_eq!(w.reviews().len(), 1);
-    w.replied("r9-1", CLEAR);
-    let (r, _) = w.green();
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert_eq!(w.holds(DEVELOP, "w.rs"), "mended");
-    let own = lines(&w.common);
-    let moved = own.iter().find(|l| l["event"] == "moved").unwrap();
-    assert_eq!(
-        (&moved["review"], &moved["id"]),
-        (&json!("r9-1"), &json!("check-7"))
-    );
-}
-
-// Would catch the red snapshot's own review passed over, its findings kept from the builder, a finding held against a mend that answers
-// it, and a run again with nothing changed that asks a new review.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn the_red_snapshot_s_review_is_waited_for_and_its_findings_mended_before_a_new_one() {
-    let w = reviewed_world("promotion-fix-review-red");
-    let (d, change) = (w.tip(DEVELOP), w.tip(STAGING));
-    w.asked(&[&change]);
-    put(&w.tree, "w.rs", "mended\n");
-    w.held("the tier review check-7 is not recorded yet", &d);
-    w.replied("check-7", &found(&change, "the guard lets it through"));
-    for _ in 0..2 {
-        w.held("the guard lets it through", &d);
-        assert_eq!(w.reviews().len(), 1);
-    }
-    put(&w.tree, "w.rs", "mended whole\n");
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    assert_eq!(w.reviews()[1].1.len(), 3);
-    // its own finding is told and answered the same way
-    let mend = git(&w.tree, &["rev-parse", "HEAD"]);
-    w.replied("r9-1", &found(&mend, "half of it"));
-    w.held("tier review finding f2 on ", &d);
-    git(
-        &w.tree,
-        &[
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "Decisions:\n- it is whole",
-        ],
-    );
-    w.held("the tier review r9-2 is not recorded yet", &d);
-    w.replied("r9-2", CLEAR);
-    let (r, _) = w.green();
-    assert_eq!((r.code, w.reviews().len()), (0, 3), "{}", r.stderr);
-}
-
-// Would catch findings the brief told already asked to be mended twice, and a green review of the red snapshot taken for one of the mend.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn a_mend_is_read_after_a_review_told_by_the_brief_and_after_a_green_one() {
-    let w = reviewed_world("promotion-fix-review-brief");
-    let (d, change) = (w.tip(DEVELOP), w.tip(STAGING));
-    w.asked(&[&change]);
-    w.replied("check-7", &found(&change, "wrong"));
-    let told = json!({"id": "check-7", "spent": true, "told": [change]});
-    crate::tier::line(&w.common, "review-released", &told).unwrap();
-    put(&w.tree, "w.rs", "mended\n");
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    let w = reviewed_world("promotion-fix-review-green");
-    let (d, change) = (w.tip(DEVELOP), w.tip(STAGING));
-    w.asked(&[&change]);
-    w.replied("check-7", CLEAR);
-    put(&w.tree, "w.rs", "mended\n");
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    // the red gone with nothing changed: the snapshot's own review has read it all
-    let w = reviewed_world("promotion-fix-review-same");
-    w.asked(&[&w.tip(STAGING)]);
-    w.replied("check-7", CLEAR);
-    let (r, _) = w.green();
-    assert_eq!((r.code, w.reviews().len()), (0, 1), "{}", r.stderr);
-}
-
-// Would catch a conflict's resolution, written by the builder, put onto `develop` unread, and a tree with nothing to review held for one.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn a_resolution_is_reviewed_and_a_tree_with_no_change_asks_nothing() {
-    let w = reviewed_world("promotion-fix-review-merge");
-    put(&w.tree, "a.rs", "one\nmine\nthree\n");
-    let d = w.develop_takes("a.rs", "one\ntheirs\nthree\n");
-    assert_eq!(w.green().0.code, CONFLICT);
-    put(&w.tree, "a.rs", "one\nboth\nthree\n");
-    git(&w.tree, &["add", "a.rs"]);
-    w.held("the tier review r9-1 is not recorded yet", &d);
-    let merge = git(&w.tree, &["rev-parse", "HEAD"]);
-    let asked = w.reviews();
-    assert_eq!((asked[0].1.len(), asked[0].1.last()), (3, Some(&merge)));
-    // `develop` holds the whole of the tree already
-    let w = reviewed_world("promotion-fix-review-none");
-    git(&w.root, &["update-ref", DEVELOP, STAGING]);
-    let (r, _) = w.green();
-    assert_eq!((r.code, w.reviews().len()), (0, 0), "{}", r.stderr);
 }

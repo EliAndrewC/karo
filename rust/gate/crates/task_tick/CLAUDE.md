@@ -7,7 +7,6 @@ A file's head comment says how it works and why. Under `src/`:
 | `tick.rs` | `make tick`, and the tick a hand-in or a landing asks in process |
 | `tick/refusal.rs` | every reason a tick is refused, asked before anything is written |
 | `tick/text.rs` | the box ticked in the text, and the boxes under it |
-| `tick/briefed.rs` | the review tier the task was briefed at, which the tick follows and not the tier in force |
 | `tick/late.rs` | a note folded into a task already in flight, kept open as a box of its own |
 | `tick/leaving.rs` | the lookups that leave a feature with its last tick, asked for before it and moved after |
 | `tick/carried.rs` | the tasks a hand-in built with its own (`ALSO=`), ticked after it |

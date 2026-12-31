@@ -163,3 +163,11 @@
 - **Rejected**: the wake given back to a filing whose number is wanted: S2570 counted 18 of 19 such turns that only asked how it had gone.
 - **Rejected**: the number noted by the job's stand-in for `make`: it sees the exit code and not the output, and would have to stand in its way.
 - **Reopens**: a good end's output that the session still opened to go on, or a result told that was not so.
+
+## The Stop held over an owed review goes with the review (2026-12-31, F534.T02, `owed_dispatch_stop`)
+
+- **Weighed**: the hold kept, or taken out. **The cause**: it read the lane's lines for a batch's review or a fix-up's check that was owed and not
+  dispatched, and nothing writes such a line once that review is taken out.
+- **Taken**: out. An open batch still holds a Stop by `lane_wait_running`, and an owed item by `unwoken_stop`.
+- **Rejected**: the hold turned to an owed fix-up builder: the lane's runner starts that one, and the lane wakes the session where it fails.
+- **Reopens**: work of the lane's left owed to the session over an ended turn, nothing set to wake it.

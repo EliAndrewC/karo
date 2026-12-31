@@ -137,11 +137,9 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     (fx, tree)
 }
 
-// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` and `utc` as `make builder-brief`
-// writes them, which the hand-in's tier reads.
+// The pool log's one line: the tree briefed as `kind` as `make builder-brief` writes it.
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
-    let tier = karo_lane_facts::knobs::review_tier_at(&fx.root).word();
-    let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
+    let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
 
@@ -384,37 +382,11 @@ fn hand(fx: &Fx, tree: &Path, msg: &str) -> Reply {
     run(&args, tree, (msg, "", ""), &|a| pass(&fx.land, a))
 }
 
-// The review tier `builder` at the hand-in: a fix with no plan section reviewed and a Decisions list in its message is refused for the
+// At the hand-in a fix with no plan section reviewed and a Decisions list in its message is refused for the
 // section.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
-fn a_decisions_only_hand_in_is_refused_at_builder() {
+fn a_decisions_only_hand_in_is_refused() {
     let (_fx, tree) = briefed_as("hand-in-tier-builder", "fix");
     has(&tick_refuses(&tree, LISTED), UNREVIEWED);
-}
-
-// Past that tier it is accepted with no plan review, and so is one with no list: the tier's review sees that a list is missing.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn a_hand_in_with_or_without_a_list_is_accepted_at_develop_to_main() {
-    let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
-    karo_os::testkit::knobs::write(
-        &fx.root,
-        "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
-    );
-    // briefed at develop-to-main: the tier its hand-in is judged by
-    brief(&fx, &tree, "fix");
-    // with no list: neither the first pass nor the tick refuses, the tick's writes then put back
-    let bare = "449 T1: the work";
-    assert_eq!(passed(&fx, &tree, "fix", bare), "");
-    assert_eq!(tick_refuses(&tree, bare), "");
-    git(&tree, &["add", "-A"]);
-    git(&tree, &["reset", "-q", "--hard"]);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    landed(&hand(&fx, &tree, LISTED));
-    let body = git(
-        &fx.root,
-        &["log", "-1", "--format=%B", &format!("{REFS_DONE}449-T1")],
-    );
-    has(&body, LISTED.trim());
 }

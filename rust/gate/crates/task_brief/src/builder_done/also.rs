@@ -9,7 +9,7 @@
 //
 // Its box is ticked by the hand-in, in the one commit, as the held tasks' are.
 //
-// A task the plan section names is one too: at review-tier `builder` the builder writes `Built here: T<n> - <what>` in their own
+// A task the plan section names is one too: the builder writes `Built here: T<n> - <what>` in their own
 // section and gives no `ALSO=`, so the hand-in adds each such task here itself ([`Found::builds`]).
 
 use karo_queue::builder_queue::policy::on_main;

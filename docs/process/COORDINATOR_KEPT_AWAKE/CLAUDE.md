@@ -43,7 +43,6 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   under a lane hold, where it wakes nobody, does so 15 minutes after the hold ends. No escape.
 - `unwoken_stop`: a Stop is held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
   agent or background task runs.
-- `owed_dispatch_stop`: a Stop is held over an owed tier review or fix-up check undispatched, whatever runs.
 - `wait_for_conditions`: a promise to act at a stage is `make owe WHEN=`, which returns at once, the watchdog waking the session
   when its condition holds, or a background `make wait-for COND=`, exiting then or at 90 minutes (GUESS). It refuses a landing said in
   words, naming the condition. A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), and the Stop is
@@ -125,8 +124,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules, nor the watchdog; a soft cap's pause
   (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts, a due owed item named once under it.
 - `deliberate_stop`: a recorded `make lane-hold` silences the alarms of the tier it holds and nothing else; a tier that has begun a
-  run since the hold is not held by it. The owed dispatch and the owed list still hold.
+  run since the hold is not held by it. The owed list still holds.
 - `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
   Claude Code update, one try an update, at a quiet moment with the GM silent for 10 minutes (GUESS). No escape: the knob.
 
-**Escape**: `make stop-pass RULE=pool-idle WHY=`, never a line of the message, passes the Stop hold standing now while what it names stands; over an owed dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.
+**Escape**: `make stop-pass RULE=pool-idle WHY=`, never a line of the message, passes the Stop hold standing now while what it names stands; over a stall with neither running, only for the GM's stop or the soft cap's set-down.

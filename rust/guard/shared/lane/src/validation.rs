@@ -2,7 +2,7 @@
 // ([`crate::tiers::VALIDATION`]), recorded with its reason as every knob is. At `on`, the default, the landing tier works. At
 // `off` it stands still while the rest of the lane goes on:
 //
-// - the lane's runner forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair of its own. An open
+// - the lane's runner forms no batch, runs no gate attempt and dispatches no fix-up or repair of its own. An open
 //   batch is parked as it stands, its lines untouched, and resumed by the first runner to start, or the next step, once the
 //   switch is `on` again;
 // - the runner still runs, and still briefs and starts the run list's builders where `run-dispatch` is `runner`; and the

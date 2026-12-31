@@ -210,6 +210,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     let w = World::new("file-staged-held-closing", UNSET);
     put(&w.root, "specs/open/features/449-r/spec.md", FAITHFUL_SPEC);
     tasks_done(&w.root, "specs/open/features/449-r", &["T1 one", "T2 two"]);
+    karo_gate_core::ci::fixtures::plan_clear(&w.root, "specs/open/features/449-r", &["T1", "T2"]);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "449: closed"]);
     with_task(&w.root, "T10");

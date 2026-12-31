@@ -31,8 +31,8 @@ fn tasks_commit(repo: &Path, at: f64, file: &str, text: &str) {
     }
 }
 
-// The report: a wake is correct where an owed item closed, a builder was briefed, a task was filed (a commit on `develop` or
-// `staging` adding an open box to a `tasks.md`) or its owed dispatch was made inside the window; a wake with none of these - a tick
+// The report: a wake is correct where an owed item closed, a builder was briefed, or a task was filed (a commit on `develop` or
+// `staging` adding an open box to a `tasks.md`) inside the window; a wake with none of these - a tick
 // alone is none - is not, and one whose window has not passed is pending.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
@@ -43,19 +43,12 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     karo_gate_core::ci::fixtures::git(repo, &["init", "-q"]);
     let common = &repo.join(".git");
     lane(common);
-    let events = t.path().join("events");
-    std::fs::create_dir_all(&events).unwrap();
     // 2026-12-12T00:00:00Z and the hours after it
     let base = 1_797_033_600.0;
     let wake = |h: f64, kind: &str, evidence: Value| json!({"event": "wake", "t": base + h * 3600.0, "found": [{"kind": kind, "evidence": evidence}]});
     let log = [
         wake(0.0, "owed-due", json!({"owed": [1]})),
         wake(1.0, "pick", json!({"picks": ["477 T5"]})),
-        wake(
-            2.0,
-            "dispatch",
-            json!({"bundle": "/c/.git/karo-lane/reviews/9.md"}),
-        ),
         wake(3.0, "pick", json!({})),
         wake(4.0, "stall", json!({})),
         wake(5.0, "stall", json!({})),
@@ -72,31 +65,28 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         format!("{brief}\n"),
     )
     .unwrap();
-    let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/karo-lane/reviews/9.md"});
-    std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
     // a filing 2 min after the 4th hour's wake, as a standalone task's file; a tick 2 min after the 5th's
     let own = "---\nid: S9\ntitle: a find\ntype: Lane\n---\n";
     let at = |hour: f64| base + hour * 3600.0 + 120.0;
     tasks_commit(repo, at(4.0), "../../standalone-tasks/S9.md", own);
     tasks_commit(repo, at(5.0), "tasks.md", "- [X] T9 a find\n");
-    let said = super::super::judge::report(common, &events, 600.0, (0.0, base + 10.0 * 3600.0));
+    let said = super::super::judge::report(common, 600.0, (0.0, base + 10.0 * 3600.0));
     assert_eq!(
         said[0],
-        "watchdog: 6 wake(s) judged, 4 correct (67%); 1 pending (inside the 600 s window); 1 stop(s) recorded; 0 tree(s) freed by the watch itself"
+        "watchdog: 5 wake(s) judged, 3 correct (60%); 1 pending (inside the 600 s window); 1 stop(s) recorded; 0 tree(s) freed by the watch itself"
     );
-    let (pick, dispatch, stall) = (
+    let (pick, stall) = (
         "  pick: 1 of 2 correct".to_owned(),
-        "  dispatch: 1 of 1 correct".to_owned(),
         "  stall: 1 of 2 correct".to_owned(),
     );
-    let all = [pick, dispatch, stall].iter().all(|k| said.contains(k));
+    let all = [pick, stall].iter().all(|k| said.contains(k));
     assert!(all, "{said:?}");
     let rate = "watchdog: UNACTED 0.40 ± 0.20 wake(s) an hour acted on by nobody, 4 in 10.0 hours";
     assert!(said.iter().any(|l| l == rate), "{said:?}");
     // (a brief or a filing is not the session's own act: the runner makes them at all hours)
     // from a time on: the wakes of the 4th and the 5th hour alone
     let later = (base + 4.0 * 3600.0, base + 6.0 * 3600.0);
-    let said = super::super::judge::report(common, &events, 600.0, later);
+    let said = super::super::judge::report(common, 600.0, later);
     let two = said[0].starts_with("watchdog: 2 wake(s) judged, 1 correct");
     assert!(two, "{said:?}");
     let rate = "watchdog: UNACTED 1.00 ± 0.71 wake(s) an hour acted on by nobody, 2 in 2.0 hours";
@@ -107,7 +97,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     assert_eq!(since("2026-12-12T00:00:00Z").code, 0);
     // no wakes: none judged
     let empty = told::dir("lane-watchdog-judge-none");
-    let none = super::super::judge::report(empty.path(), &events, 600.0, (0.0, base));
+    let none = super::super::judge::report(empty.path(), 600.0, (0.0, base));
     let flags = "watchdog: slow runs: 0 flag(s), 0 with no answer; 0 marked right, 0 false alarm(s), 0 not marked; 0 miss(es)";
     assert!(none.iter().any(|l| l == flags), "{none:?}");
     let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
@@ -146,7 +136,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
         json!({"utc": "2026-12-17T10:07:00Z", "event": "gave-up", "tier": "check", "supervisor": "check", "died": 78, "why": "it stopped on error: x, with work waiting (2 change(s))"}),
     ];
     write(karo_text::names::LANE_LOG, &log);
-    let said = |now| super::super::judge::report(common, common, 600.0, (0.0, now));
+    let said = |now| super::super::judge::report(common, 600.0, (0.0, now));
     // no start recorded: no line
     let now = karo_os::iso::parse("2026-12-17T11:00:00Z").unwrap();
     let none = said(now);

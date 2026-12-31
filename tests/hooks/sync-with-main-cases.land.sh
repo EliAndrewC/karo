@@ -95,10 +95,8 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "a later docs 
 ( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/open/features/140-x"}' > .tooling/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
 # feature 451 T254's plan review, round 2: this clone's own started task holds its push whatever the push carries (405 T32 D4 kept)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the pointer names a feature with open tasks -> refused even for docs" 1 $?
-# the builder's review tier, the process this case was written for (461 T173; pinned as 462 T595 pinned test-plan-gate.sh):
-# past it the plan gate owes nothing of a tick
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x && printf '# report\n' > specs/open/features/140-x/report.md \
-  && mkdir -p .settings && printf '[review-tier]\nstate = "builder"\n' > .settings/switches.toml && git add -A && git commit -qm done )
+  && git add -A && git commit -qm done )
 # GUARD_EDIT_OK: feature 243 - a ticked feature now also owes its plan review at the push, so this finished
 # feature proves the plan gate is WIRED into the push (refused without the record) before it lands with one.
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?

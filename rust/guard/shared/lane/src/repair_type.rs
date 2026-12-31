@@ -40,7 +40,7 @@ pub const WHY_DEVELOP: &str = "develop";
 // (`rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`). Its reading names its units, so its brief says what failed.
 pub const TOOLS_BATCH: &str = "tools-";
 // The `why` of a snapshot batch's repair of the stopping tier-review findings that its spent fix-up left on a commit no ejection
-// takes out (`rust/gate/crates/lane_snapshot/src/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and
+// takes out (the whole-batch review, taken out by F534.T02, so none is filed now): filed with no `eject` line and no task, held and
 // briefed as a red merge's `why` `main` entry is, open until a done line answers it.
 pub const WHY_SPENT: &str = "spent";
 // The `why` of an ended batch's fix-up whose carry onto `staging` stopped (`rust/gate/crates/lane_batch/src/fixup_carry.rs`):

@@ -55,10 +55,7 @@
 // 5. A move over a `[blocking]` task's hand-in puts it on main at once (`direct.rs`), with one `direct` line, which says why
 //    where main was not moved.
 //
-// 6. At `review-tier` `staged-to-develop` (`review.rs`) each snapshot's tier review is owed at its `snapshot` line, and the
-//    checks run beside it. Green checks are held until the review is green, and a red review is a red like any other.
-//
-// 7. Before the tree is first brought, what a killed runner's check left running is ended, and a check that another live run's lock
+// 6. Before the tree is first brought, what a killed runner's check left running is ended, and a check that another live run's lock
 //    refused is asked again once that run has ended, never read as a red (`leftover.rs`).
 //
 // 8. Next, a check that a fix went onto `develop` without (`make develop-fix SKIP_CHECK=`) is run on that fix as soon as it works again, and
@@ -101,7 +98,6 @@ mod records;
 mod red;
 mod rest;
 mod reverts;
-pub(crate) mod review;
 mod ruled;
 pub mod skipped;
 pub(crate) mod untested;
@@ -163,10 +159,10 @@ pub struct Seen {
 }
 
 // `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, but for a red it is promoted with
-// (`red.rs`), or a hold its tier review ended spent (`review.rs`).
+// (`red.rs`).
 fn ran_red(own: &[Value], sha: &str) -> bool {
     let red = |l: &Value| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0;
-    (own.iter().any(red) && !red::promotes(own, sha)) || review::spent_on(own, sha)
+    own.iter().any(red) && !red::promotes(own, sha)
 }
 
 // The first-parent chain `from`..`to`, oldest first.
@@ -226,15 +222,6 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             format!("{name} names no commit - make tiers-init makes the tiers' branches")
         })
     };
-    // a snapshot held for its tier review is read before any other: it waits, or it ends (moved, or its repair filed)
-    match review::poll(t)? {
-        review::Poll::None => {}
-        review::Poll::Wait => return Ok(false),
-        review::Poll::Ended => {
-            *seen = None;
-            return Ok(true);
-        }
-    }
     let (s, d) = (tip(STAGING)?, tip(DEVELOP)?);
     if s == d {
         *seen = None;
@@ -287,10 +274,6 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             return Ok(true);
         }
         own = lines(t.common);
-        // a snapshot held for its review: nothing more is run until its reply is read
-        if review::standing(&own).is_some() {
-            return Ok(true);
-        }
         let tree = (t.tree)("")?;
         (s, d) = tips(&tree)?;
     }
@@ -348,8 +331,6 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<()
         said["synced"] = json!(synced);
     }
     line(t.common, "snapshot", &said)?;
-    // at staged-to-develop its tier review is owed now, and the checks below run beside it
-    let asked = review::owe(t, &id, s, &tree, &changes)?;
     let attempt = t
         .common
         .join(log::DIR)
@@ -370,7 +351,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<()
         since: since.as_deref(),
         began,
     };
-    // the minutes before the first check (the tree brought, the chain read, a review owed, the questions), told apart from each check's own
+    // the minutes before the first check (the tree brought, the chain read, the questions), told apart from each check's own
     let setup = minutes_since(t, began);
     let held = questions.red();
     let ran = if held.is_empty() {
@@ -403,47 +384,29 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<()
             attempt: &attempt,
             span: (&t0, &t1),
             red: &ran.red,
-            chain: &changes,
             asked: &ran.asked,
         };
         return whole::red(t, &snap);
     }
-    green(
-        t,
-        &tree,
-        (&id, s, d),
-        &changes,
-        (minutes, &ran.reported),
-        asked,
-    )
+    moved_to(t, &tree, (&id, s, d), (minutes, &ran.reported))
 }
 
-// A green snapshot's end (step 4), for snapshot `id` (`s`, over `develop` `d`, its chain `changes`) in `tree`: held for its
-// review where one is owed and not yet green, else `develop` moved ([`moved_to`]). `asked`: its review was owed already. It ends
-// a snapshot whose own checks were green, and one whose every failed test passed at last (`red.rs`).
-//
-// # Errors
-//
-// The review's bundle or a line that could not be written, or [`moved_to`]'s.
-fn green(
-    t: &Tier,
-    tree: &Path,
-    (id, s, d): (&str, &str, &str),
-    changes: &[String],
-    (minutes, reported): (f64, &[String]),
-    asked: bool,
-) -> Result<(), String> {
-    // the setting is read again before develop moves: a snapshot frozen before a switch to staged-to-develop owes its review now
-    let asked = asked || review::owe(t, id, s, tree, changes)?;
-    // green checks wait for a review not yet green, develop left where it stands
-    if asked && !review::green(t.common, id) {
-        return review::hold(t.common, id, s);
-    }
-    moved_to(t, tree, (id, s, d), (minutes, reported), asked)
+// `develop`'s tip in `tree`, or `d` where it names none.
+fn develop_now(tree: &Path, d: &str) -> Result<String, String> {
+    Ok(branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.to_owned()))
 }
 
-// A green snapshot's move (step 4), for snapshot `id` (`s`, over `develop` `d`) in `tree`, after its checks or after the tier
-// review it was held for (`reviewed`: the `moved` line's `review` names it). The `moved` line also names its run's `minutes` and
+// A JSON list of strings, read.
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|x| x.as_str().map(str::to_owned))
+        .collect()
+}
+
+// A green snapshot's move (step 4), for snapshot `id` (`s`, over `develop` `d`) in `tree`, after its checks: one whose own
+// checks were green, and one whose every failed test passed at last (`red.rs`). The `moved` line names its run's `minutes` and
 // `reported` checks.
 //
 // # Errors
@@ -454,23 +417,19 @@ fn moved_to(
     tree: &Path,
     (id, s, d): (&str, &str, &str),
     (minutes, reported): (f64, &[String]),
-    reviewed: bool,
 ) -> Result<(), String> {
     // develop where it stands now: a spec-only filing may have put its lines there while the snapshot ran
-    let now = review::develop_now(tree, d)?;
+    let now = develop_now(tree, d)?;
     match promote(tree, s, d, &now)? {
         Ok(to) => {
             let mut said = json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported});
             if to != s {
                 said["to"] = Value::from(to.as_str());
             }
-            if reviewed {
-                said[review::WHY] = Value::from(id);
-            }
             after_move(t, tree, &said, (id, d, &to))
         }
         Err(Unmoved::Conflict { stands, why }) => {
-            kept::keep(t, (id, s, d), (minutes, reported), reviewed, (&stands, &why))
+            kept::keep(t, (id, s, d), (minutes, reported), (&stands, &why))
         }
         Err(Unmoved::Moved(stands)) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",

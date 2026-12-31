@@ -3,7 +3,7 @@
 // carry of `staging` into the coordinator's tree conflicts on that one empty line.
 
 use super::super::sections;
-use super::{as_a_line, at_builder, commit, git, layout};
+use super::{as_a_line, commit, git, layout};
 use crate::held::{asked, repo, QUICK};
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
@@ -21,7 +21,6 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
         &[("Makefile", QUICK), (PLAN, base)],
     );
     layout(&root);
-    at_builder(&root);
     let clone = dir.join("clone");
     git(
         &root,

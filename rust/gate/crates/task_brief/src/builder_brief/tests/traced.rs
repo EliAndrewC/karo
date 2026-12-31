@@ -13,13 +13,9 @@ fn stop(out: &str) -> &str {
 }
 
 // A lane repair under `main` over the fixture: develop's own commit `subject` touching `path`, an alone batch over it whose review read
-// it, red on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone, at review-tier `builder`.
+// it, red on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone.
 fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String) {
     let (dir, root) = world(tag);
-    karo_os::testkit::knobs::write(
-        &root,
-        &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
-    );
     put(&root, path, "fn main() {}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", subject]);

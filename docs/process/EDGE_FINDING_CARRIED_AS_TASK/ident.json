@@ -1,32 +1,19 @@
 {
   "label": "RULED",
   "summary": "A batch review's finding on an edge case becomes a task and does not hold up the batch",
+  "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "the trial's figures of after its start taken, or a carried finding that a later change was built on"
-    }
+    {"kind": "event", "case": "a review of a whole batch is asked for again"}
   ],
-  "enforcement": [
-    {
-      "kind": "tool",
-      "what": "make tier-review DO=record files and defers each finding of a class CARRIED names (rust/gate/crates/reviews/src/reviews/tier_review.rs, rust/gate/crates/lane_dispatch/src/review.rs)"
-    }
-  ],
+  "enforcement": {
+    "none": "retired: the review whose findings it carried was taken out with its code (F534.T02)"
+  },
   "self_assessment": [
-    {
-      "kind": "tool",
-      "what": "the findings of each class and how many were deferred to a task, counted from the lane's findings log by the command in a run's commands.txt"
-    }
+    {"kind": "tool", "what": "whether code still files a batch review's finding, by git grep for the ident; recorded under measurements/results/"}
   ],
-  "untested_by_design": [
-    {
-      "tests": "rust/gate/crates/reviews/src/reviews/tier_review/tests.rs",
-      "why": "the findings log, its classes and its readings, whichever classes are carried"
-    },
-    {
-      "tests": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs::a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change",
-      "why": "the kind tag the filed task carries, for the count by kind"
-    }
-  ]
+  "retired": {
+    "date": "2026-12-31",
+    "replaced_by": "DEFECTS_FIXED_WHERE_FOUND",
+    "why": "taken out by F534.T02 on the GM's word (2026-12-30): the whole-batch review whose edge findings it carried is gone, its work done by each builder's own plan review"
+  }
 }

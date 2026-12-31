@@ -235,7 +235,7 @@ fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_nam
         crate::tier::at(Path::new("/c/a.log"), r),
         Err("lane: /c/a.log: full".to_owned())
     );
-    // the file a review's gate clones, said the same way (each type `at` is used with)
+    // the file a gate clones, said the same way (each type `at` is used with)
     let f: std::io::Result<std::fs::File> = Err(std::io::Error::other("gone"));
     assert_eq!(
         crate::tier::at(Path::new("/c/a.log"), f).err(),
@@ -633,7 +633,6 @@ mod records;
 mod reported;
 mod rest;
 mod reverts;
-mod review;
 mod ruled;
 mod skipped;
 mod taken;

@@ -56,7 +56,9 @@ fn before(w: &World) {
         &format!("{OTHER}/plan.md"),
         "# Plan - feature 901\n",
     );
+    super::ruled(&w.root, OTHER, &OTHER_TASKS);
     put(&w.root, &format!("{OTHER}/spec.md"), SPEC_MD);
+    World::plan_reviewed(&w.root, OTHER);
     put(&w.root, &format!("{NAMING}/CLAUDE.md"), "the summary\n");
     put(&w.root, &format!("{NAMING}/why.md"), "Why.\n");
     put(&w.root, &format!("{NAMING}/history.md"), "## Of NEW_RULE\n");

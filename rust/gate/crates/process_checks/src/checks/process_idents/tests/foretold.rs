@@ -24,8 +24,6 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         "docs/process/approach-checklist.md",
         "## A. The approach\n\n1. **The goal.** x\n",
     );
-    let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
-    karo_os::testkit::knobs::write(&root, tier);
     commit(&root);
     based(&root);
     // ten code lines or more: a smaller change owes no answer
@@ -111,8 +109,6 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
 #[test]
 fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
     let root = world("foretold-alone", "serves NEW_RULE.bites");
-    let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
-    karo_os::testkit::knobs::write(&root, tier);
     put(
         &root,
         "docs/process/approach-checklist.md",

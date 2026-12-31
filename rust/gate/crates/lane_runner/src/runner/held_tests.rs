@@ -1,5 +1,5 @@
-// The runner's idle clock is held while the open batch waits for the session, for its tier review or its fix-up. Without that the
-// runner would idle out, and a reply recorded later would be taken by nobody until the next start.
+// The runner's idle clock is held while the open batch waits for the session, for its fix-up. Without that the
+// runner would idle out, and a fix-up handed in later would be taken by nobody until the next start.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -53,17 +53,6 @@ fn held_until_landed(common: &Path, held: &[(&str, Value)], state: &BatchState) 
     };
     assert_eq!(work(&mut run).unwrap(), "idle");
     (clock.get(), steps.get())
-}
-
-#[test]
-fn a_batch_awaiting_its_tier_review_keeps_the_runner_until_it_closes() {
-    let dir = karo_gate_core::ci::fixtures::scratch("lane-held-review");
-    let owed = json!({"batch": "lane-5", "line": "waits", karo_lane::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
-    let (stopped, steps) = held_until_landed(dir.path(), &[("owed", owed)], &BatchState::Reviewing);
-    // The clock was held to the tick before the one that landed the batch (t = 1050), and ran 30 s from there: the stop is at 1070,
-    // not 1030.
-    assert!((stopped - 1070.0).abs() < 1e-9, "stopped at {stopped}");
-    assert_eq!(steps, 8);
 }
 
 #[test]

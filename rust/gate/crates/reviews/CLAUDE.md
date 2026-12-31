@@ -1,4 +1,4 @@
-# `reviews` - the tier review, the GM-review queue, and what the reviews' crates share
+# `reviews` - the GM-review queue, and what the reviews' crates share
 
 What a delta owes is the project's own program (`.settings/project/reviews.toml`) and the ledger [`review_ledger`](../review_ledger/CLAUDE.md), both
 built on this one, so a name both read goes here (`reviews.rs`). The command line `karo-gate reviews <verb>` is
@@ -6,7 +6,6 @@ built on this one, so a name both read goes here (`reviews.rs`). The command lin
 
 | open (under `src/reviews/`) | when |
 |---|---|
-| `tier_review.rs`, `tier_review/` | the batched review of the builders' `Decisions:` lists: its findings, carried or folded into a fix-up |
 | `gm_review.rs`, `gm_review/` | the GM-review queue: the one writer of `gm-review.jsonl` |
 | `closing.rs`, `closing/landing.rs` | why a feature may not close; the state of an arbiter's tooling fix |
 | `closing/follow_ups.rs` | what a closing feature leaves to check later, held by a standalone task: the reader and the writer |

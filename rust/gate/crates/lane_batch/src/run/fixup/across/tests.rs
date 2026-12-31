@@ -83,42 +83,6 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     assert!(keeps(&[]).is_empty());
 }
 
-// A tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's commit does not touch, as a
-// test or coverage red does, so one beside a lint red does not empty what is kept. An interface finding keeps nothing (a crate
-// built on the changed one is untouched yet reads the new interface), and neither does a review unit whose class is no word of the
-// table.
-// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched.
-#[test]
-fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch() {
-    let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let all = ["test", "test-counters", "cover"];
-    for class in ["prose", "scope", "redo", "edge"] {
-        let review = units(&[&format!("review f1 {class}")]);
-        assert_eq!(keeps(&review), all, "{class}");
-        assert!(untouched(&review), "{class}");
-    }
-    let mixed = units(&[
-        "lib/two lint",
-        "lib/one/a.rs cover-run",
-        "review f283 scope",
-        "review f284 redo",
-    ]);
-    assert_eq!(keeps(&mixed), all);
-    assert!(untouched(&mixed));
-    assert_eq!(
-        partial(&units(&["lib/two lint", "review f1 prose"]))[..3],
-        [
-            "test:untouched",
-            "test-counters:untouched",
-            "cover:untouched"
-        ]
-    );
-    assert!(keeps(&units(&["review f1 interface"])).is_empty());
-    assert!(keeps(&units(&["lib/two lint", "review f1 interface"])).is_empty());
-    assert!(keeps(&units(&["review f1 lint"])).is_empty());
-    assert!(keeps(&units(&["review scope"])).is_empty());
-}
-
 // The attempt's word: the fix-up's sha, the red attempt, the checks and their scope.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only.
 #[test]

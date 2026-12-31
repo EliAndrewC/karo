@@ -3,7 +3,7 @@
 //
 // 1. The suites of a red in hooks alone are run again (`flaky::alone`): green, the candidate runs again.
 // 2. A red that the fix-up's own change holds (`Fix::own_red`): the fix-up is dropped, the candidate formed again without it
-//    (`candidate::reform`), its review voided, and the candidate run again.
+//    (`candidate::reform`), and the candidate run again.
 // 3. A red that `staging`'s tip no longer has (`recheck::dropped`): its line ends the batch. This is not asked where the fix-up was
 //    owed while the gate ran.
 // 4. The fix-up is asked for (`fixup::owed`): the run ends, the batch open.
@@ -16,7 +16,6 @@
 //      changes left with a unit are ejected, and where none is left the batch ends with main's repair, no change blamed. Each change
 //      about to be ejected is then asked of the prefix just before it (`red::bisect::ahead`): a unit red there too is taken off it,
 //      an earlier change having brought it, and where that leaves none to eject the bisection finds that earlier one;
-//    - a red review's changes: they are ejected first (`review::first_out`);
 //    - a red on content that no change of the batch wrote ends it, where `develop` is past its snapshot (`unowned::foreign`);
 //    - a red that names no unit (cargo could not load the workspace, a preflight refused) is never split: one repair on the whole
 //      candidate ends the batch ([`super::whole`]);
@@ -30,7 +29,7 @@ use std::path::Path;
 use super::super::super::fixup::{self, Fix};
 use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
-use super::super::{recheck, review};
+use super::super::recheck;
 use super::bisect::ahead;
 use super::{base, bisect, placed, reform, whole, Out, Snap, ASKS};
 use crate::attribute::Verdict;
@@ -47,13 +46,12 @@ pub(in crate::run) struct Desc {
     pub unnamed: bool,
 }
 
-// Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several, and a
-// red review's changes (`review::first_out`). `asks` says whether a run of crates or suites answers any placed unit.
+// Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several.
+// `asks` says whether a run of crates or suites answers any placed unit.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Placement {
     pub placed: Option<On>,
     pub asks: bool,
-    pub review: On,
 }
 
 // What the actor does, one call each.
@@ -61,8 +59,8 @@ pub(in crate::run) struct Placement {
 pub(in crate::run) enum Do {
     Flaky,
     OwnRed,
-    // the candidate formed again without the dropped fix-up `commit`, its review voided
-    Reform(String),
+    // the candidate formed again without the dropped fix-up
+    Reform,
     Recheck,
     Fixup,
     Unblamed,
@@ -132,7 +130,7 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     match last {
         Outcome::Flaky(true) | Outcome::Reformed => Action::End(Fin::Again),
         Outcome::Flaky(false) => Action::Do(Do::OwnRed),
-        Outcome::Own(Some(commit)) => Action::Do(Do::Reform(commit.clone())),
+        Outcome::Own(Some(_)) => Action::Do(Do::Reform),
         Outcome::Own(None) if desc.early => Action::Do(Do::Fixup),
         Outcome::Own(None) | Outcome::Unblamed(None) => Action::Do(Do::Recheck),
         Outcome::Recheck(Some(line))
@@ -166,13 +164,12 @@ fn placement(outs: &[Outcome]) -> Placement {
         .unwrap_or_default()
 }
 
-// Step 6: the placed changes ejected; else a red review's first; else the red on no change's content asked, ahead of the bisection.
+// Step 6: the placed changes ejected; else the red on no change's content asked, ahead of the bisection.
 fn ejection(outs: &[Outcome]) -> Do {
     let at = placement(outs);
     match at.placed {
         Some(_) if at.asks => Do::Base,
         Some(_) => charged(outs),
-        None if !at.review.is_empty() => Do::Eject(at.review),
         None => Do::Foreign,
     }
 }
@@ -235,7 +232,6 @@ fn placement_of(r: &Redden, tree: &Path) -> Placement {
     Placement {
         asks: placed.iter().flatten().any(asked),
         placed,
-        review: review::first_out(r),
     }
 }
 
@@ -277,9 +273,8 @@ pub(super) fn act(
     Ok(match a {
         Do::Flaky => Outcome::Flaky(flaky::alone(l, s.id, s.tree, set, r)?),
         Do::OwnRed => Outcome::Own(fix.own_red(l, s.id, &r.own)?),
-        Do::Reform(commit) => {
+        Do::Reform => {
             reform(l, s.id, s.tree, s.d)?;
-            review::dropped(l, s.id, Some(&commit))?;
             Outcome::Reformed
         }
         Do::Recheck => Outcome::Recheck(recheck::dropped(l, s.id, s.d, s.tree, set, r)?),

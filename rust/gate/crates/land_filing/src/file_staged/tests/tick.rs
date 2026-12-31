@@ -209,6 +209,8 @@ fn a_standalone_task_s_tick_is_filed_with_its_own_file_alone() {
     }
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "standalone tasks filed"]);
+    // their own reviews stand
+    karo_gate_core::ci::fixtures::plan_clear(&w.root, "specs/open/standalone-tasks", &["S7", "S8"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     put(&w.root, &open("S9"), &(file("S9") + "edited\n"));
     put(&w.root, "rust/new.rs", "fn n() {}\n");

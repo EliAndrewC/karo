@@ -122,17 +122,7 @@ pub fn written(root: &Path) {
         "docs/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n",
     );
-    // the review by each builder, the process these tests are written for; [`at_tier`] sets another
-    at_tier(root, "builder");
     put(root, "scripts/a.py", "x = 1\n");
-}
-
-// The switches file of `root` with the review tier `tier`, uncommitted where the fixture is already committed.
-pub fn at_tier(root: &Path, tier: &str) {
-    karo_os::testkit::knobs::write(
-        root,
-        &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
-    );
 }
 
 // The project of `root` lists the shell script `script` as `name`, beside what it lists already.

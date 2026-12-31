@@ -19,8 +19,7 @@ use super::{tree_spare_at, TREE_SPARE};
 use super::{run_dispatches, RUN_DISPATCH};
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
 use karo_lane_facts::knobs::{
-    builder_reuse, clone_of, embed_places_at, review_tier, review_tier_at, value, Knob, Knobs,
-    Reuse, ReviewTier, BUILDER_REUSE, REVIEW_TIER,
+    builder_reuse, clone_of, embed_places_at, value, Knob, Knobs, Reuse, BUILDER_REUSE,
 };
 use karo_os::tempdir::TempDir;
 use karo_os::testkit::knobs::{listed, recorded, repo, write};
@@ -52,7 +51,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "rust-changed hooks-changed",
             "0",
             "0",
-            "develop-to-main",
             "4",
             "3",
             // 511 T23: the light builders' own count
@@ -121,7 +119,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     );
     // no record is a fresh builder a task
     assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
-    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
     assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
     assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
     assert_eq!(
@@ -133,7 +130,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         t.path(),
         &json!({"research": {"state": "open"}}).to_string(),
     );
-    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
     // the record's home is the coordinator's tree the registry names, never the main checkout
     assert_eq!(clone_of(&common), t.path());
     assert_ne!(clone_of(&common), *t.checkout);
@@ -141,13 +138,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
 
 #[test]
 fn each_knob_reads_each_value_it_takes() {
-    for (word, base) in [
-        ("staged-to-develop", ReviewTier::StagedToDevelop),
-        ("develop-to-main", ReviewTier::DevelopToMain),
-        ("builder", ReviewTier::Builder),
-    ] {
-        let (_t, common) = recorded("tiers-base", &json!({"review-tier": {"state": word}}));
-        assert_eq!(review_tier(&common), Ok(base));
+    for (word, reuse) in [("fresh", Reuse::Fresh), ("warm", Reuse::Warm)] {
+        let (_t, common) = recorded("tiers-base", &json!({"builder-reuse": {"state": word}}));
+        assert_eq!(builder_reuse(&common), Ok(reuse));
     }
     let record = json!({
         "check-tier-checks": {"state": "rust-test"},
@@ -178,10 +171,10 @@ fn a_record_that_does_not_parse_is_never_set_and_is_shown_unreadable() {
     let t = repo("tiers-malformed");
     for body in ["{", "[]"] {
         write(t.path(), body);
-        assert!(set(t.path(), REVIEW_TIER, "staged-to-develop", BY)
+        assert!(set(t.path(), BUILDER_REUSE, "warm", BY)
             .unwrap_err()
             .contains("MALFORMED"));
-        assert!(describe(t.path()).contains("review-tier        UNREADABLE - "));
+        assert!(describe(t.path()).contains("builder-reuse      UNREADABLE - "));
     }
 }
 
@@ -190,41 +183,38 @@ fn a_record_that_does_not_parse_is_never_set_and_is_shown_unreadable() {
 fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     let research = json!({"state": "open", "why": "w", "who": "E", "utc": "t"});
     let (t, common) = recorded("tiers-set", &json!({"research": research, "later": [1]}));
-    let done = set(t.path(), REVIEW_TIER, "builder", BY).unwrap();
+    let done = set(t.path(), BUILDER_REUSE, "warm", BY).unwrap();
     assert_eq!(
         (done.knob.as_str(), done.from.as_str(), done.to.as_str()),
-        (REVIEW_TIER, "develop-to-main", "builder")
+        (BUILDER_REUSE, "fresh", "warm")
     );
-    assert_eq!(review_tier(&common), Ok(ReviewTier::Builder));
+    assert_eq!(builder_reuse(&common), Ok(Reuse::Warm));
     let body = std::fs::read_to_string(t.path().join(SWITCHES)).unwrap();
-    assert!(body.contains("\n\n[review-tier]\n"), "{body}");
+    assert!(body.contains("\n\n[builder-reuse]\n"), "{body}");
     let now = entries(&body).unwrap();
     assert_eq!(now["research"], research);
     assert_eq!(now["later"], json!([1]));
-    let want = json!({"state": "builder", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
-    assert_eq!(now["review-tier"], want);
+    let want = json!({"state": "warm", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
+    assert_eq!(now["builder-reuse"], want);
     // set again: the value it had is the record's
-    let back = set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap();
-    assert_eq!(
-        (back.from.as_str(), back.to.as_str()),
-        ("builder", "develop-to-main")
-    );
+    let back = set(t.path(), BUILDER_REUSE, "fresh", BY).unwrap();
+    assert_eq!((back.from.as_str(), back.to.as_str()), ("warm", "fresh"));
     // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
     let before = std::fs::read_to_string(t.path().join(SWITCHES)).unwrap();
     assert_eq!(
-        set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap_err(),
-        "review-tier is develop-to-main already: nothing written"
+        set(t.path(), BUILDER_REUSE, "fresh", BY).unwrap_err(),
+        "builder-reuse is fresh already: nothing written"
     );
     let silent = By { why: " ", ..BY };
-    assert!(set(t.path(), REVIEW_TIER, "staged-to-develop", silent)
+    assert!(set(t.path(), BUILDER_REUSE, "warm", silent)
         .unwrap_err()
         .starts_with("a reason is required (REASON=...)"));
-    assert!(set(t.path(), "base", "staged-to-develop", BY)
+    assert!(set(t.path(), "base", "warm", BY)
         .unwrap_err()
         .starts_with("no knob \"base\": the knobs are check-tier-checks, "));
     assert_eq!(
-        set(t.path(), REVIEW_TIER, "develop", BY).unwrap_err(),
-        "review-tier takes builder, staged-to-develop, develop-to-main, not \"develop\""
+        set(t.path(), BUILDER_REUSE, "develop", BY).unwrap_err(),
+        "builder-reuse takes fresh, warm, not \"develop\""
     );
     assert_eq!(
         std::fs::read_to_string(t.path().join(SWITCHES)).unwrap(),
@@ -248,31 +238,31 @@ fn a_toml_record_keeps_its_comments_and_loses_a_knob_set_back_to_its_default() {
     let head = "# what stands here, and why\n\n[research]\nstate = \"open\"\n";
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, head).unwrap();
-    set(t.path(), REVIEW_TIER, "builder", BY).unwrap();
-    let table = "\n[review-tier]\nstate = \"builder\"\nwhy = \"the GM said so\"\nwho = \"E\"\nutc = \"2026-11-28T20:00:00Z\"\n";
+    set(t.path(), BUILDER_REUSE, "warm", BY).unwrap();
+    let table = "\n[builder-reuse]\nstate = \"warm\"\nwhy = \"the GM said so\"\nwho = \"E\"\nutc = \"2026-11-28T20:00:00Z\"\n";
     let now = || std::fs::read_to_string(&path).unwrap();
     assert_eq!(now(), format!("{head}{table}"));
-    assert_eq!(review_tier(&t.common), Ok(ReviewTier::Builder));
-    set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap();
+    assert_eq!(builder_reuse(&t.common), Ok(Reuse::Warm));
+    set(t.path(), BUILDER_REUSE, "fresh", BY).unwrap();
     assert_eq!(now(), head);
 }
 
 #[test]
 fn the_record_is_shown_a_knob_a_pair_of_lines() {
-    let entry = json!({"state": "builder", "why": "the GM", "who": "E", "utc": "t"});
-    let (t, _common) = recorded("tiers-show", &json!({"review-tier": entry}));
+    let entry = json!({"state": "warm", "why": "the GM", "who": "E", "utc": "t"});
+    let (t, _common) = recorded("tiers-show", &json!({"builder-reuse": entry}));
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
     let knobs = Knobs::of(t.path()).unwrap().names().count();
     assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
-        lines[7],
-        "  review-tier        builder                since t by E: the GM"
+        lines[13],
+        "  builder-reuse      warm                   since t by E: the GM"
     );
     assert_eq!(
-        lines[15],
-        "  builder-reuse      fresh                  (default)"
+        lines[7],
+        "  builders           4                      (default)"
     );
     assert_eq!(
         lines[0],
@@ -282,15 +272,6 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
         lines[1],
         "  check-tier-checks  rust-changed hooks-changed (default)"
     );
-}
-
-// The knob takes `staged-to-develop`, and a record holding it reads as that tier and not as `builder`.
-#[test]
-fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
-    let (t, common) = recorded("tiers-review-staged", &json!({}));
-    set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap();
-    assert_eq!(review_tier(&common), Ok(ReviewTier::StagedToDevelop));
-    assert_eq!(review_tier_at(t.path()), ReviewTier::StagedToDevelop);
 }
 
 // The builder count is a knob of the record, the pool's default cap by default, read from any tree of the clone. A count it does
@@ -533,7 +514,7 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
     let t = repo("tiers-listed");
     let list = json!({
         "later-knob": {"takes": ["low", "high"], "default": "low", "sets": "a later thing"},
-        "review-tier": {"takes": ["builder", "develop-to-main"], "default": "builder", "sets": "new words"},
+        "builder-reuse": {"takes": ["fresh", "warm"], "default": "warm", "sets": "new words"},
     });
     listed(&t, &list.to_string());
     assert_eq!(value(t.path(), "later-knob"), Ok("low".to_owned()));
@@ -543,7 +524,7 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
         ("later-knob", "low", "high")
     );
     assert_eq!(value(t.path(), "later-knob"), Ok("high".to_owned()));
-    assert_eq!(review_tier(&t.common), Ok(ReviewTier::Builder));
+    assert_eq!(builder_reuse(&t.common), Ok(Reuse::Warm));
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     assert_eq!(
@@ -552,9 +533,9 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
     );
     assert!(lines[5].ends_with("; sets new words"));
     // a knob the list lacks is the built-in one
-    assert_eq!(value(t.path(), REVIEW_TIER), Ok("builder".to_owned()));
+    assert_eq!(value(t.path(), BUILDER_REUSE), Ok("warm".to_owned()));
     let knobs = Knobs::of(t.path()).unwrap();
-    assert!(knobs.has("later-knob") && knobs.has(REVIEW_TIER) && !knobs.has("scope"));
+    assert!(knobs.has("later-knob") && knobs.has(BUILDER_REUSE) && !knobs.has("scope"));
 }
 
 #[test]

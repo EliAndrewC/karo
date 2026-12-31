@@ -33,3 +33,11 @@
   the GM's approval. That was written before there were standalone tasks and before a closed feature refused every filing; the GM has since
   taken standalone tasks for work of no feature (498's request). He was not asked about these findings themselves.
 - **Reopens**: the GM ruling otherwise; or carried findings left undone among the standalone tasks more often than those a feature holds.
+
+## The review that made these findings is taken out (2026-12-31, F534.T02; the GM)
+
+- **Weighed**: whether any rule here still binds once no batch is reviewed. **The cause**: 477 T290 had moved the review to each builder, and no
+  finding was recorded after 2026-12-09.
+- **Taken**: this decision is retired, with the code that filed and deferred a finding. The findings log stays on disk, unread.
+- **Rejected**: the rules kept for a builder's own findings: `DEFECTS_FIXED_WHERE_FOUND` holds those, and a builder files what it leaves.
+- **Reopens**: a review of a whole batch asked for again.

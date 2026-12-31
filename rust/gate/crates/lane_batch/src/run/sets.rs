@@ -115,7 +115,7 @@ impl<'a> Sets<'a> {
             Do::Land { set, n, halving } => {
                 self.fix.top(l, id, &self.tree)?;
                 let todo = self.set(&set);
-                let came = land(l, id, &self.tree, &todo, (n, halving), None)?;
+                let came = land(l, id, &self.tree, &todo, (n, halving))?;
                 Outcome::Landed(self.landed(&set, halving, came)?)
             }
             Do::Integrate(set) => {

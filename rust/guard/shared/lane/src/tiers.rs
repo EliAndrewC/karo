@@ -33,7 +33,7 @@ pub const TREE_SPARE: &str = "tree-spare";
 // The light builders at once, the documents' and measurements' (497 T07, 511 T23): counted beside [`BUILDER_COUNT`], never in it.
 pub const BUILDERS_LIGHT: &str = "builders-light";
 
-// Who dispatches a batch's owed tier review or fix-up check, and its fix-up and repair builders: [`runner_dispatches`].
+// Who dispatches a batch's fix-up and repair builders: [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
 
 // GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
@@ -79,7 +79,7 @@ pub const RESTART_WINDOW_S: &str = "restart-window-s";
 // PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out
 pub const MAP_WORK: &str = "map-work";
 
-// Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs
+// Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups and repairs
 // ([`crate::validation`]).
 //
 // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
@@ -168,7 +168,7 @@ pub fn start_room(common: &Path) -> (u64, u32) {
     )
 }
 
-// Whether the lane's runner itself dispatches a batch's tier-cycle agent, and its fix-up and repair builders ([`LANE_DISPATCH`]
+// Whether the lane's runner itself dispatches a batch's fix-up and repair builders ([`LANE_DISPATCH`]
 // `runner`); a record that does not read is the session's dispatch, the default. A project listed beside the factory whose record
 // names none takes the factory's, so that the one builder of its red promotion is started with no hand.
 // PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole

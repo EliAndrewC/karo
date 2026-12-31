@@ -2,7 +2,7 @@ A builder stops only when its task is ready to land, and no agent over its own r
 
 Judged at an agent's `SubagentStop`; a held agent keeps working.
 
-- `background_held`: any agent is held, at every review tier and before the other hold, while a background shell it launched
+- `background_held`: any agent is held, before the other hold, while a background shell it launched
   still runs. Instead: the foreground wait the refusal names, or, for a run that will never end, its `kill`.
 - `not_ready_held`: a builder briefed for a started, open task is held while its plan section has no current CLEAR verdict, or
   a found-and-left deferral in it names no filed open task. A build half's builder is not, once its half is handed in
@@ -10,7 +10,6 @@ Judged at an agent's `SubagentStop`; a held agent keeps working.
 
 **`not_ready_held` stands aside**:
 
-- `builder_tier_only`: past review-tier `builder`;
 - `review_replaced`: asking nothing, for a task whose procedure takes the plan review's place; an answered filing checklist
   lifts the review alone, its deferrals held until filed;
 - `review_awaited`: while a plan review the builder launched is out; its notification wakes the builder, judged again then;

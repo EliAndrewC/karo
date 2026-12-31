@@ -113,7 +113,8 @@ fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
     ];
     let read = |out: &str| {
         let mut r = reds(&[], SPAN, &at("/lane"), out);
-        assert!(drop_own_review_row(&mut r, "lane-65"));
+        // the batch's own review row, of a batch before 534 T02
+        r.retain(|x| !matches!(&x.kind, Kind::Row(t) if t.contains("tier review findings open")));
         r
     };
     let r = read(LANE_65);

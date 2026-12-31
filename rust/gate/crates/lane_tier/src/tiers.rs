@@ -13,7 +13,6 @@ use karo_gate_core::Reply;
 use karo_lane::compiler_places::{self, Laid};
 use karo_lane::pool_hold::category;
 use karo_lane::tiers::{self, By};
-use karo_lane_facts::knobs;
 use karo_text::layout::Layout;
 use serde_json::json;
 
@@ -37,7 +36,7 @@ pub fn show(common: &Path) -> Reply {
 
 // `make tiers SET=<knob>=<value> REASON="<why>"`, run from `cwd` at `now`: the record written, the `knob` line appended to the
 // lane's log, the change and the record said. Exit 2 where nothing was written (a tree that is not the coordinator's, a pair that
-// is none, a switch that would leave commits unreviewed, the record's own refusals); 1 where the record was written and the log's
+// is none, the record's own refusals); 1 where the record was written and the log's
 // line was not.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 #[must_use]
@@ -56,9 +55,6 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
     let Some((knob, to)) = pair.split_once('=') else {
         return refused(format!("SET={pair} names no value - make tiers SET=<knob>=<value> REASON=\"<why>\" (make tiers lists the knobs)"));
     };
-    if let Some(why) = unreviewed_at_switch(common, knob, to) {
-        return refused(why);
-    }
     let user = user(cwd);
     let by = By {
         why,
@@ -79,39 +75,6 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(said, e, 1),
     }
-}
-
-// Why `review-tier` may not be set to `staged-to-develop` now, none where it may. The correctness tier reviews only what it
-// promotes from the switch on, and at that value the develop-to-main batch asks no review, so a change already on `develop` and not
-// on `origin/main` would reach main unread. The set is refused while `develop` holds such a commit: one on its first-parent line
-// past main, no merge (a merge that took main holds main's own), whose message carries a `Decisions:` list
-// (`crate::review::decisions`). Only a hand-in whose builder asked no review carries that list; a filing, a tick or a revert does
-// not. Also none where the set is another, the tier is already that, or git cannot answer.
-fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
-    let staged = knobs::ReviewTier::StagedToDevelop;
-    if knob != knobs::REVIEW_TIER || to != staged.word() || knobs::review_tier(common) == Ok(staged)
-    {
-        return None;
-    }
-    let range = "refs/remotes/origin/main..refs/heads/develop";
-    let out = git(
-        common,
-        &["log", "--first-parent", "--no-merges", "--format=%h", range],
-    )?;
-    let held: Vec<&str> = out
-        .split_whitespace()
-        .filter(|c| {
-            let message = git(common, &["log", "-1", "--format=%B", c]).unwrap_or_default();
-            crate::review::decisions(&message).is_some()
-        })
-        .collect();
-    (!held.is_empty()).then(|| {
-        format!(
-            "review-tier staged-to-develop: develop holds {} commit(s) not on origin/main ({}) that no review would read - the correctness tier reviews only what it promotes from the switch on, and the develop-to-main batch asks none at that tier (483 T55); switch once the lane has landed them on main",
-            held.len(),
-            held.join(", ")
-        )
-    })
 }
 
 // [`show`], with what builds read under `slots` said where it is not the count on record, and each setting whose value differs

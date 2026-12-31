@@ -129,8 +129,7 @@ pub struct Land {
     // `ARBITER_OK` set: the red-gate tripwire's hold not asked.
     arbiter_ok: bool,
     // `KARO_LAND_FIRST_PASS` set: the landing ends after its first pass - clean, exit 0 with nothing gated or pushed; refused, its
-    // rows as ever. The lane asks for this before the gate of a batch whose tier review is red, and when it asks a refused set
-    // again on `develop`. `make done` alone asks none of the first pass's questions, so without it a red batch's refusals would
+    // rows as ever. The lane asks for this when it asks a refused set again on `develop`. `make done` alone asks none of the first pass's questions, so without it a red batch's refusals would
     // first show after its one fix-up was spent.
     first_pass_only: bool,
     // What the landing asks in process ([`inproc`]).

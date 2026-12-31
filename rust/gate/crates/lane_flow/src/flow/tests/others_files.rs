@@ -3,7 +3,7 @@
 
 use karo_gate_core::ci::fixtures::{git, put};
 
-use super::standalone::{filed_beside, files, hand_in_as, CLOSED, LARGE, OPEN, OWN};
+use super::standalone::{filed_beside, files, hand_in_reviewed, CLOSED, LARGE, OPEN, OWN};
 use super::{handed, World, STAGING, WORK};
 
 // Would catch: an edit of another task's file taken in without a word, or left in the open copy of a task that `staging` closed meanwhile;
@@ -34,7 +34,7 @@ fn an_edit_of_another_task_s_file_is_said_and_goes_where_that_task_closed() {
     let new = OPEN.replace("S2", "S4");
     put(&w.tree, &new, &OWN.replace("S2", "S4"));
     put(&w.tree, WORK, LARGE);
-    let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
+    let said = hand_in_reviewed(&w, "S2: the flow's work\n\nDecisions: none");
     handed(&said);
     let why = format!(
         "it changes 1 file(s) under specs/ that are not its own task's or feature's: {closed} - "

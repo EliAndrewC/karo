@@ -33,11 +33,11 @@
 // `refs/karo/batch/<id>`, the batch as carried (`builder_tree`'s `at=`).
 //
 // Its block says what it owes, and nothing else: every red the entry names fixed - each placed coverage gap, lint and format, each
-// guard message owed its review, and each tier review finding, a small behavior fix with its test among them. What one pass cannot
+// guard message owed its review. What one pass cannot
 // fix is said in its Decisions list and filed by the fix-up check's record, never by it. It makes ONE commit on that base, which
 // its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's coverage, so its
 // checks are `make crate-checks`, or `make lint-fix` where every red is lint or format. It writes no plan section and files nothing
-// against the batch's tasks. It may RESTATE a task line that a tier review's finding names (`docs/process/feature-work/part-2.md`:
+// against the batch's tasks. It may RESTATE a task line (`docs/process/feature-work/part-2.md`:
 // a claim the code does not match, the behavior fine, is fixed by restating the claim), since otherwise a box that claims a part
 // split to another task would stay open through its fix-up.
 //
@@ -172,9 +172,6 @@ fn logged(
         line[close_out::FIELD] = json!(a.close_out);
     }
     line["reuse"] = json!(reuse.word());
-    // the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so that a later
-    // switch is never applied to this task; a line with none reads as develop-to-main
-    line["tier"] = json!(karo_lane_facts::knobs::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
     }
@@ -318,24 +315,18 @@ fn block(
     } else {
         a.crates
     };
-    // THE REVIEW TIER: past the builder's, a builder edits, runs the first tier and commits with a Decisions list - no plan
-    // section, `make decide` or plan review, the tier's batched review reading the list instead
-    let tier = karo_lane_facts::knobs::review_tier_at(tree);
-    let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
-    // At review-tier builder the plan review is named before the work: named after it, the review was sent last and the builder had
+    // The plan review is named before the work: named after it, the review was sent last and the builder had
     // nothing left to do but wait for it.
     let plan = a.plan.unwrap_or(
         "the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`)",
     );
     let beside = |work: &str| {
-        if tier.at_builder() {
-            format!("the approach known, {plan}; beside it, {work}. Small change: fix.md. No claims step. Review tier: builder.")
-        } else {
-            format!("{work} - then {listed}")
-        }
+        format!(
+            "the approach known, {plan}; beside it, {work}. Small change: fix.md. No claims step."
+        )
     };
     let kind = (a.kind, builder_pool::is_light(tree));
-    let (first_tier, wait) = checks_line::first_tier(kind, tier.at_builder(), fixing, crates);
+    let (first_tier, wait) = checks_line::first_tier(kind, fixing, crates);
     // a red promotion's builder has a page, a check and a hand-in of its own
     let promotion = fixing.is_some_and(Repair::promotion);
     let (stop, checks) = match a.kind {
@@ -346,11 +337,7 @@ fn block(
         // the tick at the landing asks every task's section, a measurement's too, so the measurement writes it and has it reviewed:
         // one rule for every kind's landing
         "measurement" => (
-            if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; its Measurement questions its review) and `make decide`.", a.measures)
-            } else {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then {listed}", a.measures)
-            },
+            format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; its Measurement questions its review) and `make decide`.", a.measures),
             // "none." alone: the STOP POINT already says it changes no source, and the block is near its cap
             "CHECKS: none.".to_owned(),
         ),
@@ -472,13 +459,11 @@ fn block(
     // its record is written and its section's filing checklist answered.
     // No refusal of claims is named: a hand-in, a fix-up's too, asks no claims gate, and an owed claim is told in a notice
     // (`land_hand_in/src/hand_in/claims_owed.rs`).
-    let after = match (a.kind, tier.at_builder()) {
+    let after = match a.kind {
         _ if replaced => "the checks clean",
-        ("build-half", _) => "the handoff written",
-        ("measurement", true) => "the record and checklist written",
-        ("measurement", false) => "the record written",
-        (_, true) => "review CLEAR",
-        (_, false) => "the checks clean",
+        "build-half" => "the handoff written",
+        "measurement" => "the record and checklist written",
+        _ => "review CLEAR",
     };
     if promotion {
         let _ = writeln!(out, "{}", repair_lines::PROMOTION_HAND_IN);

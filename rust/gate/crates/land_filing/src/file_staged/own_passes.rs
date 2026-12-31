@@ -2,7 +2,7 @@
 // (`reviews`' `ledger_passes/left.rs`), and the session pushes nothing: its filing is the one stop it runs itself. So `make file-staged
 // MSG=` in the coordinator's tree is refused, nothing committed, while such a pass has no ledger row.
 //
-// - Only a pass older than [`FILING_WAIT_DAYS`] refuses. A page session or a tier-cycle still at work writes its own passes' rows at its
+// - Only a pass older than [`FILING_WAIT_DAYS`] refuses. A page session or an agent still at work writes its own passes' rows at its
 //   end, and a row the session wrote before that would stand in the ledger twice.
 // - It is asked after `plan_rows.rs` has written the recorded plan reviews' rows, and the rows that answer it are committed by the filing
 //   itself, being the coordinator's own files.

@@ -1,7 +1,6 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE`
 //
-// THE LANE RULE of the pool-idle Stop: the coordinating session may not end its turn while a review dispatch it owes is not made,
-// whatever runs, nor while the lane or its owed list needs it and nothing runs to wake it. The opening comment of
+// THE LANE RULE of the pool-idle Stop: the coordinating session may not end its turn while the lane or its owed list needs it and nothing runs to wake it. The opening comment of
 // `pool_idle_hooks.rs` says where this rule stands among the Stop's others.
 
 use std::path::{Path, PathBuf};
@@ -19,16 +18,13 @@ use karo_lane::{lane_wake, stop_pass};
 pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
 
 // What the lane rule says of one stop. Its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`, its
-// `Unwoken` hold `COORDINATOR_KEPT_AWAKE.unwoken_stop`, its `Owed` hold `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`.
+// `Unwoken` hold `COORDINATOR_KEPT_AWAKE.unwoken_stop`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Lane {
     // Not held, nothing recorded.
     Quiet,
     // Held: what the lane holds, and the clone whose `make lane-wait` would wake the session.
     Held { why: String, clone: PathBuf },
-    // Held: a tier review or a fix-up check is owed and this session has not dispatched it. It holds the lane's `owed` line that
-    // names it.
-    Owed(String),
     // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`karo_lane::lane_wake::heartbeat`) and nothing
     // runs that would tell the session, whatever says that the runners will wake it. It holds the stall's
     // line and the clone.
@@ -54,7 +50,6 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
 // A `make lane-wait` or a watchdog counts when its working directory lies in the clone, whichever session started it: one session
 // works a clone.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(super) fn judge_lane_in(
@@ -70,21 +65,7 @@ pub(super) fn judge_lane_in(
     let (Some(clone), Some(read)) = (clone, read) else {
         return Lane::Quiet;
     };
-    // The owed dispatch is read first: a lane-wait that runs does not pass it.
     let transcript = Path::new(field(input, "transcript_path"));
-    // The dispatch may have been made by another session or by an agent, which this transcript does not show, so the clone's
-    // event logs are read too.
-    let events = karo_text::layout::log_path(clone, "");
-    let events = events.parent().unwrap_or(clone);
-    // Under a hold no other question reads the lane's log, so a cheap look at a few of its lines comes before the whole.
-    let owed = (!held || lane_wake::owed::may_owe(read.common()))
-        .then(|| lane_wake::owed::dispatch_owed_in(read))
-        .flatten()
-        .filter(|o| {
-            // Both are read back only to the time of the owed line.
-            !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
-                && !lane_wake::owed::logged(events, &o.bundle, &o.since)
-        });
     // A hold that `make stop-pass` was given for passes; another is kept as what the next pass answers.
     let over = |key: &str, lane: Lane| {
         if stop_pass::given(read.common(), stop_pass::LANE, key).is_some() {
@@ -104,7 +85,7 @@ pub(super) fn judge_lane_in(
         over(&key, Lane::Stalled { line, clone })
     };
     // Under a recorded hold the lane rests because someone chose it, so its waiting work is no stall
-    // (`COORDINATOR_KEPT_AWAKE.deliberate_stop`). The owed dispatch and the owed list's wake source are still asked for.
+    // (`COORDINATOR_KEPT_AWAKE.deliberate_stop`). The owed list's wake source is still asked for.
     let stall = || {
         if held {
             return None;
@@ -127,9 +108,6 @@ pub(super) fn judge_lane_in(
             })
         })
     };
-    if let Some(o) = owed {
-        return over(&stop_pass::owed(&o.line), Lane::Owed(o.line));
-    }
     // A lane-wait that runs passes the stall too: it writes its line each ceiling that the stall lasts, and so wakes the session.
     // This is one match because a `let ... else` after the checks above would hold a branch that no input reaches.
     match (
@@ -223,7 +201,6 @@ pub(super) fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool)
 
 // The lane rule's block; none where the stop passes.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     match lane {
@@ -231,9 +208,6 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
         Lane::Held { why, clone } => Some(format!(
             "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr, nothing of it in the message: make stop-pass RULE=pool-idle WHY=\"<why not: 2+ words, under 100 characters>\"\n",
             clone.display()
-        )),
-        Lane::Owed(owed) => Some(format!(
-            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {owed}\nDispatch it before this turn ends. make stop-pass RULE=pool-idle WHY= passes it only for a stop the GM asked for or the soft cap's set-down, which WHY= names.\n"
         )),
         Lane::Stalled { line, clone } => Some(format!(
             "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the watchdog, which wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} watchdog\nmake stop-pass RULE=pool-idle WHY= passes it only for a stop the GM asked for or the soft cap's set-down, which WHY= names.\n",

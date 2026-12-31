@@ -559,7 +559,7 @@ fn an_unstart_and_a_new_start_restart_no_count() {
 }
 
 // The lane runner's headless builder - no `agent_id`, the lane's marker on its process, the `BUILDER-BRIEF` marker in its session
-// transcript's first prompt - is a builder here as a dispatched one is: its foreground check past the review tier `builder` is not
+// transcript's first prompt - is a builder here as a dispatched one is: its foreground check is
 // refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the lane's marker the same
 // session is the main session's.
 // Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
@@ -594,11 +594,12 @@ fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
         };
         answer(&e, &Session::from_input(&e.input), Path::new("/"), env)
     };
-    // its foreground check in a tree past the review tier `builder` (the default) passes; the main session's is refused
-    assert!(at(foreground(&d, "make static"), &lane).is_empty());
-    let main = at(foreground(&d, "make static"), &none);
-    let refused = main.iter().any(|a| matches!(a, Answer::Refuse(_)));
-    assert!(refused, "{main:?}");
+    // the foreground check of either is refused
+    for env in [&lane as &dyn Fn(&str) -> Option<String>, &none] {
+        let got = at(foreground(&d, "make static"), env);
+        let held = got.iter().any(|a| matches!(a, Answer::Refuse(_)));
+        assert!(held, "{got:?}");
+    }
     // its decide is told the first tier's run in the foreground, the main session the closing run
     let got = at(input(&d, "make decide F=451 T=T06"), &lane);
     let first =

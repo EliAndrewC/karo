@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_os::tempdir::TempDir;
 use karo_text::builder_pool;
-use serde_json::json;
 
 use super::super::tests::has;
 use super::super::unfinished::{self, refusals};
@@ -26,15 +25,6 @@ fn with_line(line: &str) -> String {
 // Where the coordinator's tree stands in the develop branch layout around the checkout `root`.
 fn coordinator(root: &Path) -> PathBuf {
     root.join(".worktrees").join("coordinator")
-}
-
-// Sets the review tier to `builder` in the switch record of [`layout`]'s coordinator tree. `make task-add` writes its plan stub only at
-// that tier, so a test of how a stub is carried files its task there.
-fn at_builder(root: &Path) {
-    karo_os::testkit::knobs::write(
-        &coordinator(root),
-        &json!({"review-tier": {"state": "builder"}}).to_string(),
-    );
 }
 
 // Lays the develop branch layout around the checkout `root`: the coordinator's linked worktree ([`coordinator`]) at its HEAD, kept out
@@ -435,7 +425,6 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         ],
     );
     layout(&root);
-    at_builder(&root);
     let trees: Vec<PathBuf> = ["one", "two"]
         .iter()
         .map(|name| {
@@ -891,7 +880,6 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     let base = "<!-- Part 1 -->\n\n### T9 (nine)\n\nnine words\n\n### T10 (ten)\n\nten words\n";
     commit(&root, "a part", &[("Makefile", QUICK), (part, base)]);
     layout(&root);
-    at_builder(&root);
     let mut trees = Vec::new();
     for (name, add) in [
         ("one", "### T10 Approach (checklist part A)\n\nfrom one\n"),

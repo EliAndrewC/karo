@@ -5,12 +5,12 @@ use karo_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::super::template::stubs;
-use super::super::super::tests::{current, feature_at, git, repo, repo_at};
+use super::super::super::tests::{current, feature_at, git, repo};
 use super::super::{newly_held, push_owed, standalone_held, unreviewed};
 
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
 
-// Feature 476, its T04 ticked and its section still in plan.md, T05 open, no review of it, committed at review-tier `tier`.
+// Feature 476, its T04 ticked and its section still in plan.md, T05 open, no review of it, committed.
 fn world(root: karo_os::tempdir::TempDir) -> (karo_os::tempdir::TempDir, PathBuf) {
     let plan = format!("# plan\n\nThe yard.\n\n{DONE}## T05 the bath\n\n- by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "476-x");
@@ -152,17 +152,6 @@ fn a_feature_with_no_list_of_tasks_is_asked_its_review() {
     assert_eq!(told.len(), 1);
 }
 
-// Past review-tier `builder` the gate asks no builder's review, so the hand-in is told of none.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-#[test]
-fn past_the_builder_s_review_tier_no_feature_is_told_of() {
-    let (root, dir) = world(repo_at("develop-to-main"));
-    relist(&dir, "- [ ] T05", "- [x] T05");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "work"]);
-    assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
-}
-
 // A feature moved between the open and the closed ones, its text as it was, is asked nothing at the push and brings the filing no hold; a
 // section changed as it moves still is and does.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
@@ -256,10 +245,6 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a section changed"]);
     assert_eq!(ticks(&root), []);
-    // past the builder's tier the gate asks no builder's review
-    let record = serde_json::json!({"review-tier": {"state": "develop-to-main"}});
-    karo_os::testkit::knobs::write(&root, &record.to_string());
-    assert_eq!(newly_held(&root, "HEAD~2", "HEAD~1"), []);
 }
 
 // A feature refused already where the move starts holds the move for a block of its own, or for another rule.
@@ -299,7 +284,7 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     );
 }
 
-// Each standalone task a push ticks is held until its section is CLEAR, an open one never, and none past review-tier `builder`.
+// Each standalone task a push ticks is held until its section is CLEAR, an open one never.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
 fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
@@ -309,8 +294,8 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
             "---\nid: {id}\ntitle: the {id} tub\ntype: Lane\n---\n\n## {id} the tub\n\n- by the door of {id}\n"
         )
     };
-    let world = |tier: &str| {
-        let root = repo_at(tier);
+    let world = || {
+        let root = repo();
         std::fs::create_dir_all(root.join(home)).unwrap();
         for id in ["S1", "S2"] {
             std::fs::write(root.join(home).join(format!("{id}.md")), file(id)).unwrap();
@@ -331,7 +316,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
         git(root, &["commit", "-qm", id]);
         standalone_held(root, "HEAD^..HEAD", "HEAD")
     };
-    let root = world("builder");
+    let root = world();
     assert_eq!(standalone_held(&root, "HEAD..HEAD", "HEAD"), None);
     let missing = tick(&root, "S1", None).unwrap();
     assert!(missing.contains("no plan review recorded"), "{missing}");
@@ -341,13 +326,11 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
         serde_json::json!({"blocks": {format!("## {id} the tub"): {"sha256": sha, "verdict": "CLEAR"}}})
     };
     // reviewed, but for another task
-    let root = world("builder");
+    let root = world();
     let stale = tick(&root, "S1", Some(clear("S2"))).unwrap();
     assert!(stale.contains("S1 the tub"), "{stale}");
-    let root = world("builder");
+    let root = world();
     assert_eq!(tick(&root, "S1", Some(clear("S1"))), None);
-    let root = world("develop-to-main");
-    assert_eq!(tick(&root, "S1", None), None);
 }
 
 // Catches the record a feature's first filing opens read as a review: a tick is held as with no record, and the hand-in is told of it.

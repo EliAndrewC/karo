@@ -97,14 +97,11 @@ fn a_fix_up_may_restate_a_task_line_a_finding_names() {
     assert!(restated);
 }
 
-// A fix-up's block lets it make a small behavior fix a finding names, with its test, runs the lane's lint fix first, and has it say
-// why of what one pass cannot fix rather than file it - the fix-up check carries that as a task.
+// A fix-up's block runs the lane's lint fix first, and has it say why of what one pass cannot fix rather than file it.
 #[test]
-fn a_fix_up_fixes_small_findings_and_behavior_and_says_why_of_the_rest() {
+fn a_fix_up_fixes_lint_first_and_says_why_of_the_rest() {
     for said in [
         "lint first by `make lint-fix CRATE=`",
-        "each review finding",
-        "a small behavior fix too, with its test",
         "One pass cannot: say why in Decisions, file nothing",
     ] {
         let stop = super::super::FIXUP_STOP;

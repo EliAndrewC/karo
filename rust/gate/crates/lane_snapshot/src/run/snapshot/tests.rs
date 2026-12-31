@@ -371,7 +371,7 @@ fn a_batch_is_barred_by_the_first_thing_that_bars_it_and_no_later_one_is_asked()
     assert_eq!(walk("nothing"), (None, every.to_vec()));
 }
 
-// A batch taken up again runs the tip it froze, whatever `develop` holds by now: a new snapshot would void the review it waited for.
+// A batch taken up again runs the tip it froze, whatever `develop` holds by now: a new snapshot would void the fix-up it waited for.
 // A change that tip lacks, or that no hand-in names, is passed over.
 #[test]
 fn a_resumed_batch_runs_the_snapshot_it_froze_and_the_changes_that_tip_holds() {
@@ -430,31 +430,20 @@ fn an_integrate_repair_s_commit_in_the_span_is_review_only_and_no_other_is() {
     assert!(repairs_in(&pool[3..], walked).is_empty());
 }
 
-// A dropped fix-up is voided: its check had answered the finding, which reads red again with the fix gone, the fix-up still spent.
+// A dropped fix-up leaves the batch with its one fix-up spent.
 #[test]
-fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_is_red_again() {
-    use karo_gate_reviews::reviews::tier_review::{self, State};
+fn a_fix_up_a_hold_out_drops_is_off_the_batch_and_still_spent() {
     let b = bare("lane-snapshot-voided");
     let l = b.lane();
-    let (change, fixed) = (sha("a"), sha("f"));
-    let lines = [
-        json!({"event": "finding", "batch": ID, "id": "f1", "commit": change, "class": "scope"}),
-        json!({"event": "reviewed", "batch": ID}),
-        json!({"event": "fixed", "batch": ID, "commit": fixed, "ids": ["f1"], "checked": true}),
-    ];
-    let text: String = lines.iter().map(|x| format!("{x}\n")).collect();
-    let at = tier_review::path(&b.common);
-    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, text).unwrap();
-    let state = || tier_review::state(&tier_review::read(&b.common), ID);
-    assert_eq!(state(), State::Green);
+    let fixed = sha("f");
     let mut fix = fixup::Fix {
         spent: true,
         waiting: false,
-        commit: Some(fixed.clone()),
+        commit: Some(fixed),
     };
+    drop_fixup(&l, ID, &mut fix, false).unwrap();
+    assert!(fix.commit.is_some() && b.lines().is_empty());
     drop_fixup(&l, ID, &mut fix, true).unwrap();
-    assert!(matches!(state(), State::Red(open) if open[0].0 == "f1"));
     assert!(fix.spent && fix.commit.is_none());
 }
 

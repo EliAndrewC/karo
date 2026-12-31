@@ -27,8 +27,7 @@
 //   staged only - none by construction at `origin`, where no tree starts on unlanded work;
 // - the minutes main waited behind a hold: from the `owed` line of the first batch a hold ended (its `landed` line's `hold`) to the
 //   successful push of a batch holding the held change, or to the repairs log's `integrate` entry (`why` `hold`) naming it. The
-//   reading is one under both settings; the `origin` lane writes no such hold, so its column counts none;
-// - the tier review's findings by class: `make tier-findings`, named, not repeated.
+//   reading is one under both settings; the `origin` lane writes no such hold, so its column counts none.
 //
 // A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
 
@@ -408,10 +407,6 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
     row(&mut out, "minutes main waited behind a hold", &|_, _, c| {
         c.hold.said()
     });
-    out.push_str(
-        "\nThe tier review's findings, by class, whether a dependent had to change and whether the wrong case had occurred: \
-         `make tier-findings` (464 T06).\n",
-    );
     out
 }
 

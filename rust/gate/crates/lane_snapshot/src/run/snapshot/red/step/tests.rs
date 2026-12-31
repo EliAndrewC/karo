@@ -11,7 +11,6 @@ fn placed_on(o: On) -> Placement {
     Placement {
         placed: Some(o),
         asks: false,
-        review: Vec::new(),
     }
 }
 
@@ -39,7 +38,7 @@ fn walk(desc: &Desc, script: Vec<Outcome>) -> (Vec<Do>, Fin) {
     (asked, end)
 }
 
-fn red_of(verdict: Verdict, review: Vec<(Option<usize>, String)>) -> Redden {
+fn red_of(verdict: Verdict) -> Redden {
     Redden {
         n: 1,
         attempt: "/a/lane-1-1.log".to_owned(),
@@ -47,7 +46,6 @@ fn red_of(verdict: Verdict, review: Vec<(Option<usize>, String)>) -> Redden {
         reds: Vec::new(),
         one_pass: Vec::new(),
         verdict,
-        review,
         own: Vec::new(),
         stray: Verdict::Unplaced,
         lint: Lint::default(),
@@ -76,10 +74,7 @@ fn a_red_the_fix_up_s_own_delta_holds_reforms_the_candidate_without_it_and_runs_
             Outcome::Reformed,
         ],
     );
-    assert_eq!(
-        asked,
-        vec![Do::Flaky, Do::OwnRed, Do::Reform("f1".to_owned())]
-    );
+    assert_eq!(asked, vec![Do::Flaky, Do::OwnRed, Do::Reform]);
     assert_eq!(end, Fin::Again);
 }
 
@@ -144,11 +139,10 @@ fn a_red_the_fix_up_fixed_ends_the_batch_with_no_change_blamed() {
 }
 
 #[test]
-fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
+fn a_placed_red_ejects_the_changes_it_is_placed_on() {
     let at = Placement {
         placed: Some(on(1, &["test"])),
         asks: false,
-        review: on(0, &["review"]),
     };
     let outs = [
         not_owed(at),
@@ -162,25 +156,7 @@ fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
 }
 
 #[test]
-fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
-    let at = Placement {
-        placed: None,
-        asks: false,
-        review: on(2, &["review"]),
-    };
-    let outs = [
-        not_owed(at),
-        Outcome::Unblamed(None),
-        Outcome::Recheck(None),
-    ];
-    assert_eq!(
-        next(&Desc::default(), &outs),
-        Action::Do(Do::Eject(on(2, &["review"])))
-    );
-}
-
-#[test]
-fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_change_s() {
+fn a_red_placed_on_no_change_is_bisected_unless_its_content_is_no_change_s() {
     let outs = [
         not_owed(Placement::default()),
         Outcome::Unblamed(None),
@@ -408,28 +384,13 @@ fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
 }
 
 #[test]
-fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
-    let r = red_of(
-        Verdict::Placed(on(1, &["t"])),
-        vec![
-            (Some(2), "b".to_owned()),
-            (None, "x".to_owned()),
-            (Some(0), "a".to_owned()),
-            (Some(2), "c".to_owned()),
-        ],
-    );
+fn the_reader_reads_the_record_s_placement() {
+    let r = red_of(Verdict::Placed(on(1, &["t"])));
     let at = placement_of(&r, Path::new("/nonexistent"));
     assert_eq!(at.placed, Some(on(1, &["t"])));
-    assert_eq!(
-        at.review,
-        vec![
-            (0, vec!["a".to_owned()]),
-            (2, vec!["b".to_owned(), "c".to_owned()])
-        ]
-    );
     for verdict in [Verdict::Unplaced, Verdict::Candidates(vec![0, 1])] {
         assert_eq!(
-            placement_of(&red_of(verdict, Vec::new()), Path::new("/nonexistent")).placed,
+            placement_of(&red_of(verdict), Path::new("/nonexistent")).placed,
             None
         );
     }
@@ -437,7 +398,7 @@ fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
 
 #[test]
 fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
-    let red = red_of(Verdict::Unplaced, Vec::new());
+    let red = red_of(Verdict::Unplaced);
     assert_eq!(prefix(&Attempt::Pushed), Prefix::Landed);
     // a green gate whose push failed, or refused only on the ledger row before the push: no red prefix
     let failed = Attempt::PushFailed {
@@ -447,7 +408,7 @@ fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
     assert_eq!(prefix(&failed), Prefix::Green);
     assert_eq!(prefix(&Attempt::Again), Prefix::Green);
     assert_eq!(
-        prefix(&Attempt::Red(red_of(Verdict::Unplaced, Vec::new()))),
+        prefix(&Attempt::Red(red_of(Verdict::Unplaced))),
         Prefix::Red(vec!["u".to_owned()])
     );
     // the gate lock's refusal: gated again in the same tree

@@ -156,3 +156,15 @@
   write it is seen at the look, by the agent's own runs.
 - **Reopens**: fewer than 1 of 20 readings that change what a record says (`review_kept_by_its_finds`); or `**Plain figure.**` said of a figure that a setting was
   then changed on.
+
+## 2026-12-31: the whole-batch review and its setting: kept behind the setting, or taken out (F534.T02, `builder_tier`)
+
+- **Weighed**: a further attempt after 464 T06, 464 T09, 464 T138, 483 T55 and 533 T12, not enough because other: they were enough at the values
+  they served, and 477 T290 then moved the review to each builder, so their code stood for values nobody sets. **The cause**: the review came at
+  the end of the line, when builders wrote no plan.
+- **Taken**: out, with `review-tier`, its command, its agent and every reader's branch. The GM, 2026-12-30: "something we already moved to the
+  builders and should simply eliminate". It last ran on 2026-12-09.
+- **Rejected**: the setting kept with the one value `builder`: each reader would still carry a branch nobody runs.
+- **Taken**: one line stays, `[review-tier]` in `.settings/switches.toml`: a tool built earlier would read its own default without it, and ask for
+  a review whose agent is gone. F534.T05 takes it out.
+- **Reopens**: a fault on `main` that lay between two changes of one batch, looked for after 534's watched batch.

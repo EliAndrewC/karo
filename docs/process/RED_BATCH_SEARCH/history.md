@@ -161,3 +161,10 @@
 - **Rejected**: the built-in default turned to `runner`: every scratch repository of the tests would start headless agents.
 - **Measurements**: `measurements/2026-12-31/s3207-repairs-started/repairs.sh`.
 - **Reopens**: a red promotion in a project beside karo whose repair no builder is started for.
+
+## The batch's review among the reds goes (2026-12-31, F534.T02, `red_promotion_given_whole`)
+
+- **Weighed**: a red promotion that a review's findings made, kept in the rule or taken out. **The cause**: the review of a whole batch, which the words spoke of, is taken out.
+- **Taken**: the clause out, and 533 T11's look with it: its three figures counted lines that nothing writes now, each 0 on 2026-12-30.
+- **Rejected**: the look kept at 0: it could show nothing.
+- **Reopens**: what reopens the entries above.

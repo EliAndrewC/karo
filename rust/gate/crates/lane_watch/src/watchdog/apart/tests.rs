@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use super::super::{line, said, stall, Finding};
 use super::{
-    answer, child, cli, Asked, HandIn, Open, BUILDS, DISPATCH, DUE, FAILS, HEARTBEAT, IDLE, KIND,
-    LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
+    answer, child, cli, Asked, HandIn, Open, BUILDS, DUE, FAILS, HEARTBEAT, IDLE, KIND, LINE,
+    OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
 };
 
 // [`child`]'s answer where the program it starts ends with `code` (a wait status) and prints `out` and `err`; and the command it started.
@@ -68,7 +68,6 @@ fn an_answer_is_read_back_as_it_was_found() {
             json!([{"id": "r1", "why": "ready", "since": 5.0}, {"id": "r2", "why": "x", "since": null}]),
         ),
         OFFER => Ok(json!(["477 T5"])),
-        DISPATCH => Ok(json!(["a line", "/b/9.md"])),
         WAITING => Ok(json!([HandIn {
             feature: "477".to_owned(),
             tasks: vec!["T1".to_owned()],
@@ -85,8 +84,6 @@ fn an_answer_is_read_back_as_it_was_found() {
     let a = Asked::new(&ask);
     assert_eq!(a.findings(STALLS), [one.clone(), one.clone()]);
     assert!(a.findings(PICK).is_empty());
-    let owed = ("a line".to_owned(), "/b/9.md".to_owned());
-    assert_eq!(a.dispatch(), Some(owed));
     assert_eq!(a.waiting()[0].commit, "aa");
     assert_eq!(a.due(), [(3, "resume it".to_owned())]);
     assert_eq!(a.heartbeat(), Some(json!({"why": "heartbeat"})));
@@ -156,7 +153,7 @@ fn each_read_is_answered_and_any_other_is_an_error() {
     crate::log::append(common, utc, "eject", &eject).unwrap();
     let none = |_: &str| None;
     for what in [
-        BUILDS, PICK, IDLE, STALLS, LINE, DISPATCH, DUE, OFFER, WAITING, HEARTBEAT,
+        BUILDS, PICK, IDLE, STALLS, LINE, DUE, OFFER, WAITING, HEARTBEAT,
     ] {
         let got = answer(common, &none, &shown, what);
         assert!(got.as_ref().is_ok_and(Value::is_array), "{what}: {got:?}");
@@ -252,6 +249,6 @@ fn a_watch_makes_none_of_these_reads_itself() {
     asked.dedup();
     assert_eq!(
         asked,
-        [DISPATCH, DUE, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING]
+        [DUE, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING]
     );
 }

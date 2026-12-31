@@ -9,8 +9,8 @@ use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
-    appended, brief, command, defer, deferred, descendants, ended_for, mend, owe, prompt, ride,
-    send, stop, stranded, wake, Appended, CLAIMED, DEFERRED, FIELD, SHELL,
+    appended, brief, command, defer, deferred, descendants, ended_for, owe, prompt, ride, send,
+    stop, stranded, wake, Appended, CLAIMED, DEFERRED, FIELD, SHELL,
 };
 use crate::dispatch::stand::{self, git, Stand};
 use crate::dispatch::PROGRAM;
@@ -326,35 +326,6 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     assert!(owed["line"].as_str().unwrap().ends_with("- appended"));
 }
 
-// The headless builder's list of what to mend is the owed line, then each review finding the batch has open, with its id, class,
-// change and text, since the block's RED line names it by id alone. An answered finding, or another batch's, is not on it.
-#[test]
-fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
-    let (_t, common, _) = repo("t91-mend");
-    let line = "lane: batch lane-9 red - brief it: make builder-brief ...";
-    assert_eq!(mend(&common, "lane-9", line), [line]);
-    let file = karo_gate_reviews::reviews::tier_review::path(&common);
-    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    let c = "c".repeat(40);
-    let rows = [
-        json!({"event": "finding", "id": "f1", "batch": "lane-9", "commit": c, "class": "prose", "text": "the doc says three, the code four"}),
-        json!({"event": "finding", "id": "f2", "batch": "lane-9", "commit": c, "class": "edge", "text": "an empty path is read as the root"}),
-        json!({"event": "finding", "id": "f3", "batch": "lane-8", "commit": c, "class": "prose", "text": "another batch's"}),
-        json!({"event": "reviewed", "batch": "lane-9", "changes": [c], "findings": ["f1", "f2"], "verdict": "FINDINGS"}),
-        json!({"event": "reviewed", "batch": "lane-8", "changes": [c], "findings": ["f3"], "verdict": "FINDINGS"}),
-        json!({"event": "fixed", "batch": "lane-9", "ids": ["f1"], "open": [], "findings": [], "commit": "d".repeat(40), "checked": true}),
-    ];
-    let text = rows.each_ref().map(ToString::to_string).join("\n") + "\n";
-    std::fs::write(&file, text).unwrap();
-    assert_eq!(
-        mend(&common, "lane-9", line),
-        [
-            line.to_owned(),
-            "review f2 (edge, on cccccccccc): an empty path is read as the root".to_owned()
-        ]
-    );
-}
-
 // A process `pid` of a scratch `/proc`: its parent `parent`, its environment `env` and its command line `cmd`.
 fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     let at = proc.join(pid.to_string());
@@ -407,7 +378,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
         6000,
         1,
         "KARO_LANE_AGENT=lane-9",
-        "claude -p --agent tier-cycle",
+        "claude -p --agent paperwork",
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
     std::fs::write(proc.join("7000"), "a file, not a process").unwrap();
@@ -439,50 +410,6 @@ fn the_processes_under_a_builder_are_read_by_their_parents() {
     under.sort_unstable();
     assert_eq!(under, [11, 12]);
     assert!(descendants(&t.path().join("none"), 10).is_empty());
-}
-
-// A trivial finding folded by one batch's fix-up check is in the list to mend of the next fix-up, another batch's, with its text.
-// Once that builder has started, the finding is handed to that batch and so in no later batch's list, while the list of a restart
-// of that same fix-up still names it.
-#[test]
-fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone() {
-    use karo_gate_reviews::reviews::tier_review::{self, fold, Change};
-    let (t, common, _) = repo("t152-folded");
-    let changes = [Change {
-        commit: "48c4a2da2d".to_owned(),
-        feature: "468".to_owned(),
-        tasks: vec!["T106".to_owned()],
-    }];
-    let f183 = "`env_of` and its test sit between `within`'s doc comment and `fn within`";
-    let review = format!(
-        "FINDING 48c4a2da2d | prose | dependent: no | occurred: no | {f183}\nVERDICT: FINDINGS\n"
-    );
-    tier_review::record(&common, "t", "lane-125", &changes, &review).unwrap();
-    fold::fold(&common, "u", "lane-125", "f1").unwrap();
-    let line = "lane: batch lane-130 red - brief it: make builder-brief ...";
-    let want = format!("folded f1 of lane-125 (prose, a trivial finding folded here in place of a task, 468 T152): {f183} - mend it");
-    let listed = mend(&common, "lane-130", line);
-    assert_eq!(listed.len(), 2, "{listed:?}");
-    assert!(listed[1].starts_with(&want), "{listed:?}");
-    // the runner's builder started on it: handed to lane-130
-    let tree = t.path().join("pool-t5");
-    std::fs::create_dir_all(&tree).unwrap();
-    let stub = t.path().join("stub");
-    stand::script(&stub, "#!/bin/sh\ncat\nexec sleep 30\n");
-    let program = stub.to_string_lossy().into_owned();
-    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
-    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    let built = owe(&common, &env, ("lane-130", "r9"), &block_of(&tree), line)
-        .unwrap()
-        .unwrap();
-    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want)));
-    stand::end(built.sent.pid);
-    let log = tier_review::read(&common);
-    let handed: Vec<_> = log.iter().filter(|l| l["event"] == "folded-to").collect();
-    assert_eq!(handed.len(), 1);
-    assert_eq!(handed[0]["to"], "lane-130");
-    assert_eq!(mend(&common, "lane-131", line), [line]);
-    assert_eq!(mend(&common, "lane-130", line).len(), 2);
 }
 
 // Catches a fix-up or a tier's repair started at another effort than the setting's, or its line silent on it.

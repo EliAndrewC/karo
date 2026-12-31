@@ -411,21 +411,6 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
     );
 }
 
-// A batch awaiting its tier review is no dead runner's, and no silence of it, however long, is a stall.
-#[test]
-fn a_batch_awaiting_its_tier_review_is_neither_dead_nor_stalled() {
-    let utc = "2026-11-30T05:00:01Z";
-    let lane = [
-        json!({"utc": utc, "event": "batch", "batch": "lane-1", "changes": []}),
-        json!({"utc": utc, "event": "owed", "batch": "lane-1", "review": "/b.md"}),
-    ];
-    assert!(dead(&lane).is_none());
-    assert!(super::super::stalled(&lane, 1.0e12, 1.0).is_none());
-    // the same batch with no review owed is both
-    assert!(dead(&lane[..1]).is_some());
-    assert!(super::super::stalled(&lane[..1], 1.0e12, 1.0).is_some());
-}
-
 // At `run-dispatch` `runner` a failed step parks the batch and the runner lives on, its own `owed` line saying so. The wait is
 // quiet while that park stands, and once the batch is taken up it counts the silence from the `unparked` move, as from a runner's
 // `start`. Would catch a parked batch said again as a stall, or a batch just taken up said to be stalled at once.

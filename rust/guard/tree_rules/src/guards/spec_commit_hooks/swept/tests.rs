@@ -134,7 +134,7 @@ fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_recor
     let r = repo("spent");
     let at = r.as_str();
     agent_edits(
-        "tier-cycle",
+        "spec-cycle",
         "Write",
         at,
         "specs/open/features/479-b/spec.md",

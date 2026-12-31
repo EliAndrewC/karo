@@ -263,14 +263,8 @@ pub enum Stand<'a> {
     Take(&'a Value),
 }
 
-// Batch `id`'s held head start among the lane's `lines`, `units` the units a repair's entry now holds and `reviewing` whether the
-// review's reply is still waited for.
-pub fn stand<'a>(
-    lines: &'a [Value],
-    id: &str,
-    units: impl Fn(&str) -> Vec<String>,
-    reviewing: bool,
-) -> Stand<'a> {
+// Batch `id`'s held head start among the lane's `lines`, `units` the units a repair's entry.
+pub fn stand<'a>(lines: &'a [Value], id: &str, units: impl Fn(&str) -> Vec<String>) -> Stand<'a> {
     let Some(early) = asked(lines, id).filter(|x| x[EARLY] == true) else {
         return Stand::None;
     };
@@ -280,12 +274,12 @@ pub fn stand<'a>(
     let Some(kept) = last.filter(|x| x[HELD] == true) else {
         return Stand::None;
     };
-    // a later red or a red reply joined the repair: the builder's, the head start its first pick
+    // a later red joined the repair: the builder's, the head start its first pick
     let whole = units_of(kept);
     if !units(r).iter().all(|u| whole.contains(u)) {
         return Stand::None;
     }
-    if !super::super::unbriefed::ended(lines, early) || reviewing {
+    if !super::super::unbriefed::ended(lines, early) {
         return Stand::Held;
     }
     Stand::Take(kept)

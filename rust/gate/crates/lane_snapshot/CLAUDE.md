@@ -17,4 +17,4 @@ The modules of `run/snapshot/`, each `step.rs` the decisions of the file it sits
 - a change left out: `out.rs`, `out/rests.rs`; one ejected by `make lane-eject`: `asked.rs`; the ones a refusal's ejections bring to light: `rows_again.rs`.
 - a red: `red.rs` what is owed, `red/base.rs` main asked before a placed red is ejected, `red/bisect.rs` the search (`bisect/chains.rs` a change kept with its repairs, `bisect/gate.rs` a part run),
   `red/candidate.rs` the batch made again, `recheck.rs` a red `staging` has mended.
-- the tier review: `review.rs`; `spent.rs` a finding on a fix-up already spent.
+- a repair of the whole batch waited on: `repair_waits.rs`.

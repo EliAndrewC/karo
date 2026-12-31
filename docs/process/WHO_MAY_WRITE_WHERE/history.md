@@ -105,3 +105,9 @@
   copy under `/tmp`, since the suites' fixtures are copies in `mktemp` places; the guard reading a script's text for its target folder,
   which would refuse a page that quotes one.
 - **Reopens**: a build or a repository copy of a builder's found in `/tmp`, or the drive's `scratch/` holding 100 GB or more (a GUESS).
+
+## 2026-12-31: `tier-cycle` leaves the agents whose edits are not swept (F534.T02, `agent_edits_not_swept`)
+
+- **Weighed**: its name kept in the list, or taken out. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and its agent file with it.
+- **Taken**: out. The other four are held as before.
+- **Reopens**: an agent's uncommitted edits committed by the session.

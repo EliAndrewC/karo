@@ -17,8 +17,6 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 
 use karo_gate_core::ci::fixtures::{git, put};
-use karo_lane::{tiers::set, tiers::By};
-use karo_lane_facts::knobs::REVIEW_TIER;
 use serde_json::{json, Value};
 
 use super::{World, DEVELOP, FEATURE, STAGING};
@@ -50,8 +48,8 @@ const MAKEFILE: &str = concat!(
     "\t@test ! -f notes/q.txt\n",
 );
 
-// The flow's world under the stand-in: [`MAKEFILE`] on `main`, `staging` and `develop`, the review tier the builder's (no tier review
-// asked of the snapshot), and the lane's tree made.
+// The flow's world under the stand-in: [`MAKEFILE`] on `main`, `staging` and `develop`,
+// and the lane's tree made.
 fn world() -> World {
     world_of("flow-bisect", MAKEFILE, &|_| {})
 }
@@ -68,12 +66,6 @@ pub(super) fn world_of(tag: &str, makefile: &str, more: &dyn Fn(&std::path::Path
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, "origin/main"]);
     }
-    let by = By {
-        why: "the flow test's snapshot asks no tier review",
-        who: "t",
-        utc: "2026-12-20T00:00:00Z",
-    };
-    set(&w.coordinator, REVIEW_TIER, "builder", by).unwrap();
     w.lane();
     w
 }

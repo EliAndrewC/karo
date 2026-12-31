@@ -2,8 +2,7 @@ What agents' launches share stands first, in the agent file or system prompt; a 
 
 - `unchanging_first`: every launch, an `Agent` call's, a workflow's or any headless `claude -p` one, puts what is the same each time in the
   system prompt, and what is particular to it (its tree, its task, the date) last.
-- `cache_kept_as_needed`: an agent that the lane's runner starts, a builder among them, keeps its prompt cache 5 minutes; a tier-cycle,
-  which waits long between calls, an hour. The runner sets it at the launch; a page session and the coordinator keep theirs an hour too. A
+- `cache_kept_as_needed`: an agent that the lane's runner starts, a builder among them, keeps its prompt cache 5 minutes. The runner sets it at the launch; a page session and the coordinator keep theirs an hour. A
   builder goes back to an hour where its gaps grow (`history.md`, "Builders at 5 minutes"). `builder-confine` cuts a runner-started
   builder's call that waits on a run to what its message has left of 240 s, so its next turn finds the cache; a run of the builder's
   own, which a cut would lose, it refuses where the call says it waits past that (`BUILDER_CONFINE_OK`). No other escape.

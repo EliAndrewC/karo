@@ -11,7 +11,7 @@ use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, onto};
 use super::{World, UNSET};
 
-// The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
+// The lock an agent's commits in the tree wait on, in the tree's own git directory.
 fn lock_of(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("karo-clone-commit.lock")
 }
@@ -37,7 +37,7 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");
     assert!(free(&w.root, 10.0), "the lock outlived the filing");
-    // COMMITTED=1, the tier-cycle's own filing, holds it too
+    // COMMITTED=1, an agent's own filing, holds it too
     w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
     super::with_task(&w.root, "T11");
     git(&w.root, &["add", "-A"]);

@@ -223,9 +223,9 @@ fn a_lint_outside_the_tooling_is_taken_whole_only_where_the_first_pass_is_clear(
     assert!(!message.contains("taken whole"), "{message}");
 }
 
-// Beside the review a whole one moves no ref, its line naming the reds it answers.
+// While its gate runs a whole one moves no ref, its line naming the reds it answers.
 #[test]
-fn a_whole_head_start_beside_the_review_is_held_and_one_not_whole_is_the_builder_s() {
+fn a_whole_head_start_beside_a_running_gate_is_held_and_one_not_whole_is_the_builder_s() {
     let d = Desc {
         take: false,
         ..desc(&[("lint", TOOL)])
@@ -242,31 +242,29 @@ fn a_whole_head_start_beside_the_review_is_held_and_one_not_whole_is_the_builder
     assert_eq!(end, Some(End::Pick));
 }
 
-// The lane's lines with a head start held beside the review: the early `fixup` line, the `linted` one, then `more`.
+// The lane's lines with a head start held while its gate runs: the early `fixup` line, the `linted` one, then `more`.
 fn lines(more: &[Value]) -> Vec<Value> {
-    let early = json!({"event": "fixup", "batch": "lane-9", "repair": "r1", "early": true, "attempt": "/a/lane-9.beside-1.log"});
+    let early = json!({"event": "fixup", "batch": "lane-9", "repair": "r1", "early": true, "attempt": "/a/lane-9-1.log"});
     let linted = json!({"event": EVENT, "batch": "lane-9", "repair": "r1", "held": true, "units": ["x lint"], "commit": SHA, "base": BASE});
     [&[early, linted], more].concat()
 }
 
 #[test]
-fn a_held_head_start_is_taken_once_its_gate_has_ended_and_the_reply_is_in_with_no_other_red_joined()
-{
+fn a_held_head_start_is_taken_once_its_gate_has_ended_with_no_other_red_joined() {
     let own = |_: &str| strings(&["x lint"]);
-    let end = json!({"event": "beside", "batch": "lane-9", "attempt": "/a/lane-9.beside-1.log"});
-    // its gate still running, then ended with the reply still waited for, then both in
-    assert_eq!(stand(&lines(&[]), "lane-9", own, false), Stand::Held);
+    let end = json!({"event": "run", "batch": "lane-9", "attempt": "/a/lane-9-1.log"});
+    // its gate still running, then ended
+    assert_eq!(stand(&lines(&[]), "lane-9", own), Stand::Held);
     let ended = lines(&[end]);
-    assert_eq!(stand(&ended, "lane-9", own, true), Stand::Held);
-    assert_eq!(stand(&ended, "lane-9", own, false), Stand::Take(&ended[1]));
-    // a red reply or a later red joined its repair: the builder's
-    let joined = |_: &str| strings(&["x lint", "review f1 scope"]);
-    assert_eq!(stand(&ended, "lane-9", joined, false), Stand::None);
+    assert_eq!(stand(&ended, "lane-9", own), Stand::Take(&ended[1]));
+    // a later red joined its repair: the builder's
+    let joined = |_: &str| strings(&["x lint", "y lint"]);
+    assert_eq!(stand(&ended, "lane-9", joined), Stand::None);
     // no early fix-up, no head start, one not held
-    assert_eq!(stand(&ended, "lane-8", own, false), Stand::None);
-    assert_eq!(stand(&ended[..1], "lane-9", own, false), Stand::None);
+    assert_eq!(stand(&ended, "lane-8", own), Stand::None);
+    assert_eq!(stand(&ended[..1], "lane-9", own), Stand::None);
     let plain = json!({"event": EVENT, "repair": "r1", "units": ["x lint"]});
-    assert_eq!(stand(&lines(&[plain]), "lane-9", own, false), Stand::None);
+    assert_eq!(stand(&lines(&[plain]), "lane-9", own), Stand::None);
 }
 
 #[test]

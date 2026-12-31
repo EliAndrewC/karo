@@ -30,18 +30,6 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
-    },
-    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/look.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
@@ -319,8 +307,6 @@
     "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
-    "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-    "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/look.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
     "rust/gate/crates/lane_tier/src/snapshot/look.rs",
@@ -3296,22 +3282,6 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/look.rs",

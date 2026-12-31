@@ -487,10 +487,6 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
-      "name": ".claude/agents/tier-cycle.md"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
       "name": "rust/Cargo.lock"
     },
     {

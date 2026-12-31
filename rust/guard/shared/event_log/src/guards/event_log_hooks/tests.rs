@@ -138,25 +138,6 @@ fn each_events_line_carries_its_fields() {
             Some("ag")
         )
     );
-    // the mark by which the lane knows that a review was dispatched
-    let review = line(
-        &json!({"tool_name": "Agent", "tool_input": {"prompt": "MODE 4, batched: read `/c/.git/karo-lane/reviews/lane-27.md` and reply"}}),
-        t,
-    );
-    assert_eq!(review["bundle"], "/c/.git/karo-lane/reviews/lane-27.md");
-    // a prompt that names the bundle as `BUNDLE=<file>` gives the path alone, without its key
-    for prompt in [
-        "MODE review: CLONE=/c BATCH=lane-28 BUNDLE=/c/.git/karo-lane/reviews/lane-28.md",
-        "MODE check: CLONE=/c BATCH=lane-28 COMMIT=abc123 BUNDLE=/c/.git/karo-lane/reviews/lane-28-fixup.md",
-    ] {
-        let keyed = line(
-            &json!({"tool_name": "Agent", "tool_input": {"prompt": prompt}}),
-            t,
-        );
-        let path = prompt.rsplit("BUNDLE=").next().unwrap_or_default();
-        assert_eq!(keyed["bundle"], path, "{prompt}");
-    }
-    assert!(agent.get("bundle").is_none());
     let bare = line(
         &json!({"tool_name": "Agent", "tool_input": "not an object"}),
         t,

@@ -43,7 +43,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   does not commit has it written from a clean checkout of HEAD, so a draft never enters it. A file is taken only where that is its
   only change; one holding any other change is left, named. A staged path not the tick's refuses the filing whole, naming it. The
   rule holds any filing made in the coordinator's tree or in a paperwork dispatch's, whoever runs it (the session, or a headless
-  `tier-cycle` filing its commits by `COMMITTED=1`). A paperwork tree (`make paperwork-tree`) is made for one agent that drafts or
+  agent filing its commits by `COMMITTED=1`). A paperwork tree (`make paperwork-tree`) is made for one agent that drafts or
   files, so that it commits and files from there while the session's tree stays free for the session's own filings. The
   rule asks which tree and not who: the gate cannot tell sessions apart, only a hook's payload can (history/01.md, `carries`'
   entry), so it judges by tree. A builder's tree is refused and sent to `make builder-done`, its hand-in.

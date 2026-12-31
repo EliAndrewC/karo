@@ -1,5 +1,5 @@
 // A write by hand filtered to the passes it names, by `--subject <the prompt's head>` and `--agent "<id> ..."`. A cycle agent
-// (spec-cycle, tier-cycle) runs beside other work of its session, and describes what it did in its own words. With the filter it
+// (spec-cycle) runs beside other work of its session, and describes what it did in its own words. With the filter it
 // writes its own passes' rows under those words and leaves the session's other owed passes to their own writes.
 
 use super::{text, Pass};

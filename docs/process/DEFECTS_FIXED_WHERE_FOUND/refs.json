@@ -68,6 +68,9 @@
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/CLAUDE.md",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
@@ -134,6 +137,18 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "docs/process/work-habits.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repair_words.rs"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",

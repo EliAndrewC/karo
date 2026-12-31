@@ -12,7 +12,7 @@
 // 3. A conflict: left in the tree, held, exit [`OWED`], the files and the command named. The builder resolves it and runs the same
 //    command ([`again`]), which the mark in the tree (`stopped_merge.rs`) sends here. The resolution is committed as the merge and
 //    `staging` moved by the integrate repair's own steps (`integrate::swapped`), its `done` line marked `staged`, so that the next
-//    snapshot's tier review reads a merge resolved by hand.
+//    snapshot names a merge resolved by hand among its review-only commits.
 //
 // A builder that ends with the merge stopped leaves it to the taking of main: its tree's release puts it back.
 

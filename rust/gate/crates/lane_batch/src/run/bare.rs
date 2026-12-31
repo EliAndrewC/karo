@@ -184,7 +184,6 @@ pub fn redden(reds: &[Red], changes: &[Change]) -> Redden {
         reds: reds.to_vec(),
         one_pass: one_pass(reds),
         verdict: attribute::attribute(reds, changes),
-        review: Vec::new(),
         own: Vec::new(),
         stray: stray(reds, changes),
         lint: head::of(reds),

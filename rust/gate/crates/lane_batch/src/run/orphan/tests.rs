@@ -40,7 +40,7 @@ fn left(l: &Lane, name: &str, text: &str) -> (Batch, Value) {
     l.append(fixup::KIND, &early).unwrap();
     let lines = log::read(l.common).to_vec();
     let b = log::batches(&lines).pop().unwrap();
-    let (line, by, _) = orphan(&lines, &b, std::process::id()).unwrap();
+    let (line, by) = orphan(&lines, &b, std::process::id()).unwrap();
     assert_eq!(by, 1);
     (b, line)
 }
@@ -52,7 +52,7 @@ fn a_dead_runner_s_attempt_is_ended_from_its_file_its_fix_up_s_ended_line_after_
         let t = no_repo("lane-orphan-run");
         let l = lane(t.path());
         let (b, line) = left(&l, "lane-9-1.log", text);
-        assert_eq!(take(&l, &b, (t.path(), held), (&line, 1, false)), Ok(true));
+        assert_eq!(take(&l, &b, (t.path(), held), (&line, 1)), Ok(true));
         let runs = of(t.path(), "run");
         assert_eq!(runs.len(), 1);
         assert_eq!(
@@ -87,28 +87,8 @@ fn an_attempt_whose_gate_still_holds_the_tree_is_left_for_a_later_poll() {
     let l = lane(t.path());
     let (b, line) = left(&l, "lane-9-1.log", "first lines\n");
     let before = log::read(t.path()).len();
-    assert_eq!(take(&l, &b, (t.path(), true), (&line, 1, false)), Ok(false));
+    assert_eq!(take(&l, &b, (t.path(), true), (&line, 1)), Ok(false));
     assert_eq!(log::read(t.path()).len(), before);
-}
-
-// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
-#[test]
-fn a_gate_beside_the_review_is_ended_by_its_beside_line_alone() {
-    let t = no_repo("lane-orphan-beside-line");
-    let l = lane(t.path());
-    let (b, line) = left(&l, "lane-9.beside-1.log", "first lines\ngate green\n");
-    let before = log::read(t.path()).len();
-    assert_eq!(take(&l, &b, (t.path(), false), (&line, 1, true)), Ok(true));
-    let after = log::read(t.path());
-    assert_eq!(after.len(), before + 1);
-    let end = after.last().unwrap();
-    assert_eq!(
-        (&end["event"], &end["done"], &end["adopted"]),
-        (&json!(BESIDE), &json!(0), &json!(1))
-    );
-    for k in ["batch", "n", "attempt", "t0"] {
-        assert_eq!(end[k], line[k], "{k}");
-    }
 }
 
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
@@ -122,23 +102,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
     let own = "/x/karo-lane/attempts/lane-1-1.log";
     // a dead runner's early line: an orphan, and none once the attempt's `run` line or the repair's ended line follows
     let lines = [start(1), batch.clone(), early(own)];
-    assert_eq!(
-        orphan(&lines, &b(&lines), me).map(|x| (x.1, x.2)),
-        Some((1, false))
-    );
-    // a gate beside the review, an orphan till its `beside` line
-    let beside = "/x/karo-lane/attempts/lane-1.beside-1.fixup-abc.log";
-    let lines = [start(1), batch.clone(), early(beside)];
-    assert_eq!(
-        orphan(&lines, &b(&lines), me).map(|x| (x.1, x.2)),
-        Some((1, true))
-    );
-    let end = json!({"event": "beside", "batch": "lane-1", "attempt": beside});
-    let lines = [start(1), batch.clone(), early(beside), end.clone()];
-    assert!(orphan(&lines, &b(&lines), me).is_none());
-    // ... nor once a late red reply owes its fix-up again after that line (`fixup/late.rs`), its early line written anew
-    let lines = [start(1), batch.clone(), early(beside), end, early(beside)];
-    assert!(orphan(&lines, &b(&lines), me).is_none());
+    assert_eq!(orphan(&lines, &b(&lines), me).map(|x| x.1), Some(1));
     let run = json!({"event": "run", "batch": "lane-1", "attempt": own});
     let lines = [start(1), batch.clone(), early(own), run];
     assert!(orphan(&lines, &b(&lines), me).is_none());

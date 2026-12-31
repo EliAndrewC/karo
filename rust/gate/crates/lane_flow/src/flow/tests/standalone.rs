@@ -9,11 +9,12 @@ use karo_text::builder_pool;
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
 pub(super) const KEY: &str = "standalone";
+pub(super) const HOME: &str = "specs/open/standalone-tasks";
 pub(super) const OPEN: &str = "specs/open/standalone-tasks/S2.md";
 pub(super) const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
 // A line of work: ten of them are no small change, whose hand-in is asked its questions.
 pub(super) const LARGE: &str = "the standalone task's work\n";
-pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\ntype: Lane\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
+pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\ntype: Lane\nrule: none: the flow's own work\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
 
 // `OPEN` filed onto `staging`, the pool tree at that tip and held for S2.
 pub(super) fn filed(w: &World) -> String {
@@ -75,6 +76,7 @@ fn handed_in_at(w: &World) -> String {
         _ => String::new(),
     };
     let args = ["S2".to_owned(), KEY.to_owned()];
+    World::plan_reviewed(&w.tree, HOME);
     handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
     w.tip(STAGING)
 }
@@ -173,7 +175,10 @@ fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
         OPEN,
         &format!("{OWN}\n{list}RN-213 asks for it.\n"),
     );
-    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    handed(&hand_in_reviewed(
+        &w,
+        "S2: the flow's work\n\nDecisions: none",
+    ));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
@@ -194,7 +199,10 @@ fn a_task_is_not_handed_in_until_it_says_whether_it_hides_the_fault() {
     assert_eq!(w.tip(STAGING), was);
     let answer = "`x.log` shows the cause, which the change takes away.";
     put(&w.tree, OPEN, &format!("{OWN}\n{list}{asked}{answer}\n"));
-    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    handed(&hand_in_reviewed(
+        &w,
+        "S2: the flow's work\n\nDecisions: none",
+    ));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
@@ -213,7 +221,10 @@ fn a_speed_up_left_far_above_its_floor_is_handed_in_with_the_task_that_goes_on()
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
     put(&w.tree, OPEN, &format!("{OWN}\n{list}; goes on in S3\n"));
-    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    handed(&hand_in_reviewed(
+        &w,
+        "S2: the flow's work\n\nDecisions: none",
+    ));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
@@ -234,7 +245,10 @@ fn a_small_change_is_handed_in_with_its_questions_unanswered() {
     );
     assert_eq!(w.tip(STAGING), was);
     put(&w.tree, WORK, &LARGE.repeat(9));
-    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    handed(&hand_in_reviewed(
+        &w,
+        "S2: the flow's work\n\nDecisions: none",
+    ));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
@@ -302,7 +316,7 @@ fn built_inside(tag: &str, stub: &str) -> String {
     let head = OWN.replace("id: S2", "id: S3").replace("Why.\n", "");
     let other = format!("{head}{stub}");
     filed_beside(&w, &[("specs/open/standalone-tasks/S3.md", &other)]);
-    w.review_by_builder();
+    w.every_rule_judged();
     let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     // map work, whose rule no reviewer is asked of
     let own = OWN.replace("mechanism/tooling", "mechanism/map");
@@ -353,13 +367,22 @@ fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {
     let plan = "### S2 (it)\n\n- **Approach**: the builder's own.\n";
     put(&w.tree, WORK, "the standalone task's work\n");
     put(&w.tree, OPEN, &format!("{OWN}\n{plan}"));
-    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    handed(&hand_in_reviewed(
+        &w,
+        "S2: the flow's work\n\nDecisions: none",
+    ));
     let tip = w.tip(STAGING);
     assert_eq!(files(&w, &tip), [CLOSED]);
     let closed = git(&w.root, &["show", &format!("{tip}:{CLOSED}")]);
     assert!(closed.contains(plan), "{closed}");
     let held = karo_records::features::rulings::in_file(CLOSED, &closed);
     assert_eq!(held, format!("{row}\n"), "{closed}");
+}
+
+// [`hand_in_as`], what its section says reviewed CLEAR first.
+pub(super) fn hand_in_reviewed(w: &World, msg: &str) -> Reply {
+    World::plan_reviewed(&w.tree, HOME);
+    hand_in_as(w, msg)
 }
 
 // S2's hand-in from the pool tree with the message `msg`.
@@ -438,13 +461,13 @@ pub(super) fn cleared(w: &World, task: &str) {
     plan(&["record-task", KEY, task, &at, "--as", "spec-fidelity"]);
 }
 
-// Catches S2's review looked for in a feature's record, or not asked at all: at review-tier `builder` its hand-in is refused while no CLEAR
+// Catches S2's review looked for in a feature's record, or not asked at all: its hand-in is refused while no CLEAR
 // stands for its section, and taken with one in the record outside git, which no commit carries.
 #[test]
 fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
     let w = World::new("flow-standalone-review");
     let was = filed(&w);
-    w.review_by_builder();
+    w.every_rule_judged();
     put(&w.tree, WORK, "the flow's work\n");
     let section = "\n### S2 (the flow's own task)\n\n- **Approach**: the flow's work, reviewed.\n";
     put(&w.tree, OPEN, &format!("{OWN}{section}"));
@@ -470,7 +493,7 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
     let w = World::new("flow-standalone-records");
     let third = OWN.replace("id: S2", "id: S3");
     let was = filed_beside(&w, &[(THIRD, &third)]);
-    w.review_by_builder();
+    w.every_rule_judged();
     let pool = builder_pool::read_all(&w.common);
     for (task, file, text, work) in [
         ("S3", THIRD, &*third, "rust/third.txt"),

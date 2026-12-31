@@ -56,7 +56,10 @@ fn judged(tree: &Path, msg: &str) -> Option<karo_gate_core::Reply> {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn documents_and_comments_are_handed_in_from_a_light_tree() {
-    let (_dir, root, tree) = light("light-hand-in", "[kind: docs/tooling] a guide");
+    let (_dir, root, tree) = light(
+        "light-hand-in",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a guide",
+    );
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn a() {}\n");
     // a conversion's recorded measurement
@@ -70,7 +73,10 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
-    let (_dir, _root, tree) = light("light-records", "[kind: docs/tooling] a guide");
+    let (_dir, _root, tree) = light(
+        "light-records",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a guide",
+    );
     put(&tree, "docs/guide.md", "a guide\n");
     for record in [
         "docs/generated/claims-index.json",
@@ -85,7 +91,10 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
-    let (_dir, root, tree) = light("light-back", "[kind: docs/tooling] a guide");
+    let (_dir, root, tree) = light(
+        "light-back",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a guide",
+    );
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn b() {}\n");
     let said = handed_at_head(&tree, &clear);
@@ -111,7 +120,7 @@ fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
 fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
     let (_dir, root, tree) = light(
         "light-convert",
-        "[kind: docs/tooling] [procedure: process-decision-conversion] convert `X`",
+        "[kind: docs/tooling] [rule: none: no rule is touched] [procedure: process-decision-conversion] convert `X`",
     );
     put(&tree, "rust/a.rs", "// one\nfn b() {}\n");
     let said = handed_at_head(&tree, &clear);
@@ -124,7 +133,10 @@ fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
-    let (_dir, root, tree) = light("light-resume", "[kind: docs/tooling] a guide");
+    let (_dir, root, tree) = light(
+        "light-resume",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a guide",
+    );
     commit(&root, "later", &[("rust/a.rs", "// base\nfn a() {}\n")]);
     put(&tree, "rust/a.rs", "// mine\nfn a() {}\n");
     let stopped = handed_at_head(&tree, &clear);
@@ -143,7 +155,10 @@ fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() {
-    let (_dir, root, tree) = light("light-started", "[kind: docs/tooling] a guide");
+    let (_dir, root, tree) = light(
+        "light-started",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a guide",
+    );
     let base = git(&root, &["rev-parse", "HEAD"]);
     let started = builder_pool::Started {
         start: base.clone(),
@@ -164,7 +179,10 @@ const WHY: &str = "the work\n\nDeletion safe: rust/a.rs - git grep finds no mod 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_deletion_said_to_be_safe_is_handed_in_from_a_light_tree() {
-    let (_dir, root, tree) = light("light-deletion", "[kind: docs/tooling] an unused file");
+    let (_dir, root, tree) = light(
+        "light-deletion",
+        "[kind: docs/tooling] [rule: none: no rule is touched] an unused file",
+    );
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
     landed(&super::handed_at_head_saying(&tree, &clear, WHY));
     assert!(holds(&root, DONE));
@@ -182,7 +200,10 @@ fn a_deletion_said_to_be_safe_is_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
-    let (_dir, root, tree) = light("light-target", "[kind: docs/tooling] an unused target");
+    let (_dir, root, tree) = light(
+        "light-target",
+        "[kind: docs/tooling] [rule: none: no rule is touched] an unused target",
+    );
     let kept = "all: ## [tests] the base\n\t@echo base\n";
     let both = format!("{kept}old: ## [tests] unused\n\t@echo old\n");
     put(&root, "Makefile", &both);
@@ -201,7 +222,10 @@ fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn research_data_moved_unchanged_is_handed_in_from_a_light_tree() {
-    let (_dir, root, tree) = light("light-move", "[kind: docs/tooling] the works filed");
+    let (_dir, root, tree) = light(
+        "light-move",
+        "[kind: docs/tooling] [rule: none: no rule is touched] the works filed",
+    );
     let [old, new] =
         ["1.html", "a/1.html"].map(|f| format!("research/sources/010-works-cited/{f}"));
     commit(&root, "a work", &[(&old, "<p>1</p>\n")]);
@@ -215,7 +239,10 @@ fn research_data_moved_unchanged_is_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn record_pages_are_handed_in_from_a_light_tree() {
-    let (_dir, root, tree) = light("light-record", "[kind: docs/tooling] the figures written");
+    let (_dir, root, tree) = light(
+        "light-record",
+        "[kind: docs/tooling] [rule: none: no rule is touched] the figures written",
+    );
     let [old, new] = ["0001-a", "0002-b"].map(|f| format!("research/questions/{f}.html"));
     commit(&root, "a page", &[(&old, "<p>1</p>\n")]);
     handed_out(&root, &tree);
@@ -227,7 +254,10 @@ fn record_pages_are_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
-    let (_dir, root, tree) = light("light-deletion-bare", "[kind: docs/tooling] an unused file");
+    let (_dir, root, tree) = light(
+        "light-deletion-bare",
+        "[kind: docs/tooling] [rule: none: no rule is touched] an unused file",
+    );
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
     let said = judged(&tree, "the work").unwrap();
     has(&said.stderr, "TURNED BACK");
@@ -239,7 +269,7 @@ fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
 
     let (_dir, root, tree) = light(
         "light-deletion-named",
-        "[kind: docs/tooling] an unused file",
+        "[kind: docs/tooling] [rule: none: no rule is touched] an unused file",
     );
     commit(&tree, "its caller", &[("run.cfg", "rust/a.rs\n")]);
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
@@ -252,7 +282,10 @@ fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn code_added_beside_a_deletion_is_turned_back() {
-    let (_dir, root, tree) = light("light-deletion-more", "[kind: docs/tooling] an unused file");
+    let (_dir, root, tree) = light(
+        "light-deletion-more",
+        "[kind: docs/tooling] [rule: none: no rule is touched] an unused file",
+    );
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
     put(&tree, "rust/b.rs", "fn b() {}\n");
     let said = judged(&tree, WHY).unwrap();

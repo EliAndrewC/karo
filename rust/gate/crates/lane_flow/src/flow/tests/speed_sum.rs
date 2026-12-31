@@ -33,7 +33,7 @@ fn landed(world: &str, way: &str) {
     };
     asking::step(&looks).unwrap();
     let own = OWN.replace("type: Lane", "type: Speed-up");
-    let own = own.replace("kind:", &format!("rule: {way} A.one\nkind:"));
+    let own = own.replace(super::RULE, &format!("{way} A.one"));
     let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n7. **q**\n   - **Answer**: none on record: `make rule-history`\n";
     let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone. (4) No limit.";
     let section = |line: &str| {

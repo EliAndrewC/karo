@@ -19,6 +19,7 @@ a status --porcelain
 a add -A
 a commit -qm one
 a log --no-walk=unsorted --ignore-missing --format=%s 0123456789012345678901234567890123456789
+a log --no-walk=unsorted --format=%s HEAD
 a grep -n -E (clean|none) HEAD
 a diff --name-only HEAD: HEAD:sub
 a diff-tree -r --name-only HEAD nowhere

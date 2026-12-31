@@ -535,9 +535,8 @@ pub(super) fn cli(
     let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     karo_os::steps::at("task-add:lists");
-    let list = super::listed((&root, &root), &line, &section_path, measured, asks);
-    let stubless = super::stubless(&root, &section, performance || !list.is_empty());
-    let base = super::base_text(stubless, &line, &section, &section_path).map_err(raise)?;
+    let list = super::listed(&root, &line, &section_path, measured, asks);
+    let base = super::base_text(&line, &section, &section_path).map_err(raise)?;
     let mut text = format!("{base}{list}");
     // a header that does not read is refused where the file is composed
     let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
@@ -672,7 +671,7 @@ fn filed(
     let released = super::tree_of(root, &on_command, &said.title)?;
     // a program files its finding by its own key, and has no one to read a refusal
     if by_hand {
-        super::carried::twice(root, &said.title, env).map_or(Ok(()), Err)?;
+        super::twice::twice(root, &said.title, env).map_or(Ok(()), Err)?;
     }
     if let Some(refused) = home
         .number

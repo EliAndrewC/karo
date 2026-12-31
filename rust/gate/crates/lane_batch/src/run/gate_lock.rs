@@ -1,12 +1,10 @@
-// A gate that the tree's lock refuses is no red. A `make done` that the runner starts in the lane's tree - inside its `make land`,
-// as a bisection's prefix gate, beside a tier review, or alone once its reply is in - is refused before it runs anything while
-// another live `make done` holds that tree's gate lock (`rust/gate/crates/tree/src/lock.rs`). The refusal says nothing of the
+// A gate that the tree's lock refuses is no red. A `make done` that the runner starts in the lane's tree, inside its `make land`
+// or as a bisection's prefix gate, is refused before it runs anything while another live `make done` holds that tree's gate lock (`rust/gate/crates/tree/src/lock.rs`). The refusal says nothing of the
 // changes, so none is halved, bisected or ejected for it.
 //
 // The refused attempt waits while the lock's holder is alive, after one `again` line whose `why` is `gate` and which names the
 // holder's pid, and then runs again on the same set. Where no live holder is left to wait for, the run stops with the batch open,
-// as at a `make` that could not start. The one exception is the gate run beside a review: it is not waited for but read neither
-// green nor red, and the attempt's landing gates afresh.
+// as at a `make` that could not start.
 //
 // Read as a red, the refusal would be placed on no change, and the batch would be bisected for a gate that never ran. The usual
 // holder is the gate of a killed runner, which `bring.rs` waits out before it resets the tree; this file answers the refusal

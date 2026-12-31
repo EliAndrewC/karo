@@ -147,3 +147,9 @@
 - **Taken**: the host's, from its header, else from its title's tag; the eight given theirs.
 - **Rejected**: a default domain: the card says none is taken by default.
 - **Reopens**: an open task's file written by a tool with no kind.
+
+## Every task owes its section, whatever tier its brief named (2026-12-31, F534.T02, `where_section_owed`)
+
+- **Weighed**: the task briefed past review-tier `builder`, which owed no section. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and the setting with it.
+- **Taken**: that exception out. A procedure that replaces the plan review still answers for its task.
+- **Reopens**: a sort of work whose section is judged somewhere else.

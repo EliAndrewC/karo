@@ -87,16 +87,6 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
 //
 // A line that could not be written.
 pub fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
-    superseded_after(l, b, None)
-}
-
-// [`superseded`], where `gate` is the minutes of a gate beside the batch's owed review that main overtook (`stream`'s `overtaken`),
-// said on the `owed` line. Of a batch with no fix-up asked, the line says that its tier review is owed no more.
-//
-// # Errors
-//
-// A line that could not be written.
-pub fn superseded_after(l: &Lane, b: &Batch, gate: Option<f64>) -> Result<bool, String> {
     let changes = crate::left::remaining(b, &std::collections::BTreeSet::new());
     if changes.is_empty() {
         return Ok(false);
@@ -105,21 +95,21 @@ pub fn superseded_after(l: &Lane, b: &Batch, gate: Option<f64>) -> Result<bool, 
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }
-    end(l, b, &changes, gate).map(|()| true)
+    end(l, b, &changes).map(|()| true)
 }
 
-// The superseded batch `b` ended, its `changes` all on `origin/main` ([`superseded_after`]): its `landed` line, its fix-up's end
+// The superseded batch `b` ended, its `changes` all on `origin/main` ([`superseded`]): its `landed` line, its fix-up's end
 // and its one `owed` line.
-fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(), String> {
+fn end(l: &Lane, b: &Batch, changes: &[String]) -> Result<(), String> {
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
     let (mut line, ejected, minutes, runs) = landed_line(&b.lines, &b.id, &[], runs);
     line["ended"] = json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": changes});
     l.append("landed", &line)?;
     super::ended(l, &b.id);
     let repair = asked(&b.lines, &b.id).and_then(|x| x["repair"].as_str());
-    // a batch whose fix-up was asked names it and its tree; one stopped beside its owed review names the review
+    // a batch whose fix-up was asked names it and its tree
     let owed = repair.map_or_else(
-        || "its tier review is owed no more".to_owned(),
+        || "nothing more is owed on it".to_owned(),
         |r| format!("its fix-up {r} is owed no more"),
     );
     let tree = repair.map_or_else(String::new, |r| {
@@ -133,11 +123,8 @@ fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(),
     } else {
         format!(", its {ejected} earlier ejection(s) standing")
     };
-    let stopped = gate.map_or_else(String::new, |m| {
-        format!(", its gate beside the review stopped at {m} minutes")
-    });
     let words = format!(
-        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes beside the builders){stopped}{tree}; the next step ticks any task they leave open",
+        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes beside the builders){tree}; the next step ticks any task they leave open",
         b.id,
         changes.len()
     );

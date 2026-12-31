@@ -2,14 +2,13 @@
 // within the window after it (`LANE_WATCHDOG_ACT_S`):
 //
 // - it closed an item of the owed list (the item's `done` stamp);
-// - it briefed a builder (a `brief` line of the pool's log);
+// - it briefed a builder (a `brief` line of the pool's log); or
 // - it filed a task (a commit on `develop` or `staging` that adds an open box to a feature's `tasks.md`, or a task's own file, by its
-//   commit time); or
-// - it made the dispatch the wake named (the clone's event logs hold it since the wake).
+//   commit time).
 //
 // The runner and its builders brief and file at all hours, so nearly every wake has one of those in its window: 5 of the 8 of 2026-12-28 from
-// 12:00Z to 14:00Z had a brief and nothing of the session's. The wakes an hour that nobody acted on ([`idle_rate`]) go by the first and
-// the last of the four alone, so a wake the session answered otherwise is counted there: it may read too high, never too low for that.
+// 12:00Z to 14:00Z had a brief and nothing of the session's. The wakes an hour that nobody acted on ([`idle_rate`]) go by the first of
+// the three alone, so a wake the session answered otherwise is counted there: it may read too high, never too low for that.
 //
 // A wake whose window has not passed is pending and not judged. A filing is seen only once it is committed (`make file-staged`),
 // so one committed after the window counts as no act, and the share reported is a lower bound.
@@ -64,15 +63,9 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     found
 }
 
-// Whether the session acted in `window` (epoch seconds, inclusive) under `common` (the event logs in `events`), `filed` the
-// filings' times, the wake's dispatch `bundle` (if any); and whether by what is the session's alone, no brief and no filing.
-fn acted(
-    common: &Path,
-    events: &Path,
-    window: (f64, f64),
-    filed: &[f64],
-    bundle: Option<&str>,
-) -> (bool, bool) {
+// Whether the session acted in `window` (epoch seconds, inclusive) under `common`, `filed` the
+// filings' times; and whether by what is the session's alone, no brief and no filing.
+fn acted(common: &Path, window: (f64, f64), filed: &[f64]) -> (bool, bool) {
     let (from, to) = (stamp(window.0), stamp(window.1));
     let within = |v: &Value, key: &str| {
         let at = v[key].as_str().unwrap_or_default();
@@ -93,18 +86,16 @@ fn acted(
             .any(|r| r["event"] == "brief" && within(r, "utc"))
     };
     let filing = || filed.iter().any(|&f| window.0 <= f && f <= window.1);
-    let dispatched =
-        || bundle.is_some_and(|b| karo_lane::lane_wake::owed::logged(events, b, &from));
-    let own = closed || dispatched();
+    let own = closed;
     (own || briefed() || filing(), own)
 }
 
-// The report over the watchdog's log under `common` from `since` to `now`, with the event logs in `events` and `act_s` the window: the wakes
+// The report over the watchdog's log under `common` from `since` to `now`, `act_s` the window: the wakes
 // judged and the share correct, how many an hour the session did not act on, each kind's count, the wakes pending, the stops recorded and
 // what was kept without a wake.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn report(common: &Path, events: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String> {
+pub fn report(common: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String> {
     let mut all = lines(common);
     all.retain(|l| since <= 0.0 || l["t"].as_f64().is_some_and(|t| t >= since));
     let stops = all.iter().filter(|l| l["event"] == "stop").count();
@@ -132,8 +123,7 @@ pub fn report(common: &Path, events: &Path, act_s: f64, (since, now): (f64, f64)
             continue;
         }
         let found = w["found"].as_array().cloned().unwrap_or_default();
-        let bundle = found.iter().find_map(|f| f["evidence"]["bundle"].as_str());
-        let (right, own) = acted(common, events, (t, t + act_s), &filed, bundle);
+        let (right, own) = acted(common, (t, t + act_s), &filed);
         judged += 1;
         correct += usize::from(right);
         idle += usize::from(!own);
@@ -168,7 +158,7 @@ pub fn report(common: &Path, events: &Path, act_s: f64, (since, now): (f64, f64)
     let from = if since > 0.0 { since } else { first };
     out.push(idle_rate(idle, now - from));
     out.extend(super::kept::tally(common, &all, since, now));
-    out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, a filing, or the owed dispatch made".to_owned());
+    out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, or a filing".to_owned());
     out.push(format!("watchdog: slow runs: {}", super::flag::tally(&all)));
     out.push(format!(
         "watchdog: stalls of the machine: {}",

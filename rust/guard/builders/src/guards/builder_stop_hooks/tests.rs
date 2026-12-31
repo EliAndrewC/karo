@@ -63,8 +63,6 @@ impl World {
             &common.join("task-starts.jsonl"),
             "{\"feature\": \"451-x\", \"task\": \"T83\"}\n{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
         );
-        // review-tier `builder`, where a section and its review are owed (past it a builder owes neither)
-        karo_os::testkit::knobs::write(&tree, "{\"review-tier\": {\"state\": \"builder\"}}\n");
         let session = dir.path().join("p/sess.jsonl");
         put(&session, "");
         let own = dir.path().join("p/sess/subagents/agent-a1.jsonl");
@@ -138,39 +136,7 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     );
 }
 
-// Past review-tier `builder` a builder writes no plan section and runs no `make decide`, so its stop is held for neither and the
-// gate is not asked. With no record the tier is the default develop-to-main; a record that does not read is `builder`, the
-// stricter reading.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
-// Asserts BUILDER_STOPS_READY_TO_LAND.builder_tier_only.
-#[test]
-fn past_the_builder_review_tier_no_section_is_owed() {
-    let w = World::new("tier");
-    let asks = std::cell::Cell::new(0);
-    let never = |_: &Path, _: &[&str]| {
-        asks.set(asks.get() + 1);
-        (0, String::new())
-    };
-    karo_os::testkit::knobs::write(
-        &w.tree,
-        "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
-    );
-    assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    std::fs::remove_file(w.tree.join(karo_text::settings_file::SWITCHES)).unwrap();
-    assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    // the one ask is this line's own: no case above asked the gate
-    assert_eq!(
-        (never(Path::new("/"), &[]), asks.get()),
-        ((0, String::new()), 1)
-    );
-    karo_os::testkit::knobs::write(&w.tree, "not json\n");
-    assert!(matches!(
-        w.judged(&w.input("done"), 1, NOT_DECIDED),
-        Said::Held(..)
-    ));
-}
-
-// A task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the gate unasked: its close-out
+// A task whose procedure replaces the plan review is quiet at the stop, the gate unasked: its close-out
 // is the session's after the hand-in. A `replaces: nothing` procedure, a listed kind with no file and a file the reader refuses
 // run the default, and are held.
 // Asserts BUILDER_STOPS_READY_TO_LAND.review_replaced.

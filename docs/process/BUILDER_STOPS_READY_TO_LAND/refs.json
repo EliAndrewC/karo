@@ -23,10 +23,6 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
-      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes"
     },
     {
@@ -258,6 +254,10 @@
       "name": "519 T45"
     },
     {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "534 T02"
+    },
+    {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
       "name": "rust/gate/crates/plan/src/plan/task.rs"
     },
@@ -341,10 +341,6 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "rule": "BUILDER_STOPS_READY_TO_LAND.cap_passes"
     },
     {
@@ -378,10 +374,6 @@
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
       "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
@@ -418,10 +410,6 @@
     {
       "file": "tests/hooks/test-builder-stop-hooks.sh",
       "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
-    },
-    {
-      "file": "tests/hooks/test-builder-stop-hooks.sh",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
     },
     {
       "file": "tests/hooks/test-builder-stop-hooks.sh",

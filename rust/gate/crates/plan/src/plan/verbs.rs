@@ -140,7 +140,7 @@ pub(super) fn door(words: &[String]) -> crate::Reply {
             let root = Path::new(word(1));
             let held = words
                 .get(4)
-                .map(|range| Value::from(push_holds(root, range, environment("KARO_LANE_BATCH").as_deref())));
+                .map(|range| Value::from(push_holds(root, range)));
             bypass_record(root, word(2), word(3), held, None);
             said("")
         }

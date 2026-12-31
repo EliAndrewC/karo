@@ -5,7 +5,6 @@
 // - an owed item come due, by its date or by its condition (`karo_lane::owed_due::held_open`);
 // - a free tree with work offered (`lane_dispatch::offer::free_pick`), which the lane's runner has not filled within its bound
 //   where it is the one that hands the work out (`super::pick`);
-// - a tier review or fix-up check that the lane owes and no event log shows dispatched (`lane_wake::owed`);
 // - a builder tree held past a limit with no live builder ([`super::orphan`]);
 // - a session's command that stands still ([`super::still`]), asked whether or not a lane hold stands;
 // - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]), but those of a tier that a
@@ -42,8 +41,6 @@ pub struct Readers<'a> {
     pub due: &'a dyn Fn() -> Vec<(usize, String)>,
     // The finding of a free tree with work offered, where the session is the one to act on it ([`super::pick`]).
     pub free_pick: &'a dyn Fn() -> Option<Finding>,
-    // The dispatch the lane owes and nothing has made: its `owed` line and bundle.
-    pub dispatch: &'a dyn Fn() -> Option<(String, String)>,
     // The owed list's open items, due or not.
     pub open: &'a dyn Fn() -> Vec<usize>,
     // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
@@ -99,13 +96,6 @@ pub fn find(r: &Readers) -> Vec<Finding> {
         evidence: json!({"owed": [id], (AS_LANE): crate::wake::due_line(id, &item)}),
     }));
     out.extend((r.free_pick)());
-    if let Some((line, bundle)) = (r.dispatch)() {
-        out.push(Finding {
-            kind: "dispatch",
-            line: format!("watchdog: the lane owes a dispatch no log holds - {line}"),
-            evidence: json!({"bundle": bundle}),
-        });
-    }
     let gone = (r.orphans)();
     if !gone.is_empty() {
         let named: Vec<String> = gone
@@ -215,8 +205,6 @@ pub fn last_write(transcript: Option<&Path>) -> Option<f64> {
 // What the watchdog itself reads through: the git common directory and the session's `transcript`, where it is found.
 pub struct Live<'a> {
     pub common: &'a Path,
-    // The clone's event logs' directory ([`super::events_dir`]).
-    pub events: &'a Path,
     pub transcript: Option<&'a Path>,
 }
 
@@ -300,17 +288,6 @@ impl Live<'_> {
                 log: &super::lines(self.common),
             }),
         )
-    }
-
-    // The dispatch owed that neither the clone's event logs nor the session's transcript holds.
-    #[must_use]
-    pub fn dispatch(&self) -> Option<(String, String)> {
-        let o = karo_lane::lane_wake::owed::dispatch_owed(self.common)?;
-        let made = karo_lane::lane_wake::owed::logged(self.events, &o.bundle, &o.since)
-            || self
-                .transcript
-                .is_some_and(|t| karo_lane::lane_wake::owed::dispatched(t, &o.bundle, &o.since));
-        (!made).then_some((o.line, o.bundle))
     }
 
     // A builder's tree held, or an agent or background task of the session's own other than a watchdog running.

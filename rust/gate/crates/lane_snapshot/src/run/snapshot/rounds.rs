@@ -11,7 +11,7 @@
 //    spent on it.
 // 5. Where the last attempt was refused, its rows are asked again until they name no change, so that an attempt is not spent on
 //    each change they name.
-// 6. The review is asked, then the attempt runs, and what it came to is read.
+// 6. The attempt runs, and what it came to is read.
 //
 // Changes that leave, ejected or held out, end the round: the next forms the candidate without them.
 //
@@ -22,7 +22,6 @@ use std::collections::BTreeSet;
 
 use super::super::{Attempt, HandIn, Redden};
 use super::red::{step::Fin as Red, Out};
-use super::review::{step::Found, Ask};
 use super::rows_again::Again;
 use super::{left_out, Held};
 use crate::run::seam::Action;
@@ -39,9 +38,8 @@ pub(super) enum Do {
     // these commits held out of the candidate, with those built on them
     HoldOut(Vec<String>),
     RowsAgain,
-    Review,
-    // `make land`, on the green gate the review names
-    Land(Option<u64>),
+    // `make land`
+    Land,
     // the changes a refusal's rows name ejected
     Refused(Redden, Vec<(usize, Vec<String>)>),
     Red(Redden),
@@ -59,7 +57,6 @@ pub(super) enum Got {
     // the changes built on the held ones
     HeldOut(Vec<String>),
     RowsAgain(Again),
-    Review(Ask),
     Attempt(Attempt),
     Refused(Out),
     Red(Red),
@@ -67,7 +64,7 @@ pub(super) enum Got {
     PushFiled(String),
 }
 
-// The next call, or the rounds' end: none where the batch stays open, for its review or its fix-up.
+// The next call, or the rounds' end: none where the batch stays open, for its fix-up.
 pub(super) type Next = Action<Do, Option<Fin>>;
 
 // How a batch ends.
@@ -75,8 +72,6 @@ pub(super) type Next = Action<Do, Option<Fin>>;
 pub(super) enum Fin {
     // With this line where one was given.
     Said(Option<String>),
-    // On the findings a spent fix-up left that no ejection takes out (`spent`), which its end files.
-    Stuck(Found),
     // On files no change holds, to form again on `develop`'s next snapshot; no line where an earlier end said it.
     Unowned(Option<String>),
 }
@@ -137,18 +132,17 @@ impl Rounds {
             Got::Asked(None) => Action::Do(Do::Waits),
             Got::Waits(Some((waiting, new))) => self.hold_out(&waiting, new),
             Got::Waits(None) if self.refused => Action::Do(Do::RowsAgain),
-            Got::Waits(None) => Action::Do(Do::Review),
+            Got::Waits(None) => self.land(),
             Got::HeldOut(built_on) => self.held_out(&built_on),
             Got::RowsAgain(Again::Clear) => {
                 self.refused = false;
-                Action::Do(Do::Review)
+                self.land()
             }
             Got::RowsAgain(Again::Waits(waiting, new)) => self.hold_out(&waiting, new),
             Got::Asked(Some(out))
             | Got::RowsAgain(Again::Ejected(out))
             | Got::Refused(out)
             | Got::Red(Red::Out(out)) => self.out(out),
-            Got::Review(ask) => self.reviewed(ask),
             Got::Attempt(attempt) => self.attempted(attempt),
             Got::Red(Red::Again) => self.round(),
             Got::Red(Red::Wait) => Action::End(None),
@@ -167,20 +161,10 @@ impl Rounds {
         Action::Do(Do::Form)
     }
 
-    // An owed review holds the batch open before its gate; a red one is read as a red of the gate.
-    fn reviewed(&mut self, ask: Ask) -> Next {
-        match ask {
-            Ask::Owed => Action::End(None),
-            Ask::Spent(found) => Action::End(Some(Fin::Stuck(found))),
-            Ask::Land(took) => {
-                self.runs += 1;
-                Action::Do(Do::Land(took))
-            }
-            Ask::Red(attempt) => {
-                self.runs += 1;
-                self.attempted(*attempt)
-            }
-        }
+    // The round's attempt, counted.
+    fn land(&mut self) -> Next {
+        self.runs += 1;
+        Action::Do(Do::Land)
     }
 
     fn attempted(&mut self, attempt: Attempt) -> Next {
@@ -249,24 +233,15 @@ impl Rounds {
         out.end.map_or_else(|| self.round(), said)
     }
 
-    // What the batch writes at its end `fin`, the line of a spent fix-up's findings given by `stuck`, which files them.
-    //
-    // # Errors
-    //
-    // `stuck`'s own.
-    pub fn end(
-        &mut self,
-        fin: Fin,
-        stuck: impl FnOnce(&Found) -> Result<String, String>,
-    ) -> Result<End, String> {
+    // What the batch writes at its end `fin`.
+    pub fn end(&mut self, fin: Fin) -> End {
         let hold = self.hold.take();
         let nothing = self.landed.is_empty();
-        Ok(match (fin, hold) {
+        match (fin, hold) {
             (Fin::Said(None), Some(h)) if nothing => End::Hold(h),
             (Fin::Unowned(None), _) if nothing => End::Quiet,
             (Fin::Said(line) | Fin::Unowned(line), hold) => End::Batch(line, hold),
-            (Fin::Stuck(found), hold) => End::Batch(Some(stuck(&found)?), hold),
-        })
+        }
     }
 }
 

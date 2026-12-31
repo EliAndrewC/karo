@@ -23,7 +23,7 @@ taken there first.
   the batch hold counts as a row naming no change. One that a single change holds goes to that change.
 - `unrun_gate_is_no_red`: a gate refused before it ran anything, by another live gate's lock on its tree or by the build cache's disk
   floor, is no red: nothing is halved, searched or ejected. The runner waits the lock out, or drops free trees for room, and runs the
-  gate again; where neither can help, it stops with the batch open. A gate beside a tier review is dropped, read neither way.
+  gate again; where neither can help, it stops with the batch open.
 - `stop_after_green_is_no_red`: where the gates ran green and the landing stopped after them, on the claims round or on a green-gate stamp
   still refusing, the runner stops with the batch open, its line naming what is owed. Nothing is halved, searched or ejected.
 

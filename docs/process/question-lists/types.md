@@ -98,8 +98,8 @@ handling or Measurement (S1711: the type most often missed).
 A hook or a program that asks for a review, holds one back or reads its verdict is Review too, beside Hook or Check (S2689: missed again). <!-- PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at -->
 
 - **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/maps/reviews`,
-  `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
-  review" and "tier review".
+  `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, and the words "plan
+  review".
 - **Examples**:
   - 474 T14: a reviewer's bundle came without the decisions the plan cited.
   - 477 T390: keep one drafting agent through the rounds of a spec review (also Speed-up).

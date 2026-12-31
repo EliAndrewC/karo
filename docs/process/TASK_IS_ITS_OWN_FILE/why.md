@@ -22,8 +22,7 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     reason.
   - A tool that files a task cannot be asked, so it takes the type its line's signs show. Where they show none, three have an answer in
     what the task is: one for owed research claims is `Map`, where the list puts the claims; a conversion's close-out is `Rule text`, as
-    it names a process decision; a late note takes its host's type, being part of that work. A tier review's finding is not filed, and its
-    reader is given the command.
+    it names a process decision; a late note takes its host's type, being part of that work.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
     landing with nobody to ask, and a guessed type would look right.
 - `subject_asked`: Speed-up and Move say what is done to a thing. Filed alone, the thing's own questions are never asked: 8 of the 181 tasks

@@ -262,7 +262,6 @@ pub const NO_TIME: &[&str] = &[
     "runstats",
     "sampler",
     "guard-log",
-    "tier-findings",
     "wave-report",
     "subagent-cache",
     "agent-census",

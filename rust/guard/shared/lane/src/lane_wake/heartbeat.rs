@@ -1,7 +1,7 @@
 // The coordinator's heartbeat: the session is woken only by events - a line the lane or a runner writes - so a stall that writes
 // none goes unseen, and the lane can stand still for hours. So once the lane's work has waited [`HEARTBEAT_S`] to reach `develop` -
 // `staging` ahead of it (a promotion not taken), a batch open or a hand-in `develop` lacks - the stall stands ([`stall`]), and its
-// line names what the lane waits on: the open batch and its state (its owed fix-up or tier review), the hand-ins waiting,
+// line names what the lane waits on: the open batch and its state (its owed fix-up), the hand-ins waiting,
 // `staging`'s lead, a stopped runner, a hold.
 //
 // The stall is measured against `develop`, not main: work need only reach `develop` to unblock further work, so main's pace is no

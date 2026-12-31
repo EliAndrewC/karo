@@ -1,4 +1,4 @@
-// One writer's change laid onto another's text. The headless tier-cycle commits its filings in the coordinator's tree while the session
+// One writer's change laid onto another's text. A headless agent commits its filings in the coordinator's tree while the session
 // holds uncommitted lines there, so two steps lay a change of one writer onto a text the other moved: the carry's own filings onto
 // HEAD (`rust/gate/crates/lane_dispatch/src/review/own.rs`), and the session's uncommitted edits onto the tip a filing moved the clone
 // to (`rust/gate/crates/land_filing/src/file_staged/carried.rs`). `git merge-file` alone is not enough: it calls two insertions at one

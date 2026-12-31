@@ -1,8 +1,7 @@
 // The develop branch layout crossed whole, on a scratch world of its shape: the main checkout (`repo`, the stand-in for the real
 // one), its bare `origin`, and every tree a linked worktree under its `.worktrees/` - the coordinator's (the pool registry's reserved
 // holder, so the layout resolver answers [`Shape::Layout`]), a builder's `b1`, the correctness tier's `check` (made by the pool
-// from the coordinator's tree) and the lane's `land`. At the staged setting, switched from the coordinator's tree: a handout of `b1`
-// on its task branch at `develop`; its hand-in onto `staging`; the correctness tier moving `develop` over it; the lane landing
+// from the coordinator's tree) and the lane's `land`. A handout of `b1` on its task branch at `develop`; its hand-in onto `staging`; the correctness tier moving `develop` over it; the lane landing
 // `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it stood at.
 // No description stands in for it: what five crates each leave in the refs and the linked worktrees is what the next reads.
 //
@@ -16,8 +15,6 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{git, put};
-use karo_lane::tiers;
-use karo_lane_facts::knobs;
 use karo_text::builder_pool::{self, Started, Tree};
 use karo_text::layout::{Layout, Shape, WORKTREES};
 
@@ -25,10 +22,9 @@ use super::*;
 use karo_gate_lane_batch::run::done_refs;
 use karo_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 
-// The world of that shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
+// The world of that shape: the launcher committed to main; the coordinator's tree registered
 // ([`world`]); the lane's tree at `.worktrees/land`, where the world made it; `staging` and `develop` made by `make
-// tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked), the
-// switch to `staged` run from the coordinator's tree, whose `.settings/switches.toml` is the record. Returns the coordinator's
+// tiers-init`'s own function; the correctness tier's tree made by the pool. Returns the coordinator's
 // tree.
 fn new_shape(w: &World) -> PathBuf {
     put(&w.clone, "scripts/gates/karo-gate.sh", "");
@@ -44,12 +40,6 @@ fn new_shape(w: &World) -> PathBuf {
     karo_gate_land_base::branches::init(&coordinator).unwrap();
     let made = check::tree(&w.common, "").unwrap();
     assert_eq!(made, w.checkout.join(WORKTREES).join(builder_pool::CHECK));
-    let by = tiers::By {
-        why: "the test asks no tier review",
-        who: "t",
-        utc: "2026-12-02T00:00:00Z",
-    };
-    tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
     coordinator
 }
 
@@ -181,7 +171,6 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed() {
     assert_eq!(layout.shape(), Shape::Layout);
     assert_eq!(layout.main_checkout(), w.checkout);
     assert_eq!(layout.switch_home(), coordinator);
-    assert!(coordinator.join(".settings/switches.toml").is_file());
     let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
     let l = lane_of(&w);
     handed_in_on_its_branch(&w, &l);

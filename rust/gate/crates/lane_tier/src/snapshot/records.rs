@@ -3,8 +3,7 @@
 // after them. Taken as snapshots, each held the promotion's place for no answer (check-4926 to check-4929, 2026-12-29).
 //
 // A batch is made all the same where one has something to say:
-// - a hand-in or a repair's commit is among them, whose promotion is told of and may owe a review;
-// - each snapshot owes a tier review (`review.rs`);
+// - a hand-in or a repair's commit is among them, whose promotion is told of;
 // - the last snapshot did not reach `develop`: what is filed may be its cure, and only a green run ends its hold;
 // - the runner's own questions of the tip find something: a task id used twice, or a feature closed with work owed. The snapshot says it.
 
@@ -14,7 +13,7 @@ use karo_gate_land_base::branches::short;
 use karo_gate_land_filing::fast_track::{promote, records_alone};
 use serde_json::{json, Value};
 
-use super::{chain, closes, promoted, review, Tier};
+use super::{chain, closes, promoted, Tier};
 use crate::log;
 use crate::tier::line;
 
@@ -42,7 +41,7 @@ pub(super) fn laid(
     own: &[Value],
     (s, d): (&str, &str),
 ) -> Result<bool, String> {
-    if held(own) || review::asked_here(t.common) || !records_alone(tree, d, s)? {
+    if held(own) || !records_alone(tree, d, s)? {
         return Ok(false);
     }
     let changes = chain(tree, d, s);

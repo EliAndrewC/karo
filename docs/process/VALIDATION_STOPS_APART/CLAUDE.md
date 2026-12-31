@@ -3,7 +3,7 @@ Validation of `develop` for `main` is switched off on its own, while builders st
 The switch is the knob `validation`, `on` or `off`.
 
 - `on_by_default`: it is `on` where the record gives no setting or cannot be read.
-- `landing_tier_stopped`: at `off` the lane's runner forms no batch, starts no gate attempt, and starts no fix-up, tier review or repair
+- `landing_tier_stopped`: at `off` the lane's runner forms no batch, starts no gate attempt, and starts no fix-up or repair
   of a batch. `main` moves only by a gate attempt already running (`batch_parked`).
 - `batch_parked`: a batch open when the switch goes off is left as it stands, its lines untouched, but an attempt already running goes to
   its end, and lands on `main` if it passes. Once the switch is `on`, the runner resumes the batch at its next look, or at its start.

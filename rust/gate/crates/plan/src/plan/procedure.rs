@@ -155,23 +155,5 @@ fn of_task(spec_dir: &Path, task: &str) -> Replacing {
     )
 }
 
-// The rows the push of `range` owes, each its file, rule and reason (`karo-gate plan push`). At a review tier past the builder's no
-// builder's plan review is owed at the push: the tier's own batched review is asked in its place, [`super::tier_review_owed`]. But a
-// procedure task's close-out is no builder's review and is held at every tier: the push's `procedure-close-owed` rows are asked beside it.
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, String)> {
-    let tier = karo_lane_facts::knobs::review_tier_at(root);
-    let owed = super::task::push_owed(root, range, "HEAD");
-    if tier.at_builder() {
-        return owed;
-    }
-    let mut rows: Vec<_> = owed
-        .into_iter()
-        .filter(|(_, rule, _)| *rule == "procedure-close-owed")
-        .collect();
-    rows.extend(super::tier_review_owed(root, range, tier));
-    rows
-}
-
 #[cfg(test)]
 mod tests;

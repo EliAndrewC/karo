@@ -22,7 +22,6 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         free_pick: &|| {
             super::super::pick::finding(&["477 T5".to_owned(), "477 T6".to_owned()], None)
         },
-        dispatch: &|| Some(("review lane-9".to_owned(), "/b/9.md".to_owned())),
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
@@ -78,7 +77,6 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         [
             "owed-due",
             "pick",
-            "dispatch",
             "orphan",
             "promotion-idle",
             "still",
@@ -90,22 +88,20 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
-    assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // the lane's owed lines and the heartbeat's stall come from the wait's own step, so they are no finding here
-    assert!(all[9].line.contains("#3, #4"), "{}", all[9].line);
+    assert!(all[8].line.contains("#3, #4"), "{}", all[8].line);
     let (gone, b4) = (
-        &all[3].line,
+        &all[2].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
     );
     assert!(gone.contains(b4), "{gone}");
     assert_eq!(
-        all[3].evidence,
+        all[2].evidence,
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 10);
-    // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: promotion idle, the owed
-    // dispatch, and the open items with nothing running
+    assert_eq!(find(&r).len(), 9);
+    // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: promotion idle, and the open items with nothing running
     busy.set(false);
     held.set(true);
     let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
@@ -115,7 +111,6 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
             "owed-due",
             "owed-due",
             "pick",
-            "dispatch",
             "orphan",
             "promotion-idle",
             "still",
@@ -127,7 +122,6 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let none = Readers {
         due: &Vec::new,
         free_pick: &|| None,
-        dispatch: &|| None,
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
@@ -174,7 +168,6 @@ fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s(
             let r = Readers {
                 due: &Vec::new,
                 free_pick: &|| None,
-                dispatch: &|| None,
                 open: &Vec::new,
                 busy: &bool::default,
                 orphans: &Vec::new,
@@ -206,7 +199,6 @@ fn an_orphan_is_named_with_its_report_s_state() {
     let r = Readers {
         due: &Vec::new,
         free_pick: &|| None,
-        dispatch: &|| None,
         open: &Vec::new,
         busy: &bool::default,
         orphans: &|| vec![held_b4()],
@@ -248,8 +240,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
     assert_eq!(last_write(None), None);
 }
 
-// The live readers over a clone: the dispatch owed until an event log or the transcript holds it,
-// and busy with a builder's tree held or an agent of the session running.
+// The live readers over a clone: busy with a builder's tree held or an agent of the session running.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
@@ -257,40 +248,17 @@ fn the_live_readers_read_the_clone_s_files() {
     let common = t.path().join("repo/.git");
     let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let events = t.path().join("events");
-    std::fs::create_dir_all(&events).unwrap();
     let live = Live {
         common: &common,
-        events: &events,
         transcript: None,
     };
     assert!(live.due(1e10).is_empty());
-    assert_eq!(live.dispatch(), None);
     assert!(!live.busy());
-    // a review owed on the lane's open batch
-    let bundle = "/c/.git/karo-lane/reviews/9.md";
-    let batch = json!({"event": "batch", "batch": "lane-9", "changes": ["abc"]});
-    let owed = json!({"event": "owed", "batch": "lane-9", "line": "review it", "review": bundle, "utc": "2026-12-12T00:00:00Z"});
-    std::fs::write(
-        lane.join(karo_text::names::LANE_LOG),
-        format!("{batch}\n{owed}\n"),
-    )
-    .unwrap();
-    assert_eq!(
-        live.dispatch(),
-        Some(("review it".to_owned(), bundle.to_owned()))
-    );
-    // the session's transcript holds its dispatch
     let file = t.path().join("s.jsonl");
-    let call = json!({"type": "assistant", "message": {"content": [
-        {"type": "tool_use", "name": "Agent", "input": {"prompt": format!("review {bundle}")}}
-    ]}});
-    std::fs::write(&file, format!("{call}\n")).unwrap();
     let told = Live {
         transcript: Some(&file),
         ..live
     };
-    assert_eq!(told.dispatch(), None);
     // an agent of the session still running
     std::fs::write(&file, "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n").unwrap();
     assert!(told.busy());
@@ -331,10 +299,8 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
         ..held_b4()
     };
     karo_text::builder_pool::write(&common, &[held]).unwrap();
-    let events = t.path().join("events");
     let none = Live {
         common: &common,
-        events: &events,
         transcript: None,
     };
     let late = karo_os::iso::parse("2026-12-13T14:40:00Z").unwrap();
@@ -418,10 +384,8 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
     karo_text::builder_pool::write(&common, &[held]).unwrap();
     let file = t.path().join("s.jsonl");
     std::fs::write(&file, "").unwrap();
-    let events = t.path().join("events");
     let live = Live {
         common: &common,
-        events: &events,
         transcript: Some(&file),
     };
     let late = karo_os::iso::parse("2026-12-13T14:40:00Z").unwrap();
@@ -467,10 +431,8 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     karo_text::builder_pool::write(&common, &[held]).unwrap();
     let file = t.path().join("s.jsonl");
     std::fs::write(&file, "").unwrap();
-    let events = t.path().join("events");
     let live = Live {
         common: &common,
-        events: &events,
         transcript: Some(&file),
     };
     let late = karo_os::iso::parse("2026-12-13T14:40:00Z").unwrap();
@@ -541,10 +503,8 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     karo_text::builder_pool::write(&common, &[held]).unwrap();
     let file = t.path().join("s.jsonl");
     std::fs::write(&file, "").unwrap();
-    let events = t.path().join("events");
     let live = Live {
         common: &common,
-        events: &events,
         transcript: Some(&file),
     };
     let late = karo_os::iso::parse("2026-12-15T16:00:00Z").unwrap();
@@ -602,7 +562,6 @@ fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     write(&common.join(karo_lane::owed_due::FILE), row);
     let live = Live {
         common: &common,
-        events: t.path(),
         transcript: None,
     };
     assert!(live.due(1e9).is_empty());
@@ -636,7 +595,6 @@ fn an_agent_keeps_a_condition_s_item_unsaid_three_hours_at_most() {
     std::fs::write(agents.join("agent-b1.jsonl"), "{}\n").unwrap();
     let live = Live {
         common: &common,
-        events: t.path(),
         transcript: Some(&tr),
     };
     assert!(live.due(1e9).is_empty());
@@ -659,7 +617,6 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
     let r = Readers {
         due: &Vec::new,
         free_pick: &|| None,
-        dispatch: &|| None,
         open: &Vec::new,
         busy: &bool::default,
         orphans: &|| vec![held_b4()],

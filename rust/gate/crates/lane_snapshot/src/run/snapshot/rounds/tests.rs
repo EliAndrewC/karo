@@ -1,7 +1,5 @@
 // The rounds of a snapshot batch's run, on what its calls returned: no git and no `make`.
 
-use karo_gate_reviews::reviews::tier_review::Class;
-
 use super::*;
 use crate::run::bare::{hand_ins, redden, sha, strings};
 
@@ -14,15 +12,13 @@ fn name(n: &Next) -> &'static str {
         Action::Do(Do::Waits) => "waits",
         Action::Do(Do::HoldOut(_)) => "hold out",
         Action::Do(Do::RowsAgain) => "rows again",
-        Action::Do(Do::Review) => "review",
-        Action::Do(Do::Land(_)) => "land",
+        Action::Do(Do::Land) => "land",
         Action::Do(Do::Refused(..)) => "refused",
         Action::Do(Do::Red(_)) => "red",
         Action::Do(Do::PushFailed(..)) => "push failed",
         Action::End(None) => "open",
         Action::End(Some(Fin::Said(None))) => "end",
         Action::End(Some(Fin::Said(Some(_)))) => "end said",
-        Action::End(Some(Fin::Stuck(_))) => "end stuck",
         Action::End(Some(Fin::Unowned(_))) => "end unowned",
     }
 }
@@ -50,8 +46,7 @@ fn to_attempt(r: &mut Rounds) {
     if name(&next) == "rows again" {
         next = r.took(Got::RowsAgain(Again::Clear));
     }
-    assert_eq!(name(&next), "review");
-    assert_eq!(name(&r.took(Got::Review(Ask::Land(None)))), "land");
+    assert_eq!(name(&next), "land");
 }
 
 // What the call after an attempt that came to `a` is.
@@ -90,13 +85,12 @@ fn gone(of: &str) -> Out {
     }
 }
 
-// The end over a run that never files a spent fix-up's findings.
+// What the batch writes at the end `n`.
 fn end(r: &mut Rounds, n: Next) -> End {
     let Action::End(Some(fin)) = n else {
         panic!("{} is no end", name(&n))
     };
-    r.end(fin, |_| Err("no findings to file".to_owned()))
-        .unwrap()
+    r.end(fin)
 }
 
 // A green attempt lands every change of the batch in one run, and the batch ends with no line of its own.
@@ -215,18 +209,14 @@ fn an_attempt_that_is_no_red_runs_the_same_changes_again() {
     assert_eq!((r.landed.clone(), r.runs), (shas("ab"), 4));
 }
 
-// A red that waits for its fix-up, and a review still owed, leave the batch open. A red review is read as a red of the gate. A red
-// that ends the batch ends it with its line.
+// A red that waits for its fix-up leaves the batch open. A red that ends the batch ends it with its line.
 #[test]
-fn a_red_or_a_review_leaves_the_batch_open_or_ends_it_with_its_line() {
+fn a_red_leaves_the_batch_open_or_ends_it_with_its_line() {
     let mut r = rounds("a");
     attempt(&mut r, Attempt::Red(red()));
     assert_eq!(name(&r.took(Got::Red(Red::Wait))), "open");
     let n = r.took(Got::Red(Red::Said("answered".to_owned())));
     assert_eq!(name(&n), "end said");
-    assert_eq!(name(&r.took(Got::Review(Ask::Owed))), "open");
-    let ask = Ask::Red(Box::new(Attempt::Red(red())));
-    assert_eq!((name(&r.took(Got::Review(ask))), r.runs), ("red", 2));
 }
 
 // The first push that fails runs again and the second files its repair, whose line ends the batch. One an earlier runner saw fail
@@ -264,9 +254,9 @@ fn a_refusal_s_rows_are_asked_again_until_they_name_no_change() {
     assert!(matches!(&n, Action::Do(Do::HoldOut(c)) if *c == shas("c")));
     r.took(Got::HeldOut(Vec::new()));
     assert_eq!(name(&r.took(Got::Waits(None))), "rows again");
-    assert_eq!(name(&r.took(Got::RowsAgain(Again::Clear))), "review");
-    assert_eq!((todo(&r), r.runs), (shas("d"), 1));
-    assert_eq!(name(&r.took(Got::Waits(None))), "review");
+    assert_eq!(name(&r.took(Got::RowsAgain(Again::Clear))), "land");
+    assert_eq!((todo(&r), r.runs), (shas("d"), 2));
+    assert_eq!(name(&r.took(Got::Waits(None))), "land");
 }
 
 // A change asked ejected on a ruling leaves before the gate, no attempt spent on it, and the rest lands.
@@ -294,27 +284,6 @@ fn a_row_no_change_holds_ends_the_batch_with_its_line_or_quietly() {
     assert_eq!(ends(Some("a row"), ""), said);
     assert_eq!(ends(None, ""), End::Quiet);
     assert_eq!(ends(None, "b"), End::Batch(None, None));
-}
-
-// A spent fix-up's findings end the batch with the line their filing gives, whatever is held; a filing that fails is the end's error.
-#[test]
-fn a_spent_fix_up_s_findings_end_the_batch_with_the_line_of_their_repair() {
-    let mut r = rounds("ab");
-    attempt(&mut r, held(&[0], "row"));
-    r.took(Got::HeldOut(Vec::new()));
-    let found = vec![("f1".to_owned(), Class::Scope)];
-    let n = r.took(Got::Review(Ask::Spent(found.clone())));
-    assert_eq!(name(&n), "end stuck");
-    let filed = |f: &Found| {
-        assert_eq!(*f, found);
-        Ok("filed as r2".to_owned())
-    };
-    let End::Batch(Some(line), Some(_)) = r.end(Fin::Stuck(found.clone()), filed).unwrap() else {
-        panic!("its repair's line, and the hold said after")
-    };
-    assert_eq!(line, "filed as r2");
-    let fails = |_: &Found| Err("no".to_owned());
-    assert_eq!(r.end(Fin::Stuck(found), fails), Err("no".to_owned()));
 }
 
 // A hold-out with no hold waiting on it leaves the changes as they are.

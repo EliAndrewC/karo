@@ -1,5 +1,5 @@
 // The lock on commits made in one tree. `make file-staged` holds it for its whole run, and the other commits made in the same tree -
-// `make tick`'s filing, the ledger's owed rows ([`super::ledger_passes`]) and the tier review's carried filings - wait on it before
+// `make tick`'s filing, a command's own filings and the ledger's owed rows ([`super::ledger_passes`]) - wait on it before
 // they read HEAD and swap it. Without it two writers interleave, one commits on a merge the other then abandons, and their commits end
 // on no ref.
 //
@@ -57,7 +57,7 @@ pub fn held(tree: &Path, who: &str, wait: f64) -> Result<Held, String> {
     let Some(mut file) = taken else {
         let holder = std::fs::read_to_string(&lock).unwrap_or_default();
         return Err(format!(
-            "the tree's commit lock {} is held past {wait} s by {} - a filing or a tier-cycle commit in this tree; run this again once it ends (477 T211)",
+            "the tree's commit lock {} is held past {wait} s by {} - a filing or another commit in this tree; run this again once it ends (477 T211)",
             lock.display(),
             holder.trim()
         ));

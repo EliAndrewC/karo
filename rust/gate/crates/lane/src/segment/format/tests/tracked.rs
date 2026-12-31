@@ -21,7 +21,7 @@ fn the_tracked_format_reads() {
 fn the_tracked_format_holds_the_word_of_every_state() {
     let text = tracked();
     let states = STATES.iter().flat_map(|(_, values)| values.iter());
-    for state in states.chain(&["review", "fix-up", "fix-up check"]) {
+    for state in states.chain(&["fix-up"]) {
         assert!(text.contains(&format!("\n  \"{state}\": \"")), "{state}");
     }
 }
@@ -44,14 +44,14 @@ fn promotion_reads_testing_and_retesting() {
     f.set("validating_since", "11:50");
     f.count("validating_run", 1);
     f.set("validating_state", "gate");
-    f.set("validating_also", vec!["review"]);
+    f.set("validating_also", vec!["fix-up"]);
     let mut reads = |state: &'static str, run: usize| {
         f.set("promoting_state", state);
         f.count("promoting_run", run);
         said(&text, &f)
     };
     let line = |state: &str| {
-        format!("5 + 3doc / 9 builders, 17 queued · 3 promoting since 11:55 ({state}), 2 queued · 6 validating since 11:50 (gate + review)")
+        format!("5 + 3doc / 9 builders, 17 queued · 3 promoting since 11:55 ({state}), 2 queued · 6 validating since 11:50 (gate + fix-up)")
     };
     assert_eq!(reads("checking", 1), line("checking"));
     assert_eq!(reads("testing", 1), line("testing"));

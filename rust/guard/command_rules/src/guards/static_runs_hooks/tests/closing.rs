@@ -242,11 +242,11 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
         matches!(got.as_slice(), [t] if t.contains("run_in_background: true") && t.contains("FOREGROUND_OK"))
     );
     assert!(at(input(&one, "make static")).is_empty());
-    // a builder's foreground check in a tree past the review tier `builder` (the default): nothing runs beside it, so not refused
+    // a builder's foreground check is refused as the main session's is
     let mut by_builder = foreground(&one, "make static");
     by_builder["agent_id"] = json!("a1");
     by_builder["transcript_path"] = json!(one.join("s.jsonl").to_string_lossy());
-    assert!(at(by_builder).is_empty());
+    assert_eq!(refusals(&at(by_builder)).len(), 1);
     assert!(at(foreground(
         &one,
         "FOREGROUND_OK=\"the next edit needs it\" make static"

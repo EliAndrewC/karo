@@ -6,8 +6,8 @@
 // ([`answered`]). Where the batch that follows is refused on the same files, it ends with no `owed` line, so that the session is woken
 // once.
 //
-// Ending the batch voids its tier review and its fix-up's wait (the fix-up's commit is carried at the end, `fixup::ended`), and the
-// next snapshot is reviewed afresh. That is what a fault of a filing, and not of the batch, costs.
+// Ending the batch voids its fix-up's wait (the fix-up's commit is carried at the end, `fixup::ended`), and the
+// next snapshot is gated afresh. That is what a fault of a filing, and not of the batch, costs.
 //
 // A file's owner is the last commit of the candidate past `origin/main` that wrote it and is not the batch's own, so the session's
 // filing. The batch's own commits (its changes, its review-only commits and its fix-up's, [`own`]) are passed over at first, because one of

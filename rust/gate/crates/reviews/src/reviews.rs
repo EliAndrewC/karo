@@ -2,7 +2,7 @@
 //
 // - the queue of what waits for the GM's review (`gm_review`), which adds the rows of `gm-review.jsonl` and the GM's box, and why a
 //   feature may not close (`closing`);
-// - the tier review's findings (`tier_review`), the lock on commits made in one tree (`clone_lock`) and the refs that keep a tool's
+// - the lock on commits made in one tree (`clone_lock`) and the refs that keep a tool's
 //   commit (`clone_kept`);
 // - and the readers below, which the two crates on this one share: what a delta owes (the program that `.settings/project/reviews.toml` lists) and the review
 //   ledger (`rust/gate/crates/review_ledger`).
@@ -13,7 +13,6 @@ pub mod clone_kept;
 pub mod clone_lock;
 pub mod closing;
 pub mod gm_review;
-pub mod tier_review;
 
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;

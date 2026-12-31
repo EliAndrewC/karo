@@ -28,10 +28,10 @@
 //
 // What main takes: `develop`'s whole tip only where main is an ancestor of it and every hand-in of `origin/main..<to>` is
 // blocking, less those superseded, ejected or already held by main. Otherwise main takes the blocking changes alone, since any
-// other change would reach main with no gate and no batch review. Each is picked onto `origin/main` in chain order with
+// other change would reach main with no gate. Each is picked onto `origin/main` in chain order with
 // `pick_copy`, which keeps the author's time and subject, so that `held::held_by` reads main as holding it and the next batch
 // drops it. The `direct` line names that pick `picked` and the changes it left `left`; those stay on `develop` for the next
-// develop-to-main batch, its gate and its tier review. A change that does not apply, because it was built on one left behind, is
+// develop-to-main batch and its gate. A change that does not apply, because it was built on one left behind, is
 // passed over: the others are picked, the line names it in `stuck`, and it is not tried again while main stands where the route saw
 // or put it. One the audit register refuses is passed over too, its reason in `refused`. Nothing is pushed only where none is left,
 // and `why` says so. The batch lands each one passed over.

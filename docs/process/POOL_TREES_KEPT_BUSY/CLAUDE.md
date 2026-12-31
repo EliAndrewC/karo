@@ -81,4 +81,4 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 Owners: builder count `MEASURED_MAX_BUILDERS`; a pause's reach into the Stop's lane rules `COORDINATOR_KEPT_AWAKE.pause_holds_wake`;
 builders on an API key `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`; ranking, `SCHED_OK`, a priority's reach past the ranking
 `BUILDER_SCHEDULING_POLICY`; lane hold `LANE_HOLD_RELEASED`; the runner's ending of an agent `LANE_AGENT_ENDED_BY_RUNNER`; the Stop's lane
-wait, stall, owed dispatch and the watchdog `COORDINATOR_KEPT_AWAKE`; the handover note of a Stop `COORDINATOR_HANDOVER_NOTE`.
+wait, stall and the watchdog `COORDINATOR_KEPT_AWAKE`; the handover note of a Stop `COORDINATOR_HANDOVER_NOTE`.

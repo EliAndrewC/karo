@@ -4,8 +4,8 @@ Load this file when: your brief's marker says `KIND=fixup`; read `common.md` bes
 
 A FIFTH kind, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed for the lane's entry
 (`REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch
-as the lane carried it (`refs/karo/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message
-past its budget, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
+as the lane carried it (`refs/karo/batch/<id>`); it fixes every red the entry names - each coverage gap, lint, format and guard message
+past its budget - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
 <!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in -->
@@ -42,16 +42,6 @@ reds by its Working checklist.
 SMALL FINDINGS ARE MENDED HERE, NOT FILED (468 T91, the GM 2026-12-03):
 
 - A lint still red after the lane's head start: `make lint-fix CRATE=<dir>` first, then mend by hand what it leaves.
-- Every tier review finding the RED line names (`review f<n> <class>`) is yours: a wording, a comment, a doc line, a task line
-  restated (`docs/process/feature-work/part-2.md`), AND a small behavior fix the finding names - an error path's give-back, a regex edge case, a missed
-  read - with its test, in the batch's own files, in one pass. Its text is its `finding` line in `<git common dir>/karo-lane/
-  findings.jsonl` (`"id":"f<n>"`); the runner's headless builder is handed each one's text under `Mend:`.
-- The fix-up check (`tier-cycle` MODE check, `spec-fidelity` MODE 4) reviews every fix you make, a behavior fix as the batch's
-  review judges a change.
+- A small behavior fix that a red asks for goes with its test, in the batch's own files, in one pass.
 - WHAT ONE PASS CANNOT FIX (a mechanism redone, an interface others use, a file outside the batch, a fix that needs a second
-  round): leave it, and say which finding and why in your commit's `Decisions:` list. FILE NOTHING yourself - no `make task-add`:
-  the check leaves it `OPEN ... | stops: no` with your reason, and `make tier-review DO=fixed` files it as a task carrying that text
-  (a builder's own filing would file it twice). A finding whose wrong outcome stops the batch (`stops: yes`) ejects its change.
-- FOLDED FINDINGS OF EARLIER BATCHES (468 T152): a trivial finding (a prose finding, a lint) an earlier fix-up check found is folded into the next fix-up in place of a
-  task, under `Mend:` as `folded f<n> of lane-<m>`. Mend each where it still stands, outside the batch's files too, in your one
-  commit; for one that no longer stands or one pass cannot fix, say which and why in your `Decisions:` list.
+  round): leave it, say which red and why in your commit's `Decisions:` list, and file it with `make task-add`.

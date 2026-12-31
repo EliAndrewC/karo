@@ -25,9 +25,6 @@
 //   judged again;
 // - a gate that cannot answer within [`ASK_LIMIT`].
 //
-// ONLY AT REVIEW-TIER `builder` (`tiers::review_tier_at` of the tree): past it a builder writes no plan section and runs no
-// `make decide`, so the gate is not asked. The background rule holds at every tier.
-//
 // A STOP THAT STANDS IS RECORDED: a builder's stop that this guard does not hold is written to the pool's log as the builder's end
 // (`karo_queue::handout::idle::hand`), except one passed because its review is still out. Until then the tree it holds counts as a builder
 // at work. A headless builder's end is recorded too: a `claude -p` ends by its own session's Stop, which this guard never holds.
@@ -321,12 +318,6 @@ fn not_ready(
     let Some(since) = started_and_open(tree, &dir, &task) else {
         return Said::Quiet;
     };
-    // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
-    // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review, as `make decide` says: its review is the
-    // tier's batched one, and a builder held here for either could only escape
-    if !karo_lane_facts::knobs::review_tier_at(tree).at_builder() {
-        return Said::Quiet;
-    }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
     // a task whose procedure replaces the plan review owes no plan section, `make decide` or plan review, and its close-out is the session's
     // dispatch after the hand-in: the stop asks neither, the tick and the push hold it

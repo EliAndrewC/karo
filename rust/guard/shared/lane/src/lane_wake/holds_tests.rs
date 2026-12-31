@@ -177,7 +177,7 @@ fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     let t = TempDir::new("lane-holds-knob");
     let common = checkout(&t);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
-    let knob = json!({"event": "knob", "knob": "review-tier", "from": "builder", "to": "develop-to-main", "why": "w", "who": "E"});
+    let knob = json!({"event": "knob", "knob": "lane-dispatch", "from": "session", "to": "runner", "why": "w", "who": "E"});
     lane(&common, &[batch.clone(), knob.clone()]);
     assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     let landed = json!({"event": "landed", "batch": "461-1"});

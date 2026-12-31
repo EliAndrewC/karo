@@ -60,7 +60,7 @@ pub const PLAN_SECTION: &str = "<plan.md via plan-section>";
 // The classes of files reported together: generated bundles, the files every feature has, folders' `CLAUDE.md` and the builders' rules.
 const CLASSES: [(&str, &[&str]); 8] = [
     (
-        "lane tier-review bundles .git/karo-lane/reviews/*.md",
+        "lane review bundles of before F534.T02 .git/karo-lane/reviews/*.md",
         &[r"^\.git/karo-lane/reviews/"],
     ),
     (

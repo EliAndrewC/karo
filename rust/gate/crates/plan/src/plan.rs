@@ -9,7 +9,7 @@
 // `PLAN_REVIEWED_BEFORE_TICK.push_held` (`push`, for `scripts/gates/plan-gate.sh`), `PLAN_REVIEWED_BEFORE_TICK.tick_scope` and
 // `PLAN_REVIEWED_BEFORE_TICK.push_scope` (`status::scope::cited_scope`, `status::scope::push_scope`),
 // `PLAN_REVIEWED_BEFORE_TICK.blocks_judged` (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and
-// `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
+// `PLAN_REVIEWED_BEFORE_TICK.builder_tier` (each builder's own review asked at the tick and the push: [`tick_gate_in`], `push`).
 //
 // `make tick` and `make task-start` ask it in process (`karo-gate tick`, `karo-gate task-start`, the task gate's crate).
 
@@ -63,8 +63,6 @@ mod split;
 mod status;
 mod task;
 pub mod template;
-mod tier;
-pub use tier::{tier_review_owed, tier_review_owed_for};
 mod verbs;
 use verbs::{approach_verb, door, record_verb};
 
@@ -296,22 +294,12 @@ pub use checklist::{
 pub use sections::wording_only as section_wording_only;
 pub use status::section_blocked;
 
-// What a push over `range` holds at the review tier in force, as the bypass record carries it ([`held_row`]): the push verb's own choice -
-// at `builder` [`task::push_held`]'s rows with their blocks, past it the tier review's rows for the lane's `batch`
-// ([`tier_review_owed_for`]), none of a block. Read from `push_held` at every tier, an honored `PLAN_REVIEW_OK` would be recorded against
-// holds the gate never applied, and `make audit` would list the wrong ones.
+// What a push over `range` holds, as the bypass record carries it ([`held_row`]): [`task::push_held`]'s rows with their blocks.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
-    let tier = karo_lane_facts::knobs::review_tier_at(root);
-    if tier.at_builder() {
-        return task::push_held(root, range, "HEAD")
-            .iter()
-            .map(|(feature, rule, _, blocks)| held_row(feature, rule, blocks))
-            .collect();
-    }
-    tier_review_owed_for(root, tier, batch)
+fn push_holds(root: &Path, range: &str) -> Vec<Value> {
+    task::push_held(root, range, "HEAD")
         .iter()
-        .map(|(row, rule, _)| held_row(row, rule, &[]))
+        .map(|(feature, rule, _, blocks)| held_row(feature, rule, blocks))
         .collect()
 }
 
@@ -458,7 +446,7 @@ fn answer(
                 .cloned()
                 .unwrap_or_else(|| karo_gate_core::delta_base::range(root));
             // The builder's plan reviews, or past its tier the tier's review and the procedure close-outs.
-            let found = procedure::push_rows(root, &range);
+            let found = task::push_owed(root, &range, "HEAD");
             let lines: Vec<String> = found
                 .iter()
                 .map(|(f, rule, reason)| format!("{f}\t{rule}\t{reason}\n"))

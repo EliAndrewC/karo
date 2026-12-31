@@ -139,8 +139,6 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
     // a runner that asks for a fix-up ends idle on purpose, so its batch is no death
     let open = log::batches(lane).pop().filter(Batch::open)?;
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
-    // nor is a batch awaiting its tier review
-    let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let told = lane[since..].iter().any(|l| {
         l["event"] == "owed"
             && (l["why"] == DEAD || (l["batch"] == open.id.as_str() && l[STOPPED] == true))
@@ -162,7 +160,6 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
     let open = log::batches(lane).pop().filter(Batch::open)?;
     // a batch awaiting its fix-up is waiting, not silent, and has a bound of its own ([`awaiting`])
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
-    let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
     let started = lane
         .iter()

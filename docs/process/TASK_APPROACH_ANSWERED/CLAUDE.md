@@ -16,8 +16,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
 - `line_remedy_weighed`: a remedy or a figure in a task's line that the GM's words do not hold is the session's own. The line says what else
   was weighed, or leaves it open; no tool asks it at the filing. Item 3 of the tooling checklist asks the plan section for it, and the plan's reviewer blocks a section
   that does not say. A figure nobody measured or sourced may stand in the line, called a guess, and is not what shows the work done.
-- `where_section_owed`: every task answers them, but one briefed past review-tier `builder` and one whose procedure replaces the plan
-  review. A task built inside another's section is answered for by that section's Approach, which names it.
+- `where_section_owed`: every task answers them, but one whose procedure replaces the plan review. A task built inside another's section is answered for by that section's Approach, which names it.
 
 **Refused**, by `make tick` and `make decide`:
 

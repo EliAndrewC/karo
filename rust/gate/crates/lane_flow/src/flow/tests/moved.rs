@@ -1,7 +1,7 @@
 // A TASK NAMED BY ITS OLD REFERENCE AFTER A MOVE: feature 900 closed by the real `make task-move` (`task_move::cli`) into its successor 901
 // and its directory removed. Its T01, named `F=900 T=T01` throughout as a brief written before the move names it, is started, handed in,
 // promoted, landed and pushed by the make targets' own functions, each given its arguments as the binary gives them - read through the task
-// map (`features::moved::resolve_args`, the binary's `moved_args.rs`). At review-tier `builder` its CLEAR plan review, carried by the move
+// map (`features::moved::resolve_args`, the binary's `moved_args.rs`). Its CLEAR plan review, carried by the move
 // under the new section's digest, is found by the hand-in's tick and by the push's plan gate (`plan push`, asked in process), and the
 // review's pass, logged before the move under the old slug, is the hand-in's own row by the ledger's `left.rs` reader - so the push's
 // `ledger-owed --refuse` finds nothing owed.
@@ -36,13 +36,6 @@ const SUBJECT: &str =
 // its old boxes stand ticked `Withdrawn`, as the move's own push has them); the pool tree brought to that tip. Returns 900 T01's new
 // (feature, task) and the commit before the move.
 fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
-    let by = karo_lane::tiers::By {
-        why: "the flow test asks the plan review",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
-    karo_lane::tiers::set(&clone, karo_lane_facts::knobs::REVIEW_TIER, "builder", by).unwrap();
     let moving = w.root.parent().unwrap().join("moving");
     let at = moving.to_string_lossy().into_owned();
     git(
@@ -64,7 +57,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         })
         .collect();
     // T01's process rule judged as well, by its answers, which are none: the move carries the verdict, and the hand-in asks for no other
-    let rule = serde_json::json!({"answers_sha256": karo_base::sha256::hex(b"\n"), "declared": "rule-check", "verdict": "CLEAR", "reviewed": "2026-12-28"});
+    let rule = serde_json::json!({"answers_sha256": super::no_answers(), "declared": "rule-check", "verdict": "CLEAR", "reviewed": "2026-12-28"});
     let record = serde_json::json!({"feature": "900-flow", "tasks": reviews, "process_rules": {"T01": rule}});
     karo_records::features::testkit::review(&moving.join(SPEC), record.to_string());
     put(&moving, &format!("{TO}/spec.md"), "# Feature 901\n\n**Status**: Draft\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n");
@@ -273,7 +266,10 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
     assert!(said.stdout.contains(&kept), "{}", said.stdout);
     let tip = w.tip(STAGING);
     let tasks = karo_records::features::tasks::all_text_at(&w.root, &tip, "901");
-    let box_line = format!("- [x] {task} [kind: mechanism/tooling] [moved-from: F900.T01]");
+    let box_line = format!(
+        "- [x] {task} [rule: {}] [kind: mechanism/tooling] [moved-from: F900.T01]",
+        super::RULE
+    );
     let ticked = tasks
         .split("- [")
         .find(|b| format!("- [{b}").starts_with(&box_line));

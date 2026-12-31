@@ -2,7 +2,7 @@
 // their own, so a session cannot see them otherwise. `scripts/statusline-segment` prints it, and the user-level `usage_cap.py`
 // runs that script every 15 s in each tree. For example:
 //
-// `2 / 3 builders · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`
+// `2 / 3 builders · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + fix-up)`
 //
 // This file only fills named fields with plain values: counts, flags, minutes, a state's name. The words around them and their
 // order are a template's, `.settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
@@ -49,8 +49,7 @@
 // form, with no date and no am or pm. The built-in line shows no count of minutes, so it changes only when something happens.
 //
 // Everything is read from files, refs and `/proc`. The states come from the lines the runners write, never from `ps`, no process
-// is waited for but `git` and `date`, and nothing is built or fetched. A review's end comes from the tier review's own log,
-// because the lane's log says nothing of it until the runner takes the reply. The line does not say that a runner is dead; `make
+// is waited for but `git` and `date`, and nothing is built or fetched. The line does not say that a runner is dead; `make
 // lane-wait` does. Outside a repository nothing is printed. The status line does not wait for all this while it has a line to
 // show: it shows the one that a refresh beside an earlier redraw made ([`kept`]).
 
@@ -58,7 +57,6 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_gate_core::Reply;
-use karo_gate_reviews::reviews::tier_review;
 use karo_lane::repair_type::ON_TOP;
 use karo_queue::builder_queue;
 use serde_json::Value;
@@ -215,7 +213,6 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     karo_os::arena::settle();
     let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
-    let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
     let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
@@ -225,7 +222,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         f.set("validation_off", true);
         f.count(
             "validation_queued",
-            queued + parked(last_batch(&lines, &replies).as_ref()),
+            queued + parked(last_batch(&lines).as_ref()),
         );
     } else {
         let tree = tree_hold::since(common, &asks.proc(), std::time::SystemTime::now())
@@ -233,7 +230,6 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         let held = hold::standing(common).map(|h| h.utc);
         validation(
             &lines,
-            &replies,
             (queued, held.as_deref()),
             tree.as_deref(),
             asks,
@@ -532,14 +528,13 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
     })
 }
 
-// Validation's fields into `f`, from the lane's log `lines` (newest first) and the text of the tier review's log, `replies`.
+// Validation's fields into `f`, from the lane's log `lines` (newest first).
 // `queued` is `make lane`'s own count and `held` is the time since when `make lane-hold` stands; under it an open batch is not
 // shown and its hand-ins count as queued. `tree` is the start of a hold of the lane's tree ([`tree_hold`]), used only where no
 // batch is shown and no `rebuild` line says a rebuild. The repair of the fix-up that the state names goes into `told`. The
 // conflict that `told` holds for validation is said here; with no batch shown it takes the place of a rebuild.
 fn validation(
     lines: &[&str],
-    replies: &str,
     (queued, held): (usize, Option<&str>),
     tree: Option<&str>,
     asks: &dyn Asks,
@@ -547,7 +542,7 @@ fn validation(
     f: &mut Fields,
 ) {
     let rebuilding = rebuild::rebuilding(lines, false).map(|(at, _)| at);
-    let mut open = last_batch(lines, replies);
+    let mut open = last_batch(lines);
     if let Some(b) = &mut open {
         told.running.extend(b.fixup.take());
     }
@@ -623,7 +618,7 @@ struct LastBatch {
 }
 
 // An open batch's state: the word of its gate or of its end stage, with the number of the run, and the steps that run beside it
-// (`review`, `fix-up`, `fix-up check`).
+// (`fix-up`).
 pub(crate) struct BatchState {
     pub(crate) lead: Option<&'static str>,
     run: usize,
@@ -640,7 +635,7 @@ impl BatchState {
         f.set("validating_also", self.rest);
     }
 
-    // The state as `make lane-stop` says it ([`in_flight`]), in the words of the built-in template: `gate run #2 + review`.
+    // The state as `make lane-stop` says it ([`in_flight`]), in the words of the built-in template: `gate run #2 + fix-up`.
     pub(crate) fn words(&self) -> String {
         let lead = self.lead.map(|l| match self.run {
             k if k > 1 => format!("{l} run #{k}"),
@@ -654,8 +649,8 @@ impl BatchState {
     }
 }
 
-// The last batch of `lines` (the lane's log, newest first) with the tier review's log `replies`; none where it ended or none was formed.
-fn last_batch(lines: &[&str], replies: &str) -> Option<LastBatch> {
+// The last batch of `lines` (the lane's log, newest first); none where it ended or none was formed.
+fn last_batch(lines: &[&str]) -> Option<LastBatch> {
     let mut seen: Vec<Value> = Vec::new();
     for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
         let Ok(line) = serde_json::from_str::<Value>(l) else {
@@ -668,13 +663,7 @@ fn last_batch(lines: &[&str], replies: &str) -> Option<LastBatch> {
         let id = line["batch"].as_str().unwrap_or_default();
         let mut own: Vec<Value> = seen.into_iter().filter(|x| x["batch"] == id).collect();
         own.reverse();
-        let answers: Vec<Value> = replies
-            .lines()
-            .filter(|l| l.contains(id))
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .filter(|x| x["batch"] == id)
-            .collect();
-        let (state, fixup) = validating(id, &own, &answers, lines)?;
+        let (state, fixup) = validating(&own)?;
         return Some(LastBatch { line, state, fixup });
     }
     None
@@ -682,31 +671,20 @@ fn last_batch(lines: &[&str], replies: &str) -> Option<LastBatch> {
 
 // What of an open batch runs at once, read from its lines in order.
 #[derive(Default)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "the gate, the re-check, the review, the fix-up and its check run independently of one another, each read alone"
-)]
 struct Running {
     gate: bool,
     recheck: bool,
-    review: bool,
     fixup: bool,
-    check: bool,
     // An end stage that stands alone: `pushing`, `splitting` or `ejecting`.
     end: Option<&'static str>,
 }
 
-// Batch `id`'s state from its lines after its `batch` line (`own`, oldest first), its lines of the tier review's log (`replies`)
-// and the whole lane's log (`log`, newest first, read for ejections), with the repair of the fix-up it names; none for a batch
-// that has ended. The steps that run at once are all named, in one order: the gate, the review, the fix-up, its check. An end
-// stage stands alone.
+// A batch's state from its lines after its `batch` line (`own`, oldest first), with the repair of the fix-up it names; none for a
+// batch that has ended. The steps that run at once are both named, the gate first, then the fix-up. An end stage stands alone.
 //
 // - The gate runs from the `batch`, `carry` or `again` line, from a `flaky` line that runs it again, from a `stop` marked open,
-//   and from the `taken` line of a review's reply where no re-check runs and no gate beside it waits to be read. It ends at its
-//   `run` line, or at the `beside` line where it ran beside a review.
-// - The review runs from its `owed` line, and the fix-up's check from an `owed` line that names a `fixup`, until the reply is
-//   recorded ([`replied`]) or taken.
-// - The fix-up runs from its `fixup` line, or from a red reply beside a gate that has ended, until it is `taken` or `fixed`. From
+//   and from a `taken` line where no re-check runs. It ends at its `run` line, or at the `beside` line of an older log.
+// - The fix-up runs from its `fixup` line, until it is `taken` or `fixed`. From
 //   the `fixed` line the gate is `rechecking`, to the next `beside` or `run`.
 // - `pushing` follows a green `run` or a `push`, `splitting` a red `run`, an `attribute` or a prefix's `run`, and `ejecting` an
 //   `eject`.
@@ -714,16 +692,10 @@ struct Running {
 // Where nothing of this runs, the runner is between two steps and the state reads `gate`.
 //
 // The number of the run counts every gate run: each `beside` and each `run`, but not the `run` line of a landing that took the
-// gate beside it ([`gate_runs`]), and one more while a gate is under way. The runner's own attempt number is not used, because it
-// counts `run` lines alone: a gate run beside the check of a fix-up would read as the first. A re-run after a fix-up is given as
+// gate beside it ([`gate_runs`]), and one more while a gate is under way. A re-run after a fix-up is given as
 // the second at least, even where the log holds no gate run before it. A state with neither a gate nor an end stage in it gives
 // no number.
-fn validating(
-    id: &str,
-    own: &[Value],
-    replies: &[Value],
-    log: &[&str],
-) -> Option<(BatchState, Option<String>)> {
+fn validating(own: &[Value]) -> Option<(BatchState, Option<String>)> {
     // ended or not as the lane reads it: a line after a plain stop can open the batch again
     if matches!(
         log::state_of(own),
@@ -744,16 +716,7 @@ fn validating(
             "landed" | "stop" | "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
             "taken" if x["why"] == "fixup" => r.fixup = false,
-            "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
-            "owed" if x[karo_lane::lane_log::REVIEW_FIELD].is_string() => {
-                let open = !replied(x, replies);
-                if x["fixup"].is_string() {
-                    r.check = open;
-                } else {
-                    r.review = open;
-                }
-                r.end = None;
-            }
+            "taken" => (r.gate, r.end) = (!r.recheck, None),
             "beside" => (r.gate, r.recheck) = (false, false),
             "fixup" => {
                 (r.fixup, r.end) = (true, None);
@@ -777,16 +740,12 @@ fn validating(
     }
     let (ran, unread) = gate_runs(own);
     // A `beside` line that no `run` has read yet is what the runner's next step reads, so no gate is under way after it. With
-    // nothing else running, what comes next is the fix-up that a red reply asks for, else `pushing` on a green gate or
-    // `splitting` on a red one, which is what the `run` line will then say.
+    // nothing else running, what comes next is `pushing` on a green gate or `splitting` on a red
+    // one, which is what the `run` line will then say.
     r.gate &= unread.is_none();
-    let mut idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
+    let idle = !(r.gate || r.recheck || r.fixup);
     if let Some(done) = unread.filter(|_| idle && r.end.is_none()) {
-        if reply_red(id, &fates(log), replies) {
-            (r.fixup, idle) = (true, false);
-        } else {
-            r.end = Some(if done == 0 { "pushing" } else { "splitting" });
-        }
+        r.end = Some(if done == 0 { "pushing" } else { "splitting" });
     }
     let under_way = r.end.is_none() && (r.gate || r.recheck || idle);
     let k = ran + usize::from(under_way);
@@ -796,14 +755,7 @@ fn validating(
         k
     };
     let gate = if r.recheck { "rechecking" } else { "gate" };
-    let rest = [
-        (r.review, "review"),
-        (r.fixup, "fix-up"),
-        (r.check, "fix-up check"),
-    ]
-    .into_iter()
-    .filter_map(|(on, word)| on.then_some(word))
-    .collect();
+    let rest = r.fixup.then_some("fix-up").into_iter().collect();
     Some(match r.end {
         Some(end) => (
             BatchState {
@@ -821,51 +773,6 @@ fn validating(
             },
             fixer.filter(|_| r.fixup),
         ),
-    })
-}
-
-// Whether batch `id`'s review leaves a finding open that needs a fix-up, by the same reading as the runner's
-// (`tier_review::state_less`). The last reply line alone would not do: a finding answered by a later line, as one carried to a
-// task is, would still read red. A finding on an ejected change is answered too, and `fates` must come from the whole log, since
-// another batch may have ejected that change.
-fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
-    let ejected: Vec<String> = replies
-        .iter()
-        .filter(|x| x["event"] == "finding" && x["batch"] == id)
-        .filter_map(|x| x["commit"].as_str())
-        .filter(|c| karo_lane::lane_log::ejected(c, fates))
-        .map(str::to_owned)
-        .collect();
-    matches!(
-        tier_review::state_less(replies, id, &ejected),
-        tier_review::State::Red(_)
-    )
-}
-
-// The `eject` and `landed` lines of the lane's log `log` (newest first), oldest first: all that `lane_log::ejected` reads. They
-// are parsed only where a reply is asked about.
-fn fates(log: &[&str]) -> Vec<Value> {
-    let mut out: Vec<Value> = log
-        .iter()
-        .filter(|l| l.contains("eject") || l.contains("landed"))
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|v| v["event"] == "eject" || v["event"] == "landed")
-        .collect();
-    out.reverse();
-    out
-}
-
-// Whether the reply that owed line `x` asks for is recorded in `replies`, the batch's lines of the tier review's log: a review's
-// by a `reviewed` line no older than `x`, a fix-up check's by the `fixed` or `voided` line of that fix-up's commit. Where a line
-// has no time to compare, any `reviewed` line counts.
-fn replied(x: &Value, replies: &[Value]) -> bool {
-    let after = |l: &Value| match (x["utc"].as_str(), l["utc"].as_str()) {
-        (Some(asked), Some(said)) => said >= asked,
-        _ => true,
-    };
-    replies.iter().any(|l| match x["fixup"].as_str() {
-        Some(c) => (l["event"] == "fixed" || l["event"] == "voided") && l["commit"] == c,
-        None => l["event"] == "reviewed" && after(l),
     })
 }
 

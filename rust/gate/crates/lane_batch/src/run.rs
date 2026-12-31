@@ -232,14 +232,11 @@ pub struct Redden {
     pub n: usize,
     pub attempt: String,
     pub units: Vec<String>,
-    // The reds `units` were read from. A unit without one here is a phase that failed naming no red, or a review's finding.
+    // The reds `units` were read from. A unit without one here is a phase that failed naming no red.
     pub reds: Vec<Red>,
     // Those of `units` that one pass of a fix-up builder fixes (`attribute::Red::one_pass`).
     pub one_pass: Vec<String>,
     pub verdict: Verdict,
-    // Those of `units` that are a red tier review's, each with the index among the set of the change its finding names, where the
-    // set holds it. Empty but where the snapshot gated a candidate alone after a red review (`snapshot::review`).
-    pub review: Vec<(Option<usize>, String)>,
     // Those of `units` that are the batch's fix-up's own (`fixup::own`): a red that names its delta and no change, and a first-pass
     // row that names a file of it.
     pub own: Vec<String>,

@@ -166,21 +166,21 @@ mod tests {
         let common = clone.join(".git");
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
-            let text = format!("{{\"review-tier\": {{\"state\": \"{word}\"}}}}");
+            let text = format!("{{\"builder-reuse\": {{\"state\": \"{word}\"}}}}");
             karo_os::testkit::knobs::write(&clone, &text);
         };
-        let name = karo_lane_facts::knobs::REVIEW_TIER;
+        let name = karo_lane_facts::knobs::BUILDER_REUSE;
         let is = |word: &str| shared_knob_is(&common, name, word);
-        set("builder");
-        assert!(is("builder"));
+        set("warm");
+        assert!(is("warm"));
         {
             let _ranking = Scope::begin();
-            assert!(is("builder"));
-            set("develop-to-main");
-            assert!(is("builder"));
+            assert!(is("warm"));
+            set("fresh");
+            assert!(is("warm"));
         }
-        assert!(!is("builder"));
-        set("no such tier");
-        assert!(!is("no such tier"));
+        assert!(!is("warm"));
+        set("no such word");
+        assert!(!is("no such word"));
     }
 }

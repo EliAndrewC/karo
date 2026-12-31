@@ -92,15 +92,6 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
     );
     let refused = tick(&ask(&root, &d, "T05", "n"), false, true);
     assert_eq!(refused.code, 2);
-    // past the builder's review tier no section owes a review: the host's missing CLEAR refuses nothing, its own filled section still does
-    plan_files(&root.join("specs/open/features/9001-x"), &plan);
-    crate::tests::at_tier(&root, "develop-to-main");
-    assert_eq!(first(&["T05"])[0].refusal, "");
-    plan_files(&root.join("specs/open/features/9001-x"), &filled);
-    let own = first(&["T05"]).remove(0).refusal;
-    let said = own.contains("its own plan section has been filled in") && !own.contains("CLEAR");
-    assert!(said, "{own}");
-    crate::tests::at_tier(&root, "builder");
     plan_files(&root.join("specs/open/features/9001-x"), &plan);
     // a task no section names is asked as before: its own Approach block
     plan_files(
@@ -111,7 +102,7 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
 }
 
 // Closing with its host, a task's constraints are still questioned: the host's Approach must name it outside the `Built here:` line, in a
-// block that leaves nothing unanswered. Past the builder's review tier no section is owed, and it is not asked.
+// block that leaves nothing unanswered.
 // Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 // Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
 #[test]
@@ -135,8 +126,6 @@ fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
     let said = refusal();
     assert!(said.contains("T05 is built inside T01's section, whose Approach block does not name T05 - in `### T01 Approach` of 9001-x/tasks/F9001.T01.md answer part A for T05 too"), "{said}");
     assert!(!said.contains("CLEAR"), "{said}");
-    crate::tests::at_tier(&root, "develop-to-main");
-    assert_eq!(refusal(), "");
 }
 
 // A task built inside a host already archived to plan-done.md, with no plan.md left and no stub of its own, closes and nothing is removed;

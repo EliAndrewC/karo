@@ -1,16 +1,16 @@
-// `karo-gate measure pre-review` (`make pre-review-figures`): the five figures by which the builder pre-review trial is judged
-// (`docs/process/BUILDER_PRE_REVIEW/`): (1) follow-up tasks filed a landed change, (2) tier-review findings a landed change, (3) changes
-// reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task. They are read over the `--hours` before `--until`
-// and over the last `--last` changes landed before it.
+// `karo-gate measure pre-review` (`make pre-review-figures`): the figures by which the builder pre-review trial was judged
+// (`docs/process/BUILDER_PRE_REVIEW/`): (1) follow-up tasks filed a landed change, (3) changes reaching
+// main an hour, (4) builder wall minutes a task and (5) builder tokens a task. They are read over the `--hours` before `--until`
+// and over the last `--last` changes landed before it. Figure (2), the findings of
+// the whole-batch review, went with that review (F534.T02); the others keep their numbers, by which the baseline is read.
 //
 // THE METHOD AND THE UNITS are the baseline's, so that a check-in's figures can be set beside it: `record.md` and `results.txt` in
 // `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`.
 // - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/karo-lane/lane.jsonl`) before `--until`; its feature and
 //   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
-// - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/open/features/*/tasks.md` diff adds) and its carried
-//   findings (a `finding` of `karo-lane/findings.jsonl` naming the change with a `deferred` line). It is also given by kind (`kinds.rs`):
+// - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/open/features/*/tasks.md` diff
+//   adds). It is also given by kind (`kinds.rs`):
 //   each change under the kind tag its tasks carry, beside the kind's expected rate.
-// - (2) counts the `finding` lines that name the change.
 // - (3) is the changes over the window's hours, and over the last changes' span from the first landing to the last (N-1 over it), each
 //   cut to 2 places as the baseline's `bc` cut it.
 // - (4) and (5): a BUILDER is a transcript under a folder of this project's in `--projects` whose first user prompt carries a `BUILDER-BRIEF
@@ -21,8 +21,7 @@
 // `--start` keeps work begun before the trial out of its figures. The window opens at it where it is later than `--until` less `--hours`,
 // and a change, a builder and a task row count only where every task they name was first briefed at or after it: the earliest start of
 // any builder transcript naming the task, however long ago last written. A task with no builder, or a change naming none, is outside the
-// sample. The review lines count only the sample's changes (a reviewed change that did not land is read from git for its tasks), their
-// findings and those findings' carries; the batch line counts a batch that landed none of the sample's changes with those that landed
+// sample. The batch line counts a batch that landed none of the sample's changes with those that landed
 // nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -78,8 +77,6 @@ struct Change {
     // `<feature> <tasks>` of its subject, where it names one.
     named: Option<String>,
     filed: usize,
-    findings: usize,
-    carried: usize,
     // The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged`.
     kind: String,
 }
@@ -145,9 +142,6 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
         last: last.unwrap_or(LAST),
         start,
     };
-    let findings = jsonl(
-        &std::fs::read_to_string(common.join("karo-lane/findings.jsonl")).unwrap_or_default(),
-    );
     let builders = builders::read(projects, ask.from.min(start.unwrap_or(f64::MAX)), ask.until);
     let out = p.has("--out").then(|| PathBuf::from(p.text("--out", "")));
     // a task's first brief is read from every transcript, however old, where a sample is asked: from the window's alone, a task begun
@@ -157,15 +151,7 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     } else {
         BTreeMap::new()
     };
-    let text = report(
-        &ask,
-        &jsonl(&lane),
-        &findings,
-        &builders,
-        first,
-        root,
-        out.as_deref(),
-    );
+    let text = report(&ask, &jsonl(&lane), &builders, first, root, out.as_deref());
     reply(text, String::new(), 0)
 }
 
@@ -250,12 +236,7 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
 }
 
 // The landed changes before `--until`, in landing order, each read.
-fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<Change> {
-    let deferred: BTreeSet<&str> = findings
-        .iter()
-        .filter(|f| is(f, "deferred"))
-        .filter_map(|f| f["id"].as_str())
-        .collect();
+fn changes(lane: &[Value], root: &Path, until: f64) -> Vec<Change> {
     let mut lines = kinds::Lines::default();
     let mut out = Vec::new();
     for e in lane.iter().filter(|e| is(e, "landed") && at(e) < until) {
@@ -265,7 +246,6 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
             .flatten()
             .filter_map(Value::as_str)
         {
-            let of = |f: &&Value| is(f, "finding") && f["commit"] == sha;
             let (named, filed) = subject_and_boxes(root, sha);
             let kind = lines
                 .kind(root, named.as_deref())
@@ -277,12 +257,6 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
                 sha: sha.to_owned(),
                 named,
                 filed,
-                findings: findings.iter().filter(of).count(),
-                carried: findings
-                    .iter()
-                    .filter(of)
-                    .filter(|f| f["id"].as_str().is_some_and(|i| deferred.contains(i)))
-                    .count(),
                 kind,
             });
         }
@@ -333,7 +307,7 @@ fn col(rows: &[Change], f: impl Fn(&Change) -> usize) -> Vec<f64> {
     rows.iter().map(|c| f(c) as f64).collect()
 }
 
-// The figures (1) and (2) of one set of changes.
+// The figure (1) of one set of changes.
 fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
     let small: Vec<&Change> = rows.iter().filter(|c| c.filed <= 10).collect();
     let over = rows
@@ -363,85 +337,7 @@ fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
         "    builder-filed boxes, changes adding <=10: {}  (over 10: {over})",
         stats(&small)
     );
-    let _ = writeln!(
-        out,
-        "    carried findings (deferred to a task):   {}",
-        stats(&col(rows, |c| c.carried))
-    );
-    let _ = writeln!(
-        out,
-        "    both, per change:                        {}",
-        stats(&col(rows, |c| c.filed + c.carried))
-    );
     kinds::by_kind(out, rows);
-    let _ = writeln!(
-        out,
-        "(2) tier-review findings per landed change: {}",
-        stats(&col(rows, |c| c.findings))
-    );
-}
-
-// The window's reviews, findings by class and the falsifier's two counts.
-fn reviews(out: &mut String, ask: &Ask, findings: &[Value], keep: &dyn Fn(&str) -> bool) {
-    let within = |v: &&Value| (ask.from..ask.until).contains(&at(v));
-    let reviewed: Vec<&Value> = findings
-        .iter()
-        .filter(|v| is(v, "reviewed"))
-        .filter(within)
-        .collect();
-    let changes: BTreeSet<&str> = reviewed
-        .iter()
-        .flat_map(|r| r["changes"].as_array().into_iter().flatten())
-        .filter_map(Value::as_str)
-        .filter(|c| keep(c))
-        .collect();
-    let found: Vec<&Value> = findings
-        .iter()
-        .filter(|v| is(v, "finding"))
-        .filter(within)
-        .filter(|f| keep(f["commit"].as_str().unwrap_or_default()))
-        .collect();
-    // a carry counts where its finding does (a finding of a change outside the sample is outside it)
-    let ids: BTreeSet<&str> = findings
-        .iter()
-        .filter(|f| is(f, "finding") && keep(f["commit"].as_str().unwrap_or_default()))
-        .filter_map(|f| f["id"].as_str())
-        .collect();
-    let carried = findings
-        .iter()
-        .filter(|v| is(v, "deferred"))
-        .filter(within)
-        .filter(|v| v["id"].as_str().is_some_and(|i| ids.contains(i)))
-        .count();
-    let mut classes: BTreeMap<&str, usize> = BTreeMap::new();
-    for f in &found {
-        *classes
-            .entry(f["class"].as_str().unwrap_or("?"))
-            .or_default() += 1;
-    }
-    let by = classes.iter().fold(String::new(), |mut s, (k, n)| {
-        let _ = write!(s, "{k} {n}; ");
-        s
-    });
-    let true_of = |k: &str| found.iter().filter(|f| f[k] == true).count();
-    #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
-    let rate = found.len() as f64 / changes.len().max(1) as f64;
-    let _ = writeln!(
-        out,
-        "\n== window reviews: {} batch reviews over {} distinct changes; {} findings ({} a reviewed change), {carried} carried as tasks",
-        reviewed.len(),
-        changes.len(),
-        found.len(),
-        cut(rate, 3)
-    );
-    let _ = writeln!(out, "   by class: {by}");
-    let _ = writeln!(
-        out,
-        "   a dependent had to change / the wrong case had occurred (review-tier's falsifier, docs/process/audits/review-tier.md): dependent {} of {n}, occurred {} of {n}",
-        true_of("dependent"),
-        true_of("occurred"),
-        n = found.len()
-    );
 }
 
 // A task row: `<feature> <tasks>`, its builders' minutes and tokens summed, and how many.
@@ -479,12 +375,11 @@ fn task_stats(out: &mut String, rows: &[TaskRow]) {
 // The whole report, and its tables written under `out` where asked.
 #[expect(
     clippy::too_many_lines,
-    reason = "the five figures written in their report's order"
+    reason = "the figures written in their report's order"
 )]
 fn report(
     ask: &Ask,
     lane: &[Value],
-    findings: &[Value],
     builders: &[Builder],
     mut first: BTreeMap<String, f64>,
     root: &Path,
@@ -497,7 +392,7 @@ fn report(
         }
     }
     let sampled = |named: Option<&str>| in_sample(named, &first, ask.start);
-    let all: Vec<Change> = changes(lane, findings, root, ask.until)
+    let all: Vec<Change> = changes(lane, root, ask.until)
         .into_iter()
         .filter(|c| sampled(c.named.as_deref()))
         .collect();
@@ -519,14 +414,6 @@ fn report(
     );
     follow_ups(&mut text, "window", &window);
     follow_ups(&mut text, &format!("last {}", ask.last), lasts);
-    // a reviewed change that did not land is read from git for its tasks; with no start every change is kept
-    let landed: BTreeMap<&str, bool> = all.iter().map(|c| (c.sha.as_str(), true)).collect();
-    let keep = |sha: &str| {
-        ask.start.is_none()
-            || landed.contains_key(sha)
-            || sampled(subject_and_boxes(root, sha).0.as_deref())
-    };
-    reviews(&mut text, ask, findings, &keep);
     // (3)
     let hours = (ask.until - ask.from) / 3600.0;
     #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
@@ -542,6 +429,7 @@ fn report(
         .iter()
         .filter(|e| is(e, "landed") && (ask.from..ask.until).contains(&at(e)))
         .collect();
+    let landed: BTreeSet<&str> = all.iter().map(|c| c.sha.as_str()).collect();
     // with a start, a batch that landed no change of the sample is counted with those that landed nothing
     let empty = batches
         .iter()
@@ -551,7 +439,7 @@ fn report(
                 .into_iter()
                 .flatten()
                 .filter_map(Value::as_str)
-                .any(|s| landed.contains_key(s))
+                .any(|s| landed.contains(s))
         })
         .count();
     let nothing = if ask.start.is_some() {
@@ -653,14 +541,12 @@ fn report(
 impl Change {
     fn row(&self) -> String {
         format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\n",
             self.utc,
             self.batch,
             &self.sha[..self.sha.len().min(10)],
             self.named.as_deref().unwrap_or("none"),
-            self.filed,
-            self.findings,
-            self.carried
+            self.filed
         )
     }
 }

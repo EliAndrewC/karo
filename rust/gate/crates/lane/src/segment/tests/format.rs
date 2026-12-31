@@ -101,12 +101,9 @@ fn a_batch_state_s_words_for_lane_stop_keep_the_built_in_form() {
         rest: rest.to_vec(),
     };
     assert_eq!(
-        state(Some("gate"), 2, &["review"]).words(),
-        "gate run #2 + review"
+        state(Some("gate"), 2, &["fix-up"]).words(),
+        "gate run #2 + fix-up"
     );
     assert_eq!(state(Some("pushing"), 1, &[]).words(), "pushing");
-    assert_eq!(
-        state(None, 3, &["review", "fix-up"]).words(),
-        "review + fix-up"
-    );
+    assert_eq!(state(None, 3, &["fix-up"]).words(), "fix-up");
 }

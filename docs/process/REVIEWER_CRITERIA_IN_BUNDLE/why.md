@@ -12,8 +12,7 @@ own files, the criteria would need an agent for each decision.
   - A citation counts on any line of the change's diff, added, removed or beside the edit, because a change that takes a citation out, or
     edits next to one, is governed by that decision too.
   - The text is the one at the last citing change, so a change that writes or alters a criterion is judged by what it wrote.
-  - A fix-up's check carries the criteria as the batch's review does, since it judges code in the same way.
-  - The tier review was given them first because every landing passes it. The bundles of other agents were to carry them once a
+  - The review of a whole batch was given them first, and went on 2026-12-31. The bundles of other agents were to carry them once a
     criterion named those agents.
   - **Where the code falls short**: they were never given them. Each of the 11 criteria declared by 2026-12-25 names an agent other than
     `spec-fidelity`, so none reaches its reviewer in a bundle (measured, `measurements/`). The first to name it,

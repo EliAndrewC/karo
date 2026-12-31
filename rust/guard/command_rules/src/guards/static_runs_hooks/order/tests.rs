@@ -11,16 +11,10 @@ fn told(
     root: &dyn Fn() -> String,
     lines: &dyn Fn() -> Vec<Value>,
     caller: &dyn Fn() -> (String, Option<String>),
-    beside: &dyn Fn() -> bool,
 ) -> Option<Told> {
-    super::told(input, root, lines, caller, beside, &|| {
+    super::told(input, root, lines, caller, &|| {
         input.get("agent_id").is_some()
     })
-}
-
-// The review-tier reader at `builder`: a plan section and `make decide` run beside a check.
-fn at_builder() -> bool {
-    true
 }
 
 const ROOT: &str = "/c";
@@ -74,7 +68,6 @@ fn decide_said(lines: &[Value], by: &str) -> Option<Told> {
         &|| ROOT.to_owned(),
         &|| lines.to_vec(),
         &t55,
-        &at_builder,
     )
 }
 
@@ -421,7 +414,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
             "STATIC_OK=\"the landing gate needs it\" make closing-checks",
         ),
     ] {
-        let got = told(&call(by, cmd, false), &root, &never, &t55, &at_builder);
+        let got = told(&call(by, cmd, false), &root, &never, &t55);
         assert!(matches!(got, Some(Told::Foreground(_))), "{cmd}");
         let text = said_text(got);
         for want in [
@@ -432,7 +425,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ] {
             assert!(text.contains(want), "{want} in {text}");
         }
-        let quiet = told(&call(by, cmd, true), &root, &never, &unasked, &at_builder);
+        let quiet = told(&call(by, cmd, true), &root, &never, &unasked);
         assert!(quiet.is_none(), "{cmd}");
     }
     assert!(said_text(told(
@@ -440,7 +433,6 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         &root,
         &never,
         &t55,
-        &at_builder
     ))
     .contains("`make hooks-test` in the foreground"));
     for cmd in [
@@ -456,67 +448,13 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "make -n static 2>/dev/null | grep -o \"check tree-scans\" | head -1",
         "make -C $T -n closing-checks 2>&1 | head",
     ] {
-        assert!(told(
-            &call("a1", cmd, false),
-            &root,
-            &never,
-            &unasked,
-            &at_builder
-        )
-        .is_none());
+        assert!(told(&call("a1", cmd, false), &root, &never, &unasked,).is_none());
     }
     assert_eq!(read.get(), 0);
     // the counters count: each read once by hand
     assert!(never().is_empty() && root().is_empty() && unasked().1.is_some());
     assert_eq!(read.get(), 3);
     assert_eq!(said_text(None), "");
-}
-
-// A builder whose review tier is past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check,
-// and a background run would only end its turn for nothing: its foreground closing check passes. A builder at `builder`, and the main
-// session, are refused.
-// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
-#[test]
-fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
-    let count = std::cell::Cell::new(0);
-    let asked = &count;
-    let tier = |at_builder: bool| {
-        move || {
-            asked.set(asked.get() + 1);
-            at_builder
-        }
-    };
-    let say = |by: &str, cmd: &str, bg: bool, beside: &dyn Fn() -> bool| {
-        told(
-            &call(by, cmd, bg),
-            &String::new,
-            &Vec::<Value>::new,
-            &t55,
-            beside,
-        )
-    };
-    for cmd in [
-        "make closing-checks T=T68 F=464",
-        "make static",
-        "make hooks-test",
-    ] {
-        assert_eq!(say("a1", cmd, false, &tier(false)), None, "{cmd}");
-        let held = say("a1", cmd, false, &tier(true));
-        assert!(matches!(held, Some(Told::Foreground(_))), "{cmd}");
-    }
-    assert_eq!(asked.get(), 6);
-    // the main session is refused whatever the tier, and its tier is never asked; nor is a backgrounded call's
-    assert!(matches!(
-        say("", "make static", false, &tier(false)),
-        Some(Told::Foreground(_))
-    ));
-    assert_eq!(say("a1", "make static", true, &tier(false)), None);
-    assert_eq!(asked.get(), 6);
-    // past the tier nothing is refused, so nothing needs the escape: a bare token is no refusal either
-    assert_eq!(
-        say("a1", "make static FOREGROUND_OK", false, &tier(false)),
-        None
-    );
 }
 
 // Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
@@ -528,7 +466,6 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
             &String::new,
             &Vec::<Value>::new,
             &t55,
-            &at_builder,
         )
     };
     assert_eq!(

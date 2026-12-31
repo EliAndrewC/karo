@@ -37,8 +37,8 @@ pub fn attempt_file(
     attempt_named(l, &format!("{id}-{n}.log"))
 }
 
-// The attempts directory's file `name`, created, as [`attempt_file`], for a gate whose file is named otherwise, such as the gate
-// run beside a fix-up's check (`snapshot::review::beside_gate`).
+// The attempts directory's file `name`, created, as [`attempt_file`], for a gate whose file is named otherwise, such as a
+// bisection's row.
 pub fn attempt_named(
     l: &Lane,
     name: &str,
@@ -65,15 +65,13 @@ fn bar_asker<'a>(
 
 // Step 3: `make land` in `tree` over `todo`, attempt `n`. Its `run` line is written, and its `push` line where it pushed or where
 // its push failed after a green gate (`"failed": true`; there is no red to read then, so no attribution). A red attempt is read
-// against the gate's record (`attribute`) and handed back for its ejection. `took` is the `n` of the green gate beside the review
-// that this attempt stands on, named on its `run` line.
+// against the gate's record (`attribute`) and handed back for its ejection.
 pub fn land(
     l: &Lane,
     id: &str,
     tree: &Path,
     todo: &[&HandIn],
     (n, halving): (usize, bool),
-    took: Option<u64>,
 ) -> Result<Attempt, String> {
     // the run's own minutes count from here; the batch's are their sum (`ended_batch`)
     let began = (l.now)();
@@ -103,8 +101,6 @@ pub fn land(
         t0: &t0,
         spec,
         mixed,
-        also: &[],
-        beside: false,
     };
     // every attempt is told its own name, and a fix-up's what it keeps (`fixup/across.rs`)
     let told = fixup::across::told(l, id, tree, &shas, n);
@@ -126,7 +122,6 @@ pub fn land(
     let ended = Ended {
         n,
         halving,
-        took,
         code,
         minutes,
         pushed,
@@ -138,12 +133,11 @@ pub fn land(
     ended_as(l, (id, tree), &shas, &ended)
 }
 
-// An attempt's `make land` as it ended: its number, a halving under way, the green gate it stood on, its exit, its minutes, its set on
+// An attempt's `make land` as it ended: its number, a halving under way, its exit, its minutes, its set on
 // `origin/main`, what it printed, its file, and its reds' reading, asked of a red alone.
 struct Ended<'a> {
     n: usize,
     halving: bool,
-    took: Option<u64>,
     code: i32,
     minutes: f64,
     pushed: bool,
@@ -195,10 +189,6 @@ fn ended_as(
     let red = (came == Came::Red).then(|| (e.reds)());
     let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
     let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": e.minutes, "attempt": at, "red": units});
-    // the green gate run beside the review, on whose stamp this `make land` stood (`review::TOOK`)
-    if let Some(b) = e.took {
-        line[crate::lines::TOOK] = json!(b);
-    }
     if came == Came::Red && !e.content.is_empty() {
         line[repeat::CONTENT] = json!(e.content);
     }
@@ -294,7 +284,6 @@ fn reds_of(
         reds: reds.clone(),
         one_pass: fixup::one_pass(&reds),
         verdict: attribute::attribute(&reds, &changes),
-        review: Vec::new(),
         own: fixup::own(l, id, tree, &reds, &changes),
         stray: fixup::stray(&reds, &changes),
         lint: fixup::head::of(&reds),

@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{
     batches, hand_ins, names, on_lane, own, state, state_of, waiting_unasked, Batch, BatchState,
-    DoneLines, HandIn, HandInState, World, OPEN_FIELD, REVIEW_FIELD,
+    DoneLines, HandIn, HandInState, World, OPEN_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -91,9 +91,9 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("owed", json!({"line": "x"})));
     assert_eq!(states(&lines), BatchState::Gating(2));
-    // held for the session, then taken by a step: gating, no longer awaiting its review
+    // held for the session, then taken by a step: gating throughout, a log from before 534 T02 naming its `review` too
     lines.push(ev("owed", json!({"line": "x", "review": "r.md"})));
-    assert_eq!(states(&lines), BatchState::Reviewing);
+    assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("taken", json!({"why": "review"})));
     assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("run", json!({"code": 0})));
@@ -117,7 +117,7 @@ fn a_snapshot_batch_s_arbiter_hold_stays_open() {
     // rest runs again: open, gating its next attempt
     let held = [
         ev("batch", json!({"mode": "snapshot", "changes": [A, B]})),
-        ev("owed", json!({"line": "x", REVIEW_FIELD: "r.md"})),
+        ev("owed", json!({"line": "x", "review": "r.md"})),
         ev("taken", json!({"why": "review"})),
         ev("run", json!({"n": 1, "code": 2})),
         ev(
@@ -168,21 +168,6 @@ fn a_batch_s_later_attempts_are_read_from_their_lines() {
     let mut again = lines[..3].to_vec();
     again.push(ev("again", json!({"n": 1, "why": "ledger"})));
     assert_eq!(states(&again), BatchState::Gating(2));
-    // an `owed` line carrying `review` awaits the tier review; a plain owed line does not, and the attempt's `run` line reads as any other
-    let mut reviewing = lines[..1].to_vec();
-    reviewing.push(ev(
-        "owed",
-        json!({"line": "x", REVIEW_FIELD: "karo-lane/reviews/461-1.md"}),
-    ));
-    assert_eq!(states(&reviewing), BatchState::Reviewing);
-    reviewing.push(ev("owed", json!({"line": "y"})));
-    assert_eq!(states(&reviewing), BatchState::Reviewing);
-    reviewing.push(ev("run", json!({"code": 0})));
-    assert_eq!(states(&reviewing), BatchState::Pushing);
-    assert_eq!(
-        BatchState::Reviewing.to_string(),
-        "awaiting its tier review"
-    );
     let shown: Vec<String> = [
         BatchState::Carrying,
         BatchState::Gating(3),

@@ -1,14 +1,7 @@
 {
   "label": "MEASURED",
-  "summary": "Review tier at `builder` as a measured trial, judged on five figures against the baseline before the switch",
+  "summary": "Each builder's own plan review is judged on four figures against the week before it, and each task on its kind of work",
   "values": [
-    {
-      "name": "review-tier",
-      "value": "builder",
-      "date": "2026-12-09",
-      "measurement": 5,
-      "at": ".settings/switches.toml:review-tier"
-    },
     {
       "name": "HOURS",
       "value": 168,
@@ -62,14 +55,10 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "validation, held since 2026-12-22, resumes, so that the landing tier's batch could ask the review again"
+      "case": "a follow-up count, by kind, that stays above its expected rate over the last 60 changes"
     }
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/lane_facts/src/knobs.rs cites it at REVIEW_TIER: the knob's value, set_to_builder"
-    },
     {
       "kind": "tool",
       "what": "rust/gate/crates/measure_session/src/measure/pre_review.rs and pre_review/kinds.rs and the Makefile's pre-review-figures cite it: five_figures and follow_ups_by_kind"
@@ -86,14 +75,10 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "make pre-review-figures over the window from START and the last 60 changes, its five figures and figure (1) by kind beside the baseline's, recorded under measurements/results/"
+      "what": "make pre-review-figures over the window from START and the last 60 changes, its four figures and figure (1) by kind beside the baseline's, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [
-    {
-      "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
-      "why": "every knob of make tiers read, set and refused; the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read and staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review assert the knob PLAN_REVIEWED_BEFORE_TICK.builder_tier reads, not set_to_builder's value; the rest are other knobs' - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
-    },
     {
       "tests": "rust/guard/shared/os/src/change_kind/tests.rs",
       "why": "the tag's forms and a line read and written (plumbing); every_kind_has_its_expected_rate_and_a_local_fix_the_lowest asserts follow_ups_by_kind, a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default BUILDER_SCHEDULING_POLICY's limits - rule comments wait on 485 T148"

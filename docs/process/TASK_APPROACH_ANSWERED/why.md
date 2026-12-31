@@ -27,9 +27,8 @@ can make the session ask in time where each constraint comes from, and whether i
 - **`map_work_questioned`: these are rules of map work that nothing in the code can hold.** Asked while the plan is written, they are met
   before the drawing is built. They are sorted by occasion, so a task reads only its own, and stand apart from the approach checklist,
   whose items are asked of every map task. Each question cites the decision whose rule it asks, and that decision gives its reason.
-- **`where_section_owed`: the answers stand in the plan section, so a task that owes none is not asked.** Two owe none:
-  - a task briefed past review-tier `builder`: the tier's batched review stands in the section's place (`PLAN_REVIEWED_BEFORE_TICK`);
-  - a task whose procedure replaces the plan review: it is held on its close-out.
+- **`where_section_owed`: the answers stand in the plan section, so a task that owes none is not asked.** One owes none: a task
+  whose procedure replaces the plan review, which is held on its close-out.
 
   A build half's hand-in is not asked, since its section is its closing half's to write and the unfilled stub would always refuse it; the
   tick still asks. A task built inside another's section (`Built here:`) is no third: that section's Approach answers for it, and must

@@ -2,7 +2,7 @@
 // calls). The record places a red by files: a change that touched the red crate is charged with it, and nothing it reads says that
 // the crate is green without the change. A test that reads the host may be red now on any tree, and main may be red itself. So the
 // base is run over the red's own crates and hook suites, afresh (`attribute::afresh`), as the bisection's base is ([`super::bisect`]),
-// but never with `make done`: a unit that no such run answers (a lint, a coverage gap, a review's finding, a crate the base lacks)
+// but never with `make done`: a unit that no such run answers (a lint, a coverage gap, a crate the base lacks)
 // is its change's.
 //
 // A unit is the base's where the run on the base is red and shows it ([`attribute::shown`]).
@@ -42,7 +42,6 @@ pub(super) fn over(r: &Redden, units: &[String]) -> Redden {
         reds: r.reds.clone(),
         one_pass: Vec::new(),
         verdict: Verdict::Unplaced,
-        review: Vec::new(),
         own: Vec::new(),
         stray: Verdict::Unplaced,
         lint: Lint::default(),

@@ -47,7 +47,7 @@ const SAID: &str = "unfiled_said";
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 // The agents that edit and commit in the coordinator's tree, each filing at its end.
-const AGENTS: [&str; 4] = ["spec-cycle", "spec-amend", "tier-cycle", "verdict-apply"];
+const AGENTS: [&str; 3] = ["spec-cycle", "spec-amend", "verdict-apply"];
 // The tree's place beside a filing that held a directory back (`land_filing`'s `kept_ref::REF`), and the tree's commit lock
 // (`reviews`' `clone_lock::NAME`): written out here because the guard reaches neither crate.
 const KEPT: &str = "refs/worktree/karo-file-staged-kept";

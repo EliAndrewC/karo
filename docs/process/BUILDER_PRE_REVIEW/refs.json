@@ -26,10 +26,6 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.kind_tagged"
     },
     {
-      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
-      "citation": "// PROCESS: BUILDER_PRE_REVIEW.set_to_builder"
-    },
-    {
       "file": "rust/guard/shared/os/src/change_kind.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
@@ -47,7 +43,6 @@
     }
   ],
   "named_by": [
-    ".settings/switches.toml",
     ".tooling/logs/review-ledger/2026-12-34.md",
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -56,7 +51,6 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
-    "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-25T08-09-32Z/counts.tsv",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/CLAUDE.md",
@@ -78,7 +72,6 @@
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
     "rust/gate/crates/task_add/src/task_add/kind.rs",
-    "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/os/src/change_kind.rs",
     "scripts/make/measure.mk",
     "scripts/make/tasks.mk"
@@ -149,8 +142,8 @@
       "name": "500 T94"
     },
     {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": ".settings/switches.toml"
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "534 T02"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -179,14 +172,6 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/kind.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -8085,10 +8070,6 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/kind.rs",
       "rule": "BUILDER_PRE_REVIEW.kind_tagged"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
-      "rule": "BUILDER_PRE_REVIEW.set_to_builder"
     },
     {
       "file": "rust/guard/shared/os/src/change_kind.rs",

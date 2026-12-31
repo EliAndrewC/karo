@@ -207,17 +207,15 @@ fn stands(block: &str) -> &str {
 // Each feature a move of a branch from commit `from` to `to` would bring the push gate to refuse, with the gate's reason:
 // its row at `to` against main's merge base (`from`, where the clone knows no main), as the landing asks it, where the row at `from` does not hold
 // the same: another rule, or a block it does not list, is the move's own. What is held at `from` already is refused there whatever
-// this move does, and the move may be part of its cure. At a review tier past `builder` the gate's procedure close-outs alone, as [`super::super::procedure::push_rows`] keeps.
+// this move does, and the move may be part of its cure.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 // NAMES MAIN: asks at a promotion what validation will ask
 #[must_use]
 pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
-    let builder = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let row = |at: &str, feature: &str| {
         let base = range_base(root, &format!("origin/main...{at}"))
             .or_else(|| range_base(root, &format!("{from}..{at}")));
         super::held_row(root, base.as_deref(), at, feature)
-            .filter(|(rule, ..)| builder || *rule == "procedure-close-owed")
     };
     touched_features(root, &format!("{from}..{to}"))
         .into_iter()
@@ -237,13 +235,9 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
 }
 
 // Each feature the push of `range` touches that has a ticked task and no plan review at `reference` (no record, or one only opened), with
-// the gate's reason where it would hold the push for it, None where it asks none ([`asks`]); nothing past review-tier `builder`, where the
-// gate asks no builder's review. The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
+// the gate's reason where it would hold the push for it, None where it asks none ([`asks`]). The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
 #[must_use]
 pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Option<String>)> {
-    if !karo_lane_facts::knobs::review_tier_at(root).at_builder() {
-        return Vec::new();
-    }
     let base = range_base(root, range);
     touched_features(root, range)
         .into_iter()
@@ -263,14 +257,10 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
 
 // Why the standalone tasks that the push of `range` ticks do not have their plan sections reviewed at `reference`, or None: the judgment a
 // feature's push is asked ([`super::held_row`]), of the standalone tasks' home. A paid CI run asks it in place of the spec's verdict, since
-// a standalone task has no spec. Past review-tier `builder` a task owes no review of its own, and a task whose procedure replaces the
-// review still owes its close-out, as [`newly_held`] keeps.
+// a standalone task has no spec. A task whose procedure replaces the review owes its close-out.
 #[must_use]
 pub fn standalone_held(root: &Path, range: &str, reference: &str) -> Option<String> {
     let home = spec_dir::rel(root, karo_text::names::STANDALONE);
     let base = range_base(root, range);
-    let builder = karo_lane_facts::knobs::review_tier_at(root).at_builder();
-    super::held_row(root, base.as_deref(), reference, &home)
-        .filter(|(rule, ..)| builder || *rule == "procedure-close-owed")
-        .map(|(_, reason, _)| reason)
+    super::held_row(root, base.as_deref(), reference, &home).map(|(_, reason, _)| reason)
 }

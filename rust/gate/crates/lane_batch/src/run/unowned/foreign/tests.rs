@@ -75,7 +75,6 @@ fn red_of(unit: &str, at: &str) -> Redden {
         reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: crate::attribute::Verdict::Unplaced,
-        review: Vec::new(),
         own: Vec::new(),
         stray: crate::attribute::Verdict::Unplaced,
         lint: crate::run::fixup::head::Lint::default(),

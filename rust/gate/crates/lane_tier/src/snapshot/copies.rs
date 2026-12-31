@@ -3,7 +3,7 @@
 // stopped every other change of the snapshot (four batches, 50.3 minutes, to 2026-12-25).
 //
 // What the sync changes is one commit of the runner's own on `staging`, taken with the snapshot and named on its line's `synced`. It is no
-// change to place a red on or to eject (`red.rs`, `ejectable`): where the page's change is ejected, the next look writes the copy back.
+// change to place a red on or to eject: where the page's change is ejected, the next look writes the copy back.
 //
 // Which files those are and what they should hold the project says, by the line `agent-copies` of its list `.settings/project/landing.toml`;
 // one that lists none has none. It is asked of `develop`'s kept build, whose rule of writing may be older than `staging`'s, so it answers with
@@ -120,11 +120,6 @@ fn committed(tree: &Path, d: &str, files: &Map<String, Value>, changed: &[&str])
 fn within_bar(tree: &Path) -> bool {
     let words = ["md-size", "--base", "HEAD^"].map(str::to_owned);
     karo_gate_checks::checks::cli(&words, tree).code == 0
-}
-
-// Whether `sha` is a commit of the runner's own ([`synced`]).
-pub(super) fn own(tree: &Path, sha: &str) -> bool {
-    git(tree, &["log", "-1", "--format=%s", sha]).is_some_and(|s| s.starts_with(OPENS))
 }
 
 // The agent files the runner wrote again on the chain `d`..`s`, for its `snapshot` line: read from the chain, so a run stopped between the

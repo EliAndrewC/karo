@@ -9,8 +9,7 @@
 // written twice.
 //
 // Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`), which the saved workflow files; a task
-// whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist; the tier review's carry;
-// and any filing past review-tier `builder`, where a builder writes no section.
+// whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist;
 
 use std::path::Path;
 
@@ -41,7 +40,7 @@ fn owes(title: &str, root: &Path) -> bool {
 // the task is given the Measurement list.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 pub(super) fn asked(
-    (root, d): (&Path, &Path),
+    root: &Path,
     title: &str,
     section: &Path,
     (env, need): (Env, bool),
@@ -60,8 +59,7 @@ pub(super) fn asked(
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {
-        let builder = karo_lane_facts::knobs::review_tier_at(d).at_builder();
-        if !(need && builder && owes(title, root)) {
+        if !(need && owes(title, root)) {
             return Ok(String::new());
         }
         if listed {

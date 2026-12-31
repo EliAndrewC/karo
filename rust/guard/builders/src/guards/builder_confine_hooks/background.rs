@@ -10,7 +10,7 @@
 // that the builder's turn is held while it waits.
 //
 // A REWRITE AND NOT A REFUSAL: the compliant call is this one with two fields changed, so a refusal would cost the builder a turn for
-// nothing. Every builder is held, at every review tier: a moved call gives the builder its turn back at 180 s, so it can still write a
+// nothing. Every builder is held: a moved call gives the builder its turn back at 180 s, so it can still write a
 // plan section beside the run. A call the confinement refuses is refused first, since its write is what matters; one it lets through is
 // rewritten. A mention (`echo make crate-checks`) runs no target (`karo_base::make::invoked`).
 

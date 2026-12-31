@@ -27,10 +27,9 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
     };
     let procedure = replaces_plan_review(dir, task);
     let small = !procedure && small_change(root, &section);
-    let planned = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let ask = if small { aims_refusal } else { refusal };
     let of = |t: &str, host: Option<&str>| {
-        let part_a = planned && !procedure && !small;
+        let part_a = !procedure && !small;
         let approach = approach_refusal(dir, root, t, host, part_a);
         approach.into_iter().chain(ask(dir, t, host, true))
     };
@@ -40,9 +39,9 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
     }
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
     let cited = || cited_rules_unanswered(root, dir, task);
-    out.extend((planned && !procedure).then(cited).flatten());
+    out.extend((!procedure).then(cited).flatten());
     // the size first, since it is why the rest is asked
-    let size = not_small(root, &section).filter(|_| planned && !procedure);
+    let size = not_small(root, &section).filter(|_| !procedure);
     if let Some(size) = size.filter(|_| !out.is_empty()) {
         out.insert(0, format!("{task}: {size}"));
     }
@@ -128,9 +127,7 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
     }
     let told: String = whys.iter()
         .fold(String::new(), |mut folded, why| { let _ = writeln!(folded, "check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}"); folded });
-    // past the builder's review tier no section is written
-    let planned = karo_lane_facts::knobs::review_tier_at(root).at_builder();
-    let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());
+    let size = Some(size_note(root, said)).filter(|s| !s.is_empty());
     size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n"))
         + &told
         + &guard_note(changed)

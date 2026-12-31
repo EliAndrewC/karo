@@ -23,8 +23,7 @@ page and `common.md`, `fix.md` or `fixup.md` differ, this page holds.
    none yourself. A red or a hold ends it with nothing moved: mend, then run it again.
 5. **All green, the same command puts your tree straight onto `develop`**, with no second promotion. Should `develop` not merge in clean, the
    conflict stands in your tree: resolve each file so that both sides' work holds, `git add` it, run the command again. It repeats the
-   checks that code rests on. Where the setting `review-tier` is `staged-to-develop`, a tier review of the whole tree comes before the move: the command
-   asks it and waits for it. Its findings are mended as a red is; the command says how a wrong one is answered.
+   checks that code rests on.
 6. **It then merges `develop` into `staging`.** A conflict there is yours in the same way. Change nothing else in it, and test nothing: the
    next promotion does. You are done when the command says `staging` holds `develop`.
 

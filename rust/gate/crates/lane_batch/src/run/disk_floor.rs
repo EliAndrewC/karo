@@ -6,8 +6,7 @@
 //
 // Every gate the runner runs reads the refusal so: the landing (`attempt.rs`), a bisection's prefix or base gated alone, the gate
 // alone, which would otherwise file a repair on it, and a reviewed batch's gated attempt (`red/bisect/gate.rs`, `alone.rs` and
-// `review/gate.rs` in `lane_snapshot/src/run/snapshot/`). The gate beside a tier review is dropped instead, as it is for a refusal
-// of the gate lock.
+// `review/gate.rs` in `lane_snapshot/src/run/snapshot/`).
 
 // Before it stops, the runner frees what it can ([`freed`]), since the space is often held by trees nobody uses: the builder pool's
 // free clean trees past the builder count are dropped with their build caches (the task crate's `builder_tree/shed.rs`) and the

@@ -3,13 +3,13 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`
 //
 // `pool-idle-hooks`: the coordinating session's `Stop`, held where the lane or its hold needs the session's act, and the `PreToolUse`
-// refusals of a second wait, watchdog, tier cycle or spec cycle. A free pool tree holds no Stop, whatever the guard's name says: the
+// refusals of a second wait, watchdog or spec cycle. A free pool tree holds no Stop, whatever the guard's name says: the
 // watchdog's `pick` wake (`rust/gate/crates/lane_watch/src/watchdog/find.rs`) names its task to a session that has gone idle.
 //
 // IT DOES NOT FIRE: in a builder or any subagent (a payload with an `agent_id` passes); in a session the lane's runner started or a
 // child session (`karo_lane::lane_wake::agent`); in a session with no clone, but for the refusal of a second spec cycle ([`amending`]),
-// which reads the session's transcript alone. Two refusals are asked of a subagent's call too, a second lane-wait's or watchdog's
-// ([`again`]) and a second tier cycle's ([`twice`]), since whoever makes it doubles the work.
+// which reads the session's transcript alone. One refusal is asked of a subagent's call too, a second lane-wait's or watchdog's
+// ([`again`]), since whoever makes it doubles the work.
 //
 // THE POOL'S PAUSE (`karo_lane::pool_hold::paused`): while `make pool-pause REASON=` stands, the lane hold's bound for waiting hand-ins
 // (`LANE_HOLD_STALE_S`, below) is not read, and the pause is recorded (`pool-paused`). The hold's bound on age
@@ -23,17 +23,12 @@
 //
 // THE LANE'S HOLD, A DELIBERATE STOP (`karo_lane::lane_hold`, [`deliberate`]): a standing `make lane-hold` is a stop someone chose, and it
 // stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`, `Lane::Held`) and a passing Stop
-// prints the hold's one line, once a day where the hold is the GM's own. An owed dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's
-// hold stopped neither. Where hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob), or it has stood
+// prints the hold's one line, once a day where the hold is the GM's own. An owed list with nothing to wake the session still blocks the Stop, since the lane's
+// hold did not stop it. Where hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob), or it has stood
 // `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make lane-release`,
 // so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked. The reminder is for the session
 // standing in the coordinator's tree alone ([`deliberate::coordinators`]): another session's Stop is not held by it and does not use it
 // up. The standing hold is also named at the PROMPT, once (`clone-sync-hooks`).
-//
-// AN OWED REVIEW DISPATCH: while the lane's open batch awaits a tier review or a fix-up check whose reply is not recorded and neither
-// this session's transcript nor the clone's event logs hold a dispatch of its bundle (`karo_lane::lane_wake::owed`), the Stop is held
-// naming the `owed` line. A `make lane-wait` running does not pass it, since that line was already shown and wakes nothing again, and
-// `make stop-pass` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //
 // THE HEARTBEAT: while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to reach `develop` - `staging` ahead of it,
 // a batch open, a hand-in `develop` lacks (`karo_lane::lane_wake::heartbeat`) - the Stop is held naming what the lane waits on, unless a
@@ -143,7 +138,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its `/proc`
     let proc = karo_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     let now = karo_os::iso::now();
@@ -169,7 +163,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     match &lane {
         Lane::Quiet => {}
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
-        Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
         Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
@@ -222,12 +215,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .collect()
 }
 
-// The `PreToolUse` rules of [`decide`]: a second make lane-wait or watchdog, a tier-cycle over the runner's, a second spec-cycle.
-// PROCESS: `ONE_AGENT_PER_JOB.one_tier_cycle_a_batch`
+// The `PreToolUse` rules of [`decide`]: a second make lane-wait or watchdog, a second spec-cycle.
 // PROCESS: `ONE_AGENT_PER_JOB.one_drafter_a_feature`
 fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let mut answers = again::decide(event, session, clone);
-    answers.extend(twice::decide(event, session, clone));
     answers.extend(amending::decide(event, session));
     answers
 }
@@ -235,7 +226,6 @@ fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answe
 mod again;
 
 mod launched;
-mod twice;
 
 mod amending;
 

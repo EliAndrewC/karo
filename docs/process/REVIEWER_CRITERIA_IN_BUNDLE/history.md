@@ -48,3 +48,9 @@
 - **Taken**: `shared_agent_fed_criteria` for the one: it holds for each tooling task, whatever its files cite, and at the plan there is no change
   yet whose citations would name the others.
 - **Reopens**: a second criterion written for the plan review.
+
+## The first bundle that carried criteria goes (2026-12-31, F534.T02, `shared_agent_fed_criteria`)
+
+- **Weighed**: the criteria that the batch review's bundle carried for `spec-fidelity`. **The cause**: the review of a whole batch, which the words spoke of, is taken out. No criterion named that agent, so none is lost.
+- **Taken**: the rule stands on the plan review's bundle, which carries one.
+- **Reopens**: a criterion declared for an agent whose bundle and whose own file both leave it out.

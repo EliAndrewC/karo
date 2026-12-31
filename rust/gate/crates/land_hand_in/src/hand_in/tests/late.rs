@@ -40,6 +40,7 @@ fn kept_open(root: &std::path::Path, slip: &str) {
 #[test]
 fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     let (_dir, root, tree) = pool("hand-in-late-moved");
+    karo_gate_core::ci::fixtures::plan_clear(&root, super::HOME, &["T01"]);
     commit(&root, "a task", &[(AT, &one(""))]);
     handed_out(&root, &tree);
     let unseen = one(&format!("{FOLDED}a slip{LATE}t01 held T01]\n"));

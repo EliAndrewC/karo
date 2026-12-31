@@ -795,6 +795,10 @@ impl Repo {
         if held.is_empty() && w.free.is_empty() {
             return fails(128);
         }
+        if w.has("--format=%s") {
+            let subjects = held.iter().map(|c| formatted("%s", c, "t") + "\n");
+            return said(subjects.collect::<String>());
+        }
         let each = held
             .iter()
             .map(|c| format!("{}\0{}\n\x1e\n", c.id, c.message));

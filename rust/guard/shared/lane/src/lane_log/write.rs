@@ -61,14 +61,13 @@ pub const EVENTS: &[&str] = &[
     // `why` `gate`, `pid` of the holder, `line`, `attempt`); or for a gate that the build cache's disk floor refused, once free trees are
     // dropped (`why` `floor`, `lane_batch/src/run/disk_floor.rs`)
     "again",
-    // the gate run beside an owed tier review or fix-up check: `n`, `head` (the candidate gated), `done` (its exit), `t0`, `t1`, `minutes`,
-    // `attempt`; or `n` and `dropped` true, read neither green nor red (the check stopped the runner)
+    // the gate run beside a batch's review, none started since 534 T02: read in the logs of batches before it
     "beside",
     // the runner waited out a live gate in the lane's tree before bringing it, one whose runner was killed and whose child ran on: `batch`,
     // `pid`, `tree`; once a wait
     "gate-wait",
-    // a live runner's step took an open batch the session held, its tier review's or fix-up check's reply recorded or its fix-up's commit
-    // arrived: `batch`, `why` (`review` or `fixup`); the batch reads `gating` from here, no longer awaiting the session
+    // a live runner's step took an open batch the session held, its fix-up's commit arrived: `batch`,
+    // `why` (`fixup`); the batch reads `gating` from here, no longer awaiting the session
     "taken",
     // a move of `develop` over a `[blocking]` task's hand-in fast-forwarded main to it, or could not: `tier`, `id`, `develop`, `main`,
     // `tasks`, `pushed`; `mirror` (and `mirror_why`) where it pushed, `why` where it did not
@@ -146,13 +145,6 @@ pub const EVENTS: &[&str] = &[
     // (`lane_batch/src/run/unowned/past.rs`): `batch`, `n`, `frozen`, `rows`, `attempt`. A resume that finds `develop` moved past the
     // snapshot since ends the batch, its snapshot never run again
     "stale-stop",
-    // a correctness tier snapshot run green and held for its tier review, where the knob `review-tier` is `staged-to-develop`
-    // (`lane_tier/src/snapshot/review.rs`): `id`, `snapshot`, `why` (`review`); `develop` moves once the review is green
-    "review-held",
-    // that hold ended without a move of `develop`: `id`, `snapshot`, and `ejected` (the changes that a red review's findings named), or
-    // `spent` and `repair` (a finding no ejection takes out, filed as one repair), or `kept` (the review was done, but the green does not
-    // merge with the filings `develop` took)
-    "review-released",
     // a correctness tier green that does not merge with the filings `develop` took meanwhile (`lane_tier/src/snapshot/kept.rs`): `id`,
     // `snapshot`, `stands`, `why`; the promotion is tried again on the same run once `develop` moves
     "kept",

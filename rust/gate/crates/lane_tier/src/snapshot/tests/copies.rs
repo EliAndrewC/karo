@@ -2,7 +2,7 @@
 // are stale is a script here.
 
 use super::*;
-use crate::snapshot::copies::{own, synced, synced_by};
+use crate::snapshot::copies::{synced, synced_by};
 
 const PAGE: &str = "docs/page.md";
 // The files that repeat it, whole.
@@ -91,7 +91,6 @@ fn a_page_s_change_is_taken_with_its_copies_written_again() {
     let row = &of(&w, "snapshot")[0];
     assert_eq!(row["synced"], serde_json::json!(COPIES));
     assert_eq!(row["changes"], serde_json::json!([change, tip]));
-    assert!(own(&w.root, &tip) && !own(&w.root, &change));
     // work that touches no page adds nothing, and its row names none
     std::fs::write(script(&w), "echo '{\"changed\": [], \"files\": {}}'\n").unwrap();
     let other = w.hand_in("b.txt");

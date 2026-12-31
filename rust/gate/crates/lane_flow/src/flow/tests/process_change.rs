@@ -23,11 +23,10 @@ fn a_process_change_is_handed_in_with_its_citation_its_entry_and_its_looks() {
             (&format!("{home}/why.md"), "why\n"),
         ],
     );
-    w.review_by_builder();
+    w.every_rule_judged();
     let code = LARGE.repeat(60);
     put(&w.tree, WORK, &code);
-    let named = "kind: mechanism/tooling\nrule: changes NEW_RULE.bites\n";
-    let own = OWN.replace("kind: mechanism/tooling\n", named);
+    let own = OWN.replace(super::RULE, "changes NEW_RULE.bites");
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: The second: `x` stops work.\n");
     let six: String = (1..8).map(one).collect();
     let six = format!(

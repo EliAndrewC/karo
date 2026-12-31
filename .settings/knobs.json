@@ -18,16 +18,6 @@
     "sets": "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
     "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
-  "review-tier": {
-    "takes": [
-      "builder",
-      "staged-to-develop",
-      "develop-to-main"
-    ],
-    "default": "develop-to-main",
-    "sets": "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)",
-    "place": "never moved: it says where a task's review is asked, a way of working that the GM's words choose"
-  },
   "builders": {
     "takes": "count",
     "default": "4",
@@ -65,7 +55,7 @@
       "runner"
     ],
     "default": "session",
-    "sets": "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner). A project listed beside karo whose own record names none takes karo's",
+    "sets": "who starts a red batch's owed fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless builder in the pool tree make builder-brief takes, and wakes the session only where it ends without its fix-up handed in (runner). A project listed beside karo whose own record names none takes karo's",
     "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set.",
     "place": "general"
   },
@@ -122,7 +112,7 @@
       "off"
     ],
     "default": "on",
-    "sets": "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
+    "sets": "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
     "place": "general"
   },
   "session-restart": {

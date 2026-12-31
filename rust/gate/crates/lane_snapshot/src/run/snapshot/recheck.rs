@@ -12,7 +12,7 @@
 // - `test` beside `cover`. A test that fails under coverage turns its crate's cover red, and is recorded as `<crate> cover-run`
 //   beside `<file> test`. One `cover` run answers both, but only where the crate of each `test` unit has nothing but unit tests
 //   ([`cover_answers`]).
-// - Any other red (a build, a hook suite, a guard message, a first-pass row, a review finding, `lint` or `format` beside another
+// - Any other red (a build, a hook suite, a guard message, a first-pass row, `lint` or `format` beside another
 //   step) goes on as it stands, because no one run over a few crates answers it.
 // - Green on `staging`'s tip: a `recheck` line (`code` 0), and the repair is dropped in the batch's one end line, nothing ejected
 //   or filed. The batch ends with what landed, and its changes wait for `develop`'s next snapshot, which holds the fix. No batch

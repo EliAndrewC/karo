@@ -12,7 +12,7 @@ asks for an independent review of the plan.
   - Its limit: the reviewer reads the plan, so a narrowing written only in code, never in the plan, is not reached.
   - A procedure task: a task whose `[procedure: <name>]` file says `replaces: plan review` writes no plan section and asks no
     `make decide`, so a CLEAR verdict would never come and counts for nothing; its procedure's close-out stands in the
-    review's place. The tick (at every review tier), the push and the landing's first pass hold it until its close-out row is
+    review's place. The tick, the push and the landing's first pass hold it until its close-out row is
     written (`procedure-close-owed`); once it is, its own section's blocks are owed no judgment and `make plan-delta` bundles
     none, and a push ticking two such tasks names each. The builder's stop and the hand-in ask nothing of it.
     Do instead: the close-out, ended by `make procedure-close`.
@@ -30,7 +30,7 @@ asks for an independent review of the plan.
   open and archived boxes together, and only a feature with a ticked task: until one is ticked, no plan decision has reached
   built work. Do instead: as `tick_held`'s. A program that failed and named nothing owed is no clean answer: read as one, it let a
   push through unreviewed when its build was removed under it (check-5068). Do instead: push again.
-- **`tick_scope` and `push_scope`: each builder's review clears its own section alone.** Under review-tier `builder` the
+- **`tick_scope` and `push_scope`: each builder's review clears its own section alone.** The
   sections of other tasks, written in parallel, are always owed somewhere in a busy feature, so a tick or push held on them
   would never pass. A tick answers for what it lands and relies on: its section, and the ticked sections and `D<n>` blocks it
   cites. A bundle's one section (`### T05, T06, T07`) is each member's, and its one verdict each member's; `make decide`
@@ -87,22 +87,10 @@ asks for an independent review of the plan.
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. Its code waits for neither: kept
   off `staging` until its closing half handed in, a fix the GM had asked for, green at 3:57 PM on 2026-12-25, reached nobody. A
   measurement's hand-in owes its section as a fix's does, since its own builder is the one who can write it.
-- **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder has its plan section
-  reviewed before it hands in; past it a task owes no section and its commit's `Decisions:` list is
-  read by the tier's batched review. The tick reads the tier on its task's last brief line, since a switch is never applied to work
-  briefed before it: a line written before briefs recorded a tier reads by its time against the first brief at `builder`, and a task
-  no brief names, the session's own work, reads the tier in force. The push reads the tier in force: at `develop-to-main`,
-  the push the lane makes for a snapshot batch owes one row while the batch's review is owed
-  (`tier-review-owed`, its row naming `make tier-review DO=bundle`) or has findings open (`tier-review-red`, the fix-up builder's,
-  then `make tier-review DO=fixed`). A finding on a change the batch ejected is answered by the ejection. At `staged-to-develop` the
-  review is the correctness tier's, asked of each snapshot before it moves `develop`: the push for a snapshot batch owes one row while
-  the review of the tier's snapshot that moved `develop` to the batch's tip is owed or has findings open (a finding answered by the
-  tier's ejection of its change), since such a move went round the tier's own ask; a tip no reviewed move names, a move before the
-  switch or a filing, owes nothing. A red snapshot's repair is asked too: `make promotion-fix` moves `develop` only once a review
-  of what a snapshot's would read, and of the builder's own commits and merges, is green, and its `moved` line names that review. An `origin` batch, a push naming no batch or another base owes nothing: the tier review is asked
-  of a snapshot batch alone (the develop-to-main tier's spec: the review runs once over each `develop` to `main` batch), so they have
-  none to read; why the tier asks no review of them is unexplained. The lane's runner asks the same state before it gates, so the push
-  holds only a batch that went round it.
+- **`builder_tier`: the review is asked where a finding stops one task.** Each builder has its plan section reviewed before it hands in. A batch's
+  review came last, over everything at once, so a finding there held every other change too, and it sent work back that was already built.
+  The GM, 2026-12-30, of that review: "something we already moved to the builders and should simply eliminate". Its limit: no model reads
+  two changes of a batch together, so a fault that lies only between them is left to the gate and the tests.
 - **`letter_alone_narrows`: a review that looks for conflict with his words finds none in a thing that technically fits them.** The builds'
   compilers were once capped so, by a share for each build, and a lone build ran at 3 of 22 cores. No tool can tell; the reviewer judges.
 - **`reviewer_records`: the reviewer finds the decisions, since an author may frame a narrowing as a question the spec left open.** So
@@ -131,8 +119,7 @@ asks for an independent review of the plan.
   not found is said in the bundle's MANIFEST and stops nothing.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and eight
   characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan whose review
-  stands where the record cannot show it, such as a review run at a tier the gate does not read; at the push it opens every row owed,
-  a batch's tier-review rows among them. It opens a procedure task's `procedure-close-owed` too, recorded,
+  stands where the record cannot show it; at the push it opens every row owed. It opens a procedure task's `procedure-close-owed` too, recorded,
   but the way through there is the close-out, ended by `make procedure-close`. A round
   arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a reason carried from push
   to push where nothing is owed is told to drop it and written nowhere; an honored one goes to the guard log and the bypass records
@@ -150,7 +137,7 @@ asks for an independent review of the plan.
   place or a case left out, which is added to what is built (the GM's account, history.md; the counts
   above are not sorted that way); work is thrown away only where the finding makes it wrong, and
   where it says the task should not be done the builder stops and reports that. It covers
-  the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
+  the two kinds that write a plan section and then change source.
   `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it: the brief's STOP POINT
   line, `common.md` and `fix.md` say the same order. The wait comes once, before the hand-in, since only the hand-in needs the verdict.
 - **`harm_earns_a_round`: the harm decides, and the round's number does not.** The GM, 2026-12-28: "fixing and moving on without another

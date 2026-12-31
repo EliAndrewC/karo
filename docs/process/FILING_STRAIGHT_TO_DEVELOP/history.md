@@ -168,3 +168,9 @@
 - **Taken**: a change to one waits for the promotion, and a project's test may declare that it reads them.
 - **Rejected**: the files moved out of the logs' folder: `scripts/sync-with-main.sh` and the landing read them there, in both projects.
 - **Reopens**: another finished file among the logs that a test must read.
+
+## A snapshot that owed a review (2026-12-31, F534.T02, `records_start_no_batch`)
+
+- **Weighed**: the case that made a batch because a snapshot owed its review. **The cause**: the review of a whole batch, which the words spoke of, is taken out.
+- **Taken**: out. The other cases make a batch as before.
+- **Reopens**: what reopens the entries above.

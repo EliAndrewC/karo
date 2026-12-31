@@ -521,7 +521,7 @@ pub fn red_exit_unrouted(section: &str) -> bool {
 
 // In a plan whose tasks owe approach blocks, each open task with no `### Txx Approach` block in the plan or plan-done.md; a bundle's
 // block, `### T01, T02 Approach`, covers every task its heading lists. Only a task with a section of its own (a heading opening with its
-// id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section, and such a task owes its
+// id, or a bundle's listing it) owes one here: a task filed without one owes its
 // block when its section is written, at its own `make decide` (`approach.rs`). Asked of those tasks too, every builder's
 // `make plan-delta` would be refused for tasks that are none of its own.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.block_owed`

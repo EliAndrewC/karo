@@ -123,3 +123,9 @@
 - **Rejected**: at that tip: its line wakes no one now (`COORDINATOR_KEPT_AWAKE`, S954's entry), so nobody would read it.
 - **Taken**: `no_file_waits_on_develop`, its first line naming the ruling to ask for and the `make lane-end` after it.
 - **Reopens**: a batch left waiting because the session was not told again.
+
+## The gate beside a batch's review (2026-12-31, F534.T02, `unrun_gate_is_no_red`)
+
+- **Weighed**: the one gate that a lock dropped and did not wait for, run beside the review. **The cause**: the review of a whole batch, which the words spoke of, is taken out, so no gate runs beside one.
+- **Taken**: the clause out: every gate the lock refuses is waited for.
+- **Reopens**: what reopens the entries above.

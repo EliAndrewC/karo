@@ -268,7 +268,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "Read first: docs/instructions/builder/common.md, fix.md. Scratch: `/tmp/9001-t01-*`; builds, repo copies: `".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only.\n".to_owned(),
-        "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step. Review tier: builder.\n".to_owned(),
+        "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<what it is>\" DESCRIPTION=\"<to know a duplicate>\" DETAILS=\"<paths, figures>\"`.\n".to_owned(),
@@ -501,14 +501,12 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     assert_eq!(come.code, 0, "{}", come.stderr);
 }
 
-// THE REVIEW TIER: past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions list - no
-// plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
+// A fix's block and a measurement's name their plan section and review, the hand-in waiting on them, and each its own steps.
 #[test]
-fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
+fn a_fix_s_and_a_measurement_s_block_name_their_steps_and_hand_in() {
     // Asserts TESTS_WRITTEN_WITH_CODE.run_with_the_code.
     // Asserts TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first.
     let (dir, root) = world("brief-tier");
-    crate::tests::at_tier(&root, "develop-to-main");
     let e = env(&dir);
     let ask = |a: &[&str]| {
         let r = run(&words(a), &root, &e, "");
@@ -517,13 +515,11 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
         assert!(n < 2000, "{n}");
         r.stdout
     };
-    let listed = "a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
     let fix = ask(&["T01", "9001", "fix"]);
-    assert!(fix.contains(&format!("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then {listed}\n")), "{fix}");
-    let hand_in =
-        fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done");
+    assert!(fix.contains("STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review"), "{fix}");
+    assert!(fix.contains("the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen"), "{fix}");
+    let hand_in = fix.contains("HAND IN last, review CLEAR, your one commit: `make builder-done");
     assert!(hand_in, "{fix}");
-    assert!(!fix.contains("make plan-delta"), "{fix}");
     // the coordinator's sweep hint, given by SWEEP=1, follows the SHAPE line; the block stays under the cap with it
     let swept = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
     assert_eq!(swept.code, 0, "{}", swept.stderr);
@@ -538,11 +534,12 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(n < 2000, "{n}");
     assert!(!fix.contains(HINT), "{fix}");
     let measured = ask(&["T01", "9001", "measurement", "1", "2"]);
-    let lever = measured.contains(&format!("file each priced lever; then {listed}\n"));
+    let lever = measured.contains("file each priced lever; then the plan section");
     assert!(lever, "{measured}");
     // a measurement changes no source, so it is given no SHAPE line, nor the hint
     assert!(!measured.contains("SHAPE:"), "{measured}");
-    let hand_in = measured.contains("HAND IN last, the record written, your one commit");
+    let hand_in =
+        measured.contains("HAND IN last, the record and checklist written, your one commit");
     assert!(hand_in, "{measured}");
     // the measurement's HAND IN line names the account its hand-in refuses without; no other kind's does
     let account =
@@ -571,7 +568,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             (Some(&r), "", false, &[]),
         )
     };
-    // a fix at review-tier builder waits on its plan review by its reply, `make wait-reply FORM=plan-review`
+    // a fix waits on its plan review by its reply, `make wait-reply FORM=plan-review`
     let wait = " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n";
     let note = " (a batch gate's coverage repair: `make crate-checks`).";
     let covered = at(&["rust/x/src/f1.rs cover-run"]);
@@ -641,13 +638,15 @@ mod traced;
 #[test]
 fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
-    karo_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
+    karo_os::testkit::knobs::write(
+        &root,
+        &serde_json::json!({"builder-reuse": {"state": "warm"}}).to_string(),
+    );
     let e = env(&dir);
     let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    // and the review tier its block was written under
-    assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\",\"tier\":\"builder\",\"hand\":true}"));
+    assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\",\"hand\":true}"));
 }
 
 // The brief's feature directory is where the feature stands, the new layout too; the old layout's path where it stands nowhere.

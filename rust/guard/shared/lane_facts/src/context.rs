@@ -73,8 +73,8 @@ const PREAMBLE_ROWS: usize = 16;
 
 // A headless builder: a top-level `claude -p` session with no `agent_id` that the lane's runner started, or a child session (`lane` is
 // `lane_wake::agent::headless_by` of the hook's process), whose first prompt, the [`brief`] of the session's own transcript, holds the
-// `BUILDER-BRIEF` marker. Returns its session id and that transcript. None for the main session, a subagent, the runner's tier-cycle agent
-// (it has no marker) and a payload missing either field. Without it the guards that know a builder by `agent_id` (the context cap, its band
+// `BUILDER-BRIEF` marker. Returns its session id and that transcript. None for the main session, a subagent, an agent of the runner's
+// that has no marker and a payload missing either field. Without it the guards that know a builder by `agent_id` (the context cap, its band
 // and exit, the claims split, the confinement) would leave the runner's builder unbounded.
 #[must_use]
 // PROCESS: BUILDER_CONTEXT_CAP.builders_only

@@ -1,21 +1,17 @@
-// The parts of a snapshot batch that this crate's own modules read. The snapshot batch itself - formed, gated, held out, reviewed
-// and ended - is `run::snapshot` of the crate `rust/gate/crates/lane_snapshot`, which is built on this one, so nothing here may
+// The parts of a snapshot batch that this crate's own modules read. The snapshot batch itself - formed, gated, held out and
+// ended - is `run::snapshot` of the crate `rust/gate/crates/lane_snapshot`, which is built on this one, so nothing here may
 // name it. Here stand the hold-out's line and the changes it took off ([`held_all`]), the hold's recheck, the candidate's ref, the
-// words of a red merge's end line, the git reads of the tree, the review's wait and its reply's units ([`waits`], [`reply_units`],
-// on [`step`]), a fix-up's hunks carried ([`hunks`]) and a candidate brought onto main ([`onto`]).
+// words of a red merge's end line, the git reads of the tree, a fix-up's hunks carried ([`hunks`]) and a candidate brought onto main ([`onto`]).
 
 use std::path::Path;
 
-use karo_gate_reviews::reviews::tier_review;
 use serde_json::Value;
 
 use super::git;
 use crate::batch_ref::REF as BATCH_REF;
-use crate::log::{self, Batch};
 
 pub mod hunks;
 pub mod onto;
-pub mod step;
 
 // The lane log's event of a hold-out.
 pub const HELD_OUT: &str = "held-out";
@@ -97,26 +93,4 @@ pub fn clean(tree: &Path) {
     let _ = git(tree, &["merge", "--abort"]);
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["clean", "-fdq"]);
-}
-
-// Whether the open batch `b` waits for its review's reply: its last `owed` line that names a review holds it (its state reads
-// `awaiting its tier review`) and the reply is not recorded. Where that line names a fix-up ([`FIXUP`]), the reply is its check's.
-// A resume passes such a batch by. `make lane-wait` reads the state alone, as neither dead nor stalled, and does not look for the
-// reply, since the next step takes a held batch as soon as its reply is recorded.
-//
-// A batch that awaits a fix-up owed beside its review (the gate beside it went red while it ran, `stream`) waits for that reply
-// too, so that the next attempt reads both. That is where the last `owed` line naming a review is the review's own, not a fix-up
-// check's, and the review is still owed.
-#[must_use]
-pub fn waits(common: &Path, b: &Batch) -> bool {
-    use log::BatchState::{Fixing, Reviewing};
-    matches!(b.state, Fixing | Reviewing) && step::waiting(b, &tier_review::read(common))
-}
-
-// The units that a red reply adds to a fix-up owed beside the review: batch `b` awaits its fix-up, no fix-up check is owed yet,
-// and the reply is recorded red. They are its open findings, but those on a change the batch ejected, as `review <id> <class>`;
-// none otherwise.
-#[must_use]
-pub fn reply_units(common: &Path, b: &Batch) -> Vec<String> {
-    step::reply(b, &tier_review::read(common), &log::read(common))
 }

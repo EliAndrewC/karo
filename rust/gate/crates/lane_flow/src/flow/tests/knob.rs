@@ -21,7 +21,7 @@ fn a_knob_set_in_the_coordinator_s_tree_outlives_the_next_checkout_of_staging() 
     let gate = w.root.parent().unwrap().join("gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     let msg = "chore: tiers research-trees=1 - a loop";
-    let said = crate::review::setting::filed(c, msg, true, &gate);
+    let said = crate::filing::setting::filed(c, msg, true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);

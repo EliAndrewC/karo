@@ -336,9 +336,9 @@ pub fn beside(
 }
 
 // Takes a held head start ([`beside`]) for open batch `b`'s early fix-up. True while it stands: every unit of its repair is among
-// the reds it answers whole, and the gate that owed it has not ended or the review's reply is not yet recorded. Once both are in it
+// the reds it answers whole, and the gate that owed it has not ended. Once it has, it
 // is put at the batch's ref by compare-and-swap from its base and named on an [`EVENT`] line (`fixup`), as [`start`] takes one
-// whole, and that is true as well. False where there is none, where a later red or a red reply joined the repair, or where the ref
+// whole, and that is true as well. False where there is none, where a later red joined the repair, or where the ref
 // moved: the runner then briefs its builder, with the head start as its first pick.
 //
 // # Errors
@@ -346,9 +346,8 @@ pub fn beside(
 // The [`EVENT`] line that could not be written.
 pub fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
     let lines = log::read(l.common);
-    let reviewing = super::super::snapshot_base::waits(l.common, b);
     let units = |r: &str| super::units_of(&super::entry_of(l, r));
-    let kept = match step::stand(&lines, &b.id, units, reviewing) {
+    let kept = match step::stand(&lines, &b.id, units) {
         Stand::None => return Ok(false),
         Stand::Held => return Ok(true),
         Stand::Take(kept) => kept,

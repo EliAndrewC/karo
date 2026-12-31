@@ -23,5 +23,10 @@
       "kind": "tool",
       "what": "the builders' reports that name a task filed for what they left, against those naming one not filed, counted by the search in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs::a_brief_records_its_builder_reuse_and_at_warm_tells_the_session", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs::a_measurement_s_block_names_where_its_decision_entry_goes", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/repair_words.rs::a_fix_up_fixes_lint_first_and_says_why_of_the_rest", "why": "what else a builder's brief says and logs, not where a defect is fixed"}
   ]
 }

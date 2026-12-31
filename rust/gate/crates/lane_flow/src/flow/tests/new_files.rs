@@ -150,6 +150,11 @@ fn a_changed_spec_plan_and_task_each_reach_develop_as_they_are_filed() {
         "{said:?}"
     );
     handed(&w.hand_in());
+    // the plan it changes is one no review was held of
+    std::fs::remove_file(karo_records::features::review_record::path(
+        &w.root.join(SPEC),
+    ))
+    .unwrap();
     for path in [format!("{SPEC}/spec.md"), format!("{SPEC}/plan.md"), own] {
         let show = |rev: &str| git(&w.root, &["show", &format!("{rev}:{path}")]);
         let now = format!("{}\n\nmore words", show(STAGING));

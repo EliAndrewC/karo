@@ -1,5 +1,8 @@
 A batch review's finding on an edge case becomes a task and does not hold up the batch
 
+RETIRED 2026-12-31: the review of a whole batch was taken out (F534.T02), so nothing files such a finding today. What a builder finds in the work
+at hand is `DEFECTS_FIXED_WHERE_FOUND`'s. The rules as they stood until then:
+
 - `edge_carried`: when a batch's own tier review is recorded, each finding classed `edge` is filed as a task tied to its commit, under its
   change's feature, and deferred to that task. It holds nothing and draws no fix-up. A trivial one is folded into the next fix-up's
   list.

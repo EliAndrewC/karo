@@ -5,7 +5,7 @@
 use karo_records::features::archive::plan_parts::{self, END, MARK};
 
 use super::super::super::tests::has;
-use super::{at_builder, carried_by_every_rule as carried, commit, git, layout};
+use super::{carried_by_every_rule as carried, commit, git, layout};
 use crate::held::{repo, QUICK};
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
@@ -42,7 +42,6 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
         ],
     );
     layout(&root);
-    at_builder(&root);
     let mut trees = Vec::new();
     for (name, files) in [
         // the first tree moved T2 alone, and keeps T3 after the list's end

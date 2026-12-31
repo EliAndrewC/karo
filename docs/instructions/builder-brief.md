@@ -49,7 +49,7 @@ purpose (`agent-prefix-hooks` refuses a prompt repeating that much of an earlier
 THE KINDS (`builder/<kind>.md` but for `measurement`, each with its why): `fix`, `measurement`, `build-half`, `closing-half`, and a fifth never
 chosen by hand, `fixup` (461 T155), briefed only by the command the lane's `owed` line and `make builder-next` print
 (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Why builders stop where they do, the claims-round split and its guard
-(451 T237) and the review tier (461 T171) are `builder/common.md`'s; past the 300k cap a builder's wrap-up band lets it write
+(451 T237) are `builder/common.md`'s; past the 300k cap a builder's wrap-up band lets it write
 the handoff file its brief names, so a brief names its handoff file by its full path.
 
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->

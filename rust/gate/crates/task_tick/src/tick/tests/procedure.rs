@@ -13,10 +13,10 @@ use crate::tests::{env_of, held_repo, root_of};
 const OWED: &str =
     "T06 runs procedure conv, which replaces the plan review: its close-out is unrecorded";
 
-// At review-tier `develop-to-main` and `builder` alike the tick of an unrecorded procedure task names its close-out; a hand-in's ask puts
+// The tick of an unrecorded procedure task names its close-out; a hand-in's ask puts
 // it off; the record lets it through.
 #[test]
-fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
+fn a_procedure_task_s_tick_asks_its_close_out() {
     let dir = held_repo("procedure-tick");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
@@ -33,24 +33,18 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
             .remove(0)
             .refusal
     };
-    for tier in ["develop-to-main", "builder"] {
-        crate::tests::at_tier(&root, tier);
-        let got = asked(Section::Owed);
-        let owed = got.contains(OWED) && got.contains("make procedure-close F=9001 T=T06");
-        assert!(owed, "{tier}: {got}");
-        assert!(!asked(Section::Closing).contains("procedure"), "{tier}");
-        assert!(!asked(Section::HandIn).contains("procedure"), "{tier}");
-    }
+    let got = asked(Section::Owed);
+    let owed = got.contains(OWED) && got.contains("make procedure-close F=9001 T=T06");
+    assert!(owed, "{got}");
+    assert!(!asked(Section::Closing).contains("procedure"));
+    assert!(!asked(Section::HandIn).contains("procedure"));
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
     karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         row.to_string(),
     );
-    for tier in ["develop-to-main", "builder"] {
-        crate::tests::at_tier(&root, tier);
-        let got = asked(Section::Owed);
-        assert!(!got.contains("procedure"), "{tier}: {got}");
-    }
+    let got = asked(Section::Owed);
+    assert!(!got.contains("procedure"), "{got}");
 }
 
 // PLAN_REVIEW_OK opens a procedure task's `procedure-close-owed` at the tick as it opens any row the gate holds: a bare token is refused
@@ -74,7 +68,6 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
             .remove(0)
             .refusal
     };
-    crate::tests::at_tier(&root, "builder");
     assert!(asked("x").contains("needs a REASON"));
     let got = asked("the close-out ran by hand already");
     assert!(got.is_empty(), "{got}");
@@ -126,7 +119,6 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
         .map(|c| c.refusal)
         .collect::<Vec<_>>()
     };
-    crate::tests::at_tier(&root, "builder");
     let held = asked(Section::Owed);
     let host_said = held
         .iter()
@@ -170,7 +162,6 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
         &format!(".git/{}", karo_text::names::POOL_LOG),
         &(done.join("\n") + "\n"),
     );
-    crate::tests::at_tier(&root, "builder");
     let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let held = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(held.code, 2, "{}", held.stdout);
@@ -230,7 +221,6 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
         &root.join("specs/open/features/9001-x"),
         rows.to_string(),
     );
-    crate::tests::at_tier(&root, "builder");
     let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -245,7 +235,7 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
 // whose closing half answers, held for them.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
 #[test]
-fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
+fn a_task_s_unanswered_questions_hold_its_tick() {
     let dir = held_repo("questions-tick");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
@@ -260,12 +250,9 @@ fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
             .refusal
     };
     let held = "T06's questions are not all answered - Lane: 1 names nothing that can be looked up";
-    for tier in ["develop-to-main", "builder"] {
-        crate::tests::at_tier(&root, tier);
-        for section in [Section::Owed, Section::HandIn] {
-            let got = asked(section);
-            assert!(got.contains(held), "{tier}: {got}");
-        }
-        assert!(!asked(Section::Closing).contains("questions"), "{tier}");
+    for section in [Section::Owed, Section::HandIn] {
+        let got = asked(section);
+        assert!(got.contains(held), "{got}");
     }
+    assert!(!asked(Section::Closing).contains("questions"));
 }

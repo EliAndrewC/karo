@@ -21,7 +21,7 @@ fn handed_as(tag: &str, text: &str) -> (World, String) {
     git(&w.root, &["update-ref", STAGING, &at]);
     git(&w.tree, &["checkout", "-q", "--detach", &at]);
     put(&w.tree, WORK, "the trial's work\n");
-    let said = hand_in_as(&w, MSG);
+    let said = super::standalone::hand_in_reviewed(&w, MSG);
     handed(&said);
     (w, said.stdout)
 }

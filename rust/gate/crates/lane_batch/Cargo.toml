@@ -14,7 +14,6 @@ karo_gate_core = { path = "../core" }
 karo_gate_lane_base = { path = "../lane_base" }
 karo_gate_lane_dispatch = { path = "../lane_dispatch" }
 karo_gate_lane_tier = { path = "../lane_tier" }
-karo_gate_reviews = { path = "../reviews" }
 karo_gate_tree = { path = "../tree" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }

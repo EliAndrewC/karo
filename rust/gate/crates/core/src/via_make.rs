@@ -251,8 +251,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane restart-override", "restart-override"),
     ("lane setting-filed", "tiers"),
     ("lane tiers set", "tiers"),
-    ("lane review record", "tier-review"),
-    ("lane review fixed", "tier-review"),
     ("lane desk", "desk"),
     ("lane quiet-job", "quiet-job"),
     ("lane spec-cycle", "spec-cycle"),

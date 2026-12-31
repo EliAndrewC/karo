@@ -33,17 +33,13 @@ fn on(root: &Path, files: &[(&str, &str)]) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-// A repository at review-tier `builder` whose feature 451 has a FAITHFUL spec, an open task and no plan review; its commit.
+// A repository whose feature 451 has a FAITHFUL spec, an open task and no plan review; its commit.
 fn world(tag: &str) -> (TempDir, String) {
     let root = repo(tag);
     tasks(&root, DIR, &["T8 eight", "T9 nine"]);
     let at = on(
         &root,
         &[
-            (
-                ".settings/switches.toml",
-                "[review-tier]\nstate = \"builder\"\n",
-            ),
             (
                 ".settings/project/checks.toml",
                 "spec-rows = \"sh rows.sh\"\n",

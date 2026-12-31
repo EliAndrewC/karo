@@ -453,7 +453,7 @@ pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String
 }
 
 // [`refusal`] of `task`, built inside `host`'s section where one is given: the host's blocks that name it answer for it. Without
-// `part_a`, where no section is owed (past review-tier `builder`, or a procedure in the plan review's place), only what a trigger owes is
+// `part_a`, where no section is owed (a procedure in the plan review's place), only what a trigger owes is
 // asked.
 // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered

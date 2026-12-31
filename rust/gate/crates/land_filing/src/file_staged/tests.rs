@@ -57,6 +57,8 @@ impl World {
         // its open task a file of its own
         put(&root, TASKS_MD, &list(""));
         with_task(&root, "T9");
+        // and its plan reviewed, as each builder's review leaves it before the tick
+        karo_gate_core::ci::fixtures::plan_clear(&root, HOME, &["T9"]);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
         git(&root, &["checkout", "-q", "--detach"]);
@@ -761,7 +763,7 @@ mod uncommitted;
 mod verified;
 mod withdrawn;
 
-// The commits an agent made alone on the clone's HEAD, as the tier-cycle's carried task lines and its ledger row are, filed by
+// The commits an agent made alone on the clone's HEAD, as its ledger row is, filed by
 // `COMMITTED=1` with nothing committed: the session's own uncommitted edit of a task stays in the tree, named; refused beside a MSG or
 // FILES; nothing new is nothing to file.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.

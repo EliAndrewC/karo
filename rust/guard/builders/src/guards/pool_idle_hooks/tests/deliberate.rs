@@ -3,7 +3,7 @@
 
 use serde_json::json;
 
-use super::{owed_world, put, stalled_world, stop};
+use super::{put, stalled_world, stop};
 use crate::guards::pool_idle_hooks::GUARD;
 use karo_hooks::protocol::{run, Event};
 use karo_lane::lane_hold::{self, Hold};
@@ -67,23 +67,6 @@ fn a_held_lane_holds_no_stop_over_a_stall_and_a_pause_alone_still_does() {
     assert!(paused.contains("\"decision\":\"block\""), "{paused}");
     assert!(paused.contains("watchdog"), "{paused}");
     karo_lane::pool_hold::resume(&common).unwrap();
-    karo_text::env::unset("POOL_IDLE_PROC");
-    karo_text::env::unset("POOL_IDLE_ROOT");
-}
-
-// A hold stops landings, not a tier review: the owed dispatch still holds the Stop under it, the hold's reminder not yet due.
-// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
-#[test]
-fn a_held_lane_still_holds_the_stop_over_an_owed_dispatch() {
-    karo_os::log::quiet();
-    let (_dir, clone, proc) = owed_world("deliberate-owed", "/c/.git/karo-lane/reviews/464-1.md");
-    lane_hold::write(&clone.join(".git"), &hold(&now())).unwrap();
-    karo_text::env::set("POOL_IDLE_ROOT", &clone);
-    karo_text::env::set("POOL_IDLE_PROC", &proc);
-    let out = ask("done");
-    assert!(out.contains("\"decision\":\"block\""), "{out}");
-    assert!(out.contains("its tier review is owed"), "{out}");
-    assert!(!out.contains("a deliberate stop"), "{out}");
     karo_text::env::unset("POOL_IDLE_PROC");
     karo_text::env::unset("POOL_IDLE_ROOT");
 }

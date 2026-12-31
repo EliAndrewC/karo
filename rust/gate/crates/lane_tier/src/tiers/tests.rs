@@ -35,30 +35,28 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert_eq!(shown.code, 0);
     assert!(shown
         .stdout
-        .contains("  review-tier        develop-to-main        (default)\n"));
+        .contains("  lane-dispatch      session                (default)\n"));
     let set = super::set(
         &common,
         &coordinator,
-        "review-tier=builder",
+        "lane-dispatch=runner",
         " phase 1 again ",
         NOW,
     );
     assert_eq!((set.code, set.stderr.as_str()), (0, ""));
     assert!(set.stdout.starts_with(
-        "tiers: review-tier develop-to-main -> builder\ntiers (the coordinator's tree's .settings/switches.toml;"
+        "tiers: lane-dispatch session -> runner\ntiers (the coordinator's tree's .settings/switches.toml;"
     ));
-    assert!(set.stdout.contains("  review-tier        builder                since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
-    assert!(karo_lane_facts::knobs::review_tier(&common)
-        .unwrap()
-        .at_builder());
+    assert!(set.stdout.contains("  lane-dispatch      runner                 since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
+    assert!(karo_lane::tiers::runner_dispatches(&common));
     let line = log::read(&common).to_vec().pop().unwrap();
-    let want = json!({"utc": NOW, "event": "knob", "knob": "review-tier", "from": "develop-to-main", "to": "builder", "why": "phase 1 again", "who": "Tester"});
+    let want = json!({"utc": NOW, "event": "knob", "knob": "lane-dispatch", "from": "session", "to": "runner", "why": "phase 1 again", "who": "Tester"});
     assert_eq!(line, want);
     let batched = super::set(
         &common,
         &coordinator,
-        "review-tier=staged-to-develop",
-        "the three branches",
+        "lane-dispatch=session",
+        "the session again",
         NOW,
     );
     assert_eq!(batched.code, 0);
@@ -66,7 +64,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert!(
         batched
             .stdout
-            .starts_with("tiers: review-tier builder -> staged-to-develop\ntiers ("),
+            .starts_with("tiers: lane-dispatch runner -> session\ntiers ("),
         "{}",
         batched.stdout
     );
@@ -77,7 +75,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert!(coordinator.join(".settings/switches.toml").is_file());
     assert!(!dir.path().join(".settings/switches.toml").exists());
     let shown = super::show(&common).stdout;
-    let row = "  review-tier        staged-to-develop ";
+    let row = "  lane-dispatch      session           ";
     assert!(shown.contains(row), "{shown}");
 }
 
@@ -107,7 +105,7 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     // a pool tree and the main checkout alike are told the coordinator's tree
     for elsewhere in [tree.as_path(), dir.path()] {
         nothing(
-            &super::set(&common, elsewhere, "review-tier=builder", "w", NOW),
+            &super::set(&common, elsewhere, "lane-dispatch=runner", "w", NOW),
             &format!(
                 "and this tree is {} - run it in {}",
                 elsewhere.display(),
@@ -116,19 +114,19 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
         );
     }
     nothing(
-        &super::set(&common, &coordinator, "review-tier", "w", NOW),
-        "SET=review-tier names no value - make tiers SET=<knob>=<value>",
+        &super::set(&common, &coordinator, "lane-dispatch", "w", NOW),
+        "SET=lane-dispatch names no value - make tiers SET=<knob>=<value>",
     );
     nothing(
-        &super::set(&common, &coordinator, "review-tier=soon", "w", NOW),
-        "review-tier takes builder, staged-to-develop, develop-to-main, not \"soon\"",
+        &super::set(&common, &coordinator, "lane-dispatch=soon", "w", NOW),
+        "lane-dispatch takes session, runner, not \"soon\"",
     );
     nothing(
         &super::set(&common, &coordinator, "base=builder", "w", NOW),
         "no knob \"base\": the knobs are check-tier-checks",
     );
     nothing(
-        &super::set(&common, &coordinator, "review-tier=builder", "", NOW),
+        &super::set(&common, &coordinator, "lane-dispatch=runner", "", NOW),
         "a reason is required (REASON=...)",
     );
     nothing(
@@ -243,71 +241,6 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
         assert_eq!(reaching.is_none(), left, "{target} {cover}: {calls}");
         assert!(told.is_none() || at("rust cover") > told, "{calls}");
     }
-}
-
-// `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past `origin/main` holds a commit, no merge, whose
-// message carries a `Decisions:` list - a hand-in past the builder's tier, owed its review at the develop-to-main batch - whatever
-// paths it touches; a filing (no list) holds nothing, and once main holds develop's commits the switch is taken.
-#[test]
-fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_commits() {
-    let dir = repo("lane-tiers-staged");
-    let common = dir.path().join(".git");
-    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
-    git(dir.path(), &["config", "user.name", "Tester"]);
-    let head = git(dir.path(), &["rev-parse", "HEAD"]);
-    git(
-        dir.path(),
-        &["update-ref", "refs/remotes/origin/main", head.trim()],
-    );
-    let side = dir.path().join(".worktrees/side");
-    git(
-        dir.path(),
-        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
-    );
-    let commit = |file: &str, message: &str| {
-        let path = side.join(file);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, "x\n").unwrap();
-        git(&side, &["add", "-A"]);
-        git(&side, &["commit", "-qm", message]);
-        let sha = git(&side, &["rev-parse", "HEAD"]).trim().to_owned();
-        git(dir.path(), &["update-ref", "refs/heads/develop", &sha]);
-        sha
-    };
-    // a filing and a builder-tier hand-in: no Decisions list, nothing owed
-    commit("specs/open/features/1-x/tasks.md", "file-staged: T9 filed");
-    commit("src/a.rs", "1 T01: built");
-    let set = |pair: &str| super::set(&common, &coordinator, pair, "the trial", NOW);
-    let said = set("review-tier=staged-to-develop");
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    assert_eq!(set("review-tier=develop-to-main").code, 0);
-    // a hand-in past the builder's tier touching specs/ alone still holds the switch
-    let listed = commit(
-        "specs/open/features/1-x/plan.md",
-        "1 T02: a plan line\n\nDecisions: none",
-    );
-    let said = set("review-tier=staged-to-develop");
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    assert!(
-        said.stderr
-            .contains("develop holds 1 commit(s) not on origin/main"),
-        "{}",
-        said.stderr
-    );
-    assert!(said.stderr.contains(&listed[..7]), "{}", said.stderr);
-    // main holds develop's commits: taken
-    git(
-        dir.path(),
-        &["update-ref", "refs/remotes/origin/main", &listed],
-    );
-    let said = set("review-tier=staged-to-develop");
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    // already at the tier: no backlog is asked again
-    commit("src/b.rs", "1 T03: more\n\nDecisions: none");
-    assert_eq!(
-        super::unreviewed_at_switch(&common, "review-tier", "staged-to-develop"),
-        None
-    );
 }
 
 // `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way. A refused

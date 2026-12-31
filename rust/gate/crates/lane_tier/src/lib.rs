@@ -9,7 +9,7 @@ pub mod snapshot;
 pub mod tiers;
 
 use karo_gate_lane_base::{ask, attribute, drive, git, log, place, repairs, tier};
-use karo_gate_lane_dispatch::{dispatch, review};
+use karo_gate_lane_dispatch::dispatch;
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]

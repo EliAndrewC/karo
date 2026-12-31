@@ -1,11 +1,10 @@
 // A TRIVIAL FINDING IS NO TASK OF ITS OWN. A lint, a wording, a doc line or a test nit is a one-line change, and as a task it would
-// cost a brief, a builder, a hand-in and a lane batch. [`class`] reads a title as trivial by its words, and both ways of filing ask
-// it. `make task-add` refuses such a title, nothing written ([`refusal`]): it is to be fixed in the filer's own commit, and the
-// escape is `TRIVIAL_TASK_OK="<why it cannot be done in place>"`. The tier review's carry (the lane's `review::carry`) folds such a
-// finding into the next fix-up's list and files no task for it (`tier_review::fold`).
+// cost a brief, a builder, a hand-in and a lane batch. [`class`] reads a title as trivial by its words, and
+// `make task-add` refuses such a title, nothing written ([`refusal`]): it is to be fixed in the filer's own commit, and the
+// escape is `TRIVIAL_TASK_OK="<why it cannot be done in place>"`.
 //
 // WHY THE TITLE'S HEAD ONLY ([`HEAD`] characters, its leading `[tag]`s dropped): a real defect may name a lint in passing further
-// on, while a trivial one opens with it, and the carry's titles state their class within the head (`finding f172 (prose, ...`).
+// on, while a trivial one opens with it.
 // Some trivial titles hold none of the words [`class`] looks for. No word decides them, so they are filed unless their filer judges
 // otherwise.
 //

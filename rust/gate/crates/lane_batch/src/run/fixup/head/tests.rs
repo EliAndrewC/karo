@@ -45,14 +45,14 @@ fn a_held_head_start_is_the_batch_s_turn_while_its_gate_runs_and_none_where_its_
     let l = lane(t.path());
     assert_eq!(held(&l, &batch()), Ok(false));
     let r = entry(t.path(), &["x lint"]);
-    let at = "/a/lane-9.beside-1.log";
+    let at = "/a/lane-9-1.log";
     let early = json!({"batch": "lane-9", "repair": r, "early": true, "attempt": at});
     l.append(super::super::KIND, &early).unwrap();
     let kept = json!({"batch": "lane-9", "repair": r, "held": true, "units": ["x lint"], "commit": "c1", "base": "b0"});
     l.append(EVENT, &kept).unwrap();
     assert_eq!(held(&l, &batch()), Ok(true));
     let end = json!({"batch": "lane-9", "attempt": at});
-    l.append("beside", &end).unwrap();
+    l.append("run", &end).unwrap();
     assert_eq!(held(&l, &batch()), Ok(false));
     assert_eq!(lines(t.path(), EVENT).len(), 1);
 }

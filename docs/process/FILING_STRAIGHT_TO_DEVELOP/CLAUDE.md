@@ -16,7 +16,7 @@ It covers every filing `make file-staged` puts on `staging`.
   has it of `specs/`.
 - `records_start_no_batch`: where `staging` is ahead of `develop` by files under `specs/`, records and `refs.json` alone, or by merges that
   change nothing, `develop` is moved onto it with no batch and no check. A batch is made all the same where a hand-in or a repair's commit is
-  among them, where a snapshot owes a tier review, where the last one did not reach `develop`, or where a task id is used twice or a feature closes with work owed.
+  among them, where the last one did not reach `develop`, or where a task id is used twice or a feature closes with work owed.
 - `move_laid_whole`: a feature closed or reopened, by a filing or by a hand-in, goes onto `develop` at once with its whole folder as `staging`
   has it, earlier commits of the folder included, and with each standalone task those commits filed. Each such move stands apart from the
   others and from the rest of the filing: one that waits holds nothing else back. It waits, and the reply says why, where:

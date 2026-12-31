@@ -127,16 +127,22 @@ pub(super) fn listed(known: &[&str]) -> String {
 // The recorded verdicts of the process claims, whose names of rules are not asked.
 pub(super) const VERDICTS: &str = "docs/process/claims-index.json";
 
+// The saved runs of a decision's own measurement, an agent's answers among them.
+const RUNS: &str = "measurements/results/";
+
 // The records of the looks at a decision's changes, in its directory.
 pub(super) const RECORDS: &str = "measurements/looks.jsonl";
 
 // Whether `file` is a record that quotes what was said on its day, so that no rule it names is asked: the verdicts, a decision's looks,
-// or the review ledger.
+// the saved runs of its measurement (F534.T02: an answer of 2026-12-26 names a rule taken out since), or the review ledger.
 pub(super) fn quotes(file: &str) -> bool {
-    let of_looks = |f: &str| f.split_once('/').is_some_and(|(_, f)| f == RECORDS);
+    let kept = |f: &str| {
+        f.split_once('/')
+            .is_some_and(|(_, f)| f == RECORDS || f.starts_with(RUNS))
+    };
     let ledger = file.strip_prefix(logs_dir::LEDGER);
     let own = file.strip_prefix(DIR).and_then(|f| f.strip_prefix('/'));
-    file == VERDICTS || own.is_some_and(of_looks) || ledger.is_some_and(|f| f.starts_with('/'))
+    file == VERDICTS || own.is_some_and(kept) || ledger.is_some_and(|f| f.starts_with('/'))
 }
 
 // A new-layout ident's rules: its card's names, and each reference to it in the tree (`scan`'s) against them and against its own

@@ -49,7 +49,7 @@ empty, and commits are told nothing until the hour is out.
 `push_refuses` stands where a missing row would leave the session that can still write it. That was the push while the session pushed; now
 every push is the lane's, so it is the session's own filing, `make file-staged MSG=`. Refused at a push, write the rows with
 `row_from_reply`'s command, commit and push again. Refused at a filing, run the command it names and file again: that filing commits the
-rows. The filing leaves a pass a day because a page session or a tier-cycle still at work writes its own rows at its end, and a row
+rows. The filing leaves a pass a day because a page session still at work writes its own rows at its end, and a row
 written before that would stand twice; one day is a GUESS. The command it names takes `BEFORE=`, since a write that names no
 passes is otherwise the session's own alone and an old pass's session may be gone. A filing that commits nothing (`COMMITTED=1`), a tick, the pages
 queue and a paperwork dispatch's tree are not asked: whoever runs them does not know what was done about the session's passes. The escape is for

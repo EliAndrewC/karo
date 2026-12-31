@@ -81,7 +81,6 @@ fn a_red_run_line_names_its_content() {
         let e = Ended {
             n: 1,
             halving: false,
-            took: None,
             code,
             minutes: 1.0,
             pushed,
@@ -102,13 +101,7 @@ fn a_red_run_line_names_its_content() {
 }
 
 // Attempt 1 of batch lane-1 over T01 and T02, ended at `code` and `pushed` or not, having printed `output`.
-fn ended(
-    b: &Bare,
-    code: i32,
-    pushed: bool,
-    output: &str,
-    took: Option<u64>,
-) -> Result<Attempt, String> {
+fn ended(b: &Bare, code: i32, pushed: bool, output: &str) -> Result<Attempt, String> {
     let set = changes(&["f/T01.txt", "f/T02.txt"]);
     let reds = || {
         let red = reds(&[], output);
@@ -118,7 +111,6 @@ fn ended(
     let e = Ended {
         n: 1,
         halving: true,
-        took,
         code,
         minutes: 12.9,
         pushed,
@@ -134,11 +126,8 @@ fn ended(
 fn an_attempt_writes_its_run_line_and_a_push_line_where_its_gate_was_green() {
     let b = bare("lane-attempt-lines");
     let set = json!(["aaaaaaaaaa", "bbbbbbbbbb"]);
-    assert!(matches!(
-        ended(&b, 0, true, "", Some(3)),
-        Ok(Attempt::Pushed)
-    ));
-    let failed = ended(&b, 2, false, PUSH, None).unwrap();
+    assert!(matches!(ended(&b, 0, true, ""), Ok(Attempt::Pushed)));
+    let failed = ended(&b, 2, false, PUSH).unwrap();
     assert!(
         matches!(failed, Attempt::PushFailed { line, attempt } if line == PUSH && attempt == "/a/lane-1-1.log")
     );
@@ -147,14 +136,13 @@ fn an_attempt_writes_its_run_line_and_a_push_line_where_its_gate_was_green() {
     assert_eq!(
         lines[0],
         json!({"utc": lines[0]["utc"], "event": "run", "batch": "lane-1", "n": 1, "set": set, "code": 0, "minutes": 12.9,
-            "attempt": "/a/lane-1-1.log", "red": [], crate::lines::TOOK: 3})
+            "attempt": "/a/lane-1-1.log", "red": []})
     );
     assert_eq!((&lines[1]["set"], lines[1].get("failed")), (&set, None));
     assert_eq!(
         (&lines[3]["set"], &lines[3]["failed"]),
         (&set, &json!(true))
     );
-    assert_eq!(lines[2].get(crate::lines::TOOK), None);
 }
 
 // A killed `make` and a gate the disk floor refused: the runner stopped, the batch open, nothing ejected, one `run` line.
@@ -166,7 +154,7 @@ fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
         (1, FLOOR, "disk floor at attempt 1"),
     ] {
         let b = bare("lane-attempt-stops");
-        let err = ended(&b, code, false, output, None).err().unwrap();
+        let err = ended(&b, code, false, output).err().unwrap();
         assert!(err.contains(said), "{err}");
         assert_eq!(b.events(), ["run", "owed"]);
         let lines = b.lines();
@@ -186,7 +174,7 @@ const GONE: &str = "build folder: /c/land: the external drive went away under th
 #[test]
 fn a_gate_the_drive_went_away_under_runs_again_and_ejects_nothing() {
     let b = bare("lane-attempt-drive");
-    let came = ended(&b, 2, false, GONE, None).unwrap();
+    let came = ended(&b, 2, false, GONE).unwrap();
     assert!(matches!(came, Attempt::Waited));
     assert_eq!(b.events(), ["run", "again"]);
     let lines = b.lines();
@@ -212,7 +200,7 @@ fn a_stop_at_the_runner_s_dispatch_says_the_batch_parked_and_the_runner_on() {
             let record = json!({"run-dispatch": {"state": to, "why": "a test", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
             karo_os::testkit::knobs::write(&b.clone, &record.to_string());
         }
-        let err = ended(&b, -1, false, "", None).err().unwrap();
+        let err = ended(&b, -1, false, "").err().unwrap();
         assert!(err.contains(says) && !err.contains(never), "{err}");
         assert_eq!(b.lines()[1]["line"], err);
         // a line with no such words is said as written
@@ -226,13 +214,13 @@ const HELD: &str ="held by T09 [bugfix] a test that never ends  <- started (make
 #[test]
 fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
     let b = bare("lane-attempt-hold");
-    let came = ended(&b, 2, false, &row(HELD), None).unwrap();
+    let came = ended(&b, 2, false, &row(HELD)).unwrap();
     assert!(
         matches!(came, Attempt::Held { waiting, commands, .. } if waiting == [0] && commands == ["make land F=461 T=\"T01 T09\""])
     );
     // a closing tick that owes only the report waits on a filing
     let filing = "T01: tick: refused - this tick would close the feature, and:\n      461-x has no report.md - `make feature-report F=461 WRITE=1` writes it (FR-009)";
-    let came = ended(&b, 2, false, &row(filing), None).unwrap();
+    let came = ended(&b, 2, false, &row(filing)).unwrap();
     assert!(
         matches!(came, Attempt::Held { waiting, commands, .. } if waiting == [0] && commands == ["make feature-report F=461 WRITE=1"])
     );
@@ -243,7 +231,7 @@ fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
 #[test]
 fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with_nothing_ejected() {
     let b = bare("lane-attempt-rows");
-    let two = ended(&b, 2, false, &row("T01, T02: owe their claims round"), None).unwrap();
+    let two = ended(&b, 2, false, &row("T01, T02: owe their claims round")).unwrap();
     let rows = strings(&["T01, T02: owe their claims round"]);
     let each = [(0, rows.clone()), (1, rows)];
     assert!(matches!(two, Attempt::Refused(_, named) if named == each));
@@ -253,7 +241,7 @@ fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with
         format!("T01: owes its claims round\n  {lock}"),
     ] {
         let before = b.lines().len();
-        let err = ended(&b, 2, false, &row(&text), None).err().unwrap();
+        let err = ended(&b, 2, false, &row(&text)).err().unwrap();
         let unnamed = "first pass refused at attempt 1, a row naming no change";
         assert!(err.contains(unnamed), "{err}");
         assert!(err.contains(lock), "{err}");
@@ -276,16 +264,13 @@ fn a_ledger_refusal_after_a_green_gate_runs_again_once_then_stops_the_runner() {
     for why in [gate_lock::WHY, disk_floor::WHY] {
         b.append("again", &json!({"batch": "lane-1", "why": why}));
     }
-    assert!(matches!(
-        ended(&b, 2, false, LEDGER, None),
-        Ok(Attempt::Again)
-    ));
+    assert!(matches!(ended(&b, 2, false, LEDGER), Ok(Attempt::Again)));
     let line = b.lines().pop().unwrap();
     assert_eq!(
         (&line["event"], &line["why"], &line["line"]),
         (&json!("again"), &json!("ledger"), &json!(LEDGER))
     );
-    let err = ended(&b, 2, false, LEDGER, None).err().unwrap();
+    let err = ended(&b, 2, false, LEDGER).err().unwrap();
     let refused = "refused before the push at attempt 1";
     assert!(err.contains(refused), "{err}");
     assert!(err.contains("already run again once"), "{err}");
@@ -332,7 +317,7 @@ fn a_refusal_after_green_gates_the_lane_cannot_answer_stops_the_runner_never_eje
         ),
     ] {
         let b = bare("lane-attempt-green-stops");
-        let err = ended(&b, 2, false, text, None).err().unwrap();
+        let err = ended(&b, 2, false, text).err().unwrap();
         for said in says {
             assert!(err.contains(said), "{err}");
         }

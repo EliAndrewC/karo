@@ -179,25 +179,12 @@ fn order_answer(
         at().map(|(_, feature, _, task)| (feature, task))
             .unwrap_or_default()
     };
-    // whether the caller has a plan section and a `make decide` to do beside a check, which it has only where its tree's review tier
-    // is `builder`; the tree is the one the command's `cd` reaches, else the call's cwd
-    let beside = || {
-        let start = input
-            .get("cwd")
-            .and_then(Value::as_str)
-            .filter(|c| !c.is_empty())
-            .map_or(here, Path::new);
-        let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
-        let home = env("HOME").unwrap_or_default();
-        let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        karo_lane_facts::knobs::review_tier_at(&tree).at_builder()
-    };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
         let lane = karo_lane_facts::agent::headless_by(env);
         karo_lane_facts::context::builder_transcript(input, lane).is_some()
     };
-    match order::told(input, &root, &read, &caller, &beside, &builder)? {
+    match order::told(input, &root, &read, &caller, &builder)? {
         order::Told::Decide(text) => {
             log(
                 "noticed",

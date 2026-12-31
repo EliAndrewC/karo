@@ -89,19 +89,8 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
         landed(h(1.5), "b4", &[&c4]),
         landed(h(-1.0), "b5", &[&c3]),
     ];
-    let findings = [
-        json!({"utc": h(4.0), "event": "finding", "id": "f1", "commit": c1, "class": "edge", "dependent": true, "occurred": false}).to_string(),
-        json!({"utc": h(1.0), "event": "finding", "id": "f2", "commit": c2, "class": "prose", "dependent": false, "occurred": true}).to_string(),
-        json!({"utc": h(1.0), "event": "deferred", "id": "f1", "task": "477 T9"}).to_string(),
-        json!({"utc": h(4.0), "event": "reviewed", "batch": "b1", "changes": [c1, c2, old]}).to_string(),
-    ];
     let common = root.join(".git");
     put(&common, "karo-lane/lane.jsonl", &(lane.join("\n") + "\n"));
-    put(
-        &common,
-        "karo-lane/findings.jsonl",
-        &(findings.join("\n") + "\n"),
-    );
     let projects = scratch("pre-review-projects");
     let p = projects.path();
     builder(
@@ -162,12 +151,7 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
         "== window: 4 changes landed",
         "    builder-filed boxes, all changes:        n=4 sum=13 mean=3.25 ± 2.63 median=1.0 p90=11.0",
         "    builder-filed boxes, changes adding <=10: n=3 sum=2 mean=0.67 ± 0.67 median=0.0 p90=2.0  (over 10: ",
-        "    carried findings (deferred to a task):   n=4 sum=1 mean=0.25 ± 0.25 median=0.0 p90=1.0",
-        "(2) tier-review findings per landed change: n=4 sum=2 mean=0.50 ± 0.29 median=0.5 p90=1.0",
         "== last 3: 3 changes landed",
-        "== window reviews: 1 batch reviews over 3 distinct changes; 2 findings (0.666 a reviewed change), 1 carried as tasks",
-        "   by class: edge 1; prose 1; ",
-        "dependent 1 of 2, occurred 1 of 2",
         "(3) throughput: window 4 changes / 168.00 h = 0.02 an hour",
         "    window lane batches: 4 batches, 1 landed nothing",
         " an hour (N-1 over the span from the first to the last landing)",
@@ -184,9 +168,9 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     assert!(s.contains(&format!("{} 476 T01=11; ", &c4[..10])), "{s}");
     let rows = std::fs::read_to_string(out.join("changes-window.tsv")).unwrap();
     for want in [
-        format!("{}\t477 T1,T3\t2\t1\t1\n", &c1[..10]),
-        format!("{}\t477 T2\t0\t1\t0\n", &c2[..10]),
-        format!("{}\tnone\t0\t0\t0\n", &c3[..10]),
+        format!("{}\t477 T1,T3\t2\n", &c1[..10]),
+        format!("{}\t477 T2\t0\n", &c2[..10]),
+        format!("{}\tnone\t0\n", &c3[..10]),
     ] {
         assert!(rows.contains(&want), "{want}{rows}");
     }
@@ -208,8 +192,6 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
         "    last 3: 1 changes landed",
         "(N-1 over the span",
         "(4)(5) builders started in the window: 1 transcripts; by kind: build-half 1; ",
-        // the reviews of the sample's changes alone: `old`, reviewed and not in the sample, read from git; f1 and its carry are c1's
-        "== window reviews: 1 batch reviews over 1 distinct changes; 1 findings (1.000 a reviewed change), 0 carried as tasks",
         "    window lane batches: 4 batches, 3 landed no change of the sample",
     ] {
         assert!(from.contains(line), "{line}\n---\n{from}");
@@ -264,7 +246,7 @@ fn a_bad_ask_is_the_usage_and_a_clone_with_no_lane_log_is_said() {
     assert!(
         empty
             .stdout
-            .contains("carried findings (deferred to a task):   n=0"),
+            .contains("builder-filed boxes, all changes:        n=0"),
         "{}",
         empty.stdout
     );
@@ -387,18 +369,8 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let landed =
         json!({"utc": h(2.0), "event": "landed", "batch": "b1", "landed": [c1, c2, c3, c4]})
             .to_string();
-    let findings = [
-        json!({"utc": h(1.0), "event": "finding", "id": "f1", "commit": c2, "class": "edge"})
-            .to_string(),
-        json!({"utc": h(1.0), "event": "deferred", "id": "f1", "task": "477 T9"}).to_string(),
-    ];
     let common = root.join(".git");
     put(&common, "karo-lane/lane.jsonl", &(landed + "\n"));
-    put(
-        &common,
-        "karo-lane/findings.jsonl",
-        &(findings.join("\n") + "\n"),
-    );
     let projects = scratch("pre-review-kinds-projects");
     let said = cli(
         &words(&[
@@ -414,9 +386,9 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let s = said.stdout;
     for line in [
-        "(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed and carried a landed change, against the kind's expected rate",
+        "(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed a landed change, against the kind's expected rate",
         "    structural/tooling  n=1 mean=3.00  expected 1.50 (high, falling fast as the parts settle)",
-        "    local/tooling       n=1 mean=1.00  expected 0.10 (near zero)",
+        "    local/tooling       n=1 mean=0.00  expected 0.10 (near zero)",
         "    untagged            n=2 mean=0.00",
     ] {
         assert!(s.contains(line), "{line}\n---\n{s}");

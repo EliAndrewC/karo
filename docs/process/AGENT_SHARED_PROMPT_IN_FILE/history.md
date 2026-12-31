@@ -200,3 +200,9 @@
   but builders.
 - **Rejected**: a change to the rule: the tokens were the watchdog's old build and trials, as S2705 found.
 - **Reopens**: what reopens S2705's entry.
+
+## No agent of the runner's keeps an hour (2026-12-31, F534.T02, `cache_kept_as_needed`)
+
+- **Weighed**: the hour that `tier-cycle` kept. **The cause**: the review of a whole batch, which the words spoke of, is taken out, with that agent.
+- **Taken**: every agent the lane's runner starts keeps 5 minutes. Page sessions and the coordinator are as they were.
+- **Reopens**: an agent of the runner's that waits longer than 5 minutes between most of its calls.

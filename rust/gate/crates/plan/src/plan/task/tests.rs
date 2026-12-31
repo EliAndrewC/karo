@@ -308,7 +308,7 @@ fn nothing_ticked_stays() {
 
 #[test]
 fn a_ticked_section_moves_whatever_its_review() {
-    // past review-tier builder a builder asks no plan review, so a ticked task's section carries no CLEAR verdict; the tick is the gate,
+    // a ticked task's section may carry no CLEAR verdict (a procedure task's); the tick is the gate,
     // and the section moves with the task's line all the same
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");

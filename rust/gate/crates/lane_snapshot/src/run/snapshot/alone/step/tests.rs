@@ -2,7 +2,6 @@
 
 use super::*;
 use crate::run::bare::{phase, strings};
-use karo_gate_reviews::reviews::tier_review::Class;
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -126,19 +125,6 @@ fn the_gate_runs_under_the_feature_of_the_first_integrate_repair_the_batch_revie
     assert_eq!(named(&lines, &pool).as_deref(), Some("461"));
     assert_eq!(named(&lines, &pool[..3]), None);
     assert_eq!(named(&[], &pool), None);
-}
-
-#[test]
-fn an_attempt_s_candidate_waits_for_its_review_then_is_gated_or_ends_on_a_red() {
-    let red = State::Red(vec![("f1".to_owned(), Class::Scope)]);
-    assert_eq!(ask(false, Some(red.clone()), false), Ask::Main);
-    assert_eq!(ask(true, Some(State::Owed), false), Ask::Owe);
-    // said before, it writes no second
-    assert_eq!(ask(true, Some(State::Owed), true), Ask::Wait);
-    let units = strings(&["review f1 scope"]);
-    assert_eq!(ask(true, Some(red), true), Ask::Red(units));
-    assert_eq!(ask(true, Some(State::Green), true), Ask::Gate);
-    assert_eq!(ask(true, None, false), Ask::Gate);
 }
 
 // A red gate whose Phase lines name a crate is read in those units.

@@ -1,4 +1,4 @@
-// A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Under review-tier builder each builder's review clears its own
+// A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Each builder's review clears its own
 // section alone, so the feature's other blocks - the preamble, its summary, another task's section - stay owed while builders write in
 // parallel, and a tick that asked them would be refused though its own section is CLEAR.
 

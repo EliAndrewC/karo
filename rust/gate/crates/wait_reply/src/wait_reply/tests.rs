@@ -68,7 +68,7 @@ fn spec_fidelity_replies_by_a_line_its_verdict_word_opens() {
 }
 
 #[test]
-fn spec_amend_and_the_tier_review_reply_by_their_own_lines_and_a_streamed_message_is_joined() {
+fn spec_amend_and_a_verdict_reply_by_their_own_lines_and_a_streamed_message_is_joined() {
     assert_eq!(
         final_reply(&transcript(AMENDED), Form::SpecAmend).as_deref(),
         Some(AMENDED)

@@ -14,12 +14,8 @@ use super::{at_tip, list, with_line, World, PLAN_MD, TASKS_MD, UNSET};
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
     let w = World::new("file-staged-carried-over", UNSET);
-    put(&w.root, PLAN_MD, "# Plan\n");
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the plan"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
     put(&w.root, TASKS_MD, &with_line("T10"));
-    git(&w.root, &["commit", "-qam", "the tier-cycle's carried T10"]);
+    git(&w.root, &["commit", "-qam", "an agent's own T10"]);
     let own_commit = w.rev("HEAD");
     let tip_tasks = list("").replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
     w.hand_in(&[
@@ -48,7 +44,7 @@ fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing()
     assert_eq!(w.rev("HEAD"), own_commit);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", STAGING]),
-        "the tier-cycle's carried T10"
+        "an agent's own T10"
     );
     assert_eq!(
         std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap(),

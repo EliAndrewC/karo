@@ -19,8 +19,7 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
     std::fs::write(root.join(".git/task-starts.jsonl"), started).unwrap();
     let d = root.join("specs/open/features/9001-x");
     // every rule judged, whatever the task is numbered
-    let set =
-        "{\"review-tier\": {\"state\": \"builder\"}, \"rule-judged-one-in\": {\"state\": \"1\"}}";
+    let set = "{\"rule-judged-one-in\": {\"state\": \"1\"}}";
     karo_os::testkit::knobs::write(&root, set);
     task_files(
         &d,

@@ -120,8 +120,7 @@
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
     "rust/gate/crates/lane_batch/src/tests/unowned.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/fixup_owner.rs",
-    "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
-    "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
+    "rust/gate/crates/lane_snapshot/src/run/resumed.rs"
   ],
   "names": [
     {
@@ -191,6 +190,10 @@
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
       "name": "528 T01"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+      "name": "534 T02"
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
@@ -397,10 +400,6 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs",
-      "rule": "FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red"
     }
   ]
 }

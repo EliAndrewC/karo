@@ -1,5 +1,5 @@
 // A tool's own commit on a tree's detached HEAD, kept by ref until `staging` holds it. `make arbiter-ruled`, `make tick`, `make
-// task-add`, `make tier-review DO=fixed` and `make ledger-owed COMMIT=` each commit on the coordinator's tree, and its filing then
+// task-add` and `make ledger-owed COMMIT=` each commit on the coordinator's tree, and its filing then
 // brings the commit onto `staging`. Where that filing is refused, or comes later, the commit stands on no branch, and a hand `git
 // checkout --detach refs/heads/staging` in the tree would leave it on nothing. On 2026-12-24 two rulings went that way (526 T37).
 //

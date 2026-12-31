@@ -6,23 +6,16 @@ use serde_json::{json, Value};
 // A snapshot batch's `batch` line's `mode`.
 pub const MODE: &str = "snapshot";
 
-// The batch line's field that lists commits the batch's review reads though they are none of its hand-ins: the integrate
+// The batch line's field that lists commits the batch carries though they are none of its hand-ins: the integrate
 // repairs', and, in a batch of `develop`'s own commits alone, each that touches engine code.
 pub const REVIEW_ONLY: &str = "review_only";
-
-// The `owed` line's field that names the bundle of a review the batch waits for: the one `log::BatchState::Reviewing` is read
-// from.
-pub const FIELD: &str = karo_lane::lane_log::REVIEW_FIELD;
 
 // The `owed` line's field that names the fix-up whose check the batch waits for.
 pub const FIXUP: &str = "fixup";
 
-// The `beside` line's event: a gate run while a review or a fix-up check is still owed.
-pub const BESIDE: &str = "beside";
-
-// The `run` line's field that names the attempt whose gate beside the review this run took in place of a gate of its own: its red
-// read off that gate, or, that gate green, `make land` run on its stamp with the push checks alone.
-pub const TOOK: &str = "took";
+// The `run` line's field of a run that took a gate beside its batch's review in place of its own. None is written since 534 T02; old lines
+// are read.
+const TOOK: &str = "took";
 
 // The field of the runner's own `owed` line that says it stopped with its batch open, so that no line of its death follows.
 pub const STOPPED: &str = "stopped";

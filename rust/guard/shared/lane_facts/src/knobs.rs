@@ -26,11 +26,6 @@ use karo_text::settings_file::{entries, SWITCHES};
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
 
-// Where a task's review is asked: [`ReviewTier`].
-//
-// PROCESS: BUILDER_PRE_REVIEW.set_to_builder
-pub const REVIEW_TIER: &str = "review-tier";
-
 // Whether the session keeps a builder warm across tasks or dispatches a fresh one a task: [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
 
@@ -188,64 +183,11 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     }
 }
 
-// Where a task's review is asked ([`REVIEW_TIER`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ReviewTier {
-    // `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in.
-    Builder,
-    // `staged-to-develop`: nothing of the review is a builder's; the correctness tier asks it of each snapshot before it moves
-    // `develop` (`rust/gate/crates/lane_tier/src/snapshot/review.rs`).
-    StagedToDevelop,
-    // `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
-    DevelopToMain,
-}
-
-impl ReviewTier {
-    // Is the review the builder's own: a plan section, `make decide` and the plan review owed of each task.
-    #[must_use]
-    pub fn at_builder(self) -> bool {
-        self == Self::Builder
-    }
-
-    // The knob's word for the tier.
-    #[must_use]
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Builder => "builder",
-            Self::StagedToDevelop => "staged-to-develop",
-            Self::DevelopToMain => "develop-to-main",
-        }
-    }
-}
-
-// The review tier, for every tree of the clone.
-//
-// # Errors
-// [`value`]'s.
-pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
-    Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
-        "builder" => ReviewTier::Builder,
-        "staged-to-develop" => ReviewTier::StagedToDevelop,
-        _ => ReviewTier::DevelopToMain,
-    })
-}
-
 // The git common directory of the tree holding `path`, found from the files alone by the layout resolver's
 // [`common_dir`](karo_text::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
     karo_text::layout::common_dir(path)
-}
-
-// The review tier of the tree holding `path`, as every command and guard that asks it reads it. No git directory reads the
-// default, as a missing entry does; a record that does not read is [`ReviewTier::Builder`], the stricter reading, in which each
-// builder is asked its review.
-#[must_use]
-pub fn review_tier_at(path: &Path) -> ReviewTier {
-    match common_of(path) {
-        Some(common) => review_tier(&common).unwrap_or(ReviewTier::Builder),
-        None => ReviewTier::DevelopToMain,
-    }
 }
 
 // A builder kept warm or fresh ([`BUILDER_REUSE`]).

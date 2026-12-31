@@ -440,12 +440,8 @@ fn inside_refusal(
     if !karo_gate_plan::plan::filed::unworked(ask.dir, plan, task) {
         whys.push(format!("its own plan section has been filled in, and a section somebody filled is a decision its host's review never read - decide it on its own and drop the `Built here: {task}` line from {h}'s section, or put back its template or the text it was filed with"));
     }
-    // past the builder's review tier no section owes a verdict, since the tier's batched review reads the host's work; the tier is the one
-    // the host's brief carried. A procedure host never has a verdict: its close-out row, asked in its place by [`refusal`], stands for it
-    if !host.clear
-        && !karo_gate_plan::plan::replaces_plan_review(ask.dir, h)
-        && super::briefed::tier(ask.root, ask.dir, h).at_builder()
-    {
+    // A procedure host never has a verdict: its close-out row, asked in its place by [`refusal`], stands for it
+    if !host.clear && !karo_gate_plan::plan::replaces_plan_review(ask.dir, h) {
         whys.push(format!("{h}'s section carries no current CLEAR verdict - make decide F={number} T={h}, then its plan review"));
     }
     let line = super::text::task_line("[xX]", h);
@@ -490,13 +486,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let host = karo_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
-    // the plan gate's ask of the task, and its Approach block's, are put off where its section is owed later. They are not asked either at
-    // a review tier past the builder's, where no task owes a section and the tier's batched review stands in their place
-    // (`karo_gate_plan::plan::tier_review_owed`). The tier is the one the task's brief carried, not the one in force now
+    // the plan gate's ask of the task, and its Approach block's, are put off where its section is owed later.
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
-    let later =
-        ask.section == Section::Closing || !super::briefed::tier(root, dir, gated).at_builder();
-    // a task whose procedure replaces the plan review is held on its close-out record at every tier, asked here in place of the plan gate
+    let later = ask.section == Section::Closing;
+    // a task whose procedure replaces the plan review is held on its close-out record, asked here in place of the plan gate
     // and its Approach block, but not at a hand-in, which comes before the close-out. A task built inside such a task's section is held on
     // its host's close-out row, which stands for the CLEAR verdict a procedure task never has
     let closing = if karo_gate_plan::plan::replaces_plan_review(dir, task) {

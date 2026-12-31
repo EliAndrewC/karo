@@ -2,7 +2,7 @@
 //
 // 1. [`kind`]: a build half whose message says it completes its task, by a `Completes:` line or the words "no closing half", is
 //    handed in as a fix, its task ticked. It is not refused, because a refusal would send a fresh closing half to read again work
-//    that is already done, while the tier review reads its Decisions list as it reads a fix's. A measurement keeps its kind: its
+//    that is already done. A measurement keeps its kind: its
 //    `Completes:` line has a rule of its own.
 // 2. [`lane_line`]: any other build half is told that its code is the lane's now and that its task stays open for its closing half,
 //    with that brief's command, which the ranking offers next: no session briefs it by hand.

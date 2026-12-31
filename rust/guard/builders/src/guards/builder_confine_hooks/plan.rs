@@ -23,7 +23,7 @@
 //   opening `^#`, no context option; `'^### D20\|D20\b.*:'` is refused, since its second alternative matches any line);
 // - a `head` or `tail` of at most 5 lines or 1,000 bytes, which shows the shape of a file just changed;
 // - a plan file that holds a conflict's markers, which a builder resolving its hand-in must read and plan-section cannot print;
-// - a Read with a `limit` while the review tier is `builder` (`make tiers`): a builder then writes its own plan section with the Edit
+// - a Read with a `limit`: a builder writes its own plan section with the Edit
 //   tool, which needs a Read of the file first;
 // - a plan file named where no plan line is read: by a pattern, a sed script or an awk program (`grep -n plan.md`), a write (`sed -i`), a
 //   heredoc's body or a program's text, and git's own reads (`git diff -- plan.md`).
@@ -38,7 +38,6 @@ use serde_json::Value;
 use karo_os::plan_text::{leading_tasks, HEAD};
 
 use karo_base::state::field;
-use karo_lane_facts::knobs::review_tier_at;
 use karo_records::features::archive::plan_parts::{self, is_part};
 use karo_text::braces::spread;
 use karo_text::shape::shlex;
@@ -159,11 +158,8 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
     match tool {
         "Read" => {
             let file = field(input, "file_path");
-            // asked only of a plan file: the tier is a file read
-            let edits_next = || {
-                !input["limit"].is_null() && review_tier_at(std::path::Path::new(file)).at_builder()
-            };
-            if is_plan(file) && !edits_next() {
+            // a part read before an edit of the builder's own section
+            if is_plan(file) && input["limit"].is_null() {
                 vec![file.to_owned()]
             } else {
                 Vec::new()

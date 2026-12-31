@@ -19,8 +19,6 @@ mkdir -p "$C/.git" "$C/.claude/agents" "$C/specs/open/features/451-x" "$C/script
 printf 'agent\n' > "$C/.claude/agents/spec-fidelity.md"
 printf -- '- [ ] T84 the stop\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
 printf '{"feature": "451-x", "task": "T84"}\n' > "$C/.git/task-starts.jsonl"
-# review-tier `builder`, where the section is owed (464 T117: past it nothing is)
-mkdir -p "$C/.settings" && printf '[review-tier]\nstate = "builder"\n' > "$C/.settings/switches.toml"
 : > "$S"; : > "$OWN"
 printf '{"agentType":"general-purpose","description":"451 T84: the stop","spawnDepth":1}\n' > "${OWN%.jsonl}.meta.json"
 gate() {  # gate <exit> <text>: the stand-in gate's answer, its text kept in a file so its backticks are never run
@@ -60,12 +58,6 @@ gate 0 ""
 stop general-purpose "done"
 # Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "a decided section" || no "a decided section" "rc=$RC $OUT"
-# 464 T117: at review-tier develop-to-main a builder owes no section, so an undecided one holds nothing
-gate 1 '451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84` and dispatch the MODE 4 review it prints yourself, then fix what it finds'
-mkdir -p "$C/.settings" && printf '[review-tier]\nstate = "develop-to-main"\n' > "$C/.settings/switches.toml"
-stop general-purpose "done"
-# Asserts BUILDER_STOPS_READY_TO_LAND.builder_tier_only.
-[ -z "$OUT" ] && [ "$RC" = 0 ] && ok "past review-tier builder, no section owed" || no "past review-tier builder" "rc=$RC $OUT"
 
 echo "== an agent's own live background shell holds its stop (489 T78)"
 B="$T/tasks/bhung.output"; mkdir -p "$T/tasks"

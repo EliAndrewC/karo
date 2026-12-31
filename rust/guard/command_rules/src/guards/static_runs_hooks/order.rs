@@ -17,9 +17,6 @@
 //   refused, never covered by the decide notice.
 // - `STATIC_OK` does not stand it aside: that escape is the run count's, and a builder past its count would get a foreground run with
 //   it.
-// - A builder whose tree's review tier is past `builder` (the `beside` reader) is not refused: it writes no plan section and runs no
-//   `make decide`, so nothing runs beside its check, and a background run would only end its turn and wake the coordinating session
-//   for nothing.
 //
 // Second, a `make decide` whose caller's last code edit has no `make closing-checks` started after it is told the order, in a notice.
 // - It is a notice, not a refusal, because in about two firings of five the caller edits code again afterward: a decide in mid-build,
@@ -189,7 +186,6 @@ pub(super) fn told(
     root: &dyn Fn() -> String,
     lines: &dyn Fn() -> Vec<Value>,
     caller: &dyn Fn() -> (String, Option<String>),
-    beside: &dyn Fn() -> bool,
     builder: &dyn Fn() -> bool,
 ) -> Option<Told> {
     let tool = input.get("tool_input")?;
@@ -201,8 +197,7 @@ pub(super) fn told(
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
-    // a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
-    if let Some(ran) = closing(cmd, &targets).filter(|_| !background && (!builder() || beside())) {
+    if let Some(ran) = closing(cmd, &targets).filter(|_| !background) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
             Escape::Refused(text) => Told::NoReason(text),

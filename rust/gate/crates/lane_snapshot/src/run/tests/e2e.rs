@@ -15,5 +15,4 @@ fn of(w: &World, event: &str) -> Vec<Value> {
 mod fixup;
 mod layout;
 mod placed;
-mod review;
 mod stream;

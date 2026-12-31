@@ -110,7 +110,7 @@ The full spec and every failure mode: `docs/process/worktrees.md`.
   (`git worktree add --detach /tmp/base HEAD`, never a stash).
 - Stop-work: commit, then `make file-staged MSG=`, which files onto `staging` and never pushes to main.
 - A task's work goes in by its hand-in, `make builder-done`, which ticks its box and commits onto `staging`. PROMOTION moves
-  `staging` to `develop` once the correctness tier's checks pass; VALIDATION (the lane, its gate and review) lands `develop` on
+  `staging` to `develop` once the correctness tier's checks pass; VALIDATION (the lane and its gate) lands `develop` on
   `main`. Nobody commits to `staging`, `develop` or `main` by hand.
 
 ## What is enforced

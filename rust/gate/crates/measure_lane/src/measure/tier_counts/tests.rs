@@ -304,7 +304,6 @@ fn the_report_prints_a_column_a_setting_and_names_what_other_commands_count() {
             "| conflicts met at hand-in | 0 | 1 (464 T02) |",
             "| conflicts returned later | 2 (with 1, integrate main 1) | 1 (conflict 1) |",
             "| 1 (a conflict 1) | 0 (none by construction",
-            "make tier-findings",
         ],
     );
     // a figure not read says why, and a piece with no figure is named

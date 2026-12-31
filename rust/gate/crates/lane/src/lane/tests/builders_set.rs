@@ -36,6 +36,6 @@ fn the_tiers_verb_is_asked_of_the_clone() {
     openable(tree);
     let shown = ask(&["tiers"], tree);
     assert_eq!(shown.code, 0);
-    assert!(shown.stdout.contains("review-tier        develop-to-main"));
+    assert!(shown.stdout.contains("lane-dispatch      session"));
     assert!(unwritten(dir.path(), tree));
 }

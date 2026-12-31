@@ -759,57 +759,6 @@ fn commands(row: &str, out: &mut Vec<String>) {
     }
 }
 
-// Takes out of `reds` the plan gate's row that owes the review of batch `batch` itself; true where one was there. The attempt
-// already carries that review as its units, and left in, the row would name no change and stop the runner with the batch's fix-up
-// never asked. The caller asks it only while the batch's review is red.
-//
-// It is read by the batch id the row names ([`names_batch`]) and not by its head, which a long refusal may have cut away. A row
-// whose readable heads owe another entry too stays: the easier route, and it is then read as any row is.
-pub fn drop_own_review_row(reds: &mut Vec<Red>, batch: &str) -> bool {
-    let own = format!("lane batch {batch}");
-    let before = reds.len();
-    reds.retain(|r| match &r.kind {
-        Kind::Row(text) => {
-            let others = text
-                .split(" | ")
-                .filter(|s| entry_head(s))
-                .any(|s| !own_head(s, &own));
-            !(text.starts_with("plan-gate.sh:") && names_batch(text, batch) && !others)
-        }
-        _ => true,
-    });
-    reds.len() != before
-}
-
-// Whether a plan-gate row names batch `batch`'s open review findings by its id: by the entry's reason
-// (`batch <id> has tier review findings open`) or by the command it names (`BATCH=<id> `), whichever a cut left.
-fn names_batch(text: &str, batch: &str) -> bool {
-    text.contains(&format!("batch {batch} has tier review findings open"))
-        || text.contains(&format!("BATCH={batch} "))
-}
-
-// Whether an entry head is the batch's own `<own> (tier-review-red)`, whole or cut from the front (its `what` a suffix of `own`).
-fn own_head(segment: &str, own: &str) -> bool {
-    let what = segment
-        .split_once("plan-gate.sh: ")
-        .map_or(segment, |(_, w)| w);
-    what.strip_suffix(" (tier-review-red)")
-        .is_some_and(|w| !w.is_empty() && own.ends_with(w))
-}
-
-// Whether a plan-gate row's segment is an owed entry's head, `<what> (<rule>)`, the rule in lower-case words and hyphens as the
-// gate prints it. A reason that ends in a reference, such as `(FR-004)`, is not.
-fn entry_head(segment: &str) -> bool {
-    segment
-        .strip_suffix(')')
-        .and_then(|s| s.rsplit_once(" ("))
-        .is_some_and(|(what, rule)| {
-            !what.is_empty()
-                && !rule.is_empty()
-                && rule.chars().all(|c| c.is_ascii_lowercase() || c == '-')
-        })
-}
-
 // Whether `red` is a preflight md-size row on a file that several of `changes` hold. Its growth is theirs together, so no one
 // builder can answer it: each, handed it back, would hand in the same growth again. What clears it is the file's roll-over, which
 // is the session's, so it is read as a row naming no change. The easier route: one more rule, and no split of the growth among

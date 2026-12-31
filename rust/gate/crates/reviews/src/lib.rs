@@ -1,4 +1,4 @@
-// The review checks' shared tooling: the tier review, why a feature may not close, the GM-review queue and the commit lock.
+// The review checks' shared tooling: why a feature may not close, the GM-review queue and the commit lock.
 
 pub mod reviews;
 

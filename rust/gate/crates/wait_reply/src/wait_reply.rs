@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use karo_gate_core::Reply;
-use karo_gate_reviews::reviews::{reply, tier_review};
+use karo_gate_reviews::reviews::reply;
 
 // A call's longest wait: under the 180 s at which a subagent's foreground call is moved to the background. How far under is a guess.
 // PROCESS: GUESS
@@ -27,10 +27,13 @@ pub const WAIT: Duration = Duration::from_secs(160);
 // PROCESS: GUESS
 pub const STEP: Duration = Duration::from_secs(2);
 
+// The opening of the line that closes a reply of [`Form::Verdict`].
+pub const VERDICT: &str = "VERDICT:";
+
 // The forms of reply, each known by the line that closes it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Form {
-    // The tier review's: a line opening `VERDICT:` (`tier_review::VERDICT`).
+    // A reviewer's that closes its findings with a line opening [`VERDICT`].
     Verdict,
     // `spec-fidelity`'s and `spec-fidelity-verify`'s: a line that opens with `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`.
     SpecFidelity,
@@ -93,7 +96,7 @@ impl Form {
     fn closes(self, line: &str) -> bool {
         let bare = line.trim_start();
         match self {
-            Self::Verdict => bare.starts_with(tier_review::VERDICT),
+            Self::Verdict => bare.starts_with(VERDICT),
             Self::SpecAmend => bare.starts_with("COMMIT:") || bare.starts_with("NOT SETTLED:"),
             Self::SpecFidelity => {
                 verdict_opens(bare, &["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"])

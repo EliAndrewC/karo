@@ -14,7 +14,7 @@ use karo_text::names::STANDALONE;
 use karo_text::py_text::is_standalone;
 use serde_json::Value;
 
-// The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in the
+// The plan steps' words for the `main` repair `r`: its plan section, `make decide` and plan review, in the
 // feature the commit its reds trace to is a task of, or how to find that feature where none traces.
 pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     let id = &r.id;

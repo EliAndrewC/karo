@@ -6,7 +6,7 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | open | for |
 |---|---|
 | `sections.rs`, `sections/digests.rs` | a plan read into task sections and blocks, and their digests |
-| `decide.rs`, `verbs.rs`, `tier.rs` | `make decide` and `plan-delta`; the verbs that record; what a later review tier owes |
+| `decide.rs`, `verbs.rs` | `make decide` and `plan-delta`; the verbs that record |
 | `status.rs`, `status/held.rs` | which blocks a review still owes, and what a feature is held for |
 | `status/scope.rs` | which of them a tick or a push asks |
 | `status/kept.rs`, `status/stubs.rs` | the record read at this tree's texts; a stub's leaving, which asks no new review |

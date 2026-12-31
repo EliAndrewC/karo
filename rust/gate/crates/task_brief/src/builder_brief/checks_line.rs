@@ -8,11 +8,9 @@ use karo_queue::builder_queue::repairs::Repair;
 pub(super) const CHECK_WAIT: &str =
     " Long runs: repeat `timeout 170 make ...` till done, no turn end.";
 
-// The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, its review tier the builder's
-// where `at_builder`, the repair it mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.
+// The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, the repair it mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.
 pub(super) fn first_tier(
     (kind, light): (&str, bool),
-    at_builder: bool,
     fixing: Option<&Repair>,
     crates: &str,
 ) -> (String, &'static str) {
@@ -50,11 +48,11 @@ pub(super) fn first_tier(
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
     // PROCESS: `NO_POLLING.review_waited_by_reply`
-    // Where a plan review stands (a fix or closing half at review-tier builder), its reply is waited on by `make wait-reply
+    // Where a plan review stands (a fix or closing half), its reply is waited on by `make wait-reply
     // FORM=plan-review`, which ends as the reply lands, where a fixed sleep often outlasts it by a minute or more. It is waited on
     // once, with nothing left but the hand-in: the work goes on beside the review till then. The line is
     // short for the block's cap; common.md says it whole.
-    let reviewed = at_builder && matches!(kind, "fix" | "closing-half");
+    let reviewed = matches!(kind, "fix" | "closing-half");
     let first_wait = if reviewed {
         " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end."
     } else {

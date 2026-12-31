@@ -23,8 +23,8 @@
 // `across::KEEPS`) and a guard message. It was measured at the superseded batch's own base, and may have been mended since; folded,
 // it would send a builder after a fault that is gone. The next batch's own gate runs every crate and suite at develop's tip anyway,
 // so what is still red there is filed into this same entry, at the attempt's end or while it runs (`super::append`). A builder
-// briefed while that gate runs hears of such a red only once the gate reaches it. A tier review's finding is folded, since no later
-// gate shows it again. A first-pass row and a unit of any other form are folded too, since [`remeasured`] does not know them as a
+// briefed while that gate runs hears of such a red only once the gate reaches it. A first-pass row
+// and a unit of any other form than a gate's are folded, since [`remeasured`] does not know them as a
 // gate's measure. The `folded` line names the ones left (`left`).
 
 use serde_json::{json, Value};

@@ -43,7 +43,7 @@ impl Lines {
 pub(super) fn by_kind(out: &mut String, rows: &[Change]) {
     let _ = writeln!(
         out,
-        "(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed and carried a landed change, against the kind's expected rate"
+        "(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed a landed change, against the kind's expected rate"
     );
     let mut labels: Vec<(String, Option<(f64, &str)>)> = KINDS
         .iter()
@@ -60,7 +60,7 @@ pub(super) fn by_kind(out: &mut String, rows: &[Change]) {
             continue;
         }
         #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
-        let mean = of.iter().map(|c| c.filed + c.carried).sum::<usize>() as f64 / of.len() as f64;
+        let mean = of.iter().map(|c| c.filed).sum::<usize>() as f64 / of.len() as f64;
         let _ = write!(out, "    {label:<19} n={} mean={mean:.2}", of.len());
         if let Some((e, trend)) = expected {
             let _ = write!(out, "  expected {e:.2} ({trend})");

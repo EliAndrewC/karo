@@ -10,7 +10,9 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_os::tempdir::TempDir;
 use karo_text::builder_pool;
 
-use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD, TOOL};
+use super::{
+    reviewed, ruled, DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD, TOOL,
+};
 
 // One file or, holding none, one directory of the made start, by its path there.
 struct Piece {
@@ -84,6 +86,7 @@ fn made() -> TempDir {
     git(&root, &["config", "user.name", "t"]);
     put(&root, &format!("{SPEC}/tasks.md"), TASKS_MD);
     karo_gate_core::ci::fixtures::tasks(&root, SPEC, &TASKS);
+    ruled(&root, SPEC, &TASKS);
     put(&root, &format!("{SPEC}/plan.md"), PLAN);
     put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
     put(&root, "a.txt", "a\n");
@@ -108,6 +111,7 @@ fn made() -> TempDir {
         git(&root, &["update-ref", r, "HEAD"]);
     }
     let common = root.join(".git");
+    cleared(&root);
     let _ = karo_gate_core::ci::layout_world::coordinator_tree(&root);
     let tree: PathBuf = dir.join("t01");
     git(
@@ -130,4 +134,12 @@ fn made() -> TempDir {
     });
     builder_pool::write(&common, &trees).unwrap();
     dir
+}
+
+// The feature's tasks reviewed CLEAR, as each builder's own review leaves it before the hand-in.
+fn cleared(root: &Path) {
+    let clear = serde_json::json!({"verdict": "CLEAR", "reviewed": "2026-12-13"});
+    let mut record = reviewed(PLAN, "CLEAR");
+    record["tasks"] = serde_json::json!({"T01": clear, "T02": clear});
+    karo_records::features::testkit::review(&root.join(SPEC), record.to_string());
 }

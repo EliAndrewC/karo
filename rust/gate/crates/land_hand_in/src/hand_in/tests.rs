@@ -107,10 +107,15 @@ pub(super) fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
 // The directory of the feature these worlds' tasks are of.
 pub(super) const HOME: &str = "specs/open/features/9001-x";
 
-// [`commit`] of the open tasks `open` of [`HOME`], each a file of its own, with `files` beside them.
+// [`commit`] of the open tasks `open` of [`HOME`], each a file of its own, with `files` beside them, their plan reviewed CLEAR.
 pub(super) fn filed(tree: &Path, subject: &str, open: &[&str], files: &[(&str, &str)]) {
     karo_gate_core::ci::fixtures::tasks(tree, HOME, open);
-    commit(tree, subject, files);
+    for (rel, text) in files {
+        put(tree, rel, text);
+    }
+    let ids: Vec<&str> = open.iter().filter_map(|t| t.split(' ').next()).collect();
+    karo_gate_core::ci::fixtures::plan_clear(tree, HOME, &ids);
+    commit(tree, subject, &[]);
 }
 
 // The tree brought to the clone's HEAD, as a handout brings it.

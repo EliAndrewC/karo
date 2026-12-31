@@ -520,7 +520,7 @@ fn the_handout_reads_the_clone_s_record_and_refuses_one_that_does_not_parse() {
     // no record, and outside a repository: the defaults, and nothing refused
     assert_eq!(super::knobs(&common), "");
     assert_eq!(super::knobs(""), "");
-    record("{\"review-tier\": {\"state\": \"builder\"}}");
+    record("{\"lane-dispatch\": {\"state\": \"session\"}}");
     assert_eq!(super::knobs(&common), "");
     record("{");
     let given = super::knobs(&common);

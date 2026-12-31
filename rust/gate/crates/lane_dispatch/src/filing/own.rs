@@ -1,8 +1,6 @@
-// THE CARRY'S FILINGS COMMITTED ALONE. The fix-up check's carry (`make tier-review DO=fixed`, run by the headless `tier-cycle` in the
-// coordinator's tree) files its tasks there, each a file of its own; left uncommitted, they would wait for the session to file them by
-// hand. So the carry commits what it wrote, and only that, onto the tree's HEAD, and the `tier-cycle`'s `make
-// file-staged COMMITTED=1` then files that HEAD onto `staging` (or the session's next filing does, where the session ran the record
-// itself).
+// A COMMAND'S FILINGS COMMITTED ALONE. `make task-add` and a setting's command write records in the coordinator's tree; left uncommitted,
+// they would wait for the session to file them by hand. So the command commits what it wrote, and only that, onto the tree's HEAD, and
+// [`super::at_once`] or the session's next filing puts that HEAD onto `staging`.
 //
 // WHAT IT WROTE, NOT THE FILE AS IT STANDS: each filing names every file it made or changed with its text before and after
 // (`task_add::cli_wrote_by`, [`Wrote::moved`]): a new task's own file, which has no text before, or an open task's with a note put in
@@ -21,7 +19,7 @@ use std::process::Command;
 // The changes made to one file, in the order made: each one's text before and after it, None where no file.
 type Changes = Vec<(Option<String>, Option<String>)>;
 
-// What the carry's filings wrote: each file's path from the tree's top, once, with its changes; and why a filing's file could not be
+// What a command's filings wrote: each file's path from the tree's top, once, with its changes; and why a filing's file could not be
 // placed under the tree's top, which [`commit`] refuses.
 #[derive(Default)]
 pub(super) struct Wrote {
@@ -138,7 +136,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let lock = karo_gate_reviews::reviews::clone_lock::held(
         &top,
-        "make tier-review's carry",
+        "a command's own filings",
         karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let head = git(&top, &["rev-parse", "--verify", "HEAD"], "", None)?
@@ -238,7 +236,7 @@ fn on_head(
     let swap = [
         "update-ref",
         "-m",
-        "tier review: the carry's own filings (468 T117)",
+        "a command's own filings (468 T117)",
         "HEAD",
         made.trim(),
         head,

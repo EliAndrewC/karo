@@ -3,7 +3,7 @@
 use super::*;
 
 // A write by hand filtered to one cycle's passes - by the prompt's head (`--subject`, `make ledger-owed SUBJECT=`) or by agent ids
-// (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle or tier-cycle
+// (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle
 // agent can write its own rows beside the session's.
 #[test]
 fn a_filtered_write_takes_only_the_passes_it_names() {

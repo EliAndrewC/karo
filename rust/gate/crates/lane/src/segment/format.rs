@@ -80,7 +80,7 @@ impl Kind {
 //   state, where one is named;
 // - `validating`, `validating_run`, `validating_since`, `validating_minutes` the open batch's likewise; `validating_state` the
 //   word of its gate (`gate`, `rechecking`) or its end stage (`pushing`, `splitting`, `ejecting`), empty where neither runs;
-//   `validating_also` the steps that run beside it (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued;
+//   `validating_also` the steps that run beside it (`fix-up`); `validation_queued` the hand-ins queued;
 //   `validation_off` the flag of the switch being off, `validation_held` that of `make lane-hold` and `validation_held_since` its
 //   day and time; `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict that validation waits
 //   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;

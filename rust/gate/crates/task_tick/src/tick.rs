@@ -19,7 +19,6 @@
 //   no command form disappears unannounced.
 // - `--archive <feature>` moves the feature's ticked tasks to tasks-done.md, one part of the tick's last step.
 
-pub mod briefed;
 mod carried;
 mod late;
 pub mod leaving;

@@ -5,12 +5,12 @@
 //    lie between `origin/main` and D, in chain order (`git rev-list --topo-order --reverse origin/main..D`). Left out are those
 //    `origin/main` holds already, those the lane's log reads as ejected, each of which has a repair of its own, and those a later
 //    hand-in of their task superseded (its commit is in the snapshot too, and ticks the task). This is read once: a hand-in that
-//    reaches `develop` while the batch is open is in the next snapshot, so that nothing joins a batch after its review and its gate
-//    have begun. A resume runs the snapshot the batch froze ([`again`]), however far `develop` has moved since: formed anew, it
-//    would void the review and the fix-up the batch waited for. An old snapshot does no harm, because a change main holds by then
+//    reaches `develop` while the batch is open is in the next snapshot, so that nothing joins a batch after its gate
+//    has begun. A resume runs the snapshot the batch froze ([`again`]), however far `develop` has moved since: formed anew, it
+//    would void the fix-up the batch waited for. An old snapshot does no harm, because a change main holds by then
 //    is passed over, and an ejection holds its change out of the candidate and reverts nothing that `develop` holds. The `batch`
 //    line's `review_only` lists the commits of integrate repairs in the same span ([`review_only`]), such as a merge of main or a
-//    revert made by hand. The batch lands them with its changes though no hand-in names them; the tier review reads them, and they
+//    revert made by hand. The batch lands them with its changes though no hand-in names them, and they
 //    tick nothing. The candidate is the lane's tree with D and `origin/main` in it: D itself where it holds main (the usual case,
 //    `staging` having taken main before D was frozen), else a merge of the two. It is kept at `refs/karo/batch/<id>`
 //    ([`super::BATCH_REF`]) while the batch is open and deleted when it ends.
@@ -39,16 +39,12 @@
 //   nothing and stays in the chain.
 //
 // A `develop` ahead of main with no hand-in still reaches main, or the runner would go idle with main left behind. One that holds
-// only filings (`make file-staged` commits, takings of main, session entries) is fast-forwarded with no gate and no review
-// ([`filings`]). One that holds engine code or an integrate repair is a batch of its own, reviewed and gated ([`alone`]).
+// only filings (`make file-staged` commits, takings of main, session entries) is fast-forwarded with no gate
+// ([`filings`]). One that holds engine code or an integrate repair is a batch of its own, gated ([`alone`]).
 //
 // Hand-ins off `staging` come first: one whose `done` line names a base other than `staged`, or none, is landed by an `origin`
 // batch, which the step forms before any snapshot ([`at_origin`]). An older build half's (`start`, kept off
 // `staging`) is landed by neither, as its closing half's hand-in supersedes it.
-//
-// A fix-up already spent whose own commit the review finds at fault ([`spent`]) ends the batch, nothing landed or ejected: the
-// fix-up is carried onto `staging`, the findings are filed as one integrate repair, `why` `spent`, and no snapshot batch forms
-// until that repair's commit is on `develop`.
 //
 // A red ([`red`]) that lies only in what one pass can fix waits for one fix-up builder on the candidate's ref. Any other placed
 // red, a first-pass row that names a change, and the change that a bisection by prefix finds are ejected: held out of the
@@ -77,10 +73,9 @@ pub use out::{hold_out, HeldOut};
 mod pending;
 mod recheck;
 pub(crate) mod red;
-pub(crate) mod review;
+mod repair_waits;
 mod rounds;
 mod rows_again;
-pub(crate) mod spent;
 mod stalled;
 use crate::lines::{MODE, REVIEW_ONLY};
 use crate::log::{self, Batch, HandIn};
@@ -209,7 +204,7 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 // - A batch frozen at `d` was ended by a red that `staging`'s tip no longer has ([`recheck::waits`]): `develop` will move on to the
 //   fix.
 // - A batch frozen at `d` was ended by a first-pass row on files no change holds (`unowned`): `develop` will move on to its answer.
-// - The repair of a spent fix-up's findings, or of a red that named no unit, is not yet on `develop` ([`spent::waits`]).
+// - The repair of a red that named no unit is not yet on `develop` ([`repair_waits::waits`]).
 // - A repair over `origin/main`'s tip stands ([`main_waits`]).
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     let at = short(d);
@@ -225,13 +220,8 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     if super::unowned::waits(lane, d) {
         return Some(format!("a first-pass row on files no change holds ended the batch frozen at develop {at}: develop moves on to its answer (468 T11)"));
     }
-    if spent::waits(l.common, &l.coordinator_tree(), (lane, spent::EVENT), d) {
-        return Some(format!(
-            "a spent fix-up's findings' repair is not yet on develop {at} (468 T157)"
-        ));
-    }
     // the one repair of a red on the whole candidate that named no unit
-    if spent::waits(l.common, &l.coordinator_tree(), (lane, red::WHOLE), d) {
+    if repair_waits::waits(l.common, &l.coordinator_tree(), (lane, red::WHOLE), d) {
         return Some(format!("the repair of a red that named no unit is not yet on develop {at}: its batch was not bisected (499 T34)"));
     }
     let main = git(
@@ -457,11 +447,9 @@ struct Held {
     attempt: String,
 }
 
-// A fix-up that the candidate formed anew could not take again (`dropped`) is dropped on the log and its review voided, since that
-// review read a fix-up the batch no longer holds.
+// A fix-up that the candidate formed anew could not take again (`dropped`) is dropped on the log.
 fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result<(), String> {
     if dropped {
-        review::dropped(l, id, fix.commit.as_deref())?;
         fix.drop_off(l, id)?;
     }
     Ok(())
@@ -499,7 +487,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             Action::End(fin) => break fin,
         }
     };
-    // none where the batch stays open, for its review or its fix-up
+    // none where the batch stays open, for its fix-up
     fin.map_or(Ok(()), |fin| ended(l, (id, d, &on.tree), changes, r, fin))
 }
 
@@ -543,8 +531,7 @@ fn act(on: &mut On, r: &mut Rounds, a: Do) -> Result<Got, String> {
             }
             Got::RowsAgain(again)
         }
-        Do::Review => Got::Review(review::ask(l, &s, &set, fix, r.runs + 1)?),
-        Do::Land(took) => Got::Attempt(land(l, id, tree, &set, (r.runs, false), took)?),
+        Do::Land => Got::Attempt(land(l, id, tree, &set, (r.runs, false))?),
         Do::Refused(red, named) => {
             let out = red::bisect::rows::refused(l, &s, &set, &red, &named, fix.commit.as_deref())?;
             drop_fixup(l, id, fix, out.dropped)?;
@@ -578,7 +565,7 @@ fn ended(
         after_push(l, id, tree)?;
     }
     fixup::ended(l, id);
-    let end = r.end(fin, |found| spent::filed(l, id, (d, tree), changes, found))?;
+    let end = r.end(fin);
     match end {
         End::Hold(h) => ended_by_hold(l, id, d, tree, &h, r.runs),
         End::Quiet => super::unowned::quiet_end(l, id, r.runs),

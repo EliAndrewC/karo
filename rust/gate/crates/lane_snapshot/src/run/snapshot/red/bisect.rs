@@ -160,7 +160,7 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
         Do::Land(set) => {
             let held = |h: &&HandIn| set.contains(&h.commit);
             let set: Vec<&HandIn> = todo.iter().copied().filter(held).collect();
-            let landing = land(l, s.id, s.tree, &set, (*at.runs, true), None)?;
+            let landing = land(l, s.id, s.tree, &set, (*at.runs, true))?;
             Outcome::Landed(sought(red, super::step::prefix(&landing), &landing))
         }
         Do::Gate { k, spans, again } => {

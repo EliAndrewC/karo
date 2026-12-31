@@ -48,11 +48,6 @@ rule here is either one or a check that one runs. No one layer sees every case.
   task of the session's own counts as a wake source for this rule alone, since its case is the session's own wake, which any notice gives;
   the lane rule keeps the wait or the watchdog, the lane's lines coming through nothing else. A scheduled wakeup is not read; `make stop-pass`
   is for such a wake, and for the GM's own message promised. Do instead: start the watchdog.
-- **`owed_dispatch_stop`: an owed review is the batch's critical path.** Its gate runs beside the review, so a turn that ends over it
-  without the dispatch holds main. So the Stop is held until this session's transcript (read back to the owed line's time) or the event
-  logs, any session's or agent's, hold a dispatch of the bundle. `make stop-pass` passes it only for a stop the GM asked for or the soft cap's
-  set-down, when the batch is meant to wait. Do instead: dispatch the review the block names. Its limit: a dispatch is read by its bundle's
-  path, so one made under another name is not seen.
 - **`wait_for_conditions`: a promise read later fails where its condition already held when it was made.** The owed list's conditions are
   words no code checks. A waiter checks at its start, then every 15 s (GUESS), one of the
   conditions that `make help` lists for `wait-for`. `make owe WHEN=` waits on nothing: the watchdog reads its
@@ -145,8 +140,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`deliberate_stop`: a hold someone placed is not a stall.** The work it stopped standing still is the hold working. So
   `lane_wait_running` holds no Stop, and the held tier's alarms are silent, promotion's heartbeat owing nothing. A hold names no tier and
   leaves promotion running, so a tier is held until it begins a run after it. Do instead: the coordinator's passing Stop prints the hold's
-  one line, once a day where the GM placed it, and `LANE_HOLD_RELEASED` says a forgotten one once. Still held: `owed_dispatch_stop`, since a
-  hold stops landings, not a tier review, and `unwoken_stop`, since the owed list's dates are the session's own. A pool pause is no such
+  one line, once a day where the GM placed it, and `LANE_HOLD_RELEASED` says a forgotten one once. Still held: `unwoken_stop`, since the owed list's dates are the session's own. A pool pause is no such
   stop (`pause_holds_wake`).
 - **`restart_on_update`: an update reaches a running session only by a restart, and a restart ends its wake sources.** The command ends
   whoever runs it from inside, so the lane's runner makes it, looking every 60 s (GUESS); with no runner alive none is made. It restarts

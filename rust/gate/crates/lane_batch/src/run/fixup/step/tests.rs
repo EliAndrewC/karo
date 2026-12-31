@@ -119,11 +119,9 @@ fn another_kind_s_red_on_one_change_beside_a_lint_on_several_is_placed_on_that_o
 }
 
 #[test]
-fn a_one_pass_red_on_no_change_asks_no_fix_up_unless_a_red_review_rides_it() {
-    let mut d = desc(&[], &gap("z.txt"), &["a.txt", "b.txt"]);
+fn a_one_pass_red_on_no_change_asks_no_fix_up() {
+    let d = desc(&[], &gap("z.txt"), &["a.txt", "b.txt"]);
     ends(&d, Fin::On(Verdict::Unplaced));
-    d.review = true;
-    assert!(asks(&d));
 }
 
 #[test]

@@ -139,9 +139,8 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     assert!(!fix.stdout.contains(named), "{}", fix.stdout);
     assert!(fix.stdout.contains(SHAPE), "{}", fix.stdout);
     // a fix whose line opens on a measurement's verb (the shared `measurement` rule) saves one too: its SHAPE says so, and no sweep
-    // hint follows, under the cap at the longest tier's block
+    // hint follows, under the cap
     let (dir, root) = world("brief-decided-fix");
-    crate::tests::at_tier(&root, "develop-to-main");
     let tasks = TASKS.replace(
         "T01 the reader misreads a quoted path",
         "T01 measure which reader misreads a quoted path, then fix it",

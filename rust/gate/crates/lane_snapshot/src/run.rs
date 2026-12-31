@@ -16,7 +16,6 @@ use karo_lane::lane_log::built::{self, bases::Bases};
 use karo_lane::lane_log::tail::Rows;
 
 use crate::ask::{in_tree, ATTEMPTS};
-use crate::attribute::Change;
 use crate::lines::landed_line;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, tree_lock};
@@ -38,7 +37,7 @@ pub use snapshot::{claims_held, hold_out, HeldOut};
 //
 // The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
 pub fn step(l: &Lane) -> Result<bool, String> {
-    // With validation switched off no batch is formed, run or resumed, and no fix-up's commit or tier review's reply is taken; an
+    // With validation switched off no batch is formed, run or resumed, and no fix-up's commit is taken; an
     // open batch stays parked as it stands until a step after the switch is `on` again. No `declines` line is written either: its
     // `owed` line would wake the session over a deliberate stop.
     // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
@@ -100,13 +99,6 @@ fn resumed(
         b.id,
         std::process::id()
     );
-    // A red reply after the fix-up's commit asks for the fix-up again before any attempt. Where that wrote lines, the batch is read
-    // again. Where it cannot be read (a log that cannot be read gives no line), the resume stops here: the batch as it was lacks
-    // those lines, and would run the very attempt that must wait for the new fix-up.
-    let Some(b) = fixup::late::fresh(l, b)? else {
-        return Ok(());
-    };
-    let b = &b;
     // the end of an attempt a killed runner left is written first, under the tree's lock; the step's next poll reads the batch as
     // it then stands
     let me = std::process::id();
@@ -116,7 +108,7 @@ fn resumed(
             return Ok(());
         }
     }
-    if fixup::waits(l, b) || snapshot::review::waits(l.common, b) {
+    if fixup::waits(l, b) {
         return Ok(());
     }
     let _held = tree_lock::wait(l.common, &who)?;

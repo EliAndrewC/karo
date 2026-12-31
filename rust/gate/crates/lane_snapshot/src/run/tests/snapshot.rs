@@ -7,19 +7,9 @@ use std::path::Path;
 use super::*;
 
 impl World {
-    // `staging` and `develop` made at `origin/main`, the clone's record's
-    // `review-tier` `builder`, so no tier review is asked (the tests of one are in `e2e/review.rs`, [`Self::reviewed`]).
+    // `staging` and `develop` made at `origin/main`.
     pub(in super::super) fn staged(&self) {
-        self.switches(r#"{"review-tier": {"state": "builder"}}"#);
-    }
-
-    // [`Self::staged`] with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review.
-    pub(super) fn reviewed(&self) {
-        self.switches("{}");
-    }
-
-    fn switches(&self, record: &str) {
-        karo_os::testkit::knobs::write(&self.clone, record);
+        karo_os::testkit::knobs::write(&self.clone, "{}");
         let main = git(&self.clone, &["rev-parse", "origin/main"]);
         git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);

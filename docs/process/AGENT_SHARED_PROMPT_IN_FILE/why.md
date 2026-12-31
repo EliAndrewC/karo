@@ -8,15 +8,13 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
 - **`unchanging_first`: the cache matches from the first byte.** One early byte that differs makes everything after it a fresh write, so
   what varies goes last. First means inside the system prompt: a headless launch, too, shares no cache point after its end
   (measured 2026-12-04). The lane's launches and the page sessions' therefore drop the skills list and the claude.ai
-  connectors, which none of them uses. They also keep the user's CLAUDE.md out of the messages: a tier review and a page session carry it
+  connectors, which none of them uses. They also keep the user's CLAUDE.md out of the messages: a page session carries it
   in the system prompt, a builder not at all. A model trial's run does neither, since it replays a recorded launch.
-  Measured 2026-12-04 on a first request, with the user's file in the system prompt for both, this took 53% off a builder's input cost and
-  23% off a tier review's; for a page session, whose user's file alone was moved, 19% (2026-12-28). Nothing refuses a launch in another
+  Measured 2026-12-04 on a first request, with the user's file in the system prompt, this took 53% off a builder's input cost; for a page session, whose user's file alone was moved, 19% (2026-12-28). Nothing refuses a launch in another
   order, so the rule has no escape. The working directory and the git status are placed by Claude Code, after that point, and are left there.
 - **`cache_kept_as_needed`: a write kept an hour costs 2, one kept 5 minutes 1.25, and a cache that ran out is written again whole.** So the
   longer life pays only where an agent waits. Of 253 past runs of the other agents 226 would have cost less at 5 minutes; builders would have
-  lost a third of their price from 12-04 to 12-26, when they waited long on checks and reviews; since 12-28 they save by it. A tier-cycle waits on its reviewer, and none ran to be
-  counted, so it is left as it was. A shell hands the variable on to what it starts, so each launch that keeps an hour takes it off.
+  lost a third of their price from 12-04 to 12-26, when they waited long on checks and reviews; since 12-28 they save by it. A shell hands the variable on to what it starts, so each launch that keeps an hour takes it off.
 - **`first_of_a_wave_alone`: an opening can be read back only once the first request that wrote it has begun to answer.** Launches made before
   that each write it whole. In the day to 2026-12-28 21:00Z 48 of 221 cold first calls were such, 398,000 tokens written again, 46 of
   the 48 trials: 13 by `model-trial`, 33 by one builder's own script. The GM named five seconds; the first answers took 1 to 21, so the answer is looked for.
