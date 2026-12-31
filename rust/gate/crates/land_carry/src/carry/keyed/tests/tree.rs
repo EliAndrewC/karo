@@ -107,6 +107,7 @@ const BY_HAND: &[&str] = &[
     "scripts/container/chromium.pin",
     "scripts/container/onnxruntime.pin",
     "scripts/container/sccache.pin",
+    "scripts/gates/any-tree.mk",
     "scripts/gates/last-run/make",
     "scripts/hooks/karo-hook",
     "scripts/statusline-segment",
