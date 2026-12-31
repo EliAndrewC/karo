@@ -123,13 +123,6 @@ pub const REPORTS: &[Report] = &[
         ],
     ),
     (
-        "tree-idle",
-        &[(
-            Unmeasured,
-            "busy and idle time (a tree's; whether a task waited for one is not read)",
-        )],
-    ),
-    (
         "pool-count",
         &[
             (Waited, "a deferred take's wait (its task's)"),

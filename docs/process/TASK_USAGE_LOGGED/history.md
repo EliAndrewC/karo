@@ -101,3 +101,20 @@
   The same reading serves `python -c` and `perl -e`. A shell's heredoc is read as commands.
 - **Rejected**: dropping only the bare folder from the body's reading: a test naming a full page path, as the hook's own do, stays refused.
 - **Reopens**: a page read by a script through a call that `CALLS` does not name, or a test's text refused again for a call it holds.
+
+## The page opens with where the builders' time went, at work or a place empty and why (2026-12-31, S3347, `ttt_line_clear_alone`)
+
+- **Weighed**: a first attempt at this trouble: S3222 and those before it made each line of a task's story clear, and none told of the time between tasks. The
+  GM: "are we losing builder minutes to things that could be easily sped up? ... because it doesn't actually show up in our numbers for individual
+  tasks?". **The cause**: the report starts from the tasks finished, so time in which nobody worked is in no line of it.
+- **Taken**: `ttt/places.rs`: the builder count in force times the time, each moment of it a builder at work or a place empty. At work by the
+  transcripts, which give the same minutes as the page's tasks; empty by the runner's own line on its empty places.
+- **Taken**: that line (`run/empty.rs`) counts what the tasks left stand on: another task, files of one at work, the GM's go, a hold, a failed start.
+  Of 1639 empty minutes on 2026-12-31 it had left 1564 with no cause that could be told.
+- **Taken**: with three places empty and one task that waits, one place stood empty for the wait and two for want of tasks.
+- **Taken**: a repair is told beside the sum, as the runner starts it beside the count and the place stays open for a task.
+- **Taken**: `make tree-idle` is gone: it read builders that the session started by hand, and there are none now.
+- **Rejected**: the pool's log for the time at work: it has 1784 minutes for the transcripts' 1773, and its ends are not the page's.
+- **Rejected**: an aim for the empty minutes: work started only to fill a place gains nothing, and the page says so.
+- **Measurements**: `measurements/2026-12-31/s3347-builders-time/results.md`.
+- **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3347 trigger.

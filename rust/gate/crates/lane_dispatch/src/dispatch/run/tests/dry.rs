@@ -212,6 +212,9 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
         (held[0].as_str(), held.as_array().unwrap().len()),
         (Some(first), 4)
     );
+    // and of the list's three what each stands on, the one at work in no count
+    let left = |overlaps: usize| serde_json::json!({"overlaps": overlaps, "waits": 0, "gm": 0, "held": 0, "refused": 0});
+    assert_eq!(places()[0]["left"], left(2));
     // the same again is not said twice; under a designation its own tasks alone are named
     let _ = pass();
     assert_eq!(places().len(), 1);
@@ -227,6 +230,7 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     let last = places().pop().unwrap()["held"].clone();
     let only = "451 T3 overlaps 451 T1's held tree at docs/f1.md";
     assert_eq!(last, serde_json::json!([only]));
+    assert_eq!(places().pop().unwrap()["left"], left(1));
     // the tells say the lists, where the runner starts the builders
     karo_lane::pool_hold::designated::change(&common, |d| *d = None).unwrap();
     run_list(&common, &["451 T2"], "u2");

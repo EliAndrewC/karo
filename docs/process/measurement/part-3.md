@@ -176,6 +176,5 @@ other crates are not listed here):
 | `rust/gate/crates/measure_session/src/measure/stepback_bundle.rs` | `the_bundle_holds_every_file` |
 | `rust/gate/crates/measure_lane/src/measure/tier_counts.rs` | `the_window_is_cut_at_each_knob_line_and_its_first_piece_is_what_the_first_knob_moved_from` |
 | `rust/gate/crates/measure/src/measure/tier_findings.rs` | `the_figures_are_a_row_a_class_and_a_directory_in_no_repository_is_said` |
-| `rust/gate/crates/measure_lane/src/measure/tree_idle.rs` | `each_tree_is_busy_from_its_builders_start_to_their_stop_and_its_idle_is_classed` |
 | `rust/gate/crates/measure_session/src/measure/wave_report.rs` | `a_workflow_wave_against_the_last_hand_launched_one` |
 | `rust/maps/measures/src/measure/work_budget_review.rs` | `an_accepted_stage_over_its_figure_is_refused_with_the_fix` |

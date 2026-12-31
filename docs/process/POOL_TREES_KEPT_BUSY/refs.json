@@ -497,7 +497,6 @@
     ".tooling/logs/review-ledger/2026-12-150.md",
     ".tooling/logs/review-ledger/2026-12-30.md",
     "Makefile",
-    "docs/generated/make-targets.html",
     "docs/instructions/builder-brief.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
@@ -806,7 +805,6 @@
     "rust/guard/shared/queue/src/handout/tests.rs",
     "rust/guard/shared/records/src/features/waits.rs",
     "scripts/make/builders.mk",
-    "scripts/make/measure.mk",
     "scripts/make/queue.mk",
     "scripts/make/tasks.mk",
     "tests/hooks/test-pool-idle-hooks.sh"

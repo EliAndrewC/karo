@@ -19,7 +19,7 @@ pub mod spec;
 // every report is `measure::<name>`.
 pub use karo_gate_measure_lane::measure::{
     census, check_changes, cover_builds, crate_split, fixup_builders, fixup_reruns, holders,
-    lane_events, pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
+    lane_events, pool_count, slot_tell, tier_counts, tool_builds,
 };
 pub use karo_gate_measure_session::measure::{
     bash_calls, builder_context, builder_turns, event_log, fix_yield, guard_log, handover,
@@ -153,8 +153,6 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("crate-split") => crate_split::cli(rest),
         // each build-slot holder kind's memory over its base, from the event logs and the sampler
         Some("holders") => holders::cli(rest, tool_yield::now()),
-        // each builder tree's busy and idle minutes, the idle classed by what the coordinating session was doing
-        Some("tree-idle") => tree_idle::cli(rest),
         // the builder trees' builds of the gate's tools, and why a kept build did not spare those whose own crates were not edited
         Some("tool-builds") => tool_builds::cli(rest, root, &home(), tool_yield::now()),
         // each task a pool tree held in the window: its time, tokens and size, its compiles asked and run
@@ -187,7 +185,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | ttt | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | ttt | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
@@ -385,18 +383,5 @@ mod tests {
             std::path::Path::new("/nonexistent"),
         );
         assert_eq!(got.code, 2);
-    }
-
-    #[test]
-    fn tree_idle_is_a_door_of_its_own() {
-        let root = std::path::Path::new("/nonexistent");
-        let said = cli(&["tree-idle".to_owned()], root);
-        assert_eq!(said.code, 2);
-        assert!(
-            said.stderr
-                .starts_with("usage: karo-gate measure tree-idle"),
-            "{}",
-            said.stderr
-        );
     }
 }

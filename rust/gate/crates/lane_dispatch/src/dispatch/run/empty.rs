@@ -3,7 +3,9 @@
 // or the reason is no longer what the last one said, so that a sweep every few seconds writes it once.
 //
 // Where nothing could start, `held` names each task that overlaps one at work, with the task and the path it shares, so that a place
-// empty for an overlap is told from one empty for want of work. Under `make designate` the designated tasks alone are named.
+// empty for an overlap is told from one empty for want of work. Under `make designate` the designated tasks alone are named. `left` counts
+// what each task not begun stands on: `overlaps`, `waits` (on another task), `gm` (his go), `held` (a time, a note, its size) or `refused`
+// (offered, and its start failed); none of them is work left to start. `make ttt` tells the empty minutes by these (S3347).
 //
 // A sweep runs for most of a minute after its last pick, and a builder that hands in meanwhile frees a place no pick has looked at. "No
 // task can start" is said of the places that stood open at that pick alone: said of the others too, all 31 stretches read as designated work
@@ -12,10 +14,13 @@
 // The Rust builders' places alone: a light builder's stands empty whenever no light task is open, which is no fault.
 // PROCESS: `POOL_TREES_KEPT_BUSY.empty_place_logged`
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_lane::lane_wake::Reading;
+use karo_queue::builder_queue::light::Lights;
 use karo_queue::builder_queue::policy;
+use karo_queue::builder_queue::policy::awaits::{awaits, Awaits};
 use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
@@ -49,10 +54,11 @@ pub(super) fn said(
     if why == NO_PICK && !freed {
         empty = empty.min(open);
     }
-    let held = if empty > 0 && !freed && why == NO_PICK {
-        overlapped(common)
+    let nothing = empty > 0 && !freed && why == NO_PICK;
+    let (held, left) = if nothing {
+        (overlapped(common), Some(left(common)))
     } else {
-        Vec::new()
+        (Vec::new(), None)
     };
     let why = match (empty, why) {
         (0, _) => String::new(),
@@ -65,7 +71,10 @@ pub(super) fn said(
     let same = last.map_or(empty == 0, |l| {
         let named = l["held"].as_array().map_or(0, Vec::len);
         let as_held = named == held.len() && (named == 0 || l["held"] == json!(held));
-        l["empty"] == empty && l["why"] == why && as_held
+        let as_left = left
+            .as_ref()
+            .map_or(l["left"].is_null(), |n| l["left"] == *n);
+        l["empty"] == empty && l["why"] == why && as_held && as_left
     });
     if same {
         return Vec::new();
@@ -73,6 +82,9 @@ pub(super) fn said(
     let mut mv = json!({"move": PLACES, "empty": empty, "builders": builders, "why": why});
     if !held.is_empty() {
         mv["held"] = json!(held);
+    }
+    if let Some(left) = left {
+        mv["left"] = left;
     }
     Vec::from_iter(log::written(common, now, moves::MOVE, &mv))
 }
@@ -98,6 +110,60 @@ fn overlapped(common: &Path) -> Vec<String> {
         )
     };
     out.iter().map(said).collect()
+}
+
+// How many tasks not begun stand on each thing that keeps them from starting, a light builder's left out: those of the run list or the
+// designated work, and with neither all that the ranking offers or passes over.
+fn left(common: &Path) -> Value {
+    let clone = crate::git::pool_tree(common);
+    let ranking = policy::kept::ranked(&clone, &Reading::new(common.to_path_buf()));
+    let lights = Lights::new(&clone, common);
+    counted(&ranking, &|key, task| lights.takes(key, task))
+}
+
+// [`left`] of the ranking `ranking`, `light` saying whether a task is a light builder's.
+fn counted(ranking: &policy::Ranking, light: &dyn Fn(&str, &[String]) -> bool) -> Value {
+    let each = |key: &str, tasks: &str| -> Vec<String> {
+        let ids = tasks.split(',').map(|t| format!("{key} {t}"));
+        ids.collect()
+    };
+    let names: BTreeSet<String> = match &ranking.run {
+        Some(run) => run.left.iter().cloned().collect(),
+        None => {
+            let work = ranking.work.iter().map(|w| &w.work);
+            let offered = work.flat_map(|w| each(&w.key, &w.tasks.join(",")));
+            let passed = ranking.passed.iter();
+            let passed = passed.filter_map(|p| p.name.split_once(' '));
+            offered
+                .chain(passed.flat_map(|(key, tasks)| each(key, tasks)))
+                .collect()
+        }
+    };
+    let (mut overlaps, mut waits, mut gm, mut held, mut refused) = (0, 0, 0, 0, 0);
+    for name in names {
+        let (key, id) = name.split_once(' ').unwrap_or_default();
+        let key = key.to_owned();
+        if light(&key, &[id.to_owned()]) {
+            continue;
+        }
+        let Some(why) = policy::run::left_out(ranking, &name) else {
+            refused += 1;
+            continue;
+        };
+        if why.starts_with("in flight") || why.starts_with("handed in") {
+            continue;
+        }
+        let passed = policy::Passed { name, why };
+        let of = match awaits(&key, &passed.why) {
+            Awaits::Tasks(_) => &mut overlaps,
+            Awaits::Landing(_) => &mut waits,
+            _ if passed.why == policy::designated::LAST => &mut waits,
+            _ if policy::passed::gm_held(std::slice::from_ref(&passed)) > 0 => &mut gm,
+            _ => &mut held,
+        };
+        *of += 1;
+    }
+    json!({"overlaps": overlaps, "waits": waits, "gm": gm, "held": held, "refused": refused})
 }
 
 // Why the walk picked nothing for an empty place of `trees`.

@@ -13,7 +13,6 @@ pub mod pool_count;
 pub mod slot_tell;
 pub mod tier_counts;
 pub mod tool_builds;
-pub mod tree_idle;
 
 pub use karo_gate_measure_time::measure::task_time;
 pub use karo_gate_measure_where::measure::{events, shared};

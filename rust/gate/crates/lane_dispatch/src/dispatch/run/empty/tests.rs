@@ -2,12 +2,14 @@
 // that is not the one that ended the sweep, and "no task can start" said of a place no pick has looked at.
 
 use karo_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH, START_ROOM_MIB};
+use karo_queue::builder_queue::policy::{designated, run, Passed, Ranking};
 use karo_text::builder_pool::{self, Tree};
+use serde_json::json;
 
 use super::super::several::{fill, NO_MEMORY, NO_PICK, USED_UP};
 use super::super::tests::{moves_named, run_list, BY};
 use super::super::{handouts, CGROUP};
-use super::{said, FREED, PLACES};
+use super::{counted, said, FREED, PLACES};
 use crate::dispatch::stand::repo;
 use crate::dispatch::PROGRAM;
 
@@ -159,4 +161,51 @@ fn a_sweep_says_the_places_it_left_and_a_wind_down_says_its_own_reason() {
     karo_lane::lane_hold::write(&common, &hold).unwrap();
     let _ = handouts(&common, &|_| None, NOW);
     assert!(last().starts_with("the lane is wound down"), "{}", last());
+}
+
+// Would catch: a task counted under what another stands on, one at work or a light builder's counted as left, and a list's count that takes in the
+// work outside it.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn each_task_left_is_counted_by_what_it_stands_on() {
+    let passed = |name: &str, why: &str| Passed {
+        name: name.to_owned(),
+        why: why.to_owned(),
+    };
+    let place = json!({"Unlisted": 0});
+    let offered = json!({"class": null, "form": "Share", "key": [0, null, 0, false, "", place], "why": "", "short": "", "work": {
+        "key": "900", "tasks": ["T6", "T7"], "source": place, "command": "", "perf": false, "bugfix": false, "blocking": false}});
+    let ranking = Ranking {
+        work: vec![serde_json::from_value(offered).unwrap()],
+        held: vec![Tree {
+            tree: "/b1".into(),
+            feature: "900".to_owned(),
+            tasks: vec!["T1".to_owned()],
+            since: String::new(),
+        }],
+        passed: vec![
+            passed("900 T1", "not told"),
+            passed("900 T2", "overlaps 900 T1's held tree at docs/a.md"),
+            passed("900 T3,T4", "it waits on T6"),
+            passed("900 T5", "held for the GM's go, make pool-hold (his)"),
+            passed("900 T8", "it waits on the time its line gives"),
+            passed("900 T9", designated::LAST),
+        ],
+        ..Ranking::default()
+    };
+    let of = |n: [usize; 5]| json!({"overlaps": n[0], "waits": n[1], "gm": n[2], "held": n[3], "refused": n[4]});
+    assert_eq!(counted(&ranking, &|_, _| false), of([1, 3, 1, 1, 2]));
+    // a light builder's task is no work for a place
+    let light = |_: &str, tasks: &[String]| tasks == ["T7"];
+    assert_eq!(counted(&ranking, &light), of([1, 3, 1, 1, 1]));
+    let list = run::State {
+        run: karo_lane::pool_hold::run::Run::default(),
+        left: ["900 T1", "900 T2", "900 T5"].map(str::to_owned).to_vec(),
+        members: Vec::new(),
+    };
+    let listed = Ranking {
+        run: Some(list),
+        ..ranking
+    };
+    assert_eq!(counted(&listed, &light), of([1, 0, 1, 0, 0]));
 }

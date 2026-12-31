@@ -206,6 +206,14 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong (the coordinating session, 2026-12-31, S3347: \"within 1 in 100\")"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
@@ -392,6 +400,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/steps.rs",
@@ -514,6 +524,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3239"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3347"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -886,6 +900,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3239"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3347"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1296,6 +1314,14 @@
       "name": "S3234"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3347-builders-time/results.md",
+      "name": "S3347"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3347-builders-time/runner-lines.py",
+      "name": "S3347"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "rust/guard/shared/lane_facts/src/short_reads.rs"
     },
@@ -1680,6 +1706,22 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/places/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",

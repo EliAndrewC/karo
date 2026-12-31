@@ -103,8 +103,6 @@
 {"file":"rust/gate/crates/measure/src/measure/task_time/progress.rs","name":"BACK_H","kind":"rust","init":"2.0"}
 {"file":"rust/gate/crates/measure/src/measure/tool_yield.rs","name":"TOO_NEW_DAYS","kind":"rust","init":"7.0"}
 {"file":"rust/gate/crates/measure/src/measure/tool_yield.rs","name":"DAY","kind":"rust","init":"86_400.0"}
-{"file":"rust/gate/crates/measure/src/measure/tree_idle.rs","name":"STEP","kind":"rust","init":"10.0"}
-{"file":"rust/gate/crates/measure/src/measure/tree_idle.rs","name":"JOIN","kind":"rust","init":"90.0"}
 {"file":"rust/gate/crates/measure/src/measure/turn_time.rs","name":"CEILING","kind":"rust","init":"1200.0"}
 {"file":"rust/gate/crates/measure/src/measure/wave_report.rs","name":"WAVE_N","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/measure/src/measure/where_time/columns.rs","name":"SLACK_S","kind":"rust","init":"3600.0"}

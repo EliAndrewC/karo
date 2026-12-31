@@ -48,6 +48,7 @@ mod machine;
 mod names;
 mod page;
 mod parts;
+mod places;
 mod script;
 mod short;
 mod steps;
@@ -531,6 +532,10 @@ fn run(
     );
     let mut out = top.clone();
     let _ = writeln!(out, "\n{THE_MODEL}");
+    let (projects, home) = homes;
+    let projects = super::super::folders::projects(&common, projects);
+    let window = ((lo, hi), lo - BACK_S, secs(now));
+    let account = places::account(&common, &projects, window, &done);
     let mut notes = Vec::new();
     if !lacking.is_empty() {
         notes.push(format!(
@@ -548,6 +553,9 @@ fn run(
             let _ = writeln!(top, "\n{note}");
         }
         top.push_str("\nNo task to tell.\n");
+        if let Some(account) = &account {
+            let _ = write!(top, "\n{}", account.told(None));
+        }
         return Ok(Report {
             lines: top.clone(),
             short: top,
@@ -557,8 +565,6 @@ fn run(
             span: (iso_of(lo), iso_of(hi)),
         });
     }
-    let (projects, home) = homes;
-    let projects = super::super::folders::projects(&common, projects);
     let index = Index::new(&projects, lo - BACK_S);
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
     let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
@@ -622,6 +628,12 @@ fn run(
             "\nThe usage log lacks work of these, so their tokens and points are too low by it: {}.\n",
             lost.join("; ")
         );
+    }
+    if let Some(account) = &account {
+        let tasks = known.iter().flat_map(|t| places::ids(&t.key)).collect();
+        let page = all.iter().map(Whole::secs).sum();
+        let _ = write!(out, "\n{}", account.told(Some((&tasks, page))));
+        notes.push(account.line());
     }
     out.push('\n');
     if !notes.is_empty() {
