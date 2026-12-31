@@ -129,3 +129,9 @@
 - **Reopens**: `check-tier-checks` without `hooks-changed`; or the repairs of promotions red on a guard's suite taking over 238 minutes a day from red
   to moved, what the builders' runs took on 2026-12-29 (a GUESS). It counted changes taken back out, over 5 a day; since feature 533 a red
   is repaired and nothing is taken out.
+
+## The card no longer says that `make builder-checks` runs a changed guard's suite (2026-12-31, S3368, `review_owed`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the step that ran it was refused by its reader and is taken out.
+- **Taken**: the card says promotion runs it. The reasons: `BUILDER_STEP_WEIGHED`, its entry of the same day.
+- **Reopens**: what reopens that entry.

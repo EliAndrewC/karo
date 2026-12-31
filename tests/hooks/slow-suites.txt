@@ -1,9 +1,10 @@
-# The suites past the bar of `make builder-checks` (the setting `suite-bar-s`), each held to its own time: `<suite> <seconds> <why>`.
+# The guard suites past 20 s (a GUESS), each with its own time: `<suite> <seconds> <why>`.
 #   standing       it was past the bar when the list began (2026-12-31), at its fastest green run in the event log since 2026-12-28. The
 #                  time only goes down.
 #   anything else  why it can be no faster, answered against the usual causes: a sleep, a wait that runs out, a program started where a
 #                  value would do, a larger number than the case needs. Its time is raised only with a new reason.
-# A task that makes a suite fast takes its line out (F535, plan D5). Read by rust/guard/src/suite_tools/suites/judge.rs.
+# A task that makes a suite fast takes its line out (F535, plan D5). No check reads this file since S3368 took the builder's run out; it is
+# the record that the check of F535 FR-007 and FR-010 starts from.
 karo-gate.13 24.6 standing
 karo-gate.18 23.3 standing
 karo-gate.5 95.9 standing

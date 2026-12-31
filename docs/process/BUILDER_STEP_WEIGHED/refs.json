@@ -343,6 +343,10 @@
     },
     {
       "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged, BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
@@ -388,7 +392,10 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/history.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
@@ -648,11 +655,19 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3368"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "468 T91"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "533 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "535 T07"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
@@ -1096,6 +1111,14 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/faults.py"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "docs/process/builder-step-checklist.md"
     },
     {
@@ -1233,6 +1256,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S3214"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S3368"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md",

@@ -144,3 +144,13 @@
   reading under that load, never at rest. The command is told by its own `##` line in `scripts/make/rust.mk` and `docs/generated/make-targets.html`.
 - **Rejected**: `under-load` added to the row's commands: a command more asked of every fix builder for a fault few of them mend, with no count of one.
 - **Reopens**: a fix of a test that load broke, called done with no reading under load by a builder who did not find the command.
+
+## The builder's run of a changed guard's suite is taken out with its code, its reader having refused it (2026-12-31, S3368, `row_judged`)
+
+- **Weighed**: a first attempt at this trouble with this step. **The cause**: the run did what the removed `make guard-messages` did, so its
+  reader answered `NEW: NO` (`builder-step-check-2026-12-31T191207Z`), and it was already on every builder's path.
+- **Taken**: the step, its verb and its list go; its row is `out`. 535 T07's plan D4 had the session ask the GM where a reader refused it: asked
+  through this task's report, and one revert brings the step back.
+- **Rejected**: the row reworded to speak of slow suites alone: the step would run the same suites, for the reader to judge the same.
+- **Rejected**: the call alone removed, the verb kept: code that nothing runs.
+- **Reopens**: the GM's word that a builder runs a changed suite, or a slow suite landing that costs more than the run would have.

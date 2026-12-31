@@ -156,3 +156,10 @@
 - **Rejected**: every suite whose guard's Rust the tools lack: one whose suite file did not change still judges its scripts.
 - **Rejected**: a shell script's suite put off the same way: it judges the tree's own script, whatever the tools.
 - **Reopens**: a suite put off so and never run, or a guard's suite red on older tools for a wording that the tree has.
+
+## No builder runs a changed guard's suite, and a slow one is named by nobody (2026-12-31, S3368, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T07, not enough because other: the reader of its builders' step refused it as no new step.
+- **Taken**: the rule `long_suite_refused` and its code are taken out; promotion runs each changed guard's suite, as before. The reasons:
+  `BUILDER_STEP_WEIGHED`, its entry of the same day.
+- **Reopens**: what reopens that entry.

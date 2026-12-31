@@ -89,7 +89,3 @@ is a GUESS, taken over from the repository's limit for local test workers, which
 are `test-<name>.<k>.sh`, with no whole `test-<name>.sh` beside them: that, or a shard no guard on the roster owns, fails the run, and
 the message names the fix. The suite counts as green when every shard is. About 20 s is a GUESS that no measurement set, and each shard's
 last seconds are in `<git common dir>/hooks-test/<guard>.<k>.s`.
-
-`long_suite_refused` is the GM's wish of 2026-12-31, that "our mechanical checks kind of detect when these kinds of things get really long and stop that from happening". A
-suite is judged alone and by its calm time because most runs past 20 s are of a suite that also runs within it: the machine was busy. 20 s is a GUESS that names about one suite in seven at its
-fastest. The builder's run is kept to a guard's own files because a wider one was taken out for its minutes.

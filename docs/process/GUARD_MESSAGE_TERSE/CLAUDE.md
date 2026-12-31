@@ -6,8 +6,8 @@ A guard message keeps its kind's length budget, no review of it waited on; a lis
 - `review_owed`: no check waits on a review of a wording: one with no verdict, or a failed one, is red nowhere, validation
   included. `message-check` is asked by hand alone: `make guard-messages BUNDLE=1` (`SUITE=<guard>` for one) writes the wordings no
   verdict passes, and `KEY=<key> VERDICT=PASS|FAIL BY="<agent>"` records its reply. A wording is known by its text, its absolute
-  paths, ids, numbers and a line quoted from the session masked, a relative path kept. `make builder-checks` runs a changed guard's
-  suite by itself (`HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused`), and promotion does; nobody runs it by hand but to repair a red one. What `test-guard-log.sh` renders is not held: it tests the log's entries, not the words.
+  paths, ids, numbers and a line quoted from the session masked, a relative path kept. Promotion runs a changed guard's suite;
+  nobody runs it by hand but to repair a red one. What `test-guard-log.sh` renders is not held: it tests the log's entries, not the words.
 - `why_by_ident`: `message-check` faults the brevity of an explanation a message's reader could act without, though the wording passed
   before: the rule's ident stands in its place, or nothing in a notice of a thing done for the reader. A why that changes the next
   call stays, and so does a reason's floor. No escape.

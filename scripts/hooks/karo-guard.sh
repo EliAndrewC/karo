@@ -531,7 +531,7 @@ elif stale || failed_builder; then
     if [ -n "$kept" ]; then
       # the suites' runner's own verbs render no guard: said only where their code differs (S24, `suite_guard_said`)
       said=$HOOK${SUITE_RUN:-}  # a suite reads what a guard says
-      case $EVENT in messages|deps|trace|suites) tools_own karo-guard "$EVENT"; ! tools_unedited "$TREE" "$(cat "$kept/commit")" "${TOOLS_OWN_IN[@]}" || said=1 ;; esac
+      case $EVENT in messages|deps|trace) tools_own karo-guard "$EVENT"; ! tools_unedited "$TREE" "$(cat "$kept/commit")" "${TOOLS_OWN_IN[@]}" || said=1 ;; esac
       own_way="; KARO_GUARD_OWN_BUILD=1 builds and runs the tree's own"; [ -z "$spare" ] || own_way=
       [ -n "$said" ] || echo "karo-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change)$own_way" >&2
     elif stale; then
