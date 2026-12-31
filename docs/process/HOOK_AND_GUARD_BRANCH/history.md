@@ -140,3 +140,13 @@
   on the tree's store. Under `HOOKS_OWN` a red check withholds the stamp alone, as in the tools' tree.
 - **Rejected**: keeping `bash` and setting `KARO_MESSAGE_CORPUS` there: a second runner, without the bound, the shards or the kept logs.
 - **Reopens**: a project's guard wording past its budget that its `make hooks-test` passes.
+
+## A copy that does not see the coordinator's tree does not take the shared tools from it (2026-12-30, S3042, `running_build_named`)
+
+- **Weighed**: a further attempt after S2946, not enough because the move into use asked the `develop` of whichever tree `on` names. **The cause**: any copy of the repository
+  could rewrite `on` once it did not see the holder: on 2026-12-29 S2868's trial hid `/karo` from old copies and shared the tools, and four good builds were refused as not on `develop`.
+- **Taken**: `running_build_named`, unchanged: a pool coordinator's tree that is not seen gives way to a registry's switch home alone, and a refresh names the tree it built for.
+- **Rejected**: a list of scratch places that may not take the tools: a copy can stand anywhere, and what it lacks is a registry.
+- **Rejected**: no take-over at all: a coordinator's tree made anew at another path would leave the tools frozen, as on 2026-12-02 (463 T147).
+- **Rejected**: old copies held off too: one of a commit from before this runs its own launcher, and can take `on` until `develop`'s next refresh, whose build comes into use all the same.
+- **Reopens**: a good build refused as not on `develop` that `develop` holds, or `on` naming a tree that is not the coordinator's.

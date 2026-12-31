@@ -188,6 +188,19 @@ T9="$TMP/t9"; mkdir -p "$T9"; printf '%s\n' "$CO" > "$T9/on"
 ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T9; tools_check "$C" )
 is "an 'on' naming another checkout's standing coordinator's tree (a .git file) is not taken" "$CO" "$(cat "$T9/on")"
 
+# 9b. A COORDINATOR'S TREE THAT A COPY DOES NOT SEE IS NOT GONE (S3042): a trial's copy, /karo hidden from it, took `on` on 2026-12-29.
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a plain copy takes the tools from a coordinator's tree it cannot see, or where
+# a registry's switch home can no longer take them from one that is gone
+K="$TMP/copy"; git clone -q "$M" "$K" 2>/dev/null; git -C "$K" branch -f develop HEAD
+T9B="$TMP/t9b"; mkdir -p "$T9B"; unseen="$TMP/hidden/.worktrees/coordinator"
+takes() { # <holder> <clone>: whom `on` names once <clone> has asked (no refresh started: its develop's tip stamped failed)
+  printf '%s\n' "$1" > "$T9B/on"; git -C "$2" rev-parse develop > "$T9B/failed"
+  ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T9B; tools_check "$2" ); cat "$T9B/on"
+}
+is "a plain copy does not take 'on' from a coordinator's tree it does not see" "$unseen" "$(takes "$unseen" "$K")"
+is "...a registry's switch home does" "$C2" "$(takes "$unseen" "$C2")"
+is "...and a copy that is gone holds nothing" "$K" "$(takes "$TMP/gone" "$K")"
+
 # 10. A TREE THAT IS NOT ITS OWN REGISTRY'S SWITCH HOME DOES NOT HOLD `on` (463 T147): after step 8's cutover `on` kept naming a tree
 # that stood but was no switch home, so tools_check would not take it, and develop's shared build froze for ~11 h (2026-12-02 19:50Z
 # to 2026-12-03 06:38Z) while every tree built its own. Against a registry's switch home, a tree its own registry no longer names

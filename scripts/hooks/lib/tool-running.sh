@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tool-running.sh [<commit>|newest|back|follow] - THE RUNNING BUILD (F532.T33): which kept build of the tools every project's hooks and
+# tool-running.sh [<commit>|newest|back|follow [<clone>]] - THE RUNNING BUILD (F532.T33): which kept build of the tools every project's hooks and
 # commands run, said, or moved to another good one: by `make running-build [TO=]`, or by develop's refresh (`follow`).
 #
 # IT FOLLOWS DEVELOP'S NEWEST GOOD BUILD WHILE THE TOOLS' OWN PROJECT ALONE IS WORKED (S2946): each refresh ends by asking `follow`, which moves
@@ -133,7 +133,8 @@ running_to() {
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo; tools_at "$TOOLS_REAL"
-  tools_first "$TOOLS/on"; clone=$TOOLS_LINE
+  # a refresh names the clone whose develop it built: `on` may name another by now, whose develop lacks that build (S3042)
+  tools_first "$TOOLS/on"; clone=${2:-$TOOLS_LINE}
   [ -n "$clone" ] || { echo "running-build: no shared tools are kept in $TOOLS" >&2; exit 1; }
   [ -n "${1:-}" ] || { running_say "$clone"; exit; }
   exec 8> "$TOOLS/running.lock"; flock 8

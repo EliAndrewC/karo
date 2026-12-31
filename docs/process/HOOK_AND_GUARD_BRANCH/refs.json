@@ -178,6 +178,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/land-tooling.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -282,6 +286,7 @@
     "tests/hooks/test-guard-log.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.19.sh",
+    "tests/hooks/test-karo-gate.4.sh",
     "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-karo-hook.sh",
     "tests/hooks/test-makefile-layout.sh",
@@ -385,6 +390,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2868"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2916"
     },
     {
@@ -393,11 +402,19 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3042"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3181"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3198"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "463 T147"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -594,6 +611,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2946"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3042"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -1024,6 +1045,10 @@
     {
       "file": "tests/hooks/test-karo-gate.19.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.4.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "tests/hooks/test-karo-guard.sh",

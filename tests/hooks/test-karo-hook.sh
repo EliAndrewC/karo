@@ -273,7 +273,9 @@ has "a step back is said to hold" "HELD there since 20" "$(running back)"; next 
 is "...and the next good build leaves it" "good.$first" "$(at)"
 running "$second" > /dev/null; next ""; is "...as it does a build named by its commit" "good.$second" "$(at)"
 running newest > /dev/null; is "newest ends the hold" "good.$S6 no" "$(at) $([ -e "$TOOLS/running.held" ] && echo yes || echo no)"
-next ""; is "...and it follows again" "good.$S6" "$(at)"; last=$S6
+next ""; is "...and it follows again" "good.$S6" "$(at)"
+git init -q "$TMP/copy"; git -C "$TMP/copy" commit -q --allow-empty -m old; git -C "$TMP/copy" branch -f develop; echo "$TMP/copy" > "$TOOLS/on"; next ""
+is "...asking the develop it was built from, where 'on' names a copy that lacks it (S3042)" "good.$S6" "$(at)"; echo "$C" > "$TOOLS/on"; last=$S6
 export GUARD_RC=1; next ""; unset GUARD_RC
 is "a build that does not start is not moved to" "good.$last" "$(at)"; has "...and that is said" "is not in use: make running-build says which build runs" "$REFRESHED"
 running "$S1" > /dev/null; ln -sfn "$before" "$TOOLS/running.before"; rm -f "$TOOLS/running.held"

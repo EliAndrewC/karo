@@ -465,7 +465,7 @@ tools_refresh() {
   # into use, where the running build follows develop (tool-running.sh), by that build's own copy: this one's folder may be pruned by now
   # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
   local follow=$TOOLS/good/scripts/hooks/lib/tool-running.sh
-  [ ! -x "$follow" ] || KARO_TOOLS_DIR=$TOOLS "$follow" follow < /dev/null || echo "l7r-tools: ${sha:0:10} is not in use: make running-build says which build runs"
+  [ ! -x "$follow" ] || KARO_TOOLS_DIR=$TOOLS "$follow" follow "$clone" < /dev/null || echo "l7r-tools: ${sha:0:10} is not in use: make running-build says which build runs"
 }
 
 # tools_prune <clone> <sha>...: the kept builds past KARO_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)

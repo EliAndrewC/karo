@@ -201,9 +201,17 @@ tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0;
 # coordinator. WHY: after step 8's cutover `on` kept naming the parked clone /karo/.clones/karo-backlog, which stood, so the
 # coordinator never took it and develop's shared build froze at 754dc45abc for ~11 h (2026-12-02 19:50Z to 2026-12-03 06:38Z) while
 # every tree built its own tools (472 T15: 12,261.8 s waited on build slots in 24 h). Read with no process started.
+# A HOLDER THAT IS NOT SEEN IS NOT ALWAYS GONE (S3042): a pool's coordinator's tree (under `.worktrees/`) that <clone> does not see gives way
+# to a registry's switch home alone, never to a plain copy. WHY: on 2026-12-29 S2868's trial ran old copies of this repository with /karo
+# hidden from them (`unshare`, a mount over it) and these tools shared; they took `on`, and four builds of develop were refused as not on
+# develop, asked of the copy's: hooks ran ab1dabead6 from 23:35:59Z to 23:55:33Z.
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 tools_holds() {
   local holder=$1 clone=$2 hc
-  [ -e "$holder/.git" ] || return 1
+  if [ ! -e "$holder/.git" ]; then
+    case $holder in */.worktrees/*) ;; *) return 1 ;; esac
+    tools_common_of "$clone"; tools_coordinator "$TOOLS_COMMON"; [ "$TOOLS_COORD" != "$clone" ]; return
+  fi
   tools_common_of "$holder"; hc=$TOOLS_COMMON
   [ -n "$hc" ] && [ -e "$hc/layout-parked-pending" ] && return 1
   tools_common_of "$clone"; [ -n "$TOOLS_COMMON" ] || return 0
