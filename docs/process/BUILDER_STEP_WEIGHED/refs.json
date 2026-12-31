@@ -1229,10 +1229,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
-      "name": "S3213"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S3214"
     },
     {
@@ -2410,6 +2406,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "S3145"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S3213"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
