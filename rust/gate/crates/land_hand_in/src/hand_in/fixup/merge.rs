@@ -64,7 +64,7 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
         }
         let sides = Sides {
             taken: "the fix-up",
-            onto: "staging",
+            onto: karo_project::text("{branches.staging}"),
             // said by [`first`]: the taking of main brings it
             way_on: "",
         };

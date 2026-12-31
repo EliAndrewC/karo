@@ -213,8 +213,14 @@ fn stands(block: &str) -> &str {
 #[must_use]
 pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
     let row = |at: &str, feature: &str| {
-        let base = range_base(root, &format!("origin/main...{at}"))
-            .or_else(|| range_base(root, &format!("{from}..{at}")));
+        let base = range_base(
+            root,
+            &format!(
+                "origin/{main}...{at}",
+                main = karo_project::text("{branches.main}")
+            ),
+        )
+        .or_else(|| range_base(root, &format!("{from}..{at}")));
         super::held_row(root, base.as_deref(), at, feature)
     };
     touched_features(root, &format!("{from}..{to}"))

@@ -54,7 +54,12 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
-    let on_main = log::landed_on(&l.coordinator_tree(), "origin/main", &hand_ins, &lane);
+    let on_main = log::landed_on(
+        &l.coordinator_tree(),
+        karo_project::text("origin/{branches.main}"),
+        &hand_ins,
+        &lane,
+    );
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // A hand-in main holds is ticked by its own commit, so the step ticks nothing. Where such a hand-in was never in a batch, its
     // done ref is deleted here, as a batch deletes those of the changes it lands: the Stop rule (`lane_wake`) counts a ref as a

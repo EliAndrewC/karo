@@ -122,7 +122,17 @@ const KEPT: &str = "%an%x00%ae%x00%at%x00%s";
 fn written(tree: &Path, p: &str, own: &[(String, String)]) -> String {
     let format = format!("--format=%H%x09{KEPT}");
     copied(
-        &git(tree, &["log", &format, "origin/main..HEAD", "--", p]).1,
+        &git(
+            tree,
+            &[
+                "log",
+                &format,
+                karo_project::text("origin/{branches.main}..HEAD"),
+                "--",
+                p,
+            ],
+        )
+        .1,
         own,
     )
 }
@@ -570,11 +580,13 @@ fn at_develop(rows: &[&str]) -> Option<(usize, usize)> {
     for t in rows.iter().filter(|t| t.contains(AT_DEVELOP)) {
         let said = &t[t.find(AT_DEVELOP).unwrap_or_default()..];
         let m = count(said, " unit(s))").unwrap_or_default();
-        let owed = t.find("record-owed: ").and_then(|i| {
-            let head = &t[i..];
-            let head = &head[..head.find(['|', '\n']).unwrap_or(head.len())];
-            count(head, " still unanswered").or_else(|| count(head, " unit(s) owed"))
-        });
+        let owed = t
+            .find(karo_project::text("{checks.pages-owed}: "))
+            .and_then(|i| {
+                let head = &t[i..];
+                let head = &head[..head.find(['|', '\n']).unwrap_or(head.len())];
+                count(head, " still unanswered").or_else(|| count(head, " unit(s) owed"))
+            });
         let (sm, so) = sum.unwrap_or_default();
         sum = Some((sm + m, so + owed.unwrap_or(m + 1)));
     }

@@ -132,7 +132,7 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     // staging moved: the record holds nothing
     put(
         &common,
-        karo_lane::clone_refused::STAGING,
+        *karo_lane::clone_refused::STAGING,
         "4444444444444444444444444444444444444444\n",
     );
     assert_eq!(pick(&common)(), ["451 T3"]);

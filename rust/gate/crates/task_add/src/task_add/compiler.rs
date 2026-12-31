@@ -43,7 +43,7 @@ fn answer(env: Env) -> Option<String> {
 
 // Does a light tree's hand-in take any change of `path`? A folder of documents is one named with no extension.
 fn light_file(path: &str) -> bool {
-    let homes = ["docs/", "specs/", "research/"];
+    let homes = ["docs/", "specs/", karo_project::text("{folders.facts}/")];
     let folder = Path::new(path).extension().is_none()
         && homes.iter().any(|d| path.starts_with(d))
         && !karo_text::settings_dir::holds(path);

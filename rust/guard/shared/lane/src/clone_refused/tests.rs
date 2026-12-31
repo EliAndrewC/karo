@@ -19,8 +19,8 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
     let dir = TempDir::new("clone-refused-standing");
     let common = dir.path();
     assert_eq!(tips(common), (String::new(), String::new()));
-    put(&common.join(STAGING), &format!("{S}\n"));
-    put(&common.join(MAIN), &format!("{M}\n"));
+    put(&common.join(*STAGING), &format!("{S}\n"));
+    put(&common.join(*MAIN), &format!("{M}\n"));
     assert_eq!(standing(common), None);
     record(common, SAID).unwrap();
     let r = standing(common).unwrap();
@@ -36,12 +36,12 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
     assert_eq!(r.take(), "make builder-tree refuses every take until staging or origin/main moves: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again (477 T133)");
     // filed: staging moved, the record holds nothing
     put(
-        &common.join(STAGING),
+        &common.join(*STAGING),
         "4444444444444444444444444444444444444444\n",
     );
     assert_eq!(standing(common), None);
     // a take that passes clears it; clearing none is no error
-    put(&common.join(STAGING), &format!("{S}\n"));
+    put(&common.join(*STAGING), &format!("{S}\n"));
     assert!(standing(common).is_some());
     clear(common).unwrap();
     assert!(!path(common).exists());
@@ -53,7 +53,7 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
 fn a_damaged_record_holds_nothing_and_a_missing_ref_is_an_empty_tip() {
     let dir = TempDir::new("clone-refused-damaged");
     let common = dir.path();
-    put(&common.join(MAIN), &format!("{M}\n"));
+    put(&common.join(*MAIN), &format!("{M}\n"));
     for bad in ["{", "{\"staging\": 1}", "{\"staging\": \"\"}"] {
         put(&path(common), bad);
         assert_eq!(standing(common), None);
@@ -76,12 +76,16 @@ fn a_damaged_record_holds_nothing_and_a_missing_ref_is_an_empty_tip() {
 fn a_tip_is_read_loose_else_packed_and_none_where_neither_holds_it() {
     let dir = TempDir::new("clone-refused-tips");
     let common = dir.path();
-    assert_eq!(tip(common, STAGING), None);
+    assert_eq!(tip(common, *STAGING), None);
     put(
         &common.join("packed-refs"),
-        &format!("# pack-refs with: peeled\n{M} {MAIN}\n{S} {STAGING}\n"),
+        &format!(
+            "# pack-refs with: peeled\n{M} {MAIN}\n{S} {STAGING}\n",
+            STAGING = *STAGING,
+            MAIN = *MAIN
+        ),
     );
     assert_eq!(tips(common), (S.to_owned(), M.to_owned()));
-    put(&common.join(STAGING), &format!("{M}\n"));
-    assert_eq!(tip(common, STAGING).as_deref(), Some(M));
+    put(&common.join(*STAGING), &format!("{M}\n"));
+    assert_eq!(tip(common, *STAGING).as_deref(), Some(M));
 }

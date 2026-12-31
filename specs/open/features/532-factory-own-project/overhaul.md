@@ -55,3 +55,6 @@ estimates of both time and tokens were massive underestimates, huh?" At 13:37Z t
 `measure` and `reviews`; T25's `bundle` and `owed` are no package's folder now. 37 files changed. **A fault of the script for the batches**: it took names out of the scans `agent_waves`, `derived_quick`
 and `docs_mechanism`, which read files this repository holds and gives no name for, and `make builder-checks` stayed green while `check tree-scans` went red. Those three files were put back, for T53.
 A batch runs `check tree-scans` with its own build before its hand-in. Points of the week: not measured.
+
+**The last batch** (T52, 2026-12-31), over the packages of T18, T26, T27 and T60 (`make split-names`, on 4f5e9233538): 396 lines changed in 119 files, 244 names left in 107 files. By hand: one line the
+script wrote that did not compile (`task_add/twice.rs`), 12 `NAMES MAIN:` marks, and the check names and `folders.made` in `karo`'s own `names.toml`, without which three scans of the tree were red.

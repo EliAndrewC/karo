@@ -167,9 +167,21 @@ pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
 // it has not landed.
 #[must_use]
 pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
-    let _ = git(tree, &["fetch", "-q", "origin", "main"]);
+    let _ = git(
+        tree,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    );
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
-    let held = held_by(tree, "refs/remotes/origin/main", &wanted);
+    let held = held_by(
+        tree,
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+        &wanted,
+    );
     karo_lane::lane_log::less_ejected(held, log).len() == wanted.len()
 }
 

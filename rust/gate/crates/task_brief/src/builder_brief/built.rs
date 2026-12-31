@@ -36,11 +36,22 @@ use crate::git;
 const MESSAGES: &str = karo_text::logs_dir::GUARD_MESSAGES;
 // The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
 // NAMES MAIN: reads main beside staging or develop
-const BRANCHES: [(&str, &str); 3] = [
-    ("refs/heads/staging", "staging"),
-    ("refs/heads/develop", "develop"),
-    ("refs/remotes/origin/main", "origin/main"),
-];
+static BRANCHES: karo_project::Kept<[(&str, &str); 3]> = karo_project::Kept::new(|| {
+    [
+        (
+            karo_project::text("refs/heads/{branches.staging}"),
+            karo_project::text("{branches.staging}"),
+        ),
+        (
+            karo_project::text("refs/heads/{branches.develop}"),
+            karo_project::text("{branches.develop}"),
+        ),
+        (
+            karo_project::text("refs/remotes/origin/{branches.main}"),
+            karo_project::text("origin/{branches.main}"),
+        ),
+    ]
+});
 
 // The words of `line` with the marks around them cut: `(repair r341)` gives `repair`, `r341`.
 fn words(line: &str) -> Vec<&str> {
@@ -238,7 +249,16 @@ fn touched_by(clone: &Path, commit: &str) -> Vec<String> {
 // The keys [`MESSAGES`] holds `PASS`, read at `staging` where `staged`, else the clone's own file.
 fn passed(clone: &Path, staged: bool) -> Vec<String> {
     let text = if staged {
-        match git(clone, &["show", &format!("refs/heads/staging:{MESSAGES}")]) {
+        match git(
+            clone,
+            &[
+                "show",
+                &format!(
+                    "refs/heads/{staging}:{MESSAGES}",
+                    staging = karo_project::text("{branches.staging}")
+                ),
+            ],
+        ) {
             (Some(0), out) => String::from_utf8_lossy(&out).into_owned(),
             _ => String::new(),
         }

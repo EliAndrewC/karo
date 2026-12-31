@@ -159,7 +159,10 @@ fn in_chain(
 
 // The commits between `origin/main` and `d`, in chain order.
 fn span(dir: &Path, d: &str) -> Vec<String> {
-    let span = format!("origin/main..{d}");
+    let span = format!(
+        "origin/{main}..{d}",
+        main = karo_project::text("{branches.main}")
+    );
     rev_list(dir, &["--topo-order", "--reverse", &span])
 }
 
@@ -226,7 +229,12 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     }
     let main = git(
         &l.coordinator_tree(),
-        &["rev-parse", "-q", "--verify", "origin/main"],
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            karo_project::text("origin/{branches.main}"),
+        ],
     )
     .1;
     main_waits(l.common, d, main.trim())
@@ -241,7 +249,7 @@ fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
         .iter()
         .any(|e| e["batch"] == key.as_str())
     {
-        return Some(format!("develop {at} does not merge clean with origin/main {}: its integrate entry waits until either tip moves (464 T11)", short(main)));
+        return Some(format!("develop {at} does not merge clean with origin/{main} {}: its integrate entry waits until either tip moves (464 T11)", short(main), main = karo_project::text("{branches.main}")));
     }
     // A red that main brought alone (`red::base_red`) waits while its repair, keyed by main's tip, is open. A taking of main that
     // stopped in conflict files its repair under the same key and is told apart by the `main` it names, which a red's leaves empty.
@@ -251,7 +259,7 @@ fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
     karo_queue::builder_queue::repairs::open(common)
         .iter()
         .find(|r| r.batch == base && r.main.is_empty())
-        .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
+        .map(|r| format!("repair {} on origin/{main} {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main), main = karo_project::text("{branches.main}")))
 }
 
 // Whether a taking of main is under way that `d` has to wait for, and the words to say so. `origin/main` is not in `develop`'s tip
@@ -277,7 +285,7 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> 
     let staged = || holds(coordinator, branches::STAGING, main);
     let held = main.is_empty() || holds(coordinator, d, main);
     // the reason is said, or the runner would stand still with nothing in the log to explain it
-    in_flight(held, clean, staged, || taking(common)).then(|| format!("a taking of origin/main {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d)))
+    in_flight(held, clean, staged, || taking(common)).then(|| format!("a taking of origin/{main} {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d), main = karo_project::text("{branches.main}")))
 }
 
 // [`main_in_flight`]'s rule, each reading asked only where those before it leave it open: `held` whether develop holds main,
@@ -681,7 +689,15 @@ fn candidate(
     let at = git(l.common, &["rev-parse", "--verify", "-q", &name]).1;
     let tip = if at.trim().is_empty() { d } else { at.trim() };
     if !red::onto_main(tree, tip) {
-        let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+        let _ = git(
+            tree,
+            &[
+                "checkout",
+                "-q",
+                "--detach",
+                karo_project::text("origin/{branches.main}"),
+            ],
+        );
         return red::unmerged(l, id, tree, d, todo).map(Some);
     }
     let head = git(tree, &["rev-parse", "HEAD"]).1;
@@ -704,7 +720,15 @@ fn ref_moved(l: &Lane, id: &str, at: &str) -> Result<(), String> {
 // its own and does not fail the batch, which has landed: the correctness tier's next step takes main again, and files a repair
 // where that ends in conflict.
 fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
-    let _ = git(tree, &["fetch", "-q", "origin", "main"]);
+    let _ = git(
+        tree,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    );
     owed_untaken(
         l,
         id,

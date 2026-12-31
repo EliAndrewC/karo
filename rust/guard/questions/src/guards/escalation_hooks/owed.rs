@@ -343,7 +343,7 @@ fn wait_cmd(clone: &Path, what: &str, why: &str, pace: Pace) -> Reply {
         Some(Err(e)) => no(&format!("make wait-for: {e}")),
         None => no(&format!(
             "make wait-for: COND=\"{text}\" is no condition: {}",
-            wait_cond::FORMS
+            *wait_cond::FORMS
         )),
     }
 }

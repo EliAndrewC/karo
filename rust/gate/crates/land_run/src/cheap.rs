@@ -40,7 +40,8 @@ const GATES: &[&str] = &[
 
 // The gates of [`GATES`] that are a project's own: one that has no such script owes nothing to it.
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-const PROJECTS: [&str; 2] = [CLAIMS, "entry-gate.sh"];
+static PROJECTS: karo_project::Kept<[&str; 2]> =
+    karo_project::Kept::new(|| [CLAIMS, "entry-gate.sh"]);
 // The gate whose refusal a check in flight may still answer.
 const CLAIMS: &str = "claims-gate.sh";
 // The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
@@ -176,7 +177,10 @@ impl Land {
             // onto `staging`, never the landing's HEAD (`carry_filed.rs`); at a hand-in left for its commit
             self.file_records(
                 &[
-                    format!("{rel}/claims-carried.jsonl"),
+                    format!(
+                        "{rel}/{claims_carried}",
+                        claims_carried = karo_project::text("{files.claims-carried}")
+                    ),
                     format!("{rel}/{task}"),
                 ],
                 &message,

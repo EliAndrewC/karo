@@ -55,7 +55,7 @@ fn brings_others(tree: &Path, head: &str, tip: &str) -> Result<bool, String> {
         must(tree, &args)
     };
     let mut others = Vec::new();
-    for r in NOT_OWN {
+    for r in *NOT_OWN {
         if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
             others.push(format!("^{r}"));
         }

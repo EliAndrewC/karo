@@ -10,6 +10,7 @@ publish = false
 testkit = ["karo_gate_core/testkit"]
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 karo_gate_core = { path = "../core" }
 karo_gate_lane_base = { path = "../lane_base" }
 karo_gate_lane_dispatch = { path = "../lane_dispatch" }

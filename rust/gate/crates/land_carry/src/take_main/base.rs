@@ -51,10 +51,12 @@ pub fn merge_onto(tree: &Path, main: &str, onto: &str) -> Result<Based, String> 
         }
         return Ok(Based::Held { base: old });
     }
-    Ok(match super::merge(tree, &main, &old, "develop")? {
-        Ok((base, resolved)) => Based::Merged { base, resolved },
-        Err(files) => Based::Conflict { files },
-    })
+    Ok(
+        match super::merge(tree, &main, &old, karo_project::text("{branches.develop}"))? {
+            Ok((base, resolved)) => Based::Merged { base, resolved },
+            Err(files) => Based::Conflict { files },
+        },
+    )
 }
 
 #[cfg(test)]

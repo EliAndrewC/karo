@@ -500,7 +500,7 @@ impl Reading {
     ) -> Self {
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
         // refs and the task branches), the tools' branch and the correctness tier's two.
-        let (name, rev) = crate::built::TOOLS_REF;
+        let (name, rev) = *crate::built::TOOLS_REF;
         let tools = if rev.starts_with("refs/") {
             rev.to_owned()
         } else {
@@ -510,8 +510,8 @@ impl Reading {
             REFS,
             TASK_BRANCHES,
             &tools,
-            "refs/heads/develop",
-            "refs/heads/staging",
+            karo_project::text("refs/heads/{branches.develop}"),
+            karo_project::text("refs/heads/{branches.staging}"),
         ]));
         let refs: BTreeSet<String> = tips.hand_ins();
         let hand_ins = log::on_lane(all.clone(), &refs, &lane);
@@ -520,7 +520,7 @@ impl Reading {
         let repairs_of = log::Repaired::of(&hand_ins, &lane, &pool);
         let mut asked: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
         asked.extend(repairs_of.commits());
-        let (held, subjects) = asks.held("origin/main", &asked);
+        let (held, subjects) = asks.held(karo_project::text("origin/{branches.main}"), &asked);
         // An ejected hand-in whose repair landed is history. `state` reads a hand-in as ejected before it reads it as landed, so one left
         // in the list would be shown as `ejected -> repair <r>` forever.
         let repaired = repairs_of.on(&held);
@@ -565,7 +565,13 @@ impl Reading {
             .map(|(h, _)| h.commit.clone())
             .collect();
         let staged = karo_os::work_base::tiered(common);
-        let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
+        let held = staged.then(|| {
+            asks.held(
+                karo_project::text("refs/heads/{branches.develop}"),
+                &commits,
+            )
+            .0
+        });
         let promoted = held
             .as_ref()
             .map(|h| commits.iter().filter(|c| h.contains(*c)).count());

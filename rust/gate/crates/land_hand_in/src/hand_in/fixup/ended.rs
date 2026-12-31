@@ -60,7 +60,8 @@ pub fn superseded(common: &Path, id: &str) -> Option<String> {
 // The fix-up of the superseded `batch` handed in (the module's doc, 2-4), `id` its entry.
 pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     let tree = f.tree();
-    let what = format!("hand-in: batch {batch} was ended by the lane as superseded (its changes all on origin/main by another route), so fix-up {id}'s work goes onto no batch");
+    // NAMES MAIN: a message that reports on main; git is asked nothing by it
+    let what = format!("hand-in: batch {batch} was ended by the lane as superseded (its changes all on origin/{main} by another route), so fix-up {id}'s work goes onto no batch", main = karo_project::text("{branches.main}"));
     let ready = lined(f, "ready", || {
         Ok(f.unfit()
             .map_or(Ok(()), |why| Err(said(format!("{what}; {why}"), 2))))

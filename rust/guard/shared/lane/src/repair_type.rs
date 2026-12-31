@@ -323,10 +323,11 @@ impl Repair {
             }
             // develop's snapshot that did not merge clean with main: the lane's tree keeps no conflict, so the merge is made
             // again
+            // NAMES MAIN: a message that reports on main; git is asked nothing by it
             "main" if !self.snapshot.is_empty() => format!(
-                "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",
+                "the merge of origin/{main} {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",
                 self.main.get(..10).unwrap_or(&self.main),
-                self.snapshot.get(..10).unwrap_or(&self.snapshot)
+                self.snapshot.get(..10).unwrap_or(&self.snapshot), main = karo_project::text("{branches.main}")
             ),
             "main" => format!("the merge {}", self.attempt),
             "revert" => format!("the revert {}", self.attempt),

@@ -305,7 +305,7 @@ fn a_part_b_stamped_after_the_clock_is_refused() {
 #[test]
 fn item_12_is_owed_only_by_a_section_that_writes_it() {
     let (root, dir) = feature();
-    std::fs::write(root.join(super::MAP), twelve_items()).unwrap();
+    std::fs::write(root.join(*super::MAP), twelve_items()).unwrap();
     let eleven: String = (1..12).map(|n| format!("{n}. **x.** answered\n")).collect();
     let section = |t: &str, twelve: &str| {
         format!("### {t} Approach (checklist part A)\n\n{eleven}{twelve}\n")
@@ -773,7 +773,7 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
 #[test]
 fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     let (root, dir) = feature();
-    std::fs::write(root.join(super::MAP), twelve_items()).unwrap();
+    std::fs::write(root.join(*super::MAP), twelve_items()).unwrap();
     let tooling = real_tooling();
     std::fs::write(root.join(super::TOOLING), &tooling).unwrap();
     let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 [kind: local/map] b\n- [ ] T03 c\n";
@@ -794,7 +794,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     assert!(why(&dir, &root, "T02").contains("item(s) 2, 4, 5, 6, 7, 8, 10, 11 unanswered"));
     let none = why(&dir, &root, "T03");
     assert!(none.starts_with("T03 names no domain"), "{none}");
-    let pages = [super::MAP, super::TOOLING];
+    let pages = [*super::MAP, super::TOOLING];
     assert!(pages.iter().all(|p| none.contains(p)), "{none}");
     // a small change is asked no part A, so no domain either; and a tree with the map page alone has one checklist to give
     assert_eq!(refusal_of(&dir, &root, "T03", None, false), None);
@@ -874,11 +874,11 @@ fn a_tooling_task_owes_every_item_of_its_page_and_its_stub_writes_them() {
 #[test]
 fn a_tree_with_the_tooling_page_alone_still_asks_a_domain() {
     let (root, dir) = feature();
-    std::fs::remove_file(root.join(super::MAP)).unwrap();
+    std::fs::remove_file(root.join(*super::MAP)).unwrap();
     std::fs::write(root.join(super::TOOLING), real_tooling()).unwrap();
     task_files(&dir, "- [ ] T03 c\n");
     let none = why(&dir, &root, "T03");
-    let held = none.starts_with("T03 names no domain") && !none.contains(super::MAP);
+    let held = none.starts_with("T03 names no domain") && !none.contains(*super::MAP);
     assert!(held, "{none}");
     super::owe(&root, "999-x", "T03", "re-decided:x", "A", None);
     let owed = refusal_of(&dir, &root, "T03", None, false).unwrap_or_default();

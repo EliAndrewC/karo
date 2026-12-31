@@ -184,7 +184,7 @@ fn arm_tools(verb: &str) -> Option<Arm> {
             )
         },
         // the page sessions' tools
-        "page-session" => |a| handed("page-session", a, &gate_tree()),
+        "page-session" => |a| handed(karo_project::text("{checks.reading-run}"), a, &gate_tree()),
         "brief-load" => |a| handed("brief-load", a, &gate_tree()),
         "coord" => |a| spec_files::coord_cli(a),
         "research-claims" => |a| handed("research-claims", a, &gate_tree()),

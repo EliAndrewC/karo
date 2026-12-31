@@ -63,9 +63,9 @@ pub(super) fn answers_sha(line: &str, section: &str) -> String {
 // `docs/process/` what is kept of the past: audits, notes, ledgers, and a decision's reasons, history, measurements, assessments and list of citations. Whatever else a decision's
 // directory holds is judged: its card, its reviewer's criterion, its own checklist, and the `ident.json` that hands the criterion on.
 static RECORD: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(?:specs/|dev/|tests/(?:.+/)?fixtures/|pool/.+/|research/(?:[^/]+/|source-attempts\.jsonl$)|map-data/interactive/assets/|\.tooling/logs/|docs/(?:records|generated)/|docs/process/(?:audits/|reviewer-notes[./]|coverage|claims-|conversion-figures\.md$|[A-Z][A-Z0-9_]*/(?:(?:why|history)\.md$|measurements\.jsonl$|refs\.json$|(?:history|measurements|assessments)/)))",
-    )
+    re(karo_project::pattern(
+        r"^(?:specs/|dev/|tests/(?:.+/)?fixtures/|{folders.made}/.+/|{folders.facts}/(?:[^/]+/|source-attempts\.jsonl$)|{folders.data}/interactive/assets/|\.tooling/logs/|docs/(?:records|generated)/|docs/process/(?:audits/|reviewer-notes[./]|coverage|claims-|conversion-figures\.md$|[A-Z][A-Z0-9_]*/(?:(?:why|history)\.md$|measurements\.jsonl$|refs\.json$|(?:history|measurements|assessments)/)))",
+    ))
 });
 
 // Can a change to `path` change our process? Code can, and any page that is no record, since somebody is told to follow it: a page of a kind

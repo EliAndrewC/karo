@@ -26,7 +26,15 @@ pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) ->
         let args = ["log", "--no-merges", "-1", "--format=%H"];
         let sha = git(
             tree,
-            &[&args[..], &["origin/main..HEAD", "--", file]].concat(),
+            &[
+                &args[..],
+                &[
+                    karo_project::text("origin/{branches.main}..HEAD"),
+                    "--",
+                    file,
+                ],
+            ]
+            .concat(),
         )
         .1;
         let sha = sha.trim().to_owned();

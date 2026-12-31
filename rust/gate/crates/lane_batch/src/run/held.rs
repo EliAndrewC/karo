@@ -25,10 +25,13 @@ use crate::log::HandIn;
 
 // `origin/main` as the coordinator's tree has it. Nothing is fetched: the lane's own pushes and the coordinator's move it.
 fn main_of(l: &Lane) -> String {
-    git(&l.coordinator_tree(), &["rev-parse", "origin/main"])
-        .1
-        .trim()
-        .to_owned()
+    git(
+        &l.coordinator_tree(),
+        &["rev-parse", karo_project::text("origin/{branches.main}")],
+    )
+    .1
+    .trim()
+    .to_owned()
 }
 
 // A hold's rows, the commands they name and the attempt's file.
@@ -121,7 +124,7 @@ pub fn say(
     } else {
         "the hold ends when the task holding it lands, beside them"
     };
-    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - {ends}{land}; the runner goes on, forming them again once origin/main moves or after {minutes} minutes: {at}", named(waited), rows.join("; "));
+    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - {ends}{land}; the runner goes on, forming them again once origin/{main} moves or after {minutes} minutes: {at}", named(waited), rows.join("; "), main = karo_project::text("{branches.main}"));
     l.append("owed", &json!({"batch": id, "line": line}))
 }
 

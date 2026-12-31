@@ -16,7 +16,8 @@ use karo_records::features::tasks::id_key;
 use karo_records::features::{lookup, task_view};
 use serde_json::Value;
 
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // The day a task got a file of its own.
 const FROM: &str = "2026-12-24T00:00:00Z";
 // When the number began to order the queue (S2451's commit).
@@ -222,7 +223,7 @@ pub fn section(clone: &Path, common: &Path, now: f64) -> String {
             "--reverse",
             "--format=C %ct",
             &after,
-            STAGING,
+            *STAGING,
             "--",
             "specs/open",
             "specs/closed",

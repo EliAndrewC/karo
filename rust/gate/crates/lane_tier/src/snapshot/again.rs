@@ -153,7 +153,10 @@ fn reported(t: &Files, id: &str, found: &[Case]) -> Result<(), String> {
         .iter()
         .find(|r| r["event"] == "snapshot" && r["id"] == id);
     let sha = |key: &str| row.and_then(|r| r[key].as_str()).unwrap_or_default();
-    let (s, d) = (sha("snapshot"), sha("develop"));
+    let (s, d) = (
+        sha("snapshot"),
+        sha(karo_project::text("{branches.develop}")),
+    );
     let batch = Batch { id, s, d };
     let now = t.now;
     // one that failed twice and passed the third time is told once, as passed

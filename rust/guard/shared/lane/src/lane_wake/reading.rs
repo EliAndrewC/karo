@@ -176,7 +176,7 @@ impl Reading {
         self.on_main
             .get_or_init(|| {
                 let waiting = self.waiting().iter().map(|h| h.commit.as_str());
-                super::ancestry::contained(&self.common, waiting, super::heartbeat::MAIN)
+                super::ancestry::contained(&self.common, waiting, *super::heartbeat::MAIN)
             })
             .contains(commit)
     }
@@ -188,7 +188,7 @@ impl Reading {
         self.on_develop
             .get_or_init(|| {
                 let waiting = self.waiting().iter().map(|h| h.commit.as_str());
-                super::ancestry::contained(&self.common, waiting, super::heartbeat::DEVELOP)
+                super::ancestry::contained(&self.common, waiting, *super::heartbeat::DEVELOP)
             })
             .contains(commit)
     }

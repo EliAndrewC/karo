@@ -11,7 +11,10 @@ use std::path::Path;
 #[must_use]
 pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
     let filed = karo_lane::pool_hold::detection::filed(common);
-    let mut texts = karo_records::features::tasks::TextsAt::new(cwd, "refs/heads/staging");
+    let mut texts = karo_records::features::tasks::TextsAt::new(
+        cwd,
+        karo_project::text("refs/heads/{branches.staging}"),
+    );
     let keys: Vec<&str> = filed
         .keys()
         .filter_map(|n| n.split_once(' ').map(|(k, _)| k))

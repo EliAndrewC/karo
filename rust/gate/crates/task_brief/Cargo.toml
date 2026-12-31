@@ -19,6 +19,7 @@ readers = [
 ]
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
 karo_gate_comments = { path = "../comments" }
 karo_gate_core = { path = "../core" }

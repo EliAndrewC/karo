@@ -267,7 +267,8 @@ fn plan_read(task: &str) -> String {
 }
 
 // The branch a staged integrate repair's handout stands at.
-pub(super) const STAGING: &str = "refs/heads/staging";
+pub(super) static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // What a light tree's block says of it.
 const LIGHT_LINE: &str =
@@ -528,7 +529,8 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 // only from the `develop` it froze (a filing's move loses it, an error) and S must hold `develop` (a merged filing is in no
 // snapshot), and a red's prefix move needs the same. So the tree still starts here, and a task whose line it lacks yet is told
 // where to read it ([`unpromoted`]).
-pub(super) const DEVELOP: &str = "refs/heads/develop";
+pub(super) static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 
 // [`hinted`] with no sweep hint, as the crate's tests ask it.
 #[cfg(test)]
@@ -919,7 +921,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
                 lines.iter().any(|(_, l)| measurement(l).is_some()),
                 &arbiter::open_asks(
                     &clone,
-                    env.staged.then_some(STAGING),
+                    env.staged.then_some(*STAGING),
                     lines.iter().map(|(_, l)| l.as_str()),
                     // a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
                     &|feature: &str, task: &str| {

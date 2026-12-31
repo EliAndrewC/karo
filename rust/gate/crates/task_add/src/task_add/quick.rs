@@ -36,7 +36,8 @@ static RECURSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;&|]\s*)(?:\S*/)
 // The one CHECK set aside, by a text of its own line: the building programs page's staleness check. It reads nothing a filing writes, and
 // a filing runs it on the tree's own `l7r-building-maps`, which may be older than the page and so red for no fault of the tree. The landing's
 // `make quick` builds the tool and runs the check afresh.
-const UNREAD: &str = "building-maps building-programs";
+static UNREAD: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{checks.drawn-maps} {checks.drawn-programs}"));
 
 // A location's numbers: `:12`, `:12:3`, `line 12`, `lines 12`.
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"(?::[0-9]+)+|\blines? [0-9]+"));
@@ -112,7 +113,7 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
             !l.is_empty()
                 && !l.starts_with("printf ")
                 && !l.contains(STAMP)
-                && !l.contains(UNREAD)
+                && !l.contains(*UNREAD)
                 && !RECURSION.is_match(l).unwrap_or(false)
         })
         .map(str::to_owned)

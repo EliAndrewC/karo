@@ -46,7 +46,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     {
         return None;
     }
-    let main = tip(common, MAIN)?;
+    let main = tip(common, *MAIN)?;
     let landed = BRANCHES
         .iter()
         .all(|b| tip(common, b).is_none_or(|t| holds(common, &t, &main)));

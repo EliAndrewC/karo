@@ -55,7 +55,15 @@ fn others(f: &Found, tree: &Path) -> Result<Vec<String>, String> {
         .filter(|r| !own.contains(&r.name))
         .map(|r| r.commit)
         .collect();
-    let (rc, staging) = git(tree, &["rev-parse", "-q", "--verify", "refs/heads/staging"])?;
+    let (rc, staging) = git(
+        tree,
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            karo_project::text("refs/heads/{branches.staging}"),
+        ],
+    )?;
     if rc == 0 {
         kept.push(staging.trim().to_owned());
     }

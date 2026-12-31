@@ -30,10 +30,10 @@ pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
                 // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
                 Some("rust/"),
                 Some("docs/buildings/"),
-                Some("research/questions/"),
-                Some("docs/generated/claims-index.json"),
+                Some(karo_project::text("{folders.facts}/questions/")),
+                Some(karo_project::text("{files.claims-index}")),
                 project("deferred"),
-                Some("docs/generated/claims-pages.json"),
+                Some(karo_project::text("{files.claims-pages}")),
                 // a procedure section's kept words, which the triage reads
                 project("section-words"),
                 Some("specs/"),
@@ -42,13 +42,16 @@ pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
         ),
         "entry" => (
             vec![
-                Some("research/"),
+                Some(karo_project::text("{folders.facts}/")),
                 Some(karo_text::data_dir::path("interactive/")),
             ],
             "research record or pop-up",
         ),
         "cohort" => (
-            vec![Some(karo_text::data_dir::path("")), Some("pool/")],
+            vec![
+                Some(karo_text::data_dir::path("")),
+                Some(karo_project::text("{folders.made}/")),
+            ],
             "engine code",
         ),
         _ => return None,

@@ -28,7 +28,7 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     let base = commit(&record(&nine));
     // no staging to compare with, then one that agrees
     assert_eq!(said(&common), "");
-    git(&tree, &["update-ref", STAGING, &base]);
+    git(&tree, &["update-ref", *STAGING, &base]);
     assert_eq!(said(&common), "");
     // written here and not committed, then committed
     let one = record(&[("research-trees", "1")]);
@@ -43,7 +43,7 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     assert!(got.starts_with(here), "{got}");
     assert!(got.ends_with(": make file-staged COMMITTED=1\n"), "{got}");
     // the other way about: on staging, this tree still where it left it
-    git(&tree, &["update-ref", STAGING, &made]);
+    git(&tree, &["update-ref", *STAGING, &made]);
     git(&tree, &["checkout", "-q", "--detach", &base]);
     let got = said(&common);
     let there = "tiers: research-trees is 9 here and 1 on staging - set on staging since this tree left it; to take it, in ";

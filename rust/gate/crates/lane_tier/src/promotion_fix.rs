@@ -300,7 +300,7 @@ fn brought_code(fix: &Fix, d: &str) -> Result<bool, No> {
     }
     let subject = format!("{}: develop {} {TAKING}", fix.repair, short(d));
     let sides = Sides {
-        taken: "develop",
+        taken: karo_project::text("{branches.develop}"),
         onto: "the mended tree",
         way_on: "",
     };

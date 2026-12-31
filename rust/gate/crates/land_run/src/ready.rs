@@ -146,7 +146,15 @@ impl Land {
         let open = open_tasks(&karo_records::features::tasks::open_text(d)?);
         let base = strip(
             &self
-                .run(&["git", "merge-base", "origin/main", "HEAD"], &[])?
+                .run(
+                    &[
+                        "git",
+                        "merge-base",
+                        karo_project::text("origin/{branches.main}"),
+                        "HEAD",
+                    ],
+                    &[],
+                )?
                 .1,
         )
         .to_owned();

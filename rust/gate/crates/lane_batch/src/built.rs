@@ -313,7 +313,12 @@ pub fn launcher_tree(common: &Path) -> PathBuf {
 }
 
 // The ref that the runners' tools follow, as a name and a rev.
-pub const TOOLS_REF: (&str, &str) = ("develop", "refs/heads/develop");
+pub static TOOLS_REF: karo_project::Kept<(&str, &str)> = karo_project::Kept::new(|| {
+    (
+        karo_project::text("{branches.develop}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    )
+});
 
 // What `make lane` says of the running runner's build: the commit its tool was built from (the `built` of the last `start` or
 // `rebuilt` line of the pid that holds the lock) beside `tip`, the commit of the ref `name` that the tools follow ([`TOOLS_REF`]),

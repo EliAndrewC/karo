@@ -140,7 +140,12 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
         })
         .collect();
     let staged = |c: &Commit| {
-        let ask = ["merge-base", "--is-ancestor", &c.sha, "refs/heads/staging"];
+        let ask = [
+            "merge-base",
+            "--is-ancestor",
+            &c.sha,
+            karo_project::text("refs/heads/{branches.staging}"),
+        ];
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
     if let Some((Commit { subject, .. }, _)) = code.iter().find(|(c, _)| !staged(c)) {

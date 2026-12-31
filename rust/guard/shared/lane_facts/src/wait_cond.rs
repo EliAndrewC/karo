@@ -3,7 +3,9 @@
 use std::fmt;
 
 // The forms a condition takes, as a refusal names them.
-pub const FORMS: &str = "on-develop:<feature> T<n>[,T<n>...] (each task finished on develop), landed:<feature> T<n>[,T<n>...] (each task's hand-in on origin/main), ref:<ref> <commit> (the ref at or past the commit), batch:<lane batch> (the batch landed); landed:, batch: and a ref of main wait for main, and need MAIN_OK";
+pub static FORMS: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text("on-develop:<feature> T<n>[,T<n>...] (each task finished on develop), landed:<feature> T<n>[,T<n>...] (each task's hand-in on origin/{branches.main}), ref:<ref> <commit> (the ref at or past the commit), batch:<lane batch> (the batch landed); landed:, batch: and a ref of main wait for main, and need MAIN_OK")
+});
 
 // The word that lets one wait on main past [`refusal`], with its reason.
 pub const MAIN_OK: &str = "MAIN_OK";
@@ -67,7 +69,7 @@ impl Cond {
                 tasks: tasks.clone(),
             }),
             Self::Ref { commit, .. } => Some(Self::Ref {
-                name: "develop".to_owned(),
+                name: karo_project::text("{branches.develop}").to_owned(),
                 commit: commit.clone(),
             }),
             Self::OnDevelop { .. } => Some(self.clone()),
@@ -86,7 +88,7 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
         .split(|c: char| c.is_whitespace() || c == ',' || c == '/')
         .filter(|w| !w.is_empty())
         .collect();
-    let bad = || Err(format!("`{text}` is no condition: {FORMS}"));
+    let bad = || Err(format!("`{text}` is no condition: {FORMS}", FORMS = *FORMS));
     let tasks = |words: &[&str]| -> Option<(String, Vec<String>)> {
         let (feature, ids) = words.split_first()?;
         let ok = karo_text::names::is_key(feature)

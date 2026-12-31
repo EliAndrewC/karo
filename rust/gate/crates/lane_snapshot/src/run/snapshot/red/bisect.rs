@@ -67,7 +67,12 @@ pub(in crate::run) fn bisect(
 fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: Option<&str>) -> Desc {
     let name = ref_of(s.id);
     let of = |more: &[&str]| {
-        let args = ["--first-parent", "--reverse", &name, "^origin/main"];
+        let args = [
+            "--first-parent",
+            "--reverse",
+            &name,
+            karo_project::text("^origin/{branches.main}"),
+        ];
         rev_list(s.tree, &[&args[..], more].concat())
     };
     let chain: Vec<String> = of(&[])
@@ -149,10 +154,13 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
     let (s, todo, red) = (on.s, on.todo, on.r);
     Ok(match call {
         Do::Bring(0) => {
-            git(s.tree, &["rev-parse", "origin/main"])
-                .1
-                .trim()
-                .clone_into(&mut at.main);
+            git(
+                s.tree,
+                &["rev-parse", karo_project::text("origin/{branches.main}")],
+            )
+            .1
+            .trim()
+            .clone_into(&mut at.main);
             // the fix-up is the batch's, so it does not ride the base
             Outcome::Brought(brought(l, s, &at.main, None, at.runs)?)
         }
@@ -244,9 +252,9 @@ pub(super) fn base_red(
     asks: &Asks,
 ) -> Result<String, String> {
     let what = format!(
-        "red in {}, and origin/main {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
+        "red in {}, and origin/{main} {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
         red_in(&r.units, &r.attempt),
-        short(main)
+        short(main), main = karo_project::text("{branches.main}")
     );
     main_repair(l, s, todo, main, (r, &what), asks)
 }

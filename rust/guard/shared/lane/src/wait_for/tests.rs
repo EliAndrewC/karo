@@ -84,7 +84,10 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     // main holds a, not b
     set(&tree, "refs/remotes/origin/main", &a);
     let said = holds(&common, &one).unwrap().unwrap();
-    assert_eq!(said, format!("landed on {MAIN}: 477 T397 ({})", &a[..10]));
+    assert_eq!(
+        said,
+        format!("landed on {MAIN}: 477 T397 ({})", &a[..10], MAIN = *MAIN)
+    );
     assert_eq!(holds(&common, &both).unwrap(), None);
     assert_eq!(holds(&common, &none).unwrap(), None);
     // b listed by a landed line (a cherry-pick main holds under another sha)
@@ -273,7 +276,7 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
                 format!("ref:develop {short}"),
                 format!("ref:refs/heads/develop {short}"),
                 format!("ref:refs/heads/develop {a}"),
-                format!("ref:{MAIN} {a}"),
+                format!("ref:{MAIN} {a}", MAIN = *MAIN),
             ],
             _ => vec!["batch:lane-423".to_owned()],
         };

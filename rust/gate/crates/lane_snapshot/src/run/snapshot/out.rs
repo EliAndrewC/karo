@@ -81,12 +81,23 @@ pub fn hold_out(
             "rev-list",
             "--first-parent",
             "--reverse",
-            &format!("origin/main..{tip}"),
+            &format!(
+                "origin/{main}..{tip}",
+                main = karo_project::text("{branches.main}")
+            ),
         ],
     )
     .1;
     let _ = git(tree, &["reset", "-q", "--hard"]);
-    let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+    let _ = git(
+        tree,
+        &[
+            "checkout",
+            "-q",
+            "--detach",
+            karo_project::text("origin/{branches.main}"),
+        ],
+    );
     // a copy that an earlier hold-out of the batch picked is held, and named built on, as the change it was picked from
     let lines = crate::log::read(l.common);
     // a change on paths a held change made is built on it though its pick would go through; the batch's own fix-up and reverts are
@@ -155,7 +166,15 @@ fn brought_held((code, listed): (Option<i32>, &str), held: &[String]) -> bool {
 fn start(tree: &Path, links: &[Link]) -> usize {
     let first = first_pick(links, &|sha| super::red::onto_main(tree, sha));
     if first == 0 {
-        let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+        let _ = git(
+            tree,
+            &[
+                "checkout",
+                "-q",
+                "--detach",
+                karo_project::text("origin/{branches.main}"),
+            ],
+        );
     }
     first
 }

@@ -85,7 +85,7 @@ impl Asks for Programs<'_> {
 
     // NAMES MAIN: says where main itself stands
     fn tasks(&self) -> TextsAt {
-        TextsAt::new(self.0, "origin/main")
+        TextsAt::new(self.0, karo_project::text("origin/{branches.main}"))
     }
 
     fn holds(&self, branch: &str, commit: &str) -> bool {

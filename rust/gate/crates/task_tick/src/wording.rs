@@ -31,8 +31,11 @@ const WORDING: &str = "**Wording only.**";
 
 // What a wording-only task may change, beside a saved measurement ([`wording_free`]): the specs, and a glossary entry (a word's definition,
 // which the page check reads).
-static FREE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(specs/|map-data/interactive/assets/glossary/(\d+/)?[^/]+\.json$)"));
+static FREE: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"^(specs/|{folders.data}/interactive/assets/glossary/(\d+/)?[^/]+\.json$)",
+    ))
+});
 
 // The UTC of the task's last `make task-start`, from `task-starts.jsonl`; "" when it has none.
 pub fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {

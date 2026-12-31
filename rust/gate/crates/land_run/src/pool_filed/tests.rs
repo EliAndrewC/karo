@@ -19,8 +19,8 @@ fn the_regenerated_pool_goes_onto_staging_and_the_landing_s_tree_is_put_back() {
     put(&fx.root, "pool/gone.json", "gone\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the pool"]);
-    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
-    let (head, was) = (tip(&fx, "HEAD"), tip(&fx, super::STAGING));
+    git(&fx.root, &["update-ref", *super::STAGING, "HEAD"]);
+    let (head, was) = (tip(&fx, "HEAD"), tip(&fx, *super::STAGING));
     // the gate changes one, removes one and adds one in a new directory
     put(&fx.root, "pool/kept.json", "new\n");
     std::fs::remove_file(fx.root.join("pool/gone.json")).unwrap();
@@ -31,7 +31,7 @@ fn the_regenerated_pool_goes_onto_staging_and_the_landing_s_tree_is_put_back() {
     assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
     assert!(!fx.root.join("pool/map").exists());
     // staging took one commit holding the three
-    let now = tip(&fx, super::STAGING);
+    let now = tip(&fx, *super::STAGING);
     assert_eq!(tip(&fx, &format!("{now}^")), was);
     let changed = git(&fx.root, &["diff", "--name-only", &was, &now]);
     assert_eq!(changed, "pool/gone.json\npool/kept.json\npool/map/new.json");
@@ -71,12 +71,12 @@ fn a_tip_already_holding_the_files_files_nothing() {
     // staging already holds the regenerated text
     put(&fx.root, "pool/a.json", "b\n");
     git(&fx.root, &["commit", "-qam", "on staging"]);
-    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *super::STAGING, "HEAD"]);
     git(&fx.root, &["reset", "-q", "--hard", "HEAD^"]);
-    let was = tip(&fx, super::STAGING);
+    let was = tip(&fx, *super::STAGING);
     put(&fx.root, "pool/a.json", "b\n");
     assert_eq!(fx.land.file_regenerated("gate"), Ok(()));
-    assert_eq!(tip(&fx, super::STAGING), was);
+    assert_eq!(tip(&fx, *super::STAGING), was);
     assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
 }
 

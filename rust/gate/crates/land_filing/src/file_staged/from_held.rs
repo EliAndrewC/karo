@@ -95,9 +95,10 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
                 (d.held_said(), String::new())
             };
             let clone = kept_ref::beside(tree, &clone, &head, &before, &d)?;
+            // NAMES MAIN: a message that reports on main; git is asked nothing by it
             said(
                 format!(
-                    "{}file-staged: the clone's {}{} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
+                    "{}file-staged: the clone's {}{} (the sync's merges of origin/{main}, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
                     refs.unwrap_or_default(),
                     short(&head),
                     if filing == head { String::new() } else { format!(" with {}", kept_ref::REF) },
@@ -106,7 +107,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
                     short(&d.to),
                     d.how,
                     held,
-                    d.track.said()
+                    d.track.said(), main = karo_project::text("{branches.main}")
                 ),
                 unkept,
                 i32::from(lost),

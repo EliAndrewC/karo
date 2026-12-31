@@ -146,7 +146,11 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
 // `develop` or `staging`, since an id is never given twice.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.standing_id_refused
 pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
-    let refs = ["refs/heads/develop", "refs/heads/staging"].map(|r| At::Rev(root, r));
+    let refs = [
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("refs/heads/{branches.staging}"),
+    ]
+    .map(|r| At::Rev(root, r));
     for at in std::iter::once(At::Tree(root)).chain(refs) {
         let stands = match lookup::task(at, id) {
             Ok(task) => task.path,

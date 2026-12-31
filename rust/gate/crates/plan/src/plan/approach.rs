@@ -21,7 +21,8 @@ use karo_text::layout;
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
 // The two checklists, by the domain a task's kind tag names. Neither stands in for the other: a task that names no domain is refused
 // ([`no_domain`]).
-const MAP: &str = "docs/process/approach-checklist.md";
+static MAP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{files.approach-questions}"));
 const TOOLING: &str = "docs/process/tooling-checklist.md";
 const OWED: &str = "approach-owed.json";
 const RULED_PREFIXES: [&str; 2] = ["hour:", "red-gate@"];
@@ -91,20 +92,23 @@ fn minute_of(utc: &str) -> String {
 pub(super) fn checklist(root: &Path, domain: Option<&str>) -> Option<PathBuf> {
     let there = |page: &str| Some(root.join(page)).filter(|p| p.is_file());
     let own = domain.filter(|d| *d == "tooling").and(there(TOOLING));
-    own.or_else(|| there(MAP))
+    own.or_else(|| there(*MAP))
 }
 
 // Whether the tree asks an Approach at all: either checklist stands.
 pub(super) fn held(root: &Path) -> bool {
-    [MAP, TOOLING].iter().any(|page| root.join(page).is_file())
+    [*MAP, TOOLING].iter().any(|page| root.join(page).is_file())
 }
 
 // Why `task`, whose line names no domain, is held where the tooling checklist stands, or None. A tree from before there were two has
 // the map page alone, and asks no domain.
 // PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused
 fn no_domain(root: &Path, task: &str) -> Option<String> {
-    let map = root.join(MAP).is_file().then(|| {
-        format!("`kind: <kind>/map` in its file's header for work on the maps ({MAP}), or ")
+    let map = root.join(*MAP).is_file().then(|| {
+        format!(
+            "`kind: <kind>/map` in its file's header for work on the maps ({MAP}), or ",
+            MAP = *MAP
+        )
     });
     root.join(TOOLING).is_file().then(|| format!("{task} names no domain, so no checklist is its own and none is taken by default - write {}`kind: <kind>/tooling` for work on how we build them ({TOOLING}), then answer that one's part A", map.unwrap_or_default()))
 }

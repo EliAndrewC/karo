@@ -167,8 +167,12 @@ impl World<'_> {
                 // the first look's record holds the start, so it is found once
                 let last = recorded(ident, &one.records).filter(|r| one.is(r)).last();
                 one.start = match &last {
-                    Some(r) => karo_os::iso::parse(words(r, "start"))
-                        .map(|t| (t, words(r, "develop").to_owned())),
+                    Some(r) => karo_os::iso::parse(words(r, "start")).map(|t| {
+                        (
+                            t,
+                            words(r, karo_project::text("{branches.develop}")).to_owned(),
+                        )
+                    }),
                     None => self.start(&promoted, path, &one.trigger),
                 };
                 let look = last.and_then(|r| r["look"].as_u64()).unwrap_or(0);

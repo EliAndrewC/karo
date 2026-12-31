@@ -596,15 +596,16 @@ pub(in crate::run) fn unmerged(
         why: "main".to_owned(),
         units: conflicting(&files),
         attempt: format!(
-            "git merge of origin/main {} into develop's snapshot {}, aborted",
+            "git merge of origin/{main} {} into develop's snapshot {}, aborted",
             short(&main),
-            short(d)
+            short(d),
+            main = karo_project::text("{branches.main}")
         ),
     };
     let now = karo_gate_core::record::repo::utc_now();
     let ends = [("snapshot", d), ("main", main.as_str())];
     let repair = crate::repairs::file_with(l.common, &now, &entry, &ends)?;
-    Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/main {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main)))
+    Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/{main} {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main), main = karo_project::text("{branches.main}")))
 }
 
 // The conflicting paths `git merge-tree --name-only` printed: its first line is the tree written, the rest the paths.

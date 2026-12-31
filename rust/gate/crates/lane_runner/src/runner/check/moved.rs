@@ -41,9 +41,15 @@ pub(super) fn outrun(
 ) -> Option<Moved> {
     // The runner is develop's build of the tools, which moves with `develop` and never with the lane's tree. So it is asked once for each
     // tip of `develop`, and what the tree has checked out does not matter.
-    let head = crate::git::git(tree, &["rev-parse", "refs/heads/develop"])?
-        .trim()
-        .to_owned();
+    let head = crate::git::git(
+        tree,
+        &[
+            "rev-parse",
+            karo_project::text("refs/heads/{branches.develop}"),
+        ],
+    )?
+    .trim()
+    .to_owned();
     if seen.as_deref() == Some(head.as_str()) {
         return None;
     }

@@ -26,10 +26,12 @@ use karo_records::features::lookup;
 use karo_text::py_text::is_standalone;
 
 // The branch a task is finished on.
-pub const DEVELOP: &str = "develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{branches.develop}"));
 // The ref a hand-in lands on, as the lane reads it (`lane_wake`'s heartbeat).
 // NAMES MAIN: its `landed:` form waits for main itself
-pub const MAIN: &str = "origin/main";
+pub static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
 
 // PROCESS: `NO_POLLING`
 //
@@ -103,9 +105,12 @@ pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
 
 // The tasks finished on [`DEVELOP`]: each one's line ticked there, or its own file closed. One still open has only been filed.
 fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let (code, tip, err) = git(common, &["rev-parse", "--verify", DEVELOP]);
+    let (code, tip, err) = git(common, &["rev-parse", "--verify", *DEVELOP]);
     if code != Some(0) {
-        return Err(format!("{DEVELOP}'s tasks cannot be read: {err}"));
+        return Err(format!(
+            "{DEVELOP}'s tasks cannot be read: {err}",
+            DEVELOP = *DEVELOP
+        ));
     }
     let finished = |t: &String| {
         let word = if is_standalone(t) {
@@ -113,13 +118,14 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
         } else {
             format!("F{feature}.{t}")
         };
-        lookup::task(lookup::At::Rev(common, DEVELOP), &word).is_ok_and(|found| !found.open)
+        lookup::task(lookup::At::Rev(common, *DEVELOP), &word).is_ok_and(|found| !found.open)
     };
     Ok(tasks.iter().all(finished).then(|| {
         format!(
             "{feature} {} finished on {DEVELOP} (at {})",
             tasks.join(", "),
-            short(&tip)
+            short(&tip),
+            DEVELOP = *DEVELOP
         )
     }))
 }
@@ -200,7 +206,7 @@ fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<Strin
             if listed
                 .iter()
                 .any(|l| l.starts_with(c) || c.starts_with(l.as_str()))
-                || reaches(common, c, MAIN)?
+                || reaches(common, c, *MAIN)?
             {
                 on = Some(c);
                 break;
@@ -211,7 +217,11 @@ fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<Strin
         };
         said.push(format!("{feature} {t} ({})", short(c)));
     }
-    Ok(Some(format!("landed on {MAIN}: {}", said.join(", "))))
+    Ok(Some(format!(
+        "landed on {MAIN}: {}",
+        said.join(", "),
+        MAIN = *MAIN
+    )))
 }
 
 // The batch's `landed` line, said.

@@ -21,9 +21,11 @@ use serde_json::Value;
 use super::Land;
 
 // The ref the rows are filed onto.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // The carry record's name (`claims`' `carry::RECORD`).
-pub(super) const CARRIED: &str = "claims-carried.jsonl";
+pub(super) static CARRIED: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{files.claims-carried}"));
 
 impl Land {
     // The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
@@ -35,7 +37,7 @@ impl Land {
         }
         let mut rows: Vec<(String, Value)> = Vec::new();
         let holds = |rel: &str, text: &str| {
-            if rel.ends_with(CARRIED) {
+            if rel.ends_with(*CARRIED) {
                 text.to_owned()
             } else {
                 rulings::in_file(rel, text)
@@ -58,7 +60,7 @@ impl Land {
         if rows.is_empty() {
             return Ok(());
         }
-        let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", STAGING], &[])?;
+        let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", *STAGING], &[])?;
         let stop = if rc == 0 {
             let scratch = self.git_dir()?.join("karo-carry-filed");
             let filed = self.filed_records(&scratch, tip.trim(), &rows, message);
@@ -139,7 +141,7 @@ impl Land {
                 std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
             }
             // a carried finding needs the tasks its box goes among; a drift's row stands in a feature that has none yet
-            let (held, want) = if rel.ends_with(CARRIED) {
+            let (held, want) = if rel.ends_with(*CARRIED) {
                 (
                     karo_records::features::spec_dir::has_tasks(&d),
                     Path::new(rel).with_file_name("tasks.md"),
@@ -150,7 +152,7 @@ impl Land {
             if !held {
                 return Ok(Some(format!("staging holds no {}", want.display())));
             }
-            let wrote = if rel.ends_with(CARRIED) {
+            let wrote = if rel.ends_with(*CARRIED) {
                 let keys: Vec<String> = row
                     .get("keys")
                     .and_then(Value::as_array)

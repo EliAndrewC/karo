@@ -63,9 +63,9 @@ pub(super) fn marks(common: &Path) -> Option<Vec<String>> {
     let refs = [
         "for-each-ref",
         "--format=%(refname) %(objectname)",
-        "refs/heads/staging",
-        "refs/heads/develop",
-        "refs/remotes/origin/main",
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("refs/remotes/origin/{branches.main}"),
     ];
     let tips = crate::git::git(common, &refs).filter(|said| !said.is_empty())?;
     let files = [

@@ -23,7 +23,8 @@ use std::path::{Path, PathBuf};
 use super::{name_of, Land};
 
 // The ref the rows are filed onto.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // What one filing of the rows came to.
 enum Filing {
@@ -43,7 +44,7 @@ impl Land {
         if self.hand_in.borrow().is_some() {
             return Ok(());
         }
-        let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", STAGING], &[])?;
+        let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", *STAGING], &[])?;
         if rc != 0 {
             return Ok(());
         }

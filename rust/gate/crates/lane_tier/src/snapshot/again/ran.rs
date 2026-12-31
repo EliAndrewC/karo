@@ -85,7 +85,7 @@ fn at(log: &[Value], id: &str, file: &Path) -> Option<String> {
 // The commit the row `r` of an attempt says it ran at; none for a row that tells of a run and is not one's.
 fn ran(r: &Value) -> Option<String> {
     let key = match r["event"].as_str()? {
-        "asked-develop" => "develop",
+        "asked-develop" => karo_project::text("{branches.develop}"),
         "run" | "snapshot" | "asked-again" => "snapshot",
         _ => return None,
     };

@@ -87,7 +87,12 @@ pub const LISTED: &str = "run-listed";
 pub const WHY: &str = "run";
 // The branches the run list's landing is said on, in order.
 // NAMES MAIN: reads main beside staging or develop
-pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
+pub static BRANCHES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{branches.develop}"),
+        karo_project::text("origin/{branches.main}"),
+    ]
+});
 // GUESS knob (`LANE_RUN_RETRY_S`): how long a refused run-list task is held back before its brief is tried again, where [`heads`]
 // have not moved. A minute runs a refused `make builder-brief` once in twelve polls and not at every one, and still asks a
 // refusal for memory again well inside a builder's minutes.

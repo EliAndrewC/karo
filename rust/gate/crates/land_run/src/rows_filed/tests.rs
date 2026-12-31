@@ -69,7 +69,7 @@ fn owing(tag: &str) -> Fx {
     let later = marked(&fx);
     let head = tip(&fx.root, "HEAD");
     handed_in(&fx, &[("T1", &head), ("T2", &later)]);
-    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *super::STAGING, "HEAD"]);
     *fx.answers.ledger.borrow_mut() = OWED.to_owned();
     *fx.answers.ledger_in_dir.borrow_mut() = writes(
         &format!("{T1_ROW}\n{BLOCK_ROW}\n{OTHER_ROW}\n"),
@@ -91,9 +91,9 @@ fn asked(fx: &Fx) -> String {
 #[test]
 fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_s_do_not() {
     let fx = owing("rows-filed");
-    let (head, was) = (tip(&fx.root, "HEAD"), tip(&fx.root, super::STAGING));
+    let (head, was) = (tip(&fx.root, "HEAD"), tip(&fx.root, *super::STAGING));
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
-    let now = tip(&fx.root, super::STAGING);
+    let now = tip(&fx.root, *super::STAGING);
     assert_eq!(tip(&fx.root, &format!("{now}^")), was);
     assert_eq!(git(&fx.root, &["diff", "--name-only", &was, &now]), LEDGER);
     // T1's plan review and its traced pass kept; the session's block review, another feature's and the feature-only pass dropped
@@ -156,10 +156,10 @@ fn nothing_is_written_without_staging_at_a_hand_in_or_for_no_earlier_hand_in() {
     let gone = "0123456789abcdef0123456789abcdef01234567";
     let later = marked(&fx);
     handed_in(&fx, &[("T2", &later), ("T4", gone)]);
-    let was = tip(&fx.root, super::STAGING);
+    let was = tip(&fx.root, *super::STAGING);
     let ids = ["T2", "T3", "T4"].map(str::to_owned);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &ids), Ok(()));
-    assert_eq!(tip(&fx.root, super::STAGING), was);
+    assert_eq!(tip(&fx.root, *super::STAGING), was);
     assert!(fx.answers.asked.borrow().is_empty(), "{}", asked(&fx));
     // a task handed in again, with the mark, is read by its newest hand-in
     let fx = owing("rows-filed-again");
@@ -174,18 +174,21 @@ fn a_write_of_no_row_to_keep_files_nothing() {
     // the writes append only the session's block review and another feature's plan review: none kept, no commit, no file left
     let fx = owing("rows-filed-unkept");
     *fx.answers.ledger_in_dir.borrow_mut() = writes(&format!("{BLOCK_ROW}\n{OTHER_ROW}\n"), "");
-    let was = tip(&fx.root, super::STAGING);
+    let was = tip(&fx.root, *super::STAGING);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
-    assert_eq!(tip(&fx.root, super::STAGING), was);
+    assert_eq!(tip(&fx.root, *super::STAGING), was);
     assert!(fx.said().0.is_empty());
     // a ledger file the tip holds keeps its rows, the kept ones appended
     let fx = owing("rows-filed-kept-file");
     put(&fx.root, LEDGER, "| kept |\n");
     git(&fx.root, &["add", "--", LEDGER]);
     git(&fx.root, &["commit", "-q", "-m", "a ledger"]);
-    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *super::STAGING, "HEAD"]);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
-    let rows = git(&fx.root, &["show", &format!("{}:{LEDGER}", super::STAGING)]);
+    let rows = git(
+        &fx.root,
+        &["show", &format!("{}:{LEDGER}", *super::STAGING)],
+    );
     assert_eq!(rows, format!("| kept |\n{T1_ROW}\n{TRACED_ROW}"));
 }
 
@@ -195,7 +198,7 @@ fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
     let root = fx.root.clone();
     *fx.answers.on_write.borrow_mut() = Some(Box::new(move || {
         let tree = git(&root, &["write-tree"]);
-        let parent = tip(&root, super::STAGING);
+        let parent = tip(&root, *super::STAGING);
         let other = git(
             &root,
             &[
@@ -207,10 +210,10 @@ fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
                 "another's hand-in",
             ],
         );
-        git(&root, &["update-ref", super::STAGING, &other]);
+        git(&root, &["update-ref", *super::STAGING, &other]);
     }));
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
-    let now = tip(&fx.root, super::STAGING);
+    let now = tip(&fx.root, *super::STAGING);
     let log = git(&fx.root, &["log", "--format=%s", &now]);
     has(&log, "another's hand-in");
     has(&log, "449-x T1: the ledger rows owed at landing");
@@ -239,9 +242,9 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
             git(&scratch, &["commit", "-q", "-m", "a second T1"]);
         }
     }));
-    let was = tip(&fx.root, super::STAGING);
+    let was = tip(&fx.root, *super::STAGING);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
-    assert_eq!(tip(&fx.root, super::STAGING), was);
+    assert_eq!(tip(&fx.root, *super::STAGING), was);
     has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: feature 449: task id T1 is on two task lines");
     assert!(!fx.root.join(".git/karo-rows-filed").exists());
 }

@@ -66,7 +66,11 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
     let pool = log::pool(l.common);
     let held = |c: &str| super::holds(&coordinator, d, c);
     step::unfixed(&step::Last {
-        landed: super::holds(&coordinator, "origin/main", &snapshot),
+        landed: super::holds(
+            &coordinator,
+            karo_project::text("origin/{branches.main}"),
+            &snapshot,
+        ),
         here: snapshot == d,
         open: queue.iter().any(|x| Some(&x.id) == entry.as_ref()),
         reached: step::reached(&pool, entry.as_deref(), &held),
@@ -78,7 +82,10 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
 // Develop's own commits (step 1): those of `review`, and each commit of `origin/main..d` that is no merge and
 // touches an engine path, in chain order.
 fn own_commits(dir: &Path, d: &str, review: &[String]) -> Vec<String> {
-    let span = format!("origin/main..{d}");
+    let span = format!(
+        "origin/{main}..{d}",
+        main = karo_project::text("{branches.main}")
+    );
     let merges = rev_list(dir, &["--merges", &span]);
     let chain = rev_list(dir, &["--topo-order", "--reverse", &span]);
     let files = |c: &str| {
@@ -165,10 +172,19 @@ fn attempt(l: &Lane, (id, d): (&str, &str), tree: &Path, n: &mut usize) -> Resul
 // An attempt over the candidate `s`, `merged` whether main is in it: the gate run, or the batch ended where main could not be merged.
 fn asked(l: &Lane, s: &super::red::Snap, n: &mut usize, merged: bool) -> Result<bool, String> {
     if !merged {
-        let _ = git(s.tree, &["checkout", "-q", "--detach", "origin/main"]);
+        let _ = git(
+            s.tree,
+            &[
+                "checkout",
+                "-q",
+                "--detach",
+                karo_project::text("origin/{branches.main}"),
+            ],
+        );
         let what = format!(
-            "git merge of origin/main into develop {}, aborted",
-            short(s.d)
+            "git merge of origin/{main} into develop {}, aborted",
+            short(s.d),
+            main = karo_project::text("{branches.main}")
         );
         return ended(l, s, *n, "main", std::slice::from_ref(&what), &what);
     }

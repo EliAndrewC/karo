@@ -106,11 +106,11 @@ pub fn moot_by(
     if handed_at <= ejected.as_str() {
         return refuse(format!("repair-moot: {} ({detail}) was handed in at {handed_at}, not after {id}'s change was ejected at {ejected} - it cannot have carried out a ruling on it\n", short(commit)), 1);
     }
-    let Some((copy, on)) = [(MAIN, ON_MAIN), (STAGING, ON_STAGING)]
+    let Some((copy, on)) = [(*MAIN, *ON_MAIN), (STAGING, *ON_STAGING)]
         .into_iter()
         .find_map(|(rev, name)| copy_on(common, commit, rev).map(|c| (c, name)))
     else {
-        return refuse(format!("repair-moot: {} ({detail}) is not on {ON_MAIN} nor {ON_STAGING} as the repository last fetched it - its landing first\n", short(commit)), 1);
+        return refuse(format!("repair-moot: {} ({detail}) is not on {ON_MAIN} nor {ON_STAGING} as the repository last fetched it - its landing first\n", short(commit), ON_MAIN = *ON_MAIN, ON_STAGING = *ON_STAGING), 1);
     };
     let tasks = handed(common, &r);
     let evidence =

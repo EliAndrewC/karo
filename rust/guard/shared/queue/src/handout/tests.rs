@@ -89,7 +89,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     let (d, m) = ("1".repeat(40), "2".repeat(40));
     put(&common.join("refs/heads/develop"), &format!("{d}\n"));
     put(
-        &common.join(karo_lane::clone_refused::MAIN),
+        &common.join(*karo_lane::clone_refused::MAIN),
         &format!("{m}\n"),
     );
     put(

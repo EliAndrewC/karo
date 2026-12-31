@@ -39,7 +39,12 @@ impl Land {
     // hooks-test` or `make page-check` alone, with no whole gate.
     pub(super) fn long_runs(&self) -> Result<i32, String> {
         let gate = self.gate();
-        let stamp = [gate.as_str(), "stamp", "--check", "origin/main"];
+        let stamp = [
+            gate.as_str(),
+            "stamp",
+            "--check",
+            karo_project::text("origin/{branches.main}"),
+        ];
         let (rc, out) = self.run(&stamp, &[])?;
         let names = self.delta_names()?;
         let machinery = gate_machinery(&names);
@@ -251,8 +256,9 @@ impl Land {
             return Ok(String::new());
         }
         Ok(format!(
-            "land: the work-budget review refuses this engine - nothing landed:\n{}",
-            strip(&out)
+            "land: the {stage_times} review refuses this engine - nothing landed:\n{}",
+            strip(&out),
+            stage_times = karo_project::text("{checks.stage-times}")
         ))
     }
 }

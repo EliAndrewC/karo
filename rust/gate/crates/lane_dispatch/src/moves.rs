@@ -151,8 +151,11 @@ pub fn after(common: &Path, ran: Result<bool, String>) -> Result<bool, String> {
 }
 
 // The reason the lane's moot line gives an owed repair whose change `origin/main` already holds.
-pub const ON_MAIN_REASON: &str =
-    "its change already stands on origin/main - closed by the lane (477 T115)";
+pub static ON_MAIN_REASON: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text(
+        "its change already stands on origin/{branches.main} - closed by the lane (477 T115)",
+    )
+});
 
 // Each moot `closed` logged as one `move` line at `now`: the lines written.
 fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Value> {
@@ -167,7 +170,7 @@ fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Valu
 // The owed repairs of the lane under `common` whose changes `origin/main` already holds, closed moot and logged at `now`
 // (`crate::moot::on_main`).
 fn on_main(common: &Path, now: &str) -> Vec<Value> {
-    let closed = crate::moot::on_main::held_by_main(common, ON_MAIN_REASON, now);
+    let closed = crate::moot::on_main::held_by_main(common, *ON_MAIN_REASON, now);
     moots(common, closed, now)
 }
 
@@ -180,7 +183,7 @@ pub fn before_next(cwd: &Path) -> bool {
         return false;
     };
     let now = karo_gate_core::record::repo::utc_now();
-    let closed = crate::moot::on_main::held_by_main(&common, ON_MAIN_REASON, &now);
+    let closed = crate::moot::on_main::held_by_main(&common, *ON_MAIN_REASON, &now);
     let wrote = !closed.is_empty();
     let _ = moots(&common, closed, &now);
     wrote

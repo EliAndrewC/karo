@@ -44,7 +44,9 @@ pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
         return Ok(Attempt::Again);
     }
     let rerun = if ran {
-        ", the batch already run again once on origin/main taken anew (461 T117)"
+        karo_project::text(
+            ", the batch already run again once on origin/{branches.main} taken anew (461 T117)",
+        )
     } else {
         ""
     };

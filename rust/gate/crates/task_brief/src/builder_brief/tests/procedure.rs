@@ -194,7 +194,7 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     e.cap = 2;
     e.staged = true;
     filed(&root);
-    git(&root, &["update-ref", super::super::STAGING, "HEAD"]);
+    git(&root, &["update-ref", *super::super::STAGING, "HEAD"]);
     git(&root, &["rm", "-rq", "docs/process", "rust/x"]);
     git(&root, &["commit", "-qm", "the clone's own files lack them"]);
     let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");

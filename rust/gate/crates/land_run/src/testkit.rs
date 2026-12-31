@@ -129,7 +129,7 @@ fn carried(input: &str) -> String {
     put(dir, &format!("tasks/F{feature}.T{n:02}.md"), &task);
     let row = serde_json::json!({"task": format!("T{n:02}"), "keys": of["keys"]});
     let row = karo_text::pyjson::dumps(&row, None, false);
-    put(dir, super::carry_filed::CARRIED, &format!("{row}\n"));
+    put(dir, *super::carry_filed::CARRIED, &format!("{row}\n"));
     "claims-carry: filed".to_owned()
 }
 

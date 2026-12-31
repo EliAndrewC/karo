@@ -140,14 +140,27 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
         .flat_map(|x| x["changes"].as_array().cloned().unwrap_or_default())
         .filter_map(|c| c.as_str().map(str::to_owned))
         .collect();
-    if held(&clone, "origin/main", &fix.commit) {
+    if held(
+        &clone,
+        karo_project::text("origin/{branches.main}"),
+        &fix.commit,
+    ) {
         return String::new();
     }
-    let landed = karo_gate_task_base::held::held_by(&clone, "origin/main", &changes);
+    let landed = karo_gate_task_base::held::held_by(
+        &clone,
+        karo_project::text("origin/{branches.main}"),
+        &changes,
+    );
     let ejected = lines.iter().any(|x| x["event"] == "eject");
     let mend = || {
         let files = ejected_files(&clone, lines);
-        held_outside(&clone, "origin/main", &fix.commit, &files)
+        held_outside(
+            &clone,
+            karo_project::text("origin/{branches.main}"),
+            &fix.commit,
+            &files,
+        )
     };
     let road = road(!landed.is_empty(), fix.dropped, ejected, mend);
     let words = keeping(&clone, |at| {
@@ -258,7 +271,7 @@ fn road(
         // repair to read. Otherwise main lacks the fix-up, because the changes landed by another route or because a run dropped it:
         // it goes to the carry, which keeps a dropped one ([`to_staging`])
         (true, ..) => mend().map_or(
-            Road::Carry("by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)"),
+            Road::Carry(karo_project::text("by the lane's runner with its fix-up not on origin/{branches.main} (its changes there by another route, 464 T175)")),
             Road::Mend,
         ),
     }
@@ -267,10 +280,10 @@ fn road(
 // The words of a fix-up main holds but for its `mend` of the ejected change's files, its commit at `kept`.
 fn mend_kept(fix: &Ended, kept: &str, mend: &[String]) -> String {
     format!(
-        "; its fix-up {} ({}) is on origin/main but for the ejected change's files - the commit kept at {kept} holds only the ejected change's mend ({}), no carry owed, kept for the ejected change's repair to read",
+        "; its fix-up {} ({}) is on origin/{main} but for the ejected change's files - the commit kept at {kept} holds only the ejected change's mend ({}), no carry owed, kept for the ejected change's repair to read",
         fix.repair,
         short(&fix.commit),
-        mend.join(", ")
+        mend.join(", "), main = karo_project::text("{branches.main}")
     )
 }
 

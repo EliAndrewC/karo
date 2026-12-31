@@ -1,6 +1,9 @@
 # This project's own names, which the tools read from the tree they work in: `rust/guard/shared/project`. The factory works on itself with
-# none of the names a project may give: no data folder, no guards of its own beside `rust/guard`, no lists.
+# none of the names a project may give: no data folder, no guards of its own beside `rust/guard`, no lists. Given below are only the names
+# its own scans still hold its files to: the checks its agent authorization and Makefile name, and the folder of made maps, which stands in the
+# map project's repository (`files-elsewhere`).
 [folders]
+made = "pool"
 
 [files]
 
@@ -48,3 +51,32 @@ develop = "https://github.com/EliAndrewC/karo/blob/develop/"
 origin = "https://github.com/EliAndrewC/karo"
 repository = "https://github.com/EliAndrewC/diagram-tooling-state"
 branch = "coordinator"
+
+[checks]
+drawn-maps = "building-maps"
+drawn-programs = "building-programs"
+drawing = "building-review"
+symbols = "glyph-check"
+code-agrees = "impl-drift"
+page-openings = "intro-check"
+panel-truth = "modal-accuracy"
+panel-pictures = "modal-depiction"
+panel-form = "modal-form"
+panel-gaps = "modal-gaps"
+panel-sources = "modal-references"
+panel-facts = "modal-research"
+panel-choice = "modal-triage"
+reading-run = "page-session"
+quotes = "quote-check"
+quotes-exact = "quote-verbatim"
+pages = "record-checks"
+page-form = "record-format"
+pages-owed = "record-owed"
+page-prose = "record-style"
+large-drawing = "settlement-review"
+sizes = "size-audit"
+sources-fit = "source-applicability"
+sources-first = "source-filter"
+sources-read = "source-reader"
+translations = "translation-check"
+stage-times = "work-budget"

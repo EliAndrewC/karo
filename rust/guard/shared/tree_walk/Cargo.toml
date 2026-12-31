@@ -25,6 +25,7 @@ readers = [
 name = "karo_tree_walk"
 
 [dependencies]
+karo_project = { path = "../project" }
 karo_text = { path = "../text" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `float_roundtrip`, the workspace's set
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

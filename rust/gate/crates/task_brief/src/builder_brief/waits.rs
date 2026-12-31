@@ -134,7 +134,7 @@ pub(super) fn unlined(
         Some(held_in(clone, &d, &home, task))
     });
     if let Some(at) = here.filter(|_| staged) {
-        return format!("builder-brief: refused - {task} is in the clone's {at} but not on {STAGING}: a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+        return format!("builder-brief: refused - {task} is in the clone's {at} but not on {STAGING}: a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n", STAGING = *STAGING);
     }
     if let Some((tree, home, committed)) = own_line(cwd, clone, key, task).filter(|_| staged) {
         let first = if committed {
@@ -143,7 +143,7 @@ pub(super) fn unlined(
             "It is not committed there: commit it first. "
         };
         let at = held_in(&tree, &tree.join(&home), &home, task);
-        return format!("builder-brief: refused - {task} is in {}'s {at} but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
+        return format!("builder-brief: refused - {task} is in {}'s {at} but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display(), STAGING = *STAGING);
     }
     // the standalone tasks' home has no list
     let list = if karo_records::features::lookup::is_home(name) {
@@ -162,7 +162,7 @@ pub(super) fn unpromoted(
     name: &str,
     lines: &[(&String, String)],
 ) -> String {
-    let on_develop = tasks::all_text_at(clone, DEVELOP, key);
+    let on_develop = tasks::all_text_at(clone, *DEVELOP, key);
     let ids: Vec<&str> = lines
         .iter()
         .map(|(t, _)| t.as_str())
@@ -171,15 +171,15 @@ pub(super) fn unpromoted(
     if ids.is_empty() {
         return String::new();
     }
-    let home = karo_gate_task_base::feature_path_at(clone, STAGING, name)
+    let home = karo_gate_task_base::feature_path_at(clone, *STAGING, name)
         .unwrap_or_else(|| super::home_in(clone, name));
     // each task by the file that holds it: its own, else the list
-    let own = karo_records::features::task_view::of_named(clone, STAGING, name);
+    let own = karo_records::features::task_view::of_named(clone, *STAGING, name);
     let mut at: Vec<String> = Vec::new();
     for id in &ids {
         let file = karo_records::features::task_view::holding(&own, id)
             .map_or_else(|| format!("{home}/tasks.md"), |f| f.path.clone());
-        let shown = format!("`git show {STAGING}:{file}`");
+        let shown = format!("`git show {STAGING}:{file}`", STAGING = *STAGING);
         if !at.contains(&shown) {
             at.push(shown);
         }
@@ -199,13 +199,13 @@ pub(super) fn unpromoted_wait(
     key: &str,
     lines: &[(&String, String)],
 ) -> Option<String> {
-    let verify = format!("{DEVELOP}^{{commit}}");
+    let verify = format!("{DEVELOP}^{{commit}}", DEVELOP = *DEVELOP);
     if crate::git(clone, &["rev-parse", "-q", "--verify", &verify]).0 != Some(0) {
         return None;
     }
     lines.iter().find_map(|(t, _)| {
         let (f, id) = karo_text::names::own(key, t.as_str());
-        let on = tasks::all_text_at(clone, DEVELOP, f);
+        let on = tasks::all_text_at(clone, *DEVELOP, f);
         task_line(&on, id).is_none().then(|| {
             let wait = karo_queue::builder_queue::policy::unpromoted::wait(clone, f, id);
             format!("builder-brief: refused - {t}: {wait}. A tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")

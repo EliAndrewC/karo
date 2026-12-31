@@ -13,23 +13,26 @@ use super::{re, read};
 // The jobs the GM approved for a wave. The authorization may name these, and the agents that replaced a wave of general-purpose ones
 // (`REPLACED_GP`); any other needs the GM's approval first.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-const DRAFT_JOBS: &[&str] = &[
-    "source-applicability",
-    "quote-check",
-    "settlement-review",
-    "modal-depiction",
-    "record-format",
-    "impl-drift",
-    "modal-research",
-    "building-review",
-    "source-reader",
-    "glyph-check",
-    "modal-form",
-    "round-arbiter",
-    "translation-check",
-    "process-format",
-];
-const REPLACED_GP: [&str; 2] = ["claims-triage", "modal-triage"];
+static DRAFT_JOBS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{checks.sources-fit}"),
+        karo_project::text("{checks.quotes}"),
+        karo_project::text("{checks.large-drawing}"),
+        karo_project::text("{checks.panel-pictures}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.code-agrees}"),
+        karo_project::text("{checks.panel-facts}"),
+        karo_project::text("{checks.drawing}"),
+        karo_project::text("{checks.sources-read}"),
+        karo_project::text("{checks.symbols}"),
+        karo_project::text("{checks.panel-form}"),
+        "round-arbiter",
+        karo_project::text("{checks.translations}"),
+        "process-format",
+    ]
+});
+static REPLACED_GP: karo_project::Kept<[&str; 2]> =
+    karo_project::Kept::new(|| ["claims-triage", karo_project::text("{checks.panel-choice}")]);
 const MISSING: &str =
     "the Workflow authorization is missing from docs/instructions/append-system-prompt.md";
 
@@ -155,7 +158,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
         pinned(&root.join(".claude/agents")).0.into_keys().collect();
     // the jobs whose agents the other project defines: the authorization and the guard serve both
     let names = karo_project::Names::at(root);
-    let jobs = DRAFT_JOBS.iter().chain(&REPLACED_GP);
+    let jobs = DRAFT_JOBS.iter().chain(&*REPLACED_GP);
     let there = jobs.filter(|j| names.stands_elsewhere(&format!(".claude/agents/{j}.md")));
     defined.extend(there.map(|j| (*j).to_owned()));
     let hooks = read(&root.join("rust/guard/session/src/guards/workflow_hooks.rs"));

@@ -21,10 +21,10 @@ static OPERATIVE: karo_project::Kept<[&str; 11]> = karo_project::Kept::new(|| {
         ".tooling/templates/plan-template.md",
         "docs/process/efficiency-tooling.md",
         karo_text::data_dir::path("CLAUDE.md"),
-        "pool/CLAUDE.md",
+        karo_project::text("{folders.made}/CLAUDE.md"),
         "tests/CLAUDE.md",
         "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
-        "pool/CONVERSION.md",
+        karo_project::text("{folders.made}/CONVERSION.md"),
     ]
 });
 

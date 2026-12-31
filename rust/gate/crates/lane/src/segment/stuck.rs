@@ -198,7 +198,7 @@ impl<'a> Repairs<'a> {
             .filter(|l| l.contains("\"event\":\"take-main\""))
             .find_map(|l| serde_json::from_str::<Value>(l).ok())?;
         let main = v["main"].as_str().filter(|_| v["conflict"].is_array())?;
-        if asks.holds("staging", main) {
+        if asks.holds(karo_project::text("{branches.staging}"), main) {
             return None;
         }
         let lane = lines

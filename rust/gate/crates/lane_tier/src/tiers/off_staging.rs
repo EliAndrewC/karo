@@ -14,7 +14,8 @@ use serde_json::{Map, Value};
 
 use crate::git::git;
 
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // The value of `name` in a record, `its default` where it holds no entry.
 fn state(all: &Map<String, Value>, name: &str) -> String {
@@ -30,8 +31,8 @@ pub(super) fn said(common: &Path) -> String {
 fn differing(tree: &Path) -> Option<String> {
     let at = |rev: &str| committed(SWITCHES, |p| git(tree, &["show", &format!("{rev}:{p}")]));
     let here = entries(&std::fs::read_to_string(tree.join(SWITCHES)).ok()?).ok()?;
-    let there = at(STAGING)?;
-    let base = git(tree, &["merge-base", "HEAD", STAGING])
+    let there = at(*STAGING)?;
+    let base = git(tree, &["merge-base", "HEAD", *STAGING])
         .and_then(|b| at(b.trim()))
         .unwrap_or_default();
     // a record changed since HEAD is committed by its filing; a committed one is filed as it stands
@@ -49,7 +50,7 @@ fn differing(tree: &Path) -> Option<String> {
         }
         let at = tree.display();
         let what = if ours == state(&base, name) {
-            format!("set on staging since this tree left it; to take it, in {at}: git checkout --detach {STAGING}")
+            format!("set on staging since this tree left it; to take it, in {at}: git checkout --detach {STAGING}", STAGING = *STAGING)
         } else {
             format!("the next checkout of staging here drops it; to file it, in {at}: {file}")
         };

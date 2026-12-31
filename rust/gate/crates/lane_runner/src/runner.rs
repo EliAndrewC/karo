@@ -257,9 +257,9 @@ fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
 // What was done is the first text. A reset that failed is the second, and the start goes on, so the build's own words follow it.
 fn reset_stopped(common: &Path, bring: &dyn Fn(&Path) -> Reply) -> (String, String) {
     let said = match (stopped_carry(common), behind(common)) {
-        (Some((id, tree)), _) => format!("lane: the lane's tree {} held batch {id}'s stopped carry (a cherry-pick in progress): brought to origin/main before the build, as the runner's resume brings it\n", tree.display()),
-        (None, Some((tree, at, None))) => format!("lane: the lane's tree {} was at {at}, behind origin/main (its launcher may predate the runner): brought to origin/main before the build\n", tree.display()),
-        (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/main: brought to origin/main before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display()),
+        (Some((id, tree)), _) => format!("lane: the lane's tree {} held batch {id}'s stopped carry (a cherry-pick in progress): brought to origin/{main} before the build, as the runner's resume brings it\n", tree.display(), main = karo_project::text("{branches.main}")),
+        (None, Some((tree, at, None))) => format!("lane: the lane's tree {} was at {at}, behind origin/{main} (its launcher may predate the runner): brought to origin/{main} before the build\n", tree.display(), main = karo_project::text("{branches.main}")),
+        (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/{main}: brought to origin/{main} before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display(), main = karo_project::text("{branches.main}")),
         (None, None) => return (String::new(), String::new()),
     };
     let brought = bring(&home(common));
@@ -288,11 +288,19 @@ fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
         .find(karo_text::builder_pool::Tree::lane)?
         .tree;
     let git = |args: &[&str]| crate::git::git(&tree, args);
-    git(&["fetch", "-q", "origin", "main"])?;
+    git(&[
+        "fetch",
+        "-q",
+        "origin",
+        karo_project::text("{branches.main}"),
+    ])?;
     let head = git(&["rev-parse", "HEAD"])?.trim().to_owned();
-    let main = git(&["rev-parse", "refs/remotes/origin/main"])?
-        .trim()
-        .to_owned();
+    let main = git(&[
+        "rev-parse",
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+    ])?
+    .trim()
+    .to_owned();
     let clean = git(&["status", "--porcelain", "--untracked-files=no"])?.is_empty();
     let off = clean && head != main;
     let ancestor = off && git(&["merge-base", "--is-ancestor", &head, &main]).is_some();

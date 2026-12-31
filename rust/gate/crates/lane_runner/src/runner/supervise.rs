@@ -183,14 +183,21 @@ pub fn lane_work(common: &Path) -> Option<String> {
             .args([
                 "rev-list",
                 "--count",
-                "refs/remotes/origin/main..refs/heads/develop",
+                karo_project::text(
+                    "refs/remotes/origin/{branches.main}..refs/heads/{branches.develop}",
+                ),
                 "--",
             ]),
     )
     .ok()
     .filter(|o| o.status.success())?;
     let ahead: u64 = String::from_utf8_lossy(&out.stdout).trim().parse().ok()?;
-    (ahead > 0).then(|| format!("develop {ahead} commit(s) ahead of origin/main"))
+    (ahead > 0).then(|| {
+        format!(
+            "develop {ahead} commit(s) ahead of origin/{main}",
+            main = karo_project::text("{branches.main}")
+        )
+    })
 }
 
 // What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`, else the pool's builders where this

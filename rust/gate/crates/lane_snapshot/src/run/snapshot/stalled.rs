@@ -98,11 +98,11 @@ fn spell(
         return Ok(());
     };
     let text = format!(
-        "lane: a taking of origin/main {} has held the batch {} minutes - develop {} does not hold it, and the open repair(s) naming it, {}, no builder holds: brief one (make builder-next), or rule it moot (477 T476)",
+        "lane: a taking of origin/{main} {} has held the batch {} minutes - develop {} does not hold it, and the open repair(s) naming it, {}, no builder holds: brief one (make builder-next), or rule it moot (477 T476)",
         short(main),
         (stood / 60.0).round(),
         short(d),
-        ids.join(", ")
+        ids.join(", "), main = karo_project::text("{branches.main}")
     );
     l.append(
         "owed",
@@ -133,10 +133,10 @@ fn answered(
         return Ok(());
     }
     let text = format!(
-        "lane: a taking of origin/main {} has held the batch {} minutes - develop {} does not hold it, and its conflict repair {r} answered it on staging: nothing more is filed, develop takes it when the correctness tier promotes staging (477 T652)",
+        "lane: a taking of origin/{main} {} has held the batch {} minutes - develop {} does not hold it, and its conflict repair {r} answered it on staging: nothing more is filed, develop takes it when the correctness tier promotes staging (477 T652)",
         short(main),
         (stood / 60.0).round(),
-        short(d)
+        short(d), main = karo_project::text("{branches.main}")
     );
     l.append(
         "owed",
@@ -211,9 +211,9 @@ fn stalled(
         // the first line is the tree written, the rest the conflicting paths
         units: files().lines().skip(1).map(str::to_owned).collect(),
         attempt: format!(
-            "git merge of origin/main {} into develop {}, not made: staging holds it, develop does not",
+            "git merge of origin/{main} {} into develop {}, not made: staging holds it, develop does not",
             short(main),
-            short(d)
+            short(d), main = karo_project::text("{branches.main}")
         ),
     };
     let utc = karo_gate_core::record::repo::utc_now();
@@ -225,9 +225,9 @@ fn stalled(
     let repair = repairs::file_with(l.common, &utc, &entry, &ends)?;
     let minutes = (stood / 60.0).round();
     let text = format!(
-        "lane: a taking of origin/main {} has held the batch {minutes} minutes - develop {} does not hold it, and no open repair names it - filed as integrate repair {repair} (merge main into develop; closed once develop holds it) (477 T476)",
+        "lane: a taking of origin/{main} {} has held the batch {minutes} minutes - develop {} does not hold it, and no open repair names it - filed as integrate repair {repair} (merge main into develop; closed once develop holds it) (477 T476)",
         short(main),
-        short(d)
+        short(d), main = karo_project::text("{branches.main}")
     );
     l.append(
         "owed",

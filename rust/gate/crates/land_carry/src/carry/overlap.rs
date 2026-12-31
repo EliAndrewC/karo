@@ -35,11 +35,13 @@ const CARRY: &str = "carry";
 const HELD: &str = "held";
 
 // The files generated from others, never merged by hand.
-const GENERATED: [&str; 3] = [
-    "docs/generated/make-targets.html",
-    "docs/generated/claims-index.json",
-    "docs/generated/claims-pages.json",
-];
+static GENERATED: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
+    [
+        "docs/generated/make-targets.html",
+        karo_project::text("{files.claims-index}"),
+        karo_project::text("{files.claims-pages}"),
+    ]
+});
 
 // The registries every task adds an entry to that are named by their whole path; [`class`] reads the others by name or by folder.
 const REGISTRY: &[&str] = &[

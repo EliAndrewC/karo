@@ -113,7 +113,7 @@ fn recorded(hand: &Hand) -> Result<String, String> {
     let (f, common) = (hand.f, hand.f.common());
     if builder_pool::started(common, &hand.tree).is_some() {
         let at = builder_pool::Started {
-            start: "staging".to_owned(),
+            start: karo_project::text("{branches.staging}").to_owned(),
             base: hand.base.clone(),
         };
         let _turn = lock(common, TURN_TENTHS);

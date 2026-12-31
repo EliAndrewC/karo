@@ -75,7 +75,7 @@ fn subject(taken: &str, tip: &str) -> String {
 fn taking(tree: &Path, taken: &str) -> Result<End, String> {
     let sides = Sides {
         taken: "the fixed promotion",
-        onto: "staging",
+        onto: karo_project::text("{branches.staging}"),
         way_on: "",
     };
     for _ in 0..TAKE_TRIES {

@@ -21,11 +21,13 @@ use serde_json::{json, Value};
 pub const FILE: &str = "pool-clone-refused.json";
 
 // `staging`'s branch.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // `origin/main`'s ref.
 // NAMES MAIN: reads main beside staging or develop
-pub const MAIN: &str = "refs/remotes/origin/main";
+pub static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 
 // A refusal recorded: the tips it was read against (empty where a ref is missing), and what the take said.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,18 +44,20 @@ impl Refused {
     // The wait, in one line, as the pool-idle Stop names it once.
     #[must_use]
     pub fn line(&self) -> String {
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
         format!(
-            "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: {} - the Stop is not held meanwhile (477 T133)",
-            self.bare()
+            "pool-idle: a tree is free, but every handout is refused until staging or origin/{main} moves - builder-tree said: {} - the Stop is not held meanwhile (477 T133)",
+            self.bare(), main = karo_project::text("{branches.main}")
         )
     }
 
     // The refusal as `make builder-next` and the next dispatch of `make builder-done` say it in place of a pick.
     #[must_use]
     pub fn take(&self) -> String {
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
         format!(
-            "make builder-tree refuses every take until staging or origin/main moves: {} (477 T133)",
-            self.bare()
+            "make builder-tree refuses every take until staging or origin/{main} moves: {} (477 T133)",
+            self.bare(), main = karo_project::text("{branches.main}")
         )
     }
 
@@ -90,8 +94,8 @@ pub fn tip(common: &Path, name: &str) -> Option<String> {
 #[must_use]
 pub fn tips(common: &Path) -> (String, String) {
     (
-        tip(common, STAGING).unwrap_or_default(),
-        tip(common, MAIN).unwrap_or_default(),
+        tip(common, *STAGING).unwrap_or_default(),
+        tip(common, *MAIN).unwrap_or_default(),
     )
 }
 

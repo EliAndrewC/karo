@@ -117,7 +117,9 @@ pub fn declined_for<L: Borrow<Value>>(
     main: &str,
 ) -> bool {
     let named = |why: &str| {
-        let rest = why.split_once("origin/main ").map_or("", |(_, r)| r);
+        let rest = why
+            .split_once(karo_project::text("origin/{branches.main} "))
+            .map_or("", |(_, r)| r);
         let end = rest.find(|c: char| !c.is_ascii_hexdigit());
         let sha = &rest[..end.unwrap_or(rest.len())];
         !sha.is_empty() && main.starts_with(sha)

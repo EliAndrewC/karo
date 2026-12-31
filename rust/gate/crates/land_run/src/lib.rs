@@ -345,7 +345,7 @@ impl Land {
             .hand_in
             .borrow()
             .clone()
-            .unwrap_or_else(|| "origin/main...HEAD".to_owned());
+            .unwrap_or_else(|| karo_project::text("origin/{branches.main}...HEAD").to_owned());
         let out = self
             .run(&["git", "diff", "--no-renames", "--name-only", &range], &[])?
             .1;

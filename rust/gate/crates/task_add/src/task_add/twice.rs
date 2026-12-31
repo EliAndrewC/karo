@@ -13,11 +13,11 @@ use crate::{reply, Reply};
 // Every open task's file is under here.
 const OPEN: &str = "specs/open";
 
-fn on(staged: bool) -> &'static [&'static str] {
+fn on(staged: bool) -> Vec<&'static str> {
     if staged {
-        &["staging"]
+        vec![karo_project::text("{branches.staging}")]
     } else {
-        &["--untracked"]
+        vec!["--untracked"]
     }
 }
 
@@ -34,9 +34,12 @@ fn titled(root: &Path, title: &str) -> Option<String> {
     let whole = format!("title: {title}");
     let ask = |staged: bool| {
         let words = ["grep", "-n", "-F", "-e", &whole];
-        let said = crate::git(root, &[&words[..], on(staged), &["--", OPEN]].concat()).1;
+        let said = crate::git(root, &[&words[..], &on(staged), &["--", OPEN]].concat()).1;
         String::from_utf8_lossy(&said).lines().find_map(|l| {
-            let mut parts = l.strip_prefix("staging:").unwrap_or(l).splitn(3, ':');
+            let mut parts = l
+                .strip_prefix(karo_project::text("{branches.staging}:"))
+                .unwrap_or(l)
+                .splitn(3, ':');
             let (path, _, text) = (parts.next()?, parts.next()?, parts.next()?);
             (text == whole).then(|| path.to_owned())
         })

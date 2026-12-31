@@ -12,7 +12,7 @@ use karo_queue::builder_queue::repairs::{self, staged, Repair};
 // leaves the ejected changes' code alone. It stands here, for its own builder, and in no page.
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn small_beside(r: &Repair) -> &'static str {
-    if r.batch.starts_with("check-") && !(r.kind == "fix" && r.why == DEVELOP_RED) {
+    if r.batch.starts_with("check-") && !(r.kind == "fix" && r.why == *DEVELOP_RED) {
         " Mend small things its output names in these files too, with tests; file only what one pass cannot."
     } else {
         ""
@@ -40,11 +40,13 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds the merge".to_owned(),
             "fix the red on top",
         ),
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
         "main" => (
             "main not taken",
             format!(
-                "staging's tip, origin/main {} merged in uncommitted",
-                short(&r.main)
+                "staging's tip, origin/{main} {} merged in uncommitted",
+                short(&r.main),
+                main = karo_project::text("{branches.main}")
             ),
             "resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge",
         ),
@@ -106,7 +108,8 @@ fn staged_line(r: &Repair) -> Option<String> {
 
 // The `why` of a red the correctness tier found on `develop` alone (a copy of `DEVELOP_RED` in
 // `rust/gate/crates/lane_base/src/tier.rs`, a crate this one does not depend on).
-const DEVELOP_RED: &str = "develop";
+static DEVELOP_RED: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{branches.develop}"));
 
 // A JOINED ENTRY: a repair of the correctness tier's red ejections (`fix`, `why` `red`, a `check-<n>` batch, as the lane's
 // `snapshot/red.rs` `joinable` finds it) holding more than one task - a later ejection joined it, each ejection one change. Its
@@ -164,7 +167,7 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
             format!("integrate: {how}"),
             format!("resolve what stands unmerged, `git add` it{then}, make it green"),
         )
-    } else if r.why == DEVELOP_RED {
+    } else if r.why == *DEVELOP_RED {
         // the red stands on develop without them: one builder fixes its cause and hands each change in again unchanged
         (
             "develop red".to_owned(),

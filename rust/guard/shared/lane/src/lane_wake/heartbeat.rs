@@ -51,11 +51,14 @@ pub const WHY: &str = "heartbeat";
 pub const SHOWN: &str = "shown";
 // The remote-tracking ref the landing tier moves: its stand is a report line ([`main_report`]), no stall.
 // NAMES MAIN: says where main itself stands
-pub(crate) const MAIN: &str = "refs/remotes/origin/main";
+pub(crate) static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 // The branch the correctness tier moves: the lane's work reaching it is the lane's progress.
-pub(crate) const DEVELOP: &str = "refs/heads/develop";
+pub(crate) static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 // The branch validation moves, ahead of `develop` while a promotion is owed.
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // [`HEARTBEAT_S`], or its knob from the environment; a value that is no positive number is the default's.
 #[must_use]
@@ -82,13 +85,13 @@ fn git(common: &Path, args: &[&str]) -> Option<String> {
 // none where the clone has no such ref.
 #[must_use]
 pub fn main_moved(common: &Path) -> Option<(String, f64)> {
-    moved(common, MAIN)
+    moved(common, *MAIN)
 }
 
 // `develop`'s tip and when it last moved, as [`main_moved`] reads main's.
 #[must_use]
 pub fn develop_moved(common: &Path) -> Option<(String, f64)> {
-    moved(common, DEVELOP)
+    moved(common, *DEVELOP)
 }
 
 // The ref `name`'s tip and when it last moved: the later of its newest reflog entry and its committer time; none where it is not.
@@ -301,7 +304,11 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
             waiting.join(", ")
         ));
     }
-    let range = format!("{DEVELOP}..{STAGING}");
+    let range = format!(
+        "{DEVELOP}..{STAGING}",
+        DEVELOP = *DEVELOP,
+        STAGING = *STAGING
+    );
     let ahead = lead(common, &range);
     if ahead > 0 {
         work.push(format!("staging {ahead} commit(s) ahead of develop"));
@@ -346,7 +353,7 @@ fn holding(common: &Path, open: Vec<Batch>) -> Vec<Batch> {
     let changes = open
         .iter()
         .flat_map(|b| b.changes.iter().map(String::as_str));
-    let held = super::ancestry::contained(common, changes, DEVELOP);
+    let held = super::ancestry::contained(common, changes, *DEVELOP);
     open.into_iter()
         .filter(|b| b.changes.iter().any(|c| !held.contains(c)))
         .collect()
@@ -389,12 +396,16 @@ fn lead(common: &Path, range: &str) -> u64 {
 pub fn main_report(common: &Path, now: f64) -> Option<String> {
     let (main, at) = main_moved(common)?;
     develop_moved(common)?;
-    let ahead = lead(common, &format!("{MAIN}..{DEVELOP}"));
+    let ahead = lead(
+        common,
+        &format!("{MAIN}..{DEVELOP}", MAIN = *MAIN, DEVELOP = *DEVELOP),
+    );
     let short = main.get(..10).unwrap_or(&main);
+    // NAMES MAIN: a message that reports on main; git is asked nothing by it
     (ahead > 0).then(|| {
         format!(
-            "main: origin/main ({short}) has not moved for {:.0} minutes, develop {ahead} commit(s) ahead of it - a report, no stall: work need only reach develop (477 T744)",
-            ((now - at).max(0.0) / 60.0).floor()
+            "main: origin/{main} ({short}) has not moved for {:.0} minutes, develop {ahead} commit(s) ahead of it - a report, no stall: work need only reach develop (477 T744)",
+            ((now - at).max(0.0) / 60.0).floor(), main = karo_project::text("{branches.main}")
         )
     })
 }

@@ -95,7 +95,11 @@ fn text_at(clone: &Path, staged: bool, rel: &str) -> Option<String> {
     if !staged {
         return std::fs::read_to_string(clone.join(rel)).ok();
     }
-    let out = crate::git_out(clone, &["show", &format!("{STAGING}:{rel}")]).ok()?;
+    let out = crate::git_out(
+        clone,
+        &["show", &format!("{STAGING}:{rel}", STAGING = *STAGING)],
+    )
+    .ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
@@ -106,8 +110,15 @@ fn dir_at(clone: &Path, staged: bool, rel: &str) -> bool {
     if !staged {
         return clone.join(rel).is_dir();
     }
-    crate::git_out(clone, &["cat-file", "-t", &format!("{STAGING}:{rel}")])
-        .is_ok_and(|o| o.status.success() && o.stdout.starts_with(b"tree"))
+    crate::git_out(
+        clone,
+        &[
+            "cat-file",
+            "-t",
+            &format!("{STAGING}:{rel}", STAGING = *STAGING),
+        ],
+    )
+    .is_ok_and(|o| o.status.success() && o.stdout.starts_with(b"tree"))
 }
 
 // Procedure `name`, its file `text` (at `path`) read by [`procedure::parse`], the reader `make quick` checks every file by; the
@@ -318,7 +329,7 @@ fn conversion(o: &Of, line: &str) -> Result<String, String> {
     if !dir_at(o.clone, o.staged, &dir) {
         return Err(format!("{dir}/ is no directory at the tree's base"));
     }
-    let base = if o.staged { STAGING } else { "HEAD" };
+    let base = if o.staged { *STAGING } else { "HEAD" };
     let scope = ident_scope::files(o.clone, base, id);
     Ok(format!(
         " for `{id}`, its scope built now - {dir}/ and the comments of {} (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit",
@@ -394,7 +405,7 @@ fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
     let Some(bundled) = run_seconds(&run) else {
         return false;
     };
-    let base = if o.staged { STAGING } else { "HEAD" };
+    let base = if o.staged { *STAGING } else { "HEAD" };
     files.iter().all(|file| {
         let args = ["log", "--format=%aI", base, "--", file];
         crate::git_out(o.clone, &args).is_ok_and(|out| {

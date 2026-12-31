@@ -481,8 +481,9 @@ pub(super) fn nit_answers(
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
     if let Some(name) = subject.strip_prefix("modal:") {
         let p = root.join(format!(
-            "{data}/interactive/assets/modals/{name}.md",
-            data = karo_project::text("{folders.data}")
+            "{data}/{panels}/{name}.md",
+            data = karo_project::text("{folders.data}"),
+            panels = karo_project::text("{folders.panels}")
         ));
         return (
             p.to_string_lossy().into_owned(),

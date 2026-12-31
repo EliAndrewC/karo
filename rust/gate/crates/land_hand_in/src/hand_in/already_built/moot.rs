@@ -23,7 +23,8 @@ pub(super) struct Ticked {
 
 // `origin/main` as a moot line names it.
 // NAMES MAIN: reads main beside staging or develop
-const MAIN: &str = "origin/main";
+static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
 
 const NOTHING_OWED: &str = "nothing owed";
 
@@ -97,8 +98,9 @@ pub(super) fn moot_ticked(
         let ticks = done.join("; ");
         let message = f.message();
         let rest = message.split_once('\n').map_or("", |(_, r)| r);
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
         let head = format!(
-            "ticked as already built: {ticks} (repair {repair} answered moot, its change on origin/main)"
+            "ticked as already built: {ticks} (repair {repair} answered moot, its change on origin/{main})", main = karo_project::text("{branches.main}")
         );
         Ok(Some((format!("{head}\n{rest}"), ticks)))
     };
@@ -138,13 +140,13 @@ pub(super) fn moot_ticked(
 // work stands, so it is not on main.
 fn all_on_main(line: &serde_json::Value) -> bool {
     if let Some(on) = line["on"].as_str() {
-        return on == MAIN;
+        return on == *MAIN;
     }
     let found = line["on_main"].as_array().map_or(&[][..], Vec::as_slice);
     !found.is_empty()
         && found
             .iter()
-            .all(|e| e["on"].as_str().unwrap_or(MAIN) == MAIN)
+            .all(|e| e["on"].as_str().unwrap_or(*MAIN) == *MAIN)
 }
 
 // The tasks a moot line ticks. It is the last `moot` line of the pool's log under `common` that answers `repair`, and it counts

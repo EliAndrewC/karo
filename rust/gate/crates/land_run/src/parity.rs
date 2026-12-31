@@ -31,7 +31,7 @@ impl Land {
     pub(super) fn unrelated_history(&self) -> Result<String, String> {
         // the fetch, once a landing (`delta_names`)
         self.delta_names()?;
-        for rev in ["HEAD", "origin/main"] {
+        for rev in ["HEAD", karo_project::text("origin/{branches.main}")] {
             if self
                 .run(&["git", "rev-parse", "-q", "--verify", rev], &[])?
                 .0
@@ -40,10 +40,17 @@ impl Land {
                 return Ok(String::new());
             }
         }
-        let shares = self
-            .run(&["git", "merge-base", "HEAD", "origin/main"], &[])?
-            .0
-            == 0;
+        let shares =
+            self.run(
+                &[
+                    "git",
+                    "merge-base",
+                    "HEAD",
+                    karo_project::text("origin/{branches.main}"),
+                ],
+                &[],
+            )?
+            .0 == 0;
         let why = if shares {
             let held = self.replaced_commits()?;
             let Some(newest) = held.first() else {
@@ -67,9 +74,9 @@ impl Land {
         // PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
         // the remedy is a fresh worktree of the main checkout from origin/main, never a clone: every tree of the project is a
         // worktree
-        Ok(format!("{why} - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
-  git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
-then cherry-pick into it any unpushed commits that record does not list (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new"))
+        Ok(format!("{why} - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/{main_name}, never a clone (docs/process/worktrees.md):
+  git -C {main} worktree add --detach {root}.new origin/{main_name}  # BUILDER_TREE_OK: unrelated history remade
+then cherry-pick into it any unpushed commits that record does not list (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new", main_name = karo_project::text("{branches.main}")))
     }
 
     // The commits of HEAD that a rewrite of main replaced, the newest first (the shell's `replaced_commits`). A rewrite that starts
@@ -77,7 +84,14 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
     // are the rows of the rewrite records whose two ids differ. The records are read from origin/main, since a tree on the old
     // history lacks them.
     fn replaced_commits(&self) -> Result<Vec<String>, String> {
-        let (code, ours) = self.run(&["git", "rev-list", "origin/main..HEAD"], &[])?;
+        let (code, ours) = self.run(
+            &[
+                "git",
+                "rev-list",
+                karo_project::text("origin/{branches.main}..HEAD"),
+            ],
+            &[],
+        )?;
         if code != 0 {
             return Err(format!("could not list the tree's own commits: {ours}"));
         }
@@ -85,7 +99,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
             return Ok(Vec::new());
         }
         let row = "^ +[0-9a-f]{40} [0-9a-f]{40}$";
-        let at = ["origin/main", "--", RECORDS];
+        let at = [karo_project::text("origin/{branches.main}"), "--", RECORDS];
         let (code, rows) = self.run(&[&["git", "grep", "-h", "-E", row], &at[..]].concat(), &[])?;
         // 1: no record there
         if code > 1 {

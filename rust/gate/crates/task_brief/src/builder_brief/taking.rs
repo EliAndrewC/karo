@@ -12,14 +12,14 @@ pub(super) fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) ->
     let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
     // the staged setting's integrate repairs stand at `staging`: main merged in, or the change reverted, its conflict kept
     if let Some(keep) = repair.and_then(staged_keep) {
-        words.push(format!("{}{STAGING}", builder_tree::AT));
+        words.push(format!("{}{STAGING}", builder_tree::AT, STAGING = *STAGING));
         words.extend(keep);
         return words;
     }
     // its other repairs stand there too, their ejected changes applied uncommitted: at develop's tip, which can hold the change
     // committed while staging holds it reverted, the hand-in would carry only the fix
     if let Some(pick) = repair.filter(|_| staged).and_then(staged_pick) {
-        words.push(format!("{}{STAGING}", builder_tree::AT));
+        words.push(format!("{}{STAGING}", builder_tree::AT, STAGING = *STAGING));
         words.push(pick);
         return words;
     }

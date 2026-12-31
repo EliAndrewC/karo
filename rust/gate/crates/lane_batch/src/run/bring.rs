@@ -126,7 +126,7 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 pub fn current(l: &Lane) -> bool {
     let own = (l.env)(karo_gate_core::build::ENV);
     let tip = || {
-        let (_, rev) = crate::built::TOOLS_REF;
+        let (_, rev) = *crate::built::TOOLS_REF;
         super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1
     };
     is_tip(own.as_deref(), &tip)

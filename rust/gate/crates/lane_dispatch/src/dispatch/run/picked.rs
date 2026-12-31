@@ -62,12 +62,14 @@ pub fn holds(back: &[String], p: &karo_queue::handout::Pick) -> bool {
 #[must_use]
 pub fn heads(common: &Path) -> String {
     let tree = crate::git::pool_tree(common);
-    let out = karo_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&tree)
-            .args(["rev-parse", "HEAD", "refs/heads/staging"]),
-    );
+    let out =
+        karo_gate_core::spawn::output(std::process::Command::new("git").arg("-C").arg(&tree).args(
+            [
+                "rev-parse",
+                "HEAD",
+                karo_project::text("refs/heads/{branches.staging}"),
+            ],
+        ));
     out.map(|o| {
         String::from_utf8_lossy(&o.stdout)
             .split_whitespace()

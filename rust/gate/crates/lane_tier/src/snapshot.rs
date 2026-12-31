@@ -199,7 +199,15 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
 
 // `origin/main` brought up to date; a fetch that fails is no stop (the module's doc, step 1).
 fn fetch(t: &Tier) {
-    let _ = crate::git::git(t.common, &["fetch", "-q", "origin", "main"]);
+    let _ = crate::git::git(
+        t.common,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    );
 }
 
 // [`step`] over the `origin/main` last fetched, the filings going `way` beside each run (`beside.rs`).
@@ -295,9 +303,9 @@ fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), 
     }
     let id = format!("take-main-{}", branches::short(main));
     let said = format!(
-        "lane: the correctness tier could not take origin/main {} into staging - the merge stops in {} - filed as integrate repair {repair}; staging and develop stand without it until the repair is handed in",
+        "lane: the correctness tier could not take origin/{main} {} into staging - the merge stops in {} - filed as integrate repair {repair}; staging and develop stand without it until the repair is handed in",
         branches::short(main),
-        files.join(", ")
+        files.join(", "), main = karo_project::text("{branches.main}")
     );
     let fields = json!({"id": id, "main": main, "why": "main", "repair": repair, "line": said});
     crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())

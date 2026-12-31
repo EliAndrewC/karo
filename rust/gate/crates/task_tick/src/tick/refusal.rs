@@ -289,10 +289,10 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     let (_, branch) = git(root, &["symbolic-ref", "-q", "--short", "HEAD"]);
     (strip(&String::from_utf8_lossy(&branch)) == "main").then(|| format!(
         "tick: refused - {} has main checked out: under the tiers a tick reaches main only by a landing, and \
-         staging by make file-staged - stand the clone at staging's tip (git -C {} checkout --detach refs/heads/staging), tick there, \
+         staging by make file-staged - stand the clone at staging's tip (git -C {} checkout --detach refs/heads/{staging}), tick there, \
          then make file-staged MSG=\"<subject>\"",
         root.display(),
-        root.display()
+        root.display(), staging = karo_project::text("{branches.staging}")
     ))
 }
 

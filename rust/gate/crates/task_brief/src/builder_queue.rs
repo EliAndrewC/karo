@@ -31,7 +31,7 @@ fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
     if here.is_ok() || !karo_os::work_base::tiered(&p.common) {
         return here.map_err(|why| format!("{why} ({})", p.clone.display()));
     }
-    let at = karo_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
+    let at = karo_records::features::lookup::At::Rev(&p.clone, *crate::builder_brief::STAGING);
     match karo_records::features::lookup::feature(at, key) {
         Ok(f) => Ok(p.clone.join(f.path)),
         Err(staged) => Err(format!(
@@ -255,9 +255,10 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     // a hand-in already on origin/main or develop owes its tick, never a builder; one on staging alone is listed below
     let (promotion, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.promotion());
     if !tick.is_empty() {
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
         let _ = writeln!(
             rest,
-            "{pad}owed its tick, passed over - its hand-in already on develop or origin/main, its box open:"
+            "{pad}owed its tick, passed over - its hand-in already on develop or origin/{main}, its box open:", main = karo_project::text("{branches.main}")
         );
     }
     for o in &tick {
@@ -326,17 +327,17 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     if karo_os::work_base::tiered(&p.common) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec =
-            karo_gate_task_base::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)
+            karo_gate_task_base::feature_path_at(&p.clone, *crate::builder_brief::STAGING, &name)
                 .unwrap_or_else(|| karo_records::features::lookup::place_of(dir).1);
         let show = |rel: &str| {
-            let at = format!("{}:{spec}/{rel}", crate::builder_brief::STAGING);
+            let at = format!("{}:{spec}/{rel}", *crate::builder_brief::STAGING);
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
             Some(String::from_utf8_lossy(&shown.stdout).into_owned())
         };
         let staged = karo_records::features::task_view::open_tasks_at(
             &show,
             &p.clone,
-            crate::builder_brief::STAGING,
+            *crate::builder_brief::STAGING,
             &spec,
         );
         open = karo_records::features::tasks::joined(&open, &staged);
@@ -344,7 +345,7 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
             &done,
             &karo_records::features::tasks::done_text_at(
                 &p.clone,
-                crate::builder_brief::STAGING,
+                *crate::builder_brief::STAGING,
                 &name,
             ),
         );

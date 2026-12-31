@@ -195,10 +195,17 @@ pub fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
     // none where the fix-up was dropped or has not arrived
     let commit = Fix::read(l, id).commit?;
     let main = |rev: &str| {
-        git(tree, &["merge-base", rev, "origin/main"])
-            .1
-            .trim()
-            .to_owned()
+        git(
+            tree,
+            &[
+                "merge-base",
+                rev,
+                karo_project::text("origin/{branches.main}"),
+            ],
+        )
+        .1
+        .trim()
+        .to_owned()
     };
     let then = main(line["base"].as_str()?);
     kept((id, line, &units), &commit, (&then, &main("HEAD")), shas)

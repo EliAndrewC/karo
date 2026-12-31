@@ -38,8 +38,10 @@ const READ_S: f64 = 1_500.0;
 // How long a sweep waits for another that is under way: it starts an agent and files a commit at most.
 // PROCESS: GUESS
 const TURN_S: f64 = 60.0;
-const STAGING: &str = "refs/heads/staging";
-const DEVELOP: &str = "refs/heads/develop";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
+static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 
 // A step and the key of its row's answers.
 type Row = (String, String);
@@ -81,7 +83,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return Vec::new();
     }
     // nothing asked and nothing to ask: no lock is taken for it at each poll
-    if told(at.common).is_empty() && unread(at.common, STAGING).is_empty() {
+    if told(at.common).is_empty() && unread(at.common, *STAGING).is_empty() {
         return Vec::new();
     }
     let turn = lane_dir(at.common).join("step-readers.lock");
@@ -148,14 +150,14 @@ fn asked(at: At<'_>, lines: &[Value]) -> Option<Value> {
         Reading::Again(_, ended) => since(&ended) >= AGAIN_S,
         Reading::Out | Reading::Said(_) => false,
     };
-    let mut rows: BTreeSet<Row> = unread(at.common, STAGING).into_iter().collect();
+    let mut rows: BTreeSet<Row> = unread(at.common, *STAGING).into_iter().collect();
     let again = lines
         .iter()
         .filter(|l| l["move"] == JUDGED)
         .flat_map(rows_of);
     let unanswered = |(step, key): &Row| {
         matches!(reading(lines, step, key), Reading::Again(..))
-            && held(at.common, STAGING, step, key).as_deref() == Some("")
+            && held(at.common, *STAGING, step, key).as_deref() == Some("")
     };
     rows.extend(again.filter(unanswered));
     rows.retain(due);
@@ -170,7 +172,7 @@ fn asked(at: At<'_>, lines: &[Value]) -> Option<Value> {
 // asked of nobody, and promotion says so as before.
 fn start(at: At<'_>, program: &str, rows: &BTreeSet<Row>) -> Option<Value> {
     let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
-    let tip = karo_gate_core::record::repo::git_out(at.common, &["rev-parse", STAGING]);
+    let tip = karo_gate_core::record::repo::git_out(at.common, &["rev-parse", *STAGING]);
     let tip = tip.trim();
     let steps: Vec<String> = rows.iter().map(|(step, _)| format!("- {step}\n")).collect();
     let named: Vec<&str> = rows.iter().map(|(step, _)| &**step).collect();
@@ -257,9 +259,9 @@ fn settled(at: At<'_>, lines: &[Value]) -> Vec<Value> {
         .filter(|(row, _)| !done(row))
         .filter_map(|(row, refused)| {
             let (step, key) = &row;
-            held(at.common, DEVELOP, step, key)?;
+            held(at.common, *DEVELOP, step, key)?;
             let saves = if refused {
-                saving(at.common, DEVELOP, step, true)
+                saving(at.common, *DEVELOP, step, true)
             } else {
                 String::new()
             };

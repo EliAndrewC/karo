@@ -87,9 +87,10 @@ fn act(tree: &Path, tip: &str, main: &str, d: Do) -> bool {
         Do::Rules => matches!(merge_onto(tree, main, tip), Ok(Based::Merged { .. })),
         Do::Merge => {
             let msg = format!(
-                "lane: origin/main {} merged into {}",
+                "lane: origin/{main} {} merged into {}",
                 short(main),
-                short(tip)
+                short(tip),
+                main = karo_project::text("{branches.main}")
             );
             let args = ["merge", "-q", "--no-ff", "--no-edit", "-m", &msg, main];
             git(tree, &args).0 == Some(0)

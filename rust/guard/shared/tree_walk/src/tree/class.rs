@@ -11,7 +11,12 @@ pub(super) const TREE_DIRS: [&str; 2] = [karo_text::layout::CLONES, karo_text::l
 // the mirror's, a report would be refused, or moved into the tree's root. Git's own files beside them stay the mirror's. So with a
 // tree's own git directory, `<mirror>/.git/worktrees/<tree>/`, where the project keeps that tree's logs and states (`a_trees_record`).
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside
-const RECORDS: [&str; 2] = [".git/karo-", ".git/page-sessions/"];
+static RECORDS: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        ".git/karo-",
+        karo_project::text(".git/{folders.reading-runs}/"),
+    ]
+});
 
 fn a_record(path: &str, main: &str) -> bool {
     RECORDS

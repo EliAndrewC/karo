@@ -105,7 +105,7 @@ pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
     if !env.staged || top.is_none_or(|t| canon(&t) == canon(clone)) {
         return Ok(String::new());
     }
-    if git(&["merge-base", "--is-ancestor", "HEAD", STAGING]).is_some() {
+    if git(&["merge-base", "--is-ancestor", "HEAD", *STAGING]).is_some() {
         return Ok(String::new());
     }
     let ran = env.land.split_first().map(|(exe, first)| {

@@ -68,13 +68,16 @@ use serde_json::{json, Value};
 
 // Where the repository last fetched main.
 // NAMES MAIN: reads main beside staging or develop
-const MAIN: &str = "refs/remotes/origin/main";
+static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 // Where the staged setting's hand-ins land: a change put back there is on its way to main.
 const STAGING: &str = karo_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 // NAMES MAIN: reads main beside staging or develop
-const ON_MAIN: &str = "origin/main";
-const ON_STAGING: &str = "staging";
+static ON_MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
+static ON_STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{branches.staging}"));
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands
 // GUESS knob: the share of a change's added code lines that must stand on main. Seven ejected changes were measured: at least 88.5%
 // of their lines stood once restored, and at most 14.6% while reverted. The value lies between.
@@ -107,7 +110,7 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn ancestor(dir: &Path, sha: &str) -> bool {
-    under(dir, sha, MAIN)
+    under(dir, sha, *MAIN)
 }
 
 fn short(sha: &str) -> &str {
@@ -338,13 +341,14 @@ fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, Strin
 // One change of the entry on `origin/main`, else on `staging` where the repository has that branch: the evidence, or what is missing
 // on each.
 fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
-    let main = on_base(dir, sha, MAIN, ON_MAIN);
+    let main = on_base(dir, sha, *MAIN, *ON_MAIN);
     let has_staging = git(dir, &["rev-parse", "-q", "--verify", STAGING]).is_some();
     match main {
-        Err(m) if has_staging => on_base(dir, sha, STAGING, ON_STAGING).map_err(|s| {
+        Err(m) if has_staging => on_base(dir, sha, STAGING, *ON_STAGING).map_err(|s| {
             format!(
                 "{m}; on {ON_STAGING}: {}",
-                s.split_once(": ").map_or(s.as_str(), |(_, w)| w)
+                s.split_once(": ").map_or(s.as_str(), |(_, w)| w),
+                ON_STAGING = *ON_STAGING
             )
         }),
         found => found,
@@ -422,7 +426,9 @@ fn main_evidence(
     }
     let shas = main_shas(r);
     if shas.is_empty() {
-        missing.push("it names no commit to find on origin/main".to_owned());
+        missing.push(
+            karo_project::text("it names no commit to find on origin/{branches.main}").to_owned(),
+        );
     }
     for s in shas {
         if r.snapshot.is_empty() {
@@ -437,7 +443,12 @@ fn main_evidence(
         } else if ancestor(dir, &s) {
             found.push(json!({"change": s, "copy": s}));
         } else {
-            missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
+            // NAMES MAIN: a message that reports on main; git is asked nothing by it
+            missing.push(format!(
+                "{}: not an ancestor of origin/{main}",
+                short(&s),
+                main = karo_project::text("{branches.main}")
+            ));
         }
     }
 }
@@ -461,7 +472,7 @@ fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String
         ));
     };
     green_since(dir, &lane, filed, red)
-        .map(|g| json!({"change": red, "copy": red, "green": g, "on": ON_STAGING}))
+        .map(|g| json!({"change": red, "copy": red, "green": g, "on": *ON_STAGING}))
         .ok_or_else(|| format!("{}: no green correctness run holds it since its filing at {filed} - its hand-in answers it, or such a run", short(red)))
 }
 
@@ -477,7 +488,10 @@ fn evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Vec<Value>, Vec<Strin
         }
     } else {
         if r.changes.is_empty() {
-            missing.push("it names no change to find on origin/main".to_owned());
+            missing.push(
+                karo_project::text("it names no change to find on origin/{branches.main}")
+                    .to_owned(),
+            );
         }
         for c in &r.changes {
             match on_main(dir, c) {
@@ -527,12 +541,16 @@ fn asks_no_process(entry: &Value) -> bool {
 // How many changes were found where: `1 on origin/main`, `1 on staging`, or both counted. Evidence that names no base is main's (a
 // `why` `main` entry's).
 fn where_found(found: &[Value]) -> String {
-    let on_staging = found.iter().filter(|f| f["on"] == ON_STAGING).count();
+    let on_staging = found.iter().filter(|f| f["on"] == *ON_STAGING).count();
     let on_main = found.len() - on_staging;
     match (on_main, on_staging) {
-        (_, 0) => format!("{on_main} on {ON_MAIN}"),
-        (0, s) => format!("{s} on {ON_STAGING}"),
-        (m, s) => format!("{m} on {ON_MAIN}, {s} on {ON_STAGING}"),
+        (_, 0) => format!("{on_main} on {ON_MAIN}", ON_MAIN = *ON_MAIN),
+        (0, s) => format!("{s} on {ON_STAGING}", ON_STAGING = *ON_STAGING),
+        (m, s) => format!(
+            "{m} on {ON_MAIN}, {s} on {ON_STAGING}",
+            ON_MAIN = *ON_MAIN,
+            ON_STAGING = *ON_STAGING
+        ),
     }
 }
 
@@ -670,7 +688,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
 // it filed its own repair.
 fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
     let one = [sha.to_owned()];
-    [(STAGING, ON_STAGING), (MAIN, ON_MAIN)]
+    [(STAGING, *ON_STAGING), (*MAIN, *ON_MAIN)]
         .into_iter()
         .find_map(|(rev, name)| {
             let copy = karo_gate_task_base::carried::copies(dir, rev, &one)
@@ -714,7 +732,8 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         if let Some((r, c)) = open.and_then(|r| cited::find(common, &r, filed).map(|c| (r, c))) {
             return cited::moot(common, &r, &c, reason, now);
         }
-        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read), and no commit on staging or origin/main since its filing names {id} and cites a continue or accept ruling of the round arbiter (an ask:<trigger> a specs/?*/features/*/arbiter.jsonl records) - hand it out as make builder-next names it\n"), 1);
+        // NAMES MAIN: a message that reports on main; git is asked nothing by it
+        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read), and no commit on staging or origin/{main} since its filing names {id} and cites a continue or accept ruling of the round arbiter (an ask:<trigger> a specs/?*/features/*/arbiter.jsonl records) - hand it out as make builder-next names it\n", main = karo_project::text("{branches.main}")), 1);
     }
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
@@ -723,13 +742,14 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
     let found = match evidence(common, &r, filed) {
         Ok(f) => f,
         Err(missing) => {
+            // NAMES MAIN: a message that reports on main; git is asked nothing by it
             return refuse(
                 format!(
-                    "repair-moot: {id} is not moot - its change is not on origin/main (nor staging), or not shown answered, as the repository last fetched it (git fetch first if it landed since):\n{}\n",
-                    missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n")
+                    "repair-moot: {id} is not moot - its change is not on origin/{main} (nor staging), or not shown answered, as the repository last fetched it (git fetch first if it landed since):\n{}\n",
+                    missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n"), main = karo_project::text("{branches.main}")
                 ),
                 1,
-            )
+            );
         }
     };
     let tasks = handed(common, &r);

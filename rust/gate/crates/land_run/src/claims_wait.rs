@@ -11,10 +11,14 @@ use super::{head, Land};
 
 // How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure
-const CURE_OPENINGS: &[&str] = &[
-    "claims-gate.sh refuses on a finding no check in flight can cure",
-    "claims-gate.sh: a claim is owed a check and none is in flight",
-];
+static CURE_OPENINGS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text(
+            "{files.claims-script} refuses on a finding no check in flight can cure",
+        ),
+        karo_project::text("{files.claims-script}: a claim is owed a check and none is in flight"),
+    ]
+});
 
 // Where a claims refusal met in the first pass goes: `(false, its cure)`, a stop, when no wait can cure it ([`claims_cure`]),
 // else `(true, what it said)`, deferred, since the round beside the gate may still answer it.
@@ -57,15 +61,15 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
             format!(" (also owed: {})", head(&owed.join(" | "), 300))
         };
         return format!(
-            "claims-gate.sh refuses on a finding no check in flight can cure - {}{also}. Fix the code or the claim and re-check it, or, for a known drift filed on an open task, `make arbiter-ask SUBJECT=<id> WHY=\"<the rounds>\" REVIEW=claims:<key>` - then run make land again",
-            head(&introduced.join(" | "), 600)
+            "{claims_script} refuses on a finding no check in flight can cure - {}{also}. Fix the code or the claim and re-check it, or, for a known drift filed on an open task, `make arbiter-ask SUBJECT=<id> WHY=\"<the rounds>\" REVIEW=claims:<key>` - then run make land again",
+            head(&introduced.join(" | "), 600), claims_script = karo_project::text("{files.claims-script}")
         );
     }
     // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops
     if !owed.is_empty() && in_flight.is_empty() {
         return format!(
-            "claims-gate.sh: a claim is owed a check and none is in flight - {}. Run `make claims-triage` / `make claims-bundle OWED=1`, dispatch the agent on its MANIFEST, record its reply (`make claims-triaged` / `make claims-checked`) - then run make land again",
-            head(&owed.join(" | "), 600)
+            "{claims_script}: a claim is owed a check and none is in flight - {}. Run `make claims-triage` / `make claims-bundle OWED=1`, dispatch the agent on its MANIFEST, record its reply (`make claims-triaged` / `make claims-checked`) - then run make land again",
+            head(&owed.join(" | "), 600), claims_script = karo_project::text("{files.claims-script}")
         );
     }
     String::new()
@@ -105,7 +109,7 @@ impl Land {
         dirs: &[&Path],
     ) -> Result<String, String> {
         let ticks = tasks.join(" ");
-        let gate = self.script("gates/claims-gate.sh");
+        let gate = self.script(karo_project::text("gates/{files.claims-script}"));
         // a project with no claims has no such gate, and waits for none
         // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
         let there = Path::new(&gate).is_file();
@@ -146,7 +150,11 @@ impl Land {
             let why = if rc == 0 {
                 format!("uncommitted changes: {}", splitlines(&dirty)[0])
             } else {
-                format!("claims-gate.sh: {}", karo_gate_cohort::push::heads(&out))
+                format!(
+                    "{claims_script}: {}",
+                    karo_gate_cohort::push::heads(&out),
+                    claims_script = karo_project::text("{files.claims-script}")
+                )
             };
             if self.clock.now() >= deadline {
                 return Ok(why);

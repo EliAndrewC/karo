@@ -99,7 +99,7 @@ fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
     assert_eq!(line["event"], "moot");
     assert_eq!(line["on_main"][0]["on"], "origin/main");
     assert_eq!(line["on_main"][0]["change"], w.change.as_str());
-    assert_eq!(mooted(&pool, "r329"), Some(ON_MAIN_REASON));
+    assert_eq!(mooted(&pool, "r329"), Some(*ON_MAIN_REASON));
     let moved = w.lane().last().unwrap().clone();
     assert_eq!(
         (

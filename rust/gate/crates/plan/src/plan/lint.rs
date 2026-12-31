@@ -109,9 +109,9 @@ static SPLIT_UNIT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<=[.;])\s+|\n\s*\n|\n(?=\s*(?:[-*] |\d+\. |#|\|))"));
 // A decided figure's labels, a rendering decision's among them, and a source's verdict in a research-record plan.
 static DECISION_LABEL: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"\b(?:GUESS|CONVENTION|DEVIATION|UNRESEARCHED|ACCURATE|HISTORICALLY ACCURATE|ATTESTED|SILENT)\b|this project's arithmetic|research/questions/|\bknob\b|\bR\d+\b",
-    )
+    re(karo_project::pattern(
+        r"\b(?:GUESS|CONVENTION|DEVIATION|UNRESEARCHED|ACCURATE|HISTORICALLY ACCURATE|ATTESTED|SILENT)\b|this project's arithmetic|{folders.facts}/questions/|\bknob\b|\bR\d+\b",
+    ))
 });
 // A rule stated as a figure, which measures nothing: the coverage floor.
 static RULE: LazyLock<Regex> =

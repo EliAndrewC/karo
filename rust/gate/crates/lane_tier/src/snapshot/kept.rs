@@ -60,7 +60,11 @@ pub(super) fn again(t: &Tier, held: &Value) -> Result<(), String> {
     moved_to(
         t,
         &tree,
-        (of("id"), of("snapshot"), of("develop")),
+        (
+            of("id"),
+            of("snapshot"),
+            of(karo_project::text("{branches.develop}")),
+        ),
         (minutes, &reported),
     )
     .map(drop)

@@ -125,10 +125,12 @@ const PATHS_WAS: [(&str, &str); 4] = [
 
 // What `make task-add ... PERF=1` appended until the Speed-up list took its place ([`super::questions`]). Nothing writes it now: it is
 // kept so that [`stubs`] knows a stub that holds it.
-pub const PERFORMANCE_WAS: &str = r"
+pub static PERFORMANCE_WAS: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::pattern(
+        r"
 ### {T} Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a building-map stage)>
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make {checks.stage-times}` (a hamlet stage) or `make budget-sheets` (a building-map stage)>
 2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
    a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
 3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
@@ -138,7 +140,9 @@ pub const PERFORMANCE_WAS: &str = r"
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
    or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
-";
+",
+    )
+});
 
 // Question 7 of [`PERFORMANCE_WAS`]; an older stub's checklist lacks it.
 const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
@@ -179,9 +183,15 @@ fn wordings() -> [String; 22] {
     let was = before.replace(FASTER, FASTER_WAS);
     let (tooling_saved, plain_saved) = (saved(&tooling), saved(TEMPLATE));
     let older = [
-        format!("{listed}{PERFORMANCE_WAS}"),
+        format!(
+            "{listed}{PERFORMANCE_WAS}",
+            PERFORMANCE_WAS = *PERFORMANCE_WAS
+        ),
         listed,
-        format!("{cited}{PERFORMANCE_WAS}"),
+        format!(
+            "{cited}{PERFORMANCE_WAS}",
+            PERFORMANCE_WAS = *PERFORMANCE_WAS
+        ),
         cited,
         format!("{before}{checklist_before}"),
         before,
@@ -205,7 +215,10 @@ fn wordings() -> [String; 22] {
         f,
         g,
         h,
-        format!("{tooling_was}{PERFORMANCE_WAS}"),
+        format!(
+            "{tooling_was}{PERFORMANCE_WAS}",
+            PERFORMANCE_WAS = *PERFORMANCE_WAS
+        ),
         tooling_was,
         tooling_saved,
         plain_saved,

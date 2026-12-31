@@ -85,7 +85,10 @@ impl Ticks {
         let mut ask = std::process::Command::new("git");
         ask.arg("--git-dir").arg(common);
         ask.args(["for-each-ref", "--format=%(refname) %(objectname)"]);
-        ask.args(["refs/heads/develop", "refs/remotes/origin/main"]);
+        ask.args([
+            karo_project::text("refs/heads/{branches.develop}"),
+            karo_project::text("refs/remotes/origin/{branches.main}"),
+        ]);
         let out = karo_gate_core::spawn::output(&mut ask);
         let refs = out.map(|o| o.stdout).unwrap_or_default();
         let tips = format!("{} {}", common.display(), String::from_utf8_lossy(&refs));
@@ -166,7 +169,7 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     let mut made = Vec::new();
     for (utc, names) in lists(&lines, standing.as_ref()) {
         let groups = by_feature(&names);
-        for branch in BRANCHES {
+        for branch in *BRANCHES {
             if groups.is_empty() || said_before.contains(&(utc.as_str(), branch)) {
                 continue;
             }

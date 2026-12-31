@@ -53,7 +53,7 @@ pub fn held_by_main(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
         let Ok(carried) = r
             .changes
             .iter()
-            .map(|c| on_base(common, c, MAIN, ON_MAIN))
+            .map(|c| on_base(common, c, *MAIN, *ON_MAIN))
             .collect::<Result<Vec<Value>, _>>()
         else {
             continue;

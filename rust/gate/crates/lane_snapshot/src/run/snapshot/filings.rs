@@ -58,7 +58,13 @@ fn ran(lane: &[Value], d: &str) -> bool {
 fn engine(dir: &Path, d: &str) -> Vec<String> {
     git(
         dir,
-        &["diff", "--no-renames", "--name-only", "origin/main", d],
+        &[
+            "diff",
+            "--no-renames",
+            "--name-only",
+            karo_project::text("origin/{branches.main}"),
+            d,
+        ],
     )
     .1
     .lines()
@@ -133,9 +139,29 @@ pub(in crate::run) fn step(
     current: bool,
 ) -> Result<bool, String> {
     let coordinator = l.coordinator_tree();
-    let _ = git(&coordinator, &["fetch", "-q", "origin", "main"]);
-    let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]).len();
-    let holds = ahead > 0 && holds(&coordinator, d, "origin/main");
+    let _ = git(
+        &coordinator,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    );
+    let ahead = rev_list(
+        &coordinator,
+        &[&format!(
+            "origin/{main}..{d}",
+            main = karo_project::text("{branches.main}")
+        )],
+    )
+    .len();
+    let holds = ahead > 0
+        && holds(
+            &coordinator,
+            d,
+            karo_project::text("origin/{branches.main}"),
+        );
     let said = said(lane, d, (l.now)());
     // read only where they decide, so that an idle poll stops at the two above
     let read = holds && !said;

@@ -130,7 +130,15 @@ pub(super) fn blocking(
 pub fn push(tree: &Path, to: &str) -> Result<(), String> {
     let (ok, said) = git(
         tree,
-        &["push", "-q", "origin", &format!("{to}:refs/heads/main")],
+        &[
+            "push",
+            "-q",
+            "origin",
+            &format!(
+                "{to}:refs/heads/{main}",
+                main = karo_project::text("{branches.main}")
+            ),
+        ],
     );
     if ok {
         return Ok(());
@@ -444,7 +452,15 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     if found.is_empty() {
         return Ok(false);
     }
-    let _ = git(tree, &["fetch", "-q", "origin", "main"]);
+    let _ = git(
+        tree,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    );
     let main = branches::tip(tree, MAIN)?.unwrap_or_default();
     let ancestor = |a: &str, b: &str| git(tree, &["merge-base", "--is-ancestor", a, b]).0;
     if !main.is_empty() && ancestor(to, &main) {

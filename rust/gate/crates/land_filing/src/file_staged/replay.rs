@@ -27,7 +27,12 @@ pub(super) type Replayed = Result<(String, usize, Vec<String>), Stop>;
 // The refs whose commits are never the clone's own: main's reach `staging` by the taking of main (`take_main.rs`), `develop`'s are
 // `staging`'s promoted - a sync's merge of either brings commits the replay leaves to them.
 // NAMES MAIN: reads main beside staging or develop
-pub(super) const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
+pub(super) static NOT_OWN: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    ]
+});
 
 // `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side. Left out are merges, a commit whose change `tip` holds
 // (its patch id), a task filing `tip` holds by its boxes' ids and words and its plan lines (`carry/taken/filed.rs`), and [`NOT_OWN`]'s
@@ -44,7 +49,7 @@ pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
         "--right-only".to_owned(),
         range,
     ];
-    for r in NOT_OWN {
+    for r in *NOT_OWN {
         if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
             args.push(format!("^{r}"));
         }
@@ -62,8 +67,10 @@ pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
 // The two ways on from an end that does not verify, as the decision's card gives them. The filing's commit is made by then, so it is the
 // clone's HEAD that is filed again.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.end_verified
-const WAY_ON: &str = "where another writer was in the scratch tree, file again: make file-staged COMMITTED=1; for a dropped change, \
-                      merge staging in the clone by hand (git merge --no-edit refs/heads/staging), then make file-staged COMMITTED=1";
+static WAY_ON: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text("where another writer was in the scratch tree, file again: make file-staged COMMITTED=1; for a dropped change, \
+                      merge staging in the clone by hand (git merge --no-edit refs/heads/{branches.staging}), then make file-staged COMMITTED=1")
+});
 
 // `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the file's opening comment): the new end, how many were made and
 // the paths a rule resolved; or the stop. An end that does not verify is the error.
@@ -90,7 +97,7 @@ pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, S
             "NOT VERIFIED - the clone's HEAD {} replayed onto staging {}, staging not moved: {} - {WAY_ON}",
             short(head),
             short(tip),
-            every.join("; ")
+            every.join("; "), WAY_ON = *WAY_ON
         ));
     }
     let end = must(tree, &["rev-parse", "HEAD"])?;
@@ -157,7 +164,7 @@ fn dropped(
     let base = must(tree, &["merge-base", head, tip])?;
     let changed = |args: &[&str]| -> Result<Vec<String>, String> { Ok(lines(&must(tree, args)?)) };
     let mut theirs = changed(&["diff", "--no-renames", "--name-only", &base, tip])?;
-    for r in NOT_OWN {
+    for r in *NOT_OWN {
         if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
             theirs.extend(changed(&["diff", "--no-renames", "--name-only", &base, r])?);
         }

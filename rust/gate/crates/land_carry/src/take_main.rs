@@ -336,17 +336,18 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
         if git(tree, &["merge-base", "--is-ancestor", &main, &old])?.0 == 0 {
             return Ok(Took::Held);
         }
-        let (to, resolved) = match merge(tree, &main, &old, "staging")? {
-            Ok(merged) => merged,
-            Err(files) => {
-                let repair = filed(&common, now, &main, &old, &files)?;
-                return Ok(Took::Conflict {
-                    main,
-                    files,
-                    repair,
-                });
-            }
-        };
+        let (to, resolved) =
+            match merge(tree, &main, &old, karo_project::text("{branches.staging}"))? {
+                Ok(merged) => merged,
+                Err(files) => {
+                    let repair = filed(&common, now, &main, &old, &files)?;
+                    return Ok(Took::Conflict {
+                        main,
+                        files,
+                        repair,
+                    });
+                }
+            };
         between();
         match branches::advance(tree, STAGING, &to, &old)? {
             Swap::Moved => {

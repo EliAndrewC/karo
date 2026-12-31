@@ -12,7 +12,7 @@ const TASKS: &str = "specs/open/features/449-x/tasks.md";
 // A fixture with `staging` at its HEAD.
 fn staged(tag: &str) -> Fx {
     let fx = fx(tag);
-    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *STAGING, "HEAD"]);
     fx
 }
 
@@ -23,9 +23,9 @@ fn paths() -> Vec<String> {
 #[test]
 fn nothing_written_files_nothing() {
     let fx = staged("carry-filed-none");
-    let was = git(&fx.root, &["rev-parse", STAGING]);
+    let was = git(&fx.root, &["rev-parse", *STAGING]);
     assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
-    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert_eq!(git(&fx.root, &["rev-parse", *STAGING]), was);
     assert_eq!(fx.said(), (String::new(), String::new()));
 }
 
@@ -41,11 +41,11 @@ fn a_row_that_is_no_json_is_an_error() {
 #[test]
 fn a_row_carrying_no_key_files_nothing_and_its_file_is_put_back() {
     let fx = staged("carry-filed-empty");
-    let was = git(&fx.root, &["rev-parse", STAGING]);
+    let was = git(&fx.root, &["rev-parse", *STAGING]);
     put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": []}\n");
     put(&fx.root, TASKS, "changed\n");
     assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
-    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert_eq!(git(&fx.root, &["rev-parse", *STAGING]), was);
     assert!(!fx.root.join(CARRIED).exists());
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
     assert!(fx.said().0.contains(
@@ -77,13 +77,13 @@ fn a_drift_of_a_feature_with_no_tasks_is_filed() {
     );
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "a filed feature"]);
-    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *STAGING, "HEAD"]);
     let row = "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n";
     let rel = "specs/open/features/498-new/rulings/T1.jsonl";
     put(&fx.root, rel, row);
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     assert_eq!(fx.said().1, "");
-    let at = format!("{STAGING}:{rel}");
+    let at = format!("{STAGING}:{rel}", STAGING = *STAGING);
     assert_eq!(git(&fx.root, &["show", &at]).trim_end(), row.trim_end());
     let gone = "specs/open/features/499-gone/rulings/T1.jsonl";
     put(&fx.root, gone, row);
@@ -102,7 +102,7 @@ fn a_writer_s_refusal_is_a_stop() {
     put(&fx.root, &format!("{rel}/in-the-way"), "x\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "in the way"]);
-    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *STAGING, "HEAD"]);
     git(&fx.root, &["reset", "-q", "--hard", "HEAD^"]);
     put(
         &fx.root,
@@ -126,7 +126,7 @@ fn a_carry_is_filed_and_one_no_program_filed_is_a_stop() {
     put(&fx.root, "specs/open/features/449-x/spec.md", spec);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "a spec"]);
-    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    git(&fx.root, &["update-ref", *STAGING, "HEAD"]);
     let rows = |key: &str| {
         put(
             &fx.root,
@@ -142,7 +142,10 @@ fn a_carry_is_filed_and_one_no_program_filed_is_a_stop() {
     );
     let warned = fx.said().1;
     assert_eq!(rows("k"), warned);
-    let row = git(&fx.root, &["show", &format!("{STAGING}:{CARRIED}")]);
+    let row = git(
+        &fx.root,
+        &["show", &format!("{STAGING}:{CARRIED}", STAGING = *STAGING)],
+    );
     assert!(row.contains("[\"k\"]"), "{row}");
 }
 
@@ -174,10 +177,10 @@ fn a_blank_line_or_a_row_head_holds_is_no_row_to_file() {
     put(&fx.root, CARRIED, row);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "a carry at HEAD"]);
-    let was = git(&fx.root, &["rev-parse", STAGING]);
+    let was = git(&fx.root, &["rev-parse", *STAGING]);
     put(&fx.root, CARRIED, &format!("{row}\n  \n"));
     assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
-    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert_eq!(git(&fx.root, &["rev-parse", *STAGING]), was);
     assert_eq!(std::fs::read_to_string(fx.root.join(CARRIED)).unwrap(), row);
     assert_eq!(fx.said(), (String::new(), String::new()));
 }

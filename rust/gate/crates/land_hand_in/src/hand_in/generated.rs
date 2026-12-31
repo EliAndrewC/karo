@@ -108,8 +108,8 @@ fn rekeyed(base: &str, tree: &Path, work: &Change) -> Option<String> {
     }
     Some(format!(
         "hand-in: `claims rekey` FAILED (exit {code}), so a claim whose code this work moved may keep its row at the old place in \
-         docs/generated/claims-index.json. Mend what it names, then `make claims-rekey`:\n{}\n",
-        said.trim()
+         {claims_index}. Mend what it names, then `make claims-rekey`:\n{}\n",
+        said.trim(), claims_index = karo_project::text("{files.claims-index}")
     ))
 }
 

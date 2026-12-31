@@ -53,7 +53,7 @@ fn stand(
     wait_s: f64,
     ask: &dyn Fn(&str) -> Result<bool, String>,
 ) -> Result<bool, String> {
-    for name in ["staging", "develop"] {
+    for name in ["staging", karo_project::text("{branches.develop}")] {
         let r = snapshot_ref(name);
         let last = std::cell::RefCell::new(ask(&r));
         if last.borrow().is_err() {
@@ -571,8 +571,8 @@ pub fn status(common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
     };
     let mut out = format!(
         "lane: the correctness tier: {runner}; develop at {}, staging at {}\n",
-        tip("develop"),
-        tip("staging")
+        tip(karo_project::text("{branches.develop}")),
+        tip(karo_project::text("{branches.staging}"))
     );
     let last = own.iter().rev().find(|l| l["event"] == "snapshot");
     if let Some(s) = last {

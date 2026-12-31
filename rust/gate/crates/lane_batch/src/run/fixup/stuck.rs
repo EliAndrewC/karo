@@ -91,7 +91,11 @@ pub fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
     if changes.is_empty() {
         return Ok(false);
     }
-    let on = karo_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &changes);
+    let on = karo_gate_task_base::held::held_by(
+        &l.coordinator_tree(),
+        karo_project::text("origin/{branches.main}"),
+        &changes,
+    );
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }
@@ -124,9 +128,9 @@ fn end(l: &Lane, b: &Batch, changes: &[String]) -> Result<(), String> {
         format!(", its {ejected} earlier ejection(s) standing")
     };
     let words = format!(
-        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes beside the builders){tree}; the next step ticks any task they leave open",
+        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/{main} (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes beside the builders){tree}; the next step ticks any task they leave open",
         b.id,
-        changes.len()
+        changes.len(), main = karo_project::text("{branches.main}")
     );
     l.append(
         "owed",
@@ -292,10 +296,10 @@ fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
         ),
     };
     let words = format!(
-        "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - {alive} {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/main, the runner ends the batch as superseded at its next poll",
+        "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - {alive} {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/{main}, the runner ends the batch as superseded at its next poll",
         b.id,
         (now - owed_at) / 60.0,
-        holds(l.common, line, &b.id)
+        holds(l.common, line, &b.id), main = karo_project::text("{branches.main}")
     );
     // `at` the runner's clock, which the next poll's ceiling is read against
     l.append(

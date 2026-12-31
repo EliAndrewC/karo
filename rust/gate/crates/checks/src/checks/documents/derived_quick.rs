@@ -12,14 +12,16 @@ use super::{makefile, re, read};
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 // Each derived target preflight regenerates, and the line of `make quick` that checks it.
-const CHECKED: [(&str, &str); 3] = [
-    ("docs", "make-docs . --check"),
-    (
-        "building-programs",
-        "building-maps building-programs --check",
-    ),
-    ("glossary", "record check glossary"),
-];
+static CHECKED: karo_project::Kept<[(&str, &str); 3]> = karo_project::Kept::new(|| {
+    [
+        ("docs", "make-docs . --check"),
+        (
+            karo_project::text("{checks.drawn-programs}"),
+            karo_project::text("{checks.drawn-maps} {checks.drawn-programs} --check"),
+        ),
+        ("glossary", "record check glossary"),
+    ]
+});
 
 // The recipe of `target:` in `makefile`: its tab-indented lines after the rule line, up to the first line that is not one.
 fn recipe(makefile: &str, target: &str) -> String {
@@ -87,17 +89,20 @@ const GATE_CALL: &str = "karo-gate.sh\" ";
 fn order_problems(makefile: &str) -> Vec<String> {
     // a line may keep the gate's path in `g` and call it as `"$$g"`: the same call
     let quick = quick_lines(makefile).replace("\"$$g\" ", GATE_CALL);
-    let engine = format!("{GATE_CALL}building-maps ");
+    let engine = format!(
+        "{GATE_CALL}{drawn_maps} ",
+        drawn_maps = karo_project::text("{checks.drawn-maps}")
+    );
     let checks: Vec<&str> = quick.lines().filter(|l| l.contains(GATE_CALL)).collect();
     let Some(first_engine) = checks.iter().position(|l| l.contains(&engine)) else {
-        return vec!["no line of `_quick:` in the Makefile reads as the engine build, so its order is not checked - call it as `karo-gate.sh\" building-maps ...` or `\"$$g\" building-maps ...`, or teach `order_problems` in derived_quick.rs the new form".to_owned()];
+        return vec![karo_project::text("no line of `_quick:` in the Makefile reads as the engine build, so its order is not checked - call it as `karo-gate.sh\" {checks.drawn-maps} ...` or `\"$$g\" {checks.drawn-maps} ...`, or teach `order_problems` in derived_quick.rs the new form").to_owned()];
     };
     checks[first_engine..]
         .iter()
         .filter(|l| !l.contains(&engine))
         .map(|l| {
             let what = l.rsplit(GATE_CALL).next().unwrap_or(l);
-            format!("make quick runs the cheap `{what}` after an engine build (`building-maps`, the longest step from a cold cache) - move the `building-maps` line below it, last in `_quick:` in the Makefile")
+            format!("make quick runs the cheap `{what}` after an engine build (`{drawn_maps}`, the longest step from a cold cache) - move the `{drawn_maps}` line below it, last in `_quick:` in the Makefile", drawn_maps = karo_project::text("{checks.drawn-maps}"))
         })
         .collect()
 }
@@ -108,10 +113,13 @@ fn order_problems(makefile: &str) -> Vec<String> {
 fn past_doc_checks(makefile: &str) -> Option<String> {
     let own = recipe(makefile, "_quick");
     let checks: Vec<&str> = own.lines().filter(|l| l.contains("karo-gate.sh")).collect();
-    let alone = checks.len() == 1 && checks[0].contains(" building-maps building-programs --check");
-    let split =
-        own.contains(" _doc-checks") && !recipe(makefile, "_doc-checks").contains("building-maps");
-    (!alone || !split).then(|| "`_quick:` in the Makefile must run `_doc-checks` and the one `building-maps building-programs --check` line, nothing else - move any other check into `_doc-checks:`, so that a light tree runs it too".to_owned())
+    let alone = checks.len() == 1
+        && checks[0].contains(karo_project::text(
+            " {checks.drawn-maps} {checks.drawn-programs} --check",
+        ));
+    let split = own.contains(" _doc-checks")
+        && !recipe(makefile, "_doc-checks").contains(karo_project::text("{checks.drawn-maps}"));
+    (!alone || !split).then(|| karo_project::text("`_quick:` in the Makefile must run `_doc-checks` and the one `{checks.drawn-maps} {checks.drawn-programs} --check` line, nothing else - move any other check into `_doc-checks:`, so that a light tree runs it too").to_owned())
 }
 
 // The scan over the Makefile and preflight's list.
