@@ -82,7 +82,7 @@ make it fast" (2026-12-31).
   checklist that passes it, is added with that date, the one way a row is added, and the growth is reported with FR-018's figure.
 - **FR-016**: A listed test that is changed is named, not refused, unless the change made it slower: it passes a bar it was not past before, or its lone
   time is over twice (GUESS) the time its row holds, that time raised by FR-008's ratio as the bars are. Where the ratio is over 3 or cannot be had, a
-  listed test is named only. Otherwise Point 1 holds it.
+  listed test is named only. Otherwise Point 1 holds a listed test that the change made slower.
 
 ## Point 5: when the heavier step would be needed
 
@@ -108,8 +108,8 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - A test that a change makes slow is held as a new one is; one that was slow before is not.
 - The signed checklist and the tag stand in a comment above the test, not in a separate list, so that whoever changes the test sees them.
 - `e2e` tests are not exempt: one that needs the real program says so on lines 2 and 5, and "no stand-in would do" is a no to line 2.
-- A loaded machine errs toward letting a slow test through (FR-008, FR-009), never toward refusing a fast one; one far past
-  its bar is refused there too.
+- A loaded machine errs toward letting a slow test through (FR-008, FR-009), never toward refusing a fast one; a test not on the
+  list that is far past its bar is refused there too.
 - S1638 and S3073 stay outside, though the GM said "possibly move those tasks you mentioned into it": both are already being built.
 
 ## Review history
@@ -117,3 +117,4 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - 2026-12-31, round 1: CHANGES REQUIRED, 6 items (listed tests named not refused; two checklist lines reworded; loaded machine still refuses; list timed
   again later; kept rows past 100 listed; S972 left to the GM), and 2 mended, applied.
 - 2026-12-31, round 2: CHANGES REQUIRED, 2 items (row's time raised by load; feature 491's reasoned tests listed), and 2 mended, applied.
+- 2026-12-31, round 3: FAITHFUL, 2 mended (whom Point 1 holds said; load choice spares listed tests).
