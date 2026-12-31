@@ -1,14 +1,15 @@
 The status line says each fact once, counts only work under way or sure to start, and takes its words from a template
 
 - `said_once`: a repair, a fix-up or a rebuild that a stage's phrase names as running is named nowhere else on the line. A repair the
-  phrase names as queued, or one no phrase names, keeps its place among the builders.
+  phrase names as queued, or one no phrase names, keeps its place among the builders. The repair of a red promotion stands in both: in the
+  builders' count as `1rep`, and in promotion's phrase by its number.
 - `one_stage_at_a_time`: a hand-in that waits is counted for one stage alone: promotion while only `staging` holds it, validation once
   `develop` does. `make lane` splits its waiting count the same way.
 - `at_work_over_allowed`: the line opens with the builders at work over the number the system allows, as in `6 / 6 builders`. That number
   is the setting `builders` (`MEASURED_MAX_BUILDERS`). A held tree with no live builder in it is not counted.
 - `outside_count_apart`: builders that number does not bound stand apart from the counted ones: the light builders, whose trees
   compile nothing, as `doc`, and lane repairs, fix-ups and correctness-tier repairs as one sum,
-  `6 + 2doc + 1fix / 6 builders`.
+  `6 + 2doc + 1rep / 6 builders`.
 - `queued_leaves_out_held`: `queued` counts the run list's open tasks that a builder will get as trees free. A chain behind a queued task
   counts whole. A task that is held, or waits on one that is held or off the list, is left out. So is one that waits for a time, data, or a
   count, or is held off since its builder stopped before building; one held off till another task lands is counted by that task. While `make designate` stands it counts that work
@@ -18,7 +19,8 @@ The status line says each fact once, counts only work under way or sure to start
 - `since_first_entry`: `since` is the earliest entry of any change still in the stage. A snapshot or batch cut again does not reset it; a
   change's own ejection drops that change's entry.
 - `stuck_means_idle`: promotion reads `stuck` only once a line of its runner's says what the red waits for, and no check of that
-  runner's is running. Until then it reads `checking a red`.
+  runner's is running. Until then it reads `checking a red`. A red promotion with its repair filed reads `r787 repairing` in place of
+  `stuck`, with no cause and no `last landed`.
 - `testing_where_a_test_runs`: promotion reads `testing` only once a check of the open snapshot has picked a crate to test or run a test. Before
   that, and where none is picked, it reads `checking`.
 - `empty_while_scheduled`: the held trees with no builder in them are named only while the scheduler runs (`run-dispatch` at `runner`).

@@ -88,12 +88,16 @@
 } %}
 
 {% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
+# a red promotion with its repair is `r787 repairing`: not stuck, no cause, no `last landed` (the GM, 2026-12-30)
+{% macro mending(repair, state) %}{{ repair }} {{ "repairing" if state == "running" else stuck_words[state] or state }}{% endmacro %}
 {% macro cause(what, repair, state) %}
   {{ stuck_words[what] or what }}{% if state %}: {{ repair }} {{ stuck_words[state] or state }}{% endif %}
 {% endmacro %}
 
-# THE LINE: the builders
-{{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if fix %} + {{ fix }}fix{% endif %} / {{ max }} builders
+# THE LINE: the builders. `rep` counts every repair at work, promotion's own too, which stands in a tree of its own outside the six and which
+# `fix` leaves out (the GM, 2026-12-30: "I would like to see the repair task running").
+{% set rep = fix + (promoting_causes | selectattr("state", "equalto", "running") | list | length) %}
+{{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if rep %} + {{ rep }}rep{% endif %} / {{ max }} builders
 {% if handing_in or filing or waiting or empty or asking %}
   ({% if handing_in %}handing in: {{ handing_in | join(", ") }}{% endif %}
   {% if filing %}{% if handing_in %};{% endif %} filing: {{ filing | join(", ") }}{% endif %}
@@ -105,12 +109,14 @@
 {% if show_on_hold and on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
 ·
 # promotion
+{% set mended = promoting_state == "stuck" and promoting_causes and promoting_causes[0].cause == "promotion red" and promoting_causes[0].repair %}
 {% if promoting_state %}
   {{ promoting or "filings" }} promoting{{ since(promoting_since) }}
   ({% if promoting_run > 1 and promoting_state != "stuck" %}retest #{{ promoting_run }}
-  {% else %}{{ promotion_words[promoting_state] or promoting_state }}{% endif %}
-  {% for c in promoting_causes %}{{ " - " if loop.first else "; " }}{{ cause(c.cause, c.repair, c.state) }}{% endfor %}
-  {% if landed_at and (promoting_run > 1 or promoting_state != "checking" or landed_minutes < promoting_minutes) %}, last landed {{ landed_at }}{% endif %}
+  {% elif not mended %}{{ promotion_words[promoting_state] or promoting_state }}{% endif %}
+  {% for c in promoting_causes %}{% if mended %}{{ "; " if not loop.first }}{{ mending(c.repair, c.state) }}
+  {% else %}{{ " - " if loop.first else "; " }}{{ cause(c.cause, c.repair, c.state) }}{% endif %}{% endfor %}
+  {% if landed_at and not mended and (promoting_run > 1 or promoting_state != "checking" or landed_minutes < promoting_minutes) %}, last landed {{ landed_at }}{% endif %}
   {% if promotion_rebuilding %}; rebuilding tools{{ since(promotion_rebuilding_since) }}{% endif %})
   {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
 {% else %}

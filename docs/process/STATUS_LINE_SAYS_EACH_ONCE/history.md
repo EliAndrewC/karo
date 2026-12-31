@@ -224,3 +224,13 @@
   waits behind it. A listed count is made again when a tree or a hold moves, and after 60 s (GUESS). The pool's pause takes nothing off,
   since a raised cap starts the work.
 - **Reopens**: a queued task that no landing would start, or a task that would start by itself missing from the count.
+
+## A red promotion under repair is not stuck, and its repair is counted (2026-12-30, F533)
+
+- **Weighed**: `17 promoting since 10:23 (stuck - promotion red: r787 running, last landed 10:22)`, which the GM called extremely misleading: the
+  words are of the search that F533 took out. They asked for `(r787 repairing)`, and to see the repair among the builders.
+- **Weighed**: `said_once` hid that repair from the builders' count, so the line read as though it had taken one of the six places. It
+  works in a tree of its own.
+- **Rejected**: keeping `last landed` in this state: the GM does not need it there now.
+- **Taken**: the phrase names the repair and what it does; `1rep` counts it, an exception to `said_once`; `fix` reads `rep`. All in the template.
+- **Reopens**: the GM asking for the last landing again, or a red promotion that nobody repairs reading as one under repair.
