@@ -51,6 +51,20 @@ At the GM's word `main` is moved once by hand, validation staying off: the autom
 crate's tests and hook suite run on that one `develop` commit. It moves only if those pass. Lint the fixer cannot mend, lines no test reaches and
 the red scans do not hold it. Each step's time is kept for step 3. It says nothing of whether the old code of validation works, since it goes around it.
 
+**How it went.** `main` was moved to 9a5a8ca1fa2 at 7:21 PM ET, 2026-12-30, and the lane then showed no hand-in waiting. On that commit the
+tests of all 88 crates passed, and every hook suite; the step `guard-messages` was red for 194 wordings with no review, the review dropped above.
+
+- Times: the lint fixer 51 min, one crate after another; the static steps 8 min, side by side; the hook suites 4 min; a second test run
+  over kept results 13 s.
+- Left, by `make static` on 676d2035fde (its output: karo-handoffs/static-2026-12-30.txt): about 660 lint findings in 421 files, 54 of them
+  functions too long; 2,714 lines no test reaches; ten kinds of tree scan; one file past 1,000 lines (`.claude/workflows/close-out.js`); one page
+  past 20,000 bytes (PLAN_REVIEWED_BEFORE_TICK/why.md); and the guard deps of claims-gate.sh, which leave out guardlog.sh.
+- The lint fixer makes fixes that change what code does (`.last()` to `.next_back()`) or bring new findings (`must_use`): 3 tests were red, 2 by
+  its fixes. S3163 took the good ones in, S3167 holds back two kinds. Step 2 asks which others can.
+- Two tests were red once and green when run again, each under load or in a helper's environment: lane_tier's
+  `a_failure_whose_cause_is_gone_charges_nobody_and_the_batch_is_promoted` and test-discard-hooks.sh's two on /tmp/desk-look.
+- `make hooks-test` has no way yet to run without the message review: step 2 takes it out.
+
 ## Existing tasks
 - About a dozen open standalone tasks look like they belong here, such as S1033, S1075, S1108, S1663, S1664, S1820 and S2253. I'd check each one first: some fix parts that step 7 removes, so they'd be closed instead.
 - A few leftovers from the December 22 batch also need closing before the first real run.
