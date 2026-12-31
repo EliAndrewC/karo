@@ -657,7 +657,8 @@ fn launch(target: &str, clone: &Path, log: &Path) -> i32 {
     let Ok(out) = File::create(log) else {
         return 127;
     };
-    let status = Command::new(words[0])
+    let mut run = Command::new(words[0]);
+    let status = karo_os::kept_build::under_make(&mut run, clone)
         .args(&words[1..])
         .current_dir(clone)
         .stdout(out.try_clone().map_or(Stdio::null(), Stdio::from))

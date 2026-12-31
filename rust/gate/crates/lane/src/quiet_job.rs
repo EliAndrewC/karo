@@ -201,7 +201,9 @@ pub(crate) fn work(
         .and_then(|()| std::fs::File::create(output(common, id)))
         .and_then(|out| Ok((out.try_clone()?, out)))
         .and_then(|(out, err)| {
-            Command::new("bash")
+            let mut job = Command::new("bash");
+            let here = std::env::current_dir().unwrap_or_default();
+            karo_os::kept_build::under_make(&mut job, &here)
                 .arg(script)
                 .env("PATH", format!("{}:{path}", bin.display()))
                 .env(NOTES, &notes)

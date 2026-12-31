@@ -196,6 +196,7 @@ impl Land {
         cmd.args(["--no-print-directory", "cohort-landing", &jobs])
             .current_dir(&self.root)
             .envs(self.exported.borrow().iter().cloned());
+        karo_os::kept_build::under_make(&mut cmd, &self.root);
         let child = cmd
             .stdout(sink)
             .stderr(err)

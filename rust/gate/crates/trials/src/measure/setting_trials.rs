@@ -64,6 +64,7 @@ impl Place {
             .current_dir(&self.tree)
             .env("KARO_TRIALS", lane_dir(&self.common).join("trials"))
             .stdin(Stdio::null());
+        karo_os::kept_build::under_make(&mut c, &self.tree);
         c
     }
 

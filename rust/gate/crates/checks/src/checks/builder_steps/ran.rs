@@ -331,6 +331,7 @@ fn expanded(root: &Path) -> Result<String, String> {
             make.env_remove(&k);
         }
     }
+    karo_os::kept_build::under_make(&mut make, root);
     let done = make
         .output()
         .map_err(|e| format!("make -n builder-checks: {e}"))?;

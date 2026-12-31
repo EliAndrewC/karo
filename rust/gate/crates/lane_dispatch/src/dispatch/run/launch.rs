@@ -166,15 +166,17 @@ pub fn release(
     env: &dyn Fn(&str) -> Option<String>,
     hand: &str,
 ) -> Result<(), String> {
+    let home = karo_text::layout::Layout::from_common(common).coordinator();
     let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(hand)
-        .current_dir(karo_text::layout::Layout::from_common(common).coordinator())
+        .current_dir(&home)
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);
     crate::ask::no_caller_words(&mut c);
+    karo_os::kept_build::under_make(&mut c, &home);
     let out = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     if out.status.success() {
         return Ok(());

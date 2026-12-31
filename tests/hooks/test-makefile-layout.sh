@@ -122,6 +122,25 @@ run "$P" own-target
 ok "a target of its own, from the file its project.mk names" '[ "$RC" = 0 ] && [ "$OUT" = "its own" ]'
 run "$P" pool-index
 ok "...and none of this project's own" '[ "$RC" = 2 ] && case $OUT in *"No rule to make target"*) true ;; *) false ;; esac'
+cp "$SRC/scripts/gates/any-tree.mk" "$SRC/scripts/gates/any-tree.sh" "$M/scripts/gates/"
+export MAKEFILES="$M/scripts/gates/any-tree.mk"
+run "$P" own-target
+ok "named to every make, any-tree.mk leaves a tree with a Makefile as it was" '[ "$RC" = 0 ] && [ "$OUT" = "its own" ]'
+# Catches a project with no Makefile that finds no target, or in a make its recipe starts, or not its own; and a repository of nobody's list that finds one.
+N="$T/shared/bare"; mkdir -p "$T/shared" "$M/.settings/project"; g init -q "$N"; ln -s "$N" "$T/bare"; g -C "$N" commit -q --allow-empty -m base
+g -C "$N" worktree add -q --detach "$T/bare-tree"
+lists() { printf 'shared = "%s"\n[projects.bare]\npath = "%s"\nfolder = "%s"\n' "$T/shared" "$1" "$2" > "$M/.settings/project/projects.toml"
+  g -C "$M" add -A; g -C "$M" commit -qm "list $1 $2"; g -C "$M" update-ref refs/heads/develop HEAD; }
+lists "$T/elsewhere" other; run "$N" gm-review
+ok "no Makefile, and no listed project: no target" '[ "$RC" = 2 ] && case $OUT in *"No rule to make target"*) true ;; *) false ;; esac'
+lists "$T/bare" bare
+for P in "$N" "$T/bare" "$T/bare-tree"; do by_tools gm-review gm-review; done
+lists "$N" other; by_tools gm-review gm-review
+run "$N" -n quick; ok "...and a make that a recipe starts finds them too" '[ "$RC" = 0 ] && case $OUT in *"state write green-local quick"*) true ;; *) false ;; esac'
+mkdir -p "$N/scripts/make"; cp "$T/project/scripts/make/"*.mk "$N/scripts/make/"; run "$N" own-target
+ok "...and the project's own, from its project.mk" '[ "$RC" = 0 ] && [ "$OUT" = "its own" ]'
+unset MAKEFILES; P="$T/project"
+
 mkdir -p "$M/scripts/hooks/lib"; echo 'guard_log() { echo "logged $*"; }' > "$M/scripts/hooks/lib/guardlog.sh"
 printf 'include $(CURDIR)/Makefile\nescape-try:\n\t$(LOGESCAPE) TRIED "a good reason"\n' > "$P/try.mk"
 run "$P" -f try.mk escape-try

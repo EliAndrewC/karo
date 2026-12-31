@@ -330,6 +330,9 @@ fn asked(
         err: text(&done.stderr),
     };
     program.args(args).current_dir(dir);
+    if program.get_program() == "make" {
+        crate::kept_build::under_make(&mut program, dir);
+    }
     // a gate crate's test, built without `in_memory`, gives its answers here
     if let Some(given) = crate::spawn::answered(&program, stdin) {
         return Ok(read(given));

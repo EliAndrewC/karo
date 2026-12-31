@@ -341,6 +341,7 @@ fn step(cmd: &mut Command, say: &mut dyn std::io::Write) -> bool {
 fn make(tools: &Tools, root: &Path, words: &[&str]) -> Command {
     let mut c = Command::new(&tools.make);
     c.arg("--no-print-directory").args(words).current_dir(root);
+    karo_os::kept_build::under_make(&mut c, root);
     c
 }
 

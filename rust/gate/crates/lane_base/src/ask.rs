@@ -156,6 +156,7 @@ pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str
     let mut c = Command::new(program);
     c.args(args).current_dir(tree).stdin(Stdio::null());
     no_caller_words(&mut c);
+    karo_os::kept_build::under_make(&mut c, tree);
     // `make static` then lints only the crates changed since main, not the whole workspace
     c.env("LINT_OWN", branches::MAIN);
     // PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main

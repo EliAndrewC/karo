@@ -78,6 +78,18 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
+      "file": "scripts/hooks/lib/tool-command.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-command.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-command.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
     },
@@ -1405,6 +1417,10 @@
     },
     {
       "file": "scripts/hooks/lib/suite-build.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-command.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {

@@ -142,6 +142,16 @@ rm "$HOME/.local/bin/l7r-key-spend"; echo own > "$HOME/.local/bin/l7r-key-spend"
 ok "a real file of the name is left as it is" '[ "$RC" = 0 ] && [ "$(cat "$HOME/.local/bin/l7r-key-spend")" = own ]'
 ok "nothing was installed" '[ ! -e "$T/forbidden" ]'
 
+echo "case 10: every bash of the container names the running build's targets to make, once"
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+any() { BASH_ENV="$1" bash "$C/scripts/container/setup-dev-env.sh" --make-anywhere >"$T/out" 2>&1; RC=$?; }
+setup; any "$T/none"
+ok "no file that bash reads: exit 0, nothing said, none made" '[ "$RC" = 0 ] && [ ! -s "$T/out" ] && [ ! -e "$T/none" ]'
+echo 'export KEPT=1' > "$T/every-bash"; any "$T/every-bash"; any "$T/every-bash"
+ok "a bash started after it has the variable, what stood there kept" \
+   '[ "$(BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
+ok "a second run adds nothing" '[ "$(wc -l < "$T/every-bash")" = 2 ]'
+
 echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
 # the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it
 KEEP="$HERE/../../scripts/container/keep-commands.sh"

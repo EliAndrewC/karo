@@ -435,11 +435,8 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
 
 // A figure target run: `make -s <target>` at `root`, its standard output where it exits 0.
 fn run_target(root: &Path, target: &str) -> Option<String> {
-    let done = Command::new("make")
-        .arg("-s")
-        .arg("-C")
-        .arg(root)
-        .arg(target)
+    let done = karo_os::kept_build::make(root)
+        .args(["-s", target])
         .output()
         .ok()
         .filter(|o| o.status.success())?;

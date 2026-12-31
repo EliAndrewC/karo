@@ -318,7 +318,8 @@ fn question(run: &Run, d: &Dispute) -> String {
 // written: the Makefile takes a `FREE_TEXT` name's command-line text verbatim (`$(value WHY)`), so a `$` doubled here would reach
 // the arbiter doubled.
 fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result<String, String> {
-    let done = Command::new(make)
+    let mut asked = Command::new(make);
+    let done = karo_os::kept_build::under_make(&mut asked, root)
         .arg("-C")
         .arg(root)
         .arg("--no-print-directory")

@@ -88,9 +88,10 @@ pub fn live(
     let tree = karo_text::layout::Layout::from_common(common).coordinator();
     let start = || {
         // `setsid -f` ends at once and leaves the run on its own; a run that cannot start has no good end, which is said
-        let _ = std::process::Command::new("setsid")
-            .args(["-f", "make", "-s", "process-looks"])
-            .current_dir(&tree)
+        let mut run = std::process::Command::new("setsid");
+        run.args(["-f", "make", "-s", "process-looks"])
+            .current_dir(&tree);
+        let _ = karo_os::kept_build::under_make(&mut run, &tree)
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())

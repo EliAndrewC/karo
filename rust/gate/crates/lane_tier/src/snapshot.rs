@@ -675,6 +675,7 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
         .current_dir(tree)
         .stdin(std::process::Stdio::null());
     crate::ask::no_caller_words(&mut c);
+    karo_os::kept_build::under_make(&mut c, tree);
     // promotion waits on the tier's builds, so they take the critical build slot (`karo_gate_rustc`'s `slot/critical.rs`)
     c.env(karo_gate_rustc_base::BUILD_CRITICAL, "1");
     c

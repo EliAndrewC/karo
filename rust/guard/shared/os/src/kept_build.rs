@@ -71,6 +71,48 @@ pub fn script(tree: &Path, rel: &str) -> PathBuf {
     script_of(tree, rel, started, tools())
 }
 
+// The variable by which `make` is told of a makefile to read before it looks for the folder's own.
+pub const MAKEFILES: &str = "MAKEFILES";
+
+// `asked`, which starts `make` in the tree `tree`, or a shell that does, told where our targets are should that tree hold no Makefile: the
+// running build's `any-tree.mk`, which reads them for a listed project and does nothing elsewhere. One told of a makefile already keeps it. Said
+// after what takes the caller's variables off `asked`, which takes this one too.
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+pub fn under_make<'a>(asked: &'a mut Command, tree: &Path) -> &'a mut Command {
+    let set = asked.get_envs().find(|(k, _)| *k == MAKEFILES);
+    let given = match set {
+        Some((_, v)) => v.map(std::ffi::OsStr::to_os_string),
+        None => karo_text::env::opt(MAKEFILES).map(Into::into),
+    };
+    if given.is_some_and(|g| !g.is_empty()) {
+        return asked;
+    }
+    match any_tree(tree, tools()) {
+        Some(file) => asked.env(MAKEFILES, file),
+        None => asked,
+    }
+}
+
+// `make` in `tree`, no words given yet, as [`under_make`] tells it.
+#[must_use]
+pub fn make(tree: &Path) -> Command {
+    let mut asked = Command::new("make");
+    asked.current_dir(tree);
+    under_make(&mut asked, tree);
+    asked
+}
+
+// The makefile that serves the work tree `tree`, by the tools' directory `tools`: none where it has its own, is no work tree's top, or the
+// running build is from before there was one.
+fn any_tree(tree: &Path, tools: Option<PathBuf>) -> Option<PathBuf> {
+    let own = ["GNUmakefile", "makefile", "Makefile"].map(|f| tree.join(f).exists());
+    if own.contains(&true) || !tree.join(".git").exists() {
+        return None;
+    }
+    let file = link(&tools?).join("scripts/gates/any-tree.mk");
+    file.is_file().then_some(file)
+}
+
 fn script_of(tree: &Path, rel: &str, started: Option<PathBuf>, tools: Option<PathBuf>) -> PathBuf {
     let own = tree.join(rel);
     let started = started.and_then(|s| Some(s.parent()?.to_path_buf()));
@@ -121,6 +163,43 @@ mod tests {
         let other = d.path().join("other");
         let by_hook = script_of(&other, LAUNCHER, None, Some(d.path().to_path_buf()));
         assert_eq!(by_hook, at(&d.path().join("good")));
+    }
+
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // Catches a `make` of ours that finds no target in a project with no Makefile, one that reads the running build's in a tree with its own,
+    // and one whose makefile, given by its caller, is taken from it.
+    #[test]
+    fn a_make_is_told_of_our_targets_only_where_the_tree_has_no_makefile() {
+        let d = crate::tempdir::TempDir::new("kept-make");
+        let (tools, tree) = (d.path().join("tools"), d.path().join("shop"));
+        let file = tools.join("good/scripts/gates/any-tree.mk");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::create_dir(&tree).unwrap();
+        let said = |c: &Command| {
+            let mut all = c.get_envs();
+            all.find(|(k, _)| *k == MAKEFILES)
+                .and_then(|(_, v)| v.map(PathBuf::from))
+        };
+        let at = tools.to_string_lossy().into_owned();
+        karo_text::env::VARS.with(|v| v.borrow_mut().insert("KARO_TOOLS_DIR".into(), at));
+        std::fs::write(tree.join(".git"), "").unwrap();
+        assert_eq!(said(&make(&tree)), None, "a build from before it");
+        std::fs::write(&file, "").unwrap();
+        assert_eq!(said(&make(&tree)), Some(file.clone()));
+        assert_eq!(make(&tree).get_current_dir(), Some(tree.as_path()));
+        let mut own = Command::new("make");
+        own.env(MAKEFILES, "/a/rules.mk");
+        under_make(&mut own, &tree);
+        assert_eq!(said(&own), Some("/a/rules.mk".into()), "its caller's");
+        own.env_remove(MAKEFILES);
+        under_make(&mut own, &tree);
+        assert_eq!(said(&own), Some(file), "the caller's taken off");
+        std::fs::remove_file(tree.join(".git")).unwrap();
+        assert_eq!(said(&make(&tree)), None, "no work tree");
+        std::fs::write(tree.join(".git"), "").unwrap();
+        std::fs::write(tree.join("Makefile"), "").unwrap();
+        assert_eq!(said(&make(&tree)), None, "its own");
+        karo_text::env::VARS.with(|v| v.borrow_mut().clear());
     }
 
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.

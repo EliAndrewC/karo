@@ -254,11 +254,12 @@ pub fn brief_as(
     brief: &str,
     marker: Option<&str>,
 ) -> Result<(String, PathBuf), String> {
+    let home = karo_text::layout::Layout::from_common(common).coordinator();
     let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(brief)
-        .current_dir(karo_text::layout::Layout::from_common(common).coordinator())
+        .current_dir(&home)
         .stdin(Stdio::null())
         .process_group(0);
     match marker {
@@ -266,6 +267,7 @@ pub fn brief_as(
         None => c.env_remove(agent::ENV),
     };
     crate::ask::no_caller_words(&mut c);
+    karo_os::kept_build::under_make(&mut c, &home);
     // the brief runs the tools as last built and waits on no build of them: a free tree would stand empty behind one, and the builder
     // itself, started apart, does not inherit this
     c.env("KARO_GATE_STALE_OK", "1");

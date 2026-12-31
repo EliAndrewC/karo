@@ -735,6 +735,7 @@ pub fn cli(root: &Path) -> Outcome {
         let mut c = kept(Command::new("timeout"));
         c.args(["-k", "10", COMMAND_S, "bash", "-c", &words])
             .current_dir(&tree);
+        karo_os::kept_build::under_make(&mut c, &tree);
         let done = karo_gate_core::spawn::output(&mut c)
             .ok()
             .filter(|o| o.status.success())?;

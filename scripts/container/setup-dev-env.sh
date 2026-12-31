@@ -6,6 +6,7 @@
 #   scripts/container/setup-dev-env.sh --ensure install once per container, then a no-op (the SessionStart hook)
 #   scripts/container/setup-dev-env.sh --git-config  the main checkout's git config alone (no install; the test seam, 475 T02)
 #   scripts/container/setup-dev-env.sh --private-programs  the links to the programs kept beside the keys alone (no install; a test seam)
+#   scripts/container/setup-dev-env.sh --make-anywhere  the line that lets make find our targets in a project with no Makefile (a test seam)
 #
 # Run this on a fresh container, and any time something that used to work stops working with a
 # "command not found" / "No module named" / "resvg not found" error. A container rebuild does NOT
@@ -153,6 +154,20 @@ if [ "${1:-}" = "--private-programs" ]; then
     exit 0
 fi
 
+# THE FACTORY'S TARGETS ARE FOUND IN A PROJECT WITH NO MAKEFILE (F532.T57): the container's BASH_ENV names a file that every bash reads as it
+# starts, a session's and a headless builder's among them, and one line there names the running build's `any-tree.mk` to every make. That file
+# says where it does nothing. Until the running build has it, make passes the missing file over. No such file, or one not ours to write: nothing.
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+make_anywhere() {
+    local file=${BASH_ENV:-} line="export MAKEFILES=$HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk"
+    [ -f "$file" ] && [ -w "$file" ] || return 0
+    grep -qxF "$line" "$file" || printf '%s\n' "$line" >> "$file"
+}
+if [ "${1:-}" = "--make-anywhere" ]; then
+    make_anywhere
+    exit 0
+fi
+
 # ---- --ensure: provision once per container, a no-op every time after --------------------------
 # PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount
 # WHY (2026-10-04): a fresh container ran `make _reference` red with "No module named 'shapely'"
@@ -274,6 +289,7 @@ fi
 # Passwordless sudo is available in this container precisely so a session can install what it needs
 # without asking. Never work around a missing dependency - install it.
 private_programs
+make_anywhere
 echo "==> system packages (apt)"
 if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 \
     || ! command -v catdoc >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1 || [ ! -x /usr/bin/time ] || [ ! -f "$ITALIC_FONT" ]; then

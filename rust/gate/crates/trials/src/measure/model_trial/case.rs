@@ -521,9 +521,8 @@ fn render(clone: &Path, tree: &Path, name: &str) -> Result<Option<PathBuf>, Stri
     let Some(folder) = folder_of(clone, tree, name)? else {
         return Ok(None);
     };
-    let _ = Command::new("make")
+    let _ = karo_os::kept_build::make(tree)
         .args(["--no-print-directory", "map", &format!("MAP={folder}")])
-        .current_dir(tree)
         .output();
     Ok(Some(tree.join(folder)))
 }

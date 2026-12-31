@@ -144,9 +144,9 @@ QUICK_BUDGET = 60
 # subject's file and that file's row of the index. Every tool that reads the targets reads them through `karo_text::makefile`, which
 # follows the lines below: `include $(MAKE_PARTS)<subject>.mk`, one a line, in this form alone. A PROJECT'S OWN TARGETS (S2834) are the
 # files its scripts/make/project.mk includes in the same way by PROJECT_PARTS, the folder beside the Makefile that make was started on; every
-# project has that file.
+# project with a Makefile has that file, and one with none is served by scripts/gates/any-tree.mk, which names the folder itself (F532.T57).
 MAKE_PARTS := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))scripts/make/
-PROJECT_PARTS := $(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/make/
+PROJECT_PARTS := $(or $(ANY_TREE_PARTS),$(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/make/)
 include $(PROJECT_PARTS)project.mk
 include $(MAKE_PARTS)gate.mk
 include $(MAKE_PARTS)rust.mk

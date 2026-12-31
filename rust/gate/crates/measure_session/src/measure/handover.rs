@@ -242,7 +242,8 @@ fn since_words(since: &str) -> String {
 // The make target `target`'s output in the root, cut at [`SECTION_LINES`]; the failure to run it said in its place.
 // PROCESS: COORDINATOR_HANDOVER_NOTE.states_from_targets
 fn section(ask: &Ask, target: &str) -> String {
-    let out = std::process::Command::new(&ask.make)
+    let mut run = std::process::Command::new(&ask.make);
+    let out = karo_os::kept_build::under_make(&mut run, &ask.root)
         .args(["--no-print-directory", "-C"])
         .arg(&ask.root)
         .arg(target)

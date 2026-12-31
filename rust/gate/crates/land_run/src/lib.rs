@@ -288,6 +288,7 @@ impl Land {
             c.env_remove(k);
         }
         karo_os::kept_build::serve(&mut c, self.gate_tree());
+        karo_os::kept_build::under_make(&mut c, &self.root);
         for (k, v) in self.exported.borrow().iter() {
             c.env(k, v);
         }

@@ -94,6 +94,7 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
         .env_remove("MAKELEVEL");
+    karo_os::kept_build::under_make(&mut listing, root);
     let out = spawn::output(&mut listing).map_err(|e| format!("make -n quick: {e}"))?;
     if !out.status.success() {
         return Err(format!(
