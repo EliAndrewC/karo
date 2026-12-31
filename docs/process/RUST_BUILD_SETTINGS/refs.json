@@ -1731,6 +1731,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S1572"
     },
     {
@@ -1803,11 +1807,19 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S3327"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S3329"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S3357"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
