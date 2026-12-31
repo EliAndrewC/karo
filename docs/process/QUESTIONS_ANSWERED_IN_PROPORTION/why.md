@@ -40,7 +40,9 @@ item ticked without a thought, which makes the list useless, or one item setting
   alone judges them.
 - `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer
   many times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in
-  its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.
+  its guides. The name is asked for because feature 532
+  was an overhaul nobody had called one, and naming it cut its plan from 90 to 125 tasks to 30 to 45. The GM wanted a reminder that costs other work
+  nothing, so a standalone task is told nothing. Its limit: a feature wrongly called `none` is asked again only once, at its tenth task.
 - `overhaul_proven_before_rollout`: a fault found after a rollout is redone in every piece. The rewriting of about 100 process decisions
   showed it: 14 trials in a row each needed a fix to the procedure, and when, after trial 11, one script ran the existing tools over every
   remaining piece, it found three new faults in about 35 minutes (history.md). The GM is asked for a yes only where taste decides, since that

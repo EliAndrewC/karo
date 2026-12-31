@@ -1,7 +1,7 @@
 # The question list for an overhaul
 
-The GM signed this list off on 2026-12-22 (495 T43; written by 500 T37). No tool reads it yet.
-[Which model each task runs on](#which-model-each-task-runs-on) was added later.
+The GM signed this list off on 2026-12-22 (495 T43; written by 500 T37). `make feature-shape F=<n> GATE=1` asks each phase's questions, and
+`make task-add` writes what the last table adds into a task (S1091): keep the form of both tables. [Which model each task runs on](#which-model-each-task-runs-on) was added later.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout -->
@@ -38,6 +38,9 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
   next touched, leave as they are.
 - **What happened**: on 20 December 88 decisions were left. The trials with a full record took between 6.6 and 16.4 million tokens
   each, so the rest would come to somewhere between 580 million and 1.4 billion.
+- **The estimate says four things** (added 2026-12-30, S1091, from 532's night, 2026-12-28 to 12-29, told as 24 tasks and 3 to 4 hours and found to be 58
+  tasks and over 12 hours with the move not made): the count its plan has, and twice that where no trial has shown how far one change reaches; the
+  longest chain of waits, not the sum over the builders; the trial that shows the size, run first; an hour for each restart planned in it.
 - **From**: RN-227; the trials' figures.
 
 ## 2. What counts as a fault, and when do the trials stop?
@@ -141,12 +144,12 @@ No rollout has been run under these questions yet, so these two are mostly judgm
 
 These come after the questions of the task's own types.
 
-| Phase | Added to each task |
-|---|---|
-| Design, reference change | nothing |
-| Trials, the trial itself | Which of its faults count against it, by the three kinds in question 2? |
-| Trials, a fix between two trials | Is the cause fixed, or only the case we saw? Has the fix reached the place the next trial will use? |
-| Rollout | Did this one meet anything the trials did not? If so, who was told to stop? |
+| Phase | Added to each task | When |
+|---|---|---|
+| Design, reference change | nothing | |
+| Trials, the trial itself | Which of its faults count against it, by the three kinds in question 2? | after |
+| Trials, a fix between two trials | Is the cause fixed, or only the case we saw? Has the fix reached the place the next trial will use? | after |
+| Rollout | Did this one meet anything the trials did not? If so, who was told to stop? | after |
 
 # Which model each task runs on
 

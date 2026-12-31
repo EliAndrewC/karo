@@ -56,6 +56,7 @@ pub mod recent;
 pub mod refusal;
 pub mod review_record;
 pub mod rulings;
+pub mod shape;
 pub mod shelf;
 pub mod spec_dir;
 pub mod stood;

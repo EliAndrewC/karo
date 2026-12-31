@@ -1,7 +1,7 @@
 # The shape of a feature
 
 **The four shapes are approved** (the GM, 2026-12-22: "yes those 4 shapes are right"). He signed off the rest of
-this page (500 T54 and T63) and the question lists the same day (495 T43). No tool reads it yet.
+this page (500 T54 and T63) and the question lists the same day (495 T43). How a tool asks for it: the end of the last section but one (S1091).
 
 The [type](types.md) says what one task is about. The shape says how the whole feature runs, and in which order.
 After the GM's second round the shapes were drafted again, this time from the record: all 101 features from 400 to 501 were placed
@@ -92,6 +92,10 @@ the type Measurement.
    Fixing a tool between two trials is Check or Lane by type, and the phase adds: is the cause fixed, or only the case we saw?
 4. **A task that has nothing to do with the shape says so** and inherits nothing. These lists are themselves such a task: they stand in
    500, beside the conversion trials. A standalone task has no feature, so it has types and no shape.
+
+How it is done (S1091): the spec's line `**Shape**: Overhaul`, or `none`, owed from feature 535 on. `make feature-shape F=<n>` says the phase, and `GATE=1` asks
+its questions in the feature's `shape.md` and ends it. A successor on another's `**Successors**:` line has both from there. `make task-add` gives
+a task the phase, or the one `SHAPE=<phase>` names, or none by `SHAPE=no:"<why>"`.
 
 **How the features were placed**: by the opening of each one's specification and request, and for the unclear ones by what they set
 out to reach (2026-12-22). One reader did it, and a few could go another way: 486 and 484 rest on less than the other changeovers,

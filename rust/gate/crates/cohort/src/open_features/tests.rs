@@ -125,6 +125,7 @@ fn a_tag_filter_keeps_the_features_carrying_it_and_refuses_an_unknown_tag() {
     assert!(log.contains("\"outcome\": \"refused\""));
 }
 
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase: no word on a feature begun before the line was asked for.
 #[test]
 fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder() {
     let dir = repo("todo-check");
@@ -158,7 +159,7 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     );
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
-    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\nAdd this line"));
+    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect, or their shape:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\nAdd the line it lacks"));
     assert!(r
         .stderr
         .contains("Tags: hamlet, village, town, tooling, every tier.\nA new tag"));
@@ -564,4 +565,42 @@ fn a_root_that_is_not_there_is_refused() {
         assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
         assert!(gone.stderr.contains("PosixPath('/nonexistent/at/all')"));
     }
+}
+
+// Would catch: a feature filed from now on with no word on its shape, one whose word is no shape's, and an older one held for the line.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase.
+#[test]
+fn a_new_feature_says_its_shape() {
+    let dir = repo("shape-check");
+    put(&dir, ".tooling/affects.json", VOCAB);
+    let root = dir.to_string_lossy().into_owned();
+    let spec = |name: &str, more: &str| {
+        let text = format!("# F\n**Affects**: tooling\n{more}");
+        put(&dir, &format!("specs/open/features/{name}/spec.md"), &text);
+    };
+    spec("534-old", "");
+    spec(
+        "535-said",
+        "**Shape**: none (one tool)\n**Successors**: 536\n",
+    );
+    spec("537-over", "**Shape**: Overhaul\n**Successors**: 538\n");
+    spec("538-after", "");
+    let r = run(&dir, &["--root", &root, "--check"]);
+    assert_eq!((r.code, r.stderr.as_str()), (0, ""));
+    spec("534-old", "**Shape**: Sweep\n");
+    spec("539-new", "");
+    let r = run(&dir, &["--root", &root, "--check"]);
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stderr
+            .contains("534-old/spec.md  (**Shape**: Sweep is no shape: Overhaul,"),
+        "{}",
+        r.stderr
+    );
+    assert!(
+        r.stderr
+            .contains("539-new/spec.md  (no **Shape**: line: Overhaul,"),
+        "{}",
+        r.stderr
+    );
 }

@@ -153,3 +153,14 @@
 - **Rejected**: question 6 of every figure: with nothing beside it there is nothing to answer.
 - **Rejected**: its words put into question 3: every measurement would answer them twice.
 - **Reopens**: messages to the GM found held up by the question, or a third such correction.
+
+## A feature says its shape, and its gates ask the questions (2026-12-30, S1091, `shape_asked_once_a_phase`)
+
+- **Weighed**: a further attempt after 495 T43, 528 T82 and the bullet of 2026-12-28 (`dd00df7b41e`), not enough because nothing asked: the first two left the
+  shape to memory, and the bullet is read at a first plan, while 533 grew from 7 tasks to 14 after its own. Of the 19 features begun since the count of 2026-12-22,
+  532 alone was an overhaul nobody had named.
+- **Taken**: a line in the spec, a gate command, and one question in a task. The phase is kept in `shape.md`, since the spec is a reviewed text.
+- **Taken**: a successor's shape and phase are read from the feature before it, and copied nowhere.
+- **Rejected**: a tool that guesses the shape from a plan's words: one case in 19 is too few to tune it on.
+- **Rejected**: the shape asked at every filing, which the GM ruled out as a cost on every task.
+- **Reopens**: a feature called `none` that turns out an overhaul or a changeover.

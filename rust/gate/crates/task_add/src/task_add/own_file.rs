@@ -555,12 +555,22 @@ pub(super) fn cli(
     );
     let purpose = purpose.map_err(|why| refusal(&why));
     let purpose = asks.or(purpose, &["PURPOSE"], String::new);
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
+    let feature = home.number.as_ref().map(|_| home.d.as_path());
+    let shape = super::shape::asked(&root, feature, env).map_err(|why| refusal(&why));
+    let shape = asks.or(shape, &["SHAPE"], Default::default);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
     asks.end()?;
     text += &asked.blocks;
+    text += &shape.block;
     text += &change;
-    if !asked.lists.is_empty() {
-        tags.push((FIELD.to_owned(), asked.lists));
+    let lists = [asked.lists.as_str(), shape.list];
+    let lists: Vec<&str> = lists.into_iter().filter(|l| !l.is_empty()).collect();
+    if !lists.is_empty() {
+        tags.push((FIELD.to_owned(), lists.join(", ")));
+    }
+    if !shape.field.is_empty() {
+        tags.push((super::shape::FIELD.to_owned(), shape.field));
     }
     if !named.is_empty() {
         tags.push((rule::FIELD.to_owned(), named));
@@ -605,6 +615,10 @@ pub(super) fn cli(
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
         done.stderr += &super::wide::told(&whole);
+        if feature.is_some() {
+            let held = super::id::count(&home.d).unwrap_or_default();
+            done.stderr += &super::shape::told(&home.d, held);
+        }
         for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
             answer.counted(ask, &said.title);
         }

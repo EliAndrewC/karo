@@ -27,6 +27,7 @@ use karo_records::features::task_file::listed;
 
 mod answers;
 mod change;
+pub mod shape;
 pub(super) use answers::form_told;
 pub use answers::should;
 pub use answers::{
@@ -561,7 +562,7 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
     let mut kept = String::new();
     let mut names = Vec::new();
     for (_, block, _) in blocks(text) {
-        let list = LISTS.iter().chain([&AIM, &CHANGE]);
+        let list = LISTS.iter().chain(shape::LISTS).chain([&AIM, &CHANGE]);
         let mut list = list.filter(|l| block.contains(&format!("({})\n", l.page)));
         match list.next().filter(|_| !all && filed(&block, task)) {
             Some(list) => names.push(list.of),

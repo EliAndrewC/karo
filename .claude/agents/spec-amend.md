@@ -37,7 +37,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
    <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
    - **A plan that adds ten tasks or more (GUESS) opens with three sentences**: what the goal can do without, which is then no task; which
      part a script does in one task; and whether it is an overhaul, one change made many times over, whose method is reviewed once, tried on
-     one example, shown to the GM only where taste decides, and then rolled out with the checks alone (`docs/process/question-lists/overhaul.md`).
+     one example, shown to the GM only where taste decides, and then rolled out with the checks alone (`docs/process/question-lists/overhaul.md`). The spec's `**Shape**:` line says which it is.
    - **Read for the words you will write, not for the design.** Before a first spec: the request, the template, the cards of the process decisions the dispatch or the request names, and one look at the code for each sentence on what stands today. Do not trace the code further, and take no new measurement: use the figures you were handed, and where a requirement rests on a figure nobody has, make it the first task. How one task does its work is its builder's plan section, written with the code open. WHY: 525's first spec took 11.6 minutes, 10.5 of them reading code and logs and measuring before a word was written.
    - **Before a first plan, one look at what already stands, in one message, and no further** (S3184):
      - the decisions: `cd <tree> && make rule-history WORDS="<word>|<word>"`, which searches every card and history. The words are the names of the records, files and commands the plan changes, and the plain nouns of what it places or decides ("the maps", "run list").

@@ -12,6 +12,8 @@
 
 **Affects**: [comma-separated tags from .tooling/affects.json - e.g. hamlet, magistracy, tooling]
 
+**Shape**: [Overhaul, Changeover, Target, Research request or none - docs/process/question-lists/shapes.md; a reason may follow in brackets]
+
 **Approved**: [the line as the dispatch gives it]
 
 **Input**: `request.md`, "[the section that holds the GM's words]"

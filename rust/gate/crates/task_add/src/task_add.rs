@@ -637,6 +637,7 @@ mod research;
 mod rule;
 mod setting_trial;
 mod severity;
+mod shape;
 mod speed_up;
 mod subject;
 pub mod task_move;

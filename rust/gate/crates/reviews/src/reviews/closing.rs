@@ -29,7 +29,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use karo_records::features::lookup::{place_of, Folder};
 use karo_records::features::spec_dir::has_tasks;
-use karo_records::features::{read_text, tasks, STATUS};
+use karo_records::features::{read_text, shape, tasks, STATUS};
 use karo_text::py_text::strip;
 use serde_json::Value;
 
@@ -292,7 +292,26 @@ fn impl_missing(impl_check: ImplCheck, dirs: &[&Path]) -> Result<Vec<Vec<String>
     impl_check(dirs).map_err(|why| format!("{why}\nimpl_check.missing raised"))
 }
 
-// The reasons before the implementation check: no report, a carried key missing from `measurements.json`.
+// Why the feature `d` has a gate of its shape still to pass, none where it has none. One superseded or withdrawn never reached it.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
+fn gate_left(d: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
+    let status = text.lines().find_map(|l| l.strip_prefix("**Status**:"));
+    let status = status.unwrap_or_default().trim().to_lowercase();
+    if ["superseded by", "withdrawn"]
+        .iter()
+        .any(|w| status.starts_with(w))
+    {
+        return None;
+    }
+    let now = shape::of(d).ok().flatten()?;
+    let phase = now.phase()?;
+    let n = name(d);
+    let f = n.split('-').next().unwrap_or_default();
+    Some(format!("{n} is still in the phase `{phase}` of its shape ({}) - `make feature-shape F={f} GATE=1` asks its questions and ends it", now.shape.name))
+}
+
+// The reasons before the implementation check: a phase of its shape not ended, no report, a carried key missing from `measurements.json`.
 fn first_reasons(
     d: &Path,
     carried: &mut Option<Vec<Carry>>,
@@ -307,6 +326,7 @@ fn first_reasons(
             "{n} has no report.md - `make feature-report F={f} WRITE=1` writes it (FR-009)"
         ));
     }
+    out.extend(gate_left(d));
     let have = measured(d)?;
     let num = n
         .split('-')

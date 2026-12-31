@@ -20,6 +20,12 @@ speed-aims:     ## [performance] whether the sums of the speed-ups hold (S2303):
 	@if [ -z "$(COUNT)$(DO)$(SOUND)$(UNSOUND)" ]; then printf 'make speed-aims: COUNT=1, DO=second, or SOUND="<ids>" UNSOUND="<ids>"\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" plan speed-aims $(if $(COUNT),count,$(if $(DO),"$(DO)",keep "$(SOUND)" "$(UNSOUND)"))
 
+# PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
+.PHONY: feature-shape
+feature-shape:  ## [project] the shape of a feature (its spec's **Shape**: line) and the phase it is in; GATE=1 ends the phase: its questions written into the feature's shape.md, refused while one is not answered, then the next phase (S1091)   F=<feature> [GATE=1]
+	@if [ -z "$(F)" ]; then printf 'make feature-shape: F=<feature> is required\n' >&2; exit 2; fi
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" plan shape "$(F)" $(if $(GATE),end,)
+
 plan-delta:     ## [project] the review a plan owes since amendment 11: only its blocks changed since their CLEAR verdict, on a lean bundle (feature 375 FR-043); a found-and-left deferral without its form refused, escape DEFER_FORM_OK="<reason>" (451 T17); the push's spec lint over the feature's every changed file beside it (451 T527)   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make plan-delta: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" plan delta "$(F)"

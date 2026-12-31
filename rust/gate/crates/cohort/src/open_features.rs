@@ -32,6 +32,7 @@ use std::path::Path;
 use karo_gate_core::record::args::{given_root, parse, Spec};
 use karo_gate_core::spec_dir::{dir, rel};
 use karo_hooks::guards::feature_approval_hooks::approved_alone;
+use karo_records::features::shape;
 use karo_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path,
     shelf::astray::{self, Stray},
@@ -317,8 +318,8 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
         .collect()
 }
 
-// What the push's `--check` says of the one feature `f` in the repository at `root`: it has no spec.md, no **Affects** line, or a
-// tag that is not known. None where it passes, it is closed, or the repository has no vocabulary.
+// What the push's `--check` says of the one feature `f` in the repository at `root`: it has no spec.md, no **Affects** line, a
+// tag that is not known, or no shape ([`shape_problem`]). None where it passes, it is closed, or the repository has no vocabulary.
 //
 // None too for a feature filed on the GM's approval alone ([`approved_alone`]): the line comes with its spec.
 //
@@ -330,7 +331,35 @@ pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
         && f.state != "closed"
         && (f.affects.is_empty() || !f.unknown.is_empty())
         && !(f.unknown.is_empty() && approved_alone(&dir(root, &f.name)));
-    owes.then(|| problem(f))
+    if owes {
+        return Some(problem(f));
+    }
+    let asked = f.state != "closed" && !f.affects.is_empty();
+    asked.then(|| shape_problem(&dir(root, &f.name))).flatten()
+}
+
+// What is wrong with what the spec of the feature at `d` says of its shape: a name that is none, or, from [`shape::FIRST`] on, nothing said by it
+// or by a feature it follows.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
+fn shape_problem(d: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
+    let line = shape::LINE;
+    match (shape::said(&text), shape::of(d)) {
+        (shape::Said::Unknown(word), _) => {
+            Some(format!("{line} {word} is no shape: {}", shape::names()))
+        }
+        (shape::Said::Nothing, Ok(None)) => {
+            let name = d.file_name()?.to_string_lossy().into_owned();
+            let number: usize = name.split('-').next()?.parse().ok()?;
+            (number >= shape::FIRST).then(|| {
+                format!(
+                    "no {line} line: {} (docs/process/question-lists/shapes.md)",
+                    shape::names()
+                )
+            })
+        }
+        _ => None,
+    }
 }
 
 fn problem(f: &Feature) -> String {
@@ -351,11 +380,17 @@ fn check_message(root: &Path, missing: &[&Feature], vocab: &Vocabulary) -> Strin
     }
     let names: Vec<String> = missing
         .iter()
-        .map(|f| format!("  {}/spec.md  ({})", rel(root, &f.name), problem(f)))
+        .filter_map(|f| {
+            Some(format!(
+                "  {}/spec.md  ({})",
+                rel(root, &f.name),
+                affects_problem(root, f)?
+            ))
+        })
         .collect();
     format!(
-        "open-features: {} open feature(s) do not say what they affect:\n{}\n\
-         Add this line under the **Status** line, naming every tag it touches, comma-separated:\n  **Affects**: hamlet, magistracy\n\
+        "open-features: {} open feature(s) do not say what they affect, or their shape:\n{}\n\
+         Add the line it lacks under the **Status** line, naming every tag it touches, comma-separated:\n  **Affects**: hamlet, magistracy\n  **Shape**: none\n\
          Tags: {}.\n\
          A new tag is one entry in .tooling/affects.json. The stage is derived - the earliest among the tags, a tier not\n\
          yet scripted counting its code too; a thing two tiers need is owed at the earlier one (the GM, 2026-10-10).\n",

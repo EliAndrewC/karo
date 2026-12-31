@@ -63,6 +63,10 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
 - `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
   each phase ends. A changeover replaces the way something works while work goes on: settle the new way, build it, move over,
   delete the old. A task answers its own types' questions and what the phase adds.
+  The spec says the shape, `**Shape**: Overhaul` or `none`, asked by `make open-features CHECK=1` from feature 535 on. `make feature-shape F=<n> GATE=1` asks
+  the questions in the feature's `shape.md`, refuses while one is open, and ends the phase; the feature closes after its last gate. A successor has the
+  shape and the phase of the feature whose `**Successors**:` line names it. `make task-add` writes both into a task with the phase's question; `SHAPE=<phase>` names another,
+  `SHAPE=no:"<why>"` none. The filing of a tenth task into a feature with no shape asks once whether it has one.
 - `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change, trials
   one at a time under a stopping rule set before the first, then the rollout. The GM's yes to the reference change and to the rollout is asked
   where the result is a matter of taste or has to read well to them. Where a build, a test or a count can say that it is right, that decides,

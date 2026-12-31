@@ -1,6 +1,7 @@
 # The question list for a changeover
 
-The GM signed this list off on 2026-12-22 (495 T43; written by 500 T63). No tool reads it yet.
+The GM signed this list off on 2026-12-22 (495 T43; written by 500 T63). `make feature-shape F=<n> GATE=1` asks each
+phase's questions, and `make task-add` writes what the table "What a phase adds" says into a task (S1091): keep the form of both tables.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 A changeover replaces the way something works with a new way, while work goes on ([shapes.md](shapes.md)). It goes through four
@@ -142,12 +143,12 @@ Spec Kit retired (496) and standalone tasks (498). The last is still being built
 
 These come after the questions of the task's own types.
 
-| Phase | Added to each task | Because |
-|---|---|---|
-| Settle | nothing | |
-| Build | If this landed today, would the old way still work until the move? | code for the new branches took a builder's unstarted branch for finished work (463 T161) |
-| Move | Is this the session's to run, and is it held from builders? | the develop branch's move was offered to builders (463 T139, T140) |
-| Delete | What was searched, and what outside the repository was looked at? | the shared tools' setting was in no list (463 T147) |
+| Phase | Added to each task | When | Because |
+|---|---|---|---|
+| Settle | nothing | | |
+| Build | If this landed today, would the old way still work until the move? | before | code for the new branches took a builder's unstarted branch for finished work (463 T161) |
+| Move | Is this the session's to run, and is it held from builders? | before | the develop branch's move was offered to builders (463 T139, T140) |
+| Delete | What was searched, and what outside the repository was looked at? | before | the shared tools' setting was in no list (463 T147) |
 
 # Tried on a real one: standalone tasks (498)
 

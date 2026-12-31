@@ -353,3 +353,25 @@ fn a_question_that_an_open_task_holds_is_no_reason() {
     std::fs::remove_file(d.join("specs/open/standalone-tasks/S1.md")).unwrap();
     assert_eq!(of()[0].len(), 2);
 }
+
+// Would catch: an overhaul closed with a gate's questions never asked, and one withdrawn held for them.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase.
+#[test]
+fn a_feature_passes_every_gate_of_its_shape_before_it_closes() {
+    let dir = karo_os::tempdir::TempDir::new("closing-shape");
+    let d = dir.path().join("specs/open/features/600-x");
+    std::fs::create_dir_all(&d).unwrap();
+    let left = |status: &str, phase: &str| {
+        std::fs::write(
+            d.join("spec.md"),
+            format!("**Status**: {status}\n**Shape**: Overhaul\n"),
+        )
+        .unwrap();
+        std::fs::write(d.join("shape.md"), format!("**Phase**: {phase}\n")).unwrap();
+        super::gate_left(&d)
+    };
+    let why = left("Done", "rollout").unwrap();
+    assert!(why.contains("600-x is still in the phase `rollout`") && why.contains("F=600 GATE=1"));
+    assert_eq!(left("Done", "over"), None);
+    assert_eq!(left("Withdrawn (no need)", "rollout"), None);
+}

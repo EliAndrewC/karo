@@ -34,6 +34,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("DOCS_MINUTES", "TASK_DOCS_MINUTES", "<whole minutes>"),
     ("TYPE", "TASK_TYPE", "<what the work is on>"),
     ("SORT", "TASK_SORT", "<the sort of work>"),
+    ("SHAPE", "TASK_SHAPE", "<a phase of the feature's shape, or no:why>"),
     (
         "SPEEDUP",
         "TASK_SPEEDUP",

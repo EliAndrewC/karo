@@ -615,6 +615,7 @@ mod released;
 mod research;
 mod rule;
 mod severity;
+mod shape;
 mod speed_up;
 mod waits;
 mod wrote;

@@ -263,6 +263,14 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
     format!("{of}: {}", said.join("; "))
 }
 
+// What is wrong with the answers `text` holds to the questions of the list `of` for `sort`, a feature's own at a gate of its shape; "" where nothing is.
+pub(super) fn judged_as(text: &str, of: &str, sort: &str) -> String {
+    let blocks = read(text);
+    let own = blocks.iter().filter(|b| b.of == of && b.sort == sort);
+    let whys: Vec<String> = own.map(|b| judged(text, b, "", true)).collect();
+    whys.concat()
+}
+
 // Whether every question due before the work is answered in the Measurement list of `section`'s own task, or None where it holds none. A list
 // copied there for a task built inside it says nothing of the section's own work.
 pub(in crate::plan) fn measured(section: &str) -> Option<bool> {
@@ -442,7 +450,11 @@ fn unanswered(
     whys.retain(|w| !w.is_empty());
     let header = filed_with(dir, task);
     let in_own = read(own);
-    for list in std::iter::once(&AIM).chain(LISTS).filter(|l| within(l.of)) {
+    for list in std::iter::once(&AIM)
+        .chain(LISTS)
+        .chain(super::shape::LISTS)
+        .filter(|l| within(l.of))
+    {
         let owed = has(&header, list.of) || in_own.iter().any(|b| b.of == list.of);
         let there = here.iter().any(|b| b.of.eq_ignore_ascii_case(list.of));
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
