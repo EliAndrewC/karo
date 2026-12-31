@@ -1,14 +1,15 @@
-// Every guard message is held to a budget, and each wording is reviewed once. The text itself is read, since a comment beside a
+// Every guard message is held to a budget. The text itself is read, since a comment beside a
 // message drifts from the text it describes: each refusal, block and notice a guard suite renders (`protocol::keep`, under
-// `tests/hooks/hookrun.sh`) is held to its kind's budget, and its wording - the text with its paths, ids and numbers masked, keyed by
-// the SHA-256 of guard, kind and that text - must have a verdict in `.tooling/logs/guard-messages.tsv`: `PASS` from the `message-check`
-// agent (`.claude/agents/message-check.md`), or `BASELINE`, a wording left unreviewed on purpose. A new or changed wording is owed
-// that review; past its budget it passes only where the review rules every word needed. A message that grows with a list is held at its
+// `tests/hooks/hookrun.sh`) is held to its kind's budget, and past it passes only where every word is recorded as needed. Its
+// wording is the text with its paths, ids and numbers masked, keyed by the SHA-256 of guard, kind and that text. A wording may be
+// reviewed by hand, and `.tooling/logs/guard-messages.tsv` keeps the verdict: `PASS` or `FAIL` from the `message-check` agent
+// (`.claude/agents/message-check.md`), or `BASELINE`, a wording left out of the bundle on purpose. No check waits on that review, so
+// a wording with no verdict, or a failed one, is no red. A message that grows with a list is held at its
 // worst case too, many items, rendered by [`worst`] beside the suites' renderings. A message that types a run time is refused whatever
 // its verdict ([`typed::typed`]).
 //
 // ```text
-// karo-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
+// karo-guard messages check <corpus dir> <record>            exit 1 naming each message over its budget, with the fix
 // karo-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
 // karo-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
 //                                         (each tree's and suite's own; `make guard-messages BUNDLE=1`)
@@ -22,9 +23,8 @@
 // karo-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
 // karo-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
 // karo-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
-//                                         of a guard the store holds, once it owes nothing (`check` names them); a wording
-//                                         <kept dir> renders is kept, never owed (another suite's rendering, at no key of this
-//                                         tree's content)
+//                                         of a guard the store holds (`check` names them); a wording <kept dir> renders is
+//                                         kept (another suite's rendering, at no key of this tree's content)
 // karo-guard messages store|gather ...                       the tree's own store of renderings, and its filling: [`store`]
 // ```
 //
@@ -275,31 +275,34 @@ fn second_review(
         .map(|r| r.by.clone())
 }
 
-// What a message owes: None where its row passes it, else the failure's text with its fix.
-// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+// Whether a review by hand would read `m`: no verdict stands for it, its review failed it, or it has grown past its budget since it
+// passed. Nothing waits on that review; it fills the bundle alone.
 // PROCESS: GUARD_MESSAGE_TERSE.review_owed
-fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
-    let budget = m.budget();
-    let over = m.chars > budget;
-    let fix = format!("make guard-messages BUNDLE=1, dispatch message-check on its unit, then record the verdict: make guard-messages KEY={key} VERDICT=PASS BY=\"<the agent's id>\"");
-    let said = |why: &str, fix: &str| {
-        let shown: Vec<String> = m.text.lines().map(|l| format!("  | {l}")).collect();
-        Some(format!(
-            "GUARD MESSAGE {why}: {} {}, key {key}, {} characters, budget {budget} (a GUESS, suite_tools/messages.rs):\n{}\n  fix: {fix}\n",
-            m.guard,
-            m.kind,
-            m.chars,
-            shown.join("\n")
-        ))
-    };
-    match row.map(|r| (r.verdict.as_str(), r.over.is_empty())) {
-        Some(("BASELINE", _)) => None,
-        Some(("PASS", no_reason)) if !over || !no_reason => None,
-        Some(("PASS", _)) => said("OVER BUDGET", &format!("{CUT} - and have it reviewed again; or, where message-check ruled every word NEEDED: make guard-messages KEY={key} VERDICT=PASS BY=\"<the agent's id>\" OVER=\"<its reason>\"")),
-        Some(_) => said("FAILED ITS REVIEW", &format!("fix the wording message-check faulted, then {fix} (its second review failing on BREVITY alone, FIDELITY passing: VERDICT=BREVITY:{key} - the text stands)")),
-        None if over => said("NEW OR CHANGED AND OVER BUDGET", &format!("{CUT} - then {fix} (OVER=\"<its NEEDED reason>\" past the budget)")),
-        None => said("NEW OR CHANGED, NOT REVIEWED", &fix),
+fn unreviewed(m: &Message, row: Option<&Row>) -> bool {
+    match row.map(|r| r.verdict.as_str()) {
+        Some("BASELINE") => false,
+        Some("PASS") => over_long("", m, row).is_some(),
+        _ => true,
     }
+}
+
+// The check's words where `m` is past its budget, with its fix; None within it, or where its row passes that length.
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+fn over_long(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
+    let budget = m.budget();
+    let passed =
+        row.is_some_and(|r| r.verdict == "BASELINE" || r.verdict == "PASS" && !r.over.is_empty());
+    if m.chars <= budget || passed {
+        return None;
+    }
+    let shown: Vec<String> = m.text.lines().map(|l| format!("  | {l}")).collect();
+    Some(format!(
+        "GUARD MESSAGE OVER BUDGET: {} {}, key {key}, {} characters, budget {budget} (a GUESS, suite_tools/messages.rs):\n{}\n  fix: {CUT}; or, where no word can go: make guard-messages KEY={key} VERDICT=PASS BY=\"<your task>\" OVER=\"<why every word is needed>\"\n",
+        m.guard,
+        m.kind,
+        m.chars,
+        shown.join("\n")
+    ))
 }
 
 // The recorded keys no rendering produces now, of a guard in `guards` - the guards whose suites the store holds. A guard the store
@@ -339,10 +342,8 @@ fn named(stale: &[(&String, &Row)]) -> String {
     )
 }
 
-// `prune`: the stale rows dropped - refused while a guard of the scope owes a review or a cut, since the owed bundle shows its reviewer
-// the recorded wordings no suite renders (one may be the text it replaced) and a second review names a failed one. `kept` holds
-// renderings at no key of this tree's content (another suite's, the key not this tree's): a guess, so it only keeps the rows it
-// renders and never owes nor clears a review.
+// `prune`: the stale rows dropped. `kept` holds renderings at no key of this tree's content (another suite's, the key not this tree's):
+// a guess, so it only keeps the rows it renders.
 fn prune(
     found: &BTreeMap<String, Message>,
     kept: &BTreeMap<String, Message>,
@@ -350,12 +351,6 @@ fn prune(
     path: &Path,
     guards: &BTreeSet<String>,
 ) -> Reply {
-    if let Some((k, m)) = found
-        .iter()
-        .find(|(k, m)| guards.contains(&m.guard) && owes(k, m, rows.get(*k)).is_some())
-    {
-        return reply(String::new(), format!("guard-messages: {} owes a review or a cut ({k}), and its bundle shows the reviewer the old wordings - settle it first: make guard-messages SUITE={}\n", m.guard, m.guard), 1);
-    }
     let gone: Vec<String> = stale(found, &rows, guards)
         .into_iter()
         .filter(|(k, _)| !kept.contains_key(*k))
@@ -374,7 +369,7 @@ fn prune(
     )
 }
 
-// `check`: every message's verdict and budget, and the recorded wordings no suite renders named (`stale`, [`named`]'s lines).
+// `check`: every message's length, and the recorded wordings no suite renders named (`stale`, [`named`]'s lines).
 fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale: &str) -> Reply {
     if corpus.is_empty() {
         return reply(
@@ -385,12 +380,12 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale
     }
     let failed: Vec<String> = corpus
         .iter()
-        .filter_map(|(k, m)| typed::typed(k, m).or_else(|| owes(k, m, rows.get(k))))
+        .filter_map(|(k, m)| typed::typed(k, m).or_else(|| over_long(k, m, rows.get(k))))
         .collect();
     if failed.is_empty() {
         return reply(
             format!(
-                "guard-messages: {} wordings, each reviewed or baselined and within its budget\n{stale}",
+                "guard-messages: {} wordings, each within its budget\n{stale}",
                 corpus.len()
             ),
             String::new(),
@@ -400,7 +395,7 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale
     reply(
         String::new(),
         format!(
-            "{}guard-messages: {} of {} wordings owe a review or a cut (451 T170)\n{stale}",
+            "{}guard-messages: {} of {} wordings are past their budget or type a run time (451 T170)\n{stale}",
             failed.join("\n"),
             failed.len(),
             corpus.len()
@@ -424,13 +419,9 @@ fn bundle_in(bundles: &Path, tree: &str, only: Option<&str>) -> std::path::PathB
 
 // `owed`: the bundle message-check reads, one unit a message, and the units named on stdout.
 fn owed(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, bundle: &Path) -> Reply {
-    let mut text =
-        String::from("# Guard messages owed a review (message-check, feature 451 T170)\n");
+    let mut text = String::from("# Guard messages to review (message-check, feature 451 T170)\n");
     let mut units = Vec::new();
-    for (k, m) in corpus
-        .iter()
-        .filter(|(k, m)| owes(k, m, rows.get(*k)).is_some())
-    {
+    for (k, m) in corpus.iter().filter(|(k, m)| unreviewed(m, rows.get(*k))) {
         let gone: Vec<String> = rows
             .iter()
             .filter(|(rk, r)| !corpus.contains_key(*rk) && r.guard == m.guard && r.kind == m.kind)
@@ -459,7 +450,7 @@ fn owed(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, bundle
     }
     if units.is_empty() {
         return reply(
-            "guard-messages: nothing owed\n".to_owned(),
+            "guard-messages: every wording is reviewed or baselined\n".to_owned(),
             String::new(),
             0,
         );
@@ -525,7 +516,7 @@ pub fn cli(args: &[String]) -> Reply {
         _ => {}
     }
     // `--only=<guard>` last, on check, owed and prune: one suite's renderings judged alone (`make guard-messages SUITE=`), the worst
-    // cases held beside them that guard's only, so another guard's unreviewed one is not asked of the builder who ran this suite
+    // cases held beside them that guard's only, so another guard's is not asked of the builder who ran this suite
     let (a, only) = match a.split_last() {
         Some((last, rest)) if matches!(a.first(), Some(&("check" | "owed" | "prune"))) => last
             .strip_prefix("--only=")
@@ -553,7 +544,7 @@ pub fn cli(args: &[String]) -> Reply {
             .filter(|(_, m)| only.is_none_or(|g| m.guard == g)),
     );
     // a key this tree's store lacks - a suite rostered after the store was last filled, rendered only in other trees - is found in the
-    // clone's keyed renderings, so the tree whose bundle reviewed it can record the verdict every tree's gate is owed
+    // clone's keyed renderings, so the tree whose bundle reviewed it can record the verdict
     if *verb == "verdict" && a.get(3).is_some_and(|k| !found.contains_key(*k)) {
         for (k, m) in store::rendered(Path::new(dir))
             .map(|r| corpus(&r))
@@ -587,7 +578,7 @@ pub fn cli(args: &[String]) -> Reply {
         }
         ("baseline", [why]) => {
             if !rows.is_empty() {
-                return reply(String::new(), format!("guard-messages: {} already holds the baseline - a message new or changed since is reviewed: make guard-messages BUNDLE=1\n", path.display()), 1);
+                return reply(String::new(), format!("guard-messages: {} already holds the baseline - a message new or changed since is in the bundle: make guard-messages BUNDLE=1\n", path.display()), 1);
             }
             let masks = &*MASKS;
             for (k, m) in &found {
@@ -673,10 +664,17 @@ fn baselined(
         ));
     };
     if let Some(r) = rows.get(k) {
-        return refuse(format!("{k} already holds {} - a wording's verdict is not undone; a changed wording is reviewed: make guard-messages BUNDLE=1", r.verdict));
+        return refuse(format!(
+            "{k} already holds {} - a wording's verdict is not undone",
+            r.verdict
+        ));
     }
     if m.chars > m.budget() {
-        return refuse(format!("{k} is {} characters, past its budget {} - cut it and have it reviewed: make guard-messages BUNDLE=1", m.chars, m.budget()));
+        return refuse(format!(
+            "{k} is {} characters, past its budget {} - cut it",
+            m.chars,
+            m.budget()
+        ));
     }
     if !why.chars().any(|c| c.is_ascii_digit()) {
         return refuse(format!("a baselined wording names what its review would not repay: make guard-messages KEY={k} VERDICT=BASELINE BY=\"<its measured characters a session> - under the break-even 31,680 a key (451 T177)\""));

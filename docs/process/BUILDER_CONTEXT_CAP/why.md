@@ -41,9 +41,8 @@ the claims round` and is never held. It holds a code builder alone, known by the
 builders briefed so when it was built, none dispatched a claims agent. `no_sub_agent` holds the same code builder to its own work: a
 fix-up that split its crates to two forks waited about 74 minutes and ended with 39 files uncommitted and nothing handed in.
 Instead the builder works every crate itself, `make builder-checks` taking them all, and what it cannot do it reports or files for
-the session to dispatch. A defined check of its tree (the plan review's `spec-fidelity`, a `message-check`) passes because its stop
-point asks for one: the plan review is a step of the stop point, and a changed guard message is judged by a `message-check` in the
-first tier (`docs/instructions/builder/common.md`). `SPLIT_OK` has no settled case in any source: it passes a dispatch the session
+the session to dispatch. A defined check of its tree (the plan review's `spec-fidelity`, a `message-check`) passes: the plan
+review is a step of the stop point, and a `message-check`, which nothing asks for, may be called by hand. `SPLIT_OK` has no settled case in any source: it passes a dispatch the session
 or the GM has asked of that builder all the same (the guard's tests use "the GM asked for it"), the session deciding, its reason
 recorded.
 

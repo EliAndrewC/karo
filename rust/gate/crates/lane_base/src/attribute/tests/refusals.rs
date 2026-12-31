@@ -2,17 +2,17 @@
 
 use super::*;
 
-// Two real wordings a gate named as unreviewed, and the third form, one whose review failed.
+// Two real wordings a gate named, as past their budget, and the other form, one that types a run time.
 const LANE_42: &str = "\u{1b}[1m== hooks-test ==\u{1b}[0m\n\
-GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
+GUARD MESSAGE OVER BUDGET: no-branch-hooks refuse, key 36ecfd27bbce1891, 1942 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
   | BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging` to, so cannot tell whether it\n\
-  fix: make guard-messages BUNDLE=1, dispatch message-check on its unit, then record the verdict: make guard-messages KEY=36ecfd27bbce1891 VERDICT=PASS BY=\"<the agent's id>\"\n\
+  fix: shorten it\n\
 \n\
-GUARD MESSAGE NEW OR CHANGED AND OVER BUDGET: no-branch-hooks notice, key 43140ba85aff3a84, 1901 characters, budget 900 (a GUESS, suite_tools/messages.rs):\n\
+GUARD MESSAGE OVER BUDGET: no-branch-hooks notice, key 43140ba85aff3a84, 1901 characters, budget 900 (a GUESS, suite_tools/messages.rs):\n\
   | BLOCKED (no-branch): `git push origin HEAD:refs/heads/staging` pushes `staging`.\n\
-GUARD MESSAGE FAILED ITS REVIEW: review-gate refuse, key 97006cc2c4e7d582, 715 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
-  | BLOCKED (review-gate): ...\n\
-guard-messages: 3 of 410 wordings owe a review or a cut (451 T170)\n\n\u{1b}[1mhooks-test FAILED: guard-messages\u{1b}[0m\n";
+GUARD MESSAGE TYPES A RUN TIME: review-gate refuse, key 97006cc2c4e7d582: \"~70 s\"\n\
+  fix: ...\n\
+guard-messages: 3 of 410 wordings are past their budget or type a run time (451 T170)\n\n\u{1b}[1mhooks-test FAILED: guard-messages\u{1b}[0m\n";
 
 // A guard message the gate names is a unit, naming its change as its guard's suite does. Where no change holds the guard, its
 // wordings are the base's and are placed on no change.
@@ -23,12 +23,12 @@ fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_g
     assert_eq!(
         named,
         [
-            "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: NEW OR CHANGED, NOT REVIEWED",
-            "guard-message 43140ba85aff3a84 no-branch-hooks notice: NEW OR CHANGED AND OVER BUDGET",
-            "guard-message 97006cc2c4e7d582 review-gate refuse: FAILED ITS REVIEW"
+            "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: OVER BUDGET",
+            "guard-message 43140ba85aff3a84 no-branch-hooks notice: OVER BUDGET",
+            "guard-message 97006cc2c4e7d582 review-gate refuse: TYPES A RUN TIME"
         ]
     );
-    // a wording no review has ruled on rides to the fix-up, one pass's; one its review failed is its change's
+    // a wording past its budget rides to the fix-up, one pass's; one that types a run time is its change's
     let rides: Vec<bool> = read.iter().map(Red::rides).collect();
     assert_eq!(rides, [true, true, false]);
     let one_pass: Vec<bool> = read.iter().map(Red::one_pass).collect();

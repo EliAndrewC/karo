@@ -15,7 +15,7 @@
     },
     {
       "file": "docs/instructions/builder/fixup.md",
-      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
     {
       "file": "docs/process/audits/hook-output-cost.md",
@@ -313,6 +313,10 @@
       "name": "523 T47"
     },
     {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "534 T03"
+    },
+    {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history/01.md",
       "name": "docs/process/process-format.md"
     },
@@ -482,10 +486,6 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "S2277"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S2462"
     },
     {
@@ -511,6 +511,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "499 T64"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "534 T03"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",
@@ -682,10 +686,6 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
-      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
       "name": "tests/hooks/test-guard-log.sh"
     }
   ],
@@ -704,7 +704,7 @@
     },
     {
       "file": "docs/instructions/builder/fixup.md",
-      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/refs.json",
@@ -905,6 +905,10 @@
     {
       "file": "tests/hooks/test-guard-log.sh",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

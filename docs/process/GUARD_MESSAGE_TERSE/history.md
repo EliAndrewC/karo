@@ -1,3 +1,15 @@
+
+
+## A new wording's review: at validation, by hand, or never (2026-12-30, 534 T03)
+
+- **Weighed**: a further attempt after S2277 and S2462, not enough because of other reasons: they moved the review from the builder to
+  validation, which then stopped until a model had read each wording, 191 of them on 2026-12-30 (`karo-guard messages check` over the
+  stores of three trees). The GM wants no model there (F534, FR-009, FR-010).
+- **Taken**: the check holds length alone, `budget_by_kind`; the review is asked by hand. The 191 need no list: nothing asks for them.
+- **Rejected**: the agent and its record taken out: the spec keeps them for a call by hand.
+- **Rejected**: each of the 191 recorded `BASELINE`: 191 rows that nothing reads.
+- **Reopens**: a refusal whose reader could not act on it for a word it lacked, more than 2 in a month (a GUESS).
+
 ## A message no suite renders: a census of `protocol::keep`'s call sites, or a suite case owed (2026-12-01, 470 T09)
 
 - **Weighed**: where a message built in Rust with no suite rendering is caught, as 470 T09's line asked: "a census of

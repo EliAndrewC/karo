@@ -127,7 +127,7 @@ pub fn not_whole(units: &mut Vec<String>, one_pass: &mut Vec<String>, reds: &[Re
 pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     let placed =
         |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
-    // an owed guard message is the fix-up's wherever it is placed (`Red::rides`)
+    // an over-long guard message is the fix-up's wherever it is placed (`Red::rides`)
     let left: Vec<Red> = reds
         .iter()
         .filter(|r| !(r.one_pass() && (r.rides() || placed(r))))

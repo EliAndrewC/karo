@@ -1,6 +1,6 @@
 ---
 name: message-check
-description: Judges one changed guard message - a hook's refusal or notice text as its suite rendered it - for FIDELITY (nothing its reader needs is lost) and BREVITY (no word it can spare) - run on each message `make guard-messages` names unreviewed, from `make guard-messages BUNDLE=1`.
+description: Judges one changed guard message - a hook's refusal or notice text as its suite rendered it - for FIDELITY (nothing its reader needs is lost) and BREVITY (no word it can spare) - run by hand alone, on the messages someone wants read, from `make guard-messages BUNDLE=1`.
 tools: Read, Grep
 model: sonnet
 effort: low
@@ -14,10 +14,10 @@ omitClaudeMd: true
 <!-- PROCESS: GUARD_MESSAGE_TERSE.why_by_ident -->
 Feature 451 T170 (the GM 2026-11-23, on hook output length: *"could we accomplish the same thing with no loss of fidelity and
 fewer tokens? ... Maybe even something mechanically enforced"*). Every guard message a hook suite renders is held to a budget by
-`make hooks-test`, and a message whose wording is new or changed fails it until this check has passed it, recorded by the
-message's content key in `.tooling/logs/guard-messages.tsv` (one whose only change is a name or a path is not sent here: it
-carries the old wording's verdict, S1282). Dispatch it once on the bundle `make guard-messages BUNDLE=1` writes - the MANIFEST.md
-path its last line prints, each tree's and suite's own (477 T21) - which holds every unit `make guard-messages` names, each judged on its own.
+`make hooks-test`; no check waits on your verdict (534 T03), which is recorded by the message's content key in
+`.tooling/logs/guard-messages.tsv`. You are dispatched by hand, once on the bundle `make guard-messages BUNDLE=1` writes - the
+MANIFEST.md path its last line prints, each tree's and suite's own (477 T21) - which holds every unit no verdict passes, each judged on
+its own.
 Where the bundle holds no older text for a changed message, the session appends it (the guard's text at HEAD) before dispatching.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->

@@ -69,7 +69,7 @@ fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
         "rust/gate format",
         "rust/gate/crates/lane test",
         "rust/gate/crates/pages/src/runner.rs cover-run",
-        "guard-message 0b50ae8fabfd0e8e discard-hooks refuse: NEW OR CHANGED, NOT REVIEWED",
+        "guard-message 0b50ae8fabfd0e8e discard-hooks refuse: OVER BUDGET",
     ] {
         assert!(remeasured(unit), "{unit}");
     }

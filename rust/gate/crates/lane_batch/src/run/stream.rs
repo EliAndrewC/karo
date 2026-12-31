@@ -5,7 +5,7 @@
 // and the red Phase lines that the gate's units have written to the event log since it began, the same record that
 // [`crate::attribute::reds`] reads at its end. The fix-up is owed at once ([`super::fixup::early`]) at the first red that one pass
 // fixes ([`step::owing`]): a crate's red `lint` or `format` line, or a file the cover step lists, placed on a change of the set. A
-// first-pass row and an owed guard message do not count, since the attempt's end routes those by rules of their own. No halving
+// first-pass row and an over-long guard message do not count, since the attempt's end routes those by rules of their own. No halving
 // may be under way, and the batch's one fix-up must not have been asked for yet. The fix-up gets its ref, its one repair entry, a
 // `fixup` line marked early and one `owed` line, while the tests still run.
 //

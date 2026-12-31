@@ -4,9 +4,9 @@
 // 1. A fix-up owed while the gate ran answers the attempt whatever else it shows. Its line is written again. Its head start is then
 // made, and its builder briefed where the runner still held the brief, or told of the head start where the session was woken for it
 // before. Neither is done where the runner's builder started at the early red.
-// 2. An owed guard message that no ejection answers, with the one fix-up spent, stops the runner outside a halving.
+// 2. An over-long guard message that no ejection answers, with the one fix-up spent, stops the runner outside a halving.
 // 3. A halving, a spent fix-up, or a red with nothing one pass fixes goes on as if there were no fix-up. So does one placed on no
-// change, unless a red review, an owed guard message or a first-pass row that a fix-up fixes is part of it.
+// change, unless a red review, an over-long guard message or a first-pass row that a fix-up fixes is part of it.
 // 4. A red of another kind beside it goes on with the verdict narrowed to what no fix-up answers.
 // 5. Else the fix-up is asked, its lint head start made, and its builder owed unless that head start was taken whole.
 
@@ -131,7 +131,7 @@ pub enum Fin {
     Wait,
     // the red goes on by the rules before the fix-up, with this verdict
     On(Verdict),
-    // the runner stops on these owed guard messages
+    // the runner stops on these over-long guard messages
     Stop(Vec<String>),
 }
 
@@ -175,7 +175,7 @@ fn first(d: &Desc) -> Action<Do, Fin> {
         return Action::End(Fin::Stop(messages));
     }
     // A red review's units ride the red: the fix-up answers them and every one-pass red, placed or not. An unplaced red would
-    // otherwise go to a bisection, which pushes its green prefixes with the review's findings still open. An owed guard message
+    // otherwise go to a bisection, which pushes its green prefixes with the review's findings still open. An over-long guard message
     // rides too: one that the base holds is red in every prefix, so a bisection would eject a change of the set for it.
     let unplaced = d.verdict == Verdict::Unplaced && !d.review && riding(&d.one_pass).is_empty();
     if d.halving || d.spent || d.one_pass.is_empty() || unplaced {
@@ -196,7 +196,7 @@ fn first(d: &Desc) -> Action<Do, Fin> {
     }))
 }
 
-// The units of `one_pass` that the fix-up answers wherever the record places them, read by their unit's form: the owed guard
+// The units of `one_pass` that the fix-up answers wherever the record places them, read by their unit's form: the over-long guard
 // messages (`Red::rides`) and the first-pass rows a fix-up fixes, which are the only rows that are one-pass.
 #[must_use]
 pub fn riding(one_pass: &[String]) -> Vec<&String> {
@@ -205,7 +205,7 @@ pub fn riding(one_pass: &[String]) -> Vec<&String> {
     one_pass.iter().filter(rides).collect()
 }
 
-// The owed guard messages of `one_pass` that `verdict` places on no single change, so that no ejection of this run answers them.
+// The over-long guard messages of `one_pass` that `verdict` places on no single change, so that no ejection of this run answers them.
 fn unplaced_messages(one_pass: &[String], verdict: &Verdict) -> Vec<String> {
     let on_one = |u: &String| match verdict {
         Verdict::Placed(placed) => placed.iter().any(|(_, units)| units.contains(u)),
@@ -270,13 +270,13 @@ fn early_words(
     )
 }
 
-// The runner's line where batch `id`'s red `out` holds owed guard `messages` that no ejection answers and its one fix-up is spent.
-// Nothing is ejected, since a bisection would eject a change for the base's wording. The review is named whole, to be run where its
-// renderings are: the lane's `tree`. Its verdicts reach the candidate only through `origin/main`, to which the lane's tree is
-// brought at every attempt, so the line says that too.
+// The runner's line where batch `id`'s red `out` holds over-long guard `messages` that no ejection answers and its one fix-up is spent.
+// Nothing is ejected, since a bisection would eject a change for the base's wording. The renderings are in the lane's
+// `tree`. A cut reaches the candidate only through `origin/main`, to which the lane's tree is brought at every attempt, so the line
+// says that too.
 fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -> String {
     format!(
-        "lane: batch {id} red at attempt {} in guard message(s) owed a review that no change of the set carries ({}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} run make guard-messages BUNDLE=1, dispatch ONE message-check on its bundle, record each verdict (make guard-messages KEY=<key> VERDICT=PASS|FAIL BY=\"<the agent's id>\"), land that record on main, then make lane-start: {}",
+        "lane: batch {id} red at attempt {} in guard message(s) past their budget that no change of the set carries ({}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} make guard-messages names each with its fix - cut them, land that on main, then make lane-start: {}",
         out.n,
         shown(messages),
         tree.display(),
@@ -292,7 +292,7 @@ fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -
 // # Errors
 //
 // The entry or a line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`); the
-// runner's stop on owed guard messages.
+// runner's stop on over-long guard messages.
 pub fn owed(
     l: &Lane,
     id: &str,

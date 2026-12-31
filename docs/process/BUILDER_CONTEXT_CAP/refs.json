@@ -3576,10 +3576,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
-      "name": "docs/instructions/builder/common.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
       "name": "docs/process/audits/builder-read-bar.md"
     },
     {

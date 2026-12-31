@@ -1,5 +1,5 @@
-// The budget and review check over a fixture corpus: an unreviewed change fires, a reviewed or baselined one passes, a fixture's paths,
-// ids and numbers do not move a key.
+// The budget check over a fixture corpus, and the record of the reviews made by hand: a wording past its budget fires, an unreviewed one
+// passes and is bundled, a fixture's paths, ids and numbers do not move a key.
 
 use std::path::Path;
 
@@ -179,9 +179,10 @@ fn a_fixtures_paths_ids_and_numbers_do_not_move_a_wording_and_its_longest_render
     );
 }
 
+// Catches a check that waits for a review again: a new wording and one its review failed both pass, and only the bundle names them.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
-fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
+fn a_wording_no_review_has_read_or_one_failed_passes_the_check_and_is_bundled() {
     let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-check");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
@@ -212,7 +213,7 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
     assert!(run(&["baseline", &cs, &rs, "again"])
         .stderr
         .contains("already holds the baseline"));
-    // the same guard's message changed, with no recorded PASS, fails, printing the message, its length, budget and fix
+    // the same guard's message changed, with no verdict, passes with no word of a review
     put(
         &c,
         "s.jsonl",
@@ -223,23 +224,9 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
         )],
     );
     let changed = run(&["check", &cs, &rs]);
-    assert_eq!(changed.code, 1);
-    assert!(
-        changed
-            .stderr
-            .contains("GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: g-hooks refuse")
-            && changed
-                .stderr
-                .contains("  | BLOCKED: no, not that. Fix: make x")
-            && changed
-                .stderr
-                .contains(&format!("34 characters, budget {REFUSE_BUDGET}"))
-            && changed.stderr.contains("make guard-messages KEY=")
-            && changed.stderr.contains("1 of 1 wordings"),
-        "{}",
-        changed.stderr
-    );
-    // the owed bundle names the unit and the wording it replaced
+    assert_eq!(changed.code, 0, "{}", changed.stderr);
+    assert!(!changed.stdout.contains("review"), "{}", changed.stdout);
+    // the bundle names the unit and the wording it replaced
     let bundle = d.join("bundle.md");
     let owed = run(&["owed", &cs, &rs, &bundle.to_string_lossy()]);
     assert!(owed.stdout.contains("message-check:") && owed.stdout.contains("1 unit(s)"));
@@ -260,13 +247,13 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
         .unwrap()
         .to_owned();
     assert_ne!(&k, k0);
-    // a FAIL stays a failure; a PASS passes
+    // a FAIL is no red, and stays in the bundle; a PASS leaves it
     assert!(run(&["verdict", &cs, &rs, &k, "FAIL", "agent-1"])
         .stdout
         .contains("recorded FAIL"));
-    assert!(run(&["check", &cs, &rs])
-        .stderr
-        .contains("FAILED ITS REVIEW"));
+    assert_eq!(run(&["check", &cs, &rs]).code, 0);
+    let again = run(&["owed", &cs, &rs, &bundle.to_string_lossy()]);
+    assert!(again.stdout.contains(&k), "{}", again.stdout);
     assert!(run(&["verdict", &cs, &rs, &k, "PASS", " "])
         .stderr
         .contains("BY= names"));
@@ -282,7 +269,7 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
     );
     assert_eq!(
         run(&["owed", &cs, &rs, &bundle.to_string_lossy()]).stdout,
-        "guard-messages: nothing owed\n"
+        "guard-messages: every wording is reviewed or baselined\n"
     );
 }
 
@@ -320,9 +307,6 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
         first.stderr
     );
     assert_eq!(run(&["verdict", &cs, &rs, &k1, "FAIL", "agent-1"]).code, 0);
-    // the FAILED tip names the form with the failed key the fixed wording's second review will name
-    let tip = format!("VERDICT=BREVITY:{k1} - the text stands");
-    assert!(run(&["check", &cs, &rs]).stderr.contains(&tip));
     one("BLOCKED: no. Fix: make x");
     let k2 = key();
     // a bare BREVITY names no failed wording, so no second review: refused with the form
@@ -450,9 +434,8 @@ fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_
 }
 
 // Asserts GUARD_MESSAGE_TERSE.budget_by_kind.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
-fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_needed() {
+fn past_its_budget_a_wording_passes_only_where_every_word_is_recorded_as_needed() {
     let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-budget");
     let (c, rec) = (d.join("c"), d.join("r.tsv"));
@@ -464,14 +447,27 @@ fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_neede
     put(&c, "s.jsonl", &[("g-hooks", "notice", long.clone())]);
     let new = run(&["check", &cs, &rs]);
     assert!(
-        new.stderr.contains("NEW OR CHANGED AND OVER BUDGET")
+        new.code == 1
+            && new
+                .stderr
+                .contains("GUARD MESSAGE OVER BUDGET: g-hooks notice")
             && new.stderr.contains(&format!("budget {NOTICE_BUDGET}"))
+            && new.stderr.contains("  | word word")
+            && new.stderr.contains("make guard-messages KEY=")
+            && new.stderr.contains("1 of 1 wordings"),
+        "{}",
+        new.stderr
     );
     let k = super::key("g-hooks", "notice", long.trim());
     assert_eq!(run(&["verdict", &cs, &rs, &k, "PASS", "agent-3"]).code, 0);
     assert!(run(&["check", &cs, &rs])
         .stderr
         .contains("OVER BUDGET: g-hooks notice"));
+    // a passed wording past its budget is in the bundle, and a reason beside a FAIL passes nothing
+    let b = d.join("b.md").to_string_lossy().into_owned();
+    assert!(run(&["owed", &cs, &rs, &b]).stdout.contains(&k));
+    let failed = run(&["verdict", &cs, &rs, &k, "FAIL", "agent-3", "a reason"]);
+    assert_eq!((failed.code, run(&["check", &cs, &rs]).code), (0, 1));
     assert_eq!(
         run(&[
             "verdict",
@@ -600,15 +596,13 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
         r.to_string_lossy().into_owned(),
     );
     let first = run(&["check", &c, &r]);
-    assert_eq!(first.code, 1);
-    assert!(
-        first.stderr.contains("make crate-checks CRATE=\"rust/x\"")
-            && first.stderr.contains("6 of 6 wordings"),
-        "{}",
-        first.stderr
-    );
-    assert_eq!(run(&["baseline", &c, &r, "a fixture"]).code, 0);
-    assert_eq!(run(&["check", &c, &r]).code, 0);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    assert!(first.stdout.contains("6 wordings"), "{}", first.stdout);
+    let b = d.join("b.md");
+    assert_eq!(run(&["owed", &c, &r, &b.to_string_lossy()]).code, 0);
+    let text = std::fs::read_to_string(&b).unwrap();
+    let held = text.contains("make crate-checks CRATE=\"rust/x\"");
+    assert!(held, "{text}");
 }
 
 // A stored head names no path: a notice rendered with its fixture's edited path, a built page, would put a research pointer in the
@@ -680,7 +674,7 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
 }
 
 // `make guard-messages SUITE=<guard>` judges one suite's renderings alone, so the worst cases rendered beside them are that guard's only
-// (`--only=<guard>`): another guard's unreviewed worst case is not asked of the builder who changed this one. Without the flag every
+// (`--only=<guard>`): another guard's worst case is not asked of the builder who changed this one. Without the flag every
 // worst case is held.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
@@ -698,29 +692,20 @@ fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
         c.to_string_lossy().into_owned(),
         r.to_string_lossy().into_owned(),
     );
-    let all = run(&["check", &c, &r]);
-    assert!(all.stderr.contains("discard-hooks"), "{}", all.stderr);
-    let one = run(&["check", &c, &r, "--only=fx-hooks"]);
-    assert_eq!(one.code, 1);
-    assert!(
-        one.stderr.contains("1 of 1 wordings") && !one.stderr.contains("discard-hooks"),
-        "{}",
-        one.stderr
-    );
-    let held = run(&["check", &c, &r, "--only=discard-hooks"]);
-    assert!(
-        held.stderr.contains("discard-hooks refuse"),
-        "{}",
-        held.stderr
-    );
     let b = d.join("bundle.md").to_string_lossy().into_owned();
+    let all = run(&["owed", &c, &r, &b]).stdout;
+    assert!(all.contains("discard-hooks refuse"), "{all}");
+    let one = run(&["check", &c, &r, "--only=fx-hooks"]).stdout;
+    assert!(one.contains("guard-messages: 1 wordings"), "{one}");
+    let held = run(&["owed", &c, &r, &b, "--only=discard-hooks"]).stdout;
+    assert!(held.contains("discard-hooks refuse"), "{held}");
     let owed = run(&["owed", &c, &r, &b, "--only=fx-hooks"]);
     assert!(owed.stdout.contains("1 unit(s)"), "{}", owed.stdout);
 }
 
 // A wording that only a suite another tree ran has rendered - one rostered after this tree's store was filled - is recorded from the
-// clone's keyed renderings, the common dir's `hooks-test/rendered`, so a tree whose own store lacks it can still settle the key every
-// other tree's gate names; a key no rendering holds is still refused.
+// clone's keyed renderings, the common dir's `hooks-test/rendered`, so a tree whose own store lacks it can still record it;
+// a key no rendering holds is still refused.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
@@ -837,10 +822,10 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
 }
 
 // `prune`'s kept dir - another suite's rendering at no key of this tree's content, a guess - keeps the rows it renders, and its own
-// unreviewed wording owes nothing there and is recorded nowhere.
+// unreviewed wording is recorded nowhere.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
-fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
+fn a_kept_dir_keeps_its_rows_and_records_nothing() {
     let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-kept");
     let (c, k, rec) = (d.join("c"), d.join("k"), d.join("guard-messages.tsv"));
@@ -863,11 +848,11 @@ fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
 }
 
 // A recorded wording no suite renders now is named by the check, of a guard the store holds (one it lacks is unknown here, never stale),
-// and `prune` drops such rows once the guard owes nothing, so that the record holds live wordings alone and no old one is read as a live
+// and `prune` drops such rows, whether or not the guard's wordings are reviewed, so that the record holds live wordings alone and no old one is read as a live
 // finding.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
-fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed() {
+fn a_recorded_wording_no_suite_renders_is_named_and_pruned() {
     let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-stale");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
@@ -899,13 +884,8 @@ fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed(
     assert!(!out.contains("h's wording"), "{out}");
     let one = run(&["check", &cs, &rs, "--only=g-hooks"]).stdout;
     assert!(one.contains("1 recorded wording(s)"), "{one}");
-    // a guard owing a review keeps its old rows: the bundle shows its reviewer the text replaced
-    put(&c, "g.jsonl", &[said("kept, changed")]);
-    let held = run(&["prune", &cs, &rs, "--only=g-hooks"]);
-    let why = held.stderr;
-    assert!(held.code == 1 && why.contains("owes a review"), "{why}");
-    assert_eq!(record(&rec).len(), 3);
-    put(&c, "g.jsonl", &[said("kept")]);
+    // an unreviewed wording of the guard holds no prune
+    put(&c, "g.jsonl", &[said("kept"), said("new")]);
     let pruned = run(&["prune", &cs, &rs, "--only=g-hooks"]);
     let (code, out) = (pruned.code, pruned.stdout);
     assert!(code == 0 && out.contains("1 row(s) dropped"), "{out}");

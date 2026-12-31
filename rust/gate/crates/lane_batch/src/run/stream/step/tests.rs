@@ -234,7 +234,7 @@ fn a_line_that_cannot_be_written_ends_the_reading_and_never_the_gate() {
     assert_eq!((p.at, last), (100.0, "20 its gate still running a lint"));
 }
 
-const MESSAGE: &str = "GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";
+const MESSAGE: &str = "GUARD MESSAGE OVER BUDGET: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";
 
 #[test]
 fn only_a_red_one_pass_fixes_placed_on_a_change_owes_the_fix_up_early_the_review_s_units_after_it()
@@ -246,7 +246,7 @@ fn only_a_red_one_pass_fixes_placed_on_a_change_owes_the_fix_up_early_the_review
     assert_eq!(owing(&lint, &set, &also), ["lib lint", "review f1 scope"]);
     let cover = reds(&[], &gap("lib/a.txt"));
     assert_eq!(owing(&cover, &set, &[]), ["lib/a.txt cover-run"]);
-    // another kind's red, one on no change, a first-pass row and an owed guard message: each the attempt's end's
+    // another kind's red, one on no change, a first-pass row and an over-long guard message: each the attempt's end's
     assert!(owing(&reds(&[phase("test", "lib")], ""), &set, &also).is_empty());
     assert!(owing(&lint, &changes(&["z.txt"]), &also).is_empty());
     let claim = "claims-gate.sh: a claim owed (lib/a.txt::reach#the-reach): make claims-owed";

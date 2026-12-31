@@ -7,31 +7,16 @@ written; the length is held by a check that reads the text the guard suites rend
   often every call, and a refusal or a block once a fix, so a notice's budget is the tighter. `NOTICE_BUDGET` is 900 characters
   and `REFUSE_BUDGET` 1,800, both GUESSES: the longest notice the suites rendered on 2026-11-23, after that day's cuts, was 838
   characters and the longest refusal 1,777, each rounded up. A block shares the refusal's budget; its own longest that day was
-  514, and no source says why it was given no budget of its own. A message past its budget passes where `message-check` ruled
-  every word of it needed, its reason recorded with the verdict (`OVER=`), and a wording past its budget is never baselined,
+  514, and no source says why it was given no budget of its own. A message past its budget passes where
+  every word of it is needed, its reason recorded (`OVER=`), and a wording past its budget is never baselined,
   since nothing then says its length is needed.
-- **`review_owed`: a changed wording is read once by a reviewer, whatever its length.** A budget holds a message's length alone;
-  whether its words lose what its reader needs or carry words it can spare is `message-check`'s to judge, so a wording within
-  its budget owes the review too. The review is keyed by the wording, its absolute paths, ids and numbers masked and a line the
-  guard quotes from the session's own message, so a fixture's path, a count or a quoted line does not owe it again; a relative
-  path stays in the key, masked only in the record's head, so two messages differing by one keep two keys; and a verdict is
-  never undone: a changed text is a new key. A second review that faults brevity alone, fidelity passing, ends the loop and the
-  text stands: two reviews of one wording had reversed each other on the same words, so brevity past that is a reviewer's taste.
-  A BASELINE is taken where the review costs more than the wording costs the sessions that read it: one review is 31,680
-  characters, a `message-check` dispatch's 14.4k tokens read at 2.2 characters a token (the median over 703 guard refusals
-  builders read), both measured 2026-11-23. The check asks only that a baseline's reason hold a number, never that the number is
-  right, and refuses one past its budget.
-  It is asked once for all at validation, since an unread wording breaks nobody on `develop`: asked of each builder it took 531 and 122
-  minutes on 2026-12-26 and 27, 80 runs red on a wording alone
-  (`docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md`). What is lost: another than its author mends it.
-  A wording whose only change is a name or a path says what it said, and whether the new name is right is settled by the search
-  that found the old one, which a reviewer reading the text alone cannot do; so it carries the old wording's verdict. Sent to
-  review, it is judged whole and faulted on words that stood before, and the guard's other messages are trimmed after it. A longer name that
-  takes the text past its budget changes none of that, so it is carried too, as a `PASS` whose `OVER` says so, a `BASELINE` past its
-  budget being refused; an old `FAIL` holds no verdict to carry. Nothing
-  checks that a name was the only change: the record's `BY` names the old key, so a reader can compare the two. The check still
-  refuses the new key until that row is written, and its printed fix names the review alone.
-  Neither `budget_by_kind` nor `review_owed` holds or reviews a message that no
+- **`review_owed`: no check waits on a model.** The GM, 2026-12-30: "no model-based checks in validation" is "the correct approach"
+  Until then a new wording was red at validation until `message-check` had passed it, and 191 stood unread that day in the
+  store of each tree asked, none past its budget: they are written off by the check no longer asking. What is lost: a budget holds a
+  length alone, so a short wording that drops what its reader needs is seen by whoever meets it. The agent stays for a wording
+  someone wants read, and a verdict is kept by the wording, its absolute paths, ids and numbers masked and a line the guard quotes
+  from the session's own message; a relative path stays in the key, masked only in the record's head.
+  Neither `budget_by_kind` nor a review by hand reaches a message that no
   guard-suite case renders (`worst_case_held`'s cases apart), and the fix of that shared limit is that a guard which adds or
   changes a message gives it a suite case that renders it (history.md's entry on a message no suite renders).
   `tests/hooks/test-guard-log.sh` counts as no such case: it drives every guard to read the log, under fixture names of its own.

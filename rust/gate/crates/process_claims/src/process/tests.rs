@@ -619,6 +619,28 @@ fn two_trees_default_bundles_never_share_a_directory() {
     }
 }
 
+// Catches a write-off that leaves a claim owed, one that keeps it cleared after its unit moved, and a second one that would clear what
+// moved since the first.
+#[test]
+fn a_write_off_clears_what_stands_owed_once_and_a_unit_that_moves_is_owed_again() {
+    let root = world("process-write-off");
+    let (code, said) = run(&root, &["owed", "--write-off"]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "2 claim(s) written off");
+    has(&run(&root, &["owed"]).1, "no process claim is owed");
+    let moved = rule_rs().replace("u32 = 4", "u32 = 5");
+    put(&root, "rust/gate/src/rule.rs", &moved);
+    let (_, said) = run(&root, &["owed"]);
+    has(&said, &format!("new              {WAIT}"));
+    has(&said, "1 claim(s) owe process-drift");
+    let kept = std::fs::read_to_string(root.join(super::WRITTEN_OFF)).unwrap();
+    let (code, said) = run(&root, &["owed", "--write-off"]);
+    assert_eq!(code, 1);
+    has(&said, "holds the one write-off already");
+    let after = std::fs::read_to_string(root.join(super::WRITTEN_OFF)).unwrap();
+    assert_eq!(after, kept);
+}
+
 // A page in the settings' folder is read for its citations once the folder has moved out of `docs/`.
 #[test]
 fn a_citation_is_read_in_the_moved_settings_folder() {

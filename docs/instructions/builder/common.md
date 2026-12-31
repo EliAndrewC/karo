@@ -94,7 +94,7 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
   for `already built`, ends STATE with `, not before <YYYY-MM-DDTHH:MMZ>` or `, until S128 lands`, else it is held four hours or
   briefed again at once; leave `<git common dir>/karo-handoffs/<feature>-<task>-notes.md`.
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
-  its one dispatch is a defined check (the plan review; a fix-up's `message-check`).
+  its one dispatch is a defined check (the plan review).
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.
 - A task you build inside yours: `Built here: T<n> - <what>`, its own line of your plan section; once reviewed, `ALSO=T<n>` at the hand-in.
 - Filing a stall or deadlock you found and a tool missed: `DETECTION=1`.

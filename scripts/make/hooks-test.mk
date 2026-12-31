@@ -134,8 +134,8 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	if ! "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check rust-tooling --root "$$root"; then fail="$$fail rust-tooling"; fi; \
 	: "NO SHELL FILE PIPES INTO AN EARLY-EXIT GREP (feature 451 T253): under pipefail the writer died of SIGPIPE when grep -q exited on its match, and a present line read absent - every suite and script, here where no unchanged suite skips it"; \
 	if ! "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check pipe-race --root "$$root"; then fail="$$fail pipe-race"; fi; \
-	: "EVERY GUARD MESSAGE WITHIN ITS BUDGET AND REVIEWED (feature 451 T170): the suites' renderings against .tooling/logs/guard-messages.tsv"; \
-	: "... IN THE FULL RUN ONLY (feature 462 T603; the GM 2026-11-29: \"Landing on main with an unchecked warning is indeed bad. I don't know whether or not we need to get it earlier than that\"): the message check is a review, asked where the task review is (461 FR-012), so the correctness tier's HOOKS_OWN run skips it and the full run - make done, the develop-to-main promotion - asks it; three of the night's correctness-tier reds were this step alone"; \
+	: "EVERY GUARD MESSAGE WITHIN ITS BUDGET (feature 451 T170; no review waited on, 534 T03): the suites' renderings against .tooling/logs/guard-messages.tsv"; \
+	: "... IN THE FULL RUN ONLY (feature 462 T603; the GM 2026-11-29: \"Landing on main with an unchecked warning is indeed bad. I don't know whether or not we need to get it earlier than that\"): the message check was a review then, asked where the task review was (461 FR-012), so the correctness tier's HOOKS_OWN run skips it and the full run - make done, the develop-to-main promotion - asks it; three of the night's correctness-tier reds were this step alone"; \
 	if [ -z "$(HOOKS_OWN)" ]; then \
 	  if ! "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held"; then fail="$$fail guard-messages-store"; fi; \
 	  if ! "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; then fail="$$fail guard-messages"; fi; \

@@ -16,12 +16,14 @@
 //   only report;
 // - a module's inherited claims, the code triage and the rekey and refingerprint migrations: a unit that moved is owed a fresh check.
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{Parsed, Spec};
+use crate::record::digest;
 use crate::record::repo::Fail;
 use crate::reply::{bare, parse_reply, VERDICT};
 use crate::rows::{field, load_map, save_index, save_store, Index};
@@ -44,6 +46,9 @@ pub const DIR: &str = "docs/process";
 pub const INDEX: &str = "docs/process/claims-index.json";
 // The decision blocks the index's rows were judged at, by digest: what a triage shows as removed.
 pub const BLOCKS: &str = "docs/process/claims-blocks.json";
+// The claims owed on 2026-12-30, written off unjudged as the starting point (the GM, F534): each one's digest as it then stood, a line
+// each, so a claim is owed again once its unit or its decision moves.
+pub const WRITTEN_OFF: &str = "docs/process/claims-written-off.txt";
 // What every citation opens with.
 const MARK: &str = "PROCESS:";
 // An ident's decision files in the old layout: what it decided and why, in one file.
@@ -79,7 +84,7 @@ pub fn asked(args: &[String]) -> bool {
 fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     let v = Spec::value;
     let (mut taken, required): (Vec<Spec>, &'static [&'static str]) = match cmd {
-        "owed" => (Vec::new(), &[]),
+        "owed" => (vec![Spec::flag("--write-off")], &[]),
         "triage" => (vec![v("--out"), v("--ident")], &[]),
         "triaged" => (vec![v("--bundle"), v("--reply")], &["--bundle", "--reply"]),
         // the make target hands on `F=` and `REASON=` where they are given: no process claim reads them
@@ -126,6 +131,14 @@ struct World {
     claims: Vec<found::Claim>,
     index: Index,
     store: Map<String, Value>,
+    // [`WRITTEN_OFF`]'s lines.
+    off: HashSet<String>,
+}
+
+// A claim as it stands: its key, its unit's code and its decision, in one digest.
+fn standing(c: &found::Claim) -> String {
+    let pages = Value::Object(c.pages.clone()).to_string();
+    digest(&[&c.key, &c.code, &pages])
 }
 
 impl World {
@@ -138,11 +151,40 @@ impl World {
             claims,
             index: load_map(&root.join(INDEX))?,
             store: load_map(&root.join(BLOCKS))?,
+            off: std::fs::read_to_string(root.join(WRITTEN_OFF))
+                .map(|t| t.lines().map(str::to_owned).collect())
+                .unwrap_or_default(),
         })
     }
 
     fn owed(&self) -> Vec<(String, String)> {
-        owed::owed(&self.claims, &self.index, &self.store)
+        let mut due = owed::owed(&self.claims, &self.index, &self.store);
+        due.retain(|(k, _)| {
+            self.claim(k)
+                .is_none_or(|c| !self.off.contains(&standing(c)))
+        });
+        due
+    }
+
+    // Every claim owed now written off, once: a second write-off would clear what moved since.
+    fn write_off(&self, root: &Path, o: &mut Out) -> Result<i32, Fail> {
+        if !self.off.is_empty() {
+            o.warn(&format!("claims-owed KIND=process: {WRITTEN_OFF} holds the one write-off already - judge what is owed since: make claims-bundle KIND=process OWED=1"));
+            return Ok(1);
+        }
+        let due = self.owed();
+        let mut lines: Vec<String> = due
+            .iter()
+            .filter_map(|(k, _)| self.claim(k).map(standing))
+            .collect();
+        lines.sort();
+        std::fs::write(root.join(WRITTEN_OFF), lines.join("\n") + "\n")
+            .map_err(|e| format!("cannot write {WRITTEN_OFF}: {e}"))?;
+        o.say(&format!(
+            "claims-owed KIND=process: {} claim(s) written off in {WRITTEN_OFF}",
+            lines.len()
+        ));
+        Ok(0)
     }
 
     fn claim(&self, key: &str) -> Option<&found::Claim> {
@@ -173,7 +215,7 @@ impl World {
 }
 
 // The digests of the decision blocks that `index`'s rows cite: the ones the blocks file keeps.
-fn cited(index: &Index) -> std::collections::HashSet<&str> {
+fn cited(index: &Index) -> HashSet<&str> {
     index
         .values()
         .filter_map(|r| r.get("pages").and_then(Value::as_object))
@@ -201,6 +243,7 @@ fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {
 fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail> {
     let mut w = World::read(root)?;
     match cmd {
+        "owed" if p.on("--write-off") => w.write_off(root, o),
         "owed" => {
             let due = w.owed();
             if due.is_empty() {

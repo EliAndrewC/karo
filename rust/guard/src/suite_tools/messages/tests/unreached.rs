@@ -1,6 +1,6 @@
 // The arms of the decisions that the first cases left unreached, each by what it would let through (491 T79).
 
-use super::super::{corpus, prune, record, second_review, Message, Row};
+use super::super::{corpus, record, second_review, Message, Row};
 use super::{put, run};
 use karo_os::tempdir::TempDir;
 
@@ -79,24 +79,4 @@ fn a_second_review_names_a_failure_of_its_own_guard_no_longer_rendered() {
     assert_eq!(asked("g-hooks", "k2").as_deref(), Some("agent-1"));
     assert_eq!(asked("h-hooks", "k2"), None);
     assert_eq!(asked("g-hooks", "k1"), None);
-}
-
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
-// Catches a prune held by a review that a guard outside its scope owes.
-#[test]
-fn a_prune_is_not_held_by_a_guard_outside_its_scope() {
-    let d = TempDir::new("messages-prune-scope");
-    let path = d.join("guard-messages.tsv");
-    let owing = Message {
-        guard: "h-hooks".to_owned(),
-        kind: "refuse".to_owned(),
-        chars: 3,
-        text: "new".to_owned(),
-    };
-    let found = [("k2".to_owned(), owing)].into();
-    let pruned = |guard: &str| {
-        let guards = [guard.to_owned()].into();
-        prune(&found, &[].into(), [].into(), &path, &guards).code
-    };
-    assert_eq!((pruned("g-hooks"), pruned("h-hooks")), (0, 1));
 }

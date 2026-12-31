@@ -4,8 +4,8 @@ Load this file when: your brief's marker says `KIND=fixup`; read `common.md` bes
 
 A FIFTH kind, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed for the lane's entry
 (`REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch
-as the lane carried it (`refs/karo/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message owed
-its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
+as the lane carried it (`refs/karo/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message
+past its budget, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
 <!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in -->
@@ -32,10 +32,8 @@ the batch with your commit on it, before the gate. An engine edit (a test closin
 refused by its path. A row there that names a file of your commit is the fix-up's own: the lane drops the commit and runs the set again,
 ejecting no change for it. So declare what the edit owes in `MSG` (an `Occasion:` line), and report an owed claim you know of (461 T168).
 
-<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
-GUARD MESSAGES OWED A REVIEW, ALL IN ONE (S2277): builders leave each new wording to you. Run the suite of each guard a `guard-message` red
-names, bundle them, send ONE `message-check` over all the bundles, record each verdict, mend what fails and send that once more; the
-commands: `docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md`, `review_owed`.
+<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
+A GUARD MESSAGE PAST ITS BUDGET, a `guard-message` red, is cut to fit, by the fix its line prints; no wording owes a review (534 T03).
 
 <!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 A `PROCEDURE <name>: <tasks>.` line names the batch's tasks that run one: read `docs/process/procedures/<name>.md` and fix those tasks'

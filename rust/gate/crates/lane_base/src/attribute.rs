@@ -34,9 +34,8 @@
 //   too.
 // - A guard message that the `guard-messages` check names, from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>,
 //   ...` line, one unit a wording, `guard-message <key> <guard> <kind>: <why>`. It names its change as its guard's suite does.
-//   One that no review has ruled on yet rides ([`Red::rides`]): the batch's fix-up answers it, wherever it is placed, since all
-//   it needs is one message-check, whose verdict reaches the batch only in the fix-up's commit. One that failed its review, or
-//   has grown past its budget since it passed, is its change's red and is ejected.
+//   One past its budget rides ([`Red::rides`]): the batch's fix-up cuts it, wherever it is placed. Any other is its change's red
+//   and is ejected.
 // - A first-pass refusal, each row under `make land`'s `Every refusal:` line, two spaces in, one unit `first-pass <row>`. Lines
 //   after it that are indented deeper are more of the same refusal and are read as one with it: taken as rows of their own they
 //   would name no change.
@@ -93,14 +92,11 @@ pub const STEPS: &[&str] = &[
 const ONE_PASS: [&str; 2] = ["lint", "format"];
 // `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
 const SUITE: &str = "HOOK TESTS FAILED: ";
-// The gate's line for a guard message owed a review or a cut (`karo-guard messages check`,
+// The gate's line for a guard message past its budget (`karo-guard messages check`,
 // `rust/guard/src/suite_tools/messages.rs`).
 const MESSAGE: &str = "GUARD MESSAGE ";
-// The `<why>`s of a wording no review has ruled on yet: one message-check, its verdict recorded, answers it.
-const UNREVIEWED: [&str; 2] = [
-    "NEW OR CHANGED, NOT REVIEWED",
-    "NEW OR CHANGED AND OVER BUDGET",
-];
+// The `<why>` of a wording past its budget, which one fix-up cuts.
+const OVER_LONG: &str = "OVER BUDGET";
 // A guard message's unit opens with this, its key after it.
 pub const MESSAGE_UNIT: &str = "guard-message ";
 // The cover step's line for a file with lines no test reaches (`rust/gate/crates/rustc/src/rustc.rs`'s `cover_ran`):
@@ -268,12 +264,12 @@ impl Red {
         }
     }
 
-    // Whether it is a guard message no review has ruled on yet. Such a red is one pass's and the batch's fix-up's, wherever the
+    // Whether it is a guard message past its budget. Such a red is one pass's and the batch's fix-up's, wherever the
     // record places it. A wording no change of the set carries is red in every set, so a halving over it would eject every
     // change, one by one.
     #[must_use]
     pub fn rides(&self) -> bool {
-        matches!(self.kind, Kind::Message { owed: true, .. })
+        matches!(self.kind, Kind::Message { long: true, .. })
     }
 
     // Whether it is a first-pass row that is no hold, or an md-size red, and names `change`. It is asked of the batch's changes
@@ -318,7 +314,7 @@ enum Kind {
     // A guard's file name.
     Suite(String),
     // A guard message's guard (`no-branch-hooks`), and whether no review has ruled on its wording yet.
-    Message { guard: String, owed: bool },
+    Message { guard: String, long: bool },
     // A first-pass row, whole.
     Row(String),
     // A stale area of the green-gate stamp that `make land` asked again after green gates. No change's.
@@ -579,18 +575,18 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
     }
 }
 
-// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line; none for any other line.
+// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>` line, a `,` or a `:` after it; none for any other.
 fn message(line: &str) -> Option<Red> {
     let (why, rest) = line.strip_prefix(MESSAGE)?.split_once(": ")?;
     let (head, tail) = rest.split_once(", key ")?;
-    let key = tail.split(',').next()?.trim();
+    let key = tail.split([',', ':']).next()?.trim();
     let mut words = head.split_whitespace();
     let (guard, kind) = (words.next()?, words.next()?);
     Some(Red {
         unit: format!("{MESSAGE_UNIT}{key} {guard} {kind}: {why}"),
         kind: Kind::Message {
             guard: guard.to_owned(),
-            owed: UNREVIEWED.contains(&why),
+            long: why == OVER_LONG,
         },
     })
 }

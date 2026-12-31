@@ -69,22 +69,17 @@ which hold both gits to one answer. A test of the real git stands in its module'
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 <!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->
-**A MESSAGE COSTS ITS READER EVERY CHARACTER, SO EACH IS HELD TO A BUDGET AND REVIEWED** (feature 451 T170; the GM 2026-11-23,
+**A MESSAGE COSTS ITS READER EVERY CHARACTER, SO EACH IS HELD TO A BUDGET** (feature 451 T170; the GM 2026-11-23,
 451's request.md "on hook output length": *"could we accomplish the same thing with no loss of fidelity and fewer tokens? ...
 Maybe even something mechanically enforced"*). A per-hook comment giving its word count and its reviewer was the GM's sketch; a
 comment drifts from the text it describes, so the TEXT is read instead. Every refusal, block and notice a guard suite renders is
 kept (`protocol::keep`, under `tests/hooks/hookrun.sh`, in `<git dir>/hooks-test/messages/`), and `make hooks-test` ends with
 `karo-guard messages check` (`rust/guard/src/suite_tools/messages.rs`): each wording - the text with its paths, ids and numbers
 masked, keyed by a SHA-256 of guard, kind and wording - must be within its kind's budget (a notice 900 characters, a refusal or
-block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `.tooling/logs/guard-messages.tsv`:
-`PASS` from the `message-check` agent, or `BASELINE` (stood before T170, unreviewed; or a wording sessions already read that a
-suite renders newly, whose review would not repay itself - T177's break-even, 31,680 characters a key - recorded with its measured
-figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A wording whose
-only change is a name or a path carries the verdict of the one it replaces, with no review (S1282; the command:
-`docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md`). A new or changed wording fails it (never a builder's `SUITE=` run, which only names it, S2277),
-printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
-`make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
-from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
+block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section), or have the reason
+for its length recorded: `make guard-messages KEY=<key> VERDICT=PASS BY="<your task>" OVER="<why every word is needed>"`. The red
+prints the message, its length, its budget and the fix. No check waits on a review of the wording (534 T03): a `message-check` is
+asked by hand, on `make guard-messages BUNDLE=1`. Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
 time; a list growing with its input shows `karo_base::listed::SHOWN` items (2; 1 in blocked-fetch's notice),
 then `and N more:` with the command that prints them all (or the `cat` of a kept file), each item whole, by calling
 `karo_base::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
@@ -94,8 +89,8 @@ a command run by hand prints every item; a repeat unchanged is one line
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
 **Promotion runs a changed guard's suite, its builder does not** (S2462); the repair of a red suite does, by `make guard-messages SUITE=<guard>`. A message added or
-changed gets a suite case that renders it, or nothing holds it. A wording named as new is no red and is reviewed at validation (S2277): a
-builder dispatches no `message-check` and records no verdict.
+changed gets a suite case that renders it, or nothing holds it. A wording no review has read is no red
+anywhere.
 
 **What a guard costs is what its caller waits** (the GM, 2026-12-23, RN-243): a hook holds up every call it matches, so its time is all
 waited on; what it starts in the background runs beside the work. Where a guard's reason or audit entry states time - what it costs or

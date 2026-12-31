@@ -237,7 +237,7 @@ pub fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
 }
 
 // The units that a later reading adds to the fix-up's repair. Every red of `reds` that one pass fixes is added, placed or not, an
-// owed guard message among them, since the fix-up answers each wherever the record places it. A first-pass row is not: its unit is
+// over-long guard message among them, since the fix-up answers each wherever the record places it. A first-pass row is not: its unit is
 // cut short, only the brief at the asking can give its whole text, and the attempt's end routes it to the fix-up already
 // (`read_refusal`).
 //

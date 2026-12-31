@@ -49,14 +49,13 @@ fn early(free: bool, started: bool) -> Early {
     }
 }
 
-// The gate's line for a guard message whose review is owed or failed, `why` saying which.
+// The gate's line for a guard message at fault, `why` saying how.
 fn message(why: &str) -> String {
     format!("GUARD MESSAGE {why}: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n")
 }
 
-const OWED: &str = "NEW OR CHANGED, NOT REVIEWED";
-const UNIT: &str =
-    "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: NEW OR CHANGED, NOT REVIEWED";
+const OWED: &str = "OVER BUDGET";
+const UNIT: &str = "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: OVER BUDGET";
 const GUARD: &str = "rust/guard/src/guards/no_branch_hooks.rs";
 
 #[test]
@@ -175,8 +174,8 @@ fn an_owed_guard_message_asks_the_fix_up_wherever_it_is_placed_and_stops_the_run
 // A guard message that failed its review is not for the fix-up: it is placed on the change that carries its guard's source.
 #[test]
 fn a_guard_message_its_review_failed_is_its_change_s_red() {
-    let d = desc(&[], &message("FAILED ITS REVIEW"), &[GUARD, "b.txt"]);
-    let unit = "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: FAILED ITS REVIEW";
+    let d = desc(&[], &message("TYPES A RUN TIME"), &[GUARD, "b.txt"]);
+    let unit = "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: TYPES A RUN TIME";
     assert!(d.one_pass.is_empty());
     ends(&d, Fin::On(placed(&[(0, &[unit])])));
 }
@@ -285,7 +284,7 @@ fn the_step_narrows_the_verdict_asks_nothing_where_no_ref_is_kept_and_stops_on_a
     let mut spent = redden(&reds(&[], &message(OWED)), &files);
     let said = ask(&mut spent, &mut fix).unwrap_err();
     assert!(said.contains(&format!(
-        "that no change of the set carries ({UNIT}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} run make guard-messages BUNDLE=1",
+        "that no change of the set carries ({UNIT}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} make guard-messages names each with its fix",
         t.path().display()
     )), "{said}");
     let line = of(t.path(), "owed").pop().unwrap();
