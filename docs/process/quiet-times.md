@@ -50,6 +50,26 @@ The last column was filled on 2026-12-28 from the titles of the commits to each 
 mended the same day**, so their figures here are the old code's and no more than an upper guess. Before you rest a decision on any row, read
 `git log --oneline 02583a71a3..HEAD -- <its code>` for a change to what the step does.
 
+## Their processor time
+
+Taken 2026-12-30 by S2564 from the logs of 2026-12-28T17:13Z to 12-29T18:56Z, `develop` a34df0b43b to e9f002f221: runs with 0 to 2 code builders at a
+load under 8 ([its results](MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/results.md)). This is the figure to set against
+`should`. The code is later than the table above's, so where both hold a step, the clock's seconds here are the newer.
+
+| step | processor, s | by the clock, s | runs |
+|---|---|---|---|
+| build of one crate, something compiled | 3.25 | 3.06 | 33 |
+| builder-checks: tests | 0.92 | 0.33 | 23 |
+| builder-checks: process-idents | 2.62 | 0.90 | 28 |
+| builder-checks: pick of the tests | 0.80 | 0.80 | 10 |
+| builder-checks: md-size | 0.12 | 0.14 | 28 |
+| hand-in, whole, passed | 6.75 | 4.89 | 5 |
+| hand-in: keep | 2.17 | 1.70 | 5 |
+| hand-in: write | 1.17 | 0.98 | 6 |
+| hand-in: tick | 1.07 | 0.79 | 6 |
+| hand-in: apply | 0.57 | 0.41 | 6 |
+| hand-in: first-pass | 0.42 | 0.17 | 6 |
+
 ## Taking one again
 
 - **You changed what a step does**: write its new quiet time with its day and commit, or `OWED: <what changed, the task>` in its last column. A change of

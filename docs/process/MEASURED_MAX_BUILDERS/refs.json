@@ -288,6 +288,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S2564"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "470 T65"
     },
     {
@@ -1333,6 +1337,26 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/steps_by_load.txt",
       "name": "S2505"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/quiet_processor_time.py",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/quiet_processor_time.py",
+      "name": "S2558"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/results.md",
+      "name": "S2551"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/results.md",
+      "name": "S2558"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-30/s2564-quiet-processor-time/results.md",
+      "name": "S2564"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/looks.jsonl",

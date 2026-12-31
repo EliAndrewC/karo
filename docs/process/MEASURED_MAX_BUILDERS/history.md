@@ -207,3 +207,12 @@
 - **Rejected**: more places for 12: not tried, and the processor stood idle 6% of the time.
 - **Reopens**: usage under the GM's 1% of a week an hour; then 8 or 9 is tried first.
 - **Measurements**: `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/results.md`.
+
+## 2026-12-30: the steps' processor time with 0 to 2 builders (S2564)
+
+- **Weighed**: what S2551 left open: how much of a step's quiet time is work and how much is waiting, with the clock and the power limit recorded.
+- **Taken**: no rule changes. With 0 to 2 builders compiles hardly wait (2 of 136), so what a step takes there beyond what it should is work. Processor
+  time is itself higher at 17.5 W than at 25 W, so a figure of it is told with its limit.
+- **Rejected**: the first quiet stretch alone, 17 minutes: too few runs of most steps.
+- **Reopens**: a step mended since 2026-12-29, or ten hand-ins at a load under 8.
+- **Measurements**: `measurements/2026-12-30/s2564-quiet-processor-time/results.md`.
