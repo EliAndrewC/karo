@@ -175,6 +175,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/results/2026-12-31T03-20-52Z/results.md",
+    "docs/process/SPEC_AMENDMENT_ONE_CYCLE/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",

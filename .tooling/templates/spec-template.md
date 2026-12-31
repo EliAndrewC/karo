@@ -38,7 +38,7 @@
   not required (`docs/process/feature-work/part-2.md`).
 -->
 
-- **SC-001**: [what will be measured or seen, how, and what counts as met]
+- **SC-001** (FR-001, FR-002): [the requirements it tests, or `(spec-wide)`; what will be measured or seen, how, and what counts as met]
 
 ## Decisions Recorded
 

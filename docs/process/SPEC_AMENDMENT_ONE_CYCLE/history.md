@@ -104,3 +104,15 @@
   back, since a build that fails is not the drafter's; and a feature with no `plan.md` yet owes no plan review, where it had stopped one
   cycle. 8 of the 32 stops reported from 2026-12-14 to 2026-12-25 were this refusal (`measurements/results/2026-12-25T07-22-48Z/`).
 - **Reopens**: over 1 in 20 of the next 40 cycle reports a stop on `plan-delta refused` (a GUESS; 8 of 78 before).
+
+## The trial of the short draft: the time holds, what it leaves out does not (2026-12-31, S1589)
+
+- **Weighed**: a further attempt after S1585, not enough because other: it bounded what is read and named nothing that must be looked for all
+  the same. `draft_sized_to_ask` kept as it is, put back, or taken up again for what a short draft leaves out.
+- **Rejected**: kept as it is: the second case of S1585's `Reopens` is met in both features of the trial.
+- **Rejected**: put back: the two plans were accepted in 20.8 and 15.5 minutes, under the 30 set (a GUESS) and against 525's 46.2.
+- **Taken**: the sizes and the drafting beside the review stand; S3184 weighs a bounded look for the earlier decisions a plan touches and the
+  other readers of what it changes. The spec template now shows a criterion naming its requirement: 532's tasks could not be filed without it.
+- **Measurements**: the first two features drafted this way, by step.
+  - `measurements/results/2026-12-31T03-20-52Z/` - 531 and 532; a reviewer of 531 and a builder of 532 were stopped by what the plan left out.
+- **Reopens**: S3184 closed with nothing changed, and a later feature's reviewer or builder stopped in the same way.
