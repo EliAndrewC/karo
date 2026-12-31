@@ -96,6 +96,17 @@ fn a_record_alone_is_read_as_it_is() {
     assert_eq!(read["blocks"], json!({"## Shared": shared}));
 }
 
+// Catches a BLOCKED verdict on the feature plan's preamble read as one on every task's section, which refused each small change.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_blocked_preamble_blocks_no_task_s_section() {
+    let root = repo();
+    let record = json!({"blocks": {"preamble": on("old", "BLOCKED")}, "tasks": {}});
+    let dir = feature_at(&root, Some(PLAN), Some(&record), "243-x");
+    let section = &task_sections(PLAN)["T05"];
+    assert!(!super::super::section_blocked(&dir, section));
+}
+
 // Catches the record, 12 MB for the standalone tasks, parsed again by each question that one tick asks of it, and a reader of its text
 // given another reading; a record that is no JSON is still said by its text.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.

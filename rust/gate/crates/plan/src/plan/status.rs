@@ -11,8 +11,8 @@ use serde_json::{json, Map, Value};
 use super::history::History;
 use super::sections::{
     below_heading, block_digest, blocks, decides_nothing, digest, heading_text,
-    lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, stem, strip_archive,
-    task_sections, typo_only, Splits, PART_B,
+    lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, section_blocks, stem,
+    strip_archive, task_sections, typo_only, Splits, PART_B,
 };
 
 mod held;
@@ -674,16 +674,14 @@ pub(super) fn kept_across(was: &str, now: &str) -> bool {
 pub(super) fn section_clear(review: &Value, section: &str, history: Option<&History>) -> bool {
     let have = reviewed_blocks(review);
     let empty = json!({});
-    blocks(section)
-        .iter()
-        .filter(|(k, ..)| k != "preamble")
-        .all(|(k, b, _)| {
-            let entry = have.get(k).unwrap_or(&empty);
-            text_of(entry, "verdict") == Some("CLEAR")
-                && (text_of(entry, "sha256") == Some(block_digest(b).as_str())
-                    || earlier_text(entry, k, history)
-                        .is_some_and(|e| kept_across(&strip_archive(&e), &strip_archive(b))))
-        })
+    section_blocks(section).all(|(k, b, _)| {
+        let (k, b) = (&k, &b);
+        let entry = have.get(k).unwrap_or(&empty);
+        text_of(entry, "verdict") == Some("CLEAR")
+            && (text_of(entry, "sha256") == Some(block_digest(b).as_str())
+                || earlier_text(entry, k, history)
+                    .is_some_and(|e| kept_across(&strip_archive(&e), &strip_archive(b))))
+    })
 }
 
 // Whether the last verdict on any block of `section`, of the feature's directory `dir`, ruled it BLOCKED, whatever its text says now.
@@ -691,9 +689,8 @@ pub(super) fn section_clear(review: &Value, section: &str, history: Option<&Hist
 pub fn section_blocked(dir: &Path, section: &str) -> bool {
     let review = super::once::record(dir);
     let have = reviewed_blocks(&review);
-    blocks(section)
-        .iter()
-        .filter_map(|(k, ..)| have.get(k))
+    section_blocks(section)
+        .filter_map(|(k, ..)| have.get(&k))
         .any(|entry| text_of(entry, "verdict") == Some("BLOCKED"))
 }
 

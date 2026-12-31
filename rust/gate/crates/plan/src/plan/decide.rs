@@ -267,7 +267,7 @@ fn size_told(top: &Path, section: &str) -> String {
 // `make plan-delta`'s answer beside the review of `section`, so that nobody runs it to be told that nothing more is owed (S2304).
 fn delta_told(dir: &Path, section: &str) -> String {
     let history = History::new(&dir.join("plan.md"), "HEAD");
-    let own = blocks(section);
+    let own: Vec<_> = sections::section_blocks(section).collect();
     let mut keys = status::delta_keys(dir, &history);
     keys.retain(|k| own.iter().all(|(o, ..)| o != k));
     if keys.is_empty() {
@@ -287,7 +287,9 @@ fn settled_in(dir: &Path, text: &str, keys: &[String]) -> Result<String, String>
     let mut out = String::new();
     let blank = status::unwritten(text);
     for (task, section) in task_sections(text) {
-        if !blank.contains(&task) && blocks(&section).iter().any(|(k, ..)| keys.contains(k)) {
+        if !blank.contains(&task)
+            && sections::section_blocks(&section).any(|(k, ..)| keys.contains(&k))
+        {
             let done = rule_first::alone::mended::settle_plan(dir, &task, &section)?;
             out += &done.unwrap_or_default();
         }

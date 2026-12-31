@@ -183,6 +183,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
@@ -825,6 +829,14 @@
       "name": "534 T05"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "534 T07"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "534 T08"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
       "name": "483 T40"
     },
@@ -1435,6 +1447,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "534 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "534 T07"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "534 T08"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -4885,6 +4905,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/kept.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/kept/tests.rs",

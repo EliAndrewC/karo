@@ -168,3 +168,11 @@
 - **Taken**: one line stays, `[review-tier]` in `.settings/switches.toml`: a tool built earlier would read its own default without it, and ask for
   a review whose agent is gone. F534.T05 takes it out.
 - **Reopens**: a fault on `main` that lay between two changes of one batch, looked for after 534's watched batch.
+
+## A task's section is matched by its own blocks alone, never by the plan's preamble (2026-12-31, 534 T08, `blocks_judged`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: a section's empty text before its heading has the key `preamble`, which in the
+  record is the feature plan's preamble, so its BLOCKED refused every small change of the feature (534 T07's hand-in, 2026-12-31).
+- **Taken**: `section_blocks` leaves that key out, read by `section_blocked`, `section_clear`, `delta_told`, `settled_in` and `mended.rs`.
+- **Rejected**: the empty block skipped in `section_blocked` alone: `make decide` would still call an owed plan preamble nobody's to dispatch.
+- **Reopens**: a task refused, or a block left unsaid, over a preamble that its section holds text in.

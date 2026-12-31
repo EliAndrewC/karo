@@ -14,6 +14,15 @@ pub(super) use karo_os::plan_text::{
 pub(super) mod digests;
 pub(super) use digests::{block_digest, digest, strip_archive};
 
+// The blocks of one task's section. What stands before its heading is empty and is left out: its key, `preamble`, is in a record the
+// feature plan's own preamble, whose verdict is no verdict on the section.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
+pub(super) fn section_blocks(section: &str) -> impl Iterator<Item = (String, String, usize)> {
+    blocks(section)
+        .into_iter()
+        .filter(|(key, ..)| key != "preamble")
+}
+
 // `{task id: its section}` ([`karo_os::plan_text::task_sections`]), each parse counted for the tests: parsing the whole plan again
 // for every task a judgment reads is easy to write and slow.
 pub(super) fn task_sections(plan: &str) -> BTreeMap<String, String> {
