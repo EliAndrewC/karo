@@ -29,7 +29,10 @@ below, read by hand.
    - 2026-12-29, the limit on, a crate that promotion compiles (`by-turns.sh 10 rust/gate/crates/lane_tier`, `results/2026-12-29T16-17-10Z/`): 33.7 s
      outside, 32.1 on the laptop, middle ratio 1.16, outside slower in 5 of 10. Not slower by the line above, and no faster: a move of promotion
      takes writes off the laptop (170 MB a compile) and saves no time.
-   - Not measured yet: the hours with the limit off, midnight to 8 AM ET. It is a second run for another day, and the one that could bring trees back.
+   - 2026-12-30, the write limit off (00:33 AM ET), `karo_gate_lane`, load 7 to 11: 4.6 s outside, 4.7 s on the laptop, middle ratio 1.02 (0.88 to
+     1.21), outside slower in 6 of 10. A write waited 0.7 ms outside and 29.0 on the laptop; 157 and 158 MB a compile. Not clearly slower, so
+     the trees stay outside. These seconds are far below the run with the limit on (16.1 and 23.3 s at load 26 to 64): compare the two sides of
+     one run, not two runs.
    - `by-drive.sh <from> <to> builders` reads real builds and proves nothing alone: the trees do different work (1.52, 1.31 and 0.83 in one day).
 2. **Do writes wait on the laptop, and is the write limit on?** `bash <scripts>/drive-writes.sh 300`. The host holds the laptop's drive to 60
    MB/s but from midnight to 8 AM ET (the head of `by-drive.sh` has all the hours). A write that waits ten times as long there as outside moves trees outside (GUESS).

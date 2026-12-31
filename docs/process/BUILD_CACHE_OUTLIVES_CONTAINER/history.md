@@ -97,3 +97,12 @@
 - **Rejected**: the shared compiler cache outside, 13.8 GB of files a day: every build would hang on the drive. The checkouts of light and
   paperwork trees outside: what they hold uncommitted would be lost with it.
 - **Reopens**: a build line on the laptop, with the drive there, of a tree the setting does not name; or a copy's work lost with the drive.
+
+## The write limit off keeps `builds-inside` at `none` (2026-12-30, S3048, `outside_by_setting`)
+
+- **Weighed**: a further attempt after S2840, not enough because its run by turns had the write limit on alone. **The cause**: the host's
+  limit changes by the hour, so a reading covers one state of it.
+- **Taken**: the limit-off run by turns in question 1 of `.settings/sheets/builds-inside.md` (outside to laptop 1.02, slower in 6 of 10),
+  and the value left at `none`, since outside is not clearly slower.
+- **Rejected**: bringing trees back inside: 6 of 10 is under the 9 that the sheet's question 1 asks.
+- **Reopens**: a run by turns with outside slower in 9 or 10 of 10 at a middle ratio of 1.10 or more.
