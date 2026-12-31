@@ -601,10 +601,12 @@ tools_side_names() {
   for f in "${guards[@]}" "${KEPT_BINS[@]}" "${more[@]}"; do [[ " ${SIDE_NAMES[*]} " == *" $f "* ]] || SIDE_NAMES+=("$f"); done
 }
 
-# tools_side_all_kept <clone>: true where each program of `[kept-programs]` has a build in `side/`
+# tools_side_all_kept <clone>: true where each program of `[kept-programs]` has a build in `side/`; false where that table lists none: a
+# project's own program then waited 30 minutes for a refresh nobody had started (r800)
 tools_side_all_kept() {
   local b
   kept_all "$1"
+  [ "${#KEPT_BINS[@]}" -gt 0 ] || return 1
   for b in "${KEPT_BINS[@]}"; do [ -x "$TOOLS/side/$b/$b" ] || return 1; done
 }
 
