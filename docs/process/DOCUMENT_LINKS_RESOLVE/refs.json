@@ -51,6 +51,10 @@
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/results.md",
       "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/looks.jsonl",
+      "name": "S3279"
     }
   ],
   "rules": [
