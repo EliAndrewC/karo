@@ -99,7 +99,8 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
   two slow tests of SC-001 are refused every time. A new test that runs past ten times the raised upper bar is stopped there, is not run again, and is refused.
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
 - **SC-004** (FR-014 to FR-016): the list stands with its two counts, the tests marked as having a reason in it and in neither count; a change that adds a row is
-  refused; and a listed test changed but no slower is named and passes, on a loaded machine too.
+  refused; a listed test changed but no slower is named and passes, on a loaded machine too; and one that the change made slower is refused, unless
+  its tag or signed checklist passes it, or is named only where the ratio is over 3 or cannot be had.
 - **SC-005** (FR-015, FR-018): the count and the list's second timing are a filed task with its date, and their results are recorded; the second timing adds no
   test that its tag or signed checklist passes.
 
