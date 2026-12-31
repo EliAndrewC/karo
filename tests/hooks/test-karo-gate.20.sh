@@ -76,6 +76,18 @@ is "the search program's own sources moved: it alone compiles, once" "tool l7r-e
 is "...and every tree runs the new one" "l7r-embed tool2 x,l7r-browser tool1 x" "$(gate "$L" embed x),$(gate "$L" browser x)"
 settle; is "...none compiled for it" "" "$(built)"
 
+# 3b. one commit's build laid again (as another project's is when the running build moves): the folder a hook may be reading is left as it
+# stands, and every link to it goes to the new one. Catches a program that is missing for a moment, which a hook then does without
+# Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
+links() { for l in "" running. before.; do readlink "$TOOLS/side/${l}l7r-embed"; done | paste -sd' ' -; }
+was=$(readlink "$TOOLS/side/l7r-embed"); inode=$(stat -c %i "$TOOLS/side/$was")
+for l in running before; do ln -sfn "$was" "$TOOLS/side/$l.l7r-embed"; done
+rm "$TOOLS/side/l7r-embed/commit"; side; now=$(readlink "$TOOLS/side/l7r-embed")
+is "laid again in a folder of its own, the one before it untouched" "new,$inode,$(tip)" "$([ "$now" != "$was" ] && echo new),$(stat -c %i "$TOOLS/side/$was" 2>/dev/null),$(at l7r-embed)"
+is "...named by the commit at its end, and the running build's links with it" "$(tip) $now $now $now" "${now##*.} $(links)"
+is "...none compiled for it" "" "$(built | tr , '\n' | grep -E 'embed|browser')"
+rm "$TOOLS"/side/{running,before}.l7r-embed
+
 # 4. a build that fails leaves the last kept one, says so once, and is not tried again within the hour
 move rust/browser/src/main.rs; echo browser > "$BREAKS"; side; built > /dev/null
 is "the last kept browser goes on" "l7r-browser tool1 x" "$(gate "$L" browser x)"

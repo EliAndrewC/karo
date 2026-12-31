@@ -153,3 +153,12 @@
 - **Rejected**: older trees left unjudged until they take develop: a map under review could be edited there with nothing said. The new lines
   landed first beside the built-in guards: each call judged and counted twice, and a still older tree unjudged all the same.
 - **Reopens**: a tree found days later with such a list; or a call that waited on the program.
+
+## A kept project program laid again for one commit gets a folder of its own, and only its links move (2026-12-30, S3208, `guard_unanswered_said`)
+
+- **Weighed**: a first attempt at this trouble. F532.T21 says what is done where a program is not built; here one that is built was missing between two renames in `tools_side_build`. **The cause**: the folder's name
+  was the commit alone, so laying it again had to move the live folder out of the way first.
+- **Taken**: `guard_unanswered_said`, unchanged: it keeps a guard from going unasked. Each laying is `<name>.<n>.<commit>`, the commit still at the end, where the prune and `running_side` read it; `running.<name>` and
+  `before.<name>` that named an earlier laying of that commit move to the new one, as they saw its new content before. `test-karo-gate.20.sh` 3b failed on the old code.
+- **Rejected**: exchanging the two folders in one rename: the shell has no such command, and a program started from the old folder would find another build under its path.
+- **Reopens**: a hook that finds no program while one is kept.

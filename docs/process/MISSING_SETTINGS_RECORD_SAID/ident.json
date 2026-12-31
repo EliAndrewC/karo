@@ -3,6 +3,7 @@
   "summary": "A settings record missing from a tree of this project is reported as missing, never read as a setting nobody made",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3208", "rule": "guard_unanswered_said", "past_cases": "none on record: read in the code of tools_side_build, not seen to fail a call", "figures": {"works": {"by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open for a program that was kept at that moment; 0 on 2026-12-30, above 0 is a miss", "no_command": "whether the program was kept at that moment is settled by reading the entry beside the side build's log", "ongoing": true}, "unbroken": {"by_hand": "the look's reader: lines that say `could not be kept` in the side/build.log files under the shared tools folder; 0 on 2026-12-30, above 0 is a miss, minor", "no_command": "the logs are counted by no target"}, "used": {"by_hand": "the look's reader: folders named <program>.<n>.<commit> under the side folders of the shared tools; 0 on 2026-12-30, still 0 once a kept program has been laid twice for one commit is a miss, minor", "no_command": "a make target for the one count would be longer than the change"}}},
     {
       "kind": "event",
       "case": "a settings record is moved to another path, or a tool is found to have taken a missing record for a setting nobody made"

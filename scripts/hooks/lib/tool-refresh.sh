@@ -704,7 +704,7 @@ tools_side_passes() { grep -q "^usage: ${1##*/}" <<< "$("$1" < /dev/null 2>&1)";
 # tools_side_build <clone> <sha>: each of the two that is owed built from develop's <sha> and kept; one that fails leaves its last kept one and
 # the other as they are. Run under `side/lock`
 tools_side_build() {
-  local clone=$1 sha=$2 dir b tree from key new cargo src tgt SIDE_MOVED="was cut off: the running build moved as it compiled"
+  local clone=$1 sha=$2 dir b tree from key new to n l cargo src tgt SIDE_MOVED="was cut off: the running build moved as it compiled"
   tools_side_of "$clone"; dir=$SIDE_AT src=$SIDE_AT/src tgt=$SIDE_AT/target
   tools_cargo; cargo=$TOOLS_CARGO; build_slot_cargo "$cargo"
   # the checkout is of what a build reads alone: a tree of those paths, laid by a private index, so a file that did not move keeps its time
@@ -741,13 +741,16 @@ tools_side_build() {
         [ -n "${STORE_DONE[$b]:-}" ] || { touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
       fi
     fi
-    new=$dir/new.$b
-    [ -n "$TOOLS_WHY" ] || { rm -rf "$new" "$dir/$b.$sha.old" && mkdir "$new" && tools_side_lay "$from" "$new/$b" \
+    # a folder of its own for each laying, the commit at its end (`running_side` and the prune read it there): a commit laid again moves no
+    # folder a hook may be reading, only links, each in one rename
+    # PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
+    new=$dir/new.$b to=$b.$sha n=1
+    while [ -e "$dir/$to" ]; do n=$((n + 1)); to=$b.$n.$sha; done
+    [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir "$new" && tools_side_lay "$from" "$new/$b" \
       && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" && printf '%s\n' "$sha" > "$new/commit" \
       && printf '%s\n' "$clone" > "$new/clone" && printf '%s\n' "$key" > "$new/key" \
       && { [ -z "$SIDE_OTHER" ] || printf '%s\n' "$SIDE_BASE" > "$new/base"; } \
-      && { [ ! -e "$dir/$b.$sha" ] || mv -T "$dir/$b.$sha" "$dir/$b.$sha.old"; } && mv -T "$new" "$dir/$b.$sha" \
-      && ln -sfn "$b.$sha" "$dir/link.$b" && mv -T "$dir/link.$b" "$dir/$b"; } || TOOLS_WHY="could not be kept"
+      && mv -T "$new" "$dir/$to" && ln -sfn "$to" "$dir/link.$b" && mv -T "$dir/link.$b" "$dir/$b"; } || TOOLS_WHY="could not be kept"
     [ "$TOOLS_WHY" != "$SIDE_MOVED" ] || { echo "l7r-tools: $b $TOOLS_WHY"; return 0; }  # the caller asks again what is owed
     if [ -n "$TOOLS_WHY" ]; then
       printf '%s\n' "$sha" > "$dir/failed.$b"
@@ -757,6 +760,10 @@ tools_side_build() {
       continue
     fi
     rm -f "$dir/failed.$b" "$dir/failed-base.$b"
+    # the running build's links to an earlier laying of this commit go on to this one, built on what it is built on now
+    for l in "$dir/running.$b" "$dir/before.$b"; do
+      [[ $(readlink "$l") != *".$sha" ]] || { ln -sfn "$to" "$dir/link.$b" && mv -T "$dir/link.$b" "$l"; }
+    done
     # the one before it stays: a search server started from it may start itself again by its own path
     ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | grep -vxF -e "$dir/$(readlink "$dir/running.$b" 2>/dev/null)/" -e "$dir/$(readlink "$dir/before.$b" 2>/dev/null)/" | xargs -r -d '\n' rm -rf
     echo "l7r-tools: $SIDE_SAYS ${sha:0:10} is $b's build"
