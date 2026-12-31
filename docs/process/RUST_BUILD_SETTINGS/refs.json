@@ -245,7 +245,23 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3329"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "449 T001"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "451 T316"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T680"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -254,6 +270,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "525 T05"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "534 T04"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
@@ -506,6 +526,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2715"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3321"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1578,6 +1602,22 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-29/standalone-s2984-tree-path/two-trees.sh",
       "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3321-style-lints/results.md",
+      "name": "S3321"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3321-style-lints/results.md",
+      "name": "534 T04"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3321-style-lints/style.sh",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3321-style-lints/style.sh",
+      "name": "S3321"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",

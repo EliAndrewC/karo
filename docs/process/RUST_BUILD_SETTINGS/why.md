@@ -54,5 +54,12 @@ seems to.
   - `similar_names` and `case_sensitive_file_extension_comparisons` were 7 of the 46 places the automatic lint fix left over four days,
     each a builder's work by hand for no reader's gain: the tree's own files are all named in lower case.
   - The two `missing_` lints read documentation comments, which this code does not use.
-  - No source says why the guard's crates and `l7r_phases` keep a table of their own and do not take the workspace's.
+  - The style lints were 1,970 of the 3,618 findings of a week, each mended by a builder. The GM, 2026-12-31: "I am okay with us dropping lint
+    checks that kind of are not about actually making sure that our code works, because I guess I'm not that concerned about the code style
+    when we are already enforcing the style things that we ourselves care about".
+  - Some of them, like `format_push_string`, also name a slightly slower way: a million appends took 156 ms so and 54 ms by `write!`, the
+    cost growing with the count and not with its square. He allowed those "if you feel confident that the speed gains are indeed tiny".
+  - `unused_self`, `unnecessary_wraps` and `nonminimal_bool` stay, by his word of the same day: "If a function takes a value that it never
+    uses, that does actually seem like a bug. I think I would want to have that addressed".
+  - No source says why the guard's crates keep a table of their own and do not take the workspace's.
   - A site's exception needs a reason because `allow_attributes_without_reason` is denied too.

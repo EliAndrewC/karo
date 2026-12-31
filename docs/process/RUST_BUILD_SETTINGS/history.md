@@ -93,3 +93,15 @@
 - **Rejected**: a bar of 33% served: two more false hours in three days.
 - **Measurements**: `measurements/2026-12-29/standalone-s2984-tree-path/results.md`.
 - **Reopens**: under 60% served over a day, by its `share.js`.
+
+## The lints that judge only style are allowed, by name (2026-12-31, S3321, `few_lints_allowed`)
+
+- **Weighed**: a further attempt after 477 T680, not enough because a case was left: it allowed the two kinds its four days of leftovers showed.
+  **The cause**: both of clippy's sets were denied whole (449 T001), with no lint asked what fault it would catch. Weighed: 29 kinds that
+  the first lint of 534 T04 named, allowed or mended. Sixteen kinds more, not named for the GM, are S3329's.
+- **Taken**: the 29 allowed in the workspace's table and the guard's 24, by the GM's word of 2026-12-31. They were 1,970 of 3,618 findings since 2026-12-24.
+- **Rejected**: `pedantic` no longer denied: it holds `float_cmp`, the `cast_` lints and others that can show a wrong result.
+- **Rejected**: `unused_self`, `unnecessary_wraps` and `nonminimal_bool` allowed too: the GM kept them, each a possible sign of a step forgotten.
+- **Rejected**: the sites' `#[expect(...)]` of these lints taken out: none fails, since the attribute turns its lint on at the site.
+- **Measurements**: `measurements/2026-12-31/s3321-style-lints/results.md`.
+- **Reopens**: a wrong result, or a slowness someone felt, that one of the 29 would have named.

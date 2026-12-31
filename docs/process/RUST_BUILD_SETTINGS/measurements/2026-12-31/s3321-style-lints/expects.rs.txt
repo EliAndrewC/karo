@@ -1,0 +1,20 @@
+#[expect(clippy::needless_pass_by_value, reason = "x")]
+pub fn a(s: String) -> usize { s.len() }
+#[expect(clippy::struct_excessive_bools, reason = "x")]
+pub struct B { pub a: bool, pub b: bool, pub c: bool, pub d: bool }
+pub mod m { pub fn q() {} pub fn r() {} }
+pub mod w { #[expect(clippy::wildcard_imports, reason = "x")] use crate::m::*; pub fn z() { q(); r(); } }
+#[expect(clippy::struct_field_names, reason = "x")]
+struct F { foo_a: u8, foo_b: u8, foo_c: u8 }
+pub fn uf() -> u8 { let f = F { foo_a: 1, foo_b: 2, foo_c: 3 }; f.foo_a + f.foo_b + f.foo_c }
+#[expect(clippy::many_single_char_names, reason = "x")]
+pub fn c() -> i32 { let a = 1; let b = 2; let d = 3; let e = 4; let f = 5; a + b + d + e + f }
+#[expect(clippy::implicit_hasher, reason = "x")]
+pub fn h(m: &std::collections::HashMap<u8, u8>) -> usize { m.len() }
+#[expect(clippy::format_collect, reason = "x")]
+pub fn i(v: &[u8]) -> String { v.iter().map(|x| format!("{x:02x}")).collect() }
+#[expect(clippy::naive_bytecount, reason = "x")]
+pub fn j(v: &[u8]) -> usize { v.iter().filter(|&&x| x == 1).count() }
+#[expect(clippy::match_bool, reason = "x")]
+pub fn idle() {}
+pub fn unmarked(s: String) -> usize { s.len() }

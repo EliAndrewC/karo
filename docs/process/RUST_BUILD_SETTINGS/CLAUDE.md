@@ -29,9 +29,13 @@ changed on a timed trial of both sides, the compile and the run.
   A crate outside its tests names no path of its own tree (`env!("CARGO_MANIFEST_DIR")` and its like), which would part it, and all built on it, tree by tree:
   a scan of `karo-gate check tree-scans` refuses one. The watchdog files a task where builders' trees were served under a quarter (a GUESS) of 100 or more asked in an hour.
   A trial: kept only where over 19% of a day's compiles are served.
-- `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,
-  `case_sensitive_file_extension_comparisons`, `missing_errors_doc` and `missing_panics_doc`. Any other exception is made at its site,
-  with a reason. The guard's crates and `l7r_phases` keep a lint table of their own, which must hold the workspace's words.
+- `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets, less the lints that `rust/Cargo.toml` allows by name: those that judge
+  how code is written, a slower way whose gain is tiny among them, and four that do not fit this code (`similar_names`, `case_sensitive_file_extension_comparisons`,
+  `missing_errors_doc`, `missing_panics_doc`). A lint that can catch a wrong result or an unused one stays denied, and so does every one of clippy's groups
+  correctness, suspicious and perf: `unused_self`, `unnecessary_wraps`, `nonminimal_bool`, `must_use_candidate`, `float_cmp`, the `cast_` lints,
+  `match_wildcard_for_single_variants`, `match_same_arms`, `match_on_vec_items`, `option_option`, `octal_escapes` and `maybe_infinite_iter`. So do
+  our own `too_many_lines` and `allow_attributes_without_reason`. Any other exception is made at its site, with a reason. The guard's crates keep a
+  lint table of their own, which must hold the workspace's words.
 
 A split feature set and a broken lint are refused, and a linker path that is not the toolchain's. Cargo takes every other setting as
 written: no check refuses a changed value or a lint table that differs. There is no escape: a split is mended in the manifest.

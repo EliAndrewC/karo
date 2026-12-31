@@ -1,0 +1,10 @@
+pub struct S(pub f64);
+impl S {
+    pub fn unused(&self) -> u8 { 1 }
+    pub fn same(&self, o: f64) -> bool { self.0 == o }
+}
+pub fn cut(n: u64) -> u8 { n as u8 }
+fn wrapped(n: u8) -> Option<u8> { Some(n) }
+pub fn calls(n: u8) -> u8 { wrapped(n).unwrap_or(0) }
+pub fn last(s: &str) -> Option<&str> { s.split(' ').last() }
+pub fn style(s: String) -> usize { s.len() }
