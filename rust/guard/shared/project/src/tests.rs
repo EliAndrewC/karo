@@ -197,3 +197,24 @@ fn a_folder_the_tree_is_too_old_to_name_is_its_checkout_s() {
     assert_eq!(Names::at(&b1).folder_kept("builds").as_deref(), Some("own"));
     assert_eq!(Names::at(&b1).folder_kept("other"), None);
 }
+
+// Catches another project's tree judged by these names, and this project's own tree, one that names the same and one that names nothing
+// taken for another's.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn only_another_checkout_that_names_otherwise_is_another_s() {
+    let dir = TempDir::new("another-s");
+    let made = |name: &str, names: Option<&str>| {
+        let top = dir.path().join(name);
+        std::fs::create_dir_all(top.join(".git")).unwrap();
+        names.inspect(|text| project(&top, text));
+        top
+    };
+    let mine = "[folders]\ndata = \"a\"\n";
+    let own = Names::at(&made("own", Some(mine)));
+    assert!(own.are_another_s(&made("other", Some("[folders]\ndata = \"b\"\n"))));
+    assert!(!own.are_another_s(&made("twin", Some(mine))));
+    assert!(!own.are_another_s(&made("bare", None)));
+    project(&dir.path().join("own"), "[folders]\ndata = \"moved\"\n");
+    assert!(!own.are_another_s(&dir.path().join("own")));
+}

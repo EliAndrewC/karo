@@ -83,6 +83,18 @@ impl Names {
         self.tables.get(table)?.get(key)?.as_str()
     }
 
+    // Whether a tool that reads these names would misjudge the tree at `root`: the project there is another checkout's, and names its own
+    // otherwise. A tree that names nothing is not told apart.
+    #[must_use]
+    pub fn are_another_s(&self, root: &Path) -> bool {
+        let checkout = |top: &Path| trees(top).into_iter().nth(1);
+        let root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+        let theirs = Self::at(&root);
+        !theirs.tables.is_empty()
+            && theirs.tables != self.tables
+            && theirs.top.as_deref().and_then(checkout) != self.top.as_deref().and_then(checkout)
+    }
+
     // The folder of the key `key`, with no `/` at its end.
     #[must_use]
     pub fn folder(&self, key: &str) -> Option<&str> {

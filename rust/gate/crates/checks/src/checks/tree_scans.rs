@@ -80,7 +80,10 @@ fn both(scans: &[Scan], root: &Path) -> Outcome {
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args {
         [] => both(SCANS, root),
-        [flag, at] if flag == "--root" => both(SCANS, Path::new(at)),
+        [flag, _] if flag == "--root" => match super::named_root(args, root) {
+            Ok(at) => both(SCANS, at),
+            Err(said) => said,
+        },
         _ => Outcome::usage("usage: karo-gate check tree-scans [--root ROOT]\n"),
     }
 }
