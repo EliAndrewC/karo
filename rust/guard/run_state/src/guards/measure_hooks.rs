@@ -141,7 +141,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     // the same edit made from the shell; the walk is asked only where a streak stands and the command names such a file
     let cwd = standing(event);
     if count(&s.streak) > 0
-        && (cmd.contains(".rs") || cmd.contains("Cargo.toml"))
+        && names_code(cmd)
         && written(cmd, &cwd.to_string_lossy(), &home())
             .iter()
             .any(|p| is_engine(p))
@@ -160,17 +160,22 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     Vec::new()
 }
 
-// Whether an edit of `path` makes the last figures stale: Rust source or a crate's manifest under `rust/`, whose every crate the gate
-// measures, and no test code.
+// Whether an edit of `path` makes the last figures stale: code or a file that settles how it is built, by the project's `build.toml`, and no
+// test. `path` is taken from the top of the tree it stands in.
 fn is_engine(path: &str) -> bool {
-    let Some((_, inside)) = path.split_once("/rust/") else {
-        return false;
-    };
-    let test = inside
-        .split('/')
-        .any(|part| part == "tests" || part == "tests.rs");
-    let source = Path::new(inside).extension().is_some_and(|x| x == "rs");
-    !test && (source || inside.ends_with("Cargo.toml"))
+    let whole = Path::new(path);
+    let tree = whole.ancestors().skip(1).find(|d| d.join(".git").exists());
+    let inside = tree.and_then(|t| whole.strip_prefix(t).ok());
+    let inside = inside.unwrap_or(whole).to_string_lossy();
+    let inside = inside.trim_start_matches('/');
+    let build = karo_project::build::here();
+    !build.is_test(inside) && (build.is_code(inside) || build.settles_build(inside))
+}
+
+// Whether `cmd` holds a word of the project's code, an ending or a package's marker: only then is it walked for what it writes.
+fn names_code(cmd: &str) -> bool {
+    let build = karo_project::build::here();
+    cmd.contains(&build.package.marker) || build.code.iter().any(|c| cmd.contains(c))
 }
 
 // Where the call's shell stands.

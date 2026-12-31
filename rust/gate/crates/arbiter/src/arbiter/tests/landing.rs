@@ -165,7 +165,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
             "ask:e1",
             "read-only",
             FIX,
-            "is not a file under tests/ or a Rust crate's tests",
+            "is not a file under tests/ or a test of the project's code",
         ),
     ] {
         let why = at_hand_in(&root, trigger, note, test).unwrap_err();

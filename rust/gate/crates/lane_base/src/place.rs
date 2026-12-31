@@ -57,19 +57,10 @@ impl Place {
     }
 }
 
-// The crate that holds `path`, both from the root of `tree`: the nearest directory above it whose `Cargo.toml` is a `[package]`, which
-// the workspace's manifest at `rust/` is not. None where no directory above it is one.
+// The package that holds `path`, both from the root of `tree`, as the project's `build.toml` marks one; none where no folder above it is one.
 #[must_use]
 pub fn package_of(tree: &Path, path: &str) -> Option<String> {
-    Path::new(path)
-        .ancestors()
-        .skip(1)
-        .filter(|a| !a.as_os_str().is_empty())
-        .find(|a| {
-            std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
-                .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
-        })
-        .map(|a| a.to_string_lossy().into_owned())
+    karo_project::build::of(tree).package.above(tree, path)
 }
 
 // A path's canonical form where it has one, else itself.

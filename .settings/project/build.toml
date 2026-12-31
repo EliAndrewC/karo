@@ -18,6 +18,8 @@ shared = ["rust/Cargo.toml", "rust/Cargo.lock", ".cargo/config.toml"]
 # known, and tested by no package; a folder here holds no code, whatever stands in it
 other = [
   "docs/", "specs/", ".tooling/",
+  # a made-up crate that a test of the tools reads
+  "tests/fixtures/",
   ".md", ".json", ".jsonl", ".toml", ".txt", ".tsv", ".lock", ".pin", ".log", ".jinja", ".jq", ".gitignore", ".gitattributes",
   # the makefiles, scripts and hooks, which `make static` and the guards' suites check
   ".sh", ".mk", "Makefile", "karo-hook", "make", "own-wakeup-guard", "post-checkout", "pre-commit", "statusline-segment",
@@ -28,7 +30,8 @@ other = [
 ]
 # code: a package's own tests answer for it
 code = [".rs"]
-# how a file of tests is known: a folder on its path, or how its name ends
+# how a file of tests is known: a folder anywhere on its path (`tests/`), its whole name (`tests.rs`), or how that ends (`_tests.rs`) or
+# opens (`test_`)
 tests = ["tests/", "tests.rs", "_tests.rs"]
 # what opens a comment
 comment = "//"

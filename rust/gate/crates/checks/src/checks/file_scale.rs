@@ -23,8 +23,8 @@ const MIN_REASON: usize = 40;
 // PROCESS: FILE_LINE_CAP.reason_in_file
 const HEADER_LINES: usize = 40;
 // PROCESS: FILE_LINE_CAP.every_language_read
-// The extensions of the code the tree holds, and of the languages it may take next; a new one is added here. A script with any other
-// extension is known by its `#!` line.
+// The extensions of a source file beside those that the project's `build.toml` calls code. A script with any other extension is known by its
+// `#!` line.
 const SOURCE_EXTS: [&str; 12] = [
     "rs", "sh", "mk", "py", "js", "mjs", "ts", "css", "c", "h", "ps1", "jq",
 ];
@@ -88,7 +88,7 @@ fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
 }
 
 // PROCESS: FILE_LINE_CAP.every_language_read
-// A source file the bar reads: by its extension, a Makefile by its name, and any other name but a document's or data's where its first
+// A source file the bar reads: by its extension or the project's settings, a Makefile by its name, and any other name but a document's or data's where its first
 // bytes are `#!` (`scripts/hooks/karo-hook`, a `sweep.pl`).
 fn wanted(root: &Path, rel: &str) -> bool {
     if rel.starts_with(*SKIP_FROZEN) || rel.split('/').any(|p| SKIP_PARTS.contains(&p)) {
@@ -97,7 +97,8 @@ fn wanted(root: &Path, rel: &str) -> bool {
     let name = rel.rsplit('/').next().unwrap_or(rel);
     SOURCE_EXTS.iter().any(|e| super::has_ext(rel, e))
         || name == "Makefile"
-        || (!RECORD_EXTS.iter().any(|e| super::has_ext(rel, e)) && a_script(&root.join(rel)))
+        || (!RECORD_EXTS.iter().any(|e| super::has_ext(rel, e))
+            && (karo_project::build::here().is_code(rel) || a_script(&root.join(rel))))
 }
 
 // Whether the file opens with a `#!` line; `#![` opens a Rust file's attribute.

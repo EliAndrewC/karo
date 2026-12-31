@@ -4,11 +4,11 @@
 // one `git ls-tree` a landing.
 //
 // The words read, and why only these:
-// - its own line of the `## Occasions` section (`- none: T<n> - ...`, a bundle's `- none: T<a>, T<b> - ...`, a declaration's tag
-//   after its subject, `- <kind>: <subject> - T<n>: ...`; a wrapped continuation joined on): every backquoted path under `rust/`,
-//   `scripts/` or `tests/`, and every backquoted `.rs`, `.sh`, `.py` or `.toml` name. Such a line lists the files a task touched,
-//   never one it only read. A short name (`audit/held.rs`, `tests/idle.rs`) is held where any file under those three ends with it
-//   by whole components, so a line's relative names are not refused falsely.
+// - its own line of the `## Occasions` section (`- none: T<n> - ...`, a bundle's `- none: T<a>, T<b> - ...`, a declaration's tag after its
+//   subject, `- <kind>: <subject> - T<n>: ...`; a wrapped continuation joined on): every backquoted path under `rust/`, `scripts/` or
+//   `tests/`, and every backquoted name of code (the project's `build.toml`), `.sh`, `.py` or `.toml`. Such a line lists the files a task
+//   touched, never one it only read. A short name (`audit/held.rs`, `tests/idle.rs`) is held where any file of code or under those three
+//   ends with it by whole components, so a line's relative names are not refused falsely.
 // - its plan sections (`### T<n> ...`, a bundle's `### T<a>, T<b> ...`) only where they name a path as new: "`<path>`, new" or
 //   "(`<path>` (new", or "a new module|file|test|suite|crate|script|guard|binary `<path>`" (`::item` dropped). A section also
 //   names files the task read, deleted or moved and other tasks' files, so any other path in it proves nothing: some 6% of the
@@ -22,6 +22,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_project::build::here;
 use karo_records::features::splitlines;
 
 use super::Land;
@@ -35,7 +36,7 @@ static SECTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^## Occasions\s*$(?P<body>.*?)(?=^## |\z)"));
 static LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- [a-z-]+:\s*(?P<arg>.*)$"));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\s*<>{}$=]+)`"));
-static SOURCE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:rs|sh|py|toml)$"));
+static SOURCE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:sh|py|toml)$"));
 static NEW: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     [
         re(&format!(r"{PATH},? \(?new\b")),
@@ -70,16 +71,14 @@ impl Held {
         Self { files, dirs }
     }
 
-    // Whether `named` is a file or directory of the tree, or the end, by whole components, of a file under one of `TREES`.
+    // Whether `named` is a file or directory of the tree, or the end, by whole components, of a file of code or under one of `TREES`.
     fn holds(&self, named: &str) -> bool {
         let named = named.trim_end_matches('/');
         let tail = format!("/{named}");
+        let ours = |f: &str| TREES.iter().any(|t| f.starts_with(t)) || here().is_code(f);
         self.files.contains(named)
             || self.dirs.contains(named)
-            || self
-                .files
-                .iter()
-                .any(|f| TREES.iter().any(|t| f.starts_with(t)) && f.ends_with(&tail))
+            || self.files.iter().any(|f| f.ends_with(&tail) && ours(f))
     }
 }
 
@@ -164,7 +163,9 @@ pub(super) fn missing(tasks_md: &str, plan_md: &str, task: &str, held: &Held) ->
             .map_while(Result::ok)
             .map(|c| c[1].trim_end_matches([':', ',', ';', '.']).to_owned())
             .filter(|t| {
-                TREES.iter().any(|p| t.starts_with(p)) || SOURCE.is_match(t).unwrap_or(false)
+                TREES.iter().any(|p| t.starts_with(p))
+                    || SOURCE.is_match(t).unwrap_or(false)
+                    || here().is_code(t)
             })
             .collect::<Vec<_>>()
     });

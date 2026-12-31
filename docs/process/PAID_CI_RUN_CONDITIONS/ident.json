@@ -3,6 +3,7 @@
   "summary": "Engine code lands only when the gated route's conditions pass",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F532.T56", "rule": "engine_listed", "past_cases": "none on record: the commits of develop since the move of 2026-12-29, 239 of them gated, none that this gates and the old list did not", "figures": {"works": {"target": "look-script SCRIPT=docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py ARGS={start}", "figure": "code the gate's list leaves out: ([0-9.]+)", "above": 0, "before": 0, "clock": false, "ongoing": true}, "unbroken": {"target": "look-script SCRIPT=docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py ARGS={start}", "figure": "commits newly gated: ([0-9.]+)", "above": 3, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py ARGS={start}", "figure": "commits gated: ([0-9.]+)", "below": 1, "before": 239, "clock": false}}},
     {
       "kind": "event",
       "case": "more than 1 in 20 of the last 100 gated pushes (a GUESS) refused by a rule of this card, each push taken as a task of its own, an upper bound; or engine code found on main that no green gate saw"

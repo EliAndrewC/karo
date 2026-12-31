@@ -94,8 +94,9 @@ fn citable(root: &Path, tracked: &[&str], fix: &str) -> Vec<String> {
         if opener(file, &text_of).is_none() {
             continue;
         }
-        let test =
-            file.ends_with("/tests.rs") || file.contains("/tests/") || file.starts_with("tests/");
+        let test = karo_project::build::here().is_test(file)
+            || file.contains("/tests/")
+            || file.starts_with("tests/");
         let text = file.starts_with("docs/process/") || file.starts_with("specs/");
         if !test && !text && !out.iter().any(|o| o == file) {
             out.push((*file).to_owned());

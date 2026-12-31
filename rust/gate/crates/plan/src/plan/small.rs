@@ -27,6 +27,7 @@ use fancy_regex::Regex;
 use karo_gate_core::checks::git_text;
 use karo_lane_facts::knobs;
 use karo_os::plan_text::task_sections;
+use karo_project::build::here;
 
 use super::checklist::{builders, lands_code, says_small_change};
 use super::questions::AIMS_FORM;
@@ -40,8 +41,9 @@ pub(super) const UNDER: usize = 10;
 const COUNTED: &str =
     "the added or the removed, whichever are more; tests, comments, blank lines and `specs/` apart";
 
-pub(super) static TESTS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:^|/)(?:tests?|benches|fixtures)/|(?:^|/|_)tests?\.(?:rs|sh)$"));
+// The tests that no project says are such: a shell suite, and what stands in a folder named for them.
+static TESTS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:^|/)(?:tests?|benches|fixtures)/|(?:^|/|_)tests?\.sh$"));
 static HUNK: LazyLock<Regex> = LazyLock::new(|| re(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@"));
 
 // A small change: how many code lines, and its whole diff, documents and tests with it, `specs/` apart.
@@ -51,14 +53,15 @@ pub(super) struct Small {
     pub(super) diff: String,
 }
 
-// Whether `line` of the file `path` is code: neither blank nor a comment.
+// Whether `path` is a test: by the project's `build.toml`, or one of [`TESTS`].
+pub(super) fn is_test(path: &str) -> bool {
+    here().is_test(path) || TESTS.is_match(path).unwrap_or(false)
+}
+
+// Whether `line` of the file `path` is code: neither blank nor a comment, which `#` opens where `path` is no code of the project's.
 fn is_code(path: &str, line: &str) -> bool {
     let line = line.trim();
-    let comment = if Path::new(path).extension().is_some_and(|e| e == "rs") {
-        "//"
-    } else {
-        "#"
-    };
+    let comment = here().comment_of(path).unwrap_or("#");
     !line.is_empty() && !line.starts_with(comment)
 }
 
@@ -108,7 +111,7 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
         {
             name.trim_end_matches('\t').clone_into(&mut path);
             lands = lands_code(&path);
-            test = TESTS.is_match(&path).unwrap_or(false);
+            test = is_test(&path);
             blocks = if lands && !test && line.starts_with('+') {
                 test_blocks(&read(&path))
             } else {
@@ -123,7 +126,7 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
 // or comment.
 #[must_use]
 pub fn code_lines(path: &str, text: &str) -> BTreeSet<usize> {
-    if !lands_code(path) || TESTS.is_match(path).unwrap_or(false) {
+    if !lands_code(path) || is_test(path) {
         return BTreeSet::new();
     }
     let blocks = test_blocks(text);

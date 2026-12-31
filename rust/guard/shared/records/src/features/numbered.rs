@@ -149,11 +149,12 @@ pub fn kind(path: &str) -> Option<Kind> {
     if RECORDS.contains(&name) || RECORD_DIRS.iter().any(|d| within.contains(d)) {
         return None;
     }
-    let test = ["/tests/", "/case_tables/"]
-        .iter()
-        .any(|d| within.contains(d))
-        || ["tests.rs", "testkit.rs"].contains(&name)
-        || name.ends_with("_tests.rs")
+    let build = karo_project::build::here();
+    let test = build.is_test(path)
+        || ["/tests/", "/case_tables/"]
+            .iter()
+            .any(|d| within.contains(d))
+        || name == "testkit.rs"
         || name.starts_with("test-");
     let code = |comment, reader| {
         Some(Kind::Code {
@@ -164,7 +165,7 @@ pub fn kind(path: &str) -> Option<Kind> {
     };
     match name.rsplit_once('.').map_or(name, |(_, ext)| ext) {
         "md" => Some(Kind::Markdown),
-        "rs" | "js" | "mjs" => code("//", Reader::Code),
+        "js" | "mjs" => code("//", Reader::Code),
         "sh" => code("#", Reader::Shell("$")),
         "Makefile" | "mk" => code("#", Reader::Shell("$$")),
         "py" | "toml" | "yml" | "yaml" => code("#", Reader::Code),
@@ -172,7 +173,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         "json" | "jsonl" if karo_text::settings_dir::holds(path) => code("#", Reader::Code),
         // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
         "json" if path == building_types() => code("#", Reader::Human),
-        _ => None,
+        _ => build.comment_of(path).and_then(|c| code(c, Reader::Code)),
     }
 }
 

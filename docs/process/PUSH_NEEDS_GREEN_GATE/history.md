@@ -193,3 +193,13 @@
 - **Rejected**: the three folders written into the area's list, which goes stale at the next move as this one did; all of `rust/maps/`,
   most of which is reports and page sessions that no guard is built on.
 - **Reopens**: a hook suite red for a change to a crate that a guard is built on and neither key names.
+
+## The engine's area holds what the route's list names (2026-12-31, F532.T56, `ungated_owes_nothing`)
+
+- **Weighed**: the case that "The engine is Rust" reopens on, engine code in a language that the area does not name: its patterns were
+  Rust's and stood apart from the list the route reads, held to it by a test. Its exclusions were read from `pyproject.toml`, and no
+  pattern could reach a path they left out.
+- **Taken**: the area has no pattern and asks `is_engine` of each path, so `unstamped_refused` stands as written for a project in any
+  language. The exclusions are gone, that of `tests/` too: `ungated_owes_nothing` now frees there only what is no code.
+- **Rejected**: patterns made from the settings: a second list again.
+- **Reopens**: a push refused or let by where the route and the stamp judge one path two ways.

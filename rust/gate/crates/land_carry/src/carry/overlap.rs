@@ -71,11 +71,12 @@ fn lists_own_guards(path: &str) -> bool {
 }
 
 // A path's class: `spec` (a feature's `specs/` files), `generated`, `record-log` (an appended log: a `.jsonl`, the review
-// ledger), `registry`, `code` (a source, a script, a test) or `other` (prose, research, data), the first that applies.
+// ledger), `registry`, `code` (what the project's `build.toml` calls so, a script, a test) or `other` (prose, research, data), the first that applies.
 #[must_use]
 pub fn class(path: &str) -> &'static str {
     let name = path.rsplit('/').next().unwrap_or(path);
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
+    let build = karo_project::build::here();
     if path.starts_with("specs/") {
         "spec"
     } else if GENERATED.contains(&path) {
@@ -94,10 +95,11 @@ pub fn class(path: &str) -> &'static str {
         // its parts, named apart from the ident folders above so that they stay a registry if that arm is ever narrowed
         || path.starts_with("docs/process/process-decisions/")
         || path.starts_with("docs/process/audits/")
-        || (path.starts_with("rust/") && matches!(name, "Cargo.toml" | "Cargo.lock"))
+        || build.settles_build(path)
     {
         "registry"
-    } else if matches!(ext, "rs" | "py" | "sh" | "js")
+    } else if build.is_code(path)
+        || matches!(ext, "py" | "sh" | "js")
         || path.starts_with("scripts/")
         || path.starts_with("tests/")
     {

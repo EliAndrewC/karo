@@ -22,7 +22,6 @@ use karo_gate_core::Reply;
 use karo_gate_task_brief::builder_done::Found;
 use karo_gate_task_tree::builder_tree::{lock, task_branch};
 use karo_hooks::guards::conflict_marker_hooks::has_conflict;
-use karo_project::build::{Build, Package};
 use karo_text::builder_pool;
 
 use super::super::branches::short;
@@ -136,13 +135,10 @@ fn told(stdout: String) -> Reply {
     }
 }
 
-// The nearest package above each of `paths` in `tree`, once each, in their order: a package as the project's `build.toml` marks one, or as
-// cargo does where the tree has none that can be read.
+// The nearest package above each of `paths` in `tree`, once each, in their order: a package as the `build.toml` of the tree marks one, or
+// where it has none that can be read, as that of the project this process works in does.
 pub fn crates_of<'a>(tree: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<String> {
-    let marks = match Build::found(tree) {
-        Ok(Some(build)) => build.package,
-        _ => Package::cargo(),
-    };
+    let marks = karo_project::build::of(tree).package;
     let mut crates: Vec<String> = Vec::new();
     for name in paths.filter_map(|p| marks.above(tree, p)) {
         if !crates.contains(&name) {

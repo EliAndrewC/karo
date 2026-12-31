@@ -56,8 +56,8 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 // Every engine module's name, longer than three characters: the stems of `map-data/**/*.py` and `pool/**/*.py` (a `.gen` suffix dropped),
-// packages included and `__init__` not; and the stems of `rust/**/*.rs`, `lib`, `mod` and `main` not. They are read under the gate's own
-// tree.
+// packages included and `__init__` not; and the stems of the code that the project's `build.toml` knows,
+// `lib`, `mod`, `main` and `__init__` not. They are read under the gate's own tree.
 fn engine_modules(tree: &Path) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let stem = |p: &Path| {
@@ -94,13 +94,14 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
             );
         }
     }
-    let mut rust = Vec::new();
-    walk(&tree.join("rust"), &mut rust);
+    let build = karo_project::build::here();
+    let files = karo_base::untracked::with_tracked(tree, &[]).unwrap_or_default();
     names.extend(
-        rust.iter()
-            .filter(|p| ends(p, ".rs"))
-            .map(|p| stem(p))
-            .filter(|s| !matches!(s.as_str(), "lib" | "mod" | "main")),
+        files
+            .iter()
+            .filter(|p| build.is_code(p))
+            .map(|p| stem(Path::new(p)))
+            .filter(|s| !matches!(s.as_str(), "lib" | "mod" | "main" | "__init__")),
     );
     names.retain(|n| n.chars().count() > 3);
     names

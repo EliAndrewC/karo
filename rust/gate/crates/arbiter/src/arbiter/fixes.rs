@@ -114,8 +114,7 @@ fn landed_as_here(root: &Path, path: &str) -> bool {
             .contains(&here)
 }
 
-// A test that proves a fix: a file under `tests/`, or a Rust crate's own tests under `rust/`, which stand beside its source as a
-// `tests.rs` or a file in a `tests/` directory.
+// A test that proves a fix: a file under the tree's `tests/`, or one that the project's `build.toml` knows as a test.
 fn is_test_file(root: &Path, test: &str) -> bool {
     if test.is_empty() {
         return false;
@@ -124,14 +123,11 @@ fn is_test_file(root: &Path, test: &str) -> bool {
     if !t.is_file() {
         return false;
     }
-    let tests = checks::resolved(&root.join("tests"));
-    let rust = checks::resolved(&root.join("rust"));
-    let rust_test = t.ancestors().skip(1).any(|p| p == rust)
-        && (t.file_name().is_some_and(|n| n == "tests.rs")
-            || t.ancestors()
-                .skip(1)
-                .any(|p| p.file_name().is_some_and(|n| n == "tests")));
-    t.ancestors().skip(1).any(|p| p == tests) || rust_test
+    let top = checks::resolved(root);
+    t.strip_prefix(&top).is_ok_and(|path| {
+        let build = karo_project::build::of(root);
+        path.starts_with("tests") || build.is_test(&path.to_string_lossy())
+    })
 }
 
 // Close an open tooling fix in the feature that holds it. A declined one becomes a question for the GM; one that lands with its task
@@ -167,7 +163,7 @@ pub(super) fn settle_fix(
     }
     if status == "done" && !is_test_file(root, test) {
         return Err(Stop::Refused(format!(
-            "TEST={} is not a file under tests/ or a Rust crate's tests - a fix is done with the test that proves it",
+            "TEST={} is not a file under tests/ or a test of the project's code - a fix is done with the test that proves it",
             if test.is_empty() { "<none>" } else { test }
         )));
     }

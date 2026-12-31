@@ -128,7 +128,7 @@ pub(super) fn unfiled_rest(tree: &Path, feature: &str, message: &str) -> Option<
 pub(super) fn unresearched(hand: &Hand, staged: &[String]) -> String {
     let labeled = |p: &&String| {
         let text = std::fs::read(hand.tree.join(p)).unwrap_or_default();
-        (p.starts_with("rust/")
+        (karo_project::build::here().is_code(p)
             || p.starts_with(karo_project::text("{folders.data}/buildings/"))
             || p.starts_with(karo_project::text("{folders.facts}/")))
             && String::from_utf8_lossy(&text).contains("UNRESEARCHED")

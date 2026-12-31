@@ -32,17 +32,9 @@ struct Area {
 const AREAS: [Area; 3] = [
     Area {
         name: "karo",
-        // every path that `delta::is_engine` names. A change to one missing here would owe the gate and leave this key unmoved, so
-        // that `make land` skipped the `make done` for want of which the push then refused it. The test
-        // `every_engine_path_is_in_the_karo_area` holds the two lists together
-        patterns: &[
-            "rust/*.rs",
-            "rust/*Cargo.toml",
-            "rust/*Cargo.lock",
-            "pool/*.json",
-            "pool/*.svg",
-            "pool/*.notes.md",
-        ],
+        // no pattern: it holds every path that `delta::is_engine` names and no other ([`holds`]). A change to one missing from it would
+        // owe the gate and leave this key unmoved, so that `make land` skipped the `make done` for want of which the push then refused it
+        patterns: &[],
         raw: false,
         relative: false,
     },
@@ -97,18 +89,11 @@ const AREAS: [Area; 3] = [
     },
 ];
 
-// The patterns of `area` that every tree has: its own, and for `karo` the types' declaration in the project's data folder, where it has one.
-fn listed(area: &Area) -> impl Iterator<Item = &'static str> {
-    let has = area.name == "karo" && karo_text::data_dir::dir().is_some();
-    let types = has.then(|| karo_text::data_dir::path("*buildings/types.json"));
-    area.patterns.iter().copied().chain(types)
-}
-
 // The patterns of `area` in the tree at `root`. Those of hooks take in the project's own guards and the libraries they judge by, which its
 // names list (`guards` and `guard-libraries`): the hooks run them and the suites test them as they do the tools' own.
 // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 fn patterns(area: &Area, root: &Path) -> Vec<String> {
-    let mut all: Vec<String> = listed(area).map(str::to_owned).collect();
+    let mut all: Vec<String> = area.patterns.iter().map(|p| (*p).to_owned()).collect();
     if area.name == "hooks" {
         let names = karo_project::Names::at(root);
         let own = names.folder("guards").map(str::to_owned);
@@ -118,19 +103,6 @@ fn patterns(area: &Area, root: &Path) -> Vec<String> {
     }
     all
 }
-
-// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
-// What `karo` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
-const KARO_EXCLUDED: &[&str] = &[
-    "tests/",
-    "scripts/",
-    "specs/",
-    ".claude/",
-    ".tooling/",
-    ".clones/",
-    "docs/",
-    ".settings/",
-];
 
 // The repository's top level, the root every key is taken from. Its absolute path is in the key, but for an area that is
 // [`Area::relative`].
@@ -159,46 +131,15 @@ fn matches(text: &str, pattern: &str) -> bool {
     left.ends_with(last)
 }
 
-// `[tool.coverage.run] source` as path prefixes. A config that is not there or cannot be read gives `map-data/` and never nothing, which
-// would leave code that the coverage floor measures out of the key.
-fn coverage_sources(root: &Path) -> Vec<String> {
-    let text = std::fs::read_to_string(root.join("pyproject.toml")).unwrap_or_default();
-    let section = text.split("[tool.coverage.run]").nth(1).unwrap_or("");
-    let body = section.split("\n[").next().unwrap_or("");
-    let list = body
-        .find("source")
-        .and_then(|at| body[at..].split_once('['))
-        .and_then(|(_, rest)| rest.split_once(']'))
-        .map_or("", |(inner, _)| inner);
-    let got: Vec<String> = list
-        .split(',')
-        .map(|s| s.trim().trim_matches(['"', '\'', '/']))
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("{s}/"))
-        .collect();
-    if got.is_empty() {
-        vec![karo_text::data_dir::path("").to_owned()]
+// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
+// Whether an area of `patterns` holds `path`, from the tree's top: one with no pattern holds what `delta::is_engine` names, so that the docs,
+// the specs and the other files that owe no gate move no key.
+fn holds(patterns: &[String], path: &str) -> bool {
+    if patterns.is_empty() {
+        crate::delta::is_engine(path)
     } else {
-        got
+        patterns.iter().any(|p| matches(path, p))
     }
-}
-
-fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
-    if area.name != "karo" {
-        return Vec::new();
-    }
-    let measured = coverage_sources(root);
-    KARO_EXCLUDED
-        .iter()
-        .copied()
-        .filter(|sub| !measured.iter().any(|m| sub.starts_with(m.as_str())))
-        .collect()
-}
-
-// A frozen map's notes and drawing in `pool/legacy/`, which the patterns of `pool/` reach and `delta::is_engine` does not name: they
-// are documentation.
-fn frozen_record(path: &str) -> bool {
-    path.starts_with(karo_project::text("{folders.made-before}/")) && !path.ends_with(".json")
 }
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
@@ -217,19 +158,17 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     }
 }
 
-// Tracked and untracked-but-not-ignored files of the area, its exclusions out, sorted as paths.
+// Tracked and untracked-but-not-ignored files of the area, sorted as paths.
 fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     let mut args = vec!["ls-files", "-coz", "--exclude-standard", "--"];
     let patterns = patterns(area, root);
+    // the area with no pattern is picked from the whole tree
     args.extend(patterns.iter().map(String::as_str));
-    let excluded = exclusions(area, root);
     let out = git(root, &args)?;
     let text = String::from_utf8_lossy(&out).into_owned();
     let mut files: Vec<PathBuf> = text
         .split('\0')
-        .filter(|l| {
-            !l.trim().is_empty() && !frozen_record(l) && !excluded.iter().any(|e| l.starts_with(e))
-        })
+        .filter(|l| !l.trim().is_empty() && holds(&patterns, l))
         .map(|l| root.join(l))
         .collect();
     files.sort();
@@ -387,13 +326,8 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
     let text = String::from_utf8_lossy(&diff).into_owned();
     let mut bad = Vec::new();
     for area in &AREAS {
-        let excluded = exclusions(area, root);
         let patterns = patterns(area, root);
-        let touched = text.lines().any(|c| {
-            !frozen_record(c)
-                && !excluded.iter().any(|e| c.starts_with(e))
-                && patterns.iter().any(|p| matches(c, p))
-        });
+        let touched = text.lines().any(|c| holds(&patterns, c));
         if !touched {
             continue;
         }

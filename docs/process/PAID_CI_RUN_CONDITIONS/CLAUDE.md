@@ -2,8 +2,9 @@ Engine code lands only when the gated route's conditions pass
 
 - `route_by_delta`: a push to `main` whose own commits change engine code takes the GATED route, any other the DIRECT one, a plain
   locked push. The delta chooses, never the session. What was merged in from `main` is not counted.
-- `engine_listed`: engine code is what one list names, `ENGINE_DIRS` in `rust/gate/crates/tree/src/delta.rs`. Any edit of such a file
-  counts, a comment's too.
+- `engine_listed`: engine code is what one function names, `is_engine` in `rust/gate/crates/tree/src/delta.rs`: what the project's
+  `build.toml` calls code, the files that settle how it is built, and the data `ENGINE_DIRS` lists. A test is code too.
+  Any edit of such a file counts, a comment's too.
 - `undecided_refused`: a push whose route cannot be told is refused, never taken as DIRECT.
 - `conflict_refused_first`: a gated push whose merge with `main` conflicts is refused before any condition is asked. Merge `main` in the
   tree, resolve, commit.

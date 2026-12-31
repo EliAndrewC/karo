@@ -12,7 +12,8 @@ A push to main carries only code that a green gate has seen
   for every area there is: none is stamped only so that a gate can skip a step. Run the gate
   it names, then push again: `make done` for engine code, `make hooks-test` for the guards and their tools, `make page-check` for
   the page's assets.
-- `ungated_owes_nothing`: a change to docs, specs, research or `tests/` outside the hook suites owes no stamp. Markdown under
+- `ungated_owes_nothing`: a change to docs, specs or research owes no stamp, nor one in `tests/` outside the hook suites to what the
+  project's `build.toml` calls no code. Markdown under
   `scripts/` is no doc here: it owes `make hooks-test`.
 - `stamp_escape`: `GATE_STAMP_OK="<reason>"` on `scripts/sync-with-main.sh done` lets one push by unstamped, and is logged. It is for
   code whose green gate the stamp cannot show, and for an expedite the GM called.

@@ -2,9 +2,7 @@
 
 use std::path::Path;
 
-use super::{
-    cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, prefixes, worktree_key,
-};
+use super::{cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, worktree_key};
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
@@ -54,7 +52,10 @@ fn every_path_kind_is_pinned() {
         "pool/legacy/villages/x/x.json",
         "rust/phases/src/field.rs",
         "rust/phases/Cargo.toml",
-        "rust/phases/Cargo.lock",
+        "rust/Cargo.toml",
+        // code in any folder
+        "shop/till.rs",
+        "tests/till.rs",
         // the building types' declaration, which the building-map engine draws every compound from and the pool walk tells every
         // sheet's tier by
         "ledgers/buildings/types.json",
@@ -85,8 +86,33 @@ fn every_path_kind_is_pinned() {
         "ledgers/buildings/types.json.bak",
         "docs/a.md",
         "rust/phases/README.md",
+        // a folder the project calls no code, and its fixtures
+        "docs/sample/a.rs",
+        "docs/sample/Cargo.toml",
+        "tests/fixtures/a/Cargo.toml",
+        "tests/fixtures/a/src/a.rs",
     ] {
         assert!(!is_engine(path), "{path}");
+    }
+}
+
+// Catches the change of a test alone landing with no gate in a project that keeps its tests in a folder at the top, as Python's do.
+// Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
+#[test]
+fn a_project_of_another_language_owes_the_gate_for_its_code_and_its_tests() {
+    let said = "[package]\nmarker = \"pyproject.toml\"\nshared = [\"uv.lock\"]\n[kinds]\ncode = [\".py\"]\nother = [\"docs/\", \".md\", \".lock\"]\ntests = [\"tests/\"]\n";
+    let build = karo_project::build::Build::read(said, Path::new("")).unwrap();
+    for path in [
+        "tests/test_till.py",
+        "tests/conftest.py",
+        "shop/till.py",
+        "pyproject.toml",
+        "uv.lock",
+    ] {
+        assert!(super::code_of(&build, path), "{path}");
+    }
+    for path in ["docs/plot.py", "README.md", "a/uv.lock"] {
+        assert!(!super::code_of(&build, path), "{path}");
     }
 }
 
@@ -140,13 +166,6 @@ fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
     put(&dir, "docs/a.md", "b\n");
     commit(&dir);
     assert_eq!(engine_key(&dir, "HEAD").unwrap(), head,);
-}
-
-// Catches a project with no data folder whose key asks git for `/`, which it refuses.
-#[test]
-fn a_project_with_no_data_folder_is_keyed_by_its_other_directories() {
-    let dirs = [("rust/", &[".rs"][..]), ("/", &[]), ("a/", &[])];
-    assert_eq!(prefixes(&dirs), ["a/", "rust/"]);
 }
 
 // The second part of the key's test, on a repository of its own, since it reads nothing that the first part wrote.

@@ -13,8 +13,8 @@ use serde_json::json;
 use crate::codeid::{self, stated, Cache};
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed
-// Each directory that holds engine code, with the endings that are engine in it. A change to an engine path left out here would land
-// with no sweep of the pool having judged it. Of the entries that are not Rust:
+// Each directory whose data is engine, with the endings that are engine in it; code is engine by the project's `build.toml` ([`is_engine`]).
+// A change to an engine path left out here would land with no sweep of the pool having judged it:
 //
 // - A pool map's `.json` (its `.spec.json` or `.compound.json` among them) and `.svg` are its source. The pool sweep
 //   (`rust/building_maps/src/pool_sweep.rs`) judges the hand-drawn sheets. A rendered `.svg` is ignored by git and so never reaches a delta,
@@ -28,12 +28,9 @@ use crate::codeid::{self, stated, Cache};
 //   (its modal texts, `assets/`, the research fragments its modals link) stays out: a change of style is no reason
 //   to run every test again.
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
-//
-// `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) static ENGINE_DIRS: karo_project::Kept<[Engine; 4]> = karo_project::Kept::new(|| {
+pub(crate) static ENGINE_DIRS: karo_project::Kept<[Engine; 3]> = karo_project::Kept::new(|| {
     [
         (karo_text::data_dir::path(""), &["/buildings/types.json"]),
-        ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
         // before `pool/`: the first prefix that fits decides
         (karo_project::text("{folders.made-before}/"), &[".json"]),
         (
@@ -54,9 +51,24 @@ fn semantic(path: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("rs"))
 }
 
-// Is this repository-relative path engine code, the kind that owes the gate?
+// Is this repository-relative path engine code, the kind that owes the gate? What the project's `build.toml` calls code is, with each
+// package's marker and the files every package hangs on, and so is the data that [`ENGINE_DIRS`] names.
+//
+// A test is code as any other, wherever the project keeps it. A folder that only exercises the engine, such as one of fixtures, is left out by
+// the project's own word, under `other`.
+// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed
 #[must_use]
 pub fn is_engine(path: &str) -> bool {
+    code_of(karo_project::build::here(), path) || data(path)
+}
+
+// Whether `path` is code, or settles how code is built, of a project that says `build`.
+pub(crate) fn code_of(build: &karo_project::build::Build, path: &str) -> bool {
+    build.is_code(path) || build.settles_build(path)
+}
+
+// Whether `path` is data that [`ENGINE_DIRS`] names.
+fn data(path: &str) -> bool {
     ENGINE_DIRS
         .iter()
         .find(|(prefix, _)| path.starts_with(prefix))
@@ -263,24 +275,14 @@ fn key_from_ids(
     Ok(sha256::hex(rows.join("\n").as_bytes()))
 }
 
-// The directories of `dirs`, sorted, but for that of a project with no data folder, which git refuses as a path outside the repository.
-fn prefixes<'a>(dirs: &[Engine]) -> Vec<&'a str> {
-    let mut all: Vec<&str> = dirs.iter().map(|(p, _)| *p).collect();
-    all.retain(|p| *p != "/");
-    all.sort_unstable();
-    all
-}
-
-// The engine key of a tree or commit: a hash over the content ids of its engine paths, taken without a checkout. Only the engine
-// directories are listed, because the whole repository is tens of thousands of entries and the cohort log keys dozens of commits a push.
+// The engine key of a tree or commit: a hash over the content ids of its engine paths, taken without a checkout. The whole tree is listed,
+// since a project's code may stand in any folder of it.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn engine_key(root: &Path, tree: &str) -> Result<String, String> {
-    let mut args = vec!["ls-tree", "-r", tree, "--"];
-    args.extend(prefixes(&*ENGINE_DIRS));
-    let listed = git(root, &args)?;
+    let listed = git(root, &["ls-tree", "-r", "--full-tree", tree])?;
     let entries: Vec<(String, String)> = listed
         .lines()
         .filter_map(|line| {

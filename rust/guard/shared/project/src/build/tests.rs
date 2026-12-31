@@ -4,7 +4,7 @@ use std::path::Path;
 
 use karo_os::tempdir::TempDir;
 
-use super::{refused, Build, Kind, Package, FILE};
+use super::{here, of, refused, Build, Kind, FILE};
 use crate::testkit;
 
 // A project in another language than the tools'.
@@ -90,7 +90,7 @@ fn a_package_is_known_by_its_marker_and_tested_by_the_command_listed() {
     assert!(rust.ours("test") && !rust.tests_code(top, "one/a.rs"));
     put(top, "one/Cargo.toml", "[package]\n");
     assert!(rust.tests_code(top, "one/a.rs") && !rust.tests_code(top, "one/a.py"));
-    assert!(Package::cargo().is(top, "one"));
+    assert!(rust.package.is(top, "one"));
     let by_hand = format!("{SNAKE}\n[by-hand]\nrefused = [\"pytest\"]\n");
     assert_eq!(Build::read(&by_hand, top).unwrap().by_hand, ["pytest"]);
 }
@@ -140,6 +140,66 @@ fn a_kind_that_no_setting_knows_is_refused_and_a_known_one_passes() {
     // code of a known kind that no package the tools test holds
     let loose = refused(top, ["shop/till.py", "README.md"].into_iter(), |_| false).unwrap();
     assert!(loose.starts_with("shop/till.py is code"), "{loose}");
+}
+
+// Catches a test or a package known by Rust's names in a project of another language, and a name that only ends as a test's does.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_project_s_tests_comments_and_packages_are_known_by_its_own_words() {
+    let dir = TempDir::new("build-asked");
+    let top = dir.path();
+    put(top, FILE, SNAKE);
+    let build = of(top);
+    for (path, test) in [
+        ("shop/tests/till.py", true),
+        ("shop/test_till.py", true),
+        ("shop/latest_till.py", false),
+        ("shop/till.py", false),
+        ("shop/tests/notes.md", false),
+        ("docs/tests/a.py", false),
+    ] {
+        assert_eq!(build.is_test(path), test, "{path}");
+    }
+    assert_eq!(build.comment_of("shop/till.py"), Some("#"));
+    assert_eq!(build.comment_of("Makefile"), None);
+    assert!(build.settles_build("shop/pyproject.toml"));
+    assert!(!build.settles_build("docs/pyproject.toml") && !build.settles_build("a.toml"));
+    assert_eq!(build.package.above(top, "shop/till.py"), None);
+    put(top, "shop/pyproject.toml", "");
+    let holder = |p: &str| build.package.above(top, p);
+    assert_eq!(holder("shop/a/till.py").as_deref(), Some("shop"));
+    put(top, "pyproject.toml", "");
+    assert_eq!(holder("till.py").as_deref(), Some("."));
+}
+
+// Catches the made-up shop asked as this repository, a crate's `contests.rs` read as its tests, and a workspace's manifest as a package.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn the_project_worked_in_answers_where_a_tree_says_nothing() {
+    testkit::shop();
+    let build = here();
+    assert!(build.is_code("a.rs") && !build.is_code("a.py") && !build.is_code("docs/a.rs"));
+    let tests = ["a/tests.rs", "a/b_tests.rs", "a/tests/b.rs"];
+    assert!(tests.iter().all(|t| build.is_test(t)) && !build.is_test("a/contests.rs"));
+    let dir = TempDir::new("build-of");
+    assert_eq!(of(dir.path()), *build);
+    put(dir.path(), "rust/Cargo.toml", "[workspace]\n");
+    assert_eq!(build.package.above(dir.path(), "rust/a/src/a.rs"), None);
+    put(dir.path(), "rust/a/Cargo.toml", "[package]\n");
+    let held = build.package.above(dir.path(), "rust/a/src/a.rs");
+    assert_eq!(held.as_deref(), Some("rust/a"));
+}
+
+// Catches a project whose file is missing or broken passed as one with no code, so that a change of it owes nothing.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_project_that_says_nothing_has_all_but_its_documents_taken_as_code() {
+    let build = super::said(Err("no file".to_owned()));
+    assert!(build.is_code("shop/till.py") && build.is_test("tests/a.py"));
+    assert!(!build.is_code("README.md") && !build.is_code("docs/a.py"));
+    assert_eq!(build.comment_of("shop/till.py"), None);
+    assert!(!build.settles_build("Cargo.toml"));
+    assert_eq!(build.package.above(Path::new("/"), "etc/passwd"), None);
 }
 
 // Catches a project with no such file, or a broken one, taken for one with nothing to test.

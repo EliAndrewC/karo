@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use super::{
-    answer, area_files, area_named, cli, coverage_sources, exclusions, hash_files, in_raw_area,
-    listing, matches, record, selftest, selftest_in, selftest_reply, stamp_path, Rule, GATE_RECIPE,
+    answer, area_files, area_named, cli, hash_files, holds, in_raw_area, listing, matches, record,
+    selftest, selftest_in, selftest_reply, stamp_path, Rule, GATE_RECIPE,
 };
 
 // The coordinator's tree of a develop branch layout, with no file yet: a linked worktree of a main checkout whose registry names it, so
@@ -58,37 +58,7 @@ fn a_star_crosses_a_slash_and_the_rest_is_literal() {
 
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
-fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
-    karo_project::testkit::shop();
-    let dir = repo("config");
-    assert_eq!(coverage_sources(&dir), ["ledgers/"],);
-    let karo = area_named("karo").unwrap();
-    assert_eq!(
-        exclusions(karo, &dir),
-        [
-            "tests/",
-            "scripts/",
-            "specs/",
-            ".claude/",
-            ".tooling/",
-            ".clones/",
-            "docs/",
-            ".settings/"
-        ]
-    );
-    put(&dir, "pyproject.toml", "[tool.x]\nsource = [\"no\"]\n\n[tool.coverage.run]\nbranch = true\nsource = [\"pool/\", 'scripts']\n\n[tool.y]\nz = 1\n");
-    assert_eq!(coverage_sources(&dir), ["pool/", "scripts/"]);
-    // what the coverage floor measures is hashed, though the area leaves it out
-    assert!(!exclusions(karo, &dir).contains(&"scripts/"));
-    assert!(exclusions(karo, &dir).contains(&"tests/"));
-    assert!(exclusions(area_named("page").unwrap(), &dir).is_empty(),);
-    put(&dir, "pyproject.toml", "[tool.coverage.run]\nsource = []\n");
-    assert_eq!(coverage_sources(&dir), ["ledgers/"]);
-}
-
-// Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
-#[test]
-fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored() {
+fn an_area_holds_tracked_and_new_files_and_not_what_owes_no_gate_or_is_ignored() {
     let dir = repo("area");
     put(&dir, ".gitignore", "pool/ignored.json\n");
     put(&dir, "pool/a.json", "{}\n");
@@ -96,6 +66,7 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
     put(&dir, "tests/t.py", "x = 1\n");
     put(&dir, "pool/bett\u{14d}.json", "{}\n");
     put(&dir, "pool/ignored.json", "{}\n");
+    put(&dir, "docs/sample/a.rs", "fn f() {}\n");
     put(&dir, "rust/a/b.rs", "fn f() {}\n");
     commit(&dir);
     put(&dir, "pool/new.json", "{}\n");
@@ -115,22 +86,22 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
 fn every_engine_path_is_in_the_karo_area() {
     karo_project::testkit::shop();
     let dir = repo("engine-parity");
-    let karo = area_named("karo").unwrap();
-    let excluded = exclusions(karo, &dir);
-    // each engine path outside the area's patterns (none may be)
-    let outside: Vec<String> = crate::delta::ENGINE_DIRS
-        .iter()
-        .flat_map(|(prefix, ends)| {
-            ends.iter()
-                .map(move |end| format!("{prefix}tier/map/map{end}"))
-        })
-        .filter(|path| {
-            !(crate::delta::is_engine(path)
-                && !excluded.iter().any(|e| path.starts_with(e))
-                && super::listed(karo).any(|p| matches(path, p)))
-        })
-        .collect();
-    assert_eq!(outside, Vec::<String>::new());
+    let karo = super::patterns(area_named("karo").unwrap(), &dir);
+    let hooks = super::patterns(area_named("hooks").unwrap(), &dir);
+    for (path, engine) in [
+        ("shop/till.rs", true),
+        ("shop/Cargo.toml", true),
+        ("pool/t/m/m.svg", true),
+        ("ledgers/buildings/types.json", true),
+        ("pool/legacy/x/x.svg", false),
+        ("tests/t.rs", true),
+        ("tests/fixtures/t.rs", false),
+        ("docs/a.md", false),
+    ] {
+        assert_eq!(holds(&karo, path), engine, "{path}");
+        assert_eq!(crate::delta::is_engine(path), engine, "{path}");
+        assert!(!holds(&hooks, path), "{path}");
+    }
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
@@ -372,7 +343,8 @@ fn a_change_to_the_projects_own_guards_alone_owes_hooks_test() {
     }
     commit(&dir);
     assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 0);
-    assert_eq!(call(&dir, &["--check", "green"]).code, 0);
+    let owed = call(&dir, &["--check", "green"]).stderr;
+    assert!(!owed.contains("hooks: "), "{owed}");
     for rel in held {
         put(&dir, rel, "fn f() { let _ = 7; }\n");
         assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 1, "{rel}");

@@ -100,3 +100,16 @@
 - **Taken**: the text stands, decided before the conversion ("that remote path was deleted, not ported (feature 449 FR-001a), and the same conditions now hold the local gated route"; "A push whose delta holds engine code takes the gated route"), and the code is to follow, filed as 524 T05, 524 T12.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session at `hand-in-base` `origin` expects a remote build to merge, test and push its work, and none runs; a session whose main moved on engine paths waits for a build instead of merging main and running `make done` again; a wrong write passes, by a delta whose only engine change is moving a file such as `rust/.../x.rs` to `docs/` or `specs/` being routed DIRECT and landing with no gate.
 - **Reopens**: a gated push made after feature 449 is found to have been parked, built and pushed to main by a CodeBuild run (524 T05); with main moved on engine paths, a push whose local green is stale is seen to dispatch a remote build rather than be refused (524 T05); moves of engine files out of the listed directories are landed DIRECT and the full gate, run on each resulting main, never finds one that broke a build or a map (524 T12).
+
+## What is engine code is asked of the project's build.toml (2026-12-31, F532.T56, `engine_listed`)
+
+- **Weighed**: a further attempt after 449 T218, T223 and T231, not enough because each added a kind of file to a list written by hand.
+  **The cause**: the list named code by one language and one folder, `rust/` and `.rs`, so that a project in another language, or with its
+  code in another folder, would land every change DIRECT.
+- **Taken**: code is what `[kinds]` of `.settings/project/build.toml` calls so, in any folder, with each package's marker and the files
+  every package hangs on. The green-gate stamp's area asks the same function, where it held a second list. For this project one file joins,
+  `.cargo/config.toml`, whose build settings every crate is compiled under. A test in a folder at the top is code as well,
+  since a project may keep all of its tests there; this one's fixtures are `other` by its own word.
+- **Rejected**: a list of engine folders in the settings: one more list to go stale, where code outside it lands DIRECT unseen.
+- **Measurements**: `measurements/2026-12-31/f532-t56-engine/engine.py` (it prints the three figures of the looks).
+- **Reopens**: more than 3 commits in a look's period gated for no reason but this (a GUESS), or code on `develop` the list leaves out.

@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
+use super::build::Build;
 use super::Names;
 
 // The shop's names.
@@ -51,7 +52,9 @@ line = "[package]"
 
 [kinds]
 code = [".rs"]
-other = ["docs/", "specs/", ".md", ".json", ".toml", ".tsv", ".txt", ".lock", ".sh", "Makefile"]
+other = ["docs/", "specs/", "tests/fixtures/", ".md", ".json", ".toml", ".tsv", ".txt", ".lock", ".sh", "Makefile"]
+tests = ["tests/", "tests.rs", "_tests.rs"]
+comment = "//"
 
 [commands]
 test = "scripts/gates/karo-gate.sh rust test"
@@ -76,6 +79,11 @@ pub(super) fn open() -> bool {
 pub(super) fn names() -> &'static Names {
     static NAMES: OnceLock<Names> = OnceLock::new();
     NAMES.get_or_init(|| Names::read(SHOP).unwrap_or_else(|why| unreachable!("{why}")))
+}
+
+// What the shop says of its build.
+pub(super) fn build() -> Build {
+    Build::read(BUILD, Path::new("")).unwrap_or_else(|why| unreachable!("{why}"))
 }
 
 // The names that the tools still spell out though the thing itself stands in the project that is parted from them, by their kind.

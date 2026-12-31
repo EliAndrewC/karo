@@ -255,7 +255,7 @@ fn looked_at(paths: impl IntoIterator<Item = String>) -> BTreeSet<String> {
     let read = |p: &String| {
         let kind = Path::new(p).extension();
         let shell = kind.is_none_or(|e| e == "sh" || e == "mk");
-        (is_rust(p) || shell) && !small::TESTS.is_match(p).unwrap_or(false)
+        (is_rust(p) || shell) && !small::is_test(p)
     };
     paths.into_iter().filter(read).collect()
 }

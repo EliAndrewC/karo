@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/gate/crates/tree/src/delta.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
       "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
     },
     {
@@ -96,6 +100,14 @@
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/CLAUDE.md",
       "name": "rust/gate/crates/tree/src/delta.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": ".settings/project/build.toml"
     },
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
@@ -162,6 +174,10 @@
       "name": "527 T12"
     },
     {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "532 T56"
+    },
+    {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
       "name": "rust/gate/crates/ci/src/ci/features/tests.rs"
     },
@@ -184,6 +200,22 @@
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "532 T56"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py",
+      "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/measurements/2026-12-31/f532-t56-engine/engine.py",
+      "name": "532 T56"
     }
   ],
   "rules": [

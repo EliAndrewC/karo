@@ -160,9 +160,9 @@ fn fixes_are_settled_and_nits_answered() {
         &["fix", "done", "ask:f1", "a note here", "tests/none.sh"],
     );
     assert!(
-        notest
-            .stderr
-            .contains("TEST=tests/none.sh is not a file under tests/ or a Rust crate's tests"),
+        notest.stderr.contains(
+            "TEST=tests/none.sh is not a file under tests/ or a test of the project's code"
+        ),
         "{}",
         notest.stderr
     );
@@ -171,12 +171,13 @@ fn fixes_are_settled_and_nits_answered() {
         .contains("TEST=<none>"));
     std::fs::create_dir_all(root.join("tests")).unwrap();
     std::fs::write(root.join("tests/t.sh"), "x").unwrap();
-    // a Rust crate's own tests prove a fix too; a crate's other source does not
+    // the tests of the project's code prove a fix too, wherever they stand; its other source does not
     for (path, taken) in [
         ("rust/c/src/m/tests.rs", true),
         ("rust/c/src/m/tests/flow.rs", true),
         ("rust/c/src/m.rs", false),
-        ("other/tests.rs", false),
+        ("other/tests.rs", true),
+        ("other/contests.rs", false),
     ] {
         let p = root.join(path);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();

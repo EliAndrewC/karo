@@ -4,6 +4,9 @@
 // CODE THAT NOTHING WOULD TEST IS REFUSED ([`refused`]), at the hand-in and at promotion: a file of a kind that no line knows, and code that
 // stands in no package the tools can test. Before this, a project in another language than Rust had its code passed as nothing to test.
 //
+// WHAT A FILE IS, the tools ask of the project they work in ([`here`]) or of a tree ([`of`]), and name no language's endings themselves: whether
+// it is code or a test, what opens its comments, and which package holds it.
+//
 // A tree older than the file is asked as its checkout has it, or that checkout's coordinator. Where none has it nothing is known, so
 // everything but a document is refused: read as empty, it would be passed.
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
@@ -13,6 +16,7 @@ use std::path::Path;
 use serde_json::{Map, Value};
 
 use super::listed::{self, Listed};
+use super::{testkit, Kept};
 
 // The file, from the tree's top.
 pub const FILE: &str = ".settings/project/build.toml";
@@ -47,17 +51,6 @@ pub struct Package {
 }
 
 impl Package {
-    // cargo's, for a tree that has no such file: a scratch copy, or one older than it.
-    #[must_use]
-    pub fn cargo() -> Self {
-        Self {
-            marker: "Cargo.toml".to_owned(),
-            line: "[package]".to_owned(),
-            given: String::new(),
-            shared: Vec::new(),
-        }
-    }
-
     // Whether `dir`, from the top of the tree at `root`, is a package: it holds the marker, and that the line it must hold.
     #[must_use]
     pub fn is(&self, root: &Path, dir: &str) -> bool {
@@ -84,7 +77,7 @@ pub struct Build {
     pub code: Vec<String>,
     // known, and tested by no package
     pub other: Vec<String>,
-    // how a file of tests is known
+    // how a file of tests is known ([`names_test`])
     pub tests: Vec<String>,
     // what opens a comment
     pub comment: String,
@@ -107,6 +100,18 @@ fn fits(line: &str, path: &str) -> bool {
     }
     let name = path.rsplit('/').next().unwrap_or(path);
     name == line || line.starts_with('.') && name.ends_with(line)
+}
+
+// Whether `path` is what a line of `tests` names: a folder anywhere on its path (`tests/`), how its name ends (`_tests.rs`) or opens
+// (`test_`), or its whole name (`tests.rs`).
+fn names_test(line: &str, path: &str) -> bool {
+    let (above, name) = path.rsplit_once('/').unwrap_or(("", path));
+    if let Some(folder) = line.strip_suffix('/') {
+        return above.split('/').any(|part| part == folder);
+    }
+    name == line
+        || line.starts_with(['_', '.']) && name.ends_with(line)
+        || line.ends_with('_') && name.starts_with(line)
 }
 
 // The table `name` of `file`, every key of it one of `keys`; empty where the file has none.
@@ -256,6 +261,84 @@ impl Build {
             on(&self.other).then_some(Kind::Other)
         }
     }
+
+    // A project that says nothing: every file but a document is code, in no package that can be named, so that what asks more of code
+    // asks it.
+    fn unsaid() -> Self {
+        let words = |all: &[&str]| all.iter().map(|w| (*w).to_owned()).collect();
+        Self {
+            package: Package {
+                marker: String::new(),
+                line: String::new(),
+                given: String::new(),
+                shared: Vec::new(),
+            },
+            code: Vec::new(),
+            other: words(&["docs/", "specs/", ".md"]),
+            tests: words(&["tests/"]),
+            comment: String::new(),
+            commands: Vec::new(),
+            by_hand: Vec::new(),
+        }
+    }
+
+    // Whether `path`, from the tree's top, is code.
+    #[must_use]
+    pub fn is_code(&self, path: &str) -> bool {
+        match self.kind(path) {
+            Some(kind) => kind == Kind::Code,
+            // no list of code is read empty, so this is a project that says nothing
+            None => self.code.is_empty(),
+        }
+    }
+
+    // Whether `path` is code that tests: under a folder of tests or named as a file of them.
+    #[must_use]
+    pub fn is_test(&self, path: &str) -> bool {
+        self.is_code(path) && self.tests.iter().any(|l| names_test(l, path))
+    }
+
+    // What opens a comment in `path`, none where it is no code or the project does not say.
+    #[must_use]
+    pub fn comment_of(&self, path: &str) -> Option<&str> {
+        Some(self.comment.as_str()).filter(|c| !c.is_empty() && self.is_code(path))
+    }
+
+    // Whether `path` is no code, yet settles how code is built: a package's marker, or a file that every package hangs on.
+    #[must_use]
+    pub fn settles_build(&self, path: &str) -> bool {
+        let within = |l: &&String| l.ends_with('/') && fits(l, path);
+        let name = path.rsplit('/').next().unwrap_or(path);
+        name == self.package.marker && !self.other.iter().any(|l| within(&l))
+            || self.package.shared.iter().any(|s| s == path)
+    }
+}
+
+// What the project this process works in says ([`super::here`]), read once. One whose file is missing or broken is said, and says nothing.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+#[must_use]
+pub fn here() -> &'static Build {
+    static HERE: Kept<Build> = Kept::new(|| {
+        if testkit::open() {
+            return testkit::build();
+        }
+        let top = super::here().top.as_deref();
+        top.map_or_else(Build::unsaid, |top| said(Build::at(top)))
+    });
+    &HERE
+}
+
+fn said(read: Result<Build, String>) -> Build {
+    read.unwrap_or_else(|why| {
+        eprintln!("{why}");
+        Build::unsaid()
+    })
+}
+
+// What the project of the tree at `root` says, or where that tree says nothing that can be read, the project this process works in.
+#[must_use]
+pub fn of(root: &Path) -> Build {
+    Build::at(root).unwrap_or_else(|_| here().clone())
 }
 
 // Whether the project of the tree at `root` lists Rust as code, in `[kinds]` of its file. True where no file says, so that no check goes
