@@ -94,6 +94,8 @@ fn one_down_past_ten_minutes_is_started_and_said_once_and_then_hourly() {
     assert!(take_unread(&w.common).is_empty());
     assert!(line(&w.p, NOW + 660.0 + 3600.0).is_some());
     assert_eq!(take_unread(&w.common).len(), 1);
+    // the third is awaited too: one still to write as the test ends leaves its line in a directory being removed (S3336)
+    assert_eq!(started(&w, 3).lines().count(), 3);
 }
 
 // Asserts STALLED_SESSION_MARKED.lane_watchdog_watched.

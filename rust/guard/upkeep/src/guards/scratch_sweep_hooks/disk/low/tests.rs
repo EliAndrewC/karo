@@ -71,6 +71,8 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
         std::thread::sleep(Duration::from_millis(2));
         std::fs::read_to_string(&marker).is_ok_and(|t| t.contains("evict --keep sid"))
     }));
+    // the sweepers started from here on are not waited for, so they write nothing into the directory as it is removed (S3336)
+    c.exe = "/bin/true".into();
     let soon = trigger(&c, "sid", now + EVERY / 2);
     assert!(!soon, "within the hour: not again");
     assert!(trigger(&c, "sid", now + EVERY * 2), "an hour on: again");

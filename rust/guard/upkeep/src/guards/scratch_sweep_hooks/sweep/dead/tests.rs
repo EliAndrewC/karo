@@ -453,8 +453,11 @@ fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
     assert!(crate::guards::scratch_sweep_hooks::judge(&e, &c, SystemTime::now()).is_empty());
     assert!((0..2500).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(2));
-        std::fs::read_to_string(&marker)
-            .is_ok_and(|t| t.contains("--scratch-sweep dead --keep sid"))
+        // the session's first sweep too, so that neither writes into the directory as it is removed (S3336)
+        std::fs::read_to_string(&marker).is_ok_and(|t| {
+            t.contains("--scratch-sweep dead --keep sid")
+                && t.contains("--scratch-sweep now --keep sid")
+        })
     }));
     // Asserts GATE_ASKS_FREE_DISK.dead_builds_first.
     // above the floor nothing goes; below it the dead builds do, and the refusal stands on what is free then

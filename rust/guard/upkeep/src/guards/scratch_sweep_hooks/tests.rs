@@ -310,6 +310,8 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
         name: "UserPromptSubmit".to_owned(),
         input: json!({"session_id": "sid2"}),
     };
+    // not waited for, so it writes nothing into the directory as it is removed (S3336)
+    c.exe = PathBuf::from("/bin/true");
     assert!(start(&e2, &c, now()), "a session's first prompt");
     assert!(!start(&e2, &c, now()), "its second, within the day");
     let mark = c.state.join("seen/sid2");
