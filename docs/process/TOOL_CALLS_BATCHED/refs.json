@@ -389,6 +389,14 @@
       "name": "S3141"
     },
     {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
+      "name": "S3151"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
+      "name": "S3156"
+    },
+    {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T03-24-00Z/commands.txt",
       "name": "519 T53"
     },

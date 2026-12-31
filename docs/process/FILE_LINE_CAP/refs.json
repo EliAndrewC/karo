@@ -297,6 +297,10 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
       "name": "S1265"
     },
     {
@@ -305,7 +309,23 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S3145"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S3146"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
       "name": "S3148"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S3149"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S3150"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/why.md",
