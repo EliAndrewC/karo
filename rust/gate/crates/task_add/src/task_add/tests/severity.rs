@@ -70,6 +70,7 @@ fn the_severity_and_the_cause_are_fields_and_a_showstopper_is_blocking() {
 #[test]
 fn a_bug_of_the_status_line_is_filed_as_critical() {
     let (_dir, root) = laid("severity-status-line");
+    crate::held::labels_put(&root);
     let file = |given: &str, title: &str, files: &'static str| {
         let mut env = with(given);
         env.retain(|(k, _)| *k != "TASK_FILES");
@@ -80,7 +81,7 @@ fn a_bug_of_the_status_line_is_filed_as_critical() {
         let text = std::fs::read_to_string(root.join(rel.lines().next().unwrap())).unwrap();
         (text, said.stderr)
     };
-    let raised = "a bug of the status line is filed as critical, not ";
+    let raised = "a bug labeled status-line is filed as critical, not ";
     let by = "minor 2026-12-28 by 468 T63";
     let (text, told) = file(by, "the status line miscounts", "");
     let fields = "\nseverity: critical 2026-12-28\nregresses: 468 T63\n";

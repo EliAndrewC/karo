@@ -34,6 +34,8 @@ fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
         "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
     );
+    let labels = "[[label]]\nname = \"status-line\"\nnames = [\"status line\"]\nbugs = \"next\"\nnote = \"the GM\"\n";
+    put(&root, karo_text::settings_file::LABELS, labels);
     (dir, root)
 }
 

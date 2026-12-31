@@ -11,6 +11,7 @@ fn a_status_line_task_tagged_bugfix_under_designated_work_is_in() {
     use karo_lane::pool_hold::designated;
     let dir = repo("task-tag-status-line");
     let root = root_of(&dir);
+    crate::held::labels_put(&root);
     let common = karo_text::layout::common_dir(&root).unwrap();
     designated::change(&common, |d| *d = Some(designated::Designated::default())).unwrap();
     let d = root.join("specs/open/features/9001-x");
@@ -20,7 +21,7 @@ fn a_status_line_task_tagged_bugfix_under_designated_work_is_in() {
     std::fs::write(&path, text).unwrap();
     let said = ask(&root, &["9001", "T02", "bugfix"]).stdout;
     assert!(
-        said.contains("in the designated work, a new bug of the status line"),
+        said.contains("in the designated work, new, and its label weighs next"),
         "{said}"
     );
 }

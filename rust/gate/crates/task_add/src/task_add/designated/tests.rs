@@ -19,6 +19,7 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 named\n- [ ] T02 plain\n",
     );
+    crate::held::labels_put(&root);
     landed(&root);
     let common = common_of(&root);
     let file = |flags: &[&str], title: &str, env: &[(&str, &str)]| {
@@ -51,7 +52,7 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
     let stopped = file(&["--bugfix"], "the lane's runner stopped", &[]);
     assert!(stopped.contains("a new showstopper"), "{stopped}");
     let line = file(&["--bugfix"], "the status line miscounts", &[]);
-    assert!(line.contains("in the designated work, a new bug of the status line"));
+    assert!(line.contains("in the designated work, new, and its label weighs next"));
     let wish = file(&[], "the status line names the day", &[]);
     assert!(wish.contains(outside), "{wish}");
     assert!(pool_hold::read(&common).is_empty());

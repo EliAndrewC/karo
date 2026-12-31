@@ -66,6 +66,7 @@ pub const COMMON: &[&str] = &[
     karo_lane::pool_hold::category::FILE,
     karo_lane::pool_hold::designated::FILE,
     super::forms::FILE,
+    super::labels::FILE,
     "pool-priority.json", // a priority set or ended ranks afresh
     "sched-pass.json",
     "set-downs.jsonl",

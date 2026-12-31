@@ -3,8 +3,8 @@
 // (`karo_queue::builder_queue::policy`, which re-exports these) ranks by them. They are here, below the queue, so that a crate that only
 // reads a task's class does not name the queue and is not recompiled by its edits (519 T26).
 
+pub mod labels;
 pub mod severity;
-pub mod status_line;
 
 // The bugfix class's tag on a task's box, among the bracketed tags after its id.
 pub const BUGFIX_TAG: &str = "[bugfix]";

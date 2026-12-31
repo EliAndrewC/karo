@@ -33,6 +33,7 @@ pub const VERBS: &[&str] = &[
     "pool-hold",
     "open-tasks",
     "feature-rank",
+    "labels",
     "pool-pause",
     "pool-resume",
     "pool-run",

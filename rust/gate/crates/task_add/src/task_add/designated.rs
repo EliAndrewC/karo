@@ -1,13 +1,12 @@
 // A FILING UNDER THE DESIGNATED WORK (`make designate`, `karo_lane::pool_hold::designated`): what puts the task in is written down as it is
-// filed, and whether it is in is said. A filing the policy ranks `[blocking]` is a new showstopper; a bug of the status line
+// filed, and whether it is in is said. A filing the policy ranks `[blocking]` is a new showstopper; one whose label weighs `next`
 // is in by itself too; one from the tree of a lane repair or a batch's fix-up is come of a repair; any other is in where a
 // task it came of is in, or its own feature is. What it came of are the tasks its tree holds, and those that `OF="530 T09"` names: a follow-up's parent, or the member it is needed for.
 
 use std::path::Path;
 
-use karo_lane::class_tags::status_line;
-use karo_lane::pool_hold::designated::{filed, read, OF_REPAIR, SHOWSTOPPER, STATUS_LINE};
-use karo_queue::builder_queue::policy::{designated, ranks_blocking};
+use karo_lane::pool_hold::designated::{filed, read, NEXT, OF_REPAIR, SHOWSTOPPER};
+use karo_queue::builder_queue::policy::{designated, labels, ranks_blocking};
 use karo_queue::handout::idle::outside::of_repair;
 
 use super::{reply, Env, Reply};
@@ -50,8 +49,8 @@ pub(crate) fn marked(
     }
     let why = if ranks_blocking(title) {
         Some(SHOWSTOPPER)
-    } else if status_line::bug(title) {
-        Some(STATUS_LINE)
+    } else if labels::read(root, common).0.next(title).is_some() {
+        Some(NEXT)
     } else {
         of_repair(common, root).then_some(OF_REPAIR)
     };

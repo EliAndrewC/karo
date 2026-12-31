@@ -22,8 +22,16 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
+      "file": "rust/gate/crates/task_add/src/labels.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/label.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/priority.rs",
@@ -94,7 +102,11 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
-      "file": "rust/guard/shared/lane/src/class_tags/status_line.rs",
+      "file": "rust/guard/shared/lane/src/class_tags/labels.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/class_tags/labels.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
     {
@@ -187,7 +199,7 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
@@ -195,7 +207,7 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.status_line_bug_next"
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
@@ -239,6 +251,10 @@
     },
     {
       "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "scripts/make/queue.mk",
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
@@ -248,6 +264,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "scripts/make/tasks.mk",
@@ -353,12 +373,16 @@
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/first.rs",
+    "rust/gate/crates/task_add/src/labels.rs",
+    "rust/gate/crates/task_add/src/labels/tests.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/label.rs",
     "rust/gate/crates/task_add/src/task_add/priority.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
     "rust/gate/crates/task_add/src/task_add/severity.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/label.rs",
     "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
     "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
@@ -384,8 +408,8 @@
     "rust/gate/crates/task_tick/src/task_start.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
     "rust/guard/shared/lane/src/class_tags.rs",
-    "rust/guard/shared/lane/src/class_tags/status_line.rs",
-    "rust/guard/shared/lane/src/class_tags/status_line/tests.rs",
+    "rust/guard/shared/lane/src/class_tags/labels.rs",
+    "rust/guard/shared/lane/src/class_tags/labels/tests.rs",
     "rust/guard/shared/lane/src/class_tags/tests.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
     "rust/guard/shared/lane/src/pool_hold/category.rs",
@@ -414,12 +438,12 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/labels.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
-    "rust/guard/shared/queue/src/builder_queue/policy/tests/status_line.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
@@ -438,7 +462,7 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
-      "name": "rust/guard/shared/lane/src/class_tags/status_line.rs"
+      "name": ".settings/task-labels.toml"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
@@ -511,6 +535,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S3110"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S3177"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -1150,7 +1178,7 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/lane/src/class_tags/status_line.rs"
+      "name": "rust/guard/shared/lane/src/class_tags/labels.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -1355,6 +1383,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S2852"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S3177"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -5303,12 +5335,24 @@
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
+      "file": "rust/gate/crates/task_add/src/labels.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/labels/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/label.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/priority.rs",
@@ -5333,6 +5377,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/label.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/parts.rs",
@@ -5443,11 +5491,19 @@
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
-      "file": "rust/guard/shared/lane/src/class_tags/status_line.rs",
+      "file": "rust/guard/shared/lane/src/class_tags/labels.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/class_tags/labels.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
     {
-      "file": "rust/guard/shared/lane/src/class_tags/status_line/tests.rs",
+      "file": "rust/guard/shared/lane/src/class_tags/labels/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/class_tags/labels/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
     {
@@ -5540,11 +5596,11 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
@@ -5581,6 +5637,18 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/labels.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/labels.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/labels.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
@@ -5621,14 +5689,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/status_line.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/status_line.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.status_line_bug_next"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
@@ -5676,6 +5736,10 @@
     },
     {
       "file": "scripts/make/queue.mk",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "scripts/make/queue.mk",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
@@ -5685,6 +5749,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "BUILDER_SCHEDULING_POLICY.label_weighted"
     },
     {
       "file": "scripts/make/tasks.mk",

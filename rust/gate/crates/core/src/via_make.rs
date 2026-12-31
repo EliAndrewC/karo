@@ -164,6 +164,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("pool-start", "pool-start"),
     ("designate", "designate"),
     ("feature-rank", "feature-rank"),
+    ("labels", "labels"),
     ("prioritize", "prioritize"),
     ("paperwork-tree make", "paperwork-tree"),
     ("paperwork-tree drop", "paperwork-tree-drop"),

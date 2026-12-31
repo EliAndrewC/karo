@@ -10,6 +10,9 @@ pub const STEP_BACK: &str = ".settings/step-back.toml";
 // The builders' scheduling policy.
 pub const POLICY: &str = ".settings/builder-policy.toml";
 
+// The labels a task may carry, with the weights they start with.
+pub const LABELS: &str = ".settings/task-labels.toml";
+
 // The entries of `text`, a settings file's text. An empty one has none, each setting at its default.
 //
 // # Errors

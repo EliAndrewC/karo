@@ -200,3 +200,9 @@ pub fn inited(tag: &str) -> (Told, PathBuf) {
 pub fn real_quick() {
     PROGRAMS.with_borrow_mut(|p| p.real = true);
 }
+
+// The labels' settings file put into the repository `root`: the status line's label, its bugs next, and `ttt`, of no weight.
+pub fn labels_put(root: &std::path::Path) {
+    let text = "[[label]]\nname = \"status-line\"\nnames = [\"status line\"]\nfiles = [\".settings/status-line.jinja\"]\nbugs = \"next\"\nnote = \"the GM\"\n\n[[label]]\nname = \"ttt\"\nnames = [\"ttt\"]\n";
+    karo_gate_core::ci::fixtures::put(root, karo_text::settings_file::LABELS, text);
+}

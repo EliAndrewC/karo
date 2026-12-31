@@ -65,6 +65,11 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
         "TASK_RULE",
         "<serves, changes or adds IDENT.rule, or none: why>",
     ),
+    (
+        "LABELS",
+        "TASK_LABELS",
+        "<what it affects, a label of make labels, or none>",
+    ),
     ("BENEFIT", "TASK_BENEFIT", "<n min/day, source>"),
     ("FIGURES", "TASK_FIGURES", "<each figure and its method>"),
     ("POPULATION", "TASK_POPULATION", "<what is counted>"),

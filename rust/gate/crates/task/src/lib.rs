@@ -8,7 +8,7 @@ mod project_add;
 use std::path::Path;
 
 use karo_gate_core::Reply;
-use karo_gate_task_add::{task_add, task_tag, task_withdraw};
+use karo_gate_task_add::{labels, task_add, task_tag, task_withdraw};
 use karo_gate_task_base::{paperwork_tree, reply, toplevel_or_dot};
 use karo_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
 use karo_gate_task_tick::{own_split, set_down, task_start, task_unstart, tick};
@@ -47,6 +47,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         // filed
         // which feature ranks over the others, kept outside git
         "feature-rank" => feature_rank::cli(cwd),
+        // the labels a task may carry and the weights that order the queue
+        "labels" => labels::cli(cwd),
         "pool-pause" => pool_hold::pause_cli(cwd),
         "pool-resume" => pool_hold::resume(cwd),
         // the run list, an allow-list the scheduling policy offers alone, in its order

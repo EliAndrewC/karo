@@ -23,10 +23,11 @@ use super::{re, task_file, waits};
 
 const RESEARCH: &str = "research";
 // The fields a task has beside the known ones: each is a tag on a line but the last, which is a line's research line.
-const TAGS: [&str; 11] = [
+const TAGS: [&str; 12] = [
     "kind",
     "bugfix",
     "severity",
+    "labels",
     "blocking",
     "detection",
     "perf",

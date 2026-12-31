@@ -442,7 +442,7 @@ fn served(p: &Pool, set: &Set, g: &designated::Goal, asked: bool, out: &mut Stri
     let _ = designated::said_of_goal(&p.common, &names);
 }
 
-// The lines of the members of `set`, and of the showstoppers and the status line's bugs outside it.
+// The lines of the members of `set`, and of the showstoppers and those a label puts next outside it.
 fn members(p: &Pool, set: &Set, out: &mut String) {
     let held = holds(&p.clone, &p.common);
     if set.members.is_empty() {
@@ -459,14 +459,15 @@ fn members(p: &Pool, set: &Set, out: &mut String) {
         let _ = writeln!(out, "designate:   {} ({}){last}{hold}", m.name, m.why);
     }
     let open = readings::open_bugfix(&p.clone, &p.common, "").unwrap_or_default();
+    let labels = policy::labels_of(&p.clone).0;
     let stood: Vec<String> = open
         .iter()
-        .filter(|t| policy::ranks_blocking(&t.title) || policy::status_line::bug(&t.title))
+        .filter(|t| policy::ranks_blocking(&t.title) || labels.next(&t.title).is_some())
         .map(|t| format!("{} {}", karo_text::names::key_of(&t.feature), t.id))
         .filter(|n| set.member(n).is_none())
         .collect();
     if !stood.is_empty() {
-        let _ = writeln!(out, "designate: open [blocking] tasks and bugs of the status line outside it, which stood before: {} - make designate ADD= takes one in", stood.join(", "));
+        let _ = writeln!(out, "designate: open [blocking] tasks and those a label puts next (make labels) outside it, which stood before: {} - make designate ADD= takes one in", stood.join(", "));
     }
 }
 

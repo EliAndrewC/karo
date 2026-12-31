@@ -597,17 +597,17 @@ pub fn priority_of(clone: &Path) -> Vec<String> {
 }
 
 // The rank of the names put first, and of the work that goes before them.
-// PROCESS: BUILDER_SCHEDULING_POLICY.status_line_bug_next
+// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted
 const NAMES: usize = 3;
 fn ahead_of_names(w: &super::Work) -> Option<usize> {
-    let of = [w.blocking, w.status_line];
+    let of = [w.blocking, w.next.is_some()];
     of.iter().position(|is| *is).map(|n| n + 1)
 }
 
 // THE PRIORITY WITH NO RUN STANDING: what the GM asks to be done first is ranked first by the tooling, so no session has to
-// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs the blocking work, which stops everything, and the bugs of the status line,
+// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs the blocking work, which stops everything, and what a label weighs `next`,
 // and before all other work, in `first`'s order; every other piece keeps the policy's order behind them. Of the blocking work, and of
-// those bugs, a name of `first` goes first. Nothing is passed over: the pool still hands out by policy once
+// that, a name of `first` goes first. Nothing is passed over: the pool still hands out by policy once
 // the priority is worked.
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
@@ -643,7 +643,7 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
         let closes = super::half::closes(&r.work);
         r.key.2 = n + if closes { 0 } else { first.len() };
         r.why = format!(
-            "place {} of the priority, make prioritize - first after an owed repair, [blocking] work and the status line's bugs{}",
+            "place {} of the priority, make prioritize - first after an owed repair, [blocking] work and what a label weighs next{}",
             n + 1,
             if closes { super::half::AHEAD } else { "" }
         );
@@ -654,7 +654,7 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
 
 // THE RUN LIST'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the
 // list's order, work off the list last - and sorted by it. Where the list has prioritized names, what the GM called out among them, its
-// blocking work and then its bugs of the status line go before them all, as they do with no list ([`prioritized`]); a list with none keeps its order whole.
+// blocking work and then what a label weighs `next` go before them all, as they do with no list ([`prioritized`]); a list with none keeps its order whole.
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn order(ranked: &mut [Ranked], run: &Run) {
     for r in ranked.iter_mut() {

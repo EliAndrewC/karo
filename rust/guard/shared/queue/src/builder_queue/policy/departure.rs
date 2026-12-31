@@ -33,7 +33,10 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
         bugfix: any(&|_, x| bugfix(x)),
         blocking: any(&|_, x| ranks_blocking(x)),
         detection: any(&|_, x| detection(x)),
-        status_line: any(&|_, x| super::status_line::bug(x)),
+        labels: (tasks.iter().filter_map(title))
+            .flat_map(|x| super::labels_of(clone).0.carried(&x))
+            .collect(),
+        next: None,
         measurement: any(&|_, x| super::measurement(x)),
         benefit: benefit_of(
             &mut tasks

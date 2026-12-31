@@ -102,12 +102,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &karo_lane::lane_wake::Readin
         .unwrap_or_default();
     let priority = run::unticked(&ground, &first, &mut passed);
     let mut work = rank(&read.policy, work, &held, prefer);
-    if let Some(s) = list {
-        run::order(&mut work, &s.run);
-    } else {
-        // with no list standing, a priority set by make prioritize ranks first after an owed repair, [blocking] work and the status line's bugs
-        run::prioritized(&mut work, &first);
-    }
+    placed(&mut work, list, &first);
     Ranking {
         run,
         priority,
@@ -120,4 +115,41 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &karo_lane::lane_wake::Readin
         held,
         owed,
     }
+}
+
+// `work` under the run list `list`, or with none under the priority `first` of make prioritize, whose names rank first after an owed repair,
+// [blocking] work and what a label weighs next.
+fn placed(work: &mut [Ranked], list: Option<&run::State>, first: &[String]) {
+    match list {
+        Some(s) => run::order(work, &s.run),
+        None => run::prioritized(work, first),
+    }
+}
+
+// The work of the ranking `r` of `clone` as it would stand with the labels `labels`: the same work, each task's labels read
+// again, since `labels` may find them otherwise.
+#[must_use]
+pub fn reweighed(r: &Ranking, clone: &Path, labels: &super::labels::Labels) -> Vec<Ranked> {
+    let policy = super::Policy {
+        labels: labels.clone(),
+        ..r.read.policy.clone()
+    };
+    let _kept = super::super::memo::Scope::begin();
+    let again = |w: &Ranked| {
+        let mut work = w.work.clone();
+        if matches!(work.source, super::Source::Unlisted(_)) {
+            let lines = work.tasks.iter().filter_map(|t| {
+                let line = run::line_of(clone, &format!("{} {t}", work.key))?;
+                Some(line.split_once(t.as_str())?.1.trim_start().to_owned())
+            });
+            work.labels = lines.flat_map(|l| labels.carried(&l)).collect();
+        }
+        work
+    };
+    let work = r.work.iter().map(again).collect();
+    let mut work = rank(&policy, work, &r.held, "");
+    let list = r.run.as_ref().filter(|s| s.run.designated.is_none());
+    let first = list.is_none().then(|| run::priority_of(clone));
+    placed(&mut work, list, &first.unwrap_or_default());
+    work
 }

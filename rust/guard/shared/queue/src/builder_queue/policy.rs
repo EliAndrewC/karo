@@ -38,8 +38,9 @@
 // the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it, and
 // where any stand so does blocking work, which those names stay behind ([`run::prioritized`]).
 //
-// A BUG OF THE STATUS LINE, no record's line either: a `[bugfix]` that [`status_line::bug`] tells by its files or its title ranks right
-// after blocking, before the names of `make prioritize` too, since the GM works by that line.
+// THE LABELS' WEIGHTS ([`labels`]), set by `make labels` and no record's line: a task's number is multiplied by the weight of its label, and
+// one whose label weighs `next` (a bug of the status line) ranks right after blocking, before the names of `make prioritize` too. Where
+// the record names classes there is no number, so `next` alone moves a task.
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
 // [`karo_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`karo_lane_facts::builder_brief::measurement`] reads as one
@@ -51,14 +52,14 @@
 //    cannot land without it;
 // THE NUMBER ([`place`]): with no class line in the record, all work below a feature `first` ranks by its number, the higher first, then by
 //    steps 2 to 5. Steps 1b, 1c and the classes measurement, perf and bugfix below are of a record that names classes.
-// 1. THE CLASS: detection work first, then blocking, then a bug of the status line, then a feature `first` (1d), then measurement; then a class line's work before
+// 1. THE CLASS: detection work first, then blocking, then a label that weighs `next`, then a feature `first` (1d), then measurement; then a class line's work before
 //    any other, in the record's order of class lines, so a class outranks every form but `first`;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT, within the perf class: its line's `[benefit: <n> min/day|turns/day, <source>]`
 //    ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below;
 //    1c. A BUGFIX OVER SMALL PERFORMANCE WORK: a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after the bugfix
 //    class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or landing
 //    ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
-//    1d. A FEATURE `first`: its every task ranks after the showstoppers (step 0, detection, blocking) and the status line's bugs and ahead of the measurement
+//    1d. A FEATURE `first`: its every task ranks after the showstoppers (step 0, detection, blocking) and a label's `next` and ahead of the measurement
 //    class, every other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit,
 //    the larger first; PERF_OVER_BUGFIX_MIN unread);
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
@@ -108,7 +109,7 @@ mod blocked;
 mod half;
 mod ranked;
 mod repaired;
-pub use ranked::{ranked, ranked_in};
+pub use ranked::{ranked, ranked_in, reweighed};
 mod departure;
 pub use departure::{asked, departs, departs_from, handout};
 pub mod ahead;
@@ -124,7 +125,7 @@ pub mod sweep;
 pub mod unpromoted;
 // the class tags' reading, the lane crate's
 pub use karo_lane::class_tags::{
-    blocking, bugfix, detection, measurement, status_line, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
+    blocking, bugfix, detection, labels, measurement, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
 };
 
 // The record, relative to the clone's top.
@@ -140,8 +141,8 @@ pub enum Class {
     Blocking,
     // A `[detection]` box: above blocking, first after an owed repair, never a record line.
     Detection,
-    // A bug of the status line ([`status_line::bug`]): right after blocking, never a record line.
-    StatusLine,
+    // A task whose label weighs `next` ([`labels::Weight::Next`]): right after blocking, never a record line.
+    Next,
     // A task of a feature whose form is `first`: after those, above every class the record names; a form, no class line.
     First,
     // A measurement, where the record names the class: after a feature `first`, ahead of perf.
@@ -156,7 +157,7 @@ impl Class {
             Self::Bugfix => "bugfix",
             Self::Blocking => "blocking",
             Self::Detection => "detection",
-            Self::StatusLine => "status line",
+            Self::Next => "next by its label",
             Self::First => "first",
         }
     }
@@ -182,6 +183,9 @@ pub struct Policy {
     // The points of the number, by which work ranks where the record names no class; none where it names one, or `none`.
     #[serde(default)]
     pub points: Option<place::Points>,
+    // The labels a task may carry, with their weights.
+    #[serde(default)]
+    pub labels: labels::Labels,
 }
 
 impl Default for Policy {
@@ -190,6 +194,7 @@ impl Default for Policy {
             classes: Vec::new(),
             features: BTreeMap::new(),
             points: Some(place::Points::default()),
+            labels: labels::Labels::default(),
         }
     }
 }
@@ -271,8 +276,8 @@ pub fn parse(text: &str) -> Result<Policy, String> {
     }
     let mut p = Policy {
         classes: Vec::new(),
-        features: BTreeMap::new(),
         points: None,
+        ..Policy::default()
     };
     let mut classed = false;
     for (i, l) in lines.iter().enumerate() {
@@ -306,10 +311,18 @@ pub fn read(clone: &Path) -> Read {
     let mut r = read_classes(clone);
     let (features, why) = forms::read(&super::common_of(clone));
     r.policy.features = features;
-    if !why.is_empty() {
-        r.why = [r.why, why].join("\n").trim().to_owned();
-    }
+    let (labels, wrong) = labels_of(clone);
+    r.policy.labels = labels;
+    r.why = [r.why, why, wrong].join("\n").trim().to_owned();
     r
+}
+
+// The labels of the clone at `clone` with their weights, and each entry that does not read ([`labels::read`]), read once a ranking.
+#[must_use]
+pub fn labels_of(clone: &Path) -> (labels::Labels, String) {
+    crate::builder_queue::memo::kept("task labels", clone, || {
+        labels::read(clone, &super::common_of(clone))
+    })
 }
 
 // [`FILE`]'s class lines alone, the default where it is absent or malformed.
@@ -378,7 +391,7 @@ impl PartialOrd for Source {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "six independent class marks a task line carries (perf, bugfix, blocking, detection, status line, measurement), each read alone by the policy"
+    reason = "five independent class marks a task line carries (perf, bugfix, blocking, detection, measurement), each read alone by the policy"
 )]
 pub struct Work {
     // The feature's key, which orders features as their directories' names do (`45-` before `451-`, `451-` before `9-`).
@@ -395,9 +408,12 @@ pub struct Work {
     // A `[detection]` task among them: first after an owed repair, above blocking.
     #[serde(default)]
     pub detection: bool,
-    // A bug of the status line among them ([`status_line::bug`]): right after blocking.
+    // The labels its tasks carry ([`labels::Labels::carried`]).
     #[serde(default)]
-    pub status_line: bool,
+    pub labels: Vec<labels::Carried>,
+    // The label among them that weighs `next`, by which it ranks right after blocking: [`rank`]'s to say, by the policy's weights.
+    #[serde(default)]
+    pub next: Option<String>,
     // A measurement among them ([`measurement`]): after a feature `first`, where the record
     // names the class.
     #[serde(default)]
@@ -470,10 +486,13 @@ fn form_tier(form: Form, holds: usize) -> (usize, String) {
 // The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
 fn rank_of(
     p: &Policy,
-    w: Work,
+    mut w: Work,
     (held, newest): (&BTreeMap<String, usize>, usize),
     prefer: &str,
 ) -> Ranked {
+    let label = p.labels.heaviest(&w.labels);
+    let next = label.as_ref().filter(|(_, w)| *w == labels::Weight::Next);
+    w.next = next.map(|(l, _)| l.clone());
     // a feature's own perf tasks are never under the line where its form is `first`: the form outranks both classes
     let first = p.form(&w.key) == Form::First;
     let small = w.perf
@@ -482,15 +501,15 @@ fn rank_of(
             .as_ref()
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
-    // the slots: detection 0, blocking 1, a bug of the status line 2, a feature `first` 3 (its measurements among its tasks), a measurement 4
+    // the slots: detection 0, blocking 1, a label that weighs `next` 2, a feature `first` 3 (its measurements among its tasks), a measurement 4
     // where the record names the class; the record's classes at 2i + 5 for its i-th, so every other slot stands empty and the one after bugfix's can hold a
     // perf task under the line
     let class = if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
-    } else if w.status_line {
-        Some((2, Class::StatusLine))
+    } else if w.next.is_some() {
+        Some((2, Class::Next))
     } else if first {
         Some((3, Class::First))
     } else if w.measurement && at(Class::Measurement).is_some() {
@@ -520,13 +539,18 @@ fn rank_of(
         .filter(|_| matches!(class, None | Some((_, Class::First))))
         .map(|points| {
             let behind = w.tasks.iter().filter_map(|t| place::filed(t));
-            w.worth
+            let number = w
+                .worth
                 .of_form(tier)
-                .number(points, behind.min().map_or(0, |n| newest - n))
+                .number(points, behind.min().map_or(0, |n| newest - n));
+            match &label {
+                Some((name, labels::Weight::Times(by))) => place::weighed(number, name, *by),
+                _ => number,
+            }
         });
     // whether the number alone places it, no slot above; its class is then a label for the readers that ask what the work is
     let ranked_so = number.is_some() && class.is_none();
-    let label = if w.perf || w.worth.kind == place::Kind::Saving {
+    let kind = if w.perf || w.worth.kind == place::Kind::Saving {
         Some(Class::Perf)
     } else if w.bugfix {
         Some(Class::Bugfix)
@@ -562,6 +586,10 @@ fn rank_of(
         Source::Repair(id) => Some(id.as_str()),
         _ => None,
     };
+    let class_word = |c: Class| match &w.next {
+        Some(label) if c == Class::Next => format!("label {label}, its weight next,"),
+        _ => format!("class {}{worth}", c.word()),
+    };
     let (why, short) = match (owed, class) {
         (Some(id), _) => (
             format!(
@@ -576,11 +604,11 @@ fn rank_of(
         ),
         (None, Some((_, c))) => (
             format!(
-                "class {}{worth} first, then feature {} ({said})",
-                c.word(),
+                "{} first, then feature {} ({said})",
+                class_word(c),
                 w.key
             ),
-            format!("class {}{worth} first, then {said}", c.word()),
+            format!("{} first, then {said}", class_word(c)),
         ),
         (None, None) if ranked_so => {
             let number = worth.trim_start_matches(", ");
@@ -592,7 +620,7 @@ fn rank_of(
         (None, None) => (format!("feature {} ({said})", w.key), said),
     };
     Ranked {
-        class: class.map(|(_, c)| c).or(label.filter(|_| ranked_so)),
+        class: class.map(|(_, c)| c).or(kind.filter(|_| ranked_so)),
         form,
         key: (
             // 0 an owed repair, then the class's slot plus one, then no class
@@ -804,7 +832,8 @@ fn unlisted_work(
         bugfix: bugfix(title),
         blocking: ranks_blocking(title),
         detection: detection(title),
-        status_line: status_line::bug(title),
+        labels: labels_of(g.clone).0.carried(title),
+        next: None,
         measurement: measures.is_some(),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
         worth: run::worth_of(g.clone, key, id, title, is_perf),
@@ -837,7 +866,8 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| ranks_blocking(x)),
             detection: ours(&|_, x| detection(x)),
-            status_line: ours(&|_, x| status_line::bug(x)),
+            labels: Vec::new(), // an owed repair stands before any label
+            next: None,
             measurement: ours(&|_, x| measurement(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
             worth: place::Worth::default(), // an owed repair stands before any number

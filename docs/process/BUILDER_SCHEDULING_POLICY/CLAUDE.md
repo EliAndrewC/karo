@@ -4,7 +4,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   the GM's dated words. With no class named, as now, the number orders by the file's `[points]`, a changed one at the next pick;
   malformed, read as the built-in points and said.
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.
-- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a bug of the status line; a `<key> first` feature; the
+- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; what a label weighs `next` (a bug of the status line); a `<key> first` feature; the
   number, the higher first (where the record names classes, those instead); the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
   lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair,
   `[blocking]` work and those bugs, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks
@@ -17,9 +17,15 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   10 for each 100 min/day. No saving is cut off, and one not said keeps the 300. Of two alike the older goes first. By classes: the larger benefit first, one under 5 min/day after bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
   `[blocking]`, `[perf]` or neither. A bug is asked neither: its severity says it (`TASK_IS_ITS_OWN_FILE.severity_said`).
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
-- `status_line_bug_next`: a `[bugfix]` whose title says in its opening clause (up to the first `: `) that it is about the status line, or whose
-  title or `touches` names a file that serves it alone (`rust/guard/shared/lane/src/class_tags/status_line.rs`), ranks right after `[blocking]` work.
-  `make task-add` files it as critical, whatever lesser severity was given, and says so. Filed or tagged while `make designate` stands, it is in that work.
+- `status_line_bug_next`: the label `status-line` starts with the weight `next` for its bugs, by the GM's words: a `[bugfix]` that carries it
+  ranks right after `[blocking]` work. `make task-add` files a bug whose label weighs `next` as critical, whatever lesser severity was
+  given, and says so. Filed or tagged while `make designate` stands, it is in that work.
+- `label_weighted`: a task carries labels, each naming one thing it affects (`labels:` in its file; with no such field, worked out by its
+  title's opening clause and the files it names), and `make labels LABEL= WEIGHT= WORDS=` sets a label's weight on the GM's words, held at
+  the next pick with no task, build or commit. A weight multiplies the task's number, 1 where none is set, or is `next`; `BUGS=` weighs its bugs apart;
+  of several labels the largest holds. What stops everyone and owed repairs stay ahead. With no `WORDS=` it shows what would move and sets
+  nothing. `make task-add` asks `LABELS=` where a task names a label's thing in passing. The labels: `.settings/task-labels.toml`, then
+  `task-labels.jsonl` of the git common directory.
 - `departure_refused`: `make builder-brief` by hand refuses work below the pick, `make task-start` below the class pick, light
   work held to the first light work and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each
   refusal names the pick's command and `make prioritize`, the one way to put a task ahead of the queue. `make builders-start` is not ranked: its

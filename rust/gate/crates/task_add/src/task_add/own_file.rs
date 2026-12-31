@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_plan::plan::questions::{FIELD, MEASUREMENT};
 use karo_gate_plan::plan::rule;
+use karo_lane::class_tags::labels::FIELD as LABELS;
 use karo_lane_facts::figure::FIELD as FIGURE;
 use karo_records::features::lookup::{self, Kind};
 use karo_records::features::open_work::RESEARCH;
@@ -559,6 +560,10 @@ pub(super) fn cli(
     let feature = home.number.as_ref().map(|_| home.d.as_path());
     let shape = super::shape::asked(&root, feature, env).map_err(|why| refusal(&why));
     let shape = asks.or(shape, &["SHAPE"], Default::default);
+    let drafted = header.iter().find(|(k, _)| *k == LABELS).map(|(_, v)| *v);
+    let labeled = super::label::asked(&root, &line, drafted, asks.who());
+    let labeled = labeled.map_err(|why| refusal(&why));
+    let labeled = asks.or(labeled, &["LABELS"], String::new);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
     asks.end()?;
     text += &asked.blocks;
@@ -580,6 +585,9 @@ pub(super) fn cli(
     }
     if !needed.is_empty() {
         tags.push((NEEDED.to_owned(), needed));
+    }
+    if !labeled.is_empty() {
+        tags.push((LABELS.to_owned(), labeled));
     }
     // ahead of the rest: a builder reads the head of the file
     if !purpose.is_empty() {

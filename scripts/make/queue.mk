@@ -27,6 +27,27 @@ pool-hold:      ## [project] HOLD PICKS FOR THE GM'S GO, recorded once (pool-hol
 open-tasks:     ## [project] the open tasks counted, and a line for each category of them on hold (research while make research-deferred stands, the map's while map-work is off, those of make pool-hold CATEGORY=): how many wait, why, what lifts it, what is at work (S1565)
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" open-tasks
 # PROCESS: BUILDER_SCHEDULING_POLICY.policy_record
+.PHONY: labels
+# PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted
+labels: export LABELS_LABEL = $(LABEL)
+labels: export LABELS_WEIGHT = $(WEIGHT)
+labels: export LABELS_BUGS = $(BUGS)
+labels: export LABELS_NAMES = $(NAMES)
+labels: export LABELS_FILES = $(FILES)
+labels: export LABELS_WORDS = $(WORDS)
+labels: export LABELS_SWEEP = $(SWEEP)
+labels: export LABELS_T = $(T)
+labels: export LABELS_CARRY = $(CARRY)
+labels:         ## [project] THE LABELS OF TASKS AND THEIR WEIGHTS, by which the GM sets how early a kind of work comes with no task and no build (S3177): bare, each label with its weights, whose words set them and how it is found; LABEL= with a weight shows the first 15 of the queue as it stands and as it would be, and sets it only with WORDS=, held at the next pick; LABEL= with NAMES= or FILES= adds a label or changes how it is found; SWEEP= gives the open tasks with no labels field theirs   [LABEL=<label> WEIGHT=<n>|next WORDS="<the GM's words, dated>"]
+##  LABEL=<label>    small letters, digits and `-`, as ttt-report
+##  WEIGHT=<weight>  what a task's number is multiplied by, 0 to 1000, 1 for no change; or next, right behind [blocking] work
+##  BUGS=<weight>    the same for its [bugfix] tasks alone, in place of WEIGHT
+##  WORDS=<text>     the GM's words, dated: with none a weight is shown and not set
+##  NAMES=<words>    what a title says in its opening clause where it is about the label, apart by commas
+##  FILES=<paths>    the files, and folders ending in /, that serve it alone, apart by commas
+##  SWEEP=1|write    list the open tasks whose labels are worked out and those no program can settle; write puts the first sort's in their files
+##  T=<tasks>        S12 F498.T06, to carry CARRY=<labels, or none>, written in their files
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" labels
 .PHONY: feature-rank
 feature-rank: export FEATURE_RANK_F = $(F)
 feature-rank: export FEATURE_RANK_FORM = $(FORM)

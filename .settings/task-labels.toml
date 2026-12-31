@@ -1,0 +1,40 @@
+# The labels a task may carry, each naming one thing the task affects, and the weights they start with (S3177). `make labels` lists them
+# with their weights; `make labels LABEL= WEIGHT= WORDS=` sets a weight and `make labels LABEL= NAMES= FILES= WORDS=` adds a label or changes
+# one. Both write task-labels.jsonl of the git common directory and never this file, hold at the next pick, and stand before what is here.
+#
+#   names    how a title says the task is about it: one of these in its opening clause, up to the first `: `
+#   files    the files, and folders ending in `/`, that serve it alone: a task whose line names one is about it
+#   weight   what the task's number is multiplied by, 1 where it is left out; or "next", which ranks it right behind [blocking] work
+#   bugs     the same for its [bugfix] tasks, in place of `weight`
+#   note     the GM's words for a weight, dated: only his words set one
+#
+# How a weight acts: rust/guard/shared/lane/src/class_tags/labels.rs.
+
+[[label]]
+name = "status-line"
+names = ["status line", "status-line", "statusline"]
+files = [
+    ".settings/status-line.jinja",
+    "scripts/statusline-segment",
+    "rust/gate/crates/lane/src/segment.rs",
+    "rust/gate/crates/lane/src/segment/",
+    "rust/guard/shared/queue/src/builder_queue/policy/count.rs",
+]
+bugs = "next"
+note = "the GM, 2026-12-29: \"bugs in that should be treated as ... not showstopper, but they are right below that\""
+
+[[label]]
+name = "ttt-report"
+names = ["ttt"]
+files = [
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/",
+]
+
+[[label]]
+name = "scheduler-report"
+names = ["scheduler report", "make queue", "queue page"]
+files = [
+    "rust/gate/crates/task_brief/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/called_out.rs",
+]

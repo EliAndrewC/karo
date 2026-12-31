@@ -8,6 +8,7 @@
 // Replayed over two windows of 2026-12-25 to 31, this order lost fewer minutes and fewer tokens to waiting than five classes with no sizes,
 // at the same wait of critical bugs (`docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md`).
 
+use karo_lane::class_tags::labels::Weight;
 use karo_lane::class_tags::severity::{self, Severity};
 use karo_lane::class_tags::{bugfix, measurement};
 
@@ -231,6 +232,18 @@ impl Worth {
         }
         (micro(all), format!("number {} ({said})", told(all)))
     }
+}
+
+// `number` multiplied by the weight `by`, in thousandths, of the label `label`, and its parts as a reader is told them.
+#[must_use]
+pub fn weighed((n, said): (u64, String), label: &str, by: u32) -> (u64, String) {
+    let all = u64::try_from(u128::from(n) * u128::from(by) / 1000).unwrap_or(u64::MAX);
+    let told = (whole(all) * 10.0).round() / 10.0;
+    let by = Weight::Times(by);
+    (
+        all,
+        format!("number {told} (x{by} by label {label}: {said})"),
+    )
 }
 
 // The number of a standalone task's id (`S2451`, `S2288a`), which are given in the order of filing; none for a feature's.

@@ -47,6 +47,9 @@ never taking the setting as unset.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git), set by the GM's words alone, and the
   points of the number that orders the queue where no class is named, set by replay.
   Its place - never moved: the class lines are the GM's; the points are weighed again by the replay of S2451, never tried live.
+- `task-labels.toml` - the labels a task may carry, how each is found and the weight it starts with; `make labels` sets a weight or adds a label
+  over it, outside git.
+  Its place - never moved: a weight is the GM's, set by `make labels` with no trial, and stands before what is here.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
 - `status-line.jinja` - the status line's format: a Jinja template holding its every word, over the fields `karo-gate lane segment` fills
   (`rust/gate/crates/lane/src/segment/format.rs`). The coordinating session edits it directly, no Rust; `make status-line DRAFT=<file>`

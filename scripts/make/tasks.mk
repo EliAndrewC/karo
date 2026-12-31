@@ -58,6 +58,8 @@ task-add: export TASK_FIGURE = $(FIGURE)
 task-add: export TASK_NEEDED = $(NEEDED)
 # PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked
 task-add: export TASK_PURPOSE = $(PURPOSE)
+# PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted
+task-add: export TASK_LABELS = $(LABELS)
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing
 task-add: export TASK_RULE = $(RULE)
 # PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task

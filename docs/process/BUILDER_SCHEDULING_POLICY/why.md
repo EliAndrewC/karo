@@ -53,7 +53,10 @@ remember them. So the order is written down, every handout reads it, and a depar
 - **`status_line_bug_next`: a fault in the line the GM steers by misleads each decision he takes from it.** It stops no one, so it is no
   showstopper; at the severity its cost alone gives it, it waited behind other work, and unworked while only designated work was. The line is
   read and no tag is asked, as with `stopped_bugfix_blocking`. What the status line shares with other readers is left to the title: most
-  bugs of the lane's log never reach it. A bug that only its details tie to the status line is missed: name the line first in its title.
+  bugs of the lane's log never reach it. A bug that only its description ties to the status line is asked about at its filing.
+- **`label_weighted`: the GM sets how early a kind of work comes by giving its label a weight, and waits for no task or build to do it.** One
+  such rule, the status line's, stood in code, and each further one would have cost a task and a landing. A weight acts on the number that orders the queue
+  and is no second order beside it. It is a multiple, so that a larger saving still stands before a smaller one of the same label.
 - **`departure_refused`: a departure is the GM's order broken, so it is refused unless it says why.** Its escape is for a pick that cannot
   be worked yet for a reason the tool cannot see - it waits on another task's landing, a tree its files hold, the GM's word - and the
   ground is logged on the brief's line of the pool's log. The text names the start, the pick and the reason, and serves one brief by hand,

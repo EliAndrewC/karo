@@ -142,3 +142,19 @@
 - **Rejected**: the order made at each read: the first 8 names are read below the crate that knows a number, at every compile that waits. Follow-ups kept right
   behind their task: most of the list's head on 2026-12-30 was follow-ups that save little.
 - **Reopens**: a name of the GM's found behind another's, or a task he named in words that carries neither quote, mark nor `PRIORITY=first` found low on the list.
+
+## Labels carry weights the GM sets by a command, and the status line's rule is one of them (2026-12-30, S3177, `label_weighted`, `status_line_bug_next`)
+
+- **Weighed**: a first attempt. The GM, 2026-12-30: "we could set things without needing to file a task or make a code change; we'd be assigning
+  weights to labels". **The cause**: how early a kind of work comes stood in code, the status line's bugs in `status_line.rs` (S2852), so each such
+  wish cost a task, a build and a landing.
+- **Taken**: a weight multiplies the number of S2451, or is `next`, right behind `[blocking]` work: no multiple reaches a place ahead of the features
+  ranked `first` and `make prioritize`'s names, where the status line's bugs stood. A label's bugs may weigh apart from its other tasks, which
+  is what that rule was. Labels start in a settings file, and what a command sets is kept outside git, with who, when and his words.
+- **Taken**: a task with no `labels` field is read by its title and files at each ranking, so a new label covers the tasks filed before it.
+  Of 793 open tasks 7 are settled so and 11 name a label's thing only in passing, which are asked of a person.
+- **Taken**: a title is read without its description. Titles hold no colon since the description became its own field, so the opening
+  clause had come to take the description in. No open bug's place changes by it.
+- **Rejected**: a weight that adds points: the same points would outweigh a small task's number and vanish beside a large saving's.
+- **Rejected**: a weight for the classes, where the record names them: they give no number to multiply, and `next` alone acts there.
+- **Reopens**: a weight set that did not move its tasks as `make labels` showed, or a wish of the GM about an order that no weight can say.

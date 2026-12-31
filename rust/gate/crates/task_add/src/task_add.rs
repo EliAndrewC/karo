@@ -312,7 +312,7 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
 fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
     let (env, need_kind) = asks.who();
     // before the rank, which a bug's severity answers
-    let (title, raised) = severity::written(title, asks);
+    let (title, raised) = severity::written(root, title, asks);
     let m = asks.or(regresses(&title, env), &[], || title.clone());
     // a title that carries a kind tag, malformed, is mended there
     let own = karo_os::change_kind::carried(&m);
@@ -621,6 +621,7 @@ mod held;
 mod id;
 pub mod in_flight;
 mod kind;
+mod label;
 pub mod lookups;
 mod needed;
 mod own_file;

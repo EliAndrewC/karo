@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use karo_queue::builder_queue::policy::{ranks_blocking, status_line, BLOCKING_TAG, BUGFIX_TAG};
+use karo_queue::builder_queue::policy::{labels, ranks_blocking, BLOCKING_TAG, BUGFIX_TAG};
 use karo_records::features::{task_file, task_view};
 use karo_text::py_text::strip;
 
@@ -40,7 +40,7 @@ fn with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<Str
         .map_err(faults)
 }
 
-// The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper, or a bug of the status line, while
+// The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper, or puts it next by its label, while
 // designated work stands, it is in (`make designate`), said.
 fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
     let key = karo_text::names::key_of(&d.file_name().unwrap_or_default().to_string_lossy());
@@ -50,7 +50,7 @@ fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
         .and_then(|l| l.split_once(task))
         .map_or(mark, |(_, t)| t.trim_start());
     let common = karo_text::layout::common_dir(root)
-        .filter(|_| ranks_blocking(words) || status_line::bug(words));
+        .filter(|c| ranks_blocking(words) || labels::read(root, c).0.next(words).is_some());
     let said = common.map_or(Ok(String::new()), |c| {
         marked(&c, root, (&format!("{key} {task}"), words), &[])
     });
