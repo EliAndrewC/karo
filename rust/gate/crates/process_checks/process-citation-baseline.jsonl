@@ -143,7 +143,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/slot/mark.rs","name":"ROTATE_BYTES","kind":"rust","init":"4 << 20"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"BAR","kind":"rust","init":"0.1"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"RUNS","kind":"rust","init":"3"}
-{"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"CALIBRATE","kind":"rust","init":"15"}
 {"file":"rust/gate/crates/rustc/src/rustc/under_load/warden.rs","name":"NAMED","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/task/src/builder_brief/repair_lines.rs","name":"REDS","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/task/src/builder_brief/tools.rs","name":"MOST","kind":"rust","init":"2"}

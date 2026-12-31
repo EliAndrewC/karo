@@ -167,14 +167,23 @@ fn one_step(raw: &[&str], above: &[usize]) -> bool {
 
 // Each function of `text` with a body, in the file's order, those under an allowance left out.
 pub(super) fn functions(text: &str) -> Vec<Fun> {
+    let code: String = blanked(text).split_whitespace().collect();
+    if allows(&code, "#![") {
+        return Vec::new();
+    }
+    let all = every(text).into_iter();
+    all.filter(|(_, allowed)| !allowed)
+        .map(|(f, _)| f)
+        .collect()
+}
+
+// Each function of `text` with a body, in the file's order, and whether its own attributes allow the lint.
+pub(super) fn every(text: &str) -> Vec<(Fun, bool)> {
     let raw: Vec<char> = text.chars().collect();
     let code_text = blanked(text);
     let code: Vec<char> = code_text.chars().collect();
     let (raw_lines, lines): (Vec<&str>, Vec<&str>) =
         (text.lines().collect(), code_text.lines().collect());
-    if allows(&code_text.split_whitespace().collect::<String>(), "#![") {
-        return Vec::new();
-    }
     let line_of = |i: usize| code[..i].iter().filter(|c| **c == '\n').count();
     let mut out = Vec::new();
     for at in 0..code.len().saturating_sub(1) {
@@ -190,16 +199,15 @@ pub(super) fn functions(text: &str) -> Vec<Fun> {
         };
         let span = (line_of(at), line_of(close));
         let above = above(&raw_lines, &lines, span.0);
-        if !allowed(&lines, &above) {
-            let body: String = raw[open + 1..close].iter().collect();
-            out.push(Fun {
-                name,
-                span,
-                lines: counted(&body),
-                body,
-                one_step: one_step(&raw_lines, &above),
-            });
-        }
+        let body: String = raw[open + 1..close].iter().collect();
+        let f = Fun {
+            name,
+            span,
+            lines: counted(&body),
+            body,
+            one_step: one_step(&raw_lines, &above),
+        };
+        out.push((f, allowed(&lines, &above)));
     }
     out
 }

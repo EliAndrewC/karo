@@ -1,0 +1,43 @@
+run 1 load 58.39 took 240.0
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.258 s (load 56.5) - rewrite
+run 2 load 84.06 took 65.1
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: slow_work 0.133 s (load 10.0), fast_programs_13 0.013 s (load 3.6), fast_programs_12 0.012 s (load 3.6) - rewrite
+run 3 load 77.91 took 54.0
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.289 s (load 5.3) - rewrite
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: fast_programs_12 0.014 s (load 4.0), fast_programs_5 0.011 s (load 3.7), fast_work_8 0.010 s (load 4.6) - rewrite
+run 4 load 59.90 took 49.3
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: slow_work 0.145 s (load 13.6), fast_programs_11 0.017 s (load 4.5), fast_programs_8 0.013 s (load 5.4) - rewrite
+run 5 load 58.71 took 25.3
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.510 s (load 2.9) - rewrite
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: fast_programs_13 0.016 s (load 3.7), fast_programs_9 0.012 s (load 4.0) - rewrite
+run 6 load 55.84 took 26.4
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.312 s (load 4.3) - rewrite
+run 7 load 52.19 took 31.4
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: slow_work 0.516 s (load 3.3), fast_programs_7 0.015 s (load 4.5), fast_work_11 0.015 s (load 4.0) - rewrite
+run 8 load 52.39 took 21.3
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.609 s (load 1.9) - rewrite
+run 9 load 47.81 took 20.6
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: slow_work 0.126 s (load 15.8) - rewrite
+run 10 load 46.72 took 17.9
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.545 s (load 2.3) - rewrite
+run 11 load 43.03 took 18.2
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.352 s (load 3.5) - rewrite
+run 12 load 39.13 took 20.1
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.430 s (load 3.5) - rewrite
+run 13 load 36.09 took 37.0
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.738 s (load 1.8) - rewrite
+run 14 load 32.44 took 51.3
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.279 s (load 5.7) - rewrite
+rust-checks: SLOW TESTS of rust/gate/crates/author, on a machine too busy to be sure: fast_programs_9 0.010 s (load 3.6) - rewrite
+run 15 load 31.13 took 12.2
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.558 s (load 1.4) - rewrite
+run 16 load 29.07 took 15.2
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.430 s (load 3.4) - rewrite
+run 17 load 28.45 took 12.2
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.631 s (load 1.8) - rewrite
+run 18 load 28.91 took 9.8
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.495 s (load 1.6) - rewrite
+run 19 load 26.75 took 8.1
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, 100 ms or more: slow_work 0.486 s (load 1.1) - rewrite
+run 20 load 24.09 took 9.7
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED: slow_work 0.513 s (load 1.6) - rewrite

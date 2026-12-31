@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::*;
-use crate::rustc::times::{test_times, BAR, CALIBRATE, END_TO_END};
+use crate::rustc::times::{test_times, BAR, END_TO_END};
 
 // A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
 fn one_binary(c: &fakes::Call) -> Ran {
@@ -25,9 +25,14 @@ fn binary(c: &fakes::Call) -> Ran {
             "m::fast: test\nm::whole_run: test\nm::broken: test\nbench_it: benchmark\n",
         );
     }
-    let (test, tmp, krate) = (&c.words[1], c.var("TMPDIR"), c.var("CARGO_PKG_NAME"));
+    let (test, tmp, krate) = (&c.words[3], c.var("TMPDIR"), c.var("CARGO_PKG_NAME"));
     fakes::noted(c.beside, "runs", &format!("run {test} {tmp} {krate}"));
-    fakes::says(i32::from(test == "m::broken"), "")
+    // the first run of all gives no time
+    let took = if test == "m::fast" { "0.250" } else { "0.150" };
+    let line = format!("test {test} ... ok <{took}s>\n");
+    let first = runs_of(c.beside).len() == 1;
+    let said = if first { "" } else { &line };
+    fakes::says(i32::from(test == "m::broken"), said)
 }
 
 fn timed_world() -> (TempDir, Held<World>) {
@@ -44,7 +49,11 @@ fn timed_world() -> (TempDir, Held<World>) {
 }
 
 fn runs(world: &World) -> Vec<String> {
-    std::fs::read_to_string(world.target.join("runs"))
+    runs_of(&world.target)
+}
+
+fn runs_of(beside: &Path) -> Vec<String> {
+    std::fs::read_to_string(beside.join("runs"))
         .unwrap_or_default()
         .lines()
         .map(str::to_owned)
@@ -129,25 +138,26 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
     assert_eq!(named.code, 1);
 }
 
-// On the tmpfs, each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a test well under
-// the bar stays under it. The wrap is a stand-in that takes a millisecond, longer than the tests, so each time taken off would go below;
-// the real one is run in `tmpfs.rs`.
+// Catches a time told with the machine's load still in it, a run other than the least calm one told, and a run that gave no time taken for the least.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
 #[test]
-fn on_the_tmpfs_the_wrap_s_own_cost_is_said_and_taken_off_each_time() {
+fn the_time_told_is_the_least_calm_one_with_its_load() {
     let (_root, world) = timed_world();
-    let tmpfs = crate::rustc::tmpfs::Tmpfs::probed_by("unshare");
-    tmpfs.probed.set(None).unwrap();
-    fakes::give(Path::new("true"), |_| {
-        std::thread::sleep(std::time::Duration::from_millis(1));
-        fakes::says(0, "")
+    let loops = std::sync::atomic::AtomicUsize::new(0);
+    // the third loop is the busiest, and stands on both sides of a run
+    let beat = move |_: usize| {
+        let i = loops.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Some(met(if i == 2 { 2.5 } else { 1.0 }))
+    };
+    let world = world.map(|w| World {
+        beat: Box::new(beat),
+        ..w
     });
-    let world = world.map(|w| World { tmpfs, ..w });
-    let done = test_times(&world, &["rust/a".to_owned()], 1000.0, 1);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(runs(&world).len(), 3);
+    let done = test_times(&world, &["rust/a".to_owned()], 0.125, 3);
     let out = &done.stdout;
-    let said = out.lines().find(|l| l.contains("the wrap's own"));
-    let line = format!("s (a wrapped `true`, best of {CALIBRATE}) taken off");
-    assert!(said.unwrap_or_default().ends_with(&line), "{out}");
-    assert!(!out.contains(" -0.") && !out.contains("OVER"), "{out}");
+    let (under, over) = (
+        "       0.100 s  m::fast (load 2.5)\n",
+        "  OVER 0.150 s  m::whole_run (load 1.0)  (declared",
+    );
+    assert!(out.contains(under) && out.contains(over), "{out}");
 }

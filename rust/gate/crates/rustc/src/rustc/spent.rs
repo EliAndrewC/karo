@@ -24,7 +24,10 @@ thread_local! {
 
 extern "C" {
     fn waitid(which: i32, id: u32, info: *mut u8, options: i32) -> i32;
+    fn clock_gettime(clock: i32, at: *mut i64) -> i32;
 }
+// PROCESS: NONE - the kernel's number of the clock of one thread's processor time
+const THREAD_CLOCK: i32 = 3;
 // PROCESS: NONE - the kernel's own numbers: one process, its exit, and it left unreaped
 const P_PID: i32 = 1;
 // PROCESS: NONE
@@ -49,7 +52,20 @@ pub(super) fn ended(pid: u32) {
         && std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted
     {}
     let used = of(&Path::new("/proc").join(pid.to_string()).join("stat"));
-    ENDED.with_borrow_mut(|all| all.extend(used.map(|s| (SystemTime::now(), s))));
+    used.map(noted);
+}
+
+// Notes `used` processor seconds of a program that ended now on this thread.
+pub(super) fn noted(used: f64) {
+    ENDED.with_borrow_mut(|all| all.push((SystemTime::now(), used)));
+}
+
+// The processor seconds that this thread has used itself, to far less than a tick.
+pub(super) fn thread() -> f64 {
+    let mut at = [0i64; 2];
+    // SAFETY: clock_gettime(2) writes the seconds and nanoseconds, two words of 64 bits, which `at` holds
+    unsafe { clock_gettime(THREAD_CLOCK, at.as_mut_ptr()) };
+    at[0] as f64 + at[1] as f64 / 1e9
 }
 
 // The processor seconds of the programs that ended on this thread since `began`; none where none did, which is not 0.

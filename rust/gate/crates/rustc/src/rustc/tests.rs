@@ -11,6 +11,7 @@ use super::{
     parse, relative, run, tail, undeclared, verdict_key, Reads, World,
 };
 use crate::checks::scratch;
+use crate::rustc::lone::Load;
 use crate::rustc::run::Ran;
 use karo_os::tempdir::{Held, TempDir};
 
@@ -57,6 +58,7 @@ mod lint_joined;
 mod lint_rewrite;
 mod lint_undo;
 mod lint_wide;
+mod lone;
 mod named;
 mod new_slow;
 mod nice;
@@ -95,6 +97,11 @@ mod tmpfs;
 mod twice;
 mod under_load;
 mod untested;
+
+// A load that draws a time out `ratio` times and leaves the processor as fast as ever.
+fn met(ratio: f64) -> Load {
+    Load { ratio, slower: 1.0 }
+}
 
 // `dirname` and `basename` as the shell's own functions: as programs, each start costs about a millisecond, several in a fake call
 // and a dozen fake calls in a test.
@@ -144,6 +151,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         unsaid: std::time::Duration::from_secs(3600),
         began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
+        beat: Box::new(|_| Some(met(1.0))),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
         critical: super::slot::Slots::off(),
@@ -678,6 +686,7 @@ fn the_real_cargo_tests_a_real_crate() {
         unsaid: std::time::Duration::from_secs(3600),
         began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
+        beat: Box::new(|_| Some(met(1.0))),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
         critical: super::slot::Slots::off(),

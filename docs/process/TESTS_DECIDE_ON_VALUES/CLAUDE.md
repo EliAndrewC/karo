@@ -13,9 +13,10 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
   (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
-- `slow_new_test_named`: a builder's own green test run names each test that their change adds and that takes 10 ms or more, by its bar: its time in that
-  run, then the least of up to three alone. From 500 ms the run is red, `make rust-test` as `make builder-checks`, and no green of the crate is kept. Neither: a test of an `e2e` module, and one with a row in the lists
-  that gives its reason.
+- `slow_new_test_named`: a builder's own green test run names each test that their change adds or alters, by its own lines, and that is past 10 or 100 ms. One slow in
+  that run is timed again alone, at most three times, each between two runs of a fixed loop that shows the load, which is divided out, but never below the test's own processor time; it is past a bar where every run was. A
+  NEW test past 500 ms so turns the run red, `make rust-test` as `make builder-checks`, and no green of the crate is kept. Past three times the calm load a test must
+  be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure. Not named: a test only moved, and one with a row in the lists that gives its reason.
 - `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case
   and not a sweep, two directions and not four, one axis of a table and not the product.
 - `property_still_proved`: the smaller form drops size and repetition, never what the test asserts.

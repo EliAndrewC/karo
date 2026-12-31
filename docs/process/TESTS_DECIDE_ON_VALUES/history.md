@@ -116,3 +116,19 @@
 - **Rejected**: calling the listed 122 done: 67 are not rewritten and 12 were read by processor time alone; S3350 takes both.
 - **Measurements**: `measurements/2026-12-31/s3322-slow-tests/results.md` - what became of each test; no saving is measured.
 - **Reopens**: over 8 of the 26 at 100 ms or more, each the least of three alone at a quiet hour, or a fault that one of them would have caught in its old form.
+
+## A slow test is timed with the machine's load taken out (2026-12-31, F536.T01, 536 T01, `slow_new_test_named`, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S1638, not enough because a case was left: its times were read beside other work, a first one of 1 s was taken as it
+  stood, a test of an `e2e` module was passed over, and a moved or altered test was told by its name alone. Before it 491 T24 set the bars in writing, and nothing enforced the rule. **The
+  cause**: whoever writes a test is shown the time of the test and the machine together. A ratio from a fixed loop, or from the machine's load average.
+- **Taken**: the loop, timed just before and just after each run alone; the larger of the two over its least time divides the test's. The least is learned, by
+  processor and build: at a load of 28 the least of 50 loops was 21.8 ms where the machine can do 14.1, so a few loops cannot tell it.
+- **Taken**: the run's own processor seconds, at the speed the loops met, as a floor under the calm time. Without it the check erred too far: a new test of 0.8 s at a load of 47 to 98 read a quarter
+  of the truth and was refused in none of 22 runs, where the check before it refused it; with it, in 14 of 21 at 42 to 64. Turned down in its place: the mean of the two loops and the median of the runs, which only move the error.
+- **Taken**: a test is the change's by its own lines. One moved, between crates too, is nobody's; a copy whose first stands is new; one altered is named and not refused until 536 T04 has a list to hold it to.
+- **Taken**: `make test-times` uses the same timer, so its own cost of a run's namespaces, once measured and taken off, is out of it.
+- **Rejected**: the load average: it says nothing of the moment at which the test ran.
+- **Rejected**: a least time written in the code: it holds for one machine and one compiler.
+- **Measurements**: `measurements/2026-12-31/f536-t01-calm-time/results.md`.
+- **Reopens**: over a quarter of the tests told of at 100 ms let by because the machine was too busy; or two sound tests refused in a week; or, of the tests that calm-count.py lists as brought under the refusal by the load taken out, ten taken evenly (all where fewer), two or more that take 500 ms or more by make test-times at a load it tells as 3 or less: the refusal then fires too seldom, which the quarter cannot show.

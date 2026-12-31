@@ -110,7 +110,7 @@ fn module_of(file: &Path, src: &Path) -> String {
 // declaration names (`warm.rs`'s `#[path = "warm_tests.rs"] mod tests;` is `warm::tests`, as libtest names it), never its own file
 // name's; and so is each file under it, or under an inline module a `#[path]` stands on. Those files may be another crate's, whose tests
 // this one then runs too (`lane_batch`'s `whole_run`): they come last, under this crate's names. A file loaded twice comes twice.
-pub(super) fn modules_in(src: &Path) -> Vec<(PathBuf, String)> {
+pub(in super::super) fn modules_in(src: &Path) -> Vec<(PathBuf, String)> {
     let mut files = Vec::new();
     super::super::rust_sources(src, &mut files);
     files.sort();

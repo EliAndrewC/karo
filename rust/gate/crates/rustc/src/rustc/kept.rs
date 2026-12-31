@@ -26,7 +26,7 @@ pub(super) mod part;
 pub(super) mod program;
 mod reach;
 pub(super) mod reached;
-mod readers;
+pub(super) mod readers;
 mod run_key;
 mod said;
 pub(super) mod same_code;

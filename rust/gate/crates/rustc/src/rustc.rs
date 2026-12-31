@@ -44,6 +44,7 @@ mod left;
 mod light;
 mod lint;
 mod listed;
+mod lone;
 mod manifests;
 mod named;
 mod new_slow;
@@ -119,6 +120,8 @@ pub struct World {
     began: std::time::SystemTime,
     // Says a line at once on the run's own output, and not at its end (`again.rs`).
     at_once: Box<dyn Fn(&str) + Send + Sync>,
+    // How busy the machine is this moment, by a loop timed now (`lone.rs`).
+    beat: lone::Beat,
     // The machine's build slots, one held around each cargo call that compiles (`slot.rs`).
     slots: slot::Slots,
     // The small lane beside them, for a test build of one crate alone (`slot.rs`, `kept/alone.rs`).
@@ -363,7 +366,12 @@ fn stepped(
             step,
             &[manifest],
             (began, done.code),
-            (caught.as_deref(), failed.as_deref(), starts, &[]),
+            (
+                caught.as_deref(),
+                failed.as_deref(),
+                starts,
+                &new_slow::Slow::default(),
+            ),
         );
     }
     done
@@ -769,6 +777,7 @@ fn world_in(tree: PathBuf, make: String) -> World {
         make,
         began,
         at_once: Box::new(again::to_stdout),
+        beat: lone::beat(&root),
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
@@ -815,7 +824,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
             if git && !named.is_empty() {
                 return git_starts::rows(world, &named);
             }
-            let timed = times::test_times(world, &named, times::BAR, times::RUNS);
+            let timed = times::test_times(world, &named, times::BAR, lone::RUNS);
             return time_kind::headed(args, false, timed);
         }
     }

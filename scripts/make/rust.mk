@@ -76,9 +76,9 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 	@if [ -z "$(CRATE)" ]; then printf 'make rust-compiles: CRATE="<crate dir> ..." is required - e.g. make rust-compiles CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/rust-compiles.sh" $(CRATE)
 
-# FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, timed around the process - which
+# FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, the load of the machine taken out - which
 # T160, T164, T167 and T168 each ran by hand. It reports and never refuses: time is never a gate (the GM's performance rule).
-test-times:      ## [project] each test of a crate timed alone by T99's method (best of three, a fresh TMPDIR, around the process), those over FR-008's tenth of a second listed, a declared end-to-end test marked; reports, never refuses (449 T169); GIT=1 prints instead, of the crates named, each module with more than 5 tests that start the real git, as rows of git_starts_standing.txt   CRATE=<dir> [GIT=1]
+test-times:      ## [project] each test of a crate timed alone by T99's method (best of three, a fresh TMPDIR, the load of the machine taken out by a loop timed beside each run), those over FR-008's tenth of a second listed, a declared end-to-end test marked; reports, never refuses (449 T169); GIT=1 prints instead, of the crates named, each module with more than 5 tests that start the real git, as rows of git_starts_standing.txt   CRATE=<dir> [GIT=1]
 	@if [ -z "$(CRATE)" ]; then printf 'make test-times: CRATE=<crate dir> is required - e.g. make test-times CRATE=rust/building_maps\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust test-times $(if $(GIT),--git) $(foreach c,$(CRATE),--crate "$(c)")
 

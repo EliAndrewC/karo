@@ -57,6 +57,7 @@ use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps}
 use karo_gate_rustc_base::line::Line;
 use serde_json::{json, Value};
 
+use super::new_slow::Slow;
 use super::{shown, slot, spent, Ran, World};
 
 // The span under which a run's own reading or lock wait ([`stretch`]) writes no line: each check of a run reads, most in well under it.
@@ -239,7 +240,7 @@ pub(super) fn wrote<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None, None, &[]),
+        (None, None, None, &Slow::default()),
         &Compiled::default(),
     );
 }
@@ -295,7 +296,7 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None, None, &[]),
+        (None, None, None, &Slow::default()),
         compiled,
     );
 }
@@ -318,14 +319,9 @@ pub(super) fn wrote_lint(
     wrote_with(world, "lint", (began, code), fields);
 }
 
-// What a test run's line says of it: the record, the kept output and the starts of git that `wrote_alive` names, and its new tests of 100 ms or
-// more (`new_slow.rs`).
-type Tested<'a> = (
-    Option<&'a Path>,
-    Option<&'a Path>,
-    Option<usize>,
-    &'a [String],
-);
+// What a test run's line says of it: the record, the kept output and the starts of git that `wrote_alive` names, and its slow new and
+// changed tests (`new_slow.rs`).
+type Tested<'a> = (Option<&'a Path>, Option<&'a Path>, Option<usize>, &'a Slow);
 
 // `wrote`, naming the record of a test run caught past its bound (`alive`, `alive.rs`) and the kept output of a red one (`failed`,
 // `failed.rs`) where there is one, and how many real `git` its tests started where they were counted (`git_starts.rs`).
@@ -431,8 +427,11 @@ fn write<P: AsRef<Path>>(
     if let Some(git) = git {
         row.insert("git_starts".into(), json!(git));
     }
-    if !slow.is_empty() {
-        row.insert("slow_new".into(), json!(slow));
+    if !slow.high.is_empty() {
+        row.insert("slow_new".into(), json!(slow.high));
+    }
+    if !slow.spared.is_empty() {
+        row.insert("slow_spared".into(), json!(slow.spared));
     }
     compiled.write(&mut row);
     if let Some(cpu) = spent::since(began) {

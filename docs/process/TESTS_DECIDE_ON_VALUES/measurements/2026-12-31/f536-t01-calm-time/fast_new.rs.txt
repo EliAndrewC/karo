@@ -1,0 +1,240 @@
+// The new tests that loaded.sh tries the check on: 40 that take at most half of 10 ms on a calm machine, 14 of them of the processor alone, 13
+// that write and read files and 13 that start programs, and one slow one of the processor's, which is to be refused in every run.
+use std::hint::black_box;
+
+fn work(turns: u32) {
+    let mut x = 1u64;
+    for i in 0..turns {
+        x = black_box(x.wrapping_mul(6_364_136_223_846_793_005)).wrapping_add(u64::from(i));
+    }
+    black_box(x);
+}
+
+fn files(n: usize) {
+    let dir = std::env::temp_dir().join(format!("fast-new-{n}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in 0..n {
+        let at = dir.join(i.to_string());
+        std::fs::write(&at, vec![b'x'; 4096]).unwrap();
+        assert_eq!(std::fs::read(&at).unwrap().len(), 4096);
+        std::fs::rename(&at, dir.join(format!("{i}.done"))).unwrap();
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+fn programs(n: usize) {
+    for _ in 0..n {
+        assert!(std::process::Command::new("true").status().unwrap().success());
+    }
+}
+
+#[test]
+fn fast_work_1() {
+    work(22000);
+}
+
+#[test]
+fn fast_work_2() {
+    work(44000);
+}
+
+#[test]
+fn fast_work_3() {
+    work(66000);
+}
+
+#[test]
+fn fast_work_4() {
+    work(88000);
+}
+
+#[test]
+fn fast_work_5() {
+    work(110000);
+}
+
+#[test]
+fn fast_work_6() {
+    work(132000);
+}
+
+#[test]
+fn fast_work_7() {
+    work(154000);
+}
+
+#[test]
+fn fast_work_8() {
+    work(176000);
+}
+
+#[test]
+fn fast_work_9() {
+    work(198000);
+}
+
+#[test]
+fn fast_work_10() {
+    work(220000);
+}
+
+#[test]
+fn fast_work_11() {
+    work(242000);
+}
+
+#[test]
+fn fast_work_12() {
+    work(264000);
+}
+
+#[test]
+fn fast_work_13() {
+    work(286000);
+}
+
+#[test]
+fn fast_work_14() {
+    work(308000);
+}
+
+#[test]
+fn fast_files_1() {
+    files(5);
+}
+
+#[test]
+fn fast_files_2() {
+    files(10);
+}
+
+#[test]
+fn fast_files_3() {
+    files(15);
+}
+
+#[test]
+fn fast_files_4() {
+    files(20);
+}
+
+#[test]
+fn fast_files_5() {
+    files(25);
+}
+
+#[test]
+fn fast_files_6() {
+    files(30);
+}
+
+#[test]
+fn fast_files_7() {
+    files(35);
+}
+
+#[test]
+fn fast_files_8() {
+    files(40);
+}
+
+#[test]
+fn fast_files_9() {
+    files(45);
+}
+
+#[test]
+fn fast_files_10() {
+    files(50);
+}
+
+#[test]
+fn fast_files_11() {
+    files(55);
+}
+
+#[test]
+fn fast_files_12() {
+    files(60);
+}
+
+#[test]
+fn fast_files_13() {
+    files(65);
+}
+
+#[test]
+fn fast_programs_1() {
+    programs(1);
+}
+
+#[test]
+fn fast_programs_2() {
+    programs(1);
+}
+
+#[test]
+fn fast_programs_3() {
+    programs(1);
+}
+
+#[test]
+fn fast_programs_4() {
+    programs(1);
+}
+
+#[test]
+fn fast_programs_5() {
+    programs(2);
+}
+
+#[test]
+fn fast_programs_6() {
+    programs(2);
+}
+
+#[test]
+fn fast_programs_7() {
+    programs(2);
+}
+
+#[test]
+fn fast_programs_8() {
+    programs(2);
+}
+
+#[test]
+fn fast_programs_9() {
+    programs(3);
+}
+
+#[test]
+fn fast_programs_10() {
+    programs(3);
+}
+
+#[test]
+fn fast_programs_11() {
+    programs(3);
+}
+
+#[test]
+fn fast_programs_12() {
+    programs(3);
+}
+
+#[test]
+fn fast_programs_13() {
+    programs(4);
+}
+
+#[test]
+fn slow_work() {
+    work(55_000_000);
+}
+
+// About 0.25 s, half of what is refused: it is to be named and never refused.
+#[test]
+fn half_work() {
+    work(17_000_000);
+}

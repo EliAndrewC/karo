@@ -7,7 +7,7 @@ use super::phases::phases;
 use super::{kept_crates, own, scratch, world_with};
 use crate::rustc::phase::{wrote_compiled, Compiled};
 use crate::rustc::run::run;
-use crate::rustc::spent::{of, since};
+use crate::rustc::spent::{of, since, thread};
 
 // A shell whose own child works until it has used some hundredths of a second, and one that only waits.
 const WORKS: &str = "sh -c 'i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done'; exit 3";
@@ -27,6 +27,18 @@ fn the_four_times_are_summed_whatever_the_name() {
     assert_eq!(of(&at), Some(5.0));
     std::fs::write(&at, "7 (a) S 1 2 3\n").unwrap();
     assert_eq!((of(&at), of(&dir.join("none"))), (None, None));
+}
+
+// Catches a thread's clock that stands still, or that counts a wait.
+#[test]
+fn a_thread_s_own_processor_time_goes_on_only_as_it_works() {
+    let began = thread();
+    let mut now = began;
+    while now <= began {
+        now = thread();
+    }
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    assert!(thread() - now < 0.005);
 }
 
 // Catches a program's children left out, a wait counted as work, an exit code lost to the reading, a step given what a neighbor on

@@ -20,6 +20,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex, PoisonError};
+use std::time::Duration;
 
 use super::cover::{next, package_name, side_by_side};
 use super::kept::Verdict;
@@ -215,26 +216,17 @@ fn run_built(world: &World, job: &Job) -> Ran {
 }
 
 // After a green run of a crate's test program, whose per-test lines are `tests`: the rest of the modules counted whole where only the tests a
-// builder's change reaches ran (`git_starts.rs`), then its new tests that are slow, named (`new_slow.rs`). `program` runs it again with the
-// words it is given, `slow` takes what the crate's line and its end need, and the file `git` keeps no start of the tests that are timed again.
+// builder's change reaches ran (`git_starts.rs`). `program` runs it again with the words it is given.
 fn after_green(
     world: &World,
     manifest: &Path,
     (git, tests): (&Path, &[String]),
     program: &dyn Fn(&[String]) -> Ran,
-    slow: &mut new_slow::Slow,
-) -> String {
+) {
     if !world.only_of(manifest).is_empty() && world.each.contains_key(manifest) {
         let of = super::shown(world, manifest);
         git_starts::others((&world.root, &of), git, tests, program);
     }
-    let alone = |words: &[String]| {
-        let told = std::fs::read(git).unwrap_or_default();
-        let ran = program(words);
-        let _ = std::fs::write(git, told);
-        ran
-    };
-    new_slow::named(world, manifest, tests, &alone, slow)
 }
 
 // [`run_built`], and the real `git` its tests started, a line each (`git_starts.rs`).
@@ -266,12 +258,14 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
         if world.only_of(manifest).is_empty() {
             words.extend(readers.iter().cloned());
         }
+        let of = |exe: &str, tmp: &Path, words: &[String], bound: &alive::Bound| {
+            let mut env = env.clone();
+            tests_tmp(&mut env, tmp);
+            run_seen(Some(dir), exe, words, &env, Some(bound))
+        };
+        let mut green = Vec::new();
         for exe in exes {
-            let program = |tmp: &Path, words: &[String]| {
-                let mut env = env.clone();
-                tests_tmp(&mut env, tmp);
-                run_seen(Some(dir), exe, words, &env, Some(&bound))
-            };
+            let program = |tmp: &Path, words: &[String]| of(exe, tmp, words, &bound);
             // what a program of promotion's leaves is its own failure's or its own red, told apart from the next program's
             let mut got = None;
             let mut ran = if again {
@@ -305,13 +299,8 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
             caught = caught.take().or(got);
             if ran.code == 0 {
                 let ask = |words: &[String]| program(tmp, words).0;
-                all.stderr.push_str(&after_green(
-                    world,
-                    manifest,
-                    (&git, &tests),
-                    &ask,
-                    &mut slow,
-                ));
+                after_green(world, manifest, (&git, &tests), &ask);
+                green.push((exe, tests));
             }
             all.stdout.push_str(&ran.stdout);
             if ran.code != 0 {
@@ -320,6 +309,18 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
                     return all;
                 }
             }
+        }
+        // the slow tests are timed alone once every program has passed (`new_slow.rs`); the file `git` keeps no start of theirs
+        for (exe, tests) in green.iter().filter(|_| all.code == 0) {
+            let alone = |words: &[String], most: Option<Duration>| {
+                let told = std::fs::read(&git).unwrap_or_default();
+                let most = most.unwrap_or(alive::CEILING);
+                let ran = of(exe, tmp, words, &alive::Bound::end(most)).0;
+                let _ = std::fs::write(&git, told);
+                ran
+            };
+            let said = new_slow::named(world, manifest, tests, &alone, &mut slow);
+            all.stderr.push_str(&said);
         }
         all
     });
@@ -336,7 +337,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
         if old { "test-standing" } else { "test" },
         &[manifest],
         (began, ran.code),
-        (caught.as_deref(), failed.as_deref(), Some(git), &slow.high),
+        (caught.as_deref(), failed.as_deref(), Some(git), &slow),
     );
     (ran, starts)
 }

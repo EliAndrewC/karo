@@ -37,7 +37,7 @@ const KNOB: &str = "KARO_RUST_ALIVE_MS";
 // How long a test program runs before it is killed and read red: a GUESS knob. The slowest honest run of a crate's tests took about 12.6
 // minutes, all its binaries together, so 15 is about 1.2 times the slowest honest crate, and one program's run is shorter still.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.overlong_run_killed`
-const CEILING: Duration = Duration::from_secs(15 * 60);
+pub(super) const CEILING: Duration = Duration::from_secs(15 * 60);
 
 // The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
 const CEILING_KNOB: &str = "KARO_RUST_CEILING_MS";
@@ -71,6 +71,8 @@ pub(super) struct Bound {
     ceiling: Duration,
     dir: PathBuf,
     name: String,
+    // nothing is written of a run past it: it is only ended
+    silent: bool,
     #[cfg(test)]
     gate: Option<PathBuf>,
 }
@@ -92,8 +94,22 @@ impl Bound {
             ceiling: ms(CEILING_KNOB, CEILING),
             dir,
             name,
+            silent: false,
             #[cfg(test)]
             gate: world.root.opt(GATE_KNOB).map(PathBuf::from),
+        }
+    }
+
+    // The end of a run of one test alone, `most` after its start (`lone.rs`): its length is all that is asked of it, so no record is made.
+    pub(super) fn end(most: Duration) -> Bound {
+        Bound {
+            after: most,
+            ceiling: most,
+            dir: PathBuf::new(),
+            name: String::new(),
+            silent: true,
+            #[cfg(test)]
+            gate: None,
         }
     }
 
@@ -106,6 +122,7 @@ impl Bound {
         };
         let (stop, stopped) = mpsc::channel::<()>();
         let (after, ceiling) = (self.after.min(self.ceiling), self.ceiling);
+        let silent = self.silent;
         let (dir, name, program) = (self.dir.clone(), self.name.clone(), program.to_owned());
         #[cfg(test)]
         let gate = self.gate.clone();
@@ -118,6 +135,13 @@ impl Bound {
             #[cfg(test)]
             if !opened(gate.as_deref(), &stopped) {
                 return Caught::default();
+            }
+            if silent {
+                end(&tree(Path::new("/proc"), pid));
+                return Caught {
+                    ceiling: Some(ENDED.to_owned()),
+                    ..Caught::default()
+                };
             }
             let head = format!("{program} past {} ms", after.as_millis());
             let record = write(&dir, &name, pid, &head);
@@ -262,6 +286,16 @@ impl Watch {
     }
 }
 
+// What a run ended at a silent bound says on the end of its stderr.
+pub(super) const ENDED: &str = "rust-checks: ended at the longest that a test alone is let run\n";
+
+// Ends the processes `pids`: a run's own program and those under it this instant; `karo_os::signal` never sends to pid 0 or 1.
+fn end(pids: &[u32]) {
+    for pid in pids {
+        karo_os::signal::send(karo_os::signal::Target::Process(*pid), SIGKILL);
+    }
+}
+
 // The run of `root` killed at its `ceiling`, every process under it read from `proc` first: the red line naming the tests and test
 // threads still running, the processes and the `record`.
 fn killed(
@@ -274,10 +308,7 @@ fn killed(
     let (threads, procs) = running(proc, &pids);
     // the tests by their full names, read before the kill ends the programs that list them
     let tests = unended::unended(proc, &pids, program, said);
-    for pid in &pids {
-        // the run's own program, or one under it this instant; `karo_os::signal` never sends to pid 0 or 1
-        karo_os::signal::send(karo_os::signal::Target::Process(*pid), SIGKILL);
-    }
+    end(&pids);
     let none = || "none named".to_owned();
     format!(
         "rust-checks: the test run ran past its ceiling of {} s ({CEILING_KNOB}) and was killed with its {} process(es); still \
