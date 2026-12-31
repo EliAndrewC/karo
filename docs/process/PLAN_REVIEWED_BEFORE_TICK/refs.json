@@ -4620,6 +4620,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },

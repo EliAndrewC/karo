@@ -59,6 +59,7 @@
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
@@ -160,6 +161,10 @@
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
     },
     {

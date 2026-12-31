@@ -336,10 +336,6 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
-    },
-    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },

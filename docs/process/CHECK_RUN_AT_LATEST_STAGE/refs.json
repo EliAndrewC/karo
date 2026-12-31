@@ -151,6 +151,7 @@
     "docs/process/audits/declined-repository-questions-at-hand-in.md",
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
+    "docs/process/claims-blocks.json",
     "docs/process/for-other-projects.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/builder-steps.json",
@@ -1199,6 +1200,10 @@
     {
       "file": "docs/process/audits/land-tier-checks.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/make_lists.rs",

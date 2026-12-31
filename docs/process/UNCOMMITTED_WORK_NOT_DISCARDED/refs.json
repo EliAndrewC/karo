@@ -239,10 +239,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused"
     },
     {

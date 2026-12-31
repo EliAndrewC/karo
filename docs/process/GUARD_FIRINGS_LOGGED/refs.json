@@ -473,10 +473,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GUARD_FIRINGS_LOGGED.audit_fields"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GUARD_FIRINGS_LOGGED.census_rates"
     },
     {
@@ -489,27 +485,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GUARD_FIRINGS_LOGGED.log_on_host"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GUARD_FIRINGS_LOGGED.one_file_each"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GUARD_FIRINGS_LOGGED.runner_exempt"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "GUARD_FIRINGS_LOGGED.suites_log_apart"
     },
     {
       "file": "docs/process/claims-index.json",

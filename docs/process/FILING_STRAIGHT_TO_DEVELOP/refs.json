@@ -113,6 +113,7 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/history/01.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
     "rust/gate/crates/land_filing/src/fast_track/agent_tier.rs",
@@ -332,6 +333,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/CLAUDE.md",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.records_laid_at_once"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",

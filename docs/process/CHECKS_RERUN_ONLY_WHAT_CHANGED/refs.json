@@ -152,6 +152,7 @@
     "docs/process/audits/declined-test-run-levers.md",
     "docs/process/audits/land-tier-checks.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/coverage-sources/part-1.md",
     "docs/process/coverage-sources/part-2.md",
     "docs/process/coverage.jsonl",
@@ -1113,6 +1114,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
     {
       "file": "docs/process/process-decisions/part-2.md",

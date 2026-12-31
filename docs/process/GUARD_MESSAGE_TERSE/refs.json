@@ -739,10 +739,6 @@
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
-      "file": "docs/process/claims-blocks.json",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },

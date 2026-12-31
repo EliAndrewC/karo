@@ -457,15 +457,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.remeasured"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.unread_said"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

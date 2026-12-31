@@ -390,19 +390,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
     },
     {
       "file": "docs/process/claims-index.json",

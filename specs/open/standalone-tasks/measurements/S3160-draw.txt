@@ -1,0 +1,30 @@
+code changed     rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE
+new              rust/gate/crates/task_brief/src/builder_brief/repair_fit.rs::CAP#BUILDER_BRIEF_FROM_TOOLING
+new              rust/guard/shared/lane/src/pool_hold/on.rs::PRICE#WORK_PRICED_BEFORE_START
+code changed     rust/guard/shared/lane/src/deliberate.rs::REMIND_S#LANE_HOLD_RELEASED
+new              rust/gate/crates/pace/src/pace/mends.rs::LONGEST#GUESS
+new              rust/gate/crates/rustc/src/rustc/phase.rs::wrote_wait#GATE_TIME_ATTRIBUTED
+new              rust/gate/crates/reviews/src/reviews/clone_lock.rs::path#COMMITS_TAKE_TURNS_IN_A_TREE
+new              rust/gate/crates/rustc/src/rustc/kept/reach.rs::(file)#CHECKS_RERUN_ONLY_WHAT_CHANGED
+code changed     scripts/gates/static-run.sh::LABELS=(); CMDS=()#MECHANISM_ARRIVES_WITH_AUDIT
+code changed     rust/gate/crates/checks/src/checks/audit_register/detect.rs::is_guard_module#MECHANISM_ARRIVES_WITH_AUDIT
+new              docs/process/question-lists/speed-ups.md::The question list for a speed-up#TIME_THE_GOAL_COUNT_THE_GATE
+code changed     rust/gate/crates/land_filing/src/file_staged/held/closing.rs::(file)#LANDING_TAKES_FINISHED_WORK
+new              rust/gate/crates/measure/src/measure/bug_origins/read.rs::WIDE#GUESS
+new              docs/process/audits/shared-crate-cuts.md::(file)#CRATE_SPLIT_BY_ITS_USERS@2
+new              rust/gate/crates/land_filing/src/file_staged/md_size.rs::md_sized#MARKDOWN_SIZE_CAPPED
+new              docs/process/worktrees/part-4.md::The three branches and the switch#WORK_COMPARED_WITH_DEVELOP
+new              rust/gate/crates/plan/src/plan/questions/answers.rs::(file)#QUESTIONS_ANSWERED_IN_PROPORTION
+new              docs/process/work-habits.md::The habits of a task at work#REVIEWER_NOTE_NEVER_LOST
+new              rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs::moved#DISK_SWEPT_BY_AGE
+new              rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs::Round.sweep#DISK_SWEPT_BY_AGE
+new              rust/gate/crates/task_tree/src/builder_tree/rehand.rs::taken_up#REPAIR_TREE_AT_ITS_REF
+new              scripts/make/tasks.mk::task-add#TASK_IS_ITS_OWN_FILE@4
+code changed     scripts/hooks/agent-stall-hooks.sh::case "${1:-}" in#AGENT_STALL_REPORTED@2
+code changed     docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD@2
+triage touched   rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs::started#HOOK_EVENTS_LOGGED
+decision changed rust/guard/tree_rules/src/guards/wakeup_hooks.rs::pretool#WAKEUP_ONLY_FOR_LIVE_LOOP@3
+new              rust/gate/crates/lane_watch/src/watchdog/line.rs::PRIORITY_S#COORDINATOR_KEPT_AWAKE
+decision changed rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs::agent_tree#HOOK_EVENTS_LOGGED
+new              docs/process/work-habits.md::The habits of a task at work#TASK_APPROACH_ANSWERED@2
+new              rust/guard/shared/queue/src/builder_queue/task_index.rs::READ#NONE
