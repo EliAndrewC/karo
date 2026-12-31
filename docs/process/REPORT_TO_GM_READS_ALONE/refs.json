@@ -245,6 +245,22 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/promotion-report.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/promotion-report.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3121"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "S3122"
     },
     {
