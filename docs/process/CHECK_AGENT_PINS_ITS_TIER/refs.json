@@ -457,10 +457,6 @@
       "name": "S2647"
     },
     {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S3057"
-    },
-    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
       "name": "S2560"
     },
