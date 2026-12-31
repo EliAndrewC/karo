@@ -226,7 +226,7 @@ fn lines(w: &Whole, answers: &Answers, files: &mut Files) -> String {
             let gap = f64::max(w.builders[n].span.0 - last.span.1, 0.0);
             out.push_str(&handover(n, gap, filled, files));
         }
-        for step in by_turn(all.iter().collect(), |p| p.turns) {
+        for step in by_turn(all.iter().collect(), |p| p.kind.turns(p.turns)) {
             // each ends at a whole second of the task's clock, so that what is shown adds up
             let mut clocked = |secs: f64| {
                 let from = f64::round(at);
@@ -235,7 +235,7 @@ fn lines(w: &Whole, answers: &Answers, files: &mut Files) -> String {
                 (took, least(took))
             };
             let each: Vec<(f64, String)> = step.iter().map(|p| clocked(p.secs)).collect();
-            let turns = began(step.iter().map(|p| (p.turns, p.made)));
+            let turns = began(step.iter().map(|p| (p.kind.turns(p.turns), p.made)));
             if let ([p], [(_, took)]) = (&step[..], &each[..]) {
                 let _ = writeln!(out, "- **{took}, {turns}: {}**", p.words());
                 for line in parts(p, took) {

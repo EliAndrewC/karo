@@ -639,7 +639,10 @@ fn each_step_has_a_turn_a_name_and_the_turns_add_up() {
         "file:///elsewhere/a.html"
     );
     // the first step stands with the next where no turn began in it
-    assert_eq!(by_turn(vec![0, 2, 0, 1], |n| *n), [vec![0, 2, 0], vec![1]]);
+    assert_eq!(
+        by_turn(vec![0, 2, 0, 1], |n| Some(*n)),
+        [vec![0, 2, 0], vec![1]]
+    );
     // every step that a make's own code names
     let gate = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let named = [

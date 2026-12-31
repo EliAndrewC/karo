@@ -31,6 +31,7 @@ use super::super::{log, secs};
 use super::token_spend::of_a_point;
 use super::{common_of, float, millions, percentiles, read, weigh, Known, Task, BACK_S};
 use crate::Reply;
+use brief::Briefs;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
@@ -41,6 +42,7 @@ use story::{Answers, Stretch};
 use told::{began, by_turn, cut_off, headed, tell, tested};
 use words::{pair, put, said, several, Files};
 
+mod brief;
 mod calls;
 mod given;
 mod look;
@@ -89,7 +91,9 @@ pub struct Asked<'a> {
 
 // One of a task's builders, told.
 struct Builder {
+    // from its brief on, `ready` seconds before its first word
     span: (f64, f64),
+    ready: f64,
     agent: Agent,
     told: Vec<Stretch>,
     // What the list of its turns calls a script that it ran ([`script::names`]).
@@ -149,9 +153,14 @@ impl Whole<'_> {
         self.task.sum.by.get(category).copied().unwrap_or(0.0) * 60.0
     }
 
-    // Its builders' own clocks, added up.
+    // Its builders' own clocks, added up, each from its brief on.
     fn clocks(&self) -> f64 {
         self.builders.iter().map(|b| b.span.1 - b.span.0).sum()
+    }
+
+    // Those from each one's first word on, as the usage log has them.
+    fn worked(&self) -> f64 {
+        self.clocks() - self.builders.iter().map(|b| b.ready).sum::<f64>()
     }
 
     // THE time the report tells, ranks and lists it by: its builders' clocks, which its bullets come to, the usage log's where no transcript
@@ -167,8 +176,8 @@ impl Whole<'_> {
     // The seconds its builders worked that the usage log lacks: none where they fit in what it holds, the time between two builders aside.
     fn lost(&self) -> Option<f64> {
         let logged = self.task.sum.minutes * 60.0 - self.minutes(super::super::parts::BETWEEN);
-        let lost = self.clocks() - logged;
-        Some(lost).filter(|l| *l > REST * self.clocks())
+        let lost = self.worked() - logged;
+        Some(lost).filter(|l| *l > REST * self.worked())
     }
 
     // Its turns and those of the agents under its builders, the ones that its steps come to first; the usage log's where no transcript is found.
@@ -307,12 +316,16 @@ fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
 }
 
 // The steps the event logs under `common` hold since `since` of the sessions `sids`, and when each call of
-// theirs began. The other lines, nine in ten, are never parsed.
-fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> (Steps, Logged) {
+// theirs began; and the pool's briefs, whose runs are the runner's session's. The other lines, nine in ten, are never parsed.
+fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> ((Steps, Logged), Briefs) {
     let (mut by, mut calls) = (Steps::new(), Logged::default());
+    let mut runs = Vec::new();
     each(common, since, TAIL, &mut |text| {
         let mut own = String::new();
         for l in text.lines() {
+            if brief::is_run(l) {
+                runs.extend(brief::run(l));
+            }
             let ours = held(l, "\"sid\":").is_some_and(|s| sids.contains(s));
             if ours {
                 own.push_str(l);
@@ -327,7 +340,7 @@ fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> (Steps, Logged)
         }
         calls.take(&own, since);
     });
-    (by, calls)
+    ((by, calls), Briefs::read(common, runs))
 }
 
 // The task that the log names `name` as the report calls it: `S1163` for `standalone S1163`, `F532.T48` for `532 T48`.
@@ -396,11 +409,20 @@ fn key(task: &Task) -> (String, Vec<String>) {
     )
 }
 
+// The name of the pool tree that the builder `agent` worked in.
+fn tree_of(agent: &Agent) -> String {
+    let Head::Builder(marker) = &agent.head else {
+        return String::new();
+    };
+    let name = marker.tree.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}
+
 // `task` whole: its builders found in `index`, told by the steps.
 fn whole<'a>(
     task: &'a Task,
     index: &Index,
-    (steps, calls): &(Steps, Logged),
+    ((steps, calls), briefs): &((Steps, Logged), Briefs),
     (again, helps): (&Again, &names::Helps),
     (root, files): (&Path, &[String]),
 ) -> Whole<'a> {
@@ -414,15 +436,25 @@ fn whole<'a>(
         .filter(|a| !is_builder(a) && !a.turns.is_empty())
         .collect();
     let (mut own, mut builders) = (Vec::new(), Vec::new());
+    // when the last of them began in each tree
+    let mut began: HashMap<String, f64> = HashMap::new();
     // a builder runs the scripts of the one before it too
     let calls: Vec<Call> = at.iter().flat_map(|a| a.calls.clone()).collect();
     let mut scripts = calls::scripts(&calls);
     scripts.saved = script::saved(root, files, &calls);
     for (sent, agent) in all.iter().zip(&at).filter(|(a, _)| is_builder(a)) {
         let mine = steps::of(steps, agent);
+        let (first, end) = story::clock(agent);
+        let tree = tree_of(agent);
+        let last = began.insert(tree.clone(), first);
+        let brief = briefs.of(&tree, first, last.unwrap_or(f64::NEG_INFINITY));
+        let from = brief.map_or(first, |b| b.from);
+        let mut told = brief.map_or(Vec::new(), |b| brief::told(b, first));
+        told.extend(story::stretches(agent, &mine, &others, (&scripts, helps)));
         builders.push(Builder {
-            span: story::clock(agent),
-            told: story::stretches(agent, &mine, &others, (&scripts, helps)),
+            span: (from, end),
+            ready: first - from,
+            told,
             scripts: script::names(&agent.calls, &scripts),
             agent: sent.clone(),
         });
@@ -500,7 +532,12 @@ fn run(
     let (projects, home) = homes;
     let projects = super::super::folders::projects(&common, projects);
     let window = ((lo, hi), lo - BACK_S, secs(now));
-    let account = places::account(&common, &projects, window, &done);
+    let index = Index::new(&projects, lo - BACK_S);
+    let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
+    let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
+    let sids: BTreeSet<String> = found.map(|(p, _)| super::super::read::session(p)).collect();
+    let logs = logged(&common, lo - BACK_S, &sids);
+    let account = places::account(&common, &projects, window, &done, &logs.1);
     // what the report says of the whole time, on the screen and on the page
     let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
         "lost": [], "account": account.as_ref().map(|a| a.told(None))});
@@ -516,11 +553,6 @@ fn run(
             span: (iso_of(lo), iso_of(hi)),
         });
     }
-    let index = Index::new(&projects, lo - BACK_S);
-    let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
-    let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
-    let sids: BTreeSet<String> = found.map(|(p, _)| super::super::read::session(p)).collect();
-    let logs = logged(&common, lo - BACK_S, &sids);
     let again = (asked.again)(&common, (lo - BACK_S, hi))?;
     let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);

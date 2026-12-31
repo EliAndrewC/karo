@@ -207,6 +207,7 @@ test = ["{n} test", "{n} tests"]
 test-run = ["{n} test run", "{n} test runs"]
 only-failed = "1 compile that failed"
 of-them-failed = "{n} of them failed"
+before-turns = "before the model began"
 
 # What stands between two things in one line: two steps, two pieces of work, two commands run at once, two scripts.
 [joins]
@@ -237,6 +238,9 @@ review = "the plan review"
 own = "commands of its own"
 read = "reading the task and the code"
 read-more = "reading more of the code"
+brief = "preparing the task: its working folder made ready, the builder's instructions written"
+start = "starting the builder, up to its first word"
+ready = "preparing the task and starting its builder"
 sending = "sending the plan to its review"
 last-message = "the last message of this builder, before another takes over"
 

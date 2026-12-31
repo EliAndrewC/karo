@@ -21,6 +21,10 @@ pub enum Kind {
     Own,
     Wait,
     Read,
+    // What came before the builder's first word, of no call (`brief.rs`): its brief, its start, and the two where no log tells them apart.
+    Brief,
+    Start,
+    Ready,
 }
 
 // The seconds past which a command that writes files is told by what else it ran: no edit takes them.
@@ -47,6 +51,11 @@ pub const CHECKS: [&str; 8] = [
 ];
 
 impl Kind {
+    // The turns `n` of the model that a step of it took; none of one that came before the model's first.
+    pub fn turns(self, n: usize) -> Option<usize> {
+        (![Self::Brief, Self::Start, Self::Ready].contains(&self)).then_some(n)
+    }
+
     // What a step of it was.
     pub fn title(self) -> &'static str {
         match self {
@@ -61,6 +70,9 @@ impl Kind {
             // a wait is told by what it waited for (`heading`)
             Self::Own | Self::Wait => said("kinds", "own"),
             Self::Read => said("kinds", "read"),
+            Self::Brief => said("kinds", "brief"),
+            Self::Start => said("kinds", "start"),
+            Self::Ready => said("kinds", "ready"),
         }
     }
 }

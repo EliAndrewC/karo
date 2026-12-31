@@ -2,7 +2,8 @@
 // doesn't actually show up in our numbers for individual tasks?"): the builder count in force at each moment, times the time, is the whole; a
 // builder at work or a place that stood empty is each part of it.
 //
-// AT WORK is by the builders' own transcripts (`karo_lane_facts::at_work`), the clocks that the page tells its tasks by; whose a builder was, and
+// AT WORK is by the builders' own transcripts (`karo_lane_facts::at_work`), each from its brief on (`brief.rs`, S3376), the clocks that the page tells its
+// tasks by, so that what is left between two tasks is the noticing of a free place and the choosing; whose a builder was, and
 // what came of it, by the pool's log. Where more builders ran than there were places, the latest started are past the count and in no part
 // of it, and so is each repair that the runner starts beside the count.
 //
@@ -25,6 +26,7 @@ use serde_json::{json, Value};
 use super::super::super::super::events::{fixed, ts};
 use super::super::super::super::shared::iso_of;
 use super::super::{id_key, number};
+use super::brief::{Briefs, LONG_S as BRIEFED_S};
 use super::{called, whole_number};
 
 // How soon after a place falls empty its next builder comes, in seconds, for the time to be the change from one task to the next.
@@ -254,16 +256,16 @@ fn minutes(secs: f64) -> String {
     format!("{} min", fixed(secs / 60.0, 0))
 }
 
-fn at(l: &Value) -> Option<f64> {
+pub fn at(l: &Value) -> Option<f64> {
     ts(l["utc"].as_str()?).ok()
 }
 
-fn text<'a>(l: &'a Value, key: &str) -> &'a str {
+pub fn text<'a>(l: &'a Value, key: &str) -> &'a str {
     l[key].as_str().unwrap_or_default()
 }
 
 // The name of the pool tree that a line of its log is of.
-fn tree_of(l: &Value) -> &str {
+pub fn tree_of(l: &Value) -> &str {
     text(l, "tree").rsplit('/').next().unwrap_or_default()
 }
 
@@ -283,20 +285,28 @@ fn living(stays: &mut [Stay], pool: &[(f64, Value)], now: f64) {
 }
 
 // The builders of `stays`, each with its task by the pool's log `pool`; `done` the tasks finished in the window that ends at `hi`.
-fn works(stays: &[Stay], pool: &[(f64, Value)], done: &Ids, hi: f64) -> Vec<Work> {
+fn works(
+    stays: &[Stay],
+    (pool, briefs): (&[(f64, Value)], &Briefs),
+    done: &Ids,
+    hi: f64,
+) -> Vec<Work> {
     let ended = |event: &str, detail: &str, from: f64| {
         pool.iter().any(|(t, l)| {
             *t >= from && *t <= hi && l["event"] == event && text(l, "detail") == detail
         })
     };
-    let mut till: HashMap<&str, f64> = HashMap::new();
+    // when the builder before it in its tree began, and till when any was at work there
+    let mut before: HashMap<&str, (f64, f64)> = HashMap::new();
     let mut out = Vec::new();
     for s in stays {
         let own = |(_, l): &&(f64, Value)| tree_of(l) == s.tree;
-        let till = till.entry(&s.tree).or_insert(f64::NEG_INFINITY);
-        let (from, to) = (s.from.max(*till), s.to);
-        *till = till.max(to);
-        if to <= from {
+        let none = (f64::NEG_INFINITY, f64::NEG_INFINITY);
+        let (last, till) = before.insert(&s.tree, none).unwrap_or(none);
+        let brief = briefs.of(&s.tree, s.from, last);
+        let (from, to) = (brief.map_or(s.from, |b| b.from).max(till), s.to);
+        before.insert(&s.tree, (s.from, till.max(to)));
+        if to <= from || from >= hi {
             continue;
         }
         // its brief is written before it is started
@@ -397,6 +407,7 @@ pub fn account(
     projects: &[PathBuf],
     (span, back, now): ((f64, f64), f64, f64),
     done: &[(String, String)],
+    briefs: &Briefs,
 ) -> Option<Account> {
     let (lo, hi) = (span.0, span.1.min(now));
     let read = |file: &Path, tokens: &[&str]| -> Vec<(f64, Value)> {
@@ -438,14 +449,15 @@ pub fn account(
         since = since.min(read.since);
         stays.extend(read.stays);
     }
-    stays.retain(|s: &Stay| s.to > back && s.from < hi);
+    // one whose first word is past the end may have been briefed before it
+    stays.retain(|s: &Stay| s.to > back && s.from < hi + BRIEFED_S);
     stays.sort_by(|a, b| a.from.total_cmp(&b.from));
     living(&mut stays, &pool, now);
     let done: Ids = done
         .iter()
         .flat_map(|(f, id)| ids(&format!("{f} {id}")))
         .collect();
-    let works = works(&stays, &pool, &done, hi);
+    let works = works(&stays, (&pool, briefs), &done, hi);
 
     // the window cut at each moment that something changes, and where each row of the table begins
     let row = if hi - lo > BY_DAY_S { 86_400.0 } else { 3600.0 };

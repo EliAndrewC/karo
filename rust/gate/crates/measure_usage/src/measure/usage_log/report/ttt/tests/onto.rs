@@ -64,7 +64,7 @@ fn work_brought_onto_staging_is_no_hand_in_and_a_failed_compile_is_counted() {
         said.push((
             s.kind,
             words.join("; "),
-            began([(s.turns, s.made)].into_iter()),
+            began([(Some(s.turns), s.made)].into_iter()),
         ));
     }
     let want = [

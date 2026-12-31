@@ -17,6 +17,7 @@ struct World {
     dir: TempDir,
     pool: Vec<String>,
     lane: Vec<String>,
+    runs: Vec<(f64, f64)>,
 }
 
 // The time `min` minutes into the window, or before it.
@@ -30,6 +31,7 @@ impl World {
             dir: TempDir::new("ttt-places"),
             pool: Vec::new(),
             lane: Vec::new(),
+            runs: Vec::new(),
         }
     }
 
@@ -75,7 +77,13 @@ impl World {
         let done = done.iter().map(|(f, t)| ((*f).to_owned(), (*t).to_owned()));
         let done: Vec<(String, String)> = done.collect();
         let window = ((at(0), at(min)), at(-600), at(min + 60));
-        account(&common, &[self.dir.join("projects")], window, &done)
+        account(
+            &common,
+            &[self.dir.join("projects")],
+            window,
+            &done,
+            &Briefs::read(&common, self.runs.clone()),
+        )
     }
 }
 
@@ -163,7 +171,7 @@ fn the_parts_of_a_known_window_come_to_the_minutes_laid_out_by_hand() {
         "50 min a task was left, but it changes files of a task at work (50 min)",
         "50 min by `docs/a.md`",
         "30 min a task was left, but it waits for another task to be done (30 min)",
-        "1 min between two tasks, the next builder started within 2 min (1 min)",
+        "1 min between two tasks: the free place noticed and the next task chosen, within 2 min (1 min)",
         "The parts add up to the whole",
         "An empty place is no loss by itself: work started only to fill one gains nothing",
         "Not counted above: 20 min of builders started beyond the places, 20 min of it on repairs",
@@ -283,7 +291,16 @@ fn a_silent_builder_is_at_work_yet_and_one_past_the_count_takes_no_place() {
     assert!(w.account(60, &[]).is_some());
     let at = |m: i64| ts(&when(m)).unwrap();
     let window = |now: i64| ((at(0), at(60)), at(-600), at(now));
-    let of = |now: i64| account(&common, &[w.dir.join("projects")], window(now), &[]).unwrap();
+    let of = |now: i64| {
+        account(
+            &common,
+            &[w.dir.join("projects")],
+            window(now),
+            &[],
+            &Briefs::default(),
+        )
+        .unwrap()
+    };
     let told = page(&of(60), None);
     let said = bullets(&told);
     assert_eq!(
@@ -392,4 +409,30 @@ fn hours_after_the_runner_s_last_word_are_a_cause_not_known() {
     assert!(!told.contains("between two tasks"), "{told}");
     assert!(told.contains("120 min the log gives no cause"), "{told}");
     assert!(line(&a).ends_with("empty for a cause not known: 100%."));
+}
+
+// Would catch: the seconds in which a task was briefed and its builder started told as a place that stood empty; and those of a builder whose first
+// word came after the window's end lost to it.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_builder_is_at_work_from_its_brief_on() {
+    let mut w = World::new();
+    let none = json!({});
+    w.places(-30, "", &none);
+    w.builder(("b1", "494 T1"), (0, 20), &none);
+    w.builder(("b1", "494 T2"), (24, 40), &none);
+    w.builder(("b2", "494 T3"), (62, 70), &none);
+    let least = |w: &World| {
+        let said = w.account(60, &[]).unwrap().told(None);
+        said["at_work"].as_str().unwrap().to_owned()
+    };
+    assert_eq!(least(&w), "36 min");
+    // each brief's line stands in the middle of its run; the last began in the window, and its first word came after it
+    w.pool.retain(|l| !l.contains("T2") && !l.contains("T3"));
+    w.log(21, "brief", "b1", "494 T2", &none);
+    w.log(59, "brief", "b2", "494 T3", &none);
+    let at = |m: i64| ts(&when(m)).unwrap();
+    w.runs = vec![(at(21) - 10.0, at(23)), (at(59) - 0.5, at(61))];
+    // 20 and 16 minutes as before, 3 min 10 s of the second's brief and start, and 1 min of the third's
+    assert_eq!(least(&w), "40 min");
 }

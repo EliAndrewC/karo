@@ -134,7 +134,10 @@ fn step(item: &str, n: usize) -> Option<(String, String)> {
     let (title, began) = item.strip_prefix("**")?.rsplit_once("** (")?;
     let (clock, title) = title.split_once(": ")?;
     let began = counts(began.trim_end_matches(')'));
-    let said = format!("{n}. {} {began}: {}", timed(clock), title.replace('`', ""));
+    // a step before the model's first turn counts nothing
+    let gap = if began.is_empty() { "" } else { " " };
+    let title = title.replace('`', "");
+    let said = format!("{n}. {}{gap}{began}: {title}", timed(clock));
     Some((said, began))
 }
 

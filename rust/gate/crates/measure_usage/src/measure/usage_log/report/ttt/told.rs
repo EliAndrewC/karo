@@ -325,11 +325,17 @@ fn waits_said(words: &str) -> bool {
 // The things of `all` that one turn of the model did, together: one that began in no turn of its own goes with the one before it, whose turn made
 // it too, or what went on past it. A step of 0 turns read as a fault (the GM, 2026-12-30, S3108: "how would it be 0 turns?").
 // PROCESS: TASK_USAGE_LOGGED.ttt_nothing_reads_wrong
-pub(super) fn by_turn<T>(all: Vec<T>, turns: impl Fn(&T) -> usize) -> Vec<Vec<T>> {
+// What came before the model's first turn (`turns` none) is each a step of its own.
+pub(super) fn by_turn<T>(all: Vec<T>, turns: impl Fn(&T) -> Option<usize>) -> Vec<Vec<T>> {
     let mut out: Vec<Vec<T>> = Vec::new();
     for one in all {
         match out.last_mut() {
-            Some(last) if turns(&one) == 0 || last.iter().all(|t| turns(t) == 0) => last.push(one),
+            Some(last)
+                if last.iter().chain([&one]).all(|t| turns(t).is_some())
+                    && (turns(&one) == Some(0) || last.iter().all(|t| turns(t) == Some(0))) =>
+            {
+                last.push(one);
+            }
             _ => out.push(vec![one]),
         }
     }
@@ -337,12 +343,16 @@ pub(super) fn by_turn<T>(all: Vec<T>, turns: impl Fn(&T) -> usize) -> Vec<Vec<T>
 }
 
 // What began in a step: its turns, and its compiles and test runs where it has any, as `1 turn, 2 compiles, 1 test run`. They come to the task's.
-pub(super) fn began(each: impl Iterator<Item = (usize, Made)>) -> String {
-    let (mut turns, mut made) = (0, Made::default());
+// One before the model's first turn says that.
+pub(super) fn began(each: impl Iterator<Item = (Option<usize>, Made)>) -> String {
+    let (mut turns, mut made) = (None, Made::default());
     for (n, more) in each {
-        turns += n;
+        turns = n.map(|n| n + turns.unwrap_or(0)).or(turns);
         made += more;
     }
+    let Some(turns) = turns else {
+        return words::said("counts", "before-turns").to_owned();
+    };
     let mut out = several(turns, "turn");
     if made.compiles > 0 {
         let _ = write!(out, ", {}", made.compiled());
@@ -366,7 +376,7 @@ pub(super) fn tell((rank, w): (&str, &Whole), totals: &Value, answers: &Answers)
     let mut out = headed(rank, w, &clock(w.secs()));
     out["totals"] = totals.clone();
     let lost = w.lost();
-    out["lost"] = json!(lost.map(|l| json!({"clocks": clock(w.clocks()), "more": clock(l)})));
+    out["lost"] = json!(lost.map(|l| json!({"clocks": clock(w.worked()), "more": clock(l)})));
     let mut end = None;
     let mut teller = parts::Teller::of(w, answers);
     let mut builders = Vec::new();
@@ -391,7 +401,7 @@ fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> Strin
     let mut out = String::new();
     let told = b.told.iter();
     let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
-    for step in by_turn(told, |t| t.0.turns) {
+    for step in by_turn(told, |t| t.0.kind.turns(t.0.turns)) {
         let mut titles: Vec<String> = step.iter().map(|t| t.1.clone()).collect();
         if titles.len() > 1 {
             titles = titles.iter().map(|t| brief(t)).collect();
@@ -422,7 +432,7 @@ fn steps_of(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> Strin
             }
             parts += &under;
         }
-        let began = began(step.iter().map(|t| (t.0.turns, t.0.made)));
+        let began = began(step.iter().map(|t| (t.0.kind.turns(t.0.turns), t.0.made)));
         let took = whole::took(secs);
         let _ = writeln!(out, "* **{}: {title}** ({began}){took}", clock(secs));
         out.push_str(&parts);

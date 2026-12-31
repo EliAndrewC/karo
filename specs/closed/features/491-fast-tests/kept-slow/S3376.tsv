@@ -1,0 +1,6 @@
+# S3376: this task's tests kept at 10 ms or more. Milliseconds: the run of make builder-checks, 2026-12-31.
+test	crate	status	ms	why
+measure::usage_log::report::ttt::tests::early::each_builder_of_a_task_has_its_own	karo_gate_measure_usage	kept	246	no program of ours: git makes the small repository whose ticked tasks the report reads, and the report is made whole once
+measure::usage_log::report::ttt::tests::early::a_task_begins_with_its_brief_and_its_start	karo_gate_measure_usage	kept	243	no program of ours: the same repository and one whole report, read in its three forms, page, list and text
+measure::usage_log::report::ttt::tests::early::a_usage_log_that_starts_at_the_first_word_lacks_nothing	karo_gate_measure_usage	kept	176	no program of ours: the same repository, with a usage log that no other test has
+measure::usage_log::report::ttt::places::tests::a_builder_is_at_work_from_its_brief_on	karo_gate_measure_usage	kept	11	the logs and transcripts are files, as the account reads them, twice

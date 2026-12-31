@@ -254,7 +254,7 @@ pub struct Stretch {
 }
 
 impl Stretch {
-    fn new(kind: Kind, span: (f64, f64)) -> Self {
+    pub fn new(kind: Kind, span: (f64, f64)) -> Self {
         Self {
             kind,
             span,
@@ -495,7 +495,8 @@ fn wrote(kind: Kind, calls: &[Call]) -> String {
         Kind::Report => word("model", "report"),
         Kind::Review => word("model", "review"),
         Kind::Own => word("model", "own"),
-        Kind::Wait => word("model", "wait"),
+        // no call is of what came before the first
+        Kind::Wait | Kind::Brief | Kind::Start | Kind::Ready => word("model", "wait"),
     };
     said.to_owned()
 }

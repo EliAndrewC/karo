@@ -77,7 +77,7 @@
   "withdrawn": "on tasks given up, as their work was found done already or not needed",
 } %}
 {% set causes = {
-  "between": ["between two tasks, the next builder started within 2 min", "between two tasks"],
+  "between": ["between two tasks: the free place noticed and the next task chosen, within 2 min", "between two tasks"],
   "nothing": ["no task was left to start", "no task left"],
   "waits": ["a task was left, but it waits for another task to be done", "tasks waiting for others"],
   "overlaps": ["a task was left, but it changes files of a task at work", "tasks changing the same files"],
@@ -313,6 +313,8 @@ What stood out: {% if times %}the slowest task took {{ times }} times the median
 {{ title() }}
 
 A line that opens with `the model` is Claude thinking and writing, with nothing else running but what a line says ran beside it.
+
+A task's time begins as its working folder and its builder's instructions are prepared, its first step. Where a page has no such step, its times begin some seconds later, at the builder's first word, and are that much shorter; so are those of `make pace` and `make task-time-turns-and-tokens`.
 {% if lacking %}
 
 No whole line in the usage log yet, so in no figure below (`make usage-fill`): {{ lacking | join("; ") }}.

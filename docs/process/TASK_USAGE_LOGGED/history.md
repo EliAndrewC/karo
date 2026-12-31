@@ -129,3 +129,16 @@
 - **Taken**: every sentence, not the headings alone: the program asks which sentence a text is by its key, so that a rewording breaks nothing that reads it.
 - **Rejected**: the files built into the program: a change of a word would then compile and run the crate's tests.
 - **Reopens**: a change of the page's order, table, headings, colors or step names that needed a build.
+
+## A task's time begins with its brief and its builder's start, its first two steps (2026-12-31, S3376, `ttt_line_clear_alone`)
+
+- **Weighed**: a first attempt at this trouble: S3347 told these seconds, but as a place that stood empty. The GM: "if that is part of what it takes to work a
+  task, then maybe that should show up in the TTT report for the task itself". **The cause**: a builder's clock began at the first row of its transcript.
+- **Taken**: `ttt/brief.rs`: the pool log's `brief` line of the builder's tree, and the event log's run of `make builder-brief` around it, for the task's
+  story and for the account of the builders' time, so that what is left between two tasks is the noticing and the choosing.
+- **Taken**: a brief whose run is not logged is one step with the start, named by both.
+- **Rejected**: the pool log's line alone: it is written up to 8 s after the brief began, and says no end.
+- **Rejected**: the same start for `make pace` and `make task-time-turns-and-tokens`: they read the usage log, whose earlier lines have no such time, and a look
+  held against those would show a rise where there is none. The page says that they begin at the first word.
+- **Measurements**: `measurements/2026-12-31/s3376-brief-counted/results.md`.
+- **Reopens**: a line that the GM asks about, or a look's miss on any of the three figures of the S3376 trigger.
