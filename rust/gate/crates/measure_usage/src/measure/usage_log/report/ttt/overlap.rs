@@ -9,6 +9,17 @@ use std::collections::BTreeSet;
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 pub const OVERLAP: f64 = 0.005;
 
+// The seconds by the clock that `spans` cover, a moment of several once.
+pub fn by_clock(mut spans: Vec<(f64, f64)>) -> f64 {
+    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (mut out, mut end) = (0.0, f64::MIN);
+    for (a, b) in spans {
+        out += (b - a.max(end)).max(0.0);
+        end = b.max(end);
+    }
+    out
+}
+
 // The sets of what ran together, by `moments`, each the things on in one: two of one moment are of one set, and so are two that a third
 // overlapped both.
 pub fn together<T: Ord>(moments: impl IntoIterator<Item = BTreeSet<T>>) -> Vec<BTreeSet<T>> {

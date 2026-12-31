@@ -10,6 +10,8 @@
 "check" = ["compiling the crates that use the changed code", "a turn to compile"]
 "test" = ["running the tests", "the compile to end"]
 "test-standing" = ["running tests already compiled", "the choice of the tests"]
+"cover-build" = ["compiling for coverage", "a turn to compile"]
+"cover-run" = ["running the tests with coverage", "the compile to end"]
 "tool-build" = ["building our own tools", "the edits to be saved"]
 "shared-build" = ["starting or stopping the shared compile cache", "the start or the end of the compile"]
 "shared-began" = ["clearing libraries that an earlier build made outside the shared cache", "a turn to compile"]
@@ -377,6 +379,7 @@ output = "the command's output going back to the model"
 unknown = "unaccounted for"
 unknown-places = "unaccounted for, in {n} places"
 side = ", side by side:"
+several = "{what}, several at once; their times added up: {took}"
 side-own = ": the builder's own steps, one after another, at the same time as what stands below them:"
 
 # WHAT A SCRIPT IS CALLED: with the opening line of its own text, by its name alone, and one with no such line.

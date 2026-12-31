@@ -327,7 +327,7 @@ fn words_faults(text: &str) -> Vec<String> {
 pub fn sample(part: &str) -> Value {
     let machine = json!({"cores": "22", "each": [["programs", {"all": "10", "builders": ["9", "11"]}], ["memory", {"all": "unknown", "builders": []}]]});
     let totals = json!({"turns": 5, "own": 2, "others": 3, "tokens": "1.2", "points": "0.5",
-        "built": {"compiles": 2, "failed": 1, "crates": 3, "unfinished": 1, "fetched": 4, "tests": 2}, "machine": machine});
+        "built": {"compiles": 2, "failed": 1, "crates": 3, "unfinished": 1, "fetched": 4, "tests": 2, "tools": 2, "tools_s": "3 s", "tool_crates": 5}, "machine": machine});
     let task = json!({"rank": "the slowest", "name": whole::named("S1"), "took": "1 min 0 s", "titles": ["a title"], "measures": true, "totals": totals,
         "size": {"crates": 1, "code": 2, "tests": 3, "other": 4}, "lost": {"clocks": "2 s", "more": "1 s"},
         "builders": [{"n": 1, "took": "1 s", "after": "", "full": false, "steps": "* **1 s: x** (1 turn)\n",

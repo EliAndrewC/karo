@@ -13,7 +13,8 @@
      columns, cells            the names of the table's columns; its cells by the row, no row where nothing happened
      machine                   how busy the machine was: cores, and each figure by its name, over all the time and by the builder; none where no sample is kept
      told                      the tasks told: rank, name, took, size (crates, code, tests, other), titles, measures, totals, lost (clocks, more), builders
-     told[].totals             turns, own and others of them, tokens, points, built (compiles, failed, crates, unfinished, fetched, tests), machine
+     told[].totals             turns, own and others of them, tokens, points, built (compiles, failed, crates, unfinished, fetched, tests,
+                              and of our own tool: tools, how often it was rebuilt, tools_s, tool_crates), machine
      told[].builders           n, took, after (how long after the one before), full (that one's context), steps, and what could have gone together:
                                turns, free (n, what), bound (n, what, why); alone (took, step), waited (took, step, on)
      unnamed                   the time that no step logged: share, clock, unknown
@@ -64,6 +65,9 @@
 {{ mark }} {% if b.compiles == 1 and b.failed == 1 %}1 compile that failed{% else %}{{ count(b.compiles, "compile") }}{% if b.failed %}, {{ b.failed }} of them failed{% endif %}{% endif %}
 {{ mark }} {{ count(b.crates, "crate") }} compiled{% if b.unfinished %}, and {{ b.unfinished }} that a failed compile left unfinished{% endif %}
 {{ mark }} {{ count(b.fetched, "crate") }} taken ready-made from the shared cache
+{% if b.tools %}
+{{ mark }} {{ count(b.tools, "rebuild") }} of our own checking tool, no compile of the task's code: {{ b.tools_s }}, {{ count(b.tool_crates, "crate") }} compiled
+{% endif %}
 {{ mark }} {{ count(b.tests, "test run") }}
 {{ busy(t.machine, mark) }}
 {% endif %}
@@ -160,6 +164,8 @@ Where the builders' time went, in minutes of one builder's place:
   ("crates", "crates compiled, a crate twice counted twice"),
   ("unfinished", "crates that a failed compile left unfinished"),
   ("fetched", "crates taken ready-made from the shared cache"),
+  ("tools", "rebuilds of our own checking tool"),
+  ("tools_s", "rebuilding our own checking tool"),
   ("changed", "crates changed"),
   ("tests", "test runs"),
   ("handing_in", "handing in"),

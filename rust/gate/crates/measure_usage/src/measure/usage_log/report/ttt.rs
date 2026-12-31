@@ -57,6 +57,7 @@ mod places;
 mod repair;
 mod script;
 mod short;
+mod sides;
 mod steps;
 mod story;
 mod text;
@@ -225,7 +226,8 @@ fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
     let took = |f: fn(&Built) -> f64| move |w: &Whole| told(w, f(&w.built));
     let (again_s, missed_s) = (took(|b| b.again.1), took(|b| b.missed.1));
     let under_s = took(|b| b.under.1);
-    let columns: [Column; 24] = [
+    let (tools, tools_s) = (built(|b| b.tools), took(|b| b.tools_s));
+    let columns: [Column; 26] = [
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(whole_number(w.turns()))),
         ("tokens", hundredth, &|w| {
@@ -241,6 +243,8 @@ fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
         ("crates", plain, &crates),
         ("unfinished", plain, &unfinished),
         ("fetched", plain, &fetched),
+        ("tools", plain, &tools),
+        ("tools_s", clock, &tools_s),
         ("changed", plain, &|w| size(w, 0)),
         ("tests", plain, &tests),
         ("handing_in", clock, &|w| {
@@ -306,7 +310,7 @@ fn totals(w: &Whole, machine: &machine::Machine) -> Value {
     // none is known of a task whose builder is not found
     if let (Some(first), Some(last)) = (w.builders.first(), w.builders.last()) {
         out["built"] = json!({"compiles": b.made.compiles, "failed": b.made.failed, "crates": b.crates, "unfinished": b.unfinished,
-            "fetched": b.fetched, "tests": b.made.tests});
+            "fetched": b.fetched, "tests": b.made.tests, "tools": b.tools, "tools_s": clock(b.tools_s), "tool_crates": b.tool_crates});
         let spans: Vec<(f64, f64)> = w.builders.iter().map(|b| b.span).collect();
         out["machine"] = machine.told((first.span.0, last.span.1), &spans);
     }

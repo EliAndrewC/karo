@@ -4,8 +4,9 @@ use std::fmt::{Display, Write as _};
 
 use super::super::super::read::Call;
 use super::script::brief;
+use super::sides::Side;
 use super::steps::Made;
-use super::story::{Answers, Rows, Side, Stretch};
+use super::story::{Answers, Rows, Stretch};
 use super::*;
 use serde_json::json;
 
@@ -85,11 +86,15 @@ pub(super) fn one_piece(title: &str, secs: f64, under: &str) -> Option<String> {
     })
 }
 
+// The least seconds that times added up are more than the clock's, to be said: two runs that only touch are not several at once.
+// PROCESS: GUESS (two of S3324 that touched came to 40.4 s in 40.3)
+const ADDED_S: f64 = 1.0;
+
 // What ran side by side: how long by the clock, and each a level deeper, all at one level. A piece of several rows is one of them, whole.
 // PROCESS: TASK_USAGE_LOGGED.ttt_together_stands_together
 pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
     timed(out, deep, side.secs, words::said("commands", "side"));
-    let mut each = side.each.clone();
+    let (mut each, mut added) = (side.each.clone(), side.added.clone());
     if side.outside && side.rows.len() > 1 {
         timed(
             out,
@@ -102,13 +107,23 @@ pub(super) fn group(out: &mut String, deep: usize, side: &Side, s: &Stretch) {
         // the one row, or what it was a group of
         let own = side.sides.first().map_or(&side.rows, |s| &s.each);
         for (row, secs) in own {
-            *each.entry(row.clone()).or_default() += secs;
+            // another run's of the same name went on at the same time
+            if let Some(clock) = each.get(row) {
+                *added.entry(row.clone()).or_insert(*clock) += secs;
+            }
+            let clock = each.entry(row.clone()).or_default();
+            *clock = clock.max(*secs);
         }
     }
     let mut each: Vec<(String, f64)> = each.into_iter().collect();
     each.sort_by(|a, b| b.1.total_cmp(&a.1));
     for (row, secs) in each {
-        timed(out, deep + 1, secs, &format!(": {}", s.shown(&row)));
+        let mut said = s.shown(&row);
+        if let Some(sum) = added.get(&row).filter(|sum| **sum > secs + ADDED_S) {
+            let with: [(&str, &dyn Display); 2] = [("what", &said), ("took", &clock(*sum))];
+            said = put("commands", "several", &with);
+        }
+        timed(out, deep + 1, secs, &format!(": {said}"));
     }
 }
 

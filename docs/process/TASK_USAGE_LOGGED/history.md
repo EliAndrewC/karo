@@ -156,3 +156,16 @@
 - **Rejected**: the shared cache's span as a step: it stands around the compiles and tests, and its middle was neither its start nor its end.
 - **Measurements**: `measurements/2026-12-31/s3378-promotion-sums/results.md`.
 - **Reopens**: a line of the page that the GM asks about, or a look's miss on any of the three figures of the S3378 trigger.
+
+## Times of what ran at once are told by the clock, and a coverage compile is a compile (2026-12-31, S3410, `ttt_nothing_reads_wrong`)
+
+- **Weighed**: a further attempt after S3059, S3234, S3105, S3113 and S3129, not enough because a case was left (S3059 mended a task's whole time alone) and of a plain bug in the others: S3234 read the steps `build` and `check` alone, and the
+  groups added up all of one name that stood in them. The GM, of S3324's page: "These times look so high that they seem bugged". **The cause**: tests run five at a
+  time were added up, 15 min 54 s inside a step of 10 min, and the step `cover-build` was no compile to `Step::is_build`.
+- **Taken**: `sides.rs`: every thing told beside another has its time by the clock, a moment of several counted once, with the sum after it, said to be one, where it is over 1 s more.
+- **Taken**: a coverage compile counts where it made a crate or failed; a failed group, its crates asked for again and the second line of one stopped are one. A coverage run
+  is a test run. S3324 has 26 compiles, not 10, and 22 test runs, not 6.
+- **Taken**: the rebuilds of our own checking tool have a line and two rows of their own, their crates taken out of the task's.
+- **Rejected**: every coverage line that made a crate counted: one failed group of twelve crates would be told as up to thirteen compiles.
+- **Rejected**: the sum left out: it is the work that was done, and says why the machine was busy.
+- **Reopens**: a time that the GM asks about, or a look's miss on any of the three figures of the S3410 trigger.

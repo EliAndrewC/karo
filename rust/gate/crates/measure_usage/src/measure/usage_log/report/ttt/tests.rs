@@ -18,6 +18,7 @@ use steps::{made, Step};
 // The tests by what they ask, each kind in a file of its own.
 // PROCESS: FILE_LINE_CAP.over_bar_refused
 mod bullets;
+mod coverage;
 mod early;
 mod form;
 mod given;

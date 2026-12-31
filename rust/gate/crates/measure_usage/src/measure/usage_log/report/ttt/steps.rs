@@ -9,6 +9,7 @@ use serde_json::Value;
 use super::super::super::super::events::ts;
 use super::super::super::read::{Agent, Head};
 use super::names::WHOLE;
+use super::overlap::by_clock;
 use super::words::{put, said, several};
 
 #[derive(Debug, Clone, Default)]
@@ -43,7 +44,34 @@ impl Step {
     }
 
     pub fn is_build(&self) -> bool {
-        ["build", "check"].contains(&self.step.as_str())
+        ["build", "check"].contains(&self.step.as_str()) || self.is_cover()
+    }
+
+    // Whether it is a compile of the tests for a coverage run.
+    pub fn is_cover(&self) -> bool {
+        self.step == "cover-build"
+    }
+
+    // Whether it is of `group`, an earlier coverage compile that failed: the crates of one are then asked for again, one at a time, and a group
+    // stopped by a signal has a second line that spans them.
+    pub fn is_again(&self, group: &Self) -> bool {
+        self.is_cover()
+            && group.is_cover()
+            && group.is_broken()
+            && self.run.is_some()
+            && self.run == group.run
+            && self.crates.iter().all(|c| group.crates.contains(c))
+    }
+
+    fn is_tool(&self) -> bool {
+        self.step == "tool-build"
+    }
+
+    // Whether it is of a rebuild of our own tool among `all`: that, or the shared cache's span inside it.
+    fn of_tool<'a>(&self, mut all: impl Iterator<Item = &'a Self>) -> bool {
+        let holds = |t: &Self| t.span.0 <= self.span.0 && t.span.1 >= self.span.1;
+        self.is_tool()
+            || self.is_cache() && all.any(|t| t.is_tool() && t.run == self.run && holds(t))
     }
 
     // Whether it is a build that failed.
@@ -141,10 +169,14 @@ pub struct Built {
     pub missed: Took,
     // Crates compiled again since a library under them had changed.
     pub under: Took,
+    // The rebuilds of our own checking tool, no compile of the task's: how many, their seconds by the clock, and the crates they made.
+    pub tools: u64,
+    pub tools_s: f64,
+    pub tool_crates: u64,
 }
 
-// What began: compiles that made at least one crate themselves, or that failed; those of them that failed; and test runs, a run of several
-// crates' tests one.
+// What began: compiles that made at least one crate themselves, or that failed; those of them that failed; and test runs, with coverage or
+// without, a run of several crates' tests one.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Made {
@@ -175,6 +207,31 @@ impl Made {
     }
 }
 
+// The coverage compiles of `steps`: a group and its crates asked for again are one ([`Step::is_again`]).
+fn covers(steps: &[&Step]) -> Vec<(f64, Made)> {
+    let mut each: Vec<&Step> = steps.iter().copied().filter(|s| s.is_cover()).collect();
+    each.sort_by(|a, b| a.span.0.total_cmp(&b.span.0));
+    // each with whether it made a crate, and whether it failed
+    let mut asked: Vec<(&Step, bool, bool)> = Vec::new();
+    for s in each {
+        let (made, broke) = (s.compiled > 0, s.is_broken());
+        match asked.iter_mut().find(|g| s.is_again(g.0)) {
+            Some(group) => group.1 |= made,
+            None => asked.push((s, made, broke)),
+        }
+    }
+    let real = asked.into_iter().filter(|a| a.1 || a.2);
+    real.map(|(s, _, broke)| {
+        let made = Made {
+            compiles: 1,
+            failed: u64::from(broke),
+            tests: 0,
+        };
+        (s.span.0, made)
+    })
+    .collect()
+}
+
 // When each compile and each test run of the builder whose `steps` these are began, in no order.
 pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
     let run = |s: &Step| s.run.ok_or(s.span.0.to_bits());
@@ -182,7 +239,10 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
     // when the first compile of each run that failed began: cargo is then asked again, for the words of its errors, or crate by crate, and
     // that is the same failure unless it made a crate
     let mut broke: HashMap<_, f64> = HashMap::new();
-    for s in steps {
+    let all = || steps.iter().copied();
+    let own = all().filter(|s| !s.is_cover() && !s.of_tool(all()));
+    let own: Vec<&Step> = own.collect();
+    for s in &own {
         let of = runs.entry(run(s)).or_default();
         *of = [of[0] + s.compiled, of[1] + s.hits];
         if s.is_broken() {
@@ -190,8 +250,8 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
             *first = s.span.0.min(*first);
         }
     }
-    let (mut out, mut tests) = (Vec::new(), HashMap::new());
-    for s in steps {
+    let mut out = covers(steps);
+    for s in own {
         let [compiled, hits] = runs[&run(s)];
         let first = s.is_broken() && broke[&run(s)] >= s.span.0;
         if first || s.is_build() && s.compiled > 0 && compiled > hits {
@@ -204,7 +264,10 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
                 },
             ));
         }
-        if s.step.starts_with("test") {
+    }
+    let mut tests = HashMap::new();
+    for s in steps {
+        if s.step.starts_with("test") || s.step == "cover-run" {
             let first = tests.entry(run(s)).or_insert(s.span.0);
             *first = s.span.0.min(*first);
         }
@@ -224,16 +287,21 @@ pub fn made(steps: &[&Step]) -> Vec<(f64, Made)> {
 // `steps`, each with the session that ran it; what began of them is counted where it is told ([`made`]).
 pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
     let mut out = Built::default();
-    let mut runs: HashMap<Option<u64>, [u64; 2]> = HashMap::new();
+    let mut runs: HashMap<(Option<u64>, bool), [u64; 2]> = HashMap::new();
     let mut units: HashMap<Option<u64>, [HashSet<&String>; 2]> = HashMap::new();
+    let mut tools = Vec::new();
     for (sid, s) in steps {
         let [finished, left] = units.entry(s.run).or_default();
         finished.extend(&s.finished);
         left.extend(&s.unfinished);
-        let of = runs.entry(s.run).or_default();
+        let of_tool = s.of_tool(steps.iter().map(|t| t.1));
+        let of = runs.entry((s.run, of_tool)).or_default();
         *of = [of[0] + s.compiled, of[1] + s.hits];
+        if s.is_tool() {
+            tools.push(s.span);
+        }
         // the shared cache's step may begin as its build does
-        let build = s.is_build() || s.step == "tool-build";
+        let build = s.is_build() || s.is_tool();
         let key = build.then(|| ((*sid).to_owned(), s.began.clone()));
         if let Some([own, others, under]) = key.and_then(|k| again.get(&k)) {
             out.again += *own;
@@ -246,9 +314,16 @@ pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
         let left: HashSet<_> = left.map(|u| u.split(' ').next()).collect();
         out.unfinished += left.len() as u64;
     }
-    for [compiled, hits] in runs.into_values() {
+    for ((_, of_tool), [compiled, hits]) in runs {
         out.fetched += hits.min(compiled);
-        out.crates += compiled.saturating_sub(hits);
+        let made = compiled.saturating_sub(hits);
+        if of_tool {
+            out.tool_crates += made;
+        } else {
+            out.crates += made;
+        }
     }
+    out.tools = tools.len() as u64;
+    out.tools_s = by_clock(tools);
     out
 }
