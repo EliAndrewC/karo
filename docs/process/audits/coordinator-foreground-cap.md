@@ -6,7 +6,7 @@ measured: 2026-12-21
 measurement: the coordinating session's own transcript, 2026-12-18 to 12-21 23:00Z, each Bash call's use paired with its result: 3,978 foreground calls, 1,456 past 5 s holding the turn 962.3 minutes beyond it (936 past 15 s, 772.9 minutes); 23 moved to the background by their timeout, none killed; file-staged past 15 s in 273 of 347 calls, task-add in 186 of 234, prioritize in 96 of 178; background runs with no timeout ended whole after up to 14 hours. A probe under a 15 s timeout (Claude Code 2.1.354) was moved at 15 s and ended whole, exit 0
 first-audit: after a week live, the same pairing over the week's transcript
 command: make guard-log GUARD=foreground; make tiers
-falsifier: a foreground call of the session holding its turn more than 5 s past the cap, a moved call killed, or a moved call's work run a second time
+falsifier: a foreground call of the session holding its turn more than 5 s past the cap while a message to the session is queued (S3405: with none, the hook after the move waits up to 45 s for its end), a moved call killed, or a moved call's work run a second time
 threshold: any one over the week (GUESS); the cap's 5 s is a GUESS, the GM's own ("even longer than, like, five seconds probably", 2026-12-21), tuned by guess and check on their word
 cost: one more wake for each call moved or backgrounded (about 1,456 in the four days measured, were the calls the same), each re-reading the session's context; a notice once a session and at each backgrounded target
 last-audited: never

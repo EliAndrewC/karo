@@ -318,6 +318,10 @@
       "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks/ending.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn`"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
@@ -385,6 +389,7 @@
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
     "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/11.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
@@ -502,6 +507,8 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
     "rust/guard/session/src/guards/foreground_hooks.rs",
+    "rust/guard/session/src/guards/foreground_hooks/ending.rs",
+    "rust/guard/session/src/guards/foreground_hooks/ending/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/agent.rs",
     "rust/guard/shared/lane_facts/src/busy_day.rs",
@@ -565,7 +572,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S2442"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S2508"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S3337"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S3405"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -852,8 +871,16 @@
       "name": "S1634"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "S3405"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md",
       "name": "S1780"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/results.md",
+      "name": "S3405"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/CLAUDE.md",
@@ -1618,6 +1645,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/11.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
@@ -2039,6 +2070,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/ending.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/ending/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {

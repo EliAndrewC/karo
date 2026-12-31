@@ -25,7 +25,7 @@ It covers the hooks that run as a session's turn ends (`Stop`), and the timing o
   `LANE_WATCHDOG_HOOK_S`, a GUESS) filed with its slowest step, waking nobody (`COORDINATOR_KEPT_AWAKE.filing_wakes_nobody`): a note in the
   open task that names the step, or a task. A cause, an event with its tool and that step, is filed once 3 of its slow runs (`SLOW_N`, a
   GUESS) in a day are 5% or more of its runs (`SHARE`, a GUESS) or took 200 seconds together (`DAY_LOST_S`, a GUESS), a run in a stall of
-  the machine left out. One prompt of 10 seconds (`PROMPT_S`, a GUESS) is filed at once. It is filed again only after a day (`QUIET_S`, a
+  the machine left out, and the seconds a guard waited on purpose (its part `waited`) with it. One prompt of 10 seconds (`PROMPT_S`, a GUESS) is filed at once. It is filed again only after a day (`QUIET_S`, a
   GUESS) without one. What is under both is counted in `make watchdog-report`. No lane hold silences it.
 - `stall_recorded`: a slow run is a stall's where the memory sampler shows the disk at 30% or more (`IO_FULL`, a GUESS) or memory at 10%
   (`MEM_FULL`, a GUESS) while it ran, or, with no sample, where another session's hook was slow too. Each stall is a line of `stalls.jsonl` in

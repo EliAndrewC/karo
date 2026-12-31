@@ -142,6 +142,28 @@ fn a_hook_that_runs_often_is_not_said_for_a_few_slow_runs() {
     assert!(line.contains(want), "{line}");
 }
 
+// Catches a guard filed as slow for a wait it makes on purpose, and one whose own slowness hides behind such a wait.
+// Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
+#[test]
+fn a_wait_on_purpose_is_no_slowness() {
+    let bash = ("PostToolUse", "Bash");
+    let said = |own: f64| {
+        let d = TempDir::new("watchdog-hooks-waited");
+        calls(&d, 10, T, bash);
+        let of = |at: f64, guard: &str, secs: f64| row_of((at, bash.0, bash.1), guard, secs, "s");
+        let one = |i: u32| {
+            let at = T + f64::from(i);
+            of(at, "foreground-hooks", 40.0 + own) + &of(at, "foreground-hooks/waited", 40.0)
+        };
+        let rows: String = (0..4).map(one).collect();
+        ask(&d, &rows, &[], T + 30.0)
+    };
+    assert_eq!(said(0.1), "");
+    let line = said(5.0);
+    let held = line.contains("slow in 4 of 10 run(s)") && line.contains("5.0 s at the longest");
+    assert!(held, "{line}");
+}
+
 // The three wakes with nothing to do, as the rows and the samples beside them stood: each hook slow in a stall of the disk. None is said, and
 // each stall is recorded with its hooks and what the disk was doing.
 // Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.

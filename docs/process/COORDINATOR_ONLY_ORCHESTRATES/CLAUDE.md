@@ -42,7 +42,9 @@ alone:
 
 - `long_calls_leave_turn`: the session's foreground Bash call goes on in the background past the setting
   `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there. A filing runs
-  as a quiet job instead (`COORDINATOR_KEPT_AWAKE.quiet_job`).
+  as a quiet job instead (`COORDINATOR_KEPT_AWAKE.quiet_job`). The hook after a call so moved waits up to 45 s (`MOST`, a GUESS) for its
+  end, so that it ends in the turn that sent it and opens none; the first message to the session ends the wait. A call sent to the
+  background, or one that waits on a condition, is not waited for.
 
 **Its hunts and mends handed over**, by `rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs`:
 

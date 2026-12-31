@@ -6,3 +6,5 @@
 - `results/2026-12-21T10-37-27Z/commands.txt` - two one-off readers (483 T10) held in the file: `esc.py`, each escape token and
   its reason in a main session's transcripts as TSV, and `cls.py`, those rows sorted by cause; for when the guard log no longer
   holds the window.
+- `2026-12-31/s3405-moved-calls/moved.py` - what became of the session's calls moved to the background at the cap: how many ended soon after
+  and opened a turn, the messages held up by the hook's wait, and the share that ended in it; by `make look-script`.

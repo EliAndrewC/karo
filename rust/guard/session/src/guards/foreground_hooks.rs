@@ -6,7 +6,8 @@
 //   long the call may live, so a kept one would stop the run it was meant to wait for.
 // - Any other foreground call has its `timeout` lowered to the cap, the knob `coordinator-foreground-s` (`karo_lane_facts::knobs`), an unset
 //   one (the harness's own 120 s) with it. Past its timeout Claude Code moves a call to the background, still running, and wakes the
-//   session at its end; it does not kill it. A `timeout` at or under the cap stands.
+//   session at its end; it does not kill it. A `timeout` at or under the cap stands. The hook after the move waits a little for that end,
+//   so that it opens no turn of its own, and gives way to the GM's first word (`ending.rs`).
 //
 // Before either, a filing, a hand-in or a landing is run as a quiet job, sent in the background or not (`filing.rs`): its good end asks
 // nothing of the session and would wake it. `WAKE_OK="<why>"` keeps the wake of any other command, and of a filing only beside another make;
@@ -29,12 +30,14 @@ use serde_json::Value;
 
 use crate::guards::coordinator_hooks::{common_of, coordinating};
 use karo_base::state::field;
-use karo_hooks::protocol::{notice_once, Answer, Event, Guard};
+use karo_hooks::protocol::{notice_once, timing::part, Answer, Event, Guard};
 use karo_lane::quiet_job::untold;
 use karo_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
 use karo_os::log;
 use karo_os::session::Session;
+use karo_text::names::WAITED;
 
+mod ending;
 mod filing;
 mod kept;
 
@@ -83,8 +86,14 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         // most calls end in the turn, and their end asks nothing here
         let held = event.name == "PostToolUse" && bash && kept::held(&event.input);
         if let Some(clone) = clone.filter(|c| held && coordinating(&event.input, c)) {
-            let now = i64::try_from(karo_os::iso::now_secs()).unwrap_or(i64::MAX);
-            kept::moved(&common_of(clone), &event.input, now);
+            let wait = (ending::MOST, ending::EVERY);
+            let ended =
+                kept::waits_on(&event.input) && part(WAITED, || ending::waited(&event.input, wait));
+            // one that ended here opens no turn, and so is no job
+            if !ended {
+                let now = i64::try_from(karo_os::iso::now_secs()).unwrap_or(i64::MAX);
+                kept::moved(&common_of(clone), &event.input, now);
+            }
         }
         return ended_jobs(event, clone);
     }

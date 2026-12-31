@@ -99,7 +99,7 @@ pub fn log_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
 }
 
 // One run of a hook: when it ended, its event and tool, its slowest step, the seconds of the whole, the session and its directory, and the
-// name its runs are counted under ([`runs`]).
+// name its runs are counted under ([`runs`]); and those of the whole that a guard waited on purpose, which are no slowness.
 #[derive(Debug, Clone, PartialEq)]
 struct Run {
     at: f64,
@@ -109,6 +109,7 @@ struct Run {
     session: String,
     tree: String,
     counted: String,
+    waited: f64,
 }
 
 impl Run {
@@ -284,9 +285,20 @@ fn rows(text: &str) -> Vec<Run> {
             session: session.to_owned(),
             tree: tree.to_owned(),
             counted: on(event, tool),
+            waited: steps
+                .iter()
+                .filter(|(g, _)| on_purpose(g))
+                .map(|(_, s)| s)
+                .sum(),
         })
     };
     runs.into_iter().filter_map(made).collect()
+}
+
+// Whether the row's name `step` is that of a wait on purpose.
+fn on_purpose(step: &str) -> bool {
+    step.split_once('/')
+        .is_some_and(|(_, part)| part == karo_text::names::WAITED)
 }
 
 // The slowest of `guards`, or that of its parts among `steps` that took half of it or more.
@@ -327,6 +339,7 @@ fn told(text: &str) -> Vec<Run> {
                 secs: ms / 1000.0,
                 session: v["sessionId"].as_str().unwrap_or_default().to_owned(),
                 tree: v["cwd"].as_str().unwrap_or_default().to_owned(),
+                waited: 0.0,
             }));
         }
     }
@@ -387,7 +400,11 @@ pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
     let mut slow: Vec<Run> = late.into_iter().map(|r| outside(r, &ours)).collect();
     let ours = between(ours, seen.rows, to);
     seen.rows = newest(&ours, seen.rows);
-    slow.extend(ours);
+    // only here: what a hook took outside its guards is reckoned from the whole
+    slow.extend(ours.into_iter().map(|r| Run {
+        secs: r.secs - r.waited,
+        ..r
+    }));
     slow.retain(|r| r.secs > bound);
     slow.sort_by(|a, b| a.at.total_cmp(&b.at));
     runs::count(&mut seen.runs, p.events, (seen.events, to));

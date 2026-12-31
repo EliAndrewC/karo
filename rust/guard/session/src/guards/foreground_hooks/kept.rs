@@ -6,7 +6,7 @@
 // A JOB is a command sent in the background, or one with [`TOKEN`]. A filing runs as a quiet job, with the token or without, and a make of
 // [`WAITS`] is a wait on a condition, as a `tail --pid` is: neither is one. A foreground call that outlasts the cap wakes the session too:
 // nobody can tell beforehand, so it is a job from when Claude Code has moved it to the background ([`moved`]). Most such calls end while the
-// turn still runs and wake nobody, but no one can tell that either: over the days above, counting all 136 refused 2 more jobs. A job refused
+// turn still runs and wake nobody: one that ends while the hook waits for it (`ending.rs`) is no job, and of the rest no one can tell. A job refused
 // and sent again in the foreground, as the same command, is refused there too ([`again`]); one reworded is let by, and counted if moved. A turn the GM opened, or wrote in, refuses none, nor does one that the watchdog, the desk or a timer opened.
 //
 // A job another guard refuses is not counted, since it is written once the call has passed. No escape: the refusal says when the next
@@ -138,6 +138,14 @@ pub(super) fn moved(common: &Path, input: &Value, now: i64) {
     if cmd.is_some_and(job) {
         note(&json!({"file": file(common), "at": now}));
     }
+}
+
+// Whether the held call of `input` was moved at its `timeout`, and is neither one the session sent to the background to go on beside nor a wait
+// on a condition: one whose end the session wants in this turn.
+pub(super) fn waits_on(input: &Value) -> bool {
+    let moved = input.pointer("/tool_response/timedOutAfterMs");
+    let cmd = input.pointer("/tool_input/command").and_then(Value::as_str);
+    moved.is_some_and(Value::is_u64) && cmd.is_some_and(job)
 }
 
 // Whether Claude Code answered the call of `input` with a task in the background.

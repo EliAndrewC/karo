@@ -1179,6 +1179,7 @@
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks.rs",
+    "rust/guard/session/src/guards/foreground_hooks/ending/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks/filing.rs",
     "rust/guard/session/src/guards/foreground_hooks/filing/tests.rs",
     "rust/guard/session/src/guards/foreground_hooks/filing/waited.rs",
@@ -4118,6 +4119,10 @@
     {
       "file": "rust/guard/session/src/guards/foreground_hooks.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/ending/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_kept"
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks/filing.rs",

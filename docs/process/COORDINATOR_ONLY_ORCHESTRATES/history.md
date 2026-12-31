@@ -119,3 +119,18 @@
 - **Taken**: its filing goes first and is listed, and none is made while the four-hourly look has a task open for the session's turns.
 - **Rejected**: the rule taken out for the look's figure: the look counts no commands an hour.
 - **Reopens**: a second such task open a week with no builder.
+
+## A call moved to the background is waited for a little, till anyone writes (2026-12-31, S3405, `long_calls_leave_turn`)
+
+- **Weighed**: a further attempt after 501 T30, S2442 and S2508, not enough because a case was left: 501 T30 took one more wake a moved call as its
+  cost, and the others refuse the next job, not the turn that the moved one's end opens. **The cause**: the call leaves the turn at 5 s
+  whether or not anyone waits, and the session, with nothing left to do, ends its turn on one about to end.
+- **Taken**: the hook after the move waits up to 45 s for the end, and the first message to the session ends the wait. The cap is there so that the
+  GM's question does not wait, and it still does not.
+- **Rejected**: a longer cap: the GM's question would wait behind it.
+- **Rejected**: the end told quietly at the next turn, as a filing's is: of the six such ends of 2026-12-31 after 19:00Z four were steps of a report
+  the GM waited for, which would have stood still.
+- **Rejected**: a Stop held while such a call runs: a refusal is a line on the GM's screen too, and four of the six had ended before the Stop was over.
+- **Rejected**: a wait for calls sent to the background on purpose: the session answers the GM beside them.
+- **Measurements**: `measurements/2026-12-31/s3405-moved-calls/results.md`.
+- **Reopens**: a message to the session that waited on the hook, or ends past 45 s that open more turns than the 15 in four days they do now.
