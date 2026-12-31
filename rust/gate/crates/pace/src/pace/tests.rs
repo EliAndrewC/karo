@@ -343,6 +343,38 @@ fn a_task_is_counted_in_the_look_its_line_was_made_whole_in() {
     assert_eq!(said, [want]);
 }
 
+// Catches a task reopened days later told with the work of its first hand-in, which an earlier look counted: turns, paperwork and minutes.
+// One that an eject took off `staging` stood for nothing, so its work stays.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_handed_in_again_days_later_is_told_by_what_came_since() {
+    let w = World::new("pace-reopened");
+    let row = |utc: &str, after: Value, turns: u32, paper: u32, wall: f64| {
+        let parts = json!([{"type": "builder", "activity": {"filing": paper}}]);
+        let minutes = json!({"wall": wall, "by": {"compile": wall}, "unattributed": 0.0});
+        json!({"utc": utc, "after": after, "feature": "standalone", "tasks": ["S1"], "turns": turns, "parts": parts, "minutes": minutes})
+    };
+    let first = "2026-12-22T05:00:00Z";
+    w.add("usage/usage.jsonl", &row(first, Value::Null, 84, 18, 36.0));
+    let report = row("2026-12-22T05:15:00Z", json!(first), 6, 1, 1.0);
+    w.add("usage/usage.jsonl", &report);
+    let again = row("2026-12-26T07:50:00Z", Value::Null, 117, 22, 44.0);
+    w.add("usage/usage.jsonl", &again);
+    let of = || {
+        let hours = ("2026-12-26T07:00:00Z", T0);
+        let done = finished::between(&w.place.common, hours).pop().unwrap();
+        let clock = done.clock.unwrap();
+        (done.turns, done.of_builders.unwrap().0, clock.work)
+    };
+    assert_eq!(of(), (27.0, 3.0, 7.0));
+    w.lands(
+        "a",
+        "eject: revert standalone-tasks S1 (abc) of snapshot abc - red",
+        "2026-12-22T06:00:00Z",
+    );
+    assert_eq!(of(), (117.0, 22.0, 44.0));
+}
+
 // Catches a count made up for a row that does not tell a builder's turns from a reviewer's, and one row of two taken for the whole.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]

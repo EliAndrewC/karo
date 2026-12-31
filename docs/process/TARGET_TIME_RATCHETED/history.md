@@ -168,3 +168,14 @@
   own in that tree from then on. It is told under `others-new-text-s`, and `same-text-again` and `builds-without-an-edit` read it too.
 - **Rejected**: due only where the task itself changed the file: the logs tell no file's text, and a file the base moved makes the crate due too.
 - **Reopens**: a look whose reader finds a crate left out as due that was made again for an included file whose text was as before.
+
+## A task handed in again is told by what came since the hand-in an earlier look counted (2026-12-30, S3065, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S2196, not enough because it kept only the `after` rows of a
+  counted task out and took a later whole row for new work. S3059 mended the same sum in `make ttt`. **The cause**: a hand-in's row sums every
+  transcript of its task, and `between` took it whole, so S1839, reopened after four days, was told with 118 turns where 28 were new.
+- **Taken**: the look takes out of a task's row the whole and `after` rows of its last earlier hand-in that an earlier look was told of. One that
+  an `eject: revert` took off `staging` stood for nothing and stays counted. No guess of time: the look's own start says what was counted.
+- **Rejected**: the two days of `make ttt`'s `BACK_S`. A task reopened the next day would still be counted twice. `make ttt` keeps it, since it
+  sums a stretch and no run before it counted anything.
+- **Reopens**: a look whose reader finds a task held to work that an earlier look counted, or one short of work that none did.

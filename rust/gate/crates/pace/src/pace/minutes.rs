@@ -126,6 +126,17 @@ impl Clock {
         self
     }
 
+    // Without `had`, what an earlier hand-in had of it.
+    #[must_use]
+    pub fn less(mut self, had: &Self) -> Self {
+        self.work -= had.work;
+        self.between = (self.between - had.between).max(0.0);
+        for (part, min) in &had.parts {
+            *self.parts.entry(part).or_default() -= min;
+        }
+        self
+    }
+
     // `min` of the minutes between its builders told as held off, as far as there are so many.
     pub fn put_aside(&mut self, min: f64) {
         self.held_off = min.min(self.between);

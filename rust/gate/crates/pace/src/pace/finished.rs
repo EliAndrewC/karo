@@ -46,7 +46,8 @@ pub fn readable(common: &Path) -> bool {
 
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 // The tasks finished from `since` to `until` by the log of `common`, only those a builder worked. A task with several rows is one: its last
-// whole one, as a hand-in made again writes the whole again, and the `after` rows since, which hold later work alone. Such rows with no whole
+// whole one, as a hand-in made again writes the whole again, and the `after` rows since, which hold later work alone. That whole holds all
+// ever done under the task's id, so what an earlier hand-in counted is taken out of it ([`less_the_earlier`]). Such rows with no whole
 // one in these hours make no task: an earlier look counted it (S2196). A line the sampler made whole is of the hours it did so in: at the look
 // before, the hand-in's own said nothing of a builder yet (S2351).
 #[must_use]
@@ -54,7 +55,8 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
     // a byte that is no text spoils its own line and no other
     let bytes = std::fs::read(log(common)).unwrap_or_default();
     let text = String::from_utf8_lossy(&bytes);
-    let mut out: Vec<(Done, bool)> = Vec::new();
+    // each with whether a builder worked it, and when its whole row says it was handed in
+    let mut out: Vec<(Done, bool, String)> = Vec::new();
     // most of the log is older, and is told so by its text
     let day = since.get(..10).unwrap_or_default();
     let late = |l: &&str| {
@@ -81,10 +83,12 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             clock: Clock::of(&r),
         };
         let built = builders(&r).next().is_some();
-        let same = |(d, _): &&mut (Done, bool)| d.feature == row.feature && d.tasks == row.tasks;
-        if let Some((d, b)) = out.iter_mut().find(same) {
+        let same =
+            |(d, ..): &&mut (Done, bool, String)| d.feature == row.feature && d.tasks == row.tasks;
+        if let Some((d, b, whole)) = out.iter_mut().find(same) {
             *b |= built;
             if r["after"].is_null() {
+                whole.clone_from(&row.utc);
                 *d = row;
                 continue;
             }
@@ -94,11 +98,87 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             d.clock = d.clock.take().zip(row.clock).map(|(a, b)| a.plus(&b));
             d.utc = row.utc;
         } else if r["after"].is_null() {
-            out.push((row, built));
+            let whole = row.utc.clone();
+            out.push((row, built, whole));
         }
     }
-    let built = out.into_iter().filter(|(_, b)| *b);
-    built.map(|(d, _)| d).collect()
+    let built = out.into_iter().filter(|(_, b, _)| *b);
+    let mut built: Vec<(Done, String)> = built.map(|(d, _, whole)| (d, whole)).collect();
+    less_the_earlier(common, &text, since, &mut built);
+    built.into_iter().map(|(d, _)| d).collect()
+}
+
+// Takes out of each of `done` (with when its whole row says it was handed in) what its last earlier hand-in had: the whole row of it that an
+// earlier look was told of, before `since`, and the `after` rows of that one. A hand-in that an eject took off `staging` stood for nothing,
+// so its work stays the task's. S1839, handed in again four days later, was told with the turns of both (S3065).
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+fn less_the_earlier(common: &Path, log: &str, since: &str, done: &mut [(Done, String)]) {
+    // as the log writes them: a row is parsed only where one of these stands in it
+    let keys: Vec<String> = done
+        .iter()
+        .map(|(d, _)| format!("\"tasks\":{}", serde_json::json!(d.tasks)))
+        .collect();
+    let rows: Vec<Value> = log
+        .lines()
+        .filter(|l| keys.iter().any(|k| l.contains(k)))
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    for (d, at) in done {
+        let tasks = serde_json::json!(d.tasks);
+        let own: Vec<&Value> = rows
+            .iter()
+            .filter(|r| r["feature"] == d.feature.as_str() && r["tasks"] == tasks)
+            .collect();
+        let utc = |r: &Value, key: &str| r[key].as_str().unwrap_or_default().to_owned();
+        let mut earlier: Vec<&&Value> = own
+            .iter()
+            .filter(|r| r["after"].is_null() && r["turns"].is_number())
+            .filter(|r| {
+                let told = r["whole"].as_str().or(r["utc"].as_str());
+                told.is_some_and(|t| t < since) && utc(r, "utc") < *at
+            })
+            .collect();
+        earlier.sort_by_key(|r| utc(r, "utc"));
+        let stood = |r: &&&&Value| !ejected(common, d, (&utc(r, "utc"), at));
+        let Some(last) = earlier.iter().rev().find(stood) else {
+            continue;
+        };
+        let from = utc(last, "utc");
+        let follows = own.iter().filter(|r| {
+            let after = utc(r, "after");
+            after >= from && after < *at
+        });
+        let had: Vec<&Value> = [**last].into_iter().chain(follows.copied()).collect();
+        let turns = |r: &&Value| r["turns"].as_f64().unwrap_or_default();
+        // a whole whose first transcripts were gone when it was written holds no more than its own work
+        if had.iter().map(turns).sum::<f64>() >= d.turns {
+            continue;
+        }
+        for r in had {
+            d.turns -= r["turns"].as_f64().unwrap_or_default();
+            d.of_builders = d
+                .of_builders
+                .zip(of_builders(r))
+                .map(|((p, red), (paper, after))| (p - paper, red - after));
+            d.clock = d.clock.take().zip(Clock::of(r)).map(|(a, b)| a.less(&b));
+        }
+    }
+}
+
+// Whether an eject took the task `d` off `staging` between `from` and `to`: its commit says `eject: revert <feature> <tasks> (<sha>)`.
+fn ejected(common: &Path, d: &Done, (from, to): (&str, &str)) -> bool {
+    let (since, until) = (format!("--since={from}"), format!("--until={to}"));
+    let rev = branch(common);
+    let words = ["log", &rev, "--no-merges", &since, &until, "--format=%h %s"];
+    let said = git(common, &words).unwrap_or_default();
+    let number = |f: &str| f.split('-').next().unwrap_or_default().to_owned();
+    said.lines().any(|l| {
+        let mut words = l.split(' ').skip(1);
+        let eject = words.next() == Some("eject:") && words.next() == Some("revert");
+        let feature = words.next().unwrap_or_default();
+        let named = words.next().unwrap_or_default();
+        eject && number(feature) == number(&d.feature) && d.tasks.iter().any(|t| holds(named, t))
+    })
 }
 
 // The parts of the row `r` that a builder worked.
