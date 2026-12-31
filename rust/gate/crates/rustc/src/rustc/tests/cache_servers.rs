@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
+use std::time::Duration;
 
 use karo_os::signal::SIGTERM;
 
@@ -54,6 +55,12 @@ fn server(proc: &Path, beside: &Path, dir: &Path) -> Child {
     std::fs::create_dir_all(proc).unwrap();
     let pid = child.id().to_string();
     std::os::unix::fs::symlink(Path::new("/proc").join(&pid), proc.join(&pid)).unwrap();
+    // `spawn` can return before the kernel shows the new program's environment, by which a server is known (S2410)
+    let environ = proc.join(&pid).join("environ");
+    let (ten, step) = (Duration::from_secs(10), Duration::from_millis(5));
+    assert!(karo_base::poll::until(ten, step, || {
+        std::fs::read(&environ).is_ok_and(|told| !told.is_empty())
+    }));
     child
 }
 

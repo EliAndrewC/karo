@@ -157,6 +157,11 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
         .spawn()
         .unwrap();
     let pid = at_work.id();
+    // `spawn` can return before the kernel shows the new program's environment, by which the builder is known (S2410)
+    let ms = std::time::Duration::from_millis;
+    assert!(karo_base::poll::until(ms(10_000), ms(5), || {
+        karo_lane_facts::agent::lives(std::path::Path::new("/proc"), u64::from(pid), "run-900-T01")
+    }));
     let line = json!({"utc": "2026-12-26T07:07:35Z", "tree": w.tree, "pid": pid, "marker": "run-900-T01", "agent_log": "/l/a.log"});
     put(
         &w.common,
