@@ -17,7 +17,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SETUP="$HERE/../../scripts/container/setup-dev-env.sh"
 PASS=0; FAIL=0
 T=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$T"' EXIT
-unset GIT_CONFIG_GLOBAL GIT_DIR GIT_WORK_TREE GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+unset MAKEFILES GIT_CONFIG_GLOBAL GIT_DIR GIT_WORK_TREE GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 export GIT_CONFIG_NOSYSTEM=1
 
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          out: $(cat "$T/out" 2>/dev/null)"; FAIL=$((FAIL+1)); fi; }
@@ -151,6 +151,19 @@ echo 'export KEPT=1' > "$T/every-bash"; any "$T/every-bash"; any "$T/every-bash"
 ok "a bash started after it has the variable, what stood there kept" \
    '[ "$(BASH_ENV="$T/every-bash" bash -c "echo \$KEPT \$MAKEFILES")" = "1 $HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk" ]'
 ok "a second run adds nothing" '[ "$(wc -l < "$T/every-bash")" = 2 ]'
+# red before 534 T07: a test of ours that gave `make` its own rules found `No rule to make target`
+ok "a caller that names its own makefile keeps it" \
+   '[ "$(BASH_ENV="$T/every-bash" MAKEFILES=/own.mk bash -c "echo \$MAKEFILES")" = /own.mk ]'
+OLD="export MAKEFILES=$HOME/.cache/l7r-tools/running/scripts/gates/any-tree.mk"
+printf '%s\n' 'export KEPT=1' "$OLD" 'export LATER=2' > "$T/older"; any "$T/older"
+ok "the line that set ours over it is replaced, the others kept" \
+   '[ "$(wc -l < "$T/older")" = 3 ] && ! grep -qxF "$OLD" "$T/older" &&
+    [ "$(BASH_ENV="$T/older" MAKEFILES=/own.mk bash -c "echo \$KEPT \$LATER \$MAKEFILES")" = "1 2 /own.mk" ]'
+echo "$OLD" >> "$T/older"; any "$T/older"
+ok "that line written again by an older copy of the script is taken out again" \
+   '[ "$(wc -l < "$T/older")" = 3 ] && ! grep -qxF "$OLD" "$T/older"'
+echo "$OLD" > "$T/older"; any "$T/older"
+ok "a file of that line alone holds the new one alone" '[ "$(cat "$T/older")" = "$(tail -n1 "$T/every-bash")" ]'
 
 echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
 # the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it

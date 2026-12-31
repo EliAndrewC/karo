@@ -80,3 +80,12 @@
 - **Rejected**: another project compiled at each promotion: minutes of each, for a project that is worked seldom.
 - **Rejected**: a program built on an older running build read as a fault, as S2833's figure did: while no other project is worked, the running build moves every few minutes and builds none there (S2946).
 - **Reopens**: a project taken up again whose programs do not build, with nobody told by `make running-build`.
+
+## A shell of the container keeps the makefile its caller named (2026-12-31, F534.T07, `running_build_named`)
+
+- **Weighed**: a first attempt at this trouble, which F532.T57 brought: its line in the file every bash reads named our makefile over a caller's
+  own, and three tests of the hand-in flow found no target. **The cause**: the line was unconditional, where `kept_build::under_make` keeps a caller's.
+- **Taken**: `running_build_named`, unchanged: the line names ours only where none is named, and `setup-dev-env.sh` takes the old line out of a file that holds it.
+- **Rejected**: the tests take `BASH_ENV` out of what they start: that mends one caller at a time, and the next to name a makefile meets it again.
+- **Measurements**: `measurements/2026-12-31/f534-t07-own-makefile/results.md`.
+- **Reopens**: a make told of a makefile that reads ours in its place, or a project with no Makefile whose shell finds no target.

@@ -452,6 +452,14 @@
       "name": "532 T39"
     },
     {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "532 T57"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "534 T07"
+    },
+    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
       "name": "docs/process/audits/build-slot/part-8.md"
     },
@@ -694,6 +702,22 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3212"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "534 T07"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/results.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/results.md",
+      "name": "534 T07"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/start-file.sh",
+      "name": "534 T07"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
