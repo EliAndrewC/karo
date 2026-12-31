@@ -38,7 +38,7 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
         tasks: String::new(),
         command: String::new(),
         // T6, a measurement, is the pick by class measurement, which the default ranks ahead of class perf
-        why: "class measurement first, then share".to_owned(),
+        why: "number 350 (measurement), then share".to_owned(),
         // the first is the pick, each by the brief that hands it out
         unlisted: [
             ("T6", "measurement", " MEASURES=1"),

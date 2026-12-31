@@ -170,6 +170,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/place.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
@@ -387,6 +391,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/departure.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/place.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
@@ -398,6 +403,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/status_line.rs",
@@ -1319,6 +1325,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S2719"
     },
     {
@@ -1328,6 +1338,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S2852"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S3188"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -4678,6 +4692,374 @@
       "name": "S2288"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2554"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2589"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2601"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/built.py",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/goal2.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/goal2.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/last.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/last.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/meas.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/meas.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/meas.txt",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/meas.txt",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "rust/gate/crates/lane_watch/src/passed_over/worth.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "specs/open/standalone-tasks/S2451.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "S2452"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S856"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S974"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1002"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1073"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1078"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1222"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1224"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1264"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S1270"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2271"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2294"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2355"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2386"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2405"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2419"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2439"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2589"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2657"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2717"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "S2750"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "477 T659"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "477 T727"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number-2.txt",
+      "name": "477 T747"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2554"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2589"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2601"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/number.py",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2409"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/replay2.py",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md",
+      "name": ".settings/builder-policy.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/results.md",
+      "name": "S2665"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2554"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2589"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2601"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/weights.py",
+      "name": "S2609"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
       "name": "specs/open/features"
     },
@@ -5112,6 +5494,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/place.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
@@ -5169,6 +5555,22 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {

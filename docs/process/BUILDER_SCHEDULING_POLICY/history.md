@@ -116,3 +116,18 @@
 - **Rejected**: the same in `make queue`, which names what he called out behind other work: it reads a task's line, title and description, and
   the filing has asked already.
 - **Reopens**: a task he called urgent filed with no place on the list.
+
+## A number orders the queue, savings of time and tokens in proportion (2026-12-31, S2451, `perf_by_benefit`, `rank_order`, `policy_record`)
+
+- **Weighed**: a further attempt after S2456, not enough because it judged by builders' minutes alone; the GM, 2026-12-28: "We are trying to save both
+  time and tokens", and "the whole point of having priority be a number is that it can represent a multiple". Its five classes against a number of
+  the same classes plus the saving's size, over its window and the 2.5 days after
+  (`measurements/2026-12-30/s2451-number/results.md`).
+- **Taken**: the number. It loses 80 and 45 minutes to waiting for 100 tasks finished, where the five classes lose 96 and 27 and the order before 135
+  and 40; tokens 0.70 points of a week where they lose 2.45 and 1.73; critical bugs wait as long as under the classes.
+  Measurements stand next after critical bugs, ahead of savings, as the GM ruled on 2026-12-16 ("the next priority down, even in advance of other bug
+  fixes or tooling tasks or process improvements"); that is why it loses more minutes than the classes in the second window, most of it by one task.
+  A very large saving still passes a measurement of no said size: one above 500 min/day or 2.5% of a week.
+- **Rejected**: age (each weight tried lost more minutes or as many), so tasks that are neither bug nor saving wait as they did, 702 not started where 677 were; measurements
+  behind savings (76 and 18 minutes) or behind bugs too, against that ruling, which is the GM's to change; the size with no class points (critical bugs wait 431 at the middle).
+- **Reopens**: critical bugs waiting over 10 tasks at the middle, or tasks that save and were filed since waiting over 50 in more than 1 of 20, at 700 tasks finished.

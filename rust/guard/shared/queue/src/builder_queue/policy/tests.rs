@@ -34,6 +34,23 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         status_line: false,
         measurement: false,
         benefit: None,
+        worth: place::Worth::default(),
+    }
+}
+
+// A record's lines that name them, for a world.
+pub(super) fn class_lines() -> String {
+    ["measurement", "perf", "bugfix"]
+        .map(|c| format!("class {c}{WORDS}\n"))
+        .concat()
+}
+
+// The three classes named, as the default was before the number: what a record that names classes ranks by.
+pub(super) fn classes() -> Policy {
+    Policy {
+        classes: vec![Class::Measurement, Class::Perf, Class::Bugfix],
+        points: None,
+        ..Policy::default()
     }
 }
 
@@ -72,10 +89,8 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     let dir = TempDir::new("policy-read");
     let r = read(&dir);
     assert!(r.absent && r.why.is_empty());
-    assert_eq!(
-        r.policy.classes,
-        vec![Class::Measurement, Class::Perf, Class::Bugfix]
-    );
+    assert_eq!(r.policy, Policy::default());
+    assert_eq!(r.policy.points, Some(super::place::Points::default()));
     assert!(r.policy.features.is_empty());
     put(&dir.join(FILE), "class = 1\n");
     let r = read(&dir);
@@ -90,11 +105,8 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     );
     let r = read(&dir);
     assert_eq!((r.why.as_str(), r.absent), ("", false));
-    // no class line: the default's three stand
-    assert_eq!(
-        r.policy.classes,
-        vec![Class::Measurement, Class::Perf, Class::Bugfix]
-    );
+    // no class line: the number orders
+    assert_eq!(r.policy.points, Some(super::place::Points::default()));
     assert_eq!(r.policy.form("461"), Form::All);
     // a form that does not read is said, the others kept
     put(
@@ -250,9 +262,9 @@ fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s
     assert_eq!(r[0].why, "class perf first, then feature 462 (share)");
     assert_eq!(r[0].class, Some(Class::Perf));
     // with no policy line for 461, the caller's own queue is preferred
-    let r = rank(&Policy::default(), ready(), &[], "462");
+    let r = rank(&classes(), ready(), &[], "462");
     assert_eq!(names(&r)[0], "462 T533");
-    let r = rank(&Policy::default(), ready(), &[], "");
+    let r = rank(&classes(), ready(), &[], "");
     assert_eq!(names(&r)[0], "461 T77");
 }
 
@@ -269,7 +281,7 @@ fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
     };
     let r = rank(&p, w(), &[], "");
     assert_eq!(names(&r), vec!["462 T3", "461 T2", "451 T1"]);
-    assert_eq!(r[0].why, "feature 462 (floor 1, 0 held: its guarantee)");
+    assert_eq!(r[0].why, "number 150 (work of a feature put forward), then feature 462 (floor 1, 0 held: its guarantee)");
     assert_eq!(r[0].form, Form::Floor(1));
     // 462 holds its one tree: it ranks below every share feature; a free tree in the pool counts for nobody
     let held = [tree("/b0", "462", &["T9"]), tree("/b1", "", &[])];
@@ -277,7 +289,7 @@ fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
     assert_eq!(names(&r), vec!["461 T2", "451 T1", "462 T3"]);
     assert_eq!(
         r[2].why,
-        "feature 462 (floor 1, 1 held: only an uncontended tree)"
+        "number 0 (work of a feature at its floor), then feature 462 (floor 1, 1 held: only an uncontended tree)"
     );
 }
 
@@ -326,7 +338,7 @@ fn a_features_repairs_rank_by_their_number_never_as_text() {
         repair("T2", "r2"),
         repair("T1", "r1"),
     ];
-    let r = rank(&Policy::default(), w, &[], "");
+    let r = rank(&classes(), w, &[], "");
     assert_eq!(
         names(&r),
         vec!["461 T1", "461 T2", "461 T3", "461 T4", "461 T5"]
@@ -501,7 +513,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));
     // the gather without its passed list: the repair alone, nothing unlisted
-    let all = gather(&Policy::default(), &g);
+    let all = gather(&classes(), &g);
     assert_eq!(
         (all.len(), all[0].source.clone()),
         (1, Source::Repair("r2".to_owned()))
@@ -772,6 +784,7 @@ mod held;
 mod layout;
 mod left_rest;
 mod moved;
+mod number;
 mod on_main;
 mod single;
 mod sized;

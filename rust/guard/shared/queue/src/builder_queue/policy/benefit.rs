@@ -1,6 +1,7 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
-// A PERFORMANCE TASK'S EXPECTED BENEFIT: a field on the task's line, [`FORM`], by which [`super::rank`] orders `[perf]` work, the
-// larger first and an unestimated task after every estimated one. `make task-add` asks a performance task for it (`BENEFIT=`, the
+// A TASK'S EXPECTED BENEFIT: a field on the task's line, [`FORM`], in time, in tokens as a percent of a week's spend, or in both. The
+// number that orders the queue takes it in proportion ([`super::place`]); a class line of the record orders `[perf]` work by its minutes,
+// the larger first and an unestimated task after every estimated one. `make task-add` asks a performance task for it (`BENEFIT=`, the
 // task crate's `task_add`), and writes it after the line's leading tags ([`tagged`]).
 //
 // Without it every performance task ranks level, and the features' names and the boxes' order decide among them: a cut of under a
@@ -9,7 +10,7 @@
 // The field's opening, as written on a task's line.
 pub const OPEN: &str = "[benefit: ";
 // The field's form, as a refusal names it.
-pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] - <n> a number, <source> the record of a measured figure (a measurements/ path, a task) or GUESS";
+pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] or, of tokens, [benefit: <n> %/week, <source>], 1 for one percent of a week's spend; both as <n> min/day + <n> %/week - <n> a number, <source> the record of a measured figure (a measurements/ path, a task) or GUESS";
 // The value an unknown benefit is written with (`BENEFIT_OK=`'s filing): the field present, read as unestimated.
 pub const UNKNOWN: &str = "unknown, GUESS";
 // Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day`. A GUESS, a knob: a turn of the
@@ -39,23 +40,26 @@ pub fn under_line(milli: u64) -> bool {
 // An estimate as read.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Benefit {
-    // The number as written.
-    pub n: f64,
-    // `min/day` or `turns/day`.
-    pub turns: bool,
+    // The time as written and whether it is `turns/day`, else `min/day`; none where it says tokens alone, which is no time of 0.
+    pub time: Option<(f64, bool)>,
+    // Percent of a week's spend, never a share of 1; none where it says time alone.
+    pub week: Option<f64>,
     // The record it comes from, or `GUESS`.
     pub source: String,
 }
 
 impl Benefit {
-    // Minutes a day, turns at [`MINUTES_PER_TURN`].
+    // Minutes a day, turns at [`MINUTES_PER_TURN`]; none where no time is said.
+    #[must_use]
+    pub fn said_minutes(&self) -> Option<f64> {
+        let (n, turns) = self.time?;
+        Some(if turns { n * MINUTES_PER_TURN } else { n })
+    }
+
+    // [`Benefit::said_minutes`], 0 where none are said.
     #[must_use]
     pub fn minutes(&self) -> f64 {
-        if self.turns {
-            self.n * MINUTES_PER_TURN
-        } else {
-            self.n
-        }
+        self.said_minutes().unwrap_or(0.0)
     }
 
     // Its rank's value: thousandths of a minute a day, so work compares as whole numbers.
@@ -71,18 +75,18 @@ impl Benefit {
         milli
     }
 
-    // As a reader is told it: `45 min/day`.
+    // As a reader is told it: `45 min/day`, `0.5 %/week`, `45 min/day + 0.5 %/week`.
     #[must_use]
     pub fn said(&self) -> String {
-        format!(
-            "{} {}/day",
-            self.n,
-            if self.turns { "turns" } else { "min" }
-        )
+        let time = self
+            .time
+            .map(|(n, turns)| format!("{n} {}/day", if turns { "turns" } else { "min" }));
+        let week = self.week.map(|n| format!("{n} %/week"));
+        time.into_iter().chain(week).collect::<Vec<_>>().join(" + ")
     }
 }
 
-// The field's inside, `<n> min/day, <source>` or `<n> turns/day, <source>`, as an estimate; `unknown, ...` is none, and so is
+// The field's inside, `<n> min/day, <source>`, `<n> turns/day, <source>`, `<n> %/week, <source>` or a time and a percent joined by `+`, as an estimate; `unknown, ...` is none, and so is
 // any other text, with why.
 //
 // # Errors
@@ -96,20 +100,28 @@ pub fn value(inside: &str) -> Result<Benefit, String> {
     if source.is_empty() {
         return bad("its source is empty");
     }
-    let Some((n, unit)) = figure.trim().split_once(' ') else {
-        return bad("no unit after the number");
-    };
-    let Some(n) = n.parse::<f64>().ok().filter(|n| n.is_finite() && *n >= 0.0) else {
-        return bad("its figure is no number of 0 or more");
-    };
-    let turns = match unit.trim() {
-        "min/day" => false,
-        "turns/day" => true,
-        _ => return bad("its unit is neither min/day nor turns/day"),
-    };
+    let (mut time, mut week) = (None, None);
+    for one in figure.split('+') {
+        let Some((n, unit)) = one.trim().split_once(' ') else {
+            return bad("no unit after the number");
+        };
+        let Some(n) = n.parse::<f64>().ok().filter(|n| n.is_finite() && *n >= 0.0) else {
+            return bad("its figure is no number of 0 or more");
+        };
+        let twice = match unit.trim() {
+            "min/day" => time.replace((n, false)).is_some(),
+            "turns/day" => time.replace((n, true)).is_some(),
+            "%/week" if n > 100.0 => return bad("no work saves more than 100 percent of a week"),
+            "%/week" => week.replace(n).is_some(),
+            _ => return bad("its unit is neither min/day nor turns/day nor %/week"),
+        };
+        if twice {
+            return bad("it gives one unit twice");
+        }
+    }
     Ok(Benefit {
-        n,
-        turns,
+        time,
+        week,
         source: source.to_owned(),
     })
 }

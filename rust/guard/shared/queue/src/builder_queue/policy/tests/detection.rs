@@ -38,7 +38,7 @@ fn a_detection_task_ranks_first_after_an_owed_repair_above_blocking() {
     let want = vec![
         "461 T2", "477 T597", "477 T606", "464 T113", "451 T1", "461 T3",
     ];
-    let r = rank(&Policy::default(), w(), &[], "");
+    let r = rank(&classes(), w(), &[], "");
     assert_eq!(names(&r), want);
     assert_eq!(r[1].class, Some(Class::Detection));
     assert_eq!(r[1].why, "class detection first, then feature 477 (share)");
@@ -59,7 +59,7 @@ fn a_priority_the_gm_set_stands_before_a_detection_task() {
         },
         work("462", "T9", Source::Unlisted(2), false, false),
     ];
-    let mut r = rank(&Policy::default(), w, &[], "");
+    let mut r = rank(&classes(), w, &[], "");
     crate::builder_queue::policy::run::prioritized(&mut r, &["462 T9".to_owned()]);
     assert_eq!(names(&r), vec!["462 T9", "477 T611", "461 T3"]);
 }
@@ -83,7 +83,7 @@ fn blocking_work_stands_before_the_priority_s_names() {
         },
         work("461", "T2", Source::Repair("r1".to_owned()), false, false),
     ];
-    let mut r = rank(&Policy::default(), w, &[], "");
+    let mut r = rank(&classes(), w, &[], "");
     let first = ["462 T9".to_owned(), "464 T2".to_owned()];
     crate::builder_queue::policy::run::prioritized(&mut r, &first);
     let want = ["461 T2", "464 T2", "464 T1", "462 T9", "477 T611"];
@@ -106,7 +106,7 @@ fn a_run_list_s_blocking_work_stands_before_its_prioritized_names() {
             work("477", "T5", Source::Unlisted(5), false, false),
             work("461", "T2", Source::Repair("r1".to_owned()), false, false),
         ];
-        rank(&Policy::default(), work, &[], "")
+        rank(&classes(), work, &[], "")
     };
     let mut run = karo_lane::pool_hold::run::Run {
         tasks: ["462 T9", "477 T5", "464 T1", "464 T2"]
@@ -173,7 +173,7 @@ fn a_listed_task_s_closing_half_is_ranked_ahead_of_the_listed_tasks_not_begun() 
             of("T1", "fix"),
             of("T2", "closing-half"),
         ];
-        rank(&Policy::default(), w, &[], "")
+        rank(&classes(), w, &[], "")
     };
     let (mut priority, mut listed) = (all(), all());
     crate::builder_queue::policy::run::prioritized(&mut priority, &first);

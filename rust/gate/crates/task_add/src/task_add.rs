@@ -159,7 +159,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
         .map(|w| strip(&w).to_owned())
         .unwrap_or_default();
     if unknown.is_empty() {
-        return refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"));
+        return refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\", of tokens BENEFIT=\"<n> %/week, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"));
     }
     if !enough(&unknown) {
         record("blocked", &unknown, "BENEFIT_OK-no-reason");

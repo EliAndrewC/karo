@@ -39,7 +39,7 @@ fn the_pick_is_named_with_its_command_and_the_count_after_it() {
     let (_dir, root, e, _tree) = queued("queue-next");
     let said = ask("builder-next", &["9001"], &root);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let t05 = "9001 T05, open in specs/open/features/9001-x/tasks/F9001.T05.md, the scheduling policy's pick (class measurement first, then feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T05 F=9001 KIND=measurement MEASURES=1\n";
+    let t05 = "9001 T05, open in specs/open/features/9001-x/tasks/F9001.T05.md, the scheduling policy's pick (number 350 (measurement), then feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T05 F=9001 KIND=measurement MEASURES=1\n";
     assert_eq!(
         said.stdout,
         format!(
@@ -48,7 +48,7 @@ fn the_pick_is_named_with_its_command_and_the_count_after_it() {
     );
     // `make queue`: all that is free, in order, then the same pick; a waiting task, one overlapping the held tree and a landed one not
     let listed = ask("queue", &["9001"], &root).stdout;
-    let want = format!("queue: 1 free to hand out, in order\n    1  9001 T05       class measurement first, then feature 9001 (share)\nqueue: {t05}");
+    let want = format!("queue: 1 free to hand out, in order\n    1  9001 T05       number 350 (measurement), then feature 9001 (share)\nqueue: {t05}");
     assert_eq!(listed, want);
     // T01's tree released, it and T02 are offered too, the measurement still first
     builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
@@ -192,7 +192,7 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
 #[test]
 fn an_open_performance_task_is_the_pick_and_its_brief_runs_as_printed() {
     let (dir, root, e) = with_perf("queue-unlisted");
-    let block = "builder-next: 9001 T06, open in specs/open/features/9001-x/tasks/F9001.T06.md, the scheduling policy's pick (class perf first, then feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T06 F=9001 KIND=fix\n";
+    let block = "builder-next: 9001 T06, open in specs/open/features/9001-x/tasks/F9001.T06.md, the scheduling policy's pick (number 300 (saving, size not said), then feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T06 F=9001 KIND=fix\n";
     let next = ask("builder-next", &["9001"], &root).stdout;
     assert!(next.starts_with(block), "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;
@@ -347,7 +347,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;
     assert!(!quiet.contains("repair"), "{quiet}");
-    assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix   (9001 T03, open in specs/open/features/9001-x/tasks/F9001.T03.md: the scheduling policy's pick - feature 9001 (share))\n"));
+    assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix   (9001 T03, open in specs/open/features/9001-x/tasks/F9001.T03.md: the scheduling policy's pick - number 100 (other work), then feature 9001 (share))\n"));
 }
 
 mod outside;

@@ -27,8 +27,8 @@
 // <key> share note=<his words>       the default form of every feature the record does not name
 // ```
 //
-// A record with no class line keeps the default's three (measurement, perf, then bugfix): a line giving one feature its form never
-// silently drops the standing performance-first rule. `class none note=<his words>`, alone among class lines, ranks no class.
+// A record with no class line orders by the number ([`place`]), whose points are its `[points]` table. Naming a class goes back to classes.
+// `class none note=<his words>`, alone among class lines, ranks no class and no number.
 //
 // THE BLOCKING CLASS, no record's line: a box tagged [`BLOCKING_TAG`] (make task-add BLOCKING=1) - a defect that breaks the lane, a
 // runner, a guard's named escape or the tools every session runs - ranks above every class the record names, `class none` too, since
@@ -49,6 +49,8 @@
 // THE RANK, the first difference decides ([`Ranked::key`]):
 // 0. AN OWED REPAIR OR FIX-UP of the lane: first of all, whatever its task's class ([`Ranked::class`] keeps it), since an open batch
 //    cannot land without it;
+// THE NUMBER ([`place`]): with no class line in the record, all work below a feature `first` ranks by its number, the higher first, then by
+//    steps 2 to 5. Steps 1b, 1c and the classes measurement, perf and bugfix below are of a record that names classes.
 // 1. THE CLASS: detection work first, then blocking, then a bug of the status line, then a feature `first` (1d), then measurement; then a class line's work before
 //    any other, in the record's order of class lines, so a class outranks every form but `first`;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT, within the perf class: its line's `[benefit: <n> min/day|turns/day, <source>]`
@@ -66,7 +68,7 @@
 // 5. WITHIN ONE FEATURE: its tasks in `tasks.md`'s order; repairs, all at step 0, by steps 1b to 4 as other work is, and within one feature by
 //    their number. What goes first is said by `make prioritize`, the run list or [`forms`].
 //
-// THE DEFAULT, where [`FILE`] is absent: `class measurement`, then `class perf`, then `class bugfix`, every feature `share`. A
+// THE DEFAULT, where [`FILE`] is absent: the number at its built-in points, every feature `share`. A
 // malformed record reads as the default too, with its errors in [`Read::why`] for every reader to say: a broken record never silently
 // hands out by an order nobody wrote.
 
@@ -81,8 +83,9 @@ use karo_text::settings_file::{entries, POLICY};
 pub mod on_main;
 // a hand-in message's `Completes:` and `Leaves open:` lines, which `on_main` and the lane share
 pub mod completes;
-// the benefit field performance work ranks by
+// the benefit field, and the number that work ranks by
 pub mod benefit;
+pub mod place;
 // a closed feature's open boxes, and a bugfix line read for a stopped lane, runner or landing
 pub mod closed;
 pub mod stopped;
@@ -176,13 +179,17 @@ pub struct Policy {
     pub classes: Vec<Class>,
     // Each named feature's form, by its key.
     pub features: BTreeMap<String, Form>,
+    // The points of the number, by which work ranks where the record names no class; none where it names one, or `none`.
+    #[serde(default)]
+    pub points: Option<place::Points>,
 }
 
 impl Default for Policy {
     fn default() -> Self {
         Self {
-            classes: vec![Class::Measurement, Class::Perf, Class::Bugfix],
+            classes: Vec::new(),
             features: BTreeMap::new(),
+            points: Some(place::Points::default()),
         }
     }
 }
@@ -244,7 +251,15 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
 pub fn parse(text: &str) -> Result<Policy, String> {
     let all = entries(text).map_err(|why| format!("{FILE} does not parse: {why}"))?;
     let mut lines = Vec::new();
+    let (mut errors, mut points) = (Vec::new(), place::Points::default());
     for (key, held) in &all {
+        if key == "points" {
+            match place::Points::of(held) {
+                Ok(p) => points = p,
+                Err(why) => errors.push(format!("{FILE} [points]: {why}")),
+            }
+            continue;
+        }
         let Some(classes) = held.as_array().filter(|_| key == "class") else {
             lines.push(format!("{key} note={held}"));
             continue;
@@ -257,15 +272,16 @@ pub fn parse(text: &str) -> Result<Policy, String> {
     let mut p = Policy {
         classes: Vec::new(),
         features: BTreeMap::new(),
+        points: None,
     };
-    let (mut errors, mut classed) = (Vec::new(), false);
+    let mut classed = false;
     for (i, l) in lines.iter().enumerate() {
         if let Err(why) = line(&mut p, l, &mut classed) {
             errors.push(format!("{FILE} entry {}: {why}: {l}", i + 1));
         }
     }
     if !classed {
-        p.classes = Policy::default().classes;
+        p.points = Some(points);
     }
     if errors.is_empty() {
         Ok(p)
@@ -310,7 +326,7 @@ fn read_classes(clone: &Path) -> Read {
             ..Read::default()
         },
         Err(why) => Read {
-            why: format!("{why}\nthe default policy ranks until it is mended (class measurement, class perf, class bugfix, every feature share)"),
+            why: format!("{why}\nthe default policy ranks until it is mended (the number at its built-in points, every feature share)"),
             ..Read::default()
         },
     }
@@ -389,6 +405,9 @@ pub struct Work {
     // The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     // as a reader is told it; none where no task carries one.
     pub benefit: Option<(u64, String)>,
+    // What its number is made of ([`place`]).
+    #[serde(default)]
+    pub worth: place::Worth,
 }
 
 // The largest benefit of `titles`' lines, as [`Work::benefit`] holds it. Over a `dyn` iterator so it is built once: with a copy for
@@ -415,7 +434,7 @@ pub struct Ranked {
     // The class that ranks it, if any.
     pub class: Option<Class>,
     pub form: Form,
-    // The rank, smallest first (the module's steps 1-5; the second, step 1b, a perf task's benefit, larger first, none last).
+    // The rank, smallest first (the module's steps 1-5; the second the number, or by classes step 1b's benefit, larger first, none last).
     pub key: (
         usize,
         std::cmp::Reverse<Option<u64>>,
@@ -449,7 +468,12 @@ fn form_tier(form: Form, holds: usize) -> (usize, String) {
 }
 
 // The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
-fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) -> Ranked {
+fn rank_of(
+    p: &Policy,
+    w: Work,
+    (held, newest): (&BTreeMap<String, usize>, usize),
+    prefer: &str,
+) -> Ranked {
     // a feature's own perf tasks are never under the line where its form is `first`: the form outranks both classes
     let first = p.form(&w.key) == Form::First;
     let small = w.perf
@@ -487,13 +511,35 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
                 })
             })
     };
+    let form = p.form(&w.key);
+    let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
+    // the number, where the record names no class: of all work that no slot above the classes takes, and of a feature `first`'s own
+    let number = p
+        .points
+        .as_ref()
+        .filter(|_| matches!(class, None | Some((_, Class::First))))
+        .map(|points| {
+            let behind = w.tasks.iter().filter_map(|t| place::filed(t));
+            w.worth
+                .of_form(tier)
+                .number(points, behind.min().map_or(0, |n| newest - n))
+        });
+    // whether the number alone places it, no slot above; its class is then a label for the readers that ask what the work is
+    let ranked_so = number.is_some() && class.is_none();
+    let label = if w.perf || w.worth.kind == place::Kind::Saving {
+        Some(Class::Perf)
+    } else if w.bugfix {
+        Some(Class::Bugfix)
+    } else if w.measurement || w.worth.kind == place::Kind::Measurement {
+        Some(Class::Measurement)
+    } else {
+        None
+    };
     let demoted = small
         && matches!(class, Some((_, Class::Perf)))
         && at(Class::Bugfix)
             .zip(at(Class::Perf))
             .is_some_and(|(b, f)| b > f);
-    let form = p.form(&w.key);
-    let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
     let benefit = w
         .benefit
         .as_ref()
@@ -506,7 +552,11 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     } else {
         String::new()
     };
-    let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}{line}"));
+    let worth = match (&number, benefit) {
+        (Some((_, said)), _) => format!(", {said}"),
+        (None, Some((_, b))) => format!(", benefit {b}{line}"),
+        (None, None) => String::new(),
+    };
     // an owed repair or fix-up of the lane ranks first of all, its task's class kept beside it
     let owed = match &w.source {
         Source::Repair(id) => Some(id.as_str()),
@@ -532,10 +582,17 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             ),
             format!("class {}{worth} first, then {said}", c.word()),
         ),
+        (None, None) if ranked_so => {
+            let number = worth.trim_start_matches(", ");
+            (
+                format!("{number}, then feature {} ({said})", w.key),
+                format!("{number}, then {said}"),
+            )
+        }
         (None, None) => (format!("feature {} ({said})", w.key), said),
     };
     Ranked {
-        class: class.map(|(_, c)| c),
+        class: class.map(|(_, c)| c).or(label.filter(|_| ranked_so)),
         form,
         key: (
             // 0 an owed repair, then the class's slot plus one, then no class
@@ -544,7 +601,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             } else {
                 class.map_or(2 * p.classes.len() + 5, |(i, _)| i) + 1
             },
-            std::cmp::Reverse(benefit.map(|(m, _)| *m)),
+            std::cmp::Reverse(number.map(|(n, _)| n).or(benefit.map(|(m, _)| *m))),
             tier,
             prefer.is_empty() || w.key != prefer,
             w.key.clone(),
@@ -563,9 +620,11 @@ pub fn rank(p: &Policy, work: Vec<Work>, held: &[Tree], prefer: &str) -> Vec<Ran
     for t in held.iter().filter(|t| !t.free()) {
         *count.entry(t.feature.clone()).or_default() += 1;
     }
+    let ids = work.iter().flat_map(|w| &w.tasks);
+    let newest = ids.filter_map(|t| place::filed(t)).max().unwrap_or(0);
     let mut out: Vec<Ranked> = work
         .into_iter()
-        .map(|w| rank_of(p, w, &count, prefer))
+        .map(|w| rank_of(p, w, (&count, newest), prefer))
         .collect();
     out.sort_by(|a, b| a.key.cmp(&b.key));
     out
@@ -748,6 +807,7 @@ fn unlisted_work(
         status_line: status_line::bug(title),
         measurement: measures.is_some(),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
+        worth: run::worth_of(g.clone, key, id, title, is_perf),
     }
 }
 
@@ -780,6 +840,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             status_line: ours(&|_, x| status_line::bug(x)),
             measurement: ours(&|_, x| measurement(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
+            worth: place::Worth::default(), // an owed repair stands before any number
         });
     }
     out

@@ -44,8 +44,9 @@ never taking the setting as unset.
   commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint; the verbs of `karo-gate` that are the project's), `measures.toml` the reports `karo-gate measure` starts for a name that is none of its own. A Rust one is started as `karo-gate.sh project <its folder>`. This project's own programs stand in `rust/maps/`. `decisions-elsewhere.json` lists the process
   decisions cited here whose cards another project holds, each with the rules cited, read by `karo-gate check process-idents`. Edited by hand.
   Its place - never moved: the names of what stands in this repository, and no figure judges them.
-- `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
-  Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
+- `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git), set by the GM's words alone, and the
+  points of the number that orders the queue where no class is named, set by replay.
+  Its place - never moved: the class lines are the GM's; the points are weighed again by the replay of S2451, never tried live.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
 - `status-line.jinja` - the status line's format: a Jinja template holding its every word, over the fields `karo-gate lane segment` fills
   (`rust/gate/crates/lane/src/segment/format.rs`). The coordinating session edits it directly, no Rust; `make status-line DRAFT=<file>`

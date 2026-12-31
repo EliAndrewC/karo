@@ -43,6 +43,15 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
                 .iter()
                 .map(String::as_str),
         ),
+        worth: tasks
+            .iter()
+            .filter_map(|t| {
+                let line = title(t)?;
+                let perf = crate::builder_queue::perf::performance(t, &line, &plan);
+                Some(super::run::worth_of(clone, key, t, &line, perf))
+            })
+            .reduce(super::place::Worth::or)
+            .unwrap_or_default(),
     }
 }
 
@@ -65,7 +74,7 @@ pub fn departs<'a>(
 // asked as one piece of work it would take the class of any member, so a class task bundled beside one of no class would hide the
 // other's departure.
 //
-// ONLY THREE STEPS OF THE POLICY'S RANK COUNT: the CLASS, a performance task's BENEFIT and the feature's FORM, since those are
+// ONLY THREE STEPS OF THE POLICY'S RANK COUNT: the CLASS, the NUMBER less its age (by classes a performance task's BENEFIT) and the feature's FORM, since those are
 // what the GM's words set. The caller's feature, and the features' name order are the tooling's tie-breaks,
 // so a brief for one `share` feature's task while another `share` feature's stands first is no departure; counted, they would
 // refuse every brief but the first feature's wherever the record names no feature. Under a run list or a priority the place in it
@@ -87,8 +96,8 @@ pub fn departs_from<'a>(
     } else {
         Vec::new()
     };
-    let member = |t: &String| {
-        let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
+    // each is ranked alone, the pick too: a task's age is its place among others, a tie-break that makes no departure
+    let alone = |w: Work| {
         let mut one = rank(&r.read.policy, vec![w], &r.held, "");
         // under a run list a member ranks by its place in it, off the list last
         if let Some(s) = &r.run {
@@ -97,10 +106,16 @@ pub fn departs_from<'a>(
         run::prioritized(&mut one, &first);
         one.pop()
     };
+    let first_of_all = alone(pick.work.clone())?;
+    let top = (
+        &first_of_all.key.0,
+        &first_of_all.key.1,
+        &first_of_all.key.2,
+    );
     tasks
         .iter()
-        .filter_map(member)
-        .find(|me| (pick.key.0, &pick.key.1, pick.key.2) < (me.key.0, &me.key.1, me.key.2))
+        .filter_map(|t| alone(asked(clone, key, std::slice::from_ref(t), &r.specs)))
+        .find(|me| top < (&me.key.0, &me.key.1, &me.key.2))
         .map(|me| (pick, me))
 }
 

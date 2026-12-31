@@ -139,7 +139,7 @@ fn a_free_tree_with_an_open_task_under_the_count_is_idle() {
         tree: clone.join(".worktrees/b1"),
         tasks: String::new(),
         command: String::new(),
-        why: "share".to_owned(),
+        why: "number 100 (other work), then share".to_owned(),
         unlisted: vec![Unlisted {
             tasks: "451 T3".to_owned(),
             kind: "fix".to_owned(),

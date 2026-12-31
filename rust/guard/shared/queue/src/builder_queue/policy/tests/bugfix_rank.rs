@@ -12,7 +12,7 @@ const T143: &str = "- [ ] T143 [bugfix] the no-branch guard's nine refusal messa
 // 464 T143 ranks above 462 T614. The pick is a bugfix (461 T82), so T143's brief is no departure from it, and T614's is.
 #[test]
 fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
-    let (_dir, clone) = world("bugfix-rank", "");
+    let (_dir, clone) = world("bugfix-rank", &class_lines());
     answered(&clone);
     karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/462-efficiency-backlog"),
@@ -74,7 +74,7 @@ fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() 
             with("T7", Some(100), true, false),
         ]
     };
-    let r = rank(&Policy::default(), w(), &[], "");
+    let r = rank(&classes(), w(), &[], "");
     assert_eq!(
         names(&r),
         ["462 T4", "462 T5", "462 T3", "462 T6", "462 T1", "462 T7", "462 T2"]

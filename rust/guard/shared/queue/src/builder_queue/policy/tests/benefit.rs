@@ -6,7 +6,7 @@ use super::*;
 // A cheap pass filed first, a lane stall's fix filed later: the stall's fix is the pick.
 #[test]
 fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_estimated_one() {
-    let (_dir, clone) = world("benefit", "");
+    let (_dir, clone) = world("benefit", &class_lines());
     karo_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, docs/process/NO_POLLING/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, docs/process/NO_POLLING/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n");
     let r = ranked(&clone, "");
     let perf: Vec<String> = r
@@ -30,10 +30,10 @@ fn the_field_is_read_in_both_units_and_anything_else_is_unestimated() {
     let b = of("[perf] [benefit: 45 min/day, docs/process/NO_POLLING/measurements/y.md] a stall")
         .unwrap();
     assert_eq!(
-        (b.n, b.turns, b.source.as_str(), b.said()),
+        (b.time, b.week, b.source.as_str(), b.said()),
         (
-            45.0,
-            false,
+            Some((45.0, false)),
+            None,
             "docs/process/NO_POLLING/measurements/y.md",
             "45 min/day".to_owned()
         )
@@ -101,7 +101,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
         ..work("462", task, Source::Unlisted(1), perf, false)
     };
     let r = rank(
-        &Policy::default(),
+        &classes(),
         vec![
             with("T1", Some(5_000), true),
             with("T2", None, true),

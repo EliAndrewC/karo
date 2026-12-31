@@ -1,17 +1,18 @@
 The next builder task is the scheduling policy's pick, and a brief or a start that departs from it states why
 
 - `policy_record`: the classes are `.settings/builder-policy.toml`'s, the features' forms `make feature-rank`'s, outside git, a line
-  the GM's dated words; absent, measurement, perf then bugfix then
-  every feature `share`; malformed, read so and said.
+  the GM's dated words. With no class named, as now, the number orders by the file's `[points]`, a changed one at the next pick;
+  malformed, read as the built-in points and said.
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.
-- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a bug of the status line; a `<key> first` feature; class measurement; the
-  other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
+- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a bug of the status line; a `<key> first` feature; the
+  number, the higher first (where the record names classes, those instead); the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
   lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair,
   `[blocking]` work and those bugs, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks
   and those bugs first where it holds a prioritized one. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
-- `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
-  class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
+- `perf_by_benefit`: a task's number is the points of what it is - critical bug 400, measurement 350, a saving of time or tokens 300, other bug that happened 200,
+  the rest 100, theoretical bug 0 - plus its `[benefit: ...]` in proportion, 20 for each percent of a week's spend (`%/week`),
+  10 for each 100 min/day. No saving is cut off, and one not said keeps the 300. Of two alike the older goes first. By classes: the larger benefit first, one under 5 min/day after bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
   `[blocking]`, `[perf]` or neither. A bug is asked neither: its severity says it (`TASK_IS_ITS_OWN_FILE.severity_said`).
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
 - `status_line_bug_next`: a `[bugfix]` whose title says in its opening clause (up to the first `: `) that it is about the status line, or whose

@@ -1,0 +1,14 @@
+window 2026-12-25T22:00:00Z 2026-12-28T14:34:00Z tasks 1285 finished 784 saying minutes 130 saying tokens 0 token work 1 saves 188 critical 35
+order                                minutes lost/100           points of a week lost      at 1/10  critical: mid, longest not started: critical, saving, other bug, theoretical, rest
+what happened                        256 +69..+284%             -                          0.00     (296, 472)     [6, 24, 38, 12, 414]
+the order that stands                135 -18..+118%             -                          0.00     (122, 232)     [0, 6, 8, 1, 356]
+five classes                         96 +0..+0%                 -                          0.00     (6, 50)        [0, 0, 2, 44, 268]
+number, 1% = 100 min/day             76 -28..-14%               -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+number, 1% = 200                     76 -28..-14%               -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+number, 1% = 400                     76 -29..-15%               -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+number, 1% = 200, sizes at a tenth   76 -29..-15%               -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+sizes alone, no points for a class   72 -32..-16%               -                          0.00     (301, 557)     [11, 8, 99, 26, 152]
+no size at all                       97 +0..+3%                 -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+and age, 5 points a 100 tasks        75 -29..-14%               -                          0.00     (6, 50)        [0, 0, 2, 91, 221]
+and age, 20                          77 -26..-13%               -                          0.00     (6, 50)        [0, 0, 36, 91, 189]
+and age, 100                         282 +132..+273%            -                          0.00     (42, 253)      [6, 40, 62, 26, 140]

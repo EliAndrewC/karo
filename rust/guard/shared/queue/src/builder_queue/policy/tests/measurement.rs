@@ -101,7 +101,7 @@ fn a_measurement_ranks_above_perf_and_bugfix_and_below_first_and_blocking() {
     );
     // the default (the record absent or malformed) ranks the class as the line does; it names no feature `first`, so 491 T05 is
     // perf work below it
-    let r = rank(&Policy::default(), w(), &[], "");
+    let r = rank(&classes(), w(), &[], "");
     assert_eq!(
         names(&r)[..4],
         ["462 T1", "477 T613", "464 T113", "461 T84"]

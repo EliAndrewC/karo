@@ -2,8 +2,9 @@
 # rust/guard/shared/queue/src/builder_queue/policy.rs (`ranked`), which every handout path asks. Only the GM's words set it, and a change
 # he directs changes this file, never an escape.
 #
-# With no class here the default ranks, which is what he has asked for: measurement, then perf, then bugfix. His words for each are in
-# `F503/rulings-2026-12-27.md`. To rank otherwise, name every class to be ranked, in order, each with his words:
+# With no class here the queue orders by a number, the higher the sooner: the points below, what the GM asked for on 2026-12-28 (S2451),
+# weighed by replay. A changed point orders the next pick with no build. To rank by classes in its place, name every class to be ranked, in
+# order, each with his words:
 #
 #   [[class]]
 #   name = "measurement"        a measurement: right after a feature ranked `first`, so the first class here or none
@@ -11,7 +12,18 @@
 #
 #   perf      performance work of any feature, the larger expected benefit first
 #   bugfix    a process bugfix, a task tagged [bugfix] (make task-add BUGFIX=)
-#   none      alone: no class ranks
+#   none      alone: no class ranks, and no number
 #
 # A feature's rank is no rule, so this file refuses one: `make feature-rank F= FORM= WORDS=` writes it beside the pool, in
 # pool-features.txt of the git common directory. The whole order, and what a malformed file does, is at the top of policy.rs.
+
+[points]
+critical = 400        # a bug that lost work or gave a wrong result unseen
+measurement = 350     # next after what is critical: the GM, 2026-12-16
+saving = 300          # a task that says it saves time or tokens, whatever the size
+bug = 200             # any other bug that happened
+rest = 100
+theoretical = 0       # a bug that never happened to us
+week_percent = 20     # added for each percent of a week's spend saved
+minutes_100 = 10      # added for each 100 minutes a day saved
+age_100 = 0           # added for each 100 tasks filed since; of two alike the older goes first anyway

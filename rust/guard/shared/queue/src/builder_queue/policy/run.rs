@@ -272,6 +272,35 @@ fn own_texts(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>>
     })
 }
 
+// The types of each task of the feature directory `d` that is a file of its own (`Lane, Speed-up`), by its id's key; its line does not hold them.
+// Kept a ranking, as [`own_texts`] is.
+fn own_types(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
+    crate::builder_queue::memo::kept("own task types", d, || {
+        let files = crate::builder_queue::facts::task_files(d);
+        let typed = files.into_iter().filter_map(|f| {
+            let key = karo_records::features::tasks::id_key(
+                karo_records::features::task_view::own_id(&f),
+            );
+            Some((key, f.task.ok()?.work_type?))
+        });
+        std::rc::Rc::new(typed.collect())
+    })
+}
+
+// What the number of task `id` of the feature keyed `key` under `clone` is made of, `title` its line after the id ([`super::place`]).
+pub(super) fn worth_of(
+    clone: &Path,
+    key: &str,
+    id: &str,
+    title: &str,
+    perf: bool,
+) -> super::place::Worth {
+    let types = feature_dir(clone, key).map(|d| own_types(&d));
+    let id = karo_records::features::tasks::id_key(id);
+    let types = types.as_ref().and_then(|t| t.get(&id));
+    super::place::Worth::of(title, types.map_or("", String::as_str), perf)
+}
+
 // The box's line of the task `name` under `clone`, its title and tags alone ([`said_of`]).
 pub(in crate::builder_queue) fn line_of(clone: &Path, name: &str) -> Option<String> {
     said_of(clone, name)?.lines().next().map(str::to_owned)

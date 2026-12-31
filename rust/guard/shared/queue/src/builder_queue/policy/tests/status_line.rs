@@ -32,7 +32,7 @@ fn some() -> Vec<Work> {
 // Asserts BUILDER_SCHEDULING_POLICY.status_line_bug_next, BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
 fn a_status_line_bug_ranks_right_after_the_showstoppers() {
-    let mut policy = Policy::default();
+    let mut policy = super::classes();
     policy.features.insert("491".to_owned(), Form::First);
     let ranked = || rank(&policy, some(), &[], "");
     let r = ranked();
@@ -64,7 +64,7 @@ fn on_a_run_list_it_stands_before_the_names_put_first() {
         ..Default::default()
     };
     let ordered = |run: &karo_lane::pool_hold::run::Run| {
-        let mut r = rank(&Policy::default(), some(), &[], "");
+        let mut r = rank(&super::classes(), some(), &[], "");
         order(&mut r, run);
         names(&r)[1..5].to_vec()
     };

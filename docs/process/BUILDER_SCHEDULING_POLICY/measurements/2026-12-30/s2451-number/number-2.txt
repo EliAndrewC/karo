@@ -1,0 +1,34 @@
+window 2026-12-28T14:34:00Z 2026-12-31T03:00:00Z tasks 1169 finished 440 saying minutes 32 saying tokens 12 token work 40 saves 106 critical 15
+order                                minutes lost/100           points of a week lost      at 1/10  critical: mid, longest not started: critical, saving, other bug, theoretical, rest
+what happened                        90 +32..+928%              1.13 -71..-12%             0.41     (232, 440)     [9, 22, 70, 13, 612]
+the order that stands                40 -34..+302%              1.73 -68..+68%             0.50     (232, 332)     [3, 47, 36, 2, 677]
+five classes                         27 +0..+0%                 2.45 +0..+0%               1.17     (11, 19)       [0, 0, 3, 17, 671]
+number, 1% = 100 min/day             16 -49..-18%               0.64 -81..-62%             0.34     (16, 22)       [0, 0, 3, 17, 671]
+number, 1% = 200                     16 -49..-19%               0.64 -81..-63%             0.34     (16, 22)       [0, 0, 3, 17, 671]
+number, 1% = 400                     16 -49..-19%               0.64 -81..-64%             0.34     (16, 22)       [0, 0, 3, 17, 671]
+number, 1% = 200, sizes at a tenth   17 -41..-18%               0.64 -81..-63%             0.34     (11, 19)       [0, 0, 3, 17, 671]
+sizes alone, no points for a class   14 -54..-38%               0.59 -82..-65%             0.31     (431, 440)     [12, 36, 119, 17, 512]
+no size at all                       27 +0..+0%                 2.45 +0..+0%               1.17     (11, 19)       [0, 0, 3, 17, 671]
+and age, 5 points a 100 tasks        16 -49..-19%               0.64 -80..-62%             0.34     (16, 22)       [0, 0, 3, 17, 671]
+and age, 20                          16 -49..-19%               0.64 -81..-64%             0.34     (16, 22)       [0, 0, 3, 17, 671]
+and age, 100                         23 -36..+84%               0.59 -82..-65%             0.31     (16, 22)       [0, 27, 66, 17, 586]
+S2589 420.0 1  0.0 0.6 once the GM says so, and not before (S2583's proposal 4, docs/process/PLAN_REVIEWED_BEFORE_TICK/meas
+S974 300.0 1  0.0 0.0 (moved from 477 T659) [kind: local/tooling] the scheduling policy ranks perf work by measured saving
+S1002 300.0 1  0.0 0.0 (moved from 477 T727) [kind: speed/tooling] make queue and make builder-next still take 3.0-4.0 s af
+S2451 200.0 1 C 0.0 0.0 the queue ranks by the time a task saves whatever its kind, and the front of it too: the GM, 2026-12
+S2750 200.0 1 C 0.0 0.0 between-builders-min still counts the wait for the GM's word as time lost, after S2717 (closed, c63b
+S856 100.0 1  0.0 0.0 (moved from 477 T747) [kind: local/tooling] a session's own subagents have no stuck check, and the s
+S1073 100.0 1  0.0 0.0 a wait on a task's work reaching DEVELOP (the GM 2026-12-21: 'why would we be waiting for anything t
+S1078 100.0 1  0.0 0.0 what takes a doc (light) tree is a setting, not code: the GM 2026-12-21 ('can we make it so that res
+S1222 100.0 1  0.0 0.0 every task filed says where it comes from, and no report gives filed against closed as a verdict (th
+S1224 100.0 1  0.0 0.0 documentation tasks start by make prioritize too (the GM, 2026-12-23: one feature's documentation ta
+S1264 100.0 1  0.0 0.0 a process that no live session, builder or runner stands above, and that takes processor time or mem
+S1270 100.0 1  0.0 0.0 a task's size stands beside its time in every timing report (the GM, 2026-12-23; RN-249): make task-
+S2271 0.0 2 D 0.0 0.0 an integrate repair that carries its task's closing half ticks the task in its own commit: r729 (529
+S2294 0.0 2 D 0.0 0.0 make task-add refuses a sound filing where the coordinator's tree moves to a new staging tip between
+S2355 0.0 2 D 0.0 0.0 a feature task ticked in a push has its section read as archived there, so a text rewritten between 
+S2386 0.0 2 D 0.0 0.0 a script's change inside a SOURCE block of the GM's passes source-block-hooks unseen, and the plan r
+S2405 0.0 2 D 0.0 0.0 a README that a merge, a patch, a stash or an unpacked archive brings or takes passes the readme gua
+S2419 0.0 2 D 0.0 0.0 a file holding the GM's own words is lost by a directory copied whole over it (cp -r x specs/, or rs
+S2439 0.0 2 D 0.0 0.0 a README that a merge or a pick brings passes the readme guard where git cannot name the commit befo
+S2657 0.0 2 D 0.0 0.0 a plan review's second read (Opus, S2609) recorded without READ=2 is taken for the first: it replace

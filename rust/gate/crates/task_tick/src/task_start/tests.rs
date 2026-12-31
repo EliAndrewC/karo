@@ -319,7 +319,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let err = refused.stderr.as_str();
     let named = err.contains("9001 T02 (T02 [bugfix] [touches: none] the wrong count)");
     assert!(named, "{err}");
-    assert!(err.contains("class bugfix first"), "{err}");
+    assert!(err.contains("number 200 (bug)"), "{err}");
     assert!(err.contains("make task-start F=9001 T=T02"), "{err}");
     let asked = err.contains("SCHED_OK=\"9001 T01 past 9001 T02: <");
     assert!(asked, "{err}");
