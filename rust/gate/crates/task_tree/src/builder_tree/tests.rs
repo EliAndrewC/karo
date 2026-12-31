@@ -565,6 +565,7 @@ mod credentials;
 mod designated;
 mod develop;
 mod filed;
+mod finds;
 mod git_settings;
 mod gone;
 mod grow;

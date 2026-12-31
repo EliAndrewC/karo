@@ -662,7 +662,7 @@ fn filed(
     asks: &Asks,
     wrote: &mut Wrote,
 ) -> Result<(String, Reply), Reply> {
-    let (env, _) = asks.who();
+    let (env, by_hand) = asks.who();
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the feature as a refusal's `make task-add F=<it>` names it
     let on_command = home
@@ -670,6 +670,10 @@ fn filed(
         .clone()
         .unwrap_or_else(|| " FORM=file".to_owned());
     let released = super::tree_of(root, &on_command, &said.title)?;
+    // a program files its finding by its own key, and has no one to read a refusal
+    if by_hand {
+        super::carried::twice(root, &said.title, env).map_or(Ok(()), Err)?;
+    }
     if let Some(refused) = home
         .number
         .as_ref()

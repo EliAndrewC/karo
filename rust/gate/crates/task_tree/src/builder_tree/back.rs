@@ -27,7 +27,7 @@ use karo_queue::builder_queue::staging_start::STAGING;
 use karo_text::builder_pool::{self, Tree};
 use karo_text::layout::Layout;
 
-use super::{git, keep, log_in, pin, pool, release, some, Env, Pool, LOG};
+use super::{finds, git, keep, log_in, pin, pool, release, some, Env, Pool, LOG};
 use crate::dones::{apply_one, builds_on, built_on, name_now, rest};
 
 // The event of the pool's log's line for a task that waits on another, its work kept.
@@ -44,6 +44,7 @@ pub fn turned_back(
     env: &Env,
 ) -> Result<Reply, String> {
     let (tree, holder) = (&held.tree, held.holder());
+    let (filed, unfiled) = finds::of(p, held, env);
     let message =
         format!("{holder}'s work in a light tree, turned back to a Rust builder (497 T09)");
     let (name, commit) = kept(p, held, since, (BACK, "light", &message), env)?;
@@ -51,7 +52,7 @@ pub fn turned_back(
     let short = commit.get(..10).unwrap_or(&commit);
     Ok(Reply {
         stderr: format!(
-            "hand-in: TURNED BACK - {} is a LIGHT tree, whose hand-in takes documents, comments and deletions that MSG says are safe, and this is more ({}). The work is kept at {name} ({short}) and the tree is freed: {holder} goes to a Rust builder next, whose tree starts with that work. Nothing more to do here: write your report and end.\n{}{}",
+            "hand-in: TURNED BACK - {} is a LIGHT tree, whose hand-in takes documents, comments and deletions that MSG says are safe, and this is more ({}). The work is kept at {name} ({short}) and the tree is freed: {holder} goes to a Rust builder next, whose tree starts with that work. Nothing more to do here: write your report and end.\n{filed}{unfiled}{}{}",
             tree.display(),
             some(code),
             freed.stdout,
@@ -130,6 +131,8 @@ pub(super) fn stepped(p: &Pool, held: &Tree, env: &Env) -> Result<(), String> {
     let (tree, holder) = (&held.tree, held.holder());
     let mut since = "HEAD".to_owned();
     if tree.is_dir() {
+        // one that could not be filed is on the lane's log, and is kept with the work
+        finds::of(p, held, env);
         let (code, base) = git(tree, &["merge-base", STAGING, "HEAD"]);
         if code == Some(0) {
             since = super::text(&base);
@@ -180,6 +183,7 @@ fn line_of(event: &str, tree: &Path, feature: &str, tasks: &[String], now: &str)
 // no change, then the release's reply; or why the work could not be kept - the tree then as it stood and still held.
 pub fn waiting(p: &Pool, held: &Tree, since: &str, env: &Env) -> Result<(String, Reply), String> {
     let tree = &held.tree;
+    let (filed, unfiled) = finds::of(p, held, env);
     let mut said = String::new();
     if !clean(tree, since) {
         let message = format!(
@@ -190,7 +194,10 @@ pub fn waiting(p: &Pool, held: &Tree, since: &str, env: &Env) -> Result<(String,
         let short = commit.get(..10).unwrap_or(&commit);
         said = format!("its work kept at {name} ({short}), which its next tree starts with");
     }
-    Ok((said, cleared(p, held, since, env)))
+    let mut freed = cleared(p, held, since, env);
+    freed.stdout.insert_str(0, &filed);
+    freed.stderr.insert_str(0, &unfiled);
+    Ok((said, freed))
 }
 
 // The work of `held`'s tree since commit `since` kept as one commit at a ref of `label`, and an `event` line logged for each feature its

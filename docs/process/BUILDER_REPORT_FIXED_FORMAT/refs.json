@@ -6,6 +6,14 @@
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/carried.rs",
+      "citation": "// PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/finds.rs",
+      "citation": "// PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held"
     },
@@ -52,6 +60,10 @@
     "docs/process/process-decisions/part-1.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+    "rust/gate/crates/task_add/src/task_add/carried.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/finds.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/finds.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builders.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -68,6 +80,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S1725"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -115,11 +131,31 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2590"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2604"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2627"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2767"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2773"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2845"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2973"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -159,6 +195,10 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2539"
     },
     {
@@ -168,6 +208,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2767"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "S2973"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
@@ -466,6 +510,22 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/carried.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/finds.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/finds.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
     },
     {
       "file": "scripts/gates/builder-green.sh",

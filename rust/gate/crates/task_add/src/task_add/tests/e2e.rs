@@ -8,7 +8,7 @@ use karo_gate_core::ci::fixtures::put;
 use karo_os::tempdir::TempDir;
 
 use super::concurrent::own_lines;
-use super::own_file::{file, STANDALONE};
+use super::own_file::{file, AGAIN, STANDALONE};
 use super::{archived_first, bytes, cli, common_of, landed, tree, words};
 
 // A fixture's `make quick`: an EARLY check, red where `early-red` exists, as a linter's failure reads; a LINT, its recipe line
@@ -166,7 +166,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
     landed(&root);
     let other = tree(&root, "b1");
     for args in [&[][..], &["9001"]] {
-        let kind = [("TASK_KIND", "mechanism/tooling")];
+        let kind = [("TASK_KIND", "mechanism/tooling"), AGAIN];
         let ids: Vec<String> = std::thread::scope(|s| {
             let filings = [&root, &other].map(|at| s.spawn(move || file(at, args, "t", &kind).0));
             let said = filings.map(|f| f.join().unwrap());
@@ -194,7 +194,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
     crate::git(&other, &["commit", "-qm", "filed"]);
     crate::git(&other, &["branch", "-f", "staging", "HEAD"]);
     let _ = std::fs::remove_file(common_of(&root).join("task-ids.txt"));
-    let kind = [("TASK_KIND", "mechanism/tooling")];
+    let kind = [("TASK_KIND", "mechanism/tooling"), AGAIN];
     assert!(file(&root, &[], "t", &kind).0.stdout.contains("S9 filed"));
     assert!(file(&root, &["9001"], "t", &kind)
         .0

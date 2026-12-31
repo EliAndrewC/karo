@@ -4,7 +4,7 @@
 use super::super::speed_up::{
     asked, Answer, Ask, CLOSE_OUT, FAILED_TEST, SPEED_UP, TOKENS, WATCHDOG,
 };
-use super::own_file::{changed, file, put_lists, refused, world, KIND};
+use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
 const TITLE: &str = "the hook answers in 40 seconds";
@@ -220,13 +220,14 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
         ("TASK_TYPE", "Lane, Speed-up"),
         ("TASK_SORT", "changed"),
         rule,
+        AGAIN,
     ];
     let (said, _) = file(&root, &[], title, &both);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // a close-out's own no is no filer's, nor the no of promotion's runner
     for program in [CLOSE_OUT, FAILED_TEST] {
         let own = ("TASK_SPEEDUP", program);
-        let (said, _) = file(&root, &[], title, &[&lane[..], &[own]].concat());
+        let (said, _) = file(&root, &[], title, &[&lane[..], &[own, AGAIN]].concat());
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     }
     // one with no such word is not asked, nor counted
@@ -271,6 +272,7 @@ fn a_filing_on_time_and_tokens_is_asked_both_and_given_the_questions_on_tokens()
         ("TASK_TYPE", "Lane, Token-efficiency"),
         ("TASK_SORT", "changed"),
         noes[0],
+        AGAIN,
     ];
     let (said, _) = file(&root, &[], title, &yes);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));

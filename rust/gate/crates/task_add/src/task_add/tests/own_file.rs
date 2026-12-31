@@ -216,7 +216,12 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
     // in a feature `{T}` is the whole id in the header, as `moved-from` or a wait has one, and the bare id in the text
     let draft = "---\nmoved-from: {T}\n---\n\n### {T} Approach\n\n- {T} does it.\n";
     put(&root, "own.md", draft);
-    let (said, _) = file(&root, &["9001", "--section", "own.md"], "drafted", &kind);
+    let (said, _) = file(
+        &root,
+        &["9001", "--section", "own.md"],
+        "drafted there",
+        &kind,
+    );
     assert_eq!(said.code, 0, "{}", said.stderr);
     let task = read(&root, "specs/open/features/9001-x/tasks/F9001.T10.md");
     assert!(task
@@ -249,6 +254,8 @@ pub(super) fn refused(root: &Path, args: &[&str], title: &str, env: &[(&str, &st
 pub(super) const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
 // A filing that gives no type, which [`env_of`] would give it.
 pub(super) const UNTYPED: (&str, &str) = ("TASK_TYPE", "");
+// Said by a test that files a second task under one title.
+pub(super) const AGAIN: (&str, &str) = ("DUPLICATE_OK", "a second one, for the test");
 
 #[test]
 fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
@@ -388,6 +395,7 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
         ("TASK_FILES", "rust/a/b.rs"),
         ("TASK_CLOSE_OUT", "T01"),
         ("TASK_PRIORITY", ""),
+        AGAIN,
     ];
     let title = "(waits: T01 lands) mend it";
     let (said, _) = file(&root, &["9001"], title, &env);
@@ -500,7 +508,7 @@ fn a_filing_gives_its_type() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S1.md")), "Speed-up, Hook");
     let claim = [KIND, UNTYPED, ("TASK_SORT", "a claim alone")];
-    let (said, _) = file(&root, &["--section", "typed.md"], "t", &claim);
+    let (said, _) = file(&root, &["--section", "typed.md"], "a map", &claim);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S2.md")), "map");
     let (said, _) = super::super::cli_wrote_with(&nine, &root, "a slow hook", &none);
@@ -624,4 +632,36 @@ fn a_filing_names_each_of_its_steps() {
     let own = own.map(|s| format!("task-add:{s}"));
     let told = told.lock().unwrap();
     assert_eq!((told[0].as_str(), &told[1..]), ("first", &own[..]));
+}
+
+// Would catch: a filing run a second time, by a filer who did not see the first end, that files the same task under a second id (S2604
+// beside S2602), in the same tree or once `staging` alone holds the first; and a longer title that opens with an open task's refused.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_title_that_an_open_task_bears_is_refused_unless_the_filer_says_it_is_another() {
+    let (_dir, root) = world("own-file-twice");
+    let title = "the same words twice";
+    let (first, _) = file(&root, &[], title, &[KIND]);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let home = root.join(STANDALONE);
+    let count = || std::fs::read_dir(&home).map_or(0, Iterator::count);
+    let refused = |of: &str| {
+        let was = count();
+        let (again, wrote) = file(&root, &[], title, &[KIND]);
+        assert_eq!(again.code, 2, "{of}: {}", again.stderr);
+        assert!(again.stderr.contains("bears this very title"), "{of}");
+        assert!(again.stderr.contains("standalone S"), "{of}");
+        assert!(wrote.moved.is_empty());
+        assert_eq!(count(), was, "{of}");
+    };
+    refused("in the tree");
+    let (longer, _) = file(&root, &[], "the same words twice over", &[KIND]);
+    assert_eq!(longer.code, 0, "{}", longer.stderr);
+    crate::git(&root, &["add", "-A"]);
+    crate::git(&root, &["commit", "-qm", "filed"]);
+    crate::git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_dir_all(&home).unwrap();
+    refused("on staging alone");
+    let (other, _) = file(&root, &[], title, &[KIND, AGAIN]);
+    assert_eq!(other.code, 0, "{}", other.stderr);
 }

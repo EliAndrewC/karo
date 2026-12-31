@@ -19,7 +19,9 @@ use karo_text::builder_pool;
 
 use crate::run_held;
 
-use super::{freed, git, grow, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
+use super::{
+    finds, freed, git, grow, holds, occupied, refused, start, stopped_merge, text, Env, Pool,
+};
 
 // The starts that only a take with no `at` records (`base.rs`): `develop`'s tip, or `staging`'s in its place. `origin` is left
 // out, because a take at a ref records it too.
@@ -121,8 +123,9 @@ fn merging(
         let unsaved = stopped_merge::apart(p, t, &owed, env);
         return format!("builder-tree: {shown} stays with fix-up {}'s builder, at work there on its merge into staging ({work}): this fix-up takes another tree, that merge left to the taking of main (497 T48)\n{unsaved}", owed.repair);
     }
+    let (filed, unfiled) = finds::of(p, t, env);
     let said = freed(p, tasks, feature, env);
-    format!("builder-tree: {shown} was held for fix-up {}'s merge into staging, its builder gone: put back and released, the merge left to the taking of main (497 T48)\n{}{}", owed.repair, said.stdout, said.stderr)
+    format!("builder-tree: {shown} was held for fix-up {}'s merge into staging, its builder gone: put back and released, the merge left to the taking of main (497 T48)\n{filed}{unfiled}{}{}", owed.repair, said.stdout, said.stderr)
 }
 
 // A commit's first ten characters.

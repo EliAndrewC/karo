@@ -6,6 +6,8 @@
 //
 // Both words are asked and not the finding's id alone, because an id is `f<n>` and a title may say `f64` of a float. The batch's
 // `lane-<n>` beside it, and the log holding that finding of that batch, keep such a word out.
+//
+// Nor is any task filed twice under one title ([`twice`]).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -23,6 +25,8 @@ use crate::{reply, Reply};
 
 // The standalone tasks' files, open or closed.
 const STANDALONE_FILES: &str = ":(glob)specs/*/standalone-tasks/*.md";
+// Every open task's file is under here.
+const OPEN: &str = "specs/open";
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\blane-[0-9]+\b"));
 static FINDING: LazyLock<Regex> = LazyLock::new(|| re(r"\bf[0-9]+\b"));
@@ -146,17 +150,59 @@ fn named(common: &Path, title: &str) -> Option<(String, String)> {
     known.then_some((batch, finding))
 }
 
+// The open task that bears `title` already, by its file's path in the tree `root` or on `staging`.
+fn titled(root: &Path, title: &str) -> Option<String> {
+    let whole = format!("title: {title}");
+    let ask = |staged: bool| {
+        let words = ["grep", "-n", "-F", "-e", &whole];
+        let said = crate::git(root, &[&words[..], on(staged), &["--", OPEN]].concat()).1;
+        String::from_utf8_lossy(&said).lines().find_map(|l| {
+            let mut parts = l.strip_prefix("staging:").unwrap_or(l).splitn(3, ':');
+            let (path, _, text) = (parts.next()?, parts.next()?, parts.next()?);
+            (text == whole).then(|| path.to_owned())
+        })
+    };
+    ask(false).or_else(|| ask(true))
+}
+
+// `make task-add`'s refusal, nothing written, of a `title` that an open task bears word for word: the same command run again by a filer
+// who did not see the first one end, as S2604 was filed beside S2602 (S2973). Asked under the filing's lock, so that two at once are seen.
+// PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named
+pub(super) fn twice(root: &Path, title: &str, env: Env) -> Option<Reply> {
+    let path = titled(root, title)?;
+    let task = task_of_file(&path)?;
+    if escaped(env) {
+        return None;
+    }
+    super::record("blocked", title, "same-title");
+    Some(reply(
+        String::new(),
+        format!(
+            "task-add: refused, nothing written - open {task} bears this very title ({path}): it is filed, so name that id in your report; what it lacks goes under it (FOLD_INTO=); another task under one title: DUPLICATE_OK=\"<reason>\"\n"
+        ),
+        2,
+    ))
+}
+
+// Whether `DUPLICATE_OK` gives a reason, recorded where it does.
+fn escaped(env: Env) -> bool {
+    let escape = env("DUPLICATE_OK")
+        .map(|w| w.trim().to_owned())
+        .unwrap_or_default();
+    let given = enough(&escape);
+    if given {
+        // ESCAPE RECORDED HERE: DUPLICATE_OK
+        super::record("escaped", &escape, "DUPLICATE_OK");
+    }
+    given
+}
+
 // `make task-add`'s refusal, nothing written, of a `title` naming a finding that a task already carries.
 pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
     let common = karo_text::layout::common_dir(root)?;
     let (batch, finding) = named(&common, title)?;
     let task = line(Some(&common), root, &batch, &finding)?;
-    let escape = env("DUPLICATE_OK")
-        .map(|w| w.trim().to_owned())
-        .unwrap_or_default();
-    if enough(&escape) {
-        // ESCAPE RECORDED HERE: DUPLICATE_OK
-        super::record("escaped", &escape, "DUPLICATE_OK");
+    if escaped(env) {
         return None;
     }
     super::record("blocked", title, "carried-finding");

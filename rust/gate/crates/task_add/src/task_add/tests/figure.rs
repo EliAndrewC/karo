@@ -4,7 +4,7 @@ use karo_gate_core::ci::fixtures::put;
 
 use super::super::figure::asked;
 use super::super::speed_up::CLOSE_OUT;
-use super::own_file::{changed, file, put_lists, refused, world, KIND};
+use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
 const LIMITS: &str = ".settings/pace.json";
@@ -56,7 +56,7 @@ fn a_speed_up_names_its_figure_and_it_stands_in_its_header() {
     );
     assert_eq!(changed(&root), before);
     for figure in ["turns", "none: a page's own load"] {
-        let (said, wrote) = file(&root, &[], "t", &of(figure));
+        let (said, wrote) = file(&root, &[], "t", &[&of(figure)[..], &[AGAIN]].concat());
         assert_eq!(said.code, 0, "{}", said.stderr);
         let text = wrote.moved[0].after.clone().unwrap();
         assert!(text.contains(&format!("\nfigure: {figure}\n")), "{text}");

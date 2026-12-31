@@ -138,3 +138,18 @@
 - **Taken**: withdrawn as already built: S2543, landed 2026-12-28T22:18:28Z, mended it. 17 of 372 builders did so before that landing, 0 of 229 since.
 - **Rejected**: a further change to the form: all 17 came before S2543. That a look counts cases from before a later mend was S2976's.
 - **Reopens**: a report's text sent again after a refusal by a builder begun since S2543 landed.
+
+## A find left in a tree that hands nothing in is filed at its release, and one title is filed once (2026-12-30, S2973, `unbuilt_named`)
+
+- **Weighed**: a further attempt after S2577, not enough because it mended the hand-in's end and the withdrawal's, and not a builder's stop with
+  nothing handed in. **The cause**: a filing in a held tree reached `staging` by a hand-in alone. S2590, S2627 and S2845 were pinned away
+  with the parked work of their trees from 2026-12-28 to 2026-12-29, and six more (S1725 the first) kept at a ref with work turned back.
+- **Taken**: every release of a tree, and each step that cleans one ahead of its release (`back.rs`), files its new task files first
+  (`builder_tree/finds.rs`), whatever else the tree holds, since every tree is
+  released and no builder has to remember it.
+- **Taken**: `make task-add` refuses a title that an open task bears word for word. Nine such were filed, S2604 by a builder that did not
+  see its first filing end; eight were withdrawn by hand, and none proved another task.
+- **Rejected**: `make task-add` in a held tree filing onto `staging` at once, since a plan section that names the find would land apart from it
+  and the hand-in would carry the file a second time; the finds filed at the next handout, which may come hours later or never.
+- **Rejected**: a near title refused too: only a reader can tell two titles of one find.
+- **Reopens**: a report that names a filed task which `staging` lacks, or a release that files what its builder had not meant to file.

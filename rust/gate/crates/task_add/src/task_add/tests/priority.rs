@@ -228,7 +228,7 @@ fn a_place_that_cannot_be_written_leaves_the_filing_standing() {
     let scratch = format!("{}.{}.tmp", run::PRIORITY_FILE, std::process::id());
     std::fs::create_dir(common_of(&w.root).join(scratch)).unwrap();
     for (priority, id) in [("first", "T02"), ("last: a reason", "T03")] {
-        let r = w.filed("one", priority);
+        let r = w.filed(&format!("one of {id}"), priority);
         ok(&r);
         let named = format!("make prioritize T={id} F=9001 puts it first");
         assert!(r.stderr.contains(&named), "{}", r.stderr);

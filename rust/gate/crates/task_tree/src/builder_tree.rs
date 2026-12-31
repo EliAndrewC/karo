@@ -684,11 +684,19 @@ fn warm_work(
     keep::keep_in(p, tree, holder, keep, env)
 }
 
-// The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the cap dropped (`shed.rs`).
+// The task files left in the trees that `tasks` of `feature` hold filed (`finds.rs`), those trees freed ([`freed`]), then the free clean
+// trees past the cap dropped (`shed.rs`).
 #[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     let mut r = match briefing_turn(p, tasks, feature, env) {
-        Ok(_turn) => freed(p, tasks, feature, env),
+        Ok(_turn) => {
+            // ahead of the registry's turn, since a filing may take minutes
+            let (out, err) = finds::filed(p, tasks, feature, env);
+            let mut r = freed(p, tasks, feature, env);
+            r.stdout.insert_str(0, &out);
+            r.stderr.insert_str(0, &err);
+            r
+        }
         Err(no) => return no,
     };
     if r.code == 0 {
@@ -875,6 +883,7 @@ pub mod count;
 pub(crate) mod credentials;
 mod env;
 pub(crate) mod filing;
+mod finds;
 mod grow;
 mod held;
 mod hooks_path;

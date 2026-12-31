@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use karo_gate_core::ci::fixtures::put;
 
 use super::own_file::{
-    changed, file, put_lists, refused, world, HOOK_SORTS, KIND, STANDALONE, UNTYPED,
+    changed, file, put_lists, refused, world, AGAIN, HOOK_SORTS, KIND, STANDALONE, UNTYPED,
 };
 use super::{landed, words};
 use crate::tests::env_of;
@@ -91,7 +91,7 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
             ["Lane, new and changed (", "Research, a finding ("],
         ),
     ] {
-        let env = [KIND, ("TASK_TYPE", types), ("TASK_SORT", sort)];
+        let env = [KIND, ("TASK_TYPE", types), ("TASK_SORT", sort), AGAIN];
         let (said, _) = file(&root, &[], "t", &env);
         assert_eq!(said.code, 0, "{}", said.stderr);
         for head in heads {
@@ -259,7 +259,7 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     .enumerate()
     {
         let rule = ("TASK_RULE", "none: a test's own filing");
-        let kinds = [("TASK_TYPE", types), ("TASK_SORT", sort), rule];
+        let kinds = [("TASK_TYPE", types), ("TASK_SORT", sort), rule, AGAIN];
         let env = [&[KIND, gain, ("TASK_SPEEDUP", no)][..], &kinds].concat();
         let (said, _) = file(&root, words, "t", &env);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""), "{types}");

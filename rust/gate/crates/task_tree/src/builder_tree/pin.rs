@@ -66,7 +66,7 @@ pub(super) fn keep_work(
 }
 
 // `git <args>` in `tree` on the scratch index `index`: its stdout, or what failed.
-fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+pub(super) fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let asked = karo_gate_core::spawn::output(
         crate::git_command()
             .arg("-C")
