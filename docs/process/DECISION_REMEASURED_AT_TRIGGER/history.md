@@ -1,112 +1,3 @@
-## A script that a figure names asks git where the logs are (2026-12-29, S2952, `process_change_looked_at`)
-
-- **Weighed**: a further attempt after S2440, not enough because other: it looked for figures that count a saved reading or name fixed dates. The
-  move (F532.T40) then took the logs from `/diagram` to `/karo`, and its renaming left the saved scripts alone. `read.py` of S2596 gave 35 and
-  22 finished tasks from the logs that had stopped, with nothing said, where the live ones gave 38 and 26.
-- **Taken**: the 85 scripts that an `ident.json` or a sheet names, or that these load, read the live logs. They ask git for its common directory where
-  they spelled it, and take the old names beside the new where a log keeps the words of its day.
-- **Rejected**: the literal `/karo/.git`, which the next move leaves behind. The other saved scripts with an old name, some 430: nothing in
-  force runs them, and each is the record of its own results. No date in a script changes, as S2440 decided.
-- **Reopens**: a look whose script counted a log that had stopped.
-
-## A case the old build made is none of the change's (2026-12-29, S2650, `process_change_looked_at`)
-
-- **Weighed**: a further attempt after S2559, not enough because the rule was too loose: it began the count at the landing on `develop`, and the
-  shared tools run the old build for some minutes more. S2351 reached `develop` on 2026-12-28 at 12:06:29Z and the tools by 12:34:30Z, after a
-  build of 28 minutes; the three hand-ins between (S2261, S2363, S2056) wrote the old line, none did since, and looks 1 and 2 both filed them.
-  Look 2 at S2289 filed one case more, written at 07:40:37Z while the first build that held the change still ran: 3 of the 143 misses agents had read.
-  **The cause**: a look takes the commit's landing for the moment the change began to work.
-- **Taken**: the agent's page and the card leave such a case out, and the page names the two logs that say when the tools moved. S2351's figure
-  names its own time, since its third look counts from the same landing.
-- **Rejected**: the start of every look moved to the tools' move. A hook text, a page or an agent's prompt works from its landing, a build that stands
-  still would hold every look back, and `running.log` begins on 2026-12-29.
-- **Rejected**: S2351's trigger taken out. Its other two figures are still to be read a third time.
-- **Reopens**: a miss filed whose cases the old build made; the same in a figure that a command prints, which this does not reach.
-
-## What an agent said in a look's record is quoted, not cited (2026-12-28, S2713, `process_change_looked_at`)
-
-- **Weighed**: a first attempt. An agent's reason for F530.T21's figure named a rule of `EXPEDITE_BYPASSES_FULL_GATE` since taken out, and
-  `check process-idents` refused the commit that filed it: three runs from 22:15Z failed on the same answer, with the eight changes' readings
-  and all later ones behind it. The words written another way as they are filed; the agent told to name no rule; or the record not asked.
-- **Taken**: the last. No rule named in a decision's `measurements/looks.jsonl` is asked, as none is in the recorded verdicts of the claims, and
-  `make builder-checks` does not write one bare there. The rule itself is asked where a trigger in `ident.json` names it.
-- **Rejected**: the words changed, since the record then says what the agent did not; the agent told, since one that forgets stops every look,
-  and a rule named rightly may be retired the day after. Every file under `measurements/` let off: the other records are written by hand.
-- **Reopens**: a filing of `make process-looks` refused for words that an agent or a figure wrote.
-
-## Every mean, share, median and rate a look judges comes with its error (2026-12-28, S2714, `process_change_looked_at`)
-
-- **Weighed**: a further attempt after S2620, not enough because other: it gave the error to one command, `make builder-turns`, and left the rest to this
-  task. Five of the six misses filed from `make pace-report` were within two errors of their line, S2002's and S2209's among them.
-- **Taken**: `scatter.rs` of the gate's `core` works out the error of a mean, a ratio, a median, a share and an hourly rate, and eleven commands print it.
-  `screen-turns` and `passed-over` print it on a `NUMBER` line of its own, above the last, whose form the complaint's reader and `make pace` take.
-  Five triggers' patterns are mended: three would have read nothing past the error, and two (S1836, S1839) had read nothing since the report's words changed.
-- **Rejected**: the error worked out by the look, which has the printed text alone; a bootstrap for the median, slower and drawn by lot; an error for
-  `call-cost`'s KEPT, a share of some 7,000 calls that all hang on one file's last write.
-- **Reopens**: a miss that chance explains, filed for a figure whose command prints no error (`make process-looks COUNT=1` counts only those that do).
-- **Measurements**:
-  - `measurements/2026-12-28/scatter-of-other-figures/` - the past misses with their errors, and what each command's figure is: `past.py`, `results.md`
-
-## A mean's miss is weighed by its scatter (2026-12-28, S2620, `process_change_looked_at`)
-
-- **Weighed**: a first attempt. S2620 was filed as a further attempt at `BUILDER_CONTEXT_CAP.call_reads_barred`, whose S2538 needed none:
-  its look read 138.92 thousand bytes against 130 over the 17 builders of one hour, and the same command gave 84.62 over 105 four hours later.
-  The read bar changed again; a least count of cases in each trigger; a later first look; or the scatter printed by the command.
-- **Taken**: the last. `make builder-turns` prints the standard error behind each mean over all its builders, and a miss within two of its
-  line is `cannottell` at looks 1 and 2. Of the two misses it had filed, both are within (S2538's, and S2246's 1.21 against 1.2, S2660);
-  S2211's 1.71 against 1.2 over 272 builders stands. Under the bar before S2538, 10 of 71 one-hour looks would have missed S2538's line; 3 still would.
-- **Rejected**: a least count, which each trigger's writer would guess, and which lets off a far miss with a near one; a later look, which keeps
-  every plain miss waiting too; the bar changed, against S2538's prices, for a figure that is good.
-  Left as they are: a pass by chance at an early look, which the later looks judge; and the other commands that print a mean without its error.
-- **Reopens**: a task filed from a miss that the next look finds good (`TURNED` of `make process-looks COUNT=1` above 1, or by hand where the
-  command prints no error).
-- **Measurements**:
-  - `measurements/2026-12-28/scatter-of-a-mean/` - the past looks and one-hour looks replayed: `past.py`, `hours.py`, and what they printed, `results.md`
-
-## The processor's speed is said beside the load, and judges nothing yet (2026-12-28, S2306, `time_judged_with_load`)
-
-- **Weighed**: a further attempt after S2292, not enough because no sample held the speed until S2300: the speed in the factor an unchanged
-  step is judged by (1 + stall / 12, over the speed to some power), or the speed only said beside the load.
-- **Taken**: it is said wherever the load is, with how many samples hold it where not all do, and a look's record keeps it. `make
-  process-looks COUNT=1` counts as SPEEDLESS the times whose load holds none.
-- **Rejected**: the speed in the factor, for now, since it cannot be told. On the first 23 minutes of samples the four unchanged steps together
-  scattered less with it at three powers of the four tried, by ranges that end just under 1. The best power of the first half did
-  not hold up surely in the second, and spans held against each other came out no surer. Four powers were tried on the same runs, so that is no proof. The test
-  that will settle it was set before the runs it reads: S2330.
-- **Reopens**: S2330's test met on a day of samples.
-- **Measurements**:
-  - `measurements/2026-12-28/speed-beside-load/` - the four steps' times against stall and speed: `speed.py` and what it printed, `speed.txt`
-
-## A record that names its decision already is read as it stands (2026-12-28, S2039, `process_change_looked_at`)
-
-- **Weighed**: a first attempt at a trouble S2019 brought: it put the decision before the rule of every record it read, and the records of
-  the first hours held it already. None was known as its own, so 17 looks were taken a second time on 2026-12-26.
-- **Taken**: such a rule is left alone when read. The old records were written again bare by S1436, S1450, S2092 and S1577, each for its
-  own files. `make process-looks COUNT=1` counts as TWICE the looks on record more than once.
-- **Rejected**: the second record of each of the 17 taken out: each is a true reading at its own time.
-- **Reopens**: `TWICE` above 17.
-
-## A figure's reader is told where its words are defined (2026-12-28, S2402, `process_change_looked_at`)
-
-- **Weighed**: a further attempt after S2042, not enough because the rule was too loose: the page given to the agent held the figure's words
-  and not what they mean. Look 2 at S1330 (`GUARD_EDIT_STATES_REASON.shell_route`) counted a write of `scripts/hooks/lib/build-slot.sh`
-  as one of a guard file, which `files_held` does not list, and the task S2402 was filed on it. The card named on the page, or its text copied in.
-- **Taken**: the card named, for each change, and to be read before counting. S1330's own figure says now which files it means. Four Python
-  programs that did write guard files unasked were found in the transcripts since S1330 landed; each joined its paths from pieces or took
-  them from another file, and each ran before S2099 reached `develop`. None was found after it.
-- **Rejected**: the card's text in the page: eight cards at a time, for figures that mostly need a line of one.
-- **Reopens**: another miss filed on a case that the card of its decision says is none.
-
-## A figure with nothing to count is no miss (2026-12-28, S2400, `process_change_looked_at`)
-
-- **Weighed**: a further attempt after S2042, not enough because other: its reader had no answer for a figure whose occasion never came.
-  S1309's floor, one refusal at least of an edit its round never proposed, was read as 0 and filed as ongoing damage. No check of a page had
-  run since it landed: research was off. Of the 16 figures filed as unread by then, 7 had nothing to count either.
-- **Taken**: the answer `nothing`, neither good nor a miss, its log named; it is asked again at the next look, and at the third is filed with
-  those nobody could read. `make process-looks COUNT=1` counts them as NOTHING.
-- **Rejected**: S1309's line alone put right: any floor meets a quiet time. The answer `early` widened: it is for a time the figure names.
-- **Reopens**: a figure settled as `nothing` though its occasion had come, or a miss filed for one that never came.
-
 ## A look counts what is so when it is taken (2026-12-28, S2440, `process_change_looked_at`)
 
 - **Weighed**: a first attempt at this trouble. S2042 had an agent read the figures left to a person; six of them could only give an old number,
@@ -181,3 +72,19 @@
 - **Rejected**: a new task for S850's miss: S2998 is open for the same processor time and now has the reading.
 - **Measurements**: `measurements/2026-12-30/s3127-three-unread/results.md`.
 - **Reopens**: one of the three left as `unread` at look 3.
+
+## A figure's words name a place its reader can open (2026-12-31, S2756, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2729 and S3127, not enough because the rule was too narrow: they named the source for four figures and said
+  how cases over dated records are drawn, and the card still did not say what the reader may not do. 21 figures of looks 1 and 2 were `unread`: 7 were too wide to finish,
+  6 asked for a build, a test suite or an agent, which the reader may not start, 2 for a hand-in's reply, which no log keeps, 2 for a script
+  the guard refused, and 4 for some other reason.
+  **The cause**: whoever wrote the words was never asked to try them as a reader who only reads.
+- **Taken**: `process_change_looked_at` and question 4 of the checklist say so. 19 of the figures were read by hand and 14 of them worded again (S2633's and S850's keep the words those two tasks gave them, with
+  the runner's command and the place of a closed task added), with
+  six others of `UNFINISHED_CARRY_LANDS_NOTHING` that asked for the same replies: the event log's `carry` rows name each such hand-in's
+  commits and files, and `entries.py` holds what landed against them. Two changes whose figures can count nothing now lost their triggers.
+- **Rejected**: the reader let build or start agents: it runs beside the builders eight changes at a time, unwatched.
+- **Rejected**: a check at the hand-in that refuses such words: whether a log holds a case is not told from the words.
+- **Measurements**: `measurements/2026-12-31/s2756-unread-figures/results.md`.
+- **Reopens**: a figure written after this that is `unread` for a case no log holds, or for a build, a suite or an agent.

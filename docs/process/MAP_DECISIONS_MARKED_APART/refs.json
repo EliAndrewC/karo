@@ -314,6 +314,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2756"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2826"
     },
     {
@@ -347,6 +351,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S3179"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T01"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1279,10 +1287,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S3179"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "532 T01"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",

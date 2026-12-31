@@ -152,3 +152,12 @@
 - **Measurements**: `measurements/2026-12-28/standalone-s2363-held-git/results.md`.
 - **Reopens**: a library that has to name `l7r_held_git`, or an edit of `l7r_git_seam` more than once in a week (a GUESS), which compiles
   what this spares.
+
+## The look at the declined cut of karo_guard_run_state ends (2026-12-31, S2756, `saving_outweighs_cut`)
+
+- **Weighed**: S2264's look asks what the declined cut would spare. Four of the five guards it would take out left the crate with F532.T77, so three of
+  its four cuts hold no line. Read once more from the landing to 2026-12-31T03:00Z: 0.06% against its line of 0.45%, and 9.1 minutes of the
+  crate's test program in 68 hours against 60 in 41.
+- **Taken**: the trigger is taken out: its figures can only hold.
+- **Rejected**: a new cut to replay: nobody has proposed one, and the crate's 22 compiles in 68 hours leave little to spare.
+- **Reopens**: a cut of that crate proposed again.

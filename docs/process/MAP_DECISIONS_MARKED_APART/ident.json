@@ -24,27 +24,6 @@
     {"kind": "looks", "task": "F532.T16", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the session: of the seven agent files and three decisions F532.T16 names, those whose own text, a generated copy and a pointer apart, a reading finds to state a rule that holds for any project; 10 before the change, 0 after, above 0 is a miss, minor", "no_command": "whether a rule holds for any project is settled by reading it"}, "unbroken": {"by_hand": "the session: the agent files that make agent-sync says it wrote, in a tree at develop's tip; 0 after the change, above 0 is a miss: an agent is told an older rule until it is written again", "no_command": "the target writes the files and stands on the list of those that measure nothing"}, "used": {"by_hand": "the session: git grep -c 'generated: docs/instructions/agents/' -- .claude/agents, its counts added and halved; 0 before, 9 after, below 9 is a miss", "no_command": "a make target for the one count would be longer than the change"}}},
     {
       "kind": "looks",
-      "task": "F532.T01",
-      "rule": "about_maps_marked",
-      "past_cases": "caught 89 of 98, stopped 0 of 199",
-      "figures": {
-        "works": {
-          "by_hand": "the session: unmarked decisions that a reading finds to be mainly about the maps, the research record or the checks of either: jq prints the summary of each docs/process/*/ident.json with no about, all of them read (199 on 2026-12-28), and the card of each that names a map, sheet, hamlet, seed, glyph, engine, page or research, whatever files cite it; and marked ones that are not; 35 on the wrong side before (34 without the mark, 1 with it that no tool read), 0 on 2026-12-28, above 0 is a miss, minor",
-          "no_command": "what a decision is mainly about is settled by reading it"
-        },
-        "unbroken": {
-          "target": "split-count",
-          "figure": "([0-9]+)  files git tracks",
-          "below": 1
-        },
-        "used": {
-          "by_hand": "the session: jq -r .about docs/process/*/ident.json, the lines that say maps counted; 64 before, 98 on 2026-12-28, fewer than 98 less those retired or merged since is a miss, minor",
-          "no_command": "a make target for the one count would be longer than the change; jq prints it"
-        }
-      }
-    },
-    {
-      "kind": "looks",
       "task": "F532.T02",
       "rule": "mark_alone_places",
       "figures": {

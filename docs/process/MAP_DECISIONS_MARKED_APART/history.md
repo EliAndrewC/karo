@@ -145,3 +145,11 @@
 - **Rejected**: the check left out by the runner for such a project: the runner would have to know whose list it is, and a call by hand would still be red.
 - **Rejected**: the read taken out of the map project's manifest: its test would then stand over a change to the ids it holds.
 - **Reopens**: a promotion check of another project red for a file that only the tools have, 1 at a look.
+
+## 2026-12-31: The look at the marks ends, since no decision here carries one (S2756)
+
+- **Weighed**: F532.T01's look counts decisions on the wrong side of the mark. The marked ones left with the map project (d96f2db62b): none of the 203 here has
+  the field, and the six whose summary names a map, an engine or a render are about the tooling.
+- **Taken**: `about_maps_marked` keeps its words, and the trigger is taken out: two of its figures count what is no longer here.
+- **Rejected**: the look moved to the map project: its count of marks would say only that nothing was added.
+- **Reopens**: a decision about the maps written here.

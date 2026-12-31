@@ -476,6 +476,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s2729-unbroken/results.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s2756-unread-figures/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
@@ -1004,14 +1005,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
       "name": "477 T703"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
-      "name": "485 T24"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
-      "name": "485 T29"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",

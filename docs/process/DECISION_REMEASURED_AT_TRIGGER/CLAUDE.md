@@ -35,6 +35,8 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
     count since the change stands as `nothing`, neither good nor a miss, and is asked again at the next look; at the third it counts as
     one nobody could read. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the
     reason why no command could print it: instead, name the command.
+  - Its reader builds nothing, starts no agent and runs no suite. So the words name the log, record or saved script that holds the cases and how a case is told
+    in it, not a line that a command only prints to its caller, and what is counted fits in minutes. Where no log holds it, instead: name the nearest one that does.
   - Each figure counts what is so when the look is taken. One that counts what a saved reading or results file says, or runs a script whose
     dates are fixed, gives the same number for ever: instead, name what is to be read again, or say that the dates are moved.
   - A time in a figure's words, such as the last 7 days, never reaches back past the landing: the count runs from the landing or from that
