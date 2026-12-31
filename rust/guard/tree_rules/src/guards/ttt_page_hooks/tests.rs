@@ -37,6 +37,11 @@ fn a_command_that_shows_a_page_is_told_with_its_name() {
         format!("cd {d} && head -c 900 {NAME}.html"),
         format!("for f in {P}; do cat $f; done"),
         format!("X=1 timeout 9 less {P}"),
+        // the folder apart from the page's name, and a shell's own script
+        format!("python3 - <<'E'\nfor p in ['{P}']:\n    print(open(os.path.join(p)).read())\nE"),
+        format!("bash <<'E'\ncat {P}\nE"),
+        format!("cat > /tmp/r.sh <<'E'\nhead {P}\nE\n. /tmp/r.sh"),
+        format!("bash -c 'cat {P}'"),
     ];
     for cmd in one {
         assert_eq!(shows(&cmd, "/karo").as_deref(), Some(NAME), "{cmd}");
@@ -45,6 +50,7 @@ fn a_command_that_shows_a_page_is_told_with_its_name() {
         format!("cat {d}/*.html"),
         format!("grep -rl S2457 {d}"),
         format!("cat {d}/2026-12-30*"),
+        format!("python3 - <<'E'\nD='{d}'\np = D + '/{NAME}.html'\nprint(open(p).read())\nE"),
     ];
     for cmd in several {
         assert_eq!(shows(&cmd, "/karo").as_deref(), Some(""), "{cmd}");
@@ -71,6 +77,11 @@ fn a_listing_a_mention_and_the_text_form_pass() {
         format!("export KEPT={d};"),
         "python3 - <<'E'\nopen('t.rs','w').write('join(\"karo-ttt-pages/old.html\")')\nE"
             .to_owned(),
+        // S3231's refused call: a script that writes Rust tests, their text holding the folder and a page's ending
+        format!("cat > /tmp/t.pl <<'E'\nopen F,'>>form.rs'; print F <<'R';\nlet t = read_to_string(at.replace(\".html\", end));\nassert!(tried.contains(\"/s9-ttt/karo-ttt-pages/\"));\nR\nE\nperl /tmp/t.pl"),
+        format!("python3 - <<'E'\nopen('t.rs','w').write('const P: &str = \"{P}\";')\nE"),
+        format!("perl -pi -e 's|OLD|const P: &str = \"{P}\";|' t.rs"),
+        format!("bash <<'E'\nls {P}\nE"),
     ];
     for cmd in pass {
         assert_eq!(shows(&cmd, "/karo"), None, "{cmd}");

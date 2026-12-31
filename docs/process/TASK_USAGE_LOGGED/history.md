@@ -92,3 +92,12 @@
 - **Rejected**: the table of a column a task, of fewer than four, left out with the table of ranks: the GM named the ranks alone.
 - **Rejected**: a line for a group side by side folded into its step: it says that its parts overlapped.
 - **Reopens**: a model that needs `FULL=1` for most of its reads, or a look's miss on any of the three figures of the S3231 trigger.
+
+## A script's text is refused only where the script opens the page it names (2026-12-31, S3239, `ttt_page_for_the_gm`)
+
+- **Weighed**: a first attempt at this trouble: S3231's script that wrote Rust tests was refused. **The cause**: `shows` took any
+  mention of the folder or a page in a run heredoc for a read, by the rule meant for a search command's folder.
+- **Taken**: `opened` in `ttt_page_hooks.rs`: a path counts where a call that reads is handed it, as written or by a name given it.
+  The same reading serves `python -c` and `perl -e`. A shell's heredoc is read as commands.
+- **Rejected**: dropping only the bare folder from the body's reading: a test naming a full page path, as the hook's own do, stays refused.
+- **Reopens**: a page read by a script through a call that `CALLS` does not name, or a test's text refused again for a call it holds.

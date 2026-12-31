@@ -1,7 +1,8 @@
 // `ttt-page-hooks`: A PAGE OF `make ttt` IS READ BY THE GM IN A BROWSER, NEVER BY A MODEL, whose tokens its tags would cost: a Read, a Grep or a
 // Bash command that shows one, or a script the command hands to an interpreter that opens one, is refused with the command that prints
 // the same report as text. A command that only lists, counts or removes the pages passes, and so do a mention of the folder and the text
-// files that stand in it. `TTT_PAGE_OK="<why>"` escapes a Bash command, for a look at the page's own form.
+// files that stand in it. A script that only holds a page's path, as a test's text does, opens none and passes.
+// `TTT_PAGE_OK="<why>"` escapes a Bash command, for a look at the page's own form.
 //
 // THE HABIT IS REFUSED, NOT EVASION: a path that a script builds as it runs, a copy read elsewhere, and a script file that another call wrote
 // are not seen.
@@ -59,6 +60,20 @@ const PASS: [&str; 24] = [
 // What searches a folder's files where it is given the folder, its first word being what it looks for.
 const SEARCH: [&str; 5] = ["grep", "egrep", "fgrep", "rg", "ag"];
 const RUNS: [&str; 6] = ["python", "node", "perl", "ruby", "bash", "sh"];
+// What opens or lists a file by its path in a script of a language other than the shell's.
+const CALLS: [&str; 11] = [
+    "open(",
+    "open ",
+    "Path(",
+    "Dir[",
+    "read(",
+    "readlines(",
+    "readFile(",
+    "readFileSync(",
+    "readdirSync(",
+    "glob(",
+    "listdir(",
+];
 // The shell's words that a command may stand after.
 const KEYWORDS: [&str; 7] = ["do", "then", "else", "if", "while", "!", "{"];
 
@@ -80,6 +95,66 @@ fn page(text: &str, folder: bool) -> Option<String> {
             }
         })
     })
+}
+
+// What `rest`, the text after a call's opening, hands that call: up to the parenthesis that closes it.
+fn arguments(rest: &str) -> &str {
+    let mut deep = 0usize;
+    let close = rest.find(|c: char| {
+        let closes = c == ')' && deep == 0;
+        deep += usize::from(c == '(');
+        deep = deep.saturating_sub(usize::from(c == ')'));
+        closes
+    });
+    &rest[..close.unwrap_or(rest.len())]
+}
+
+// The page that the script `code` opens: one whose path a call that reads is handed, as written or by a name given it.
+// A path that only stands in the text, as in a test that the script writes, opens nothing.
+// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm
+fn opened(code: &str) -> Option<String> {
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    let mut named: Vec<(&str, String)> = Vec::new();
+    for stmt in code.split(['\n', ';']) {
+        let of = |text: &str, named: &[(&str, String)]| {
+            let held = |name: &str| text.split(|c| !word(c)).any(|w| w == name);
+            let by_name = || named.iter().find(|n| held(n.0)).map(|n| n.1.clone());
+            page(text, true).or_else(by_name)
+        };
+        let calls = CALLS.iter().flat_map(|call| {
+            let found = stmt.match_indices(call);
+            found.map(|(at, _)| &stmt[at + call.len()..])
+        });
+        for rest in calls {
+            if let Some(name) = of(arguments(rest), &named) {
+                return Some(name);
+            }
+        }
+        let looped = stmt.trim_start().strip_prefix("for ");
+        let given = looped.and_then(|l| l.split_once(" in "));
+        let Some((left, value)) = given.or_else(|| stmt.split_once('=')) else {
+            continue;
+        };
+        let left = left.split(':').next().unwrap_or_default();
+        let name = left.split(|c| !word(c)).rfind(|w| !w.is_empty());
+        if let (Some(name), Some(page)) = (name, of(value, &named)) {
+            named.push((name, page));
+        }
+    }
+    None
+}
+
+// Whether the program `name` is a shell.
+fn is_shell(name: &str) -> bool {
+    ["bash", "sh"].contains(&name)
+}
+
+// Whether the body that `line` opens is the shell's: handed to one, or written to a script of it.
+fn is_shell_body(line: &str) -> bool {
+    let words = line.split([' ', '|', ';', '&', '<', '>']);
+    words
+        .map(name_of)
+        .any(|w| is_shell(w) || w.ends_with(".sh"))
 }
 
 // `cmd` with no heredoc's body, and each body with the line that opens it.
@@ -145,8 +220,14 @@ pub(crate) fn shows(cmd: &str, cwd: &str) -> Option<String> {
     let (bare, bodies) = bodies(cmd);
     let opens = |(line, body): &(&str, String)| {
         let run = body.contains(".html") && is_run(line, &bare);
-        // the folder may stand apart from a page's name
-        run.then(|| page(body, true)).flatten()
+        let read = || {
+            if is_shell_body(line) {
+                shows(body, cwd)
+            } else {
+                opened(body)
+            }
+        };
+        run.then(read).flatten()
     };
     if let Some(name) = bodies.iter().find_map(opens) {
         return Some(name);
@@ -191,7 +272,20 @@ pub(crate) fn shows(cmd: &str, cwd: &str) -> Option<String> {
         // the walk takes the program of a `python3 -c '...'` out of the words, so it is read where it stands
         let written = args.iter().any(|a| ["-c", "-e"].contains(&a.as_str()));
         if written && RUNS.iter().any(|r| program.starts_with(r)) {
-            if let Some(name) = page(&bare, false) {
+            // another language's program is read as a script, not as a path the command is given
+            if !is_shell(program) {
+                let given = args
+                    .windows(2)
+                    .filter(|w| ["-c", "-e"].contains(&w[0].as_str()));
+                let given: Vec<&String> = given.map(|w| &w[1]).collect();
+                operands.retain(|o| !given.contains(o));
+            }
+            let found = if is_shell(program) {
+                page(&bare, false)
+            } else {
+                opened(&bare)
+            };
+            if let Some(name) = found {
                 return Some(name);
             }
         }
