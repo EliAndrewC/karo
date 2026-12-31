@@ -1,0 +1,51 @@
+`test:rust/gate/crates/core` | under 0.1 s | a suite | start 1 built program 10 ms; 166 tests on small made-up inputs at 2 ms = 0.33 s, over 22 cores 15 ms; about 0.03 s
+`test:rust/gate/crates/land_carry` | some tenths | a suite | program taken as built, start 10 ms; about 100 of 414 tests need a small git repository at 40 ms = 4 s, the other 314 at 2 ms = 0.6 s; over 22 cores about 0.2 s
+`test:rust/gate/crates/land_filing` | some tenths | a suite | program taken as built, start 10 ms; about 70 of 267 tests need a small git repository at 40 ms = 2.8 s, the other 197 at 2 ms = 0.4 s; over 22 cores about 0.15 s
+`test:rust/gate/crates/land_hand_in` | some tenths | a suite | program taken as built, start 10 ms; about 90 of 355 tests need a small git repository at 40 ms = 3.6 s, the other 265 at 2 ms = 0.5 s; over 22 cores about 0.2 s
+`test:rust/gate/crates/land_run` | some tenths | a suite | program taken as built, start 10 ms; about 55 of 218 tests need a small git repository at 40 ms = 2.2 s, the other 163 at 2 ms = 0.3 s; over 22 cores about 0.12 s
+`test:rust/gate/crates/lane` | under 0.1 s | a suite | program taken as built, start 10 ms; 189 tests on small made-up logs and states at 3 ms = 0.6 s; over 22 cores about 0.04 s
+`test:rust/gate/crates/lane_batch` | some tenths | a suite | program taken as built, start 10 ms; about 100 of 410 tests need a small git repository at 40 ms = 4 s, the other 310 at 2 ms = 0.6 s; over 22 cores about 0.2 s
+`test:rust/gate/crates/lane_dispatch` | some tenths | a suite | program taken as built, start 10 ms; about 50 of 479 tests need a small git repository at 40 ms = 2 s, the other 429 at 3 ms = 1.3 s; over 22 cores about 0.16 s
+`test:rust/gate/crates/lane_flow` | about 1 s | a suite | program taken as built; one flow whose steps follow each other: about 50 program starts at 5 ms = 0.25 s and 60 git calls at 10 ms = 0.6 s; about 0.9 s, the other tests beside it
+`test:rust/gate/crates/lane_runner` | some tenths | a suite | program taken as built, start 10 ms; about 30 of 128 tests start and watch a small child at 50 ms = 1.5 s, over 22 cores 0.07 s; the longest single one, a child stopped at a short limit, 0.2 s; about 0.3 s
+`test:rust/gate/crates/lane_snapshot` | some tenths | a suite | program taken as built, start 10 ms; about 70 of 270 tests need a small git repository at 40 ms = 2.8 s, the other 200 at 2 ms = 0.4 s; over 22 cores about 0.15 s
+`test:rust/gate/crates/lane_tier` | some tenths | a suite | program taken as built, start 10 ms; about 55 of 216 tests need a small git repository at 40 ms = 2.2 s, the other 161 at 2 ms = 0.3 s; over 22 cores about 0.12 s
+`test:rust/gate/crates/lane_watch` | under 0.1 s | a suite | program taken as built, start 10 ms; 376 tests on made-up states with the clock given at 2 ms = 0.75 s; over 22 cores about 0.05 s
+`test:rust/gate/crates/measure` | under 0.1 s | a suite | program taken as built, start 10 ms; 93 tests on small made-up logs and trees at 3 ms = 0.3 s; over 22 cores about 0.02 s
+`test:rust/gate/crates/measure_lane` | under 0.1 s | a suite | program taken as built, start 10 ms; 120 tests on small made-up logs at 2 ms = 0.24 s; over 22 cores about 0.02 s
+`test:rust/gate/crates/measure_time` | under 0.1 s | a suite | program taken as built, start 10 ms; 166 tests on small made-up logs at 2 ms = 0.33 s; over 22 cores about 0.03 s
+`test:rust/gate/crates/measure_usage` | under 0.1 s | a suite | program taken as built, start 10 ms; 202 tests on small made-up usage records at 2 ms = 0.4 s; over 22 cores about 0.03 s
+`test:rust/gate/crates/measure_where` | under 0.1 s | a suite | program taken as built, start 10 ms; 160 tests on small made-up logs at 2 ms = 0.32 s; over 22 cores about 0.03 s
+`test:rust/gate/crates/pace` | under 0.1 s | a suite | program taken as built, start 10 ms; 83 tests on small made-up task records at 2 ms = 0.17 s; over 22 cores about 0.02 s
+`test:rust/gate/crates/plan` | under 0.1 s | a suite | program taken as built, start 10 ms; 601 tests on short made-up plans at 2 ms = 1.2 s; over 22 cores about 0.07 s
+`test:rust/gate/crates/process_checks` | under 0.1 s | a suite | program taken as built, start 10 ms; 467 tests on short made-up decisions and texts at 2 ms = 0.9 s; over 22 cores about 0.05 s
+`test:rust/gate/crates/review_ledger` | under 0.1 s | a suite | program taken as built, start 10 ms; 143 tests on a small made-up ledger at 2 ms = 0.3 s; over 22 cores about 0.02 s
+`test:rust/gate/crates/rustc` | some tenths | a suite | program taken as built, start 10 ms; 752 tests that each read a short piece of made-up code or compiler output at 3 ms = 2.3 s, no compiler started; over 22 cores about 0.11 s
+`test:rust/gate/crates/task_add` | under 0.1 s | a suite | program taken as built, start 10 ms; 276 tests that write and read a few small task files at 3 ms = 0.8 s; over 22 cores about 0.05 s
+`test:rust/gate/crates/task_brief` | under 0.1 s | a suite | program taken as built, start 10 ms; 334 tests that put a text together from small made-up files at 3 ms = 1 s; over 22 cores about 0.06 s
+`test:rust/gate/crates/task_tick` | under 0.1 s | a suite | program taken as built, start 10 ms; 130 tests on small task files and made-up diffs at 3 ms = 0.4 s; over 22 cores about 0.03 s
+`test:rust/gate/crates/task_tree` | some tenths | a suite | program taken as built, start 10 ms; about 75 of 292 tests need a small git repository with a second tree at 50 ms = 3.8 s, the other 217 at 2 ms = 0.4 s; over 22 cores about 0.2 s
+`test:rust/gate/crates/trials` | under 0.1 s | a suite | program taken as built, start 10 ms; 114 tests on made-up costs and budgets at 2 ms = 0.23 s; over 22 cores about 0.02 s
+`test:rust/gate/crates/wait_reply` | under 0.1 s | a suite | program taken as built, start 10 ms; 99 tests on made-up replies with the clock given, so nothing is really waited for, at 2 ms = 0.2 s; over 22 cores about 0.02 s
+`test:rust/guard` | under 0.1 s | a suite | program taken as built, start 10 ms; 103 tests that each put one made-up event through the guards at 5 ms = 0.5 s; over 22 cores about 0.03 s
+`test:rust/guard/builders` | under 0.1 s | a suite | program taken as built, start 10 ms; 217 tests on made-up events and pool states at 2 ms = 0.43 s; over 22 cores about 0.03 s
+`test:rust/guard/command_rules` | under 0.1 s | a suite | program taken as built, start 10 ms; 337 tests on one short command each at 1 ms = 0.34 s; over 22 cores about 0.03 s
+`test:rust/guard/questions` | under 0.1 s | a suite | program taken as built, start 10 ms; 221 tests on short made-up transcripts and lists at 2 ms = 0.44 s; over 22 cores about 0.03 s
+`test:rust/guard/run_state` | under 0.1 s | a suite | program taken as built, start 10 ms; 166 tests on made-up run records at 2 ms = 0.33 s; over 22 cores about 0.03 s
+`test:rust/guard/session` | under 0.1 s | a suite | program taken as built, start 10 ms; 198 tests on made-up events and transcripts at 2 ms = 0.4 s; over 22 cores about 0.03 s
+`test:rust/guard/shared/base` | under 0.1 s | a suite | program taken as built, start 10 ms; 148 tests of rules on short texts at 1 ms = 0.15 s; over 22 cores about 0.02 s
+`test:rust/guard/shared/check_rounds` | under 0.1 s | a suite | program taken as built, start 10 ms; 169 tests on small made-up records at 2 ms = 0.34 s; over 22 cores about 0.03 s
+`test:rust/guard/shared/held_git` | under 0.1 s | a suite | program taken as built, start 10 ms; 68 tests of a stand-in held in memory at 1 ms = 0.07 s, with some 10 set beside real git at 40 ms = 0.4 s; over 22 cores about 0.05 s
+`test:rust/guard/shared/hooks` | under 0.1 s | a suite | program taken as built, start 10 ms; 155 tests on one made-up event each at 1 ms = 0.16 s; over 22 cores about 0.02 s
+`test:rust/guard/shared/lane` | under 0.1 s | a suite | program taken as built, start 10 ms; 341 tests on small made-up logs and settings at 2 ms = 0.7 s; over 22 cores about 0.04 s
+`test:rust/guard/shared/os` | some tenths | a suite | program taken as built, start 10 ms; about 60 of 184 tests start a small program at 10 ms = 0.6 s, the other 124 at 2 ms = 0.25 s, over 22 cores 0.04 s; the longest single one, a lock held or a program cut off at a short limit, 0.1 s; about 0.15 s
+`test:rust/guard/shared/queue` | under 0.1 s | a suite | program taken as built, start 10 ms; 426 tests on small made-up queues at 2 ms = 0.85 s; over 22 cores about 0.05 s
+`test:rust/guard/shared/records` | under 0.1 s | a suite | program taken as built, start 10 ms; 341 tests that read a few small made-up specs at 2 ms = 0.7 s; over 22 cores about 0.04 s
+`test:rust/guard/shared/tree_walk` | under 0.1 s | a suite | program taken as built, start 10 ms; 200 tests that each judge one short command at 1 ms = 0.2 s; over 22 cores about 0.02 s
+`test:rust/guard/tree_rules` | under 0.1 s | a suite | program taken as built, start 10 ms; 208 tests on made-up calls and small files at 2 ms = 0.42 s; over 22 cores about 0.03 s
+`test:rust/guard/upkeep` | under 0.1 s | a suite | program taken as built, start 10 ms; 216 tests on made-up machine and tree states at 2 ms = 0.43 s; over 22 cores about 0.03 s
+`ttt:run` | some tenths | a day of finished tasks | find the stretch by its times and read only that, about 5 log files of 12 MB = 60 MB at 500 MB/s = 0.12 s; sum up some tens of tasks 0.05 s; write 1 new page and a line a task 0.01 s; about 0.2 s
+`under-load:under-load` | some seconds | a hundred runs | program taken as built; 100 runs at 20 a time = 5 rounds, one small test at about 0.5 s on a full machine = 2.5 s; load read, 1 log line written, leftover processes ended 0.1 s; about 2.6 s
+`wait-reply:run` | tens of seconds | a plan section | the wait is the reviewer's work: read 2 pages and about 10 named files in some 5 turns at 3 s = 15 s, think and write about 4,000 tokens at 7.25 s per 1,000 = 29 s; save 1 file 0.01 s; about 45 s
+`watchdog:run` | under 0.1 s | own work, the wait left out | one look once a condition holds: start 5 ms, read the owed list and the ends of 2 logs 5 ms, 2 git calls on main at 10 ms = 20 ms, tell 1 line; about 0.03 s
+`watchdog:task-add:start` | under 0.1 s | run | start 1 built program 5 ms and hand it 1 short request 1 ms, nothing checked or filed yet; about 0.01 s

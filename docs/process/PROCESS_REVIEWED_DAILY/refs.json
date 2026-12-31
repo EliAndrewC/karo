@@ -14,8 +14,36 @@
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
     },
     {
+      "file": ".claude/agents/step-estimate.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
+      "file": ".claude/agents/step-sentence.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-01.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-02.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
+    },
+    {
+      "file": "docs/process/question-lists/expected-times.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
     },
     {
       "file": "docs/process/question-lists/review-promotion.md",
@@ -57,6 +85,8 @@
   "named_by": [
     ".claude/agents/process-review-cause.md",
     ".claude/agents/process-review.md",
+    ".claude/agents/step-estimate.md",
+    ".claude/agents/step-sentence.md",
     ".settings/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -64,6 +94,8 @@
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/process-review.md",
+    "docs/process/audits/step-estimates.md",
+    "docs/process/question-lists/expected-times.md",
     "docs/process/question-lists/review-promotion.md",
     "docs/process/question-lists/review-tasks.md",
     "rust/gate/crates/step_times/src/steps.rs",
@@ -80,6 +112,10 @@
     "scripts/make/measure.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": ".settings/step-estimates.json"
+    },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": ".settings/step-times.json"
@@ -118,6 +154,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "specs/open/features/537-process-reviewer/request.md"
     },
     {
@@ -150,6 +190,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "docs/process/question-lists/expected-times.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "docs/process/question-lists/review-promotion.md"
     },
     {
@@ -170,11 +214,1795 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T04"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-01.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-01.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-02.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-02.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-03.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-04.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-03.md",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-03.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-03.md",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies-before/prompt-04.md",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-03.md",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-03.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-03.md",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-replies/prompt-04.md",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/fill.py",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/look.py",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/material.py",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/names.txt",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S166"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S1475"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S1956"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2711"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2749"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S2897"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S3073"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/past_cases.py",
+      "name": "S3109"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/prompts.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": ".settings/step-times.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S166"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2298"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2672"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S2895"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "S3109"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/read-by-another.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "S3073"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "537 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/results.md",
+      "name": "537 T16"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-01.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-03.md",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-03.md",
+      "name": "scripts/make/tiers.mk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-07.md",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": ".settings/split/sides.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-08.md",
+      "name": "rust/names-in-tests.toml"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/plan_procedure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/split"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/gate/programs/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-10.md",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentences.tsv",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/checkpoint"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/ci"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/comments"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land_base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_sampler"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/memory"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/places"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/plan_procedure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/process_claims"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/review_worlds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/round_marks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/rustc_base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/spec_files"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/split"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task_base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/checks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/common"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/land"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/measure"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/rest"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/reviews"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/gate/programs/task"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/event_log"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/git_seam"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/held_git/src"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/lane_facts"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/paths"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/set_down"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
+      "name": "tests/fixtures/rust/fixture"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/results/2026-12-31T20-23-00Z/answers.md",
@@ -251,12 +2079,28 @@
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
+      "file": ".claude/agents/step-estimate.md",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": ".claude/agents/step-sentence.md",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
       "file": "docs/process/audits/process-review.md",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "docs/process/audits/step-estimates.md",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "docs/process/question-lists/expected-times.md",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
     {
       "file": "docs/process/question-lists/review-promotion.md",

@@ -1,0 +1,4 @@
+I've read the checklist code and the static runner; writing the two sentences now.
+
+`decide:decide:checklist` | It is known, from the words of the answers alone (each there, not the form's own prompt, long enough, and the last saying nothing is left or naming a task) and with no judgment of what they say, whether the task's plan section meets the filing checklist, and what it lacks is listed.
+`static:static` | One of the static checks (file, question and document size, research claims coverage, Rust lint, format, test coverage and dead code, spec lint, comment form, audit register, conflict markers, guard dependencies, coverage marks, whole-tree rules, hook suite dependencies or generated docs), each over the whole project's tree or its changes as that check reads it, has passed or failed, with its findings told and recorded.

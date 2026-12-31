@@ -1,0 +1,14 @@
+check-tier:run	One of promotion's checks (the list of the steps builders pay for, or the tests of the crates the change reaches) has passed or failed on the snapshot being checked, with each failure told.
+builder-checks:check:feature-sets	A change to a crate's manifest under `rust/` that gives a library a second feature set is refused, judged from every manifest there as it is now and as it was at the base.
+builder-done:write:lists	The `refs.json` of each decision the work touches matches the tree, and the list of claims follows any unit the work moved.
+builder-done:write:own	The feature's own files are as the work leaves them: late notes unmarked, a conversion's close-out filed, closed or filled stubs dropped, oversize plan, task, request and row files split or sorted, and the make-targets page matching a changed Makefile.
+hook:idle-tests-hooks	A run of the tests that ordinary checks leave out has been started for a session left idle on a changed tree, apart from the hook, or stopped at a new prompt, and its last verdict is said.
+hook:last-run-hooks	A builder's check asked again on unchanged code is answered with the earlier run's whole output and exit code, and the builder is told that it was.
+make:quick	It is known whether the whole tree passes the checks of its documents, text and derived files that compile nothing.
+quick:quick	The project tree has passed the checks of its documents, text and derived files that compile nothing and been recorded as locally green, or each fault is named.
+look-script:run	The one number that a named script counts, over a process decision's records or over the lines the logs gained in the last seven days, is printed after its fixed words, and nothing is written.
+make:under-load	It is known how many of a hundred runs of one crate's one test, twenty at a time beside a full machine, failed or were cut off, and what the load was, with none of those runs left running.
+under-load:under-load	It is known how many of a hundred runs of one crate's one test, twenty at a time beside a full machine, failed or were cut off, with the machine's load told, the run logged and none of its processes left running.
+wait-reply:run	The reply of the agent that reviews one task's plan section, some two pages with the files they name, has arrived and is saved whole; it waits while that reviewer reads and answers.
+watchdog:run	The session has been told which condition needing its action holds, such as an overdue owed item or a stalled main branch; it ends only when one comes to hold, now and then through the day, and waits for that.
+figures:suite	One guard's test suite has run again so that its recorded figures can be compared, and is known to pass or fail.

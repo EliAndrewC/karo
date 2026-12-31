@@ -1,0 +1,261 @@
+builder-brief:run	A builder's brief head has been printed for the named task or tasks, sized within its limits and marked for dispatch, with the task's tree held for it, or the request has been refused with the commands to run instead.
+builder-checks:base	The commit that this tree's change is measured from is known.
+builder-checks:build	The tests of each named changed crate that reach the change are compiled, or the compile errors are told.
+builder-checks:check	Each changed crate where none of its tests reach the change has been compiled, and any compile errors are told.
+builder-checks:check:feature-sets	A change to a crate's manifest under `rust/` that gives a library a second feature set is refused, judged from every manifest there as it is now and as it was at the base.
+builder-checks:check:make-lists	A make target, gate command or moved verb that the change adds without its required line in the matching list is refused and named.
+builder-checks:check:md-size	It is known whether any document the change touches is over its size limit, and one that is gets refused.
+builder-checks:check:process-idents	The process decisions the change touches have their citations checked, with faults in the change's files told and their lists of citing files written up to date.
+builder-checks:check:split-ties	It is known whether the change newly ties the factory's code to the project it works on, or adds a code file on neither side, and each such case is refused.
+builder-checks:format	It is known whether each changed Rust file parses, and any assert message that formatting would leave on a line of its own is named.
+builder-checks:green-tree	The exact files of the tree being checked are recorded, so the hand-in can confirm that a green was given on them.
+builder-checks:lock-wait	No other run holds the build output this run needs.
+builder-checks:make-start	The requested make command has started and is ready to do its work.
+builder-checks:meets-staging	It is known whether the work would conflict with staging's tip, and a conflict in code is refused before anything compiles.
+builder-checks:reach-pick	The tests of the changed crates that reach the change are known.
+builder-checks:run-keep	The finished run's output is kept against the code it answered for.
+builder-checks:run-start	An earlier or ongoing run that answers for the code as it stands has been found, or a new run has started.
+builder-checks:slot-small	A turn is free at one of the machine's limited places for a compiler.
+builder-checks:slot-tell	A turn is free at one of the machine's limited places for a compiler, and what is being waited for has been told.
+builder-checks:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+builder-checks:test	The tests of the changed crates that reach the change have run, and every failure is told.
+builder-checks:tool-start	The program that answers the checks is ready to run.
+builder-done:apply	The task's work stands on staging's tip, uncommitted, or the files with conflicts no rule resolves are left in the tree and named.
+builder-done:apply:detach	The scratch reference and base needed to resume a stopped hand-in are recorded.
+builder-done:apply:pick	The work's changes are applied on staging's tip, and any conflicting files are known.
+builder-done:apply:scratch	The task's work is held in a scratch commit that it can be applied from.
+builder-done:base	The commit at staging's tip is known.
+builder-done:carry	The task's work, committed on a tip of staging that has since moved, is on the new tip instead.
+builder-done:carry:detach	What a stopped hand-in needs in order to be resumed, the work and the base it was applied to, is on record.
+builder-done:carry:pick	The task's work is applied onto the moved tip of staging, or the files where it conflicts there are named.
+builder-done:check:process-idents	It is known that every process ident's directory is complete, its ident file well formed, its lists true to what the tree holds and every `PROCESS:` citation naming an ident that exists, or each that fails is refused with its fix.
+builder-done:commit	The task's work, with what the hand-in wrote and ticked, is one commit on its base, under the hand-in's message.
+builder-done:end	The task's work, confirmed to have passed the builder's checks as the tree holds it, is committed and on staging with its task ticked, its tree is freed and the builder is told what comes next, or the hand-in is refused or stopped with the reason and the way to resume it.
+builder-done:first-pass	It is known from the applied work and its commit message that nothing the commit itself must answer for is missing (its tasks, its plan section, its procedure questions, its process decisions and its measurement records), or each thing missing is told with its fix.
+builder-done:found	The tree holding the task's work is known from the registry of builders' trees.
+builder-done:keep	The hand-in's commit is recorded as the task's work, the tree is freed unless it still holds other tasks, and the builder is told what was committed, what it owes and which task comes next.
+builder-done:keep:claims	The claim checks that the task's commit owes are known.
+builder-done:keep:list	The builder's closing message is made up, naming the commit, where it is kept, what became of the tree and what comes next.
+builder-done:keep:log	The log of the builders' trees says the task was handed in, and with which commit.
+builder-done:keep:marks	The handed-in tasks' start marks in the tree are ended, so they no longer hold up a landing.
+builder-done:keep:next	The next task to dispatch is known, or that dispatching it is left to the lane.
+builder-done:keep:refs	The task's commit is held under the task's name, and earlier commits that it replaces or that have already been carried are no longer held.
+builder-done:keep:release	The builder's tree is free to be handed to another task.
+builder-done:lane-start	The landing lane's runner is started, to take up what was handed in.
+builder-done:ready	The commit the tree's work started from is known, and whether anything about the tree's state refuses a hand-in.
+builder-done:resume	A hand-in that had stopped is taken up with the builder's resolutions kept, and applied onto the current base where that has moved.
+builder-done:settle	The conflicts that the carry's rules can resolve are resolved and the work is staged, and it is known that no changed file holds a conflict marker or a log at an abandoned path, or the hand-in is refused naming the file.
+builder-done:swap	Staging points at the hand-in's commit, or it is known that staging has moved or the move is refused.
+builder-done:tick	The tasks that the commit completes are ticked and archived, any feature this closes or reopens is filed as such, and everything written is staged, or the tick is refused and its writes are undone.
+builder-done:tick:index	The staged work as it stood before the tick is on record, so that a refused tick's writes can be undone.
+builder-done:tick:report	A feature that the hand-in's ticks close has its closing report written.
+builder-done:tick:root	The repository root that the task's tick applies to is known.
+builder-done:tick:stage	All of the task's work in the tree is staged and its changed files are known, or it is known that there is nothing to hand in.
+builder-done:tick:tick	One completed task's box is ticked, its note recorded and its lines archived, or the tick is refused with the reason.
+builder-done:write	Everything the task's work moves (its feature's own files, the review ledger's rows, and the decisions' lists and claim rows) is written into the tree to match the work.
+builder-done:write:lists	The `refs.json` of each decision the work touches matches the tree, and the list of claims follows any unit the work moved.
+builder-done:write:own	The feature's own files are as the work leaves them: late notes unmarked, a conversion's close-out filed, closed or filled stubs dropped, oversize plan, task, request and row files split or sorted, and the make-targets page matching a changed Makefile.
+builder-done:write:rows	The review ledger holds the rows for the task's reviews.
+check-tier:build	The code of the changed crates, and the programs that check-tier's checks need, are compiled, or the compile errors are reported.
+check-tier:guard-cases	It is known, for each guard whose test cases promotion's checks run over the change, whether the guard answers every case as expected, and any failing case is named.
+check-tier:kept-read	It is known which of the crates to be checked already passed their tests on code that has not changed since, and which still need their tests run.
+check-tier:run	One of promotion's checks (the list of the steps builders pay for, or the tests of the crates the change reaches) has passed or failed on the snapshot being checked, with each failure told.
+check-tier:shared-fill	Once promotion's tests are green, the commit's libraries that those tests did not compile are compiled and available to every builder's tree.
+check-tier:slot-tell	It is known how large each coming compile is, and so which of the machine's compiler turns it needs.
+check-tier:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+check-tier:suite	It is known whether the guard suites that the change calls for pass on the snapshot of staging being checked, and each failure is named.
+check-tier:test	It is known whether the tests of the crates that the change reaches pass on the snapshot of staging being checked, and each failure is named.
+decide:decide:approach	It is known whether each task of the plan section, and each task built inside it, says how its work is to be done, and any that does not is named for refusal.
+decide:decide:change	It is known whether each of those tasks that changes a process rule names the rule and answers the questions owed on such a change, and what is missing is listed.
+decide:decide:checklist	It is known, from the words of the answers alone (each there, not the form's own prompt, long enough, and the last saying nothing is left or naming a task) and with no judgment of what they say, whether the task's plan section meets the filing checklist, and what it lacks is listed.
+decide:decide:lint	The layout and deferral faults of the task's plan section are known, such as a found-and-left item without its reason, filed task and order.
+decide:decide:questions	It is known whether the questions due before the work are answered for each task in the section, and each unanswered one is named.
+decide:decide:read	The plan section of the named task or tasks in the feature is in hand, or the command is refused because no section names one of them or the bundle is not allowed.
+decide:decide:start	It is known which feature and tasks are to be ruled on and whether a plan review applies to them, as against a procedure that replaces it.
+decide:run	One task's or one bundle's plan section has either passed what is asked before a review and is ready for the spec-fidelity reviewer's ruling, or is refused with every finding listed.
+decide:run-keep	The result of this `make decide` run is recorded against the files as they stood, for a later identical call to be answered from.
+decide:run-start	It is known whether this same command already has a recorded result on unchanged files.
+decide:tool-start	The project's own program that answers `make decide` is ready to run.
+develop-fix:build	The code of the fix, picked onto develop in a scratch tree, is compiled with what its tests and promotion's checks need, or the compile errors are reported.
+figures:suite	One guard's test suite has run again so that its recorded figures can be compared, and is known to pass or fail.
+format:format	The Rust files of every crate in scope, or of the named crate or file alone, are in the standard format.
+guard-messages:guard-cases	The test cases of the guard named by SUITE= have been run, it is known whether they pass, and the messages the guard rendered are on record to be judged.
+guard-messages:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+guard-messages:tool-build	The guard program, as the tree's code has it, with as a rule at most one of its crates changed since it was last compiled, is compiled and ready to render its messages.
+help:run	Every `make` target is listed with its one-line purpose.
+hook:Stop	It is known whether the session may end its turn, with the reason given where it is held, and a session with something later owed to it, as the idle and watchdog hooks judge, is woken for it.
+hook:SubagentStop	An agent that tried to stop is held if a background command of its own still runs or a builder's task is not ready to land, and otherwise ends with its return and cost recorded and the review and plan holds that waited on it settled.
+hook:UserPromptSubmit	The session has been told what bears on the new prompt (the lane's state, finished or stalled runs and agents, items owed and now due, the last idle test verdict), any idle test run is stopped, and the prompt is recorded.
+hook:batching-hooks	A run of single bare reads has been refused or warned about, from the session's recent turns, and any other call is allowed.
+hook:builder-confine-hooks	A builder's write that would land outside its own tree is refused, as judged from its brief and the tree assigned to it, and other calls are allowed.
+hook:builder-stop-hooks	An agent stopping with a background command still running, or a builder stopping with its task not ready to land, is held and told what remains, and otherwise the stop goes through.
+hook:checks-hooks	A check's dispatch, launch and return are recorded in the check state, a dispatch or write that the state holds is refused, and held plan text that a call changed is written back.
+hook:clone-sync-hooks	An edit is known to be in the session's own tree on a current base, or is refused (a clean tree behind its base being brought up to date first), and a prompt has been told the lane's state and the tracked active-feature pointer.
+hook:context-cap-hooks	A builder past the context cap has its calls refused and is told to write its handoff and stop, and everyone else is allowed to go on.
+hook:escalation-hooks	A turn cannot close with review findings or questions for the GM that no independent check has filtered, or with a deferred promise not on the owed list, and lapses and owed items are recorded and said.
+hook:event-log-hooks	Each hook event has one line in its feature's event log, saying what happened, when, in which session and at what cost.
+hook:finished-run-hooks	The session has been told of any finished run or dead waiter it did not know of, and a turn cannot close over a gate, test or check run that nothing will wake it for.
+hook:gate-write-hooks	A write into a tree whose own full gate is running is refused where the gate would see it, and other writes are allowed.
+hook:guard-file-hooks	An edit of a guard file is refused unless it was declared deliberate, as is a Makefile recipe comment that would run a command, and reading a guard file has said what an edit will need.
+hook:idle-tests-hooks	A run of the tests that ordinary checks leave out has been started for a session left idle on a changed tree, apart from the hook, or stopped at a new prompt, and its last verdict is said.
+hook:last-run-hooks	A builder's check asked again on unchanged code is answered with the earlier run's whole output and exit code, and the builder is told that it was.
+hook:listed-hooks	Every guard the project hands over for the event has judged the call, and it is refused, held, rewritten, annotated or allowed as they answered.
+hook:make-only-hooks	A call that goes around a make target, or overrides what may not be overridden, is refused or turned into the target's form, and other calls are allowed.
+hook:pool-idle-hooks	The coordinating session's turn is held where the lane or a hold on it needs that session to act, and a second lane wait, watchdog or spec cycle is refused.
+hook:readme-hooks	A write that would create, change or remove a README in the tree without the GM's quoted authorization is refused.
+hook:source-block-hooks	A change that would not keep the GM's marked original writing byte for byte is refused unless his instruction is given for it.
+hook:static-runs-hooks	A task's third full static check since its last landing is refused, naming the checks for just the crates its change touches.
+hook:wake-calls-hooks	The coordinating session's model calls since it was last woken are counted, from its transcript.
+hook:wakeup-hooks	A timed wakeup outside a live loop is refused, and a turn cannot end with one still pending.
+hooks-test:run	The guards' test suites that were asked for (all, the changed ones or one) are known to pass or fail, with the run's other checks on guards and tools, and a pass is recorded for the content tested where it vouches for it.
+hooks-test:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+hooks-test:suite	One guard's test suite, or one part of it, is known to pass or fail against the guard under test.
+hooks-test:tool-build	A tool of ours that the suites run (the guard or the gate program), with as a rule at most one of its crates changed since it was last compiled, is compiled, or its compile error is told.
+lint-fix:lint-fix	One named crate has had the linter's automatic fixes applied and been formatted, and is known to lint clean under the strict rules or is told what remains.
+lint-fix:lint-joined	The crates of one family among those named have had the linter's automatic fixes applied.
+lint-fix:lock-wait	No other run holds the tree's build output any longer.
+lint-fix:slot-small	A turn is free at one of the machine's limited places for a compiler working on one crate alone, or failing that at one of its other places.
+lint-fix:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+look-script:run	The one number that a named script counts, over a process decision's records or over the lines the logs gained in the last seven days, is printed after its fixed words, and nothing is written.
+make:arbiter-bundle	What the round arbiter needs to rule on one tripwire or round cap is gathered: the rounds marked new, repeated or reversing, the edits, the cascade and the oscillation.
+make:arbiter-ruled	The round arbiter's ruling on a trigger, or on a batch of them, is recorded.
+make:builder-checks	The changed work in a builder's tree is known to pass or fail the checks that need no compiling, and each changed crate's tests that reach the change or are declared readers of the tree (not the crates built on it), with every red reported and a conflict with staging in a code file refused.
+make:builder-done	A task's work, confirmed to hold exactly what the builder's checks passed, is applied onto staging's tip, committed and handed to the landing lane, or it is refused or its unresolved conflicts are named.
+make:builder-next	The next task for a free builder tree is named with its brief command, the run list's passed-over tasks with their reasons and the pool's count against the builder limit, or why there is none.
+make:builder-steps-cost	For one day, or what the last three days' tellings came to, each builder step's total time and held memory over all builders are told against what its row states, with how often it ran, longest first.
+make:builder-trees	Each builder tree and the lane's tree is listed with the task holding it, since when, its build output's size and whether its work has landed, followed by the handed-in commits that develop does not yet hold.
+make:decide	The named task's plan section is bundled for the review it owes, or refused with every finding that must be fixed first; a task whose procedure replaces that review is told so, or has that procedure's own judgement asked for.
+make:designate	Which tasks and features may be handed out while usage is short is set, changed, cleared or listed with the reason for each, everything else but repairs, blocking filings and their follow-ups being passed over.
+make:disk-sweep	The disposable build output and scratch files on the machine that are due for removal are listed by part, and only with DRY=0 are they moved or deleted and the sweep logged.
+make:docs	The generated page of make targets matches the Makefile's own descriptions.
+make:file-staged	The coordinator's changes to its own files and to the named paths are committed and brought into staging, any other changed path being left alone and named.
+make:format	The Rust source of the settlement stages' crates, or of the one named crate or files, is in standard format.
+make:guard-edit	Edits to one named guard file are permitted for a limited period, with the reason recorded in the guard log.
+make:guard-log	The recorded guard firings that match the filters are listed, or one rule's firings are counted, alone or against another's.
+make:guard-messages	A changed guard's suite is known to pass or fail, and each of its messages that is past its budget or that no review has read is named.
+make:help	Every make target is listed with its one-line purpose.
+make:hooks-test	The named guard's test suite is known to pass or fail.
+make:how-sure	Two periods of hand-ins or two lists of figures are told apart as better, worse, the same or cannot tell, with the difference and its range and whether the work and settings were alike; with neither given, the smallest difference a trial could show is told.
+make:lane	The landing lane's present state is told: each waiting or batched hand-in, each open batch, the last landed batch, the open repairs and any difference between the runner's build and main.
+make:lint-fix	The named crates, with the machine's lint fixes applied and formatted, are known to pass or fail the strict lint, and in a builder's held tree to hold no function refused as too long, nor one split from it, above the lower length limit.
+make:owed	The open items the session owes are listed, each with its id, its trigger and when it was owed.
+make:pace	What the tasks finished over a period compiled, waited and repeated beyond their own change, with the session's turns, refused stops and promotion's delays, is told against each figure's limit; the runner's own call also keeps the result and sends what is past a limit to a reader.
+make:plan-delta	The plan sections that have changed are gathered together as one bundle, ready for a reviewer.
+make:plan-section	The task's own section of the plan is told and, while question 2 of a process change is unanswered, so are the history entries to read first for its rule.
+make:plan-verdict	The reviewer's verdict on the changed plan sections is on record for that task or feature, including, where a round arbiter's accept is named, an accept past the cap on review rounds.
+make:pool-hold	The named picks are on record as held for the GM's go, each until the end stated for it, and are passed over with that reason until lifted or started, or the holds that stand are listed; where asked, newly filed tasks are also held as they are filed.
+make:process-refs	The named process decision's reference file, and that of every other decision its references affect, lists where it is cited, which outside files name it, and which paths, features and tasks its own files name.
+make:promotion-fix	The repair of a red promotion has passed promotion's own checks with current develop merged in and develop has moved to it, or nothing has moved and every red or conflict is told.
+make:quick	It is known whether the whole tree passes the checks of its documents, text and derived files that compile nothing.
+make:rule-history	It is told what was tried before at a process rule: the rule's words, what a change to it owes, and the related history entries to read; or, for searched words, every rule card and history entry that holds them.
+make:rust-compiles	It is known whether each named crate, its tests included, compiles.
+make:rust-test	It is known whether the tests of the modules being changed pass.
+make:split-count	It is known how many of the tracked files, process decisions and open tasks belong to the factory, to the map project and to the project settings, how many are unplaced, and what ties the two sides together, or the asked-for list of these.
+make:task-add	What a builder found and left undone is filed as a task.
+make:task-files	Every task kept as its own file, for one feature or else all standalone and feature tasks, is listed with its id, whether open or closed and its title, and each malformed one is named with what is wrong.
+make:task-time	It is told, for every task landed in the window across features, how long it took and held things up, broken down by category and by command or program, as shares of the task and of the window.
+make:task-time-turns-and-tokens	It is told, from the usage log, what the tasks done on develop in the window took in time, tokens and turns, what that went on and what held them up, what used the week's allowance, and which tasks or hours have nothing logged.
+make:ttt	A page, with its link and a line for each task, reports what the tasks finished between two times took in time, turns and tokens, where the builders' time went, and step by step what happened in the typical and slowest tasks.
+make:under-load	It is known how many of a hundred runs of one crate's one test, twenty at a time beside a full machine, failed or were cut off, and what the load was, with none of those runs left running.
+make:wait-reply	The plan review's reply has arrived.
+make:word-origin	The commit that brought a given word into the files is known, with its date and subject, or on request the commits whose messages hold it.
+pace:tool-build	The program that `make pace` runs has been compiled from the tree's sources as they stand, as a rule with at most one of its crates changed since it was last compiled.
+plan-section:plan-section:read	The plan sections of the task, decision, step or heading asked for have been read from its feature's plan, or the archive of finished sections.
+plan-section:plan-section:start	The program that prints the plan section has been started for the call and is ready to read the plan.
+plan-section:run	The caller has been shown exactly the plan sections of the task, decision, step or heading asked for (with those they cite or the task's question lists where asked), and, while a process change's second question is unanswered, the history entries to read first for its rule.
+process-looks:run	Each due look at a process change has had its figures taken and recorded in its decision's record on staging, and whatever needs an agent's judgment (a hand fix's rule, unmeasured effects, a figure past its line or one no command prints) has been asked for.
+promotion-fix:build	The crates that promotion's checks need compiled for the repair, in the builder's held tree, are compiled, or what does not compile is named.
+promotion-fix:run	The committed repair of a red promotion has passed promotion's own checks with develop merged in and develop has moved to it, or nothing has moved and every red, conflict or other ground for refusal is named.
+promotion-fix:slot-tell	The machine's limit on compilers has been told of a build about to start: whether it has anything to compile and whether it may take the small place or needs a full one.
+promotion-fix:suite	The test suite of a guard or hook that the repair's checks ask for has run, and its result is known.
+promotion-fix:test	The tests of the crates that promotion's checks ask about have run on the repair, and each failure is named.
+promotion:builder-steps	Every step that builders pay for has been held against the list of such steps: one the GM had taken out is refused, one with no row, past its row, refused by its reader or figures, or never read is named to be filed as a task, and once a day the coordinating session is told of each step past twice its stated minutes or memory.
+promotion:hooks-changed	The test suites of the hooks whose own sources, scripts, suites or fixtures changed since develop have passed, or their failures are named.
+promotion:rust-changed	The tests of the crates whose own files changed since develop, and of crates built on them that name an altered public item, have passed, or their failures are named.
+queue:run	The caller has been shown all work the scheduling policy would hand out now, in order with the reason for each place, then each task holding something the GM called out in the last 7 days that stands behind other work, then the next pick for a builder.
+quick:quick	The project tree has passed the checks of its documents, text and derived files that compile nothing and been recorded as locally green, or each fault is named.
+rust-compiles:check	Each crate named, tests included, is known to compile, or the run is red for one that does not.
+rust-test:build	The test programs of the crates whose tests are to run are compiled from the sources as they stand, or what does not compile is named.
+rust-test:kept-read	It is known from the crates' source files as they now stand which of their earlier green results still hold.
+rust-test:lock-wait	No other run holds the directory this tree's crates are built in.
+rust-test:run-keep	The run's output and result are kept for the code the check left, so that a later call on the same code can be answered with them.
+rust-test:run-start	It is known whether a kept output or a run already going answers the call, and where neither does, the run has been started.
+rust-test:shared-began	The tree no longer holds its own compiled copy of any library that its task has stopped changing and that the builds shared between trees have with the same text, so that the shared one is used.
+rust-test:slot-small	A turn is free at one of the machine's limited places for a small compile.
+rust-test:slot-tell	Whether each compile about to start is to take a small or a large share of the machine is known, with the reason, from what has changed since it was last built.
+rust-test:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+rust-test:test	Whether the tests asked for pass is known, with each failure told, for the Rust crates whose sources, test program or declared reads changed since their last green run; the others' green results still stand.
+rust-test:times-back	Each source file that a checkout wrote again, with the content its last build read, carries that build's file time again.
+rust-test:times-kept	The file time of each source as the build read it is recorded, so that it can be given back to a file later rewritten with the same content.
+rust-test:tool-build	The project's own tool that the command needs is compiled and matches the code it is to answer for, where as a rule at most one of its crates has changed since it was last compiled.
+rust-test:tool-start	Which build of the project's tool answers for the tree is known, and that tool is started and ready for its command.
+rust:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+rust:tool-build	The project's own tool that the command needs is compiled and matches the code it is to answer for, where as a rule at most one of its crates has changed since it was last compiled.
+split-count:split-count:ties	The ties from one side to the other among the factory's, the map project's and the project settings' files are known by kind, each with its file and line, from the content of the tracked files.
+static:cover-run	Which lines of the Rust crates' code their tests reach is known, and any short of the required coverage is told, for the crates whose inputs changed since their last green result.
+static:lint	Every lint finding in the Rust crates is told, or each is known to be clean, checking those whose inputs changed since their last green result.
+static:run	Every static check of the project has passed or failed, with all the failures reported together.
+task-add:run	A new task is filed under the next free id as a file of its own holding what was given and the questions it must answer, or the filing is refused with what is wrong or missing.
+task-add:task-add:asks	The new task's title and details are read, the feature it belongs to is known, and which of the project's questions it must answer is worked out, with anything missing or wrong noted for refusal.
+task-add:task-add:checks	The one newly written task file has passed the checks on what was written, or the filing is refused with what failed.
+task-add:task-add:holds	Whether a like task is already filed is known and told, and the new task's hold and priority are settled from its feature and its words.
+task-add:task-add:lists	The question lists that apply to the task's types and sort are attached to its text, with the research it owes.
+task-add:task-add:read	The tasks already filed are known, from the project's task files and lists.
+task-add:task-add:rule	The process rule the task names is found, and its figure, need and purpose entries are each accepted or noted as missing or wrong, for the one task being filed.
+task-add:task-add:start	The command's program is running with the words of the filing it was given.
+task-files:run	Every task that is a file of its own, for one feature or all of them with the standalone ones, is listed with its id, open or closed state and title, and each malformed file is named with what is wrong.
+test-times:slot-wait	A turn is free at one of the machine's limited places for a compiler.
+test:rust/gate/crates/author	The authoring tools' crate (claiming work and anchored edits): whether its unit tests pass is known, their program having been compiled in a step before this one, with each failure told.
+test:rust/gate/crates/checks	The crate of text checks and the spec lint: whether its unit tests pass is known, their program having been compiled in a step before this one, with each failure told.
+test:rust/gate/crates/cohort	The crate of the push's checks and gates: whether its unit tests pass is known, their program having been compiled in a step before this one, with each failure told.
+test:rust/gate/crates/core	The gate's shared core crate, which every other gate crate reads,: whether its unit tests pass is known, their program having been compiled in a step before this one, with each failure told.
+test:rust/gate/crates/land_carry	It is known whether the one crate's unit tests pass, and so whether a builder's commit is carried onto a tree, main is taken into `staging` and a landed change is taken back out as they require.
+test:rust/gate/crates/land_filing	It is known whether the one crate's unit tests pass, and so whether filings onto `staging` and `develop` behave as they require.
+test:rust/gate/crates/land_hand_in	It is known whether the one crate's unit tests pass, and so whether a builder's finished work is handed in, or refused, as they require.
+test:rust/gate/crates/land_run	It is known whether the one crate's unit tests pass, and so whether one task or several are landed, or refused with every reason said together, as they require.
+test:rust/gate/crates/lane	It is known whether the one crate's unit tests pass, and so whether the landing lane's commands, status, holds and reports of open work behave as they require.
+test:rust/gate/crates/lane_batch	It is known whether the one crate's unit tests pass, and so whether a batch of changes is formed, checked, blamed for a failure, halved, ejected from and landed as they require.
+test:rust/gate/crates/lane_dispatch	It is known whether the one crate's unit tests pass, and so whether the lane starts, offers, settles and files its work as they require.
+test:rust/gate/crates/lane_flow	It is known whether the one crate's flow test passes, and so whether the landing lane's real steps work together from its command line as it requires.
+test:rust/gate/crates/lane_runner	It is known whether the one crate's unit tests pass, and so whether the landing lane's runner, the correctness tier's runner and their supervision behave as they require.
+test:rust/gate/crates/lane_snapshot	It is known whether the one crate's unit tests pass, and so whether batches are formed and resumed, and `develop` is carried to main, as they require.
+test:rust/gate/crates/lane_tier	It is known whether the one crate's unit tests pass, and so whether `develop` is moved to a checked snapshot of `staging`, mended and switched between the branch settings as they require.
+test:rust/gate/crates/lane_watch	It is known whether the one crate's unit tests pass, and so whether the coordinating session is woken and watched, and the GM's complaints are counted against, as they require.
+test:rust/gate/crates/measure	It is known whether the one crate's unit tests pass, and so whether the measurement reports, and the check that the tree was held still, say what they require.
+test:rust/gate/crates/measure_lane	It is known whether the one crate's unit tests pass, and so whether the reports on what the lane, the builders and their builds did over a stretch of work say what they require.
+test:rust/gate/crates/measure_time	It is known whether the one crate's unit tests pass, and so whether the reports on what tasks' time and spending went to say what they require.
+test:rust/gate/crates/measure_usage	It is known whether the one crate's unit tests pass, and so whether what each finished task cost in tokens and share of the week's allowance is logged and reported as they require.
+test:rust/gate/crates/measure_where	It is known whether the one crate's unit tests pass, and so whether the reports on where a feature's time went, with its phases and regressions, say what they require.
+test:rust/gate/crates/pace	It is known whether the one crate's unit tests pass, and so whether finished tasks are looked over, reported and answered as they require.
+test:rust/gate/crates/plan	It is known whether the one crate's unit tests pass, and so whether a plan's sections, obligations, verdicts, review bundle and approach gate are judged as they require.
+test:rust/gate/crates/process_checks	It is known whether the one crate's unit tests pass, and so whether process identifiers, reviewer coverage and decisions' self-assessments and quizzes are checked as they require.
+test:rust/gate/crates/review_ledger	It is known whether the one crate's unit tests pass, and so whether the review ledger records and tells of each check and reviewer as they require.
+test:rust/gate/crates/rustc	It is known whether the one crate's unit tests pass, and so whether the checks of the Rust crates pass and fail code as they require.
+test:rust/gate/crates/task_add	It is known whether the one crate's unit tests pass, and so whether tasks are filed, moved, tagged and withdrawn as they require.
+test:rust/gate/crates/task_brief	It is known whether the one crate's unit tests pass, and so whether a builder's brief, queue, run list and hand-in are produced as they require.
+test:rust/gate/crates/task_tick	It is known whether the one crate's unit tests pass, and so whether tasks are started and ticked, and wording-only changes recognized, as they require.
+test:rust/gate/crates/task_tree	It is known whether the one crate's unit tests pass, and so whether the builders' trees are taken, kept, released and listed as they require.
+test:rust/gate/crates/trials	It is known whether the one crate's unit tests pass, and so whether the costs of review checks and subagents, the work budgets and the trials of settings are measured and judged as they require.
+test:rust/gate/crates/wait_reply	It is known whether each unit test of the one crate that waits for an agent's reply passes or fails as that crate now stands.
+test:rust/guard	It is known whether each unit test of the one crate that runs every guard on a tool call's hook event and merges their answers passes or fails.
+test:rust/guard/builders	It is known whether each unit test of the one crate holding the guards on builders and their pool passes or fails.
+test:rust/guard/command_rules	It is known whether each unit test of the one crate holding the guards that judge a call itself (the command's shape, make-only, waits, guard files, writes under a running gate, a builder past its context) passes or fails.
+test:rust/guard/questions	It is known whether each unit test of the one crate holding the guards on the session's questions, promises, owed list and coordinator calls passes or fails.
+test:rust/guard/run_state	It is known whether each unit test of the one crate holding the guards that read what is running or was run passes or fails.
+test:rust/guard/session	It is known whether each unit test of the one crate holding the guards on the session's conduct, its coordinator, dispatches and reviews passes or fails.
+test:rust/guard/shared/base	It is known whether each unit test of the one shared crate of rules and helpers that the guards' hooks and the gate read (escape rule, make targets, waits, kept files, diffs, settings, usage) passes or fails.
+test:rust/guard/shared/check_rounds	It is known whether each unit test of the one crate keeping the record checks in flight, their rounds, replies and owed triggers passes or fails.
+test:rust/guard/shared/held_git	It is known whether each unit test of the one crate that stands in for git in other tests passes or fails.
+test:rust/guard/shared/hooks	It is known whether each unit test of the one crate holding the hook protocol and the guards the gate's crates call passes or fails.
+test:rust/guard/shared/lane	It is known whether each unit test of the one crate holding the lane's log, wakes, holds and tier settings and the pool's hold passes or fails.
+test:rust/guard/shared/os	It is known whether each unit test of the one crate that reaches outside the program (other programs, temporary directories, locks, the session and its transcript, the guard log, dates) passes or fails.
+test:rust/guard/shared/queue	It is known whether each unit test of the one crate holding the builders' queue, its policy, the handout of pool trees and the record of passed-over picks passes or fails.
+test:rust/guard/shared/records	It is known whether each unit test of the one crate that reads the project's specs, their archive, the ledger and the records beside them passes or fails.
+test:rust/guard/shared/tree_walk	It is known whether each unit test of the one crate that judges where a shell command's writes land passes or fails.
+test:rust/guard/tree_rules	It is known whether each unit test of the one crate holding the guards on what a call writes or reads in the tree passes or fails.
+test:rust/guard/upkeep	It is known whether each unit test of the one crate holding the guards that keep the machine and the trees in order passes or fails.
+ttt:run	A page reports where the builders' time went and what the time, turns and tokens of the tasks finished between two given times were, with a line told for each task and the page's link, and no earlier page is overwritten.
+under-load:under-load	It is known how many of a hundred runs of one crate's one test, twenty at a time beside a full machine, failed or were cut off, with the machine's load told, the run logged and none of its processes left running.
+wait-reply:run	The reply of the agent that reviews one task's plan section, some two pages with the files they name, has arrived and is saved whole; it waits while that reviewer reads and answers.
+watchdog:run	The session has been told which condition needing its action holds, such as an overdue owed item or a stalled main branch; it ends only when one comes to hold, now and then through the day, and waits for that.
+watchdog:task-add:start	The filing of one follow-up task has begun: the program that files it is running and has the request, with nothing yet checked or filed.

@@ -29,6 +29,8 @@ never taking the setting as unset.
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->
 - `step-times.json` - what `make step-times` calls a step of each log, the top of each size an estimate may give, and the limits by which a step is flagged and let off again. All are GUESSES.
   Its place - never moved: a limit changes with its reason, in a task that argues it, and never because today's steps stand past it.
+- `step-estimates.json` - how long each step of our tooling should take, one of six sizes, worked out from what it accomplishes by an agent that sees neither its
+  code nor its present time (537 T03). Never written by hand: when a size may change is in `docs/process/question-lists/expected-times.md`.
 - `sheets/` - the figures a setting's value is judged by, a page a setting or for several alike; its `CLAUDE.md` holds their form. What each trial showed is in
   `.tooling/logs/setting-trials.jsonl`, written by the tool alone (`make trials`).
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near -->

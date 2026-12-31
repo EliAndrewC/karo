@@ -31,3 +31,15 @@
 - **Measurements**:
   - `2026-12-31T20-23-00Z`: the fault put into a page of real steps was called wrong by the cheap reader in 2 of 2 readings, and its 3 sound lines fine in both. The stronger one, given 8 findings, went to
     the log and said that the line's count was false: 0.6 s, not 6.4. It took 292 s and 1.4 million tokens, a cheap reader 11 to 15 s and 27,500 to 29,900.
+
+## The first estimates, made blind (2026-12-31, F537.T03, `expected_time_blind`)
+
+- **Weighed**: the `should` of `rust/gate/crates/checks/builder-steps.json`: its author knows the step's code and often its time, and it stands only for new steps of a builder.
+- **Weighed**: one agent for both the sentence and the size. It would have read the code before it gave the size.
+- **Taken**: two agents. `step-sentence` reads our help lines and code and writes only what a step accomplishes; `step-estimate` sees that sentence and has no tools.
+- **Taken**: a wait for a free place is estimated as if the place were free. A wait for something that only happens now and then is left out, and the row says so.
+- **Rejected**: a number of seconds in place of six sizes: it would claim more than such a sum can say.
+- **Rejected**: a sum close to a size's end taken as the next size. It kept sizes steadier from one asking to the next, but raised the line at which a slow step is flagged up to ten times.
+- **Rejected**: a sentence on a tool's build that said how much is built again today. The estimator then expected that much, and the slow builds looked right.
+- **Reopens**: over two of ten flags read by hand turn out to need their time.
+- **Measurements**: `2026-12-31/f537-t03-first-estimates/results.md`: 261 steps, holding 93.2 in 100 of seven days' step time; two askings gave 192 of 212 steps the same size and the others the next.

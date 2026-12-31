@@ -1,0 +1,5 @@
+`guard-messages:tool-build` | The guard program, as the tree's code has it, with as a rule at most one of its crates changed since it was last compiled, is compiled and ready to render its messages.
+`hooks-test:tool-build` | A tool of ours that the suites run (the guard or the gate program), with as a rule at most one of its crates changed since it was last compiled, is compiled, or its compile error is told.
+`pace:tool-build` | The program that `make pace` runs has been compiled from the tree's sources as they stand, as a rule with at most one of its crates changed since it was last compiled.
+`rust-test:tool-build` | The project's own tool that the command needs is compiled and matches the code it is to answer for, where as a rule at most one of its crates has changed since it was last compiled.
+`rust:tool-build` | The project's own tool that the command needs is compiled and matches the code it is to answer for, where as a rule at most one of its crates has changed since it was last compiled.
