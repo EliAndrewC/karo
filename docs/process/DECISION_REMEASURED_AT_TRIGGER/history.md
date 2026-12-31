@@ -148,3 +148,15 @@
   mended something else. The look ended by the later change: its two other figures are still its own.
 - **Rejected**: a command's miss let off where the figures differ or it takes no `{start}`: nothing there tells a mend from another change.
 - **Reopens**: a miss filed whose cases all came before a later change that mended them, under another rule too, which this does not reach.
+
+## A figure over review records is read from the day after the landing, with the draw written out (2026-12-30, S2729, `process_change_looked_at`)
+
+- **Weighed**: a first attempt at this trouble: looks 1 and 2 at S2633 left its figure `unbroken` as `unread`, since a record in
+  `karo-plan-reviews` carries only a date and the words did not say how 20 are drawn or what each is held against. **The cause**: the
+  figure named what to count and not how to reach it.
+- **Taken**: the words of that figure in `PLAN_REVIEWED_BEFORE_TICK/ident.json` name the script's call, the positions drawn and the three
+  things counted; "turned out to matter" is read as a later task or repair over the same point. Read so: 1 of 20, no miss.
+  Question 4 of `tooling-checklist.md` asks the same of the next such figure.
+- **Rejected**: a saved script that draws the 20: the reading of each is still a reader's, and `no_command` stands.
+- **Measurements**: `measurements/2026-12-30/s2729-unbroken/results.md`.
+- **Reopens**: look 3 at S2633 leaving `unbroken` as `unread`.
