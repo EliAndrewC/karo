@@ -24,13 +24,13 @@ use std::process::Command;
 
 use karo_gate_core::scatter;
 use karo_gate_core::Reply;
-use karo_lane_facts::machine_load;
 use karo_lane_facts::watch_filing::Filing;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 pub mod answers;
 pub mod before;
+mod busy;
 pub mod changed;
 pub mod crates;
 pub mod figures;
@@ -198,6 +198,7 @@ fn look(
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
     let mut walked = Vec::new();
+    let mut worked_on = Vec::new();
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
@@ -214,6 +215,7 @@ fn look(
         let of = work.figures(&read, &mut spent);
         let mine: Vec<_> = read.iter().chain(&beside).filter(|l| work.has(l)).collect();
         walked.extend(walk::Walked::of(d, &mine));
+        worked_on.extend(mine);
         let code = files.iter().filter(|f| !f.starts_with("specs/")).count();
         let past: Vec<&str> = limits
             .iter()
@@ -256,9 +258,12 @@ fn look(
     let lacks = lacks.chain(gone).chain(unlisted);
     let lacks: Vec<&str> = lacks.collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
-    // the day whose builds tell what is usual of a crate (`usual.rs`)
-    let day = (since - lines::BACK_S, since);
-    row["load"] = json!(machine_load::beside(&place.common, day, (since, now)));
+    let steps = read.iter().chain(&beside);
+    row["load"] = json!(busy::beside(
+        &place.common,
+        (steps, &worked_on),
+        (since, now)
+    ));
     row["refused"] = refused::read(walk::listed(settings).ok().as_deref(), now);
     row["past"] = json!(past_in(&row, limits));
     row["walk"] = walk;

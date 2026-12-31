@@ -54,6 +54,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/busy.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
     },
@@ -202,6 +206,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+    "rust/gate/crates/pace/src/pace/busy.rs",
+    "rust/gate/crates/pace/src/pace/tests/busy_tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
@@ -315,6 +321,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2312"
     },
     {
@@ -388,6 +398,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2998"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3010"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -892,6 +906,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2976"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3010"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -1862,6 +1880,14 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/busy.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/busy_tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",

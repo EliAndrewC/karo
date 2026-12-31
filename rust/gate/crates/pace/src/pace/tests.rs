@@ -24,6 +24,7 @@ use super::{
 };
 
 mod before_tests;
+mod busy_tests;
 mod causes_tests;
 mod changed_tests;
 mod held_off_tests;

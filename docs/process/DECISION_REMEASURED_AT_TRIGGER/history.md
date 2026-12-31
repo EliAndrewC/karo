@@ -100,3 +100,14 @@
 - **Rejected**: a check at the hand-in that refuses such words: whether a log holds a case is not told from the words.
 - **Measurements**: `measurements/2026-12-31/s2756-unread-figures/results.md`.
 - **Reopens**: a figure written after this that is `unread` for a case no log holds, or for a build, a suite or an agent.
+
+## The look at finished tasks reads the load only over the spans in which steps ran (2026-12-30, S3010, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S2292, not enough because the load was set over every hour of a span, the idle ones too. **The cause**:
+  `machine_load::over` was handed a whole window, so a quiet night lowered the mean beside the times of a busy evening (the look of
+  2026-12-30T02:24Z: stall 18.3% while builders ran, 0.7% after).
+- **Taken**: `pace/busy.rs` hands it the spans of the look's tasks' steps and promotion's, and for the side before those of any pool tree
+  and of promotion in the day before, the look's own tasks apart; the page says how many hours each is.
+- **Rejected**: the samples that show a stall above some floor: a floor is a guess, and the build lines say when steps ran.
+- **Rejected**: the same change in every other caller of `machine_load::over` in this task: each picks its spans from other records, filed apart.
+- **Reopens**: a look whose load is again moved by hours in which nothing it judges ran.

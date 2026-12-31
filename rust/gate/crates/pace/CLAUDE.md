@@ -7,6 +7,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 |---|---|
 | `pace.rs` | a look from its start to its row; `make pace-report` |
 | `pace/figures.rs` | what a figure counts, and how a compiled crate is told as needed or not |
+| `pace/busy.rs` | the load beside a look's times, over the spans in which steps ran |
 | `pace/limits.rs` | the limits' file, `.settings/pace.json` |
 | `pace/settings.rs` | whose limits and list of steps a look holds to: those of `develop` where it is kept, else of its caller's tree |
 | `pace/finished.rs` | which tasks finished, their turns, and the commit and files of each |
