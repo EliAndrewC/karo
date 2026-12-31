@@ -682,7 +682,7 @@ fn a_line_is_blamed_on_the_commit_it_came_with() {
     assert_eq!(text.stdout, b"a\nb\n");
 }
 
-// A merge listed by its place stops the test.
+// A part of a history with a merge, listed by its place, stops the test.
 // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_history_it_does_not_work_out_stops_the_test() {
@@ -704,7 +704,7 @@ fn a_history_it_does_not_work_out_stops_the_test() {
         ask(&format!("commit -qam {side}"));
     }
     ask("merge -q -s ours --no-edit left");
-    stops("rev-list --topo-order HEAD");
+    stops("rev-list --topo-order --first-parent HEAD");
 }
 
 // Catches an option of `merge-file` read as none where it is asked outside a repository (`--ours` was, until 2026-12-28), and two

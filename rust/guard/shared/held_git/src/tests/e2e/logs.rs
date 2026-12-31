@@ -39,6 +39,11 @@ show -U0 --format=%s empty
 show --first-parent -p --format=%s HEAD
 rev-parse --verify light
 tag light
+rev-list --topo-order HEAD
+rev-list --topo-order --no-merges HEAD
+rev-list --topo-order --reverse light..HEAD
+rev-list --topo-order empty side
+rev-list --topo-order side empty
 branch --show-current";
 
 // Every answer of the repository at a new directory, in memory where `held`.

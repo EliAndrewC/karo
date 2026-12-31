@@ -365,13 +365,14 @@ fn none_applies(main: &str, picks: &[&log::HandIn], known: &[String]) -> String 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 // What of `made` the audit register passes: its commit, and why each change left out of it was refused. The whole is asked first.
 // Where it is refused and holds several changes, each is picked and asked in turn, and a refused one is left out, so that it
-// does not keep back the rest. `Err` where no change passes.
+// does not keep back the rest. `Err` where no change passes. `audit` asks the register of a commit ([`audited`]).
 pub(super) fn vouched(
     tree: &Path,
     main: &str,
     made: &Picked,
+    audit: &dyn Fn(&str) -> Result<(), String>,
 ) -> Result<(String, Vec<String>), String> {
-    let Err(whole) = audited(tree, main, &made.head) else {
+    let Err(whole) = audit(&made.head) else {
         return Ok((made.head.clone(), Vec::new()));
     };
     if made.took.len() == 1 {
@@ -383,7 +384,7 @@ pub(super) fn vouched(
         let asked = if one.took.is_empty() {
             Err("built on a refused change".to_owned())
         } else {
-            audited(tree, main, &one.head)
+            audit(&one.head)
         };
         match asked {
             Ok(()) => at = one.head,
@@ -433,7 +434,7 @@ fn picked(
         return Err(none_applies(main, picks, &known));
     }
     fields["picked"] = Value::from(made.head.as_str());
-    let (head, refused) = vouched(tree, main, &made)?;
+    let (head, refused) = vouched(tree, main, &made, &|c| audited(tree, main, c))?;
     if !refused.is_empty() {
         fields["picked"] = Value::from(head.as_str());
         fields["refused"] = json!(refused);

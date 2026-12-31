@@ -202,7 +202,8 @@ fn the_correctness_tier_s_default_is_the_changed_crates_tests_and_the_changed_ho
 // A whole test run is left only to a coverage run that comes: `--cover-next` lets the test step leave a crate's whole run to the
 // coverage after it, so a recipe passing it with no coverage step behind would end green on tests nobody ran. With no coverage
 // behind it the first tier runs the tests the change reaches (`--reaching`), the correctness tier each changed crate whole. The
-// real recipes over a gate that notes its calls.
+// recipes that leave it run over a gate that notes its calls, in one `make`; which step the first tier takes is `make`'s own choice as
+// it writes the recipe out, so its other settings are read there and nothing is started.
 #[test]
 fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
     let dir = made("lane-cover-next");
@@ -210,37 +211,39 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
     let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     karo_text::makefile::copy(&tree, root);
     let (stub, seen) = (root.join("scripts/gates/karo-gate.sh"), root.join("seen"));
-    std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     let noting = format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display());
-    std::fs::write(&stub, noting).unwrap();
-    std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
+    karo_gate_core::write_executable(&stub, &noting);
     // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
     let green = root.join("scripts/gates/builder-green.sh");
     karo_gate_core::write_executable(&green, "#!/bin/sh\nexit 0\n");
-    for (target, cover, left) in [
-        ("builder-checks", "", false),
-        ("builder-checks", "BUILDER_COVER=0", false),
-        ("builder-checks", "BUILDER_COVER=1", true),
-        ("crate-checks", "", true),
-    ] {
-        let _ = std::fs::remove_file(&seen);
+    let make = |words: &[&str]| {
         let mut make = std::process::Command::new("make");
-        make.args([target, "CRATE=rust/x"]).current_dir(root);
-        make.args(Some(cover).filter(|c| !c.is_empty()));
+        make.args(words).arg("CRATE=rust/x").current_dir(root);
         for name in ["MAKEFLAGS", "MFLAGS", "MAKELEVEL", "BUILDER_COVER"] {
             make.env_remove(name);
         }
         let ran = make.output().unwrap();
         let err = String::from_utf8_lossy(&ran.stderr);
-        assert_eq!(ran.status.code(), Some(0), "{target} {cover}: {err}");
-        let calls = std::fs::read_to_string(&seen).unwrap();
-        let at = |words: &str| calls.lines().position(|l| l.starts_with(words));
-        let told = at("rust test --cover-next --crate rust/x");
-        assert_eq!(told.is_some(), left, "{target} {cover}: {calls}");
-        let reaching = at("rust test --reaching --crate rust/x");
-        assert_eq!(reaching.is_none(), left, "{target} {cover}: {calls}");
-        assert!(told.is_none() || at("rust cover") > told, "{calls}");
+        assert_eq!(ran.status.code(), Some(0), "{words:?}: {err}");
+        String::from_utf8(ran.stdout).unwrap()
+    };
+    for cover in [&[][..], &["BUILDER_COVER=0"]] {
+        let recipe = make(&[&["-n", "builder-checks"], cover].concat());
+        assert!(recipe.contains("for step in \"test --reaching\""));
+        for word in ["--cover-next", "rust cover"] {
+            assert!(!recipe.contains(word), "{cover:?}: {word}");
+        }
     }
+    make(&["builder-checks", "crate-checks", "BUILDER_COVER=1"]);
+    let calls = std::fs::read_to_string(&seen).unwrap();
+    let of_tests = |l: &&str| l.starts_with("rust test") || l.starts_with("rust cover");
+    let ran: Vec<&str> = calls.lines().filter(of_tests).collect();
+    let each = [
+        "rust test --cover-next --crate rust/x",
+        "rust cover --crate rust/x",
+    ];
+    assert_eq!(ran, [each, each].concat(), "{calls}");
 }
 
 // `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way. A refused
