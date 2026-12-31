@@ -193,3 +193,8 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 CPU_COUNT ?= $(shell nproc 2>/dev/null || echo 8)
+
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+suite-lines:   ## [tests] where a guard suite's seconds go: each suite named, every shard of it, run alone with its cases one after another and timed line by line, the dearest cases, programs and lines printed and the whole tables written; asked before a slow suite is changed and again after (535 T04)   SUITE="<guard or shard> ..." [OUT=<a new directory>]
+	@[ -n "$(SUITE)" ] || { echo 'usage: make suite-lines SUITE="<guard or shard> ..." [OUT=<a new directory>]' >&2; exit 2; }
+	@out="$(OUT)"; [ -n "$$out" ] || out=$$(mktemp -d) || exit 1; exec bash "$(CURDIR)/tests/hooks/suite-lines.sh" "$$out" $(SUITE)

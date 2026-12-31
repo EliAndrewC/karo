@@ -71,6 +71,10 @@
     },
     {
       "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
@@ -272,6 +276,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T07"
     },
     {
@@ -281,6 +289,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T17"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T18"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
@@ -413,6 +425,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T04"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -1799,6 +1815,70 @@
       "name": "535 T03"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/cohort/src/open_features/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/land_carry/src/carry/settled/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/land_carry/src/pull_archive/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/land_run/src/take_tip/e2e.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/gate/programs/rest/src/find/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "rust/guard/shared/records/src/features/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/cases.tsv",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/look.py",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/results.md",
+      "name": "scripts/hooks/lib/engines.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/results.md",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t04-sync-with-main/results.md",
+      "name": "535 T18"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/faults.py",
       "name": "rust/guard"
     },
@@ -2079,6 +2159,10 @@
     {
       "file": "scripts/make/hooks-test.mk",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/make/hooks-test.mk",

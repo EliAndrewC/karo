@@ -151,6 +151,12 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
         "# W\n**Owed at**: village\n**Affects**: hamlet\n",
     );
     put(&dir, "specs/open/features/11-v/spec.md", "# V\n");
+    // a known tag does not cover for an unknown one beside it
+    put(
+        &dir,
+        "specs/open/features/12-t/spec.md",
+        "# T\n**Affects**: hamlet, castles\n",
+    );
     // filed on the GM's approval alone, its spec and its tag still to come (S3125)
     put(
         &dir,
@@ -159,7 +165,7 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     );
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
-    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect, or their shape:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\nAdd the line it lacks"));
+    assert!(r.stderr.starts_with("open-features: 4 open feature(s) do not say what they affect, or their shape:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\n  specs/open/features/12-t/spec.md  (unknown: castles)\nAdd the line it lacks"));
     assert!(r
         .stderr
         .contains("Tags: hamlet, village, town, tooling, every tier.\nA new tag"));

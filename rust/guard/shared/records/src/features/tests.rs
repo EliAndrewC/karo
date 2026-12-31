@@ -545,7 +545,9 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert_eq!(holding_with(&d, "").unwrap().len(), 1);
     karo_text::env::unset("KARO_LAND_READY");
     karo_text::env::unset("SPECIFY_FEATURE");
-    // a finished task holds nothing, an open box in its file or none, nor does one with no file
+    // a finished task holds nothing, an open box in its file or none, nor does one with no file, though a row waits on the GM: a check
+    // of `gm-review.jsonl` in the hold would keep back every finished feature that he has still to look at
+    put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     for task in ["T7702", "T7703", "T7799"] {
         marks::remove(&at.join(".git"), "007-x", &["T7701".to_owned()]);
         mark(&at, &at, "007-x", task, "2026-11-25T11:00:00Z");

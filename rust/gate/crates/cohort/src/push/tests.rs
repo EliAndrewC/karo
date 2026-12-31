@@ -682,6 +682,12 @@ fn the_push_runs_the_make_page_check_and_the_money_check() {
             && row("money-candidates").2 == ["record", "money-candidates", "--check"]
     );
     assert!(row("money-candidates").3.contains("backfill.md"));
+    // a feature with no `**Affects**` line is refused at every push: the row asks the whole tree, whatever the delta holds
+    let open = row("open-features check");
+    assert!(
+        matches!(open.1, Tool::Gate) && open.2 == ["open-features", "--root", "{root}", "--check"]
+    );
+    assert!((open.4, open.5) == (false, "") && rows.iter().any(|r| r.0 == open.0));
 }
 
 #[test]

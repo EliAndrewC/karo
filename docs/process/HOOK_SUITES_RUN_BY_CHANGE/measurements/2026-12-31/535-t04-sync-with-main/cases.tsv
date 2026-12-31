@@ -1,0 +1,39 @@
+taken_out	what_it_proved	held_by	test_or_case	note
+case_03	the project's index is asked for by a sync-in	stays	case_43	when it is stale was decided by the recipe the fixture itself wrote
+case_04	a hand commit in the main checkout stops a sync-in, in words	stays	case_35 case_17	the checkout ahead alone: case_02
+case_06	a gated push whose conditions refuse lands nothing	stays	case_27b	by a real Makefile, no seam
+case_07	a gated push whose conditions hold lands, the main checkout following	stays	case_27b	
+case_08	the route is named	stays	case_27b case_05	
+case_09	an unknown route word refuses the push	stays	case_27	
+case_10	the test seams are ignored where there is a Makefile	stays	case_27	
+case_11 first push	an open task nobody started holds nothing	stays	case_05	
+case_11b	a feature its status line closes is not in progress	stays	case_11d	
+case_11b	...and one that closes nothing holds	rust/gate/crates/land_run/src/cheap/tests/push_parity.rs	another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it	case_11d too
+case_11c	this tree's started task holds, a landing that ticks it or rules it ready does not	rust/guard/shared/records/src/features/tests.rs	this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries	the refusal in words: case_11
+case_11c	another feature's ticks, or ticks naming none, exempt nothing	rust/guard/shared/records/src/features/tests.rs	a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id	
+case_11c	a ruling exempts the feature it names alone	rust/guard/shared/records/src/features/tests.rs	a_ruling_that_names_the_feature_itself_exempts_its_hold	
+case_11c	a [lands-open] mark on the active task changes nothing	stays	case_11d	its T02
+case_11c	a row that waits on the GM never holds	rust/guard/shared/records/src/features/tests.rs	this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries	assertion added by 535 T04
+case_11d second push	a feature in progress that the delta does not touch, no pointer naming it, holds nothing	stays	case_11d	its second push
+case_11d second push	which feature directories a push asks after	rust/gate/programs/rest/src/find/tests.rs	the_directories_a_push_asks_after_are_named_once_each	
+case_11d last push	the hold is asked on the gated route too, before its conditions	stays	case_11	its push runs GATED
+case_11m	a feature's own directory lands and its started task holds, in specs/open/features/	stays	case_11d	the same paths since the old layout went
+case_11s	a started standalone task holds	rust/guard/shared/records/src/features/tests.rs	a_started_standalone_task_holds_as_a_features_does	
+case_12	the main checkout's origin is never re-pointed, nor spoken of	stays	case_01	
+case_14	git refuses a push that is not a fast-forward	nothing of ours	-	it ran git alone; the line it tested stands in no script (git grep 'main moved; re-run', 2026-12-31)
+case_15	the work budget's refusal stops the push, and one held lands	stays	case_22	
+case_15	a sibling's roll cache is not copied into a tree	stays	case_01	
+case_15	a tree's own roll cache is left as it is	stays	case_27b	
+case_24	a missing or unknown **Affects** tag is refused, in words, and a known one passes	rust/gate/crates/cohort/src/open_features/tests.rs	the_check_names_the_missing_tags_and_the_features_outside_their_placeholder	
+case_24	every push asks that check, whatever its delta	rust/gate/crates/cohort/src/push/tests.rs	the_push_runs_the_make_page_check_and_the_money_check	assertion added by 535 T04
+case_25 last push	a pass whose row is written is owed no more	rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs	the_owed_passes_are_reported_refused_and_kept	the refusal at the push: case_25
+case_26	a push from a worktree, whose .git is a file, writes its stamp	stays	case_05	the fixture's tree is one
+case_34 first sync	a sync-in takes a plain commit of main	stays	case_01	the fixture's own step, done by git
+case_36	take-tip merges the archive, the tree's part numbered after main's	stays	case_44	
+case_36	a note of the tree under a task main ticked goes with the tick	rust/gate/crates/land_carry/src/carry/settled/tests.rs	a_removed_or_ticked_task_wins_over_an_edit_of_its_open_box_on_either_side	
+case_36	take-tip's scratch worktree is gone after	rust/gate/crates/land_run/src/take_tip/e2e.rs	done_files_in_conflict_are_merged_in_a_scratch_tree_of_their_features	
+case_37	take-tip merges flat done files, both ticks kept	rust/gate/crates/land_carry/src/pull_archive/tests.rs	a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed	
+case_37	...main's first, and no archive made	rust/gate/crates/land_carry/src/pull_archive/tests.rs	a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed	
+case_41	the push's pull drops a closed task's stale stub	stays	case_34	
+case_41	a sync-in's pull does too	stays	case_50	
+case_42	the coordinator's tree takes develop, and another tree takes main alone	stays	case_45	

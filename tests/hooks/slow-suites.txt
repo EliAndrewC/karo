@@ -17,4 +17,4 @@ makefile-layout 22.9 standing
 parts.2 22.0 standing
 parts.3 29.2 standing
 project-tools 39.1 standing
-sync-with-main 80.0 standing
+sync-with-main 25.6 standing

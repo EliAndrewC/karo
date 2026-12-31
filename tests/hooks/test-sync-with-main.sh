@@ -121,11 +121,16 @@ reviewed() {
 # in a tree: feature 140-x moved to the folder of the closed features, where the push wants one that closed (498 T13), and back
 settled() { mkdir -p specs/closed/features && mv specs/open/features/140-x specs/closed/features/; }
 reopened() { mkdir -p specs/open/features && mv specs/closed/features/140-x specs/open/features/; }
-in_progress() { # $1 = topology dir: a feature with an open task being worked plus an unrelated file, so a stop is refused
-  ( cd "$1/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x \
-    && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md \
-    && echo "${2:-docs}" > note.md && git add -A && git commit -qm "feature plus docs ${2:-}" )
-  start "$1"
+# in a tree: feature 140-x with its spec reviewed and the tasks <text>, a printf format, as files
+feature_140() {
+  mkdir -p specs/open/features/140-x && printf -- "$1" > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x \
+    && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md
+}
+# <topology dir>: work committed beside a file left uncommitted, so a stop is refused at its first question and only the backup runs whole
+unlanded() { ( cd "$1/main/.worktrees/c" && echo docs > note.md && git add note.md && git commit -qm docs && echo left > unsaved ); }
+# <topology dir>: the mirror and the tree c brought to GitHub main by git alone, where a case starts from there and no sync-in is on trial
+takes() {
+  git -C "$1/main" fetch -q origin && git -C "$1/main" merge -q --ff-only origin/main && git -C "$1/main/.worktrees/c" merge -q --ff-only origin/main && yes_ || no_ "the fixture: $1 did not take GitHub main"
 }
 
 # the cases, by what they drive (split at the 1,000-line bar, 496 T28); a new one goes in its file and in CASES below
@@ -139,8 +144,8 @@ source "$HERE/sync-with-main-cases.sync.sh"  # the sync-in: the mirror, the merg
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_11m case_11s case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44 case_45 case_46 case_47 case_48 case_49 case_50 case_51)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_11m]=1 [case_11s]=1 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_05 case_11 case_11d case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_25 case_27 case_27b case_28 case_29 case_30 case_32 case_33 case_34 case_35 case_38 case_39 case_40 case_43 case_44 case_45 case_46 case_47 case_48 case_49 case_50 case_51)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_05]=2 [case_11]=3 [case_11d]=26 [case_16]=5 [case_17]=14 [case_18]=2 [case_19]=6 [case_20]=2 [case_21]=12 [case_22]=11 [case_23]=3 [case_25]=14 [case_27]=6 [case_27b]=5 [case_28]=4 [case_29]=1 [case_30]=1 [case_32]=2 [case_33]=9 [case_34]=16 [case_35]=2 [case_38]=5 [case_39]=1 [case_40]=3 [case_43]=4 [case_44]=5 [case_45]=5 [case_46]=1 [case_47]=7 [case_48]=3 [case_49]=4 [case_50]=3 [case_51]=4)  # seconds, each case alone, by `make suite-lines` (2026-12-31, load about 50, 535 T04)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES

@@ -163,3 +163,15 @@
 - **Taken**: the rule `long_suite_refused` and its code are taken out; promotion runs each changed guard's suite, as before. The reasons:
   `BUILDER_STEP_WEIGHED`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## A slow suite is timed line by line, its largest cause goes first, and each case taken out names the test that holds it (2026-12-31, 535 T04, `long_suite_split`)
+
+- **Weighed**: a further attempt after 451 T20 and T21, not enough because other: they split suites, which leaves the work as much as it was, and a split of `sync-with-main` made no run
+  shorter. Its middle green run was 184 s over the week and 478 s in the eleven hours to 2026-12-31T22:35Z. **The cause**: a slow reader of `names.toml` in
+  every launch of the gate, which r804 mended the same day; and, this entry's, cases that ran a whole push, about 6 s under load, to ask what another case or a Rust test asks.
+- **Taken**: the suite cut from 55 cases to 35 by a map, `cases.tsv`, whose form the suites after it follow; `make suite-lines`,
+  which names the dearest cases, programs and lines of any suite.
+- **Rejected**: a split of this suite, or more parts: turned down on 2026-11-20 by timing, and it removes no work.
+- **Rejected**: waiting for the 20 s bar before this lands: what is left is in the push's own checks, a task of its own (F535.T18), and T05 waits on the script and the form.
+- **Measurements**: `measurements/2026-12-31/535-t04-sync-with-main/results.md`.
+- **Reopens**: a fault that a case taken out would have caught gets to `main`, or the suite's middle green run passes 120 s (a GUESS) again.
