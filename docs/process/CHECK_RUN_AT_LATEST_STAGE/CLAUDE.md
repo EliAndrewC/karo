@@ -6,7 +6,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   and breaking it for others, not because validation is slow or finds them first. A proposal states how often the fault has broken
   `develop` and what the check costs each run; without that, mend validation instead. Applied by judgment, no escape.
 - `correctness_at_promotion`: promotion asks only whether the changed code is correct: the tests of each crate whose own inputs changed (a
-  file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A red a change caused
+  file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A suite of a
+  guard changed in Rust that passed on tools older than the change is run again by the first promotion whose tools hold it. A red a change caused
   takes that change back out of `staging`: mend it, hand it in again. No escape. Beside it stands one more check, that no builder step was
   added unweighed (`BUILDER_STEP_WEIGHED.asked_at_promotion`).
 - `callers_at_promotion`: promotion builds and tests as well each crate that names a public item the change altered or took away, in a crate

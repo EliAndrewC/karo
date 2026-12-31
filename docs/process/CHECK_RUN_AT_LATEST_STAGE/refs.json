@@ -134,6 +134,10 @@
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier, CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     }
@@ -161,6 +165,9 @@
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -231,8 +238,11 @@
     "rust/guard/shared/project/src/build/tests.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
+    "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
-    "tests/hooks/test-makefile-layout.sh"
+    "tests/hooks/hookrun.sh",
+    "tests/hooks/test-makefile-layout.sh",
+    "tests/hooks/test-parts.3.sh"
   ],
   "names": [
     {
@@ -357,6 +367,14 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3111"
     },
     {
@@ -414,6 +432,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "532 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "532 T49"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -550,6 +572,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S2882"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1144,6 +1170,18 @@
       "name": "532 T49"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md",
+      "name": "532 T49"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1296,6 +1334,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
@@ -1578,7 +1620,15 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
       "file": "scripts/make/hooks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
@@ -1592,6 +1642,10 @@
     {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     }
   ]
 }

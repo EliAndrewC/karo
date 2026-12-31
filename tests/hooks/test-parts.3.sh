@@ -341,6 +341,43 @@ check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
 out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
 check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
 
+# Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
+# S2882: A SUITE THAT PASSED ON OLDER TOOLS IS RUN AGAIN ONCE THE TOOLS HOLD ITS GUARD'S CHANGE. Promotion compiles no tool, so S3099's
+# change of foreground-hooks passed on the guard of before it (check-5029, 2026-12-30) and was red hours later in another's batch. The
+# guard's launcher here answers from `kept`, a build of the commit its `commit` names, of other code than the tree's while `older` stands.
+O="$D/o"; git -C "$A" worktree add -q --detach "$O" HEAD; mkdir -p "$D/kept" "$O/rust/guard/session/src/guards"
+{ printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { [ ! -e "%s" ] || : > "$KARO_SUITE_OTHER"; echo "%s"; exit; }\n' "$D/older" "$D/kept/karo-guard"
+  tail -n 1 "$A/scripts/hooks/karo-guard.sh"; } > "$O/scripts/hooks/karo-guard.sh"
+save() { git -C "$O" add -A; git -C "$O" -c user.name=t -c user.email=t@t commit -qm "$1"; git -C "$O" rev-parse HEAD; }
+tier() { out=$(mk "$O" hooks-test HOOKS_OWN="$1" "${@:2}"); }
+again() { case $out in *"run again, the tools now holding the change these passed without: fx-hooks.sh "*) true ;; *) false ;; esac; }
+owes() { ls "$A/.git/hooks-test/older" 2>/dev/null | tr '\n' ' '; }
+c0=$(save "the launcher"); echo "$c0" > "$D/kept/commit"; : > "$D/older"
+printf '// one\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs"; c1=$(save "a change of the guard in Rust")
+tier "$c0"
+check "a changed guard's suite green on older tools is owed a second run" '[ "$(runs "$O" fx-hooks)" = 1 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; owes; false; }'
+printf 'x\n' > "$O/other"; c2=$(save "another's change")
+tier "$c1"
+check "... not while the tools still lack the change" '[ "$(runs "$O" fx-hooks)" = 1 ] && ! again || { echo "$out"; false; }'
+echo "$c1" > "$D/kept/commit"
+tier "$c1" HOOKS_NAMED=state-sync.sh
+check "... nor in a run told which suites to run, which leaves it owed" '[ "$(runs "$O" fx-hooks)" = 1 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; false; }'
+# (red in a file of its own, so that the suite's hook does not change: the suite reads `red-fx` as it runs)
+printf 'runs-*\nred-fx\n' > "$O/.gitignore"; printf '[ ! -e "$(dirname "$0")/../../red-fx" ]\n' >> "$O/tests/hooks/test-fx-hooks.sh"; c2=$(save "a suite that can be red"); : > "$O/red-fx"
+tier "$c2"
+check "... but once they hold it, in a batch that did not touch the guard, and a red leaves it owed" 'again && [ "$(runs "$O" fx-hooks)" = 2 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] && case $out in *"HOOK TESTS FAILED: fx-hooks.sh"*) true ;; *) false ;; esac || { echo "$out"; false; }'
+rm "$O/red-fx"
+tier "$c2"
+check "... a green ends it" 'again && [ "$(runs "$O" fx-hooks)" = 3 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
+tier "$c2"
+check "... for good" '! again && [ "$(runs "$O" fx-hooks)" = 3 ] || { echo "$out"; false; }'
+printf '# shell\n' >> "$O/scripts/hooks/fx-hooks.sh"; c3=$(save "a change of the guard's shell alone")
+tier "$c2"
+check "a change the tools are not built from was judged as it stands: nothing is owed" '[ "$(runs "$O" fx-hooks)" = 4 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
+rm "$D/older"; printf '// two\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs"; save "Rust again" > /dev/null
+tier "$c3"
+check "... nor where the tools are this tree's own code" '[ "$(runs "$O" fx-hooks)" = 5 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
+
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 # Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
 # 524 T92: A FILE EDITED WHILE THE SUITES RUN IS STAMPED GREEN BY NEITHER STAMP. The suites were keyed as the run started and the hook

@@ -287,6 +287,39 @@ case ${1:-} in
     "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   fi
   exit 0 ;;
+# A GREEN ON OLDER TOOLS IS OWED A SECOND RUN (S2882). `hooks-test/older/<guard>@<commit>`, an empty file each, says that <guard>'s suite
+# passed for <commit>, which changed that guard's Rust, on a build without the change. A file each, so that two trees' runs lose none.
+# --owed <gitdir> <root> <commit>: each such green, `<guard> <file>` a line, that the history of <commit>, what the tools hold, has
+# --judged <work> <gitdir> <root>: after a tier run, each owed suite (`again`) that passed is cleared, and each suite
+#   picked for a change in Rust (`rust-picked`) that passed on older tools (`older`) is written down for this tree's commit
+# A commit that never reaches develop is never held: its files go after 14 days (a GUESS).
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion
+--owed)
+  for f in "${2:?gitdir}"/hooks-test/older/*@*; do
+    { [ -e "$f" ] && [ -n "${4:-}" ] && git -C "${3:?root}" merge-base --is-ancestor "${f##*@}" "$4" 2>/dev/null; } || continue
+    s=${f##*/}; printf '%s %s\n' "${s%@*}" "$f"
+  done; exit 0 ;;
+--judged)
+  W=${2:?work dir}; O=${3:?gitdir}/hooks-test/older; at=$(git -C "${4:?root}" rev-parse HEAD) || exit 1
+  # every job of the guard's suite ran and left `ok`: one red, or cut short with no verdict, is no pass
+  passed() {
+    local t n=0
+    while read -r t; do
+      if shard_k "$t"; then t=$1.$SK; else t=$1; fi
+      [ "$(cat "$W/$t.rc" 2>/dev/null)" = ok ] || return 1
+      n=1
+    done < <(awk -v g="$1" '$1 == g { print $2 }' "$W/todo" 2>/dev/null)
+    [ "$n" = 1 ]
+  }
+  while read -r g f; do
+    if passed "$g"; then rm -f "$f"; fi
+  done < "$W/again"
+  if [ -e "$W/older" ]; then
+    mkdir -p "$O"
+    while read -r g; do if passed "$g"; then : > "$O/$g@$at"; fi; done < "$W/rust-picked"
+  fi
+  [ ! -d "$O" ] || find "$O" -type f -mtime +14 -delete
+  exit 0 ;;
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
 --bound) suite_bound; echo; exit 0 ;;

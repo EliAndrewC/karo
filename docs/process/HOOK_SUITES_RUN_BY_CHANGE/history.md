@@ -202,3 +202,11 @@
 - **Reopens**: a floor red where the derivation is right.
 - **Measurements**: suites reached, of 82, on 2026-12-26 by `deps --check` with each floor set to 101 for the count.
   - The most widely shared helper 74, `guardlog.sh` 37; with no helper followed, 3 and 2.
+
+## The tier's run adds a suite that passed on older tools (2026-12-31, S2882, `own_hook_at_tier`)
+
+- **Weighed**: a first attempt at this trouble in this rule. **The cause**: the suites the tier picks run on `develop`'s kept guard, so a guard changed in
+  Rust was judged by its code of before the change.
+- **Taken**: such a suite is picked once more when the tools hold the change, and no stamp skips it. The reasons, the figures and what was turned down:
+  `CHECK_RUN_AT_LATEST_STAGE`, its entry of the same day.
+- **Reopens**: what reopens that entry.

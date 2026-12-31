@@ -167,3 +167,17 @@
   nothing here overturns its cost.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2357-read-and-named/results.md`.
 - **Reopens**: a crate that names what a change altered, run by its readers alone at that change's promotion and red later.
+
+## A suite that passed on older tools is run again once the tools hold the change (2026-12-31, S2882, `correctness_at_promotion`)
+
+- **Weighed**: a further attempt after S1686, not enough because it mended the default alone: the standing setting was put back only on
+  2026-12-30T06:27Z, so the two reds its look counted fell in the gap. Red suites went on after it. **The cause**: promotion compiles no tool
+  (`HOOK_AND_GUARD_BRANCH.guard_from_develop`), so a guard changed in Rust had its suite run on the guard of before the change. It passed, and nothing
+  ran it again until another change picked it: S3099's in check-5029 was red in check-5045, 532 T49's in check-5100 in 5104, 5105 and 5111.
+- **Taken**: such a pass is written down (`hooks-test/older/`), and the first promotion whose tools hold the change runs the suite again. It stays
+  owed until it passes.
+- **Rejected**: building the guard in promotion: the GM ruled on 2026-12-24 that promotion waits on no tool build.
+- **Rejected**: running again every suite that ran on older tools: 750 more runs in a day and a half, against 382 for those of a guard changed in Rust.
+- **Rejected**: the builder running the suite on its own build: the first tier runs no guard's suite.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md`.
+- **Reopens**: a suite red at a promotion that had passed on older tools and was not run again in between.

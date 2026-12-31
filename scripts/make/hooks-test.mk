@@ -7,6 +7,7 @@ HOOKS_TEST_READS = HOOKS_ALL HOOKS_OWN HOOKS_NAMED HOOKS_JOBS SUITE CPU_COUNT LO
 HOOKS_TEST_GIVEN = $(foreach v,$(.VARIABLES),$(if $(filter command,$(firstword $(origin $v))),$v))
 HOOKS_TEST_UNREAD = $(filter-out $(HOOKS_TEST_READS),$(if $(filter-out 0,$(MAKELEVEL))$(filter-out hooks-test hooks-changed,$(MAKECMDGOALS)),$(filter HOOKS_%,$(HOOKS_TEST_GIVEN)),$(HOOKS_TEST_GIVEN)))
 HOOKS_TEST_REFUSED = printf 'hooks-test: it does not read %s=, so no suite was run\n  fix: one suite: make hooks-test SUITE=<guard>; the changed ones: make hooks-test; every one: HOOKS_ALL=1\n' '$(firstword $(HOOKS_TEST_UNREAD))' >&2; exit 1
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
@@ -38,6 +39,14 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	: "ONLY THE CHANGED HOOKS' SUITES WITH HOOKS_OWN (feature 461 T182): the freshness key holds a suite to the guard and gate binaries' whole sources, so a promotion re-ran 34 to 136 suites (2026-11-29, the Phase lines under make=check-tier); here a suite runs where its hook's own sources changed since the merge base, the rest held at their last renderings"; \
 	if [ -n "$(HOOKS_OWN)" ]; then mb=$$(git merge-base "$(HOOKS_OWN)" HEAD) || { echo "hooks-test: HOOKS_OWN=$(HOOKS_OWN) has no merge base with HEAD - name a commit or branch of this repository (the correctness tier's is develop)" >&2; exit 1; }; \
 	  git diff --name-only --no-renames "$$mb" > "$$work/changed" && picked=" $$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/changed" $$roster | tr '\n' ' ')" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; fi; \
+	: "A SUITE GREEN ON OLDER TOOLS IS RUN AGAIN ONCE THE TOOLS HOLD THE CHANGE (S2882): promotion compiles no tool, so the suite of a guard changed in Rust passes there on the guard of before the change; check-5029 (2026-12-30) let S3099's new wording by, red three and a half hours later in check-5045, in another's batch. hookrun.sh --judged writes such a green down and --owed names those whose change the guard that answers now holds; a run told which suites to run adds none"; \
+	: > "$$work/rust-picked"; : > "$$work/again"; [ ! -e "$$work/other-build" ] || : > "$$work/older"; \
+	if [ -n "$(HOOKS_OWN)" ]; then holds=HEAD; \
+	  if [ -e "$$work/older" ]; then holds=$$(cat "$${gfresh%/*}/commit" 2>/dev/null); \
+	    if grep '^rust/' "$$work/changed" > "$$work/changed-rust"; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/changed-rust" $$roster > "$$work/rust-picked" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; fi; fi; \
+	  "$$root/tests/hooks/hookrun.sh" --owed "$$gitdir" "$$root" "$$holds" > "$$work/again"; \
+	  if [ -z "$(HOOKS_NAMED)" ] && [ -s "$$work/again" ]; then again=$$(cut -d' ' -f1 "$$work/again" | sort -u | tr '\n' ' '); picked="$$picked $$again"; echo "hooks-test: run again, the tools now holding the change these passed without: $$again"; fi; \
+	fi; \
 	: "A SUITE NAMED RUNS WHETHER OR NOT ITS HOOK CHANGED (499 T04): HOOKS_NAMED=<guard>[,<guard>...] adds each to the HOOKS_OWN pick - the correctness tier's prefix runs name the suites its snapshot was red in, since check-3378 (2026-12-20) ran sync-with-main.sh's suite only where 496 T20 changed that script, blind to the stale list an earlier close-out had written, and ejected T20"; \
 	[ -z "$(HOOKS_NAMED)" ] || picked="$$picked $$(printf '%s' "$(HOOKS_NAMED)" | tr ',' ' ') "; \
 	: "A REACH KEEP RUNS ONLY THE SUITES ITS FIX-UP'S PATHS SELECT (468 T203; the GM 2026-12-05: \"I feel like the rerun gate should be partial\"): the lane tells a fix-up's attempt hooks:reach, and the suites deps --own names over its commit's files - the hooks-changed reading - run, the rest stand on the red attempt's mark; a commit or a selection that does not read is '!', and every suite runs"; \
@@ -47,7 +56,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	mkdir -p "$$work/rendered"; kept_at() { [ -n "$$1" ] || return 1; k=1; for f in "$$gitdir/hooks-test/rendered/$$b@$$1.jsonl" "$$gitdir/hooks-test/rendered/$$b".[0-9]*"@$$1.jsonl"; do [ -f "$$f" ] && cp "$$f" "$$work/rendered/" 2>/dev/null && k=0; done; return $$k; }; \
 	: "A TIER RUN SKIPS ONLY ON ITS OWN GREEN (477 T84): from check-1595 the tier held test-karo-guard.sh green on a key a pool tree had stamped, red at every tier run of it since check-1591 (477 T73); with HOOKS_OWN a suite the run picks (its hook changed) is skipped only at a key a HOOKS_OWN run stamped (hookrun.sh, <guard>.tier, written where HOOKS_TIER is 1); a suite it does not pick is never run here, so it is held on any stamp as before, or the tier would never write the hooks stamp (464 T65); every other run counts any stamp"; \
 	: "A SUITE NAMED STANDS ON NO STAMP (501 T60): a prefix run names the suites its snapshot was red in to ask whether they are red there now, and a stamp is keyed by the tree alone, never by the host state a suite may read (the stall watchdog's read of /proc, 2026-12-21)"; \
-	tier_at() { case ",$(HOOKS_NAMED)," in *",$$b,"*) return 1 ;; esac; [ -z "$(HOOKS_OWN)" ] || case "$$picked " in *" $$b "*) awk -v k="$$1" '$$1 == k { f = 1 } END { exit !f }' "$$stf.tier" 2>/dev/null ;; esac; }; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
+	tier_at() { case ",$(HOOKS_NAMED), $${again:-} " in *",$$b,"*|*" $$b "*) return 1 ;; esac;[ -z "$(HOOKS_OWN)" ] || case "$$picked " in *" $$b "*) awk -v k="$$1" '$$1 == k { f = 1 } END { exit !f }' "$$stf.tier" 2>/dev/null ;; esac; }; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
 	export HOOKS_SHIM="$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace shim "$$gitdir" 2>/dev/null)" HOOKS_ROOT="$$root"; \
 	: "THE LAUNCHERS' BINARIES BUILT AND CHECKED ONCE A RUN (feature 449 T205): each call of karo-gate.sh or karo-guard.sh walked its Rust sources to see whether to build, about 1,400 and 2,000 paths, and under the read recorder each path was a line of the suite's log - sync-with-main's run wrote 1,260,877 lines; with the fresh binaries named here a call skips the walk and hookrun.sh records the sources once a suite (an empty gate name, where its build failed, leaves every call to walk as before; the guard's is never empty here, the run having stopped above, 451 T449)"; \
 	: "ITS karo-gate ANSWERS EVERY VERB OF THE RUN (499 T38): KARO_GATE_FRESH_ALL tells the launcher the fresh karo-gate is the run's, so an area's verb runs it, never a program of its own"; \
@@ -142,6 +151,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  if ! "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held"; then fail="$$fail guard-messages-store"; fi; \
 	  if ! "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; then fail="$$fail guard-messages"; fi; \
 	fi; \
+	[ -z "$(HOOKS_OWN)" ] || "$$root/tests/hooks/hookrun.sh" --judged "$$work" "$$gitdir" "$$root" || fail="$$fail suites-owed-again"; \
 	if [ -n "$$fail" ]; then printf '\n\033[1mhooks-test FAILED:%s\033[0m\n\n' "$$fail"; exit 1; fi; \
 	: "THE CORRECTNESS TIER'S STAMP (464 T65 part 2; the session's ruling, the record silent: the algorithmically safe route): a HOOKS_OWN run writes the hooks stamp only where every suite ran green here or is unchanged at its own key, never with a changed suite unrun, and only where the guard-messages check is green too, asked without failing the run (462 T603 keeps that red to the full run); the stamp skips the full run at make done and the batch gate, the area's key naming each file by its path in the tree so the lane's tree reads the stamp the tier's tree wrote"; \
 	if [ -n "$(HOOKS_OWN)" ]; then why=""; \

@@ -249,6 +249,8 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "Makefile",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -842,6 +844,10 @@
     {
       "file": "Makefile",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",

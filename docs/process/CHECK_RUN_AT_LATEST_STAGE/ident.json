@@ -11,7 +11,8 @@
     {
       "kind": "event",
       "case": "a kind of fault first found at validation that keeps breaking develop for others; or a check proposed for the builders, the hand-in or promotion"
-    }
+    },
+    {"kind": "looks", "task": "S2882", "rule": "correctness_at_promotion", "past_cases": "caught 9 of 12, stopped 0 of 29", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/late.py ARGS={start}", "figure": "suites red late: ([0-9.]+)", "above": 0, "before": 12, "clock": false}, "unbroken": {"by_hand": "the look's reader: the longest `hooks-changed` minutes of a promotion whose attempt's log says `run again`, in karo-lane/lane.jsonl; 5.5 before, above 9 is a miss", "no_command": "the minutes stand in the lane's log and the words in the attempt's, and no command joins them", "clock": true}, "used": {"target": "look-script SCRIPT=docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/late.py ARGS={start}", "figure": "promotions that ran a suite again: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}}
   ],
   "enforcement": [
     {
