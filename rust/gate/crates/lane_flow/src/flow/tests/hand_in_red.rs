@@ -14,6 +14,8 @@ const WRITER: &str = "scripts/gates/builder-green.sh";
 #[test]
 fn a_stopped_hand_in_does_not_go_on_over_the_builder_s_own_red() {
     let w = World::new("flow-hand-in-red");
+    // what of the project is code, which the ask for a green reads
+    w.builds_as_karo();
     let gates = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/gates");
     let from = git(&w.root, &["rev-parse", STAGING]);
     git(&w.tree, &["checkout", "-q", "--detach", &from]);

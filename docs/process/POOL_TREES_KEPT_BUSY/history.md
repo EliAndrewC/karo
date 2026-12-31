@@ -143,3 +143,12 @@
 - **Rejected**: each runner starting its own under a shared count: neither would know whether the other has work ready.
 - **Rejected**: the other project's queue read inside the factory's runner: it would be read by the factory's names and settings.
 - **Reopens**: builders of both past the one recorded count, or a place empty over 5 minutes (a GUESS) while the other project has work ready.
+
+## The other project's runner starts its own builders while the factory's cannot (2026-12-31, F532.T32, `two_projects_one_scheduler`)
+
+- **Weighed**: a first attempt at this trouble, which the entry of F532.T31 left. **The cause**: whether the factory's runner starts the other
+  project's builders was read from a setting alone, so with that runner stopped or wound down nobody started them.
+- **Taken**: the other project's runner asks whether the factory's lives and is not wound down, and starts its own builders where not. A pause
+  of the factory's pool still holds both. As the factory's runner stops, it leaves a start under way over there to end by itself.
+- **Rejected**: a wait before the other's runner takes over: the count is one for both, so the two overlap by one start at most.
+- **Reopens**: a stretch over 5 minutes (a GUESS) in which one project's stopped runner, red or hold left the other with work and no start.

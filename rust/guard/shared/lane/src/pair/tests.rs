@@ -80,7 +80,6 @@ fn the_other_project_takes_the_factory_s_setting_where_its_record_names_none() {
     let runner = format!("[{RUN_DISPATCH}]\nstate = \"runner\"\n");
     put(&switches("f"), &runner);
     assert!(scheduled(&o, &pair) && !scheduled(&f, &pair));
-    assert!(!super::scheduled_for(&o));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.

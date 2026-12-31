@@ -4,30 +4,35 @@
 //
 // A start in the other project is a command of its own there, `make run-handout` ([`one`]), by the running build. Its queue is then
 // ranked, its brief made and its log written as its own runner would: names and settings are read once a process, from the tree it runs in.
-// Its runner starts none itself (`karo_lane::pair::scheduled_for`) but reads the ends, so the command sees that one runs.
+// Its runner starts none itself ([`scheduled`]) but reads the ends, so the command sees that one runs.
+//
+// EACH PROJECT'S PROMOTION IS ITS OWN (532 T32): its branches, state, log and runner stand in its own git directory. So a factory whose
+// runner is stopped or wound down leaves the other project's runner to start its own builders, and a start that hangs over there keeps no
+// stop, and no move onto a newer build, of the factory's runner waiting.
 //
 // The next pick waits until that start holds a tree or has ended, as for the factory's own ([`super::several`]), so the count is never
 // passed. A project with nothing ready is asked again after the time a refused brief waits, since each ask ranks its whole queue.
 // PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`
 
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use karo_lane::pair::Pair;
+use karo_os::signal::{Target, SIGKILL};
 use karo_queue::builder_queue::at_work_in;
 use karo_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::{places, soft_cap, Env, DISPATCHED, WHY};
+use crate::ask::UNDER_WAY;
 use crate::dispatch::builder::SHELL;
 use crate::log;
 
 // What the other project's command runs, and what it prints last: this and how many builders it started, then why no more.
 const COMMAND: &str = "make -s --no-print-directory run-handout";
 const STARTED: &str = "run-handout: started ";
-// The variable that tells the command how many starts are under way beside it, whose memory the figures do not show yet.
-pub const UNDER_WAY: &str = "LANE_RUN_UNDER_WAY";
 // The time the other project last had nothing ready, in the lane's directory, then this where a light place alone was open to it.
 const DRY: &str = "other-dry";
 const LIGHT: &str = " light";
@@ -37,6 +42,25 @@ const LOOK: Duration = Duration::from_millis(100);
 // GUESS: the most a start may take. One that hung would hold the factory's own starts for good.
 // PROCESS: GUESS
 const START_S: Duration = Duration::from_secs(600);
+
+// Whether the runner of the project `common` is to start no builder of its own queue: `common` is the other one of a pair, and the factory's
+// runner is there to start its builders, or a pause of the factory's pool holds the starts of both. Where that runner is stopped, or its
+// lane is wound down, it starts none for anybody, so this project's own goes on alone. The two may overlap by one start as the factory's
+// comes back, for as long as a brief takes to hold its tree.
+#[must_use]
+pub fn scheduled(common: &Path, env: Env<'_>) -> bool {
+    scheduled_in(common, karo_lane::pair::of(common).as_ref(), env)
+}
+
+fn scheduled_in(common: &Path, pair: Option<&Pair>, env: Env<'_>) -> bool {
+    pair.filter(|p| karo_lane::pair::scheduled(common, p))
+        .is_some_and(|p| {
+            let factory = &p.factory;
+            let works = crate::check_lock::holder(factory).is_some()
+                && karo_lane::lane_hold::winding(factory).is_none();
+            works || crate::offer::runner_pause(factory, soft_cap::passes(factory, env)).is_some()
+        })
+}
 
 // A start under way: its command, the file it prints to, and whether a light place alone was open to it.
 struct Start {
@@ -160,6 +184,9 @@ impl<'a> Other<'a> {
             if self.starts.len() < under {
                 return self.made > made;
             }
+            if (self.stopping)() {
+                return false;
+            }
             std::thread::sleep(LOOK);
         }
     }
@@ -183,7 +210,9 @@ impl<'a> Other<'a> {
             .env("KARO_GATE_STALE_OK", "1")
             .env(UNDER_WAY, (beside + self.starts.len()).to_string())
             .stdin(Stdio::null())
-            .stdout(file);
+            .stdout(file)
+            // a stop at once of the factory's runner ends that runner's group, and this start is the other project's
+            .process_group(0);
         let child = c.spawn().map_err(|e| format!("{}: {e}", self.shell));
         Ok(Start {
             child: child.inspect_err(|_| drop(std::fs::remove_file(&out)))?,
@@ -199,7 +228,7 @@ impl<'a> Other<'a> {
         for mut s in std::mem::take(&mut self.starts) {
             let over = s.began.elapsed() > START_S;
             if over {
-                let _ = s.child.kill();
+                karo_os::signal::send(Target::Group(s.child.id()), SIGKILL);
                 let _ = s.child.wait();
             }
             if !over && matches!(s.child.try_wait(), Ok(None)) {
@@ -220,11 +249,15 @@ impl<'a> Other<'a> {
         self.starts = going;
     }
 
-    // Waits for the starts under way, as the sweep does for its own.
+    // Waits for the starts under way, as the sweep does for its own. Where the runner stops they are left to end by themselves: each is a
+    // process of the other project's, which no end or `exec` of this one drops.
     pub fn wait(&mut self) {
-        while !self.starts.is_empty() {
+        while !self.starts.is_empty() && !(self.stopping)() {
             self.settle();
             std::thread::sleep(LOOK);
+        }
+        for s in self.starts.drain(..) {
+            let _ = std::fs::remove_file(&s.out);
         }
     }
 

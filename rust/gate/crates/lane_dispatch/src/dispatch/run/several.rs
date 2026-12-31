@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::other::{self, Other};
+use super::other::Other;
 use super::{heads, held_back, next, places, room_for, Env, DISPATCHED};
 use crate::log;
 
@@ -119,7 +119,7 @@ pub fn fill(
 ) -> Filled {
     let mut why = USED_UP;
     // the starts under way in the project whose scheduler asked for this one
-    let beside = env(other::UNDER_WAY).and_then(|n| n.parse::<usize>().ok());
+    let beside = env(crate::ask::UNDER_WAY).and_then(|n| n.parse::<usize>().ok());
     let beside = beside.unwrap_or(0);
     let mut open = 0;
     let Some(run) = karo_lane::pool_hold::run::dispatching(common) else {

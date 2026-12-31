@@ -34,10 +34,16 @@ pub const STRIPPED: &[&str] = &[
     // an attempt's own mark and its fix-up's: only the runner sets them
     ATTEMPT,
     ACROSS,
+    // one ask's count, which the runner that this ask starts would else add to each of its own sweeps
+    UNDER_WAY,
     // the mark of a build on the critical path: the lane and the correctness tier set it on their own `make`s, and one inherited
     // would give a builder's or a tool's build the same priority
     karo_gate_rustc_base::BUILD_CRITICAL,
 ];
+
+// The variable that tells `make run-handout` how many starts are under way beside it, whose memory the figures do not show yet
+// (`dispatch/run/other.rs` of the dispatch package).
+pub const UNDER_WAY: &str = "LANE_RUN_UNDER_WAY";
 
 // The names [`needed`] keeps whole: the shell's and the machine's own, the push's credentials, and the lane's one setting with no
 // prefix of its own.

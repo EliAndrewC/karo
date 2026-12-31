@@ -84,13 +84,8 @@ pub fn set_for(common: &Path, name: &str, pair: Option<&Pair>) -> PathBuf {
     pair.filter(unset).map_or(own, |p| clone_of(&p.factory))
 }
 
-// The project whose runner is to start none, since the factory's starts its builders: the other one of a pair, while the factory's own
-// builders are the runner's to start.
-#[must_use]
-pub fn scheduled_for(common: &Path) -> bool {
-    of(common).is_some_and(|p| scheduled(common, &p))
-}
-
+// Whether the builders of the project `common` are the factory's runner's to start: it is the other one of a pair, and the factory's own
+// builders are its runner's to start. Whether that runner is there to do it is asked by the runners (`dispatch/run/other.rs`).
 #[must_use]
 pub fn scheduled(common: &Path, pair: &Pair) -> bool {
     pair.is_other(common) && crate::tiers::run_dispatches(&pair.factory)

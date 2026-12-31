@@ -80,8 +80,8 @@ pub fn with_beside_as<T>(
         sweeps.push(ends.thread().clone());
         let handouts = s.spawn(|| {
             beside((common, "handouts"), poll_s, &stop, &|now| {
-                // the other project worked has its builders started by the factory's runner
-                if starts() && !karo_lane::pair::scheduled_for(common) {
+                // the other project worked has its builders started by the factory's runner, while that one can
+                if starts() && !super::other::scheduled(common, env) {
                     let _ = handouts_until(common, env, now, &stopping);
                 }
             });

@@ -109,6 +109,7 @@ mod tick;
 mod tick_lookup;
 mod too_early;
 mod trial;
+mod two_projects;
 mod unnamed_stop;
 mod waits;
 mod watched;
@@ -208,6 +209,14 @@ impl World {
             coordinator,
             tree,
         }
+    }
+
+    // The project's `build.toml` in T01's tree, this repository's own.
+    pub fn builds_as_karo(&self) {
+        let list = ".settings/project/build.toml";
+        let own = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        let text = std::fs::read_to_string(own.join(list)).unwrap();
+        put(&self.tree, list, &text);
     }
 
     // The home its landings and filings are given, whose transcripts are the world's own.

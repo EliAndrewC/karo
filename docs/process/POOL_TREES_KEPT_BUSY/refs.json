@@ -647,6 +647,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/too_early.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/two_projects.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/waits.rs",
     "rust/gate/crates/lane_runner/src/runner/parked.rs",
     "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
@@ -955,6 +956,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "532 T31"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "532 T32"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2223,6 +2228,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "532 T31"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "532 T32"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results-2026-12-01.md",
@@ -3909,6 +3918,10 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/too_early.rs",
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/two_projects.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/waits.rs",

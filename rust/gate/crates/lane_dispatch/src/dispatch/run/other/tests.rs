@@ -341,3 +341,74 @@ fn an_empty_answer_for_a_light_place_leaves_the_next_rust_place_to_be_offered() 
         assert_eq!(w.asked().len(), asked, "{now}");
     }
 }
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the other project's queue standing, with no runner to start its builders, while the factory's is stopped or wound down; and two
+// schedulers at once while it works, or builders started under a pause of both.
+#[test]
+fn the_other_project_s_runner_starts_its_own_builders_while_the_factory_s_cannot() {
+    use karo_lane::lane_hold::{self, Hold};
+    let w = two("other-alone", (0, 0), 4);
+    let set = "[run-dispatch]\nstate = \"runner\"\n";
+    std::fs::write(w.dir.path().join("f/.settings/switches.toml"), set).unwrap();
+    let pair = pair::of(&w.f);
+    let left_to_factory = |c: &Path| super::scheduled_in(c, pair.as_ref(), &|_| None);
+    // no runner of the factory's lives
+    assert!(!left_to_factory(&w.o));
+    let lock = crate::check_lock::lock_path(&w.f);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    std::fs::write(&lock, std::process::id().to_string()).unwrap();
+    assert!(left_to_factory(&w.o) && !left_to_factory(&w.f));
+    let hold = |wind_down: bool| Hold {
+        utc: NOW.to_owned(),
+        reason: "a hand landing".to_owned(),
+        who: "t".to_owned(),
+        wind_down,
+    };
+    lane_hold::write(&w.f, &hold(false)).unwrap();
+    assert!(left_to_factory(&w.o), "a plain hold stops no builder");
+    lane_hold::write(&w.f, &hold(true)).unwrap();
+    assert!(!left_to_factory(&w.o));
+    // a pause holds both, whether or not the factory's runner lives
+    let pause = karo_lane::pool_hold::Pause {
+        start: Vec::new(),
+        reason: "the GM stopped the run".to_owned(),
+        utc: NOW.to_owned(),
+        soft_cap: None,
+    };
+    karo_lane::pool_hold::pause_as(&w.f, &pause).unwrap();
+    assert!(left_to_factory(&w.o));
+    karo_os::tool::flock_released(&held);
+    assert!(left_to_factory(&w.o));
+    // and a project in no pair is its own runner's
+    assert!(!super::scheduled(&w.dir.path().join("s/.git"), &|_| None));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a start that hangs in the other project keeping the factory's promotion runner from its stop or its newer build for ten minutes,
+// and a stop at once of that runner, which ends its process group, ending the other project's start with it.
+#[test]
+fn a_start_that_hangs_over_there_keeps_no_stop_of_the_factory_s_runner_waiting() {
+    let w = two("other-stop", (1, 0), 4);
+    let sh = w.script("exec sleep 20");
+    let env = |k: &str| (k == SHELL).then(|| sh.clone());
+    // the stop is asked once the start is under way
+    let looks = std::cell::Cell::new(0);
+    let stopping = || looks.replace(looks.get() + 1) > 0;
+    let mut other = Other::of(&w.f, pair::of(&w.f), &env, (NOW, 60.0), &stopping).unwrap();
+    let began = std::time::Instant::now();
+    assert!(!other.start(0) && other.under_way() == 1);
+    let pid = other.starts[0].child.id();
+    other.wait();
+    assert!(began.elapsed().as_secs() < 15 && other.under_way() == 0);
+    // it goes on, in a group of its own, and leaves no file behind
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
+    let group = stat.rsplit_once(") ").unwrap().1.split(' ').nth(2);
+    assert_eq!(group, Some(pid.to_string().as_str()));
+    let left = std::fs::read_dir(w.f.join(log::DIR)).unwrap();
+    assert!(!left
+        .flatten()
+        .any(|f| f.path().extension().is_some_and(|e| e == "out")));
+    karo_os::signal::send(super::Target::Group(pid), super::SIGKILL);
+}

@@ -14,6 +14,8 @@ const WRITER: &str = "scripts/gates/builder-green.sh";
 #[test]
 fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_staging() {
     let w = World::new("flow-hand-in-green");
+    // what of the project is code, which the ask for a green reads
+    w.builds_as_karo();
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
         .join(WRITER);
