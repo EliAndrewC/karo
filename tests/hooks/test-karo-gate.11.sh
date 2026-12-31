@@ -62,7 +62,8 @@ is "no cargo ran" no "$([ -e "$TMP/cargo-ran" ] && echo yes || echo no)"
 # ...and the tools it names, with none set: the real home's in a light tree, as the wrapper's light rule reads them; none in a Rust one
 real=$(getent passwd "$(id -u)" | cut -d: -f6)
 for t in light2 b3; do
-  mkdir -p "$TMP/$t/tests/hooks" "$TMP/$t/scripts/hooks" && cp "$ROOT/tests/hooks/guard-shim.sh" "$TMP/$t/tests/hooks/"
+  mkdir -p "$TMP/$t/tests/hooks" "$TMP/$t/scripts/hooks/lib" && cp "$ROOT/tests/hooks/guard-shim.sh" "$TMP/$t/tests/hooks/"
+  cp "$ROOT/scripts/hooks/lib/build-folder.sh" "$TMP/$t/scripts/hooks/lib/"
   ln -s guard-shim.sh "$TMP/$t/tests/hooks/fx-hooks.sh"
   printf '#!/usr/bin/env bash\necho "tools [${KARO_TOOLS_DIR:-}]"\n' > "$TMP/$t/scripts/hooks/karo-guard.sh"; chmod +x "$TMP/$t/scripts/hooks/karo-guard.sh"
 done

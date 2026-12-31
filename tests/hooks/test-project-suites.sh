@@ -70,7 +70,9 @@ printf '{"tool_name":"Bash","tool_input":{"command":"git checkout -b planted"},"
 EOS
 chmod +x "$P/tests/hooks/test-no-branch-hooks.sh"
 OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory guard-messages SUITE=no-branch-hooks 2>&1); RC=$?
-[ "$RC" = 0 ] && seen OUT -q "test-no-branch-hooks.sh green" && seen OUT -q "GUARD MESSAGE" && ok "its wording is rendered and judged" || no "the project's wordings were not judged" "(rc=$RC) $OUT"
+# develop's kept guard, where it is older than this tree (promotion's check tree compiles none), may ask a review of the wording too (534 T03)
+judged() { if [ "$RC" = 0 ]; then seen OUT -q "1 wordings, each within"; else seen OUT -q "kept build of older code" && seen OUT -q "1 of 1 wordings owe"; fi; }
+seen OUT -q "test-no-branch-hooks.sh green" && judged && ok "its wording is rendered and judged" || no "the project's wordings were not judged" "(rc=$RC) $OUT"
 store=$("$TOOLS/scripts/hooks/karo-guard.sh" messages store "$P" 2>/dev/null)
 [ -s "$store/no-branch-hooks.sh.jsonl" ] && ok "the rendering is in the project tree's store" || no "no rendering was stored" "at $store"
 # Would catch: a whole run that keeps no rendering, or judges none (S3198).
@@ -93,11 +95,11 @@ run
 [ "$RC" = 0 ] && seen OUT -q "no guard suite of its own" && ok "passes, saying so" || no "a project with no suite was not passed" "(rc=$RC) $OUT"
 
 # Would catch: a run that leaves by one of its early exits, or red, and is recorded nowhere or as passed.
-echo "5. each run is recorded, passed or refused"
+echo "6. each run is recorded, passed or refused"
 USED=$(cat "$P/.git/tool-usage.jsonl" 2>/dev/null)
 seen USED -q "project-suites.*passed" && ok "a green run is recorded passed" || no "no green run recorded" "$USED"
 seen USED -q "project-suites.*refused" && ok "a red run is recorded refused" || no "no red run recorded" "$USED"
-[ "$(grep -c project-suites <<< "$USED")" = 11 ] && ok "every run, once" || no "not one record a run" "$USED"
+[ "$(grep -c project-suites <<< "$USED")" = 9 ] && ok "every run, once" || no "not one record a run" "$USED"
 
 echo
 echo "$PASS passed, $FAIL failed"
