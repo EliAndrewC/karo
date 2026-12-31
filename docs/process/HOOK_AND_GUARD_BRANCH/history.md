@@ -150,3 +150,14 @@
 - **Rejected**: no take-over at all: a coordinator's tree made anew at another path would leave the tools frozen, as on 2026-12-02 (463 T147).
 - **Rejected**: old copies held off too: one of a commit from before this runs its own launcher, and can take `on` until `develop`'s next refresh, whose build comes into use all the same.
 - **Reopens**: a good build refused as not on `develop` that `develop` holds, or `on` naming a tree that is not the coordinator's.
+
+## A copy that the tools are not kept for lays none of the listed programs (2026-12-30, S2967, `running_build_named`)
+
+- **Weighed**: a further attempt after S2844 and S2841, not enough because they mended which launcher is asked, and the fault was in what it found. **The cause**: a call
+  started the build of the programs under `side/` before it asked whether `on` names its repository. Builders' scratch copies laid them under their own
+  names, the coordinator's tree laid them back, and in between each hook found none kept: 19 calls of 2026-12-29, 18:03Z to 18:24Z, by `side/build.log`.
+- **Taken**: `running_build_named`, unchanged: `tools_side_any`, which each such build passes, owes nothing to a repository that `on` does not name.
+- **Rejected**: the check at the one call in `tools_which`: a build asked for by `side`, or waited for, would pass it by.
+- **Rejected**: a place for each copy: a scratch copy would compile every program, for calls that its own tree's build answers.
+- **Rejected**: the other 14 calls, 19:10Z to 19:12Z, mended too: they were the map project's before its first build, at the move, which comes once.
+- **Reopens**: `side/build.log` with one commit's program laid twice within minutes, or a program there stamped for another tree than `on` names.

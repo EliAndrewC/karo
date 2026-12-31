@@ -613,10 +613,16 @@ tools_side_owed() {
     || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null
 }
 
-# tools_side_any <clone>: true where one of them is owed at develop's tip, TOOLS_WANT (`tools_develop` first)
+# tools_side_any <clone>: true where one of them is owed at develop's tip, TOOLS_WANT (`tools_develop` first). Never to a clone that `on` does
+# not name: `side/` is one for the machine, and its `clone` stamp the builder's. WHY (S2967): on 2026-12-29 builders' scratch clones of this
+# repository laid these programs under their own names while the coordinator's tree laid them back, 18:03Z to 18:24Z, and 19 calls
+# found no build of the project's guards kept and went by unjudged.
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 tools_side_any() {
   local b
   [ -n "$TOOLS_WANT" ] || return 1
+  tools_side_of "$1"
+  if [ -z "$SIDE_OTHER" ]; then tools_first "$TOOLS/on"; [ "${TOOLS_LINE:-$1}" = "$1" ] || return 1; fi
   tools_side_names "$1" "$TOOLS_WANT"
   for b in "${SIDE_NAMES[@]}"; do ! tools_side_owed "$1" "$b" "$TOOLS_WANT" || return 0; done
   return 1

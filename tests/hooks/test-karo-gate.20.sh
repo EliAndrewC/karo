@@ -133,6 +133,17 @@ for f in "" shop rust/shop ../x/y rust/shop/two_words/src; do gate "$L" project 
 settle; rm -rf "$TOOLS/side/karo-shop-two-words"*; echo shop > "$BREAKS"; KARO_GATE_HOOK=1 gate "$L" project rust/shop/two_words x > /dev/null
 is "none kept: a hook's ask is skipped, as with any tool not built" 75 "$?"
 settle; rm -f "$BREAKS" "$TOOLS"/side/failed.*; built > /dev/null
+# 7c. a copy of this repository that the tools are not kept for (a builder's scratch clone, S2967) lays none of them under its own name: its
+# call and a build asked for it leave the place as it was. Catches the kept programs passing from clone to clone, each asking while the
+# other's stand there, with hooks told that none is kept
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+bash "$M/scripts/hooks/lib/tool-source.sh" side "$M" > /dev/null 2>&1; C="$TMP/copy"; git clone -q "$M" "$C"; echo 'fn y() {}' >> "$C/rust/shop/two_words/src/main.rs"; git -C "$C" commit -qam copy
+laid() { cat "$TOOLS"/side/karo-shop-two-words/{clone,commit} | paste -sd' ' -; }
+gate "$C" project rust/shop/two_words x > /dev/null; sleep 0.3; settle; is "a copy's call: the kept one is still develop's" "$M $(tip)" "$(laid)"
+KARO_GATE_HOOK=1 gate "$C" project rust/shop/two_words x > /dev/null; sleep 0.3; settle; is "...its hook's too" "$M $(tip)" "$(laid)"
+bash "$M/scripts/hooks/lib/tool-source.sh" side "$C" > /dev/null 2>&1; is "...and a build asked for it" "$M $(tip)" "$(laid)"
+is "a hook here is served all the while" "karo-shop-two-words tool2 x" "$(KARO_GATE_HOOK=1 gate "$L" project rust/shop/two_words x)"
+settle; built > /dev/null
 # 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826)
 # Asserts DISK_SWEPT_BY_AGE.tools_replaced
 is "its own target is swept last" 1 "$(tail -n 1 "$TMP/side" | grep -c -- "^karo-guard .* --scratch-sweep replaced $TOOLS/side/target$")"
