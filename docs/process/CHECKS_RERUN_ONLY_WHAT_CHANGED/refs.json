@@ -1047,7 +1047,19 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S2874"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "S2879"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S2888"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S2896"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
@@ -1055,7 +1067,31 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3071"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3091"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3187"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3293"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "532 T69"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "534 T03"
     }
   ],
   "rules": [
