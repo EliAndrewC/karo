@@ -3,7 +3,6 @@
   "summary": "Where two live documents disagree, the GM's latest words win, then the decision that owns the rule",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S3374", "rule": "wrong_one_corrected", "minor": "wording: texts of rules brought to what the code does; nothing behaves otherwise, so no figure moves"},
     {
       "kind": "event",
       "case": "the GM's word; or two decisions found to disagree that this order cannot settle"
