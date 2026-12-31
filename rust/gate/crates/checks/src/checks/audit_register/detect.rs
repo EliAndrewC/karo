@@ -416,9 +416,16 @@ fn makefile_at(root: &Path, rev: Option<&str>) -> String {
         .unwrap_or_default()
 }
 
+// The opener of the project's list of rows, which is TOML: its names are read by the push's own parser, not by their text.
+const ROWS: &str = "[[row]]";
+// The list of the project's own gates, a key of the `[lists]` of its names.
+const PUSH_GATES: &str = "push-gates";
+
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
-// (`Row("<name>"`, and the project's `name = "<name>"` in its list of them) and the gate scripts the landing's first pass runs (`GATES`, and the project's `push-gates`, every quoted name of its list, on however many lines). Its
+// (`Row("<name>"`, and the `[[row]]` tables of the project's list of them) and the gate scripts the landing's first pass runs (`GATES`, every quoted
+// name of its list, on however many lines, and `push-gates` of the project's lists). Both of the project's files are TOML, read by their
+// own parsers. Its
 // phases stand in no table and are read apart (`landing_phases`).
 const STEPS: &[(&str, &str, &str)] = &[
     (
@@ -426,21 +433,24 @@ const STEPS: &[(&str, &str, &str)] = &[
         "Row(\"",
         "push check",
     ),
-    (".settings/project/push.toml", "name = \"", "push check"),
+    (karo_project::push_rows::FILE, ROWS, "push check"),
     (
         "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES",
         "landing gate",
     ),
-    (
-        ".settings/project/names.toml",
-        "push-gates =",
-        "landing gate",
-    ),
+    (".settings/project/names.toml", PUSH_GATES, "landing gate"),
 ];
 
-// The step names `text` holds after `opener`: the name a quote-ended opener opens, or every quoted name of the list an opener declares.
+// The step names `text` holds after `opener`: the rows or gates of a project's file, the name a quote-ended opener opens, or every quoted name of the list an opener declares.
 pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
+    if opener == ROWS {
+        return karo_project::push_rows::names(text);
+    }
+    if opener == PUSH_GATES {
+        let names = karo_project::Names::read(text).unwrap_or_default();
+        return names.list(opener).into_iter().map(str::to_owned).collect();
+    }
     if opener.ends_with('"') {
         return text
             .lines()
@@ -452,7 +462,7 @@ pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
     text.split(opener).skip(1).flat_map(listed).collect()
 }
 
-// The quoted names of the list `declared` opens with, up to its `];`, or the `]` that ends a line of the settings: rustfmt writes a list past its line's width a name a line. A
+// The quoted names of the list `declared` opens with, up to its `];`: rustfmt writes a list past its line's width a name a line. A
 // comment among them is no name.
 fn listed(declared: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -460,7 +470,7 @@ fn listed(declared: &str) -> Vec<String> {
         let code = line.split("//").next().unwrap_or(line);
         let names = code.split("];").next().unwrap_or(code);
         out.extend(names.split('"').skip(1).step_by(2).map(str::to_owned));
-        if code.contains("];") || code.trim_end().ends_with(']') {
+        if code.contains("];") {
             break;
         }
     }

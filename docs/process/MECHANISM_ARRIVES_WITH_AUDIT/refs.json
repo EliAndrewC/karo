@@ -179,6 +179,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
+    "rust/guard/shared/project/src/push_rows/tests.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/upkeep.mk"
@@ -191,6 +192,14 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
       "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": ".settings/project/push.toml"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -223,6 +232,14 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "S2255"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "S3267"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "S3272"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -310,6 +327,10 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": ".settings/project/push.toml"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
     {
@@ -343,6 +364,14 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "S3267"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "S3272"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
@@ -589,6 +618,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/guard/shared/project/src/push_rows/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
     },
     {
       "file": "scripts/gates/static-run.sh",

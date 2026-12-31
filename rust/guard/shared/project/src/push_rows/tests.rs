@@ -1,4 +1,4 @@
-use super::{parsed, read, FILE, OWN};
+use super::{names, parsed, read, FILE, OWN};
 
 // Catches the tools' own list failing to read, and a tree with none asked nothing.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
@@ -31,4 +31,15 @@ fn a_list_that_does_not_read_is_said() {
     std::fs::create_dir_all(root.join(FILE).parent().unwrap()).unwrap();
     std::fs::write(root.join(FILE), "row = 3\n").unwrap();
     assert!(read(root).unwrap_err().contains("push.toml cannot be read"));
+}
+
+// Catches a name lost for its spelling or for a row's missing keys, and a broken or rowless text naming something.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
+#[test]
+fn a_rows_name_is_read_in_any_spelling() {
+    let said = names("[[row]]\nname='a'\n[[row]]\nname=\"b\"\n[[row]]\nsays = \"no name\"\n");
+    assert_eq!(said.into_iter().collect::<Vec<_>>(), ["a", "b"]);
+    for none in ["[[row\n", "row = 3\n", "# none\n"] {
+        assert!(names(none).is_empty(), "{none}");
+    }
 }

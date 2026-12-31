@@ -19,12 +19,13 @@ fn each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree() {
     }
     let one = "const GATES: [&str; 2] = [\"a.sh\", \"b.sh\"];\nconst X: &str = \"c.sh\";\n";
     assert_eq!(super::step_names(one, "const GATES").len(), 2);
-    // a project's list in its settings ends at its own bracket, so the next list's names are no gates
-    let theirs = "push-gates = [\"a.sh\"]\nderived-targets = [\"b\"]\n";
-    assert_eq!(
-        super::step_names(theirs, "push-gates ="),
-        ["a.sh".to_owned()].into()
-    );
+    // a project's list in its settings, in any spelling of its key; the next list's names are no gates
+    for key in ["push-gates = ", "push-gates=", "'push-gates'  =  "] {
+        let theirs =
+            format!("[lists]\n{key}[\n  'a.sh', # \"c.sh\"\n]\nderived-targets = [\"b\"]\n");
+        let said = super::step_names(&theirs, super::PUSH_GATES);
+        assert_eq!(said, ["a.sh".to_owned()].into(), "{key}");
+    }
 }
 
 // `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree.

@@ -59,14 +59,13 @@ fn a_row_of_the_project_s_list_newly_named_is_refused() {
     put(
         &dir,
         ".settings/project/push.toml",
-        "[[row]]\nname = \"moved\"\n[[row]]\nname = \"added\"\n",
+        "[[row]]\nname = \"moved\"\n[[row]]\nname = \"added\"\n[[row]]\nname='single'\n[[row]]\nname=\"tight\"\n[[row]]\n\"name\"   =   \"spaced\" # why\n",
     );
     let said = judged(&dir);
-    assert!(
-        said.stderr.contains("`push check added`"),
-        "{}",
-        said.stderr
-    );
+    for name in ["added", "single", "tight", "spaced"] {
+        let asked = format!("`push check {name}`");
+        assert!(said.stderr.contains(&asked), "{name}: {}", said.stderr);
+    }
     assert!(!said.stderr.contains("push check moved"), "{}", said.stderr);
 }
 

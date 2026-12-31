@@ -178,3 +178,14 @@
 - **Rejected**: one entry for all 46: nobody could look at it, since what would show one of them wrong says nothing of the next.
 - **Rejected**: mending the cause here, that a mechanism is asked for its entry only at a landing: S852, open, holds that question.
 - **Reopens**: BACKFILL over 20 again before a landing (a GUESS).
+
+## The push's project rows are read for their names by a TOML parser (2026-12-31, S3272, `landing_step`)
+
+- **Weighed**: a further attempt after S3267, not enough because it read `.settings/project/push.toml` by the text `name = "`. **The cause**: a
+  second reader of the list, matching one spelling, beside `karo_project::push_rows`, which takes any TOML spelling.
+- **Taken**: `audit_register` asks `push_rows::names`, the same parser the push reads with; it takes a name from a row that lacks other keys,
+  so an older base is read too.
+  The `push-gates` list of `.settings/project/names.toml`, read by the text `push-gates =`, is read by `Names::read` for the same reason.
+- **Rejected**: more text openers: TOML has more spellings than a list of them would hold.
+- **Rejected**: the strict `push_rows::parsed`: a base whose row has a key unknown today would read as empty, every row then new.
+- **Reopens**: a row the push runs that `make quick` asks no entry for.

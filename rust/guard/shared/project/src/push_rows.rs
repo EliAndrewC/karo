@@ -4,6 +4,7 @@
 // A project that has not yet written the file is asked the tools' own, as they were built, so that it is worked as before; a tree older
 // than the file is asked its checkout's, as its names are.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{Map, Value};
@@ -68,6 +69,19 @@ fn parsed(text: &str) -> Result<Vec<PushRow>, String> {
         row(table).ok_or_else(|| format!("row {} lacks `name`, `command` or `says`, has an unknown key, or its `asks` is not two words", at + 1))
     };
     rows.iter().enumerate().map(one).collect()
+}
+
+// The names of the rows `text` lists, in any spelling TOML takes; a row lacking its other keys still has its name, so that a list at an
+// older revision is read too. A text that is no TOML names none: the push refuses it where it reads it.
+#[must_use]
+pub fn names(text: &str) -> BTreeSet<String> {
+    let all: Map<String, Value> = basic_toml::from_str(text).unwrap_or_default();
+    let rows = all.get("row").and_then(Value::as_array);
+    let named = rows
+        .into_iter()
+        .flatten()
+        .filter_map(|r| r.get("name")?.as_str());
+    named.map(str::to_owned).collect()
 }
 
 // The project's rows for the tree at `root`, in the list's order.
