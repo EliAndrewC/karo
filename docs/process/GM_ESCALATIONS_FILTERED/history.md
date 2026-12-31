@@ -76,3 +76,13 @@
 - **Rejected**: a new title for the question: 12 open tasks hold the old one.
 - **Rejected**: an eleventh question: both ask whether the review is asked for where it can matter, which is question 3.
 - **Reopens**: a row after 75 that names question 3 of the Review list for either trouble.
+
+## Question 3 of the Aim list is asked again when a task's aim changes, and of what stood before it (2026-12-30, S2762, `correction_names_question`)
+
+- **Weighed**: a first attempt at rows 11, 21 and 74 of `make question-misses`. **The cause**: the question was put once, to a task's own change. An aim
+  changed on the way was not asked it, and S1832 and S1030, which changed two things built before the page, did not ask it of those things.
+- **Taken**: `correction_names_question` served: the question says when it is asked again and by whom; `docs/instructions/main-session.md` tells the
+  session, and `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at` takes such things as its eighth list.
+- **Rejected**: a hook that asks it of each message to a builder: whether a message changes an aim is a judgment, and most change none.
+- **Rejected**: a task now to ask it of everything that stands: the 30-day look does that, and is due on 2027-01-27.
+- **Reopens**: a later row that names question 3 for an aim changed on the way: then words alone do not hold it, and a tool should.

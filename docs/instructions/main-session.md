@@ -22,6 +22,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
   a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+- Before it changes what a task under way is for, it answers question 3 of `docs/process/question-lists/aim.md` of the new aim, in the message or file
+  that changes it: does this take the cause away, or go round it?
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make open-features` lists what is open.
 <!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.told_on_course, WORK_PRICED_BEFORE_START.stop_past_price -->

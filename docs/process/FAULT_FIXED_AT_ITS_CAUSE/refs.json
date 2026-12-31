@@ -35,7 +35,7 @@
     },
     {
       "file": "docs/process/question-lists/aim.md",
-      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/checks.md",
@@ -47,6 +47,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/fix.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -194,6 +195,10 @@
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",

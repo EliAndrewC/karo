@@ -153,6 +153,8 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
@@ -216,6 +218,18 @@
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
+      "name": ".settings/knobs.json"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
+      "name": "docs/process/question-lists/aim.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": ".settings/knobs.json"
+    },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "docs/process/tooling-checklist.md"
@@ -299,6 +313,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2099"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2166"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -447,6 +465,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2729"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2762"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1481,6 +1503,10 @@
     {
       "file": "Makefile",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",

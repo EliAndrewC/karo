@@ -53,20 +53,27 @@ the reason he gave for them, cover this case?
   "It wasn't "literally every change should get a plan review", it was that we were keeping it because the measurements support it. Do
   they actually make sense for a change this small? Maybe! Maybe not." (row 5 of `make question-misses`, S2115)
 
-<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended, GM_ESCALATIONS_FILTERED.correction_names_question -->
 ## 3. Does the change take the cause away, or leave it broken and hide it?
 
 Hiding is a message silenced or put off, a limit raised, a retry, a check that goes on unanswered, a wait added, load lowered so that the
 fault does not show.
+
+It is asked again when what a task is for changes while it is under way: whoever changes it answers this of the new aim first, in the message or
+file that changes it, and the builder puts that answer in place of the old one. And a task that changes a thing which stood before this page
+(2026-12-25), or rests on it, asks it of that thing itself, not of its own change alone; so does the 30-day look at what already stands.
 
 - **SETTLED BY**: the cause, with the line, log or measurement that shows it, and which part of the change takes it away. Where nothing is
   broken, say so and name what the change adds or records. For a fault that load brought out, also the reading, under that load and not
   at rest, that will show the fix holds.
 - **DEEPER WHEN**: the change does one of the things above, or no part of it reaches the cause. Then stop: this is no longer the task.
   Turn the task to the cause, its title too. Something that hides may stand beside the mend of the cause, never in its place, and the
-  answer says what ends it.
+  answer says what ends it. Where a thing that stood before hides a fault, file the task that mends its cause.
 - **What happened**: the GM, 2026-12-25, 7:19 PM ET: "Does our checklist-based apporach really allow "leave things broken but make a
   change that masks the brokenness"?! If so then that needs to be a question!"
+  It then missed three times (rows 11, 21 and 74 of `make question-misses`, S2762). A task under way was turned toward giving work to the builder whose
+  compiled files fit best, and nobody asked it again. Turns hidden from the GM, and a lint fixer whose breakage a later step undid, both stood before
+  the page: S1832 and S1030 changed them and answered it of their own change, which was sound, and not of the thing they changed.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers -->
 ## 4. What is this for, and what would each limit in it stop someone seeing or doing?

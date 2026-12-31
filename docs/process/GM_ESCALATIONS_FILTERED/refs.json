@@ -35,6 +35,10 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered, GM_ESCALATIONS_FILTERED.offer_significant -->"
     },
     {
@@ -44,6 +48,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->"
+    },
+    {
+      "file": "docs/process/question-lists/aim.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended, GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/aim.md",
@@ -549,8 +557,10 @@
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
@@ -712,6 +722,14 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1030"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2584"
     },
     {
@@ -737,6 +755,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2761"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2762"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1484,6 +1506,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2762"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2780"
     },
     {
@@ -1934,6 +1960,10 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
@@ -1991,6 +2021,10 @@
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
       "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
