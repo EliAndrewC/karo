@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-use super::{put, refusal, world, World};
+use super::{put, refusal, world, Answer, World};
 
 // The builder's transcript: its brief, then each call of `calls`, its input with the minute it began and the minute it ended.
 fn ran(w: &World, calls: &[(Value, u32, u32)]) {
@@ -366,4 +366,59 @@ fn the_minutes_are_the_task_s_over_all_its_builders() {
         .open(w.base.join("s/b4/one.jsonl"));
     file.unwrap().set_modified(old).unwrap();
     assert!(w.bash("time ./new").is_empty());
+}
+
+// S2431's two timing scripts, cut to the lines that make them trials: processor seconds by `getrusage`, each written by a heredoc.
+const CPU: &str = "cat > /tmp/470-t06-cpu.py <<'E'\nimport subprocess,resource,sys\ndef cpu(a):\n    r=resource.getrusage(resource.RUSAGE_CHILDREN); b=r.ru_utime+r.ru_stime\nE\npython3 /tmp/470-t06-cpu.py before > /tmp/470-t06-before.txt";
+const TURNS: &str = "cat > /tmp/470-t06-turns.py <<'E'\nimport subprocess,resource,os\nfor i in range(6):\n    r=resource.getrusage(resource.RUSAGE_CHILDREN)\nE\npython3 -I /tmp/470-t06-turns.py > /tmp/470-t06-turns.txt 2>&1";
+
+// Catches processor seconds read by `getrusage` or `os.times` passing uncounted, S2431's: two scripts and a wait on one, 7.7 minutes unseen.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_script_of_processor_seconds_is_a_trial_and_so_is_its_wait() {
+    let w = world("trial-rusage", &["T06"], "");
+    typed(&w, "Speed-up");
+    let wait = "timeout 100 tail --pid=$(pgrep -f '[4]70-t06-turns.py' | head -1) -f /dev/null";
+    let times = "cat > /tmp/470-t06-times.py <<'E'\nimport os\nprint(os.times())\nE\npython3 /tmp/470-t06-times.py";
+    ran(&w, &[(sh(CPU), 0, 4), (sh(TURNS), 4, 5), (sh(wait), 5, 11)]);
+    let again = "timeout 175 python3 /tmp/470-t06-cpu.py after";
+    for cmd in [again, wait, times] {
+        let said = w.bash(cmd);
+        assert!(
+            refusal(&said).is_some_and(|t| t.contains("has waited 11 minutes")),
+            "{cmd}"
+        );
+    }
+}
+
+// The notice of the load among `said`.
+fn noted(said: &[Answer]) -> Option<&str> {
+    said.iter().find_map(|a| match a {
+        Answer::Notice(t) if t.contains("begins a timed trial at a load of") => Some(t.as_str()),
+        _ => None,
+    })
+}
+
+// Catches trials timed under more load than cores with nothing said, S2431's first set; with it, the notice given at a quiet load, at a wait
+// or a count, which begin no timed trial, or given twice.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn the_first_timed_trial_begun_above_the_cores_is_told_the_load_once() {
+    let w = world("trial-load", &["T06"], "");
+    typed(&w, "Speed-up");
+    assert!(noted(&w.bash(CPU)).is_none(), "no load read");
+    put(&w.base.join("loadavg"), "0.00 0 0 1/1 1\n");
+    assert!(noted(&w.bash(CPU)).is_none(), "a quiet machine");
+    put(&w.base.join("loadavg"), "100000.50 0 0 1/1 1\n");
+    for cmd in [
+        "timeout 100 tail --pid=1 -f /dev/null",
+        "valgrind --tool=callgrind ./gate",
+        "ls /tmp/470-t06-cpu.py",
+    ] {
+        assert!(noted(&w.bash(cmd)).is_none(), "{cmd}");
+    }
+    let said = w.bash(TURNS);
+    assert!(noted(&said).is_some_and(|t| t.contains("100000.50")));
+    assert!(refusal(&said).is_none());
+    assert!(noted(&w.bash(CPU)).is_none(), "told once");
 }

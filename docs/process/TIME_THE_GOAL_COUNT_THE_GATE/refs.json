@@ -142,6 +142,10 @@
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
       "file": "scripts/make/rust.mk",
       "citation": "# PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     }
@@ -199,6 +203,7 @@
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
     "scripts/make/rust.mk",
     "tests/hooks/test-builder-confine-hooks.sh"
   ],
@@ -338,6 +343,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S3043"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3081"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -618,6 +627,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2907"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S3081"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -2767,6 +2780,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {

@@ -103,3 +103,12 @@
 - **Rejected**: the rule narrowed to what `make ttt` prints: a run that is no task, as a promotion, is told by hand.
 - **Rejected**: a search for others' practice: where the project's own report puts its own answer settles no method.
 - **Reopens**: a list or text of `make ttt` without the answer, or two reports by hand in a day that lack it.
+
+## A script that reads processor seconds is a trial, and the first one begun under load is told it (2026-12-30, S3081, `trial_not_waited_out`)
+
+- **Weighed**: a further attempt after S2365, S2453 and S2449, not enough because the guard knew a Python script by `perf_counter(` alone (a plain bug). **The cause**: the guard tells a trial from its text by a list of forms, and the list was short of the clocks builders read. S2431 waited 16.5 minutes, 7.7 of them unseen.
+- **Taken**: `getrusage(` and `os.times(` beside `perf_counter(`; test `a_script_of_processor_seconds_is_a_trial_and_so_is_its_wait`.
+- **Taken**: a notice, once, at the first timed trial begun above the cores: `the_first_timed_trial_begun_above_the_cores_is_told_the_load_once`. S2431 timed at a load of 23 to 37 on 22 cores.
+- **Rejected**: a refusal under load: processor seconds by turns still tell then (S2365).
+- **Rejected**: counting a program fed to `python3 -`: most such are edits, not settled: how many time anything.
+- **Reopens**: a builder found past 10 minutes on trials the guard did not see; or a script refused as a trial that timed nothing.

@@ -18,6 +18,11 @@
 //
 // A WAIT IS COUNTED TOO, `tail --pid` on a script known for either: both kinds run in the background and are waited on there.
 //
+// PROCESSOR SECONDS ARE A CLOCK TOO ([`CLOCKS`]): S2431's builder waited 7.7 minutes on two scripts that read `getrusage`, none of them seen.
+//
+// THE LOAD IS SAID ONCE ([`load_note`]), at a builder's first timed trial begun with the load above the cores: S2431's builder timed the same
+// program at 15.7 to 45.3 s under a load of 23 to 37 on 22 cores.
+//
 // WHO IS HELD, by the task file's `type` ([`held`]): a speed-up's builder to its trials and replays together, any other to its replays
 // alone, a measurement's to neither, since such runs are its job. The escape, recorded: [`TOKEN`] in the command.
 
@@ -55,6 +60,9 @@ const EARLIER: Duration = Duration::from_secs(3 * 24 * 3600);
 // PROCESS: GUESS
 // The minutes a builder's trials and replays may have taken before the next is refused; `docs/process/question-lists/speed-ups.md`, question 8, names it.
 pub(crate) const MOST_MIN: f64 = 10.0;
+
+// What a Python or Perl script reads a time or processor seconds by.
+const CLOCKS: [&str; 3] = ["perf_counter(", "getrusage(", "os.times("];
 
 static FORM: Lazy = Lazy::new(
     |t| {
@@ -206,6 +214,8 @@ struct Seen {
     held: Held,
     // the scripts whose runs count
     scripts: BTreeSet<String>,
+    // those of them that time what they run
+    clocked: BTreeSet<String>,
     // those looked at on the disk
     looked: BTreeSet<String>,
     // whether a manifest of the tree stands at a setting the builder gave it
@@ -217,19 +227,20 @@ impl Seen {
         Self {
             held,
             scripts: BTreeSet::new(),
+            clocked: BTreeSet::new(),
             looked: BTreeSet::new(),
             raised: false,
         }
     }
 
-    // Keeps the script `text` written at `path` where its runs count. One in Python or Perl counts by its own clock or by callgrind among the
+    // Keeps the script `text` written at `path` where its runs count. One in Python or Perl counts by the clock it reads ([`CLOCKS`]) or by callgrind among the
     // arguments it starts alone: most are edits, and the section or the test they write may show a timed command, S2345's did.
     fn keep(&mut self, path: &str, text: &str) {
         let name = path.rsplit('/').next().unwrap_or_default();
         let (timed, callgrind) = if name.ends_with(".py") || name.ends_with(".pl") {
             let argument = |q: &str| text.contains(&format!("{q}{CALLGRIND}{q}"));
             (
-                text.contains("perf_counter("),
+                CLOCKS.iter().any(|c| text.contains(c)),
                 argument("'") || argument("\""),
             )
         } else {
@@ -238,6 +249,9 @@ impl Seen {
         };
         if name.contains(REPLAY) || callgrind || (timed && self.held == Held::Trials) {
             self.scripts.insert(path.to_owned());
+        }
+        if timed && self.held == Held::Trials {
+            self.clocked.insert(path.to_owned());
         }
     }
 
@@ -277,6 +291,13 @@ impl Seen {
             let (old, new) = (field(input, "old_string"), field(input, "new_string"));
             self.raised = OPT.is_match(new) || (self.raised && !OPT.is_match(old));
         }
+    }
+
+    // Whether `cmd`, one [`Seen::counts`] has taken in, begins a timed trial: no wait on one, no replay and no count.
+    fn begins(&self, cmd: &str) -> bool {
+        let body = strip_quotes(&strip_heredocs(cmd));
+        self.held == Held::Trials
+            && (FORM.is_match(&body) || self.clocked.iter().any(|p| runs(&body, p)))
     }
 
     // Whether `cmd` is a trial or a replay that is counted, or a wait on one; the scripts of such that it writes are kept.
@@ -342,13 +363,13 @@ fn earlier(own: &Path, feature: &str, tasks: &str) -> Vec<PathBuf> {
 }
 
 // The minutes the builders of `tasks` of `feature` have waited on what `held` counts, where `cmd` is one more by the builder of the
-// transcript `own`; None where it is none. Calls open at the same time are counted once.
+// transcript `own`, and whether `cmd` begins a timed trial; None where `cmd` is none. Calls open at the same time are counted once.
 pub(crate) fn minutes(
     own: &Path,
     held: Held,
     cmd: &str,
     (feature, tasks): (&str, &str),
-) -> Option<f64> {
+) -> Option<(f64, bool)> {
     let mut seen = Seen::new(held);
     let mut spans = waited(own, &mut seen);
     if !seen.counts(cmd) {
@@ -357,7 +378,33 @@ pub(crate) fn minutes(
     for other in earlier(own, feature, tasks) {
         spans.extend(waited(&other, &mut Seen::new(held)));
     }
-    Some(joined(spans) / 60.0)
+    Some((joined(spans) / 60.0, seen.begins(cmd)))
+}
+
+// The load of the last minute and the cores it is held against.
+fn load() -> (String, usize) {
+    let file = karo_text::env::opt("KARO_LOADAVG").unwrap_or_else(|| "/proc/loadavg".to_owned());
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let load = text.split(' ').next().unwrap_or_default().to_owned();
+    let cores = std::thread::available_parallelism().map_or(0, usize::from);
+    (load, cores)
+}
+
+// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
+// What `who`, the builder of the transcript `own`, is told as it begins a timed trial with the load above the cores; None where it is not
+// above them, or it was told before, which the file kept beside the transcript says.
+pub(crate) fn load_note(who: &str, own: &Path) -> Option<String> {
+    let (load, cores) = load();
+    #[allow(clippy::cast_precision_loss, reason = "a machine's cores are few")]
+    let above = load.parse::<f64>().is_ok_and(|l| l > cores as f64);
+    let told = own.with_extension("load-told");
+    if !above || told.exists() {
+        return None;
+    }
+    let _ = std::fs::write(told, &load);
+    Some(format!(
+        "NOTICE (builder-confine): {who} begins a timed trial at a load of {load} on {cores} cores, above them. Where only clock time would tell, leave the timing and hand in `not timed: <the load>`; processor seconds, the two sides by turns, may still be compared (`docs/process/question-lists/speed-ups.md`, question 8)."
+    ))
 }
 
 // When the builder of the transcript `own` waited on what counts, each wait's start and end; `seen` holds then what its calls say.
@@ -408,9 +455,7 @@ pub(crate) fn refusal(who: &str, held: Held, spent: f64) -> String {
             "BLOCKED (builder-confine): {who} has waited {spent:.0} minutes on replays over past cases and callgrind runs, and {MOST_MIN:.0} is the most for all of a task's together.\n\nDecide on the cases judged so far, and say in the section or report how many of how many they are. Need the rest? Leave it running and do the plan section and the tests meanwhile, then read its output without waiting. Need another replay? Name a sample of the cases first, and have one process judge them all, not a start for each.\n\nNo replay, or one the change cannot be decided without: {pass}"
         );
     }
-    let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
-    let load = load.split(' ').next().unwrap_or_default();
-    let cores = std::thread::available_parallelism().map_or(0, usize::from);
+    let (load, cores) = load();
     format!(
         "BLOCKED (builder-confine): {who} has waited {spent:.0} minutes on timed trials and replays, and {MOST_MIN:.0} is the most for all of a task's together, over all its builders: builds made for them, trials of processor seconds and callgrind runs too. An `opt-level` added to a Cargo.toml makes each `make rust-test` such a build until the file is put back. The load is {load} on {cores} cores.\n\nDecide on the counts and figures you have, and hand in `not timed: <the load, or the minutes>`, the figure left to the change's `looks` trigger or a task of its own.\n\nNo trial, or one the change cannot be decided without: {pass}"
     )

@@ -42,6 +42,8 @@ fn world_on(
 ) -> World {
     let dir = TempDir::new(&format!("guard-confine-{tag}"));
     let base = dir.path().canonicalize().unwrap();
+    // no load but what a test writes there, whatever the machine's is
+    karo_text::env::set("KARO_LOADAVG", base.join("loadavg"));
     let (clone, tree) = trees(&base);
     let pool = json!({"trees": [{"tree": tree, "feature": "470", "tasks": holder, "since": ""}]});
     put(&clone.join(".git/builder-pool.json"), &pool.to_string());

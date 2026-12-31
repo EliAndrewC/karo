@@ -322,14 +322,20 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             return refused;
         }
     }
-    if said.is_empty() && event.tool() == "Bash" {
-        if let Some(refused) = trial_verdict(event, session, field(input, "command")) {
-            return refused;
-        }
-    }
     if !said.is_empty() || event.tool() != "Bash" {
         return said;
     }
+    // a trial's refusal ends here; its notice goes with whatever else the call gets
+    let mut noted = trial_verdict(event, session, field(input, "command")).unwrap_or_default();
+    if noted.iter().any(|a| matches!(a, Answer::Refuse(_))) {
+        return noted;
+    }
+    noted.extend(passed(event, session, input, said));
+    noted
+}
+
+// What a call that the confinement lets through gets: run in the foreground, its wait cut, or nothing more.
+fn passed(event: &Event, session: &Session, input: &Value, said: Vec<Answer>) -> Vec<Answer> {
     // a call the confinement lets through, a builder's long make in the background, runs in the foreground
     let long = background::long(input).filter(|_| builder(&event.input).is_some());
     // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
@@ -420,16 +426,29 @@ fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
 }
 
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
-// The refusal of a builder's timed trial or replay `cmd` once those it is held to have taken their minutes; None passes it.
+// The refusal of a builder's timed trial or replay `cmd` once those it is held to have taken their minutes, else the notice of the load it
+// begins a trial under; None passes it with nothing said.
 fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
     if !trial::may_count(cmd) {
         return None;
     }
     let b = caller(&event.input)?;
     let held = trial::held(&b.home, &b.feature, &b.task)?;
-    let spent = trial::minutes(&b.own, held, cmd, (&b.feature, &b.task))
-        .filter(|m| *m > trial::MOST_MIN)?;
-    let text = trial::refusal(&format!("{} {}", b.feature, b.task), held, spent);
+    let (spent, begins) = trial::minutes(&b.own, held, cmd, (&b.feature, &b.task))?;
+    let who = format!("{} {}", b.feature, b.task);
+    if spent <= trial::MOST_MIN {
+        let note = begins.then(|| trial::load_note(&who, &b.own)).flatten()?;
+        log::fire(
+            "builder-confine",
+            "told",
+            &note,
+            "trial-load",
+            &event.input,
+            session,
+        );
+        return Some(vec![Answer::Notice(note)]);
+    }
+    let text = trial::refusal(&who, held, spent);
     let rules = ["trial-ok", "TRIAL_OK-no-reason", "trial-minutes"];
     unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)
 }
