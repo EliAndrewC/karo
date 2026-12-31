@@ -241,3 +241,29 @@
   like to not see waiting build trees if it doesn't reflect a problem, because it's not really information that I would do anything with".
 - **Taken**: `empty_while_scheduled`, its second sentence; `show_waiting` in the template brings them back.
 - **Reopens**: a tree found to have waited for something that could not come, with nothing on the line to show it.
+
+## The repair's number left out (2026-12-31, S3363, `stuck_means_idle`)
+
+- **Weighed**: `(r805 repairing)` against `(repairing)`. The GM: "I don't think it's important for us to say the number of the repair at least not for
+  right now. I mean, I like that we have the ability to do it".
+- **Taken**: the word alone; `show_repair` in the template brings the number back. Two repairs in one state are said once.
+- **Reopens**: the GM asking which repair it is more than now and then.
+
+## The word designated left out (2026-12-31, S3363, `queued_leaves_out_held`)
+
+- **Weighed**: `35 designated queued` against `35 queued` while `make designate` stands. The GM: "The original reason to show that was to indicate that
+  we were running in the restricted scheduler mode, but I don't think that's something that I need to see, at least right now".
+- **Taken**: `35 queued`; the count is the designated work's still. `show_designated` in the template brings the word back.
+- **Reopens**: the GM asking which of the two counts they see.
+
+## No test holds a word of the template (2026-12-31, S3363, `words_in_template`)
+
+- **Weighed**: a further attempt after 499 T44, not enough because a case was left: that task took the words out of the code, and its tests
+  (`format/tests/tracked.rs`) still compared whole lines of the tracked file. Commit `0d584cf5c9` took `waiting: b9` off the line in the template
+  alone, and that test was red until it was changed too. **The cause**: tests of the code's part were run on the file that is meant to be edited.
+- **Taken**: of the tracked file one test stays: it reads, names no field the build lacks, and prints in every state with no error. What the code
+  owes a template is tested on templates of the tests' own and on the built-in one.
+- **Taken**: `faults` fills a red promotion's repair in each of its states, which `make status-line` and that test had not met.
+- **Rejected**: keeping the test that each state has its word in the file: a state with none prints as its name, so it held the layout of a table.
+- **Rejected**: no test of the file at all: a misspelt field prints as nothing, and nobody would see it.
+- **Reopens**: a change of the template alone that turns a test red though the line it prints is as meant.

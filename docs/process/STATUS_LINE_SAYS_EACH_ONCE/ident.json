@@ -3,6 +3,7 @@
   "summary": "The status line says each fact once, counts only work under way or sure to start, and takes its words from a template",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3363", "rule": "words_in_template", "minor": "wording: two words off the line, and the tests no longer hold its wording; nothing the line counts or decides changes"},
     {
       "kind": "event",
       "case": "the GM or a session finding a fact twice on the line, or a count on it that the work does not bear out; or a change of wording alone that needed a change of the code"
@@ -33,10 +34,6 @@
     {
       "tests": "rust/gate/crates/lane/src/segment/format/tests.rs",
       "why": "how a template is read: its fields, its layout and its errors named; the one of a file that does not read names its rule"
-    },
-    {
-      "tests": "rust/gate/crates/lane/src/segment/format/tests/tracked.rs",
-      "why": "the words the tracked template holds now, which the rule leaves free to change; the one that asks a word for every state names its rule"
     },
     {
       "tests": "rust/gate/crates/lane/src/lane/tests.rs",

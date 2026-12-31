@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::{faults, fill, line, Fields, Value, BUILT_IN, FILE, KEPT, NAMES};
+use super::{built_in, faults, fill, line, Fields, Value, BUILT_IN, FILE, KEPT, NAMES};
 
 fn said(template: &str, f: &Fields) -> String {
     fill(template, f).unwrap()
@@ -139,8 +139,53 @@ fn a_draft_s_faults_name_a_misspelt_field_and_an_error_in_a_state_not_reached_no
     );
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(found[0].ends_with(", with `promoting_state` \"stuck\""));
+    // so is a red promotion's repair, in one of its states alone
+    let found = faults(
+        "{{ max }}{% for c in promoting_causes %}{% if c.cause == \"promotion red\" and c.state == \"handed in\" %}{{ c.state - 1 }}{% endif %}{% endfor %}",
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].ends_with(", with a red promotion's repair \"handed in\""));
     let found = faults("{{ max");
     assert!(found[0].starts_with("syntax error: "), "{found:?}");
+}
+
+// A list, a cause's own names and a flag reach a template as such: joined, walked and tested by it.
+#[test]
+fn a_list_a_cause_and_a_flag_reach_the_template() {
+    let mut f = Fields::default();
+    let own = "{% if designated %}only {% endif %}{{ queued }} [{{ waiting | join(\", \") }}]{% for c in promoting_causes %} {{ c.cause }}/{{ c.repair }}/{{ c.state }}{% endfor %}";
+    assert_eq!(said(own, &f), "0 []");
+    f.count("queued", 21);
+    f.set("designated", true);
+    f.set("waiting", vec!["b1", "b2"]);
+    let cause =
+        |what, state| Value::from_pairs([("cause", what), ("repair", "r2"), ("state", state)]);
+    let causes = vec![cause("one", "queued"), cause("two", "running")];
+    f.set("promoting_causes", causes);
+    assert_eq!(
+        said(own, &f),
+        "only 21 [b1, b2] one/r2/queued two/r2/running"
+    );
+}
+
+// The built-in line gives each state by the code's own name for it, where its stage shows.
+#[test]
+fn the_built_in_format_prints_a_state_by_its_name() {
+    let mut f = Fields::default();
+    f.set("promoting_state", "checking a red");
+    let cause = [("cause", "red"), ("repair", "r2"), ("state", "queued")];
+    f.set("promoting_causes", vec![Value::from_pairs(cause)]);
+    f.set("main_waits", true);
+    f.set("main_waits_repair", "r3");
+    f.set("main_waits_state", "handed in");
+    f.count("validating", 1);
+    f.set("validating_state", "gate");
+    f.set("validating_also", vec!["fix-up"]);
+    f.set("validation_stuck", "main conflict");
+    f.set("validation_stuck_repair", "r4");
+    f.set("validation_stuck_state", "running");
+    let line = "0 / 0 builders · filings promoting (checking a red - red: r2 queued) · main change waiting on r3 (handed in) · 1 validating (gate + fix-up; stuck - main conflict: r4 running)";
+    assert_eq!(built_in(&f), line);
 }
 
 mod tracked;

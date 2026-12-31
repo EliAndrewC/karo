@@ -334,21 +334,21 @@ const REPAIR: &[&str] = &[
 ];
 
 // Lines a template may be asked to fill, each with its name in an error: no field set, every field set, each field alone, every field
-// but each, and each state's value - so an error inside an `if` is met before the lane reaches that state.
+// but each, each state's value, and a red promotion's repair in each of its states - so an error inside an `if` is met
+// before the lane reaches that state.
 fn samples() -> Vec<(String, Fields)> {
     let bare = Fields::default();
     let mut full = Fields::default();
-    let cause = Value::from_pairs([
-        ("cause", "develop red"),
-        ("repair", "r2"),
-        ("state", "running"),
-    ]);
+    let cause =
+        |what, state| Value::from_pairs([("cause", what), ("repair", "r2"), ("state", state)]);
     for &(name, kind) in NAMES {
         match kind {
             Kind::Number => full.set(name, 2),
             Kind::Flag => full.set(name, true),
             Kind::Text => full.set(name, "3:24"),
-            Kind::List if name == "promoting_causes" => full.set(name, vec![cause.clone(); 2]),
+            Kind::List if name == "promoting_causes" => {
+                full.set(name, vec![cause("develop red", "running"); 2]);
+            }
             Kind::List => full.set(name, vec!["b1", "b2"]),
         }
     }
@@ -368,6 +368,13 @@ fn samples() -> Vec<(String, Fields)> {
                 out.push((format!("with `{name}` \"{value}\""), f));
             }
         }
+    }
+    // a template may word a red promotion under repair apart from every other cause, by the repair's state
+    for state in REPAIR {
+        let mut f = full.clone();
+        f.set("promoting_state", "stuck");
+        f.set("promoting_causes", vec![cause("promotion red", state); 2]);
+        out.push((format!("with a red promotion's repair \"{state}\""), f));
     }
     out.push(("with every field".to_owned(), full));
     out.push(("with no field".to_owned(), bare));

@@ -59,6 +59,8 @@
 # A tree kept for a task that waits on purpose is left out (the GM, 2026-12-31: "I probably would like to not see waiting build trees if it
 # doesn't reflect a problem"); once its wait is over with nobody at work it is no longer in `waiting` but in `empty`, which shows. true shows them.
 {% set show_waiting = false %}
+# That the queue is the designated tasks alone is not said (the GM, 2026-12-31: "I don't need to see the word designated"). true says it.
+{% set show_designated = false %}
 {% set paused = waiting if show_waiting else [] %}
 {% set promotion_words = {
   "checking": "checking",
@@ -90,8 +92,10 @@
 } %}
 
 {% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
-# a red promotion with its repair is `r787 repairing`: not stuck, no cause, no `last landed` (the GM, 2026-12-30)
-{% macro mending(repair, state) %}{{ repair }} {{ "repairing" if state == "running" else stuck_words[state] or state }}{% endmacro %}
+# a red promotion with its repair is `repairing`: not stuck, no cause, no `last landed` (the GM, 2026-12-30), and without the repair's number
+# (the GM, 2026-12-31: "I don't think it's important for us to say the number of the repair at least not for right now"). true shows it.
+{% set show_repair = false %}
+{% macro mending(repair, state) %}{% if show_repair %}{{ repair }} {% endif %}{{ "repairing" if state == "running" else stuck_words[state] or state }}{% endmacro %}
 {% macro cause(what, repair, state) %}
   {{ stuck_words[what] or what }}{% if state %}: {{ repair }} {{ stuck_words[state] or state }}{% endif %}
 {% endmacro %}
@@ -107,7 +111,7 @@
   {% if empty %}{% if handing_in or filing or paused %};{% endif %}{% if empty_why %} no builder: {{ empty_why | join(", ") }}{% else %} empty: {{ empty | join(", ") }}{% endif %}{% endif %}
   {% if asking %}{% if handing_in or filing or paused or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
-{% if designated %}, {{ queued }} designated queued{% elif queued %}, {{ queued }} queued{% endif %}
+{% if designated %}, {{ queued }}{% if show_designated %} designated{% endif %} queued{% elif queued %}, {{ queued }} queued{% endif %}
 {% if show_on_hold and on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
 ·
 # promotion
@@ -116,7 +120,7 @@
   {{ promoting or "filings" }} promoting{{ since(promoting_since) }}
   ({% if promoting_run > 1 and promoting_state != "stuck" %}retest #{{ promoting_run }}
   {% elif not mended %}{{ promotion_words[promoting_state] or promoting_state }}{% endif %}
-  {% for c in promoting_causes %}{% if mended %}{{ "; " if not loop.first }}{{ mending(c.repair, c.state) }}
+  {% for c in promoting_causes %}{% if mended %}{% if show_repair or loop.changed(c.state) %}{{ "; " if not loop.first }}{{ mending(c.repair, c.state) }}{% endif %}
   {% else %}{{ " - " if loop.first else "; " }}{{ cause(c.cause, c.repair, c.state) }}{% endif %}{% endfor %}
   {% if landed_at and not mended and (promoting_run > 1 or promoting_state != "checking" or landed_minutes < promoting_minutes) %}, last landed {{ landed_at }}{% endif %}
   {% if promotion_rebuilding %}; rebuilding tools{{ since(promotion_rebuilding_since) }}{% endif %})
