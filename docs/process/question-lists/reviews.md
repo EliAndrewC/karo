@@ -6,7 +6,8 @@ into each new task of the type, and `make decide` and the hand-in ask for the an
 lists (S1092) has not run, so nothing here is tuned by it.
 
 A review is a judgment made by an agent ([types.md](types.md)). If a program gives the answer, it is a Check. The list is for work that
-changes how reviews are done, not for each piece of work that is reviewed. A task answers the questions its column marks:
+changes how reviews are done, not for each piece of work that is reviewed; but whoever plans a review by hand, for a feature's
+closing say, or proposes one in a message, answers question 3 first, even where a tool's message named the review. A task answers the questions its column marks:
 
 - **New**: a review that did not exist.
 - **Told**: a change to what a reviewer is told, what it is given to read, or the model it runs on.
@@ -61,16 +62,29 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 ## 3. Is it asked for at the right time, and only for what the change could affect?
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+"The procedure asks for it" does not end this question: what could the review find in this piece of work? And a review made of only a
+share of the work, one change in five say, is not halfway between keeping it and ending it. The share measures how often the review pays
+off, and lets the faults in the rest go by. So it needs a day on which the review is kept or ended.
+
 - **THE GM'S BARS**: where its finds are counted, they settle whether it stays, and he is told and not asked: serious faults in 5% of its runs keep it for that
   sort of work, or edge cases in 20%; under both it goes.
 - **SETTLED BY**: one sentence on what harm is done if the next stage finds the fault instead; and three recent times it was asked for,
   each with the part of the change that it could have judged differently. For a new review, three recent changes that would have
-  asked for it.
+  asked for it. For one planned for a single piece of work, a feature's closing say: the part of that work it would read, and a fault it
+  could find there. For a share: what is counted, how many cases settle it by the bars above, and the day it is read, with the task or
+  trigger that holds the day.
 - **DEEPER WHEN**: a later stage would find the fault with no harm to anyone else's work, one of the three could not have changed the
   answer, or the review faulted text the change did not write. Then count a week of them by the kind and size of the change, and say
-  which kinds should not ask for it.
+  which kinds should not ask for it. Or the single piece of work holds nothing it could fault: then it is not asked for there, and what asked
+  for it is mended. Or a share has no day, or its day has come: set the day, or keep or end the review by what was counted. Where the cases
+  are too few to tell, say how many more are needed and set the next day.
 - **What happened**: a tool wrote one document out again, and 147 claims were sent back to be checked. The plan review blocked 40% of
   large changes and 9% of small ones. Where no code landed, it blocked 4 of 73 and changed only text.
+  A quick review was planned for the closing of feature 459, which was withdrawn before any task was filed. The GM, 2026-12-25: "is that
+  just the original procecure and we're applying it without thinking about whether it made sense here?" And when one process change in five
+  was to have its rule judged, the GM, 2026-12-28: "there's a difference between 'check for bugs in 20% of things' and 'don't do a check at
+  all if under 20% of things will turn up a minor edge case'" (rows 1 and 42 of `make question-misses`, S2761).
 - **It would have caught**: the reviews of work without code, from the first week's count.
 - **From**: RN-009, RN-010, RN-047, RN-048, RN-051, RN-104, RN-105, RN-106, RN-127, RN-129, RN-157, RN-164, RN-167, RN-174, RN-175,
   RN-210, RN-212, RN-213; declined: first-attempt-lint-cover-reds; reversed: review-tier; conversion 1, conversion 2. Answers RN-127.

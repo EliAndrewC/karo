@@ -44,7 +44,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   `run_in_background` end wakes it, a quiet job's never does. So an alarm it sets itself is `WAKE_OK="<why>" bash <script>` with
   `run_in_background`. A hook runs its filings and landings as quiet jobs, and a wait on one; a step that needs its result goes in the same command.
 - Review checks run on their occasion (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call
-  where it takes the type (the WAVE JOBS list), else Agent calls.
+  where it takes the type (the WAVE JOBS list), else Agent calls. Before you plan one by hand or propose
+  one to the GM, answer question 3 of `docs/process/question-lists/reviews.md`: what it could find there. Nothing: do not plan it.
 
 ## Writing to the GM
 
