@@ -173,9 +173,18 @@ fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Set
         slowest: slow
             .iter()
             .take(NAMED)
-            .map(|(r, s)| format!("{s:.1} s to {} (run {})", stamp(r.to), r.id))
+            .map(|(r, s)| format!("{s:.1} s to {}{}", stamp(r.to), found_by(r)))
             .collect(),
         common: common(&slow, runs, set),
+    }
+}
+
+// The run's id in its log, where it has one.
+fn found_by(run: &Run) -> String {
+    if run.id.is_empty() {
+        String::new()
+    } else {
+        format!(" (run {})", run.id)
     }
 }
 

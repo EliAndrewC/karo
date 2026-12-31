@@ -337,7 +337,9 @@ pub fn one(steps: &Steps, step: &str, tail: bool) -> Result<String, String> {
     let Some(now) = figures.last() else {
         return Err(format!("{out}step-times: no day of `{step}` could be judged: too few runs, or too heavy a load\n"));
     };
-    let moved: f64 = figures.windows(2).map(|w| (w[1] - w[0]).abs()).sum();
+    let moved = figures.windows(2).map(|w| (w[1] - w[0]).abs());
+    // from 0: an empty `sum` is -0
+    let moved = moved.fold(0.0, |all, by| all + by);
     let varies = round(moved / count(figures.len() - 1).max(1.0));
     let _ = writeln!(out, "NUMBER {now} VARIES {varies}");
     Ok(out)

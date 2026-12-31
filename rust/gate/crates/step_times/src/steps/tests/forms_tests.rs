@@ -185,7 +185,12 @@ fn one_step_s_figure_is_a_number_with_how_far_it_varies() {
         w.runs(d, 20, 1.0, &json!({}));
         w.runs(d, n, 11.0, &json!({}));
     }
+    w.runs(DAY - 1, 5, 1.0, &json!({"step": "rest"}));
     w.write();
+    // one day has nothing to vary from
+    assert!(w
+        .says(&["STEP=dough:rest"])
+        .ends_with("NUMBER 1 VARIES 0\n"));
     assert!(w
         .says(&["STEP=dough:knead"])
         .ends_with("NUMBER 1 VARIES 0\n"));

@@ -7,7 +7,13 @@
 - **Taken**: only days that have ended are judged, and what stands is worked out from the kept days each time, so that no morning raises a flag that the evening takes back.
 - **Taken**: a step below its size ends only by two days running past 1.5 times that size's top (GUESS). The plan ended it at the line that raised it, where a step on the line comes and goes.
 - **Taken**: a slow tail ends only by three days that hold five runs or more (GUESS). In the first replay of 2026-12-24 to 30 it ended on two days of 4 and 2 runs and came back, and two tests' `below` ended by one day.
-- **Taken**: a slow tail is raised from a loss of 10 s a day (GUESS), as a slower step is. Of 118 steps with three slow runs or more on 2026-12-29 to 31, 54 lost that much.
+- **Rejected**: a slow tail raised only from a loss of 10 s a day, as a slower step is. It hid 56 of the 127 steps with three slow runs or more in the days kept for 2026-12-28 to 30, uncounted, `hook:finished-run-hooks` with 8.8 s against
+  a usual 0.006 s among them, and a rare broken case is what this flag is for. The page puts what loses most first instead.
+- **Taken**: the lines before and after a followed run, which name no run, are put to the run they stand about by the clock. Taken for a run of their own they made the flag that lost most, `make:builder-checks`,
+  20,041 s a day, out of runs of up to 11.8 days that never were.
+- **Rejected**: raising `above` at twice the size. Of 17 steps somebody once found too slow (the 16 owed a mend in `docs/process/quiet-times.md`, and the test crate of `S2308`) three times the size names 4 and twice names 6, and of the 3
+  there with no mend known neither names one. But on the week to 2026-12-30 three flags came, went and came again at twice, and none at three times. Most of the 13 it does not name are parts of a step it names, or within three
+  times their size; the crate of `S2308` ran only under too heavy a load to be judged.
 - **Rejected**: the times of guards on tool calls. They keep a time only where they were slow, which would tell a hook's worst runs as its usual one.
 - **Reopens**: a flag comes, goes and comes again within a week for more than one step in a hundred.
 

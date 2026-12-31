@@ -26,10 +26,10 @@ fn limits() -> Value {
         "estimates": "conf/guesses.json", "answers": "said.jsonl", "open-tasks": "todo", "fill-days": 14, "runs": 5, "trusted": 2.24, "gone-days": 7,
         "above": {"raised": 3, "ended": 2, "days": 2, "of": 3}, "below": {"sizes": 2, "ended": 1.5},
         "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},
-        "tail": {"times": 10, "runs": 3, "days": 3, "loses": 10}, "in-common": {"slow": 0.8, "all": 0.5},
+        "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
         "events": {"leave-out": ["note *"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"},
-            "followed": ["oven"], "amounts": {"a loaf": "loaves"}, "in-common": ["clone", "code"]},
+            "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": "loaves"}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })
 }
@@ -50,13 +50,18 @@ fn no_git(_: &[&str]) -> Result<String, String> {
 impl World {
     // With a quiet machine sampled in every minute of the last 14 days.
     fn new(tag: &str) -> Self {
+        let w = Self::unsampled(tag);
+        w.samples(|_| 0.0);
+        w
+    }
+
+    fn unsampled(tag: &str) -> Self {
         let w = Self {
             t: TempDir::new(tag),
             events: Vec::new(),
         };
         w.put(&format!("tree/{FILE}"), &limits().to_string());
         w.put("git/karo-events/other.txt", "no log");
-        w.samples(|_| 0.0);
         w
     }
 
@@ -71,9 +76,14 @@ impl World {
 
     // A sample every ten minutes, of the stall that `cpu` says for its day.
     fn samples(&self, cpu: impl Fn(i64) -> f64) {
+        self.sampled(begins(DAY - 14), 14 * 144, cpu);
+    }
+
+    // `n` of them from `from` on.
+    fn sampled(&self, from: f64, n: i32, cpu: impl Fn(i64) -> f64) {
         let mut all = String::new();
-        for tens in 0..14 * 144 {
-            let at = begins(DAY - 14) + 600.0 * f64::from(tens);
+        for tens in 0..n {
+            let at = from + 600.0 * f64::from(tens);
             let line = format!(
                 "{{\"utc\":\"{}\",\"own\":{{\"cpu_some\":[0,{},0]}}}}\n",
                 stamp(at),

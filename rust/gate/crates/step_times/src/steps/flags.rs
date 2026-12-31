@@ -271,7 +271,8 @@ fn tail(told: &mut Told, rows: &[Row], day: i64, set: &Settings) {
         // days with hardly a run do not show that the slow ones are gone
         Some(f) => (slow > 0 || of.iter().map(|r| r.judged).sum::<usize>() < set.runs)
             .then(|| flag(f.since)),
-        None => (slow >= set.tail.runs && loss >= set.tail.loses).then(|| {
+        // however little they lose: a rare broken case is what it is for, and the page puts what loses most first
+        None => (slow >= set.tail.runs).then(|| {
             let first = of.iter().find(|r| r.slow > 0).and_then(|r| named(&r.day));
             flag(first.unwrap_or(day))
         }),

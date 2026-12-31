@@ -10,13 +10,14 @@
   "above": {"raised": 3, "ended": 2, "days": 2, "of": 3},
   "below": {"sizes": 2, "ended": 1.5},
   "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},
-  "tail": {"times": 10, "runs": 3, "days": 3, "loses": 10},
+  "tail": {"times": 10, "runs": 3, "days": 3},
   "in-common": {"slow": 0.8, "all": 0.5},
   "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
   "events": {
     "leave-out": ["overlap *", "* *:shared-build", "* builder-done:check:*"],
     "each": {"step": "test", "field": "crates", "as": "test", "unless": "only"},
     "followed": ["builder-checks", "rust-test"],
+    "about": ["run-start", "run-keep"],
     "amounts": {"a crate": "crates"},
     "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
   },

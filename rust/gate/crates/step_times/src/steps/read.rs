@@ -64,13 +64,22 @@ struct Reader<'a> {
     set: &'a Settings,
     words: Words,
     runs: Vec<Run>,
-    // the runs of the followed commands: from the first line to the last, by command, session, tree and run
-    followed: BTreeMap<String, Run>,
+    // the runs of the followed commands, from the first line to the last: by command, session and tree, then by the run's id
+    followed: BTreeMap<String, BTreeMap<Rc<str>, Run>>,
+    // the lines before and after such runs, by command, session and tree
+    about: BTreeMap<String, Vec<(f64, About)>>,
     // the calls that went on in the background, by their ids, and those that a session sat through
     moved: BTreeSet<String>,
     calls: Vec<(String, Run)>,
     // the lines that hold no whole JSON
     cut: usize,
+}
+
+// What stands about a followed run by the clock: where a call began, where a run did, where a call ended.
+enum About {
+    Begun,
+    Run(Rc<str>),
+    Ended,
 }
 
 // What was read, and what of it could not be judged, in words.
@@ -87,6 +96,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         words: Words::default(),
         runs: Vec::new(),
         followed: BTreeMap::new(),
+        about: BTreeMap::new(),
         moved: BTreeSet::new(),
         calls: Vec::new(),
         cut: 0,
@@ -120,6 +130,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
             r.cut
         ));
     }
+    r.whole();
     let Reader {
         mut runs,
         followed,
@@ -127,7 +138,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         calls,
         ..
     } = r;
-    runs.extend(followed.into_values());
+    runs.extend(followed.into_values().flat_map(BTreeMap::into_values));
     runs.extend(
         calls
             .into_iter()
@@ -215,26 +226,83 @@ impl Reader<'_> {
             }
         }
         if self.set.events.followed.iter().any(|m| m == make) {
-            let key = format!("{make} {} {} {}", v.text("sid"), v.text("clone"), run.id);
-            let step = self.words.of(&format!("make:{make}"));
-            let whole = self.followed.entry(key).or_insert_with(|| Run {
-                step,
-                cpu: None,
-                ..run.clone()
-            });
-            whole.from = whole.from.min(from);
-            if to >= whole.to {
-                (whole.to, whole.red) = (to, run.red);
+            self.follow(
+                own,
+                &run,
+                &format!("{make} {} {}", v.text("sid"), v.text("clone")),
+                make,
+            );
+        }
+        self.runs.push(run);
+    }
+
+    // The line `run` of the step `own` put to its followed run. The lines before and after a run name none: were they
+    // one run of their own, it would last as long as the session's work.
+    fn follow(&mut self, own: &str, run: &Run, of: &str, make: &str) {
+        if run.id.is_empty() {
+            let (before, after) = &self.set.events.about;
+            let is = if own == before {
+                (run.from, About::Begun)
+            } else if own == after {
+                (run.to, About::Ended)
+            } else {
+                return;
+            };
+            self.about.entry(of.to_owned()).or_default().push(is);
+            return;
+        }
+        let step = self.words.of(&format!("make:{make}"));
+        let runs = self.followed.entry(of.to_owned()).or_default();
+        let whole = runs.entry(Rc::clone(&run.id)).or_insert_with(|| Run {
+            step,
+            cpu: None,
+            ..run.clone()
+        });
+        whole.from = whole.from.min(run.from);
+        if run.to >= whole.to {
+            (whole.to, whole.red) = (run.to, run.red);
+        }
+        whole.secs = whole.to - whole.from;
+        for (word, n) in &run.of {
+            match whole.of.iter_mut().find(|(w, _)| w == word) {
+                Some((_, had)) => *had = (*had).max(*n),
+                None => whole.of.push((Rc::clone(word), *n)),
             }
-            whole.secs = whole.to - whole.from;
-            for (word, n) in &run.of {
-                match whole.of.iter_mut().find(|(w, _)| w == word) {
-                    Some((_, had)) => *had = (*had).max(*n),
-                    None => whole.of.push((Rc::clone(word), *n)),
+        }
+    }
+
+    // Each followed run from where its call began to where that ended. By the clock: the log holds the line before a run after those of the run.
+    fn whole(&mut self) {
+        for (of, mut marks) in std::mem::take(&mut self.about) {
+            let Some(runs) = self.followed.get_mut(&of) else {
+                continue;
+            };
+            marks.extend(
+                runs.values()
+                    .map(|r| (r.from, About::Run(Rc::clone(&r.id)))),
+            );
+            marks.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let (mut begun, mut last) = (None, None);
+            for (at, mark) in marks {
+                match mark {
+                    About::Begun => (begun, last) = (Some(at), None),
+                    About::Run(id) => {
+                        if let Some(r) = runs.get_mut(&id) {
+                            r.from = begun.take().unwrap_or(r.from);
+                            r.secs = r.to - r.from;
+                        }
+                        last = Some(id);
+                    }
+                    // a call that began no run ends none
+                    About::Ended => {
+                        if let Some(r) = last.take().and_then(|id| runs.get_mut(&id)) {
+                            r.to = r.to.max(at);
+                            r.secs = r.to - r.from;
+                        }
+                    }
                 }
             }
         }
-        self.runs.push(run);
     }
 
     // A session's call of one command. A call of several has no time for each, and a followed command's runs are told by their own lines.

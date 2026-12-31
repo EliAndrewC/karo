@@ -71,14 +71,13 @@ pub struct Slower {
     pub loses: f64,
 }
 
-// Raised by `runs` runs of `times` the median in the last `days` days, where a day loses `loses` seconds; ended when those days hold none, though they hold runs
+// Raised by `runs` runs of `times` the median in the last `days` days, however little they lose; ended when those days hold none, though they hold runs
 // enough to be judged by.
 #[derive(Debug, Deserialize)]
 pub struct Tail {
     pub times: f64,
     pub runs: usize,
     pub days: i64,
-    pub loses: f64,
 }
 
 // What slow runs have in common: a value that `slow` of them share and no more than `all` of all runs do.
@@ -105,6 +104,8 @@ pub struct Events {
     pub each: Each,
     // The commands that one run of is followed over many calls: their time is from the first line of a run to its last.
     pub followed: Vec<String>,
+    // The step before a followed run's first line and the one after its last, which name no run.
+    pub about: (String, String),
     // The amount an estimate may be for, and the field of a line that counts it.
     pub amounts: BTreeMap<String, String>,
     // The fields that slow runs are compared by.

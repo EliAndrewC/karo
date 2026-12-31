@@ -199,7 +199,7 @@ fn a_rise_counts_by_what_a_day_loses() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
-// Would catch a slow tail let off for being too rare or too common, and one that comes and goes at its third run.
+// Would catch a slow tail let off for being too rare, too common or too cheap, and one that comes and goes at its third run.
 #[test]
 fn slow_runs_are_told_whatever_share_they_are() {
     let tail = |of: &[(usize, usize, f64)]| {
@@ -212,9 +212,9 @@ fn slow_runs_are_told_whatever_share_they_are() {
     };
     assert_eq!(moves(&tail(&[(100, 30, 300.0)])), [(0, "tail", true)]);
     assert_eq!(moves(&tail(&[(10_000, 100, 1000.0)])), [(0, "tail", true)]);
-    // two runs, and three that lose too little
+    // two runs, and three that lose hardly a second
     assert!(tail(&[(100, 2, 900.0), (100, 0, 0.0)]).moves.is_empty());
-    assert!(tail(&[(100, 3, 6.0)]).moves.is_empty());
+    assert_eq!(moves(&tail(&[(100, 3, 0.6)])), [(0, "tail", true)]);
     // one a day, then none for three days
     let t = tail(&[
         (9, 1, 90.0),

@@ -209,3 +209,46 @@ fn a_day_is_added_once_and_read_anew_when_asked() {
     w.says(&["AGAIN=2026-03-01"]);
     assert_eq!(w.kept().iter().map(|r| r.runs).collect::<Vec<_>>(), [5, 10]);
 }
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the lines about a followed run, which name none, taken for one run as long as the session's day: on 2026-12-28 that made 283
+// slow runs of the checks, the longest of 1,228 s, that nobody had waited for (F537.T02).
+#[test]
+fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
+    let mut w = World::unsampled("steps-about");
+    let day = DAY - 1;
+    w.sampled(begins(day), 8, |_| 0.0);
+    let mut line = |step: &str, run: Option<i32>, from: f64, to: f64| {
+        let mut v = json!({"ev": "Phase", "src": "shop", "step": step, "make": "oven", "sid": "s", "code": 0,
+            "t0": moment(begins(day) + from), "t1": moment(begins(day) + to), "t": moment(begins(day) + to)});
+        if let Some(run) = run {
+            v["run"] = run.into();
+        }
+        w.events.push(v.to_string());
+    };
+    // two runs an hour apart, the line before each written after it as the real logs have it, a call between them that began no run, and a line of no run that is of neither kind
+    line("bake", Some(1), 2.0, 5.0);
+    line("light", None, 0.0, 1.0);
+    line("clean", None, 6.0, 7.0);
+    line("light", None, 1800.0, 1810.0);
+    line("clean", None, 1811.0, 1812.0);
+    line("peek", None, 3601.0, 3602.0);
+    line("bake", Some(2), 3602.0, 3604.0);
+    line("cool", Some(2), 3604.0, 3608.0);
+    line("light", None, 3600.0, 3601.0);
+    line("clean", None, 3608.0, 3609.0);
+    // a call of another session that began no run at all
+    let other = w.events[1].replace("\"sid\":\"s\"", "\"sid\":\"z\"");
+    w.events.push(other);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let oven = of(&kept, "make:oven");
+    assert_eq!((oven.runs, oven.median, oven.longest), (2, Some(7.0), 9.0));
+    // a slow line that names no run is found by its end alone
+    let light = of(&kept, "oven:light");
+    assert_eq!(
+        light.slowest,
+        [format!("10.0 s to {}", stamp(begins(day) + 1810.0))]
+    );
+}
