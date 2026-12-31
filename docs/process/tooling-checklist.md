@@ -122,6 +122,8 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
   prints one by cause). Else the change is called a failure for what others do, or a success for it.
 - A stage that is fed by another is judged for each change it carries, never by its length alone: more changes in one promotion make it
   longer and are no fault. Put the whole way beside it, from a task's start to `develop`, and the tasks landed an hour.
+- A figure left to a person names the log or record that holds its cases already. Its reader runs nothing that writes, so one that names a suite to
+  run stays unread. Where it can be read only at certain times, such as with builders at work, it says so.
 
 ## 5. Could the first figure look good while what was complained of goes on?
 

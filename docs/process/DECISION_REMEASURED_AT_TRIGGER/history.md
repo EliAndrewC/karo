@@ -168,3 +168,16 @@
 - **Taken**: an eighth kind, sought first among the limits, waits and retries of `.settings/knobs.json`, where S2166's first list began.
 - **Rejected**: a look of its own: the same reader goes over the same settings on the same day.
 - **Reopens**: a look whose eighth list holds nothing worth filing.
+
+## Three unread figures are read where a log already held the answer, and their words now name it (2026-12-30, S3127, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2042, not enough because other: it gave such figures to an agent that may run nothing that writes, and these
+  named a suite to run, a join with no place to make it, or an hour with builders at work. S2402 told that reader where a figure's words are
+  defined, which was not what was missing here. **The cause**: the figure named what to count and not where a reader finds it already recorded.
+- **Taken**: the words of the three name the source: the event log's suite lines (S2936), two reviewers under one text digest (S2789), the
+  runner's own `stat`, and `nothing` where no builder is at work (S850). Question 4 of `tooling-checklist.md` asks the same of the next figure.
+  Read so: 0, 0 and 83.6 s in 100 s, the last a miss that S2998 holds.
+- **Rejected**: the reader let run the suites: it is read-only, and promotion had run both some 40 times since the change.
+- **Rejected**: a new task for S850's miss: S2998 is open for the same processor time and now has the reading.
+- **Measurements**: `measurements/2026-12-30/s3127-three-unread/results.md`.
+- **Reopens**: one of the three left as `unread` at look 3.
