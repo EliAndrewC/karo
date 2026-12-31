@@ -134,3 +134,14 @@
 - **Rejected**: each caller picking its own spans, as S3010 did in `pace/busy.rs`: five callers and the watchdog, and the next one forgets.
 - **Rejected**: a stall floor on the samples: a floor is a guess (S3010).
 - **Reopens**: a load again moved by hours in which nothing it judges ran.
+
+## The follow-ups filed before a miss was checked are sorted once (2026-12-31, S3241, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S3199, not enough because other: it has a miss checked before it is filed, and 167 follow-ups filed before
+  that stood open with nobody having asked. **The cause**: a miss was filed as it was read; S3199 took that away for new ones.
+- **Taken**: each was put through S3199's four questions by one reader, from its text, its later looks, the commits since and the commands run
+  again. 71 are closed, 32 joined to a task that stays, 64 kept with the loss and the severity noted in each: 1 critical, 4 major, 58 minor, 1 theoretical.
+- **Rejected**: a small true fault closed as not worth its tokens: that is the GM's to say.
+- **Rejected**: an agent for each, or four over all: most were settled by a command or a commit that served many at once.
+- **Measurements**: `measurements/2026-12-31/s3241-follow-ups/results.md`.
+- **Reopens**: a task closed here filed again by a look for the same figure, or a kept one that its builder finds to be no fault, more than one in ten (GUESS).

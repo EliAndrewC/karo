@@ -129,6 +129,8 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",

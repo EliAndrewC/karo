@@ -192,6 +192,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -438,6 +439,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3210"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3241"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -873,6 +878,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3241"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "503 T75"
     },
     {
@@ -1274,6 +1283,1350 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s2756-unread-figures/results.md",
       "name": "532 T48"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/list.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "rust/gate/crates/task_base/src/history.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2042"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2384"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2402"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2440"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2495"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2496"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2600"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2738"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2741"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2743"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2752"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2769"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2776"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2798"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2806"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2869"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2870"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2871"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2920"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2924"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2937"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2958"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2971"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2994"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S2997"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3004"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3030"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3033"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3037"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3038"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3039"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3046"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3122"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3164"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/read-by-another.md",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S1996"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2000"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2152"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2339"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2356"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2364"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2378"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2380"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2382"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2384"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2401"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2432"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2433"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2468"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2469"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2495"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2496"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2515"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2526"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2547"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2549"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2563"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2575"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2579"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2600"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2634"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2675"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2694"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2728"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2738"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2741"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2743"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2752"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2765"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2769"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2774"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2776"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2777"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2790"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2794"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2798"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2805"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2806"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2808"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2827"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2831"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2846"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2847"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2852"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2853"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2858"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2924"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2937"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2958"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2959"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2971"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2985"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2993"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2996"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S2997"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3001"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3004"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3020"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3023"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3025"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3028"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3030"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3031"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3034"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3036"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3037"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3038"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3041"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3045"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3046"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3049"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3138"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3164"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3165"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3237"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/results.md",
+      "name": "S3241"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "docs/process/STOP_HOOKS_TIME_BUDGET/measurements/kept-share.sh"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "docs/process/efficiency-tooling/part-1.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "rust/gate/crates/task_base/src/history.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S850"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S1977"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S1996"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2000"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2059"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2152"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2190"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2235"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2259"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2339"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2356"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2358"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2359"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2362"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2364"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2378"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2380"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2382"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2384"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2385"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2389"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2401"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2404"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2432"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2433"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2434"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2435"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2442"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2468"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2469"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2473"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2495"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2496"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2498"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2499"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2512"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2514"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2515"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2516"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2525"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2526"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2531"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2540"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2545"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2547"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2549"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2553"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2562"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2563"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2569"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2571"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2573"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2575"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2579"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2580"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2599"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2600"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2628"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2634"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2640"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2648"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2650"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2651"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2652"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2663"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2664"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2675"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2677"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2679"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2686"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2687"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2688"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2690"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2693"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2694"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2701"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2702"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2704"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2721"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2727"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2728"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2738"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2740"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2741"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2743"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2745"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2752"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2754"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2755"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2765"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2766"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2768"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2769"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2772"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2774"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2776"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2777"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2789"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2790"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2791"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2794"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2795"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2798"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2802"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2803"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2804"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2805"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2806"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2808"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2809"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2813"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2827"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2828"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2831"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2832"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2846"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2847"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2852"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2853"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2858"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2862"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2869"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2870"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2871"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2884"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2886"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2897"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2898"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2901"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2920"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2937"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2958"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2959"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2971"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2984"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2985"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2986"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2987"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2991"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2993"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2994"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2996"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2997"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S2999"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3001"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3002"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3004"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3020"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3023"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3024"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3025"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3026"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3027"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3028"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3029"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3030"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3031"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3032"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3033"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3034"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3035"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3036"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3037"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3038"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3039"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3040"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3041"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3045"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3046"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3049"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3057"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3072"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3090"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3093"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3094"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3104"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3117"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3138"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3162"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3164"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3165"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3166"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "S3237"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "529 T17"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3241-follow-ups/verdicts.txt",
+      "name": "533 T06"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",

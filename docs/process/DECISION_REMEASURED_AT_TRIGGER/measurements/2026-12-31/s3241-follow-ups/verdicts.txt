@@ -1,0 +1,167 @@
+S2869|JOIN S2752|another job in the same file, rust/gate/crates/checks/builder-steps.json: A step no row names is seen by nobody as a cost: 5 such steps stood on the last day told, above 3
+S2752|KEEP minor|A builder's page grown past its row's bytes turns a promotion red: twice on 2026-12-28, not read since
+S2571|CLOSE|mended: look 2 read 0 where look 1 had no line of the report to read yet
+S2580|CLOSE|mended: look 2 read 0 where look 1 had no line of the report to read yet
+S2937|CLOSE|chance: 6 calls against a line of 5 is within the count's own error, and the event logs hold 1 run of make docs on 2026-12-29 and 3 on 2026-12-31
+S2994|JOIN S2752|another job in the same file, rust/gate/crates/checks/builder-steps.json, and its page common.md: Every builder reads docs/instructions/builder/common.md, which has grown to 8839 bytes without its citation lines, against 8600; S2999, which held this, is closed
+S3237|KEEP minor|carry_done.rs still decides from its own two events whether a batch is open, so it can answer otherwise than lane_log
+S3038|CLOSE|chance: the ratio of 1.08 stands between stretches of 0.74 and 1.36, the latest being 0.74
+S2959|KEEP minor|One builder's run compiled and tested 10 crates whole for an edit inside a string
+S2357|KEEP major|A change breaks a crate its builder did not test, and is met only at promotion, which then holds everyone's work: 6 of 13 promotion runs were red in the look to 2026-12-31T06:24Z, some 85 minutes in all
+S2356|JOIN S2357|the wait for develop is long because of reds in crates the builder did not test, as the look to 2026-12-31T06:24Z says (21.8 minutes)
+S2675|JOIN S2357|its 8 repairs are reds of a test the builder's run never ran, now mostly in a crate it was not given (S3024)
+S3031|JOIN S2357|its 6 repairs are of crates whose tests the builder's checks never ran
+S2858|JOIN S2357|its one repair, r765, is a crate's test of the make files that the builder's checks did not run
+S2651|CLOSE|mended: its one case, r757, is an edit inside a string, which S2562 (05a8e06622d) picks tests for
+S2772|CLOSE|mended: a test dropped inside a crate that was given, by S2562 (05a8e06622d), S2640 (3ffa08ac3ea) and c64279824f8; S3024 found none among the repairs from r774 to r788
+S2809|CLOSE|mended: r757, r760 and r762 are the cases of S2562 (05a8e06622d), S2640 (3ffa08ac3ea) and c64279824f8; S3024 found none among the repairs from r774 to r788
+S3072|CLOSE|the count is wrong: all 73 runs were at medium effort, so it says nothing of low effort, as its own reading states; S3057 found the cause
+S2986|CLOSE|ended: its two commits are of 2026-12-29 before 07:00Z, and every change of an agent's model or effort on develop since went by the command, but for agents added, or taken out
+S2802|CLOSE|ended: 20 of its 21 slow runs are of the overloaded 2026-12-28, and stop-timing.tsv holds 1 of 181 since
+S2575|KEEP minor|A hand-in's commit writes check records of other tasks, so the ledger credits a check to the wrong commit
+S2515|KEEP theoretical|One old ledger row of 2026-12-24 says PASS over a counted finding; nobody is known to have been misled
+S3104|CLOSE|not the change's doing: the red came of an older build on develop and not of a variable of the session
+S2882|KEEP major|A hook's suite stands red on develop unseen, so a guard may not work and the next promotion is red: again in repairs r777, r779 and r782 of 2026-12-30
+S2545|CLOSE|the count is wrong: both hand-ins are from before the landing, and look 2 found 0 since
+S2769|CLOSE|chance: 14 of 243 (5.8%, error 1.5) against a line of 5%
+S2755|CLOSE|mended by S2984 (b3bd99ee9a8): moved-s was 3.5, 2.2 and 1.0 seconds a task in the last three looks, against 60
+S2433|KEEP minor|A hand-in stopped over a conflict in documents alone sends its builder to compile again: 10 of 52
+S2401|KEEP minor|The missing-program notice once named a glob and a path as a program, which misleads its reader
+S2569|CLOSE|mended: make watchdog-report from 2026-12-30T06:00Z gives 0.08 needless wakes an hour, against a line of 0.2
+S3028|KEEP minor|The coordinating session is woken once more by a call that had been moved to the background: 7 such rows on 2026-12-30
+S3029|JOIN S3028|the same moved calls of the coordinating session, counted by the turns they open
+S2382|KEEP major|Promotion stood 78 and 116 minutes on 2026-12-26 and nothing said so; why the alarm was silent was never found, though it has spoken at stops since
+S3040|CLOSE|mended: look 2 read 0 over 100 tasks; S3026
+S2435|CLOSE|mended: make guard-log GUARD=unfiled from 2026-12-28 has 33 refusals and no pass, after S2442
+S2634|KEEP minor|The watchdog's guard was gone once, for a minute on 2026-12-28, and why is not known; none since
+S3045|KEEP minor|The session is woken over a tree whose task is rightly held off: 2 cases, one with a second left on the hold
+S2364|KEEP minor|docs/process/efficiency-tooling/part-1.md tells of a Python coverage floor that is gone, which can send a builder wrong
+S2853|KEEP minor|A file with a syntax error is told its modules have no mod line, which names the wrong fault: seen once
+S2765|KEEP minor|A builder's check run is spent on a refusal for a test that names no rule: 28 of 251 sessions from 2026-12-30T00:00Z, against 89 of 564 before
+S2832|JOIN S2765|the same refusal of a test that names no rule
+S2152|KEEP minor|A look is taken late: 36 of 1681, against none allowed
+S2721|CLOSE|not the change's doing: the red came of S2531's text, and S2882 holds the case
+S2798|KEEP minor|Figures of process changes stand unread: UNREAD of make process-looks COUNT=1 is 279 on 2026-12-31 against 20, so whether those changes worked is not known; S3199 stopped the filing of a task for each, not this count
+S2870|JOIN S2798|the same count, UNREAD of make process-looks COUNT=1
+S2871|JOIN S2798|the same count, UNREAD of make process-looks COUNT=1
+S2920|JOIN S2743|a miss filed for a figure that had nothing to count yet
+S3039|JOIN S2743|a command's figure that came back empty for one unknown hour; make token-spend prints a number again
+S3046|KEEP minor|Follow-ups gather faster than they are worked and take builders' places; this sorting lowers the pile and S3199 should slow it
+S2741|KEEP minor|A plan review was once blocked for an earlier attempt that the task did touch, which costs a round
+S2385|CLOSE|ended: the count is 6 at both looks and 6 on 2026-12-31, so no look since lacks the processor's speed
+S3023|KEEP minor|The session is told of a disk that then does not fill: 14 wakes on 2026-12-29 and 3 on 2026-12-30
+S2728|KEEP minor|Data files of the tools stand among the settings, 9 now, so a reader takes them for something to set
+S2693|CLOSE|mended by S1977 (2771adb56ec), which put both calls under make
+S3162|CLOSE|chance: 7 of 63 (11.1%, error 4.0) against a line of 8
+S3041|KEEP minor|A filing of records alone still took a promotion run four times, and why was not found
+S2525|CLOSE|mended by S2897: the step's median is 0.97 processor seconds on 2026-12-30 and 1.4 on 2026-12-31 against a line of 3 s
+S2679|CLOSE|mended by S2897: the step's median is 0.97 processor seconds on 2026-12-30 and 1.4 on 2026-12-31 against 2, and its other half was within its line
+S2608|KEEP minor|Each builder's check run still spends more than the 1 processor second meant on process-idents: 1.4 at the median on 2026-12-31
+S2628|JOIN S2608|the same step's processor seconds, read at the lower quarter (1.0 on 2026-12-31, its line 1)
+S2652|CLOSE|mended by S2898 (307a2008afc): the pick's median is 0.68 processor seconds on 2026-12-30 and 0.90 on 2026-12-31 against 1.5
+S2677|CLOSE|mended by S2898 (307a2008afc): the pick's median is 0.68 processor seconds on 2026-12-30 and 0.90 on 2026-12-31 against 1.5
+S2805|KEEP minor|Minutes of builders' checks that no step names cannot be mended by anyone: 0.6 a task in the look to 2026-12-31T06:24Z
+S3117|CLOSE|mended: the last of its 120 runs with no step began 2026-12-29T21:30Z, as S2789 gave make decide its steps
+S2794|KEEP minor|The count of what is drawn on the GM's screen can be passed with the screen as full, so it may say better where nothing is
+S2547|KEEP minor|A ruling of the GM's was applied to a case it did not cover, once in 10 of his corrections, and held up a trial
+S2971|CLOSE|the count is wrong: the command prints no number where nothing fired, which is what was wanted; the last firing is of 2026-12-29T17:50Z, before the landing
+S3025|KEEP minor|The guard of the GM's words refuses shell writes that change none of them: 7 or 8 of 8
+S2540|CLOSE|mended by S2473: its one hand-in is from before that, and S3027 found 0 of 199 since
+S2768|CLOSE|mended: make builder-turns from 2026-12-30 gives 0.00 and 0.03 a builder against 0.2 (S2766, S2791, S2810)
+S2444|KEEP minor|A builder or the session is told to give a reason for a guard file that its command did not write: 3 of 25
+S2727|JOIN S2444|the same telling, over a settings file that a make target wrote
+S2795|JOIN S2444|the same telling, over files an earlier command or a commit wrote
+S2884|JOIN S2444|the same telling, after a patch, over files that had changed by the hand-in
+S2404|CLOSE|mended by S2056 and S2766: a program that writes only free paths is passed, and S2766's look 2 is within its line
+S2516|CLOSE|look 2 read 0
+S2813|CLOSE|mended: look 2 read 0.0198 against 0.02, after S2791 and S2810
+S2846|KEEP minor|A program that only reads is refused as a write of a guard file, and its builder words it again: 2 of about 99 refusals
+S3093|JOIN S2846|refusals of commands that write no held file: 5 in 247 builders, at its line of 0.02
+S3094|JOIN S2846|two more programs that only read, refused for a command they run
+S2996|KEEP minor|A scan of the tree stays red over escapes with no record, 17 lines on 2026-12-31, so a new one is not noticed
+S3032|JOIN S2996|the mark REVIEW_TREE_OK of the same scan's lines
+S2997|KEEP minor|The scan for code that compares with main stays red, 2 lines on 2026-12-31, so a new one is not noticed
+S3033|JOIN S2997|the same mark in rust/gate/crates/task_base/src/history.rs
+S2985|KEEP minor|A builder is refused scratch work outside its tree: 11 on 2026-12-30 and 19 on 2026-12-31, above 1 in 10 tasks
+S2886|CLOSE|mended by S2462 (b127cc6288c): 2.9 minutes on 2026-12-30 against 80
+S2469|KEEP minor|A fix made by hand was committed with no answers kept, so nobody can judge it: 2 commits
+S2745|CLOSE|look 2 read 0
+S2993|KEEP minor|The factory's code names 31 targets that only the map project has, 24 before, each a call that can fail there or here
+S3001|KEEP minor|Three lines of the factory's shared tests still speak of map data
+S3049|KEEP minor|The tooling keeps one old name, l7r-pool-filed, in its git folder
+S2740|CLOSE|its rule is gone: S2901 took check split-ties out
+S3020|KEEP minor|make split-count lists no path under /karo, since its words name the old root alone, so 28 such lines go unseen
+S2661|KEEP minor|A note of the GM's cannot be followed to the rule that answers it: make note-marks lists 40 broken pointers on 2026-12-31
+S2663|JOIN S2661|the same list of make note-marks
+S2686|JOIN S2661|the same list of make note-marks
+S2701|JOIN S2661|the same list of make note-marks
+S2702|JOIN S2661|the same list of make note-marks, with 6 notes not judged since their mark
+S2704|JOIN S2661|the same list of make note-marks
+S2806|CLOSE|chance: 143 of 7051 (2.03%, error 0.17) against a line of 2%
+S3035|CLOSE|mended: check measurement-doc on 2026-12-31 calls no entry stale
+S3036|KEEP minor|A measuring target is not in the document that lists them, so it is built twice: 6 problems on 2026-12-31, 74 before
+S2790|KEEP minor|make call-cost fails: docs/process/STOP_HOOKS_TIME_BUDGET/measurements/kept-share.sh reads the folder l7r-events, now karo-events, so what the guards cost a call is not known
+S3090|JOIN S2790|the same command and the same figure
+S2190|CLOSE|mended: paper-turns is 7.1, 5.9 and 4.7 in the last three looks against 11
+S3002|CLOSE|mended: 1.59 rounds a task from 2026-12-29 and 1.49 from 2026-12-30, by the same script, against 1.6
+S2572|KEEP minor|A builder sends its plan review only once the work is done and then waits for it: 6 of 7 tasks in the look to 2026-12-31T02:24Z
+S3037|CLOSE|chance: 8 of 25 (32%, error 9) against a line of 25%
+S2526|KEEP minor|A builder's start was refused since another start held its task, 4 times in one minute of 2026-12-28; a place stands empty a little longer
+S2687|CLOSE|the count is wrong: all 7 names were dropped before the landing, and look 2 found none since
+S2553|CLOSE|ended: look 2 found none, and lane.jsonl holds no such refusal since 2026-12-29
+S2987|CLOSE|mended: the same script gives a median of 30 s from 2026-12-30T18:00Z to 2026-12-31T06:30Z, against a line of 30 (S2648, S850)
+S2808|KEEP minor|A builder was started again on a task just held off, once in 46: its tokens are spent on a known reason
+S2514|CLOSE|mended by S2586 and S2592: 7 of 31 first reviews (22.6%) are blocked for attempts at S2688's look 2, against 25%
+S2362|CLOSE|mended by F529.T17, closed: the cost of the six questions is now added and prints 4.9%
+S2803|CLOSE|the count is wrong: its one file was written under 3 minutes after the landing, by the build from before (S2650)
+S2495|CLOSE|the count is wrong: the command gives the rule without its decision, which make rule-history refuses; with it the number is printed (145)
+S2496|CLOSE|the count is wrong: the command gives the rule without its decision, which make rule-history refuses; with it the number is printed (145)
+S2358|CLOSE|look 2 read 1.7 in 10 against 2
+S2694|KEEP minor|The reviewer of a process rule still opens history pages its bundle already holds: 101 of 128, at some tokens each
+S2738|CLOSE|chance: 7 of 31 (22.6%, error 7.5) against a line of 25%, and fewer such blocks is what S2095 wanted
+S2259|CLOSE|chance: look 2 read 2.1 against 2 and could not tell; plan-review-min is 0.4 a task in the look to 2026-12-31T06:24Z
+S2188|KEEP major|Four in ten changes of our process are tried again (357 of 907), against a line of one in ten: the first try is paid for and does not do it
+S2827|KEEP minor|A small change's aims were refused though they named something: 2 cases, each a turn or two
+S2828|JOIN S2827|the same refusal, met twice by one task of 5
+S3034|KEEP minor|A task built inside another was closed with 12 answers empty, so its record says nothing: 1 of 88
+S2774|KEEP minor|Two small changes made a new refusal and did not say why it is needed, as such a change should
+S1996|CLOSE|the count is wrong: the median of every task moves with the mix of work, by its own section; S3199 has a reader ask that before a miss is filed
+S2000|CLOSE|the count is wrong: compile's share moves with the tasks' other minutes, by its own section; S3199 has a reader ask that before a miss is filed
+S2498|CLOSE|mended: promotion's search is deleted (533 T06, 8a8c7c645e6), and the rule with it
+S2599|CLOSE|mended: promotion's search is deleted (533 T06, 8a8c7c645e6), and the rule with it
+S2512|CLOSE|mended: promotion's search is deleted (533 T06, 8a8c7c645e6), and the rule with it
+S2359|CLOSE|mended: promotion searches and puts out no change any more (533 T06, 8a8c7c645e6)
+S2690|CLOSE|mended: promotion searches and puts out no change any more (533 T06, 8a8c7c645e6)
+S2432|KEEP minor|The shared cache at times does not serve a library it holds, so a builder compiles it again: 1.0 second a task now, 41 to 100 before S2984
+S2434|JOIN S2432|the same reading of the same libraries
+S2664|JOIN S2432|the same miss, of libraries an earlier task had compiled
+S2549|KEEP minor|Promotion's second tree compiles libraries the cache holds: 59% served against 80%, not read since S2984
+S2468|KEEP minor|The shell check refused one command that was right as written
+S2831|KEEP minor|Searches of the whole disk go on, each refused: 42 on 2026-12-29 and 22 on 2026-12-30, against 10 a day
+S3004|CLOSE|chance: one case of one, and 2 such lines in all since 2026-12-28
+S2378|KEEP critical|The GM's status line goes blank for a moment: 5 lines on 2026-12-29 (a fault of the status line is filed as critical, S2852)
+S2380|JOIN S2378|the same refresh of the status line past its time, once a day on 2026-12-29 and 2026-12-30
+S2059|CLOSE|look 2 read 0.0, and so do the last five looks of make pace-report
+S2235|CLOSE|look 2 read 1.0, its line; unnamed minutes are 0.4 to 0.7 since
+S2389|CLOSE|look 2 read 13.4 against 15; 2.6, 3.4 and 7.7 in the last three looks
+S2754|CLOSE|ended: pace.jsonl holds no look that lacks an input since the two of 2026-12-28
+S2777|KEEP minor|A look at the finished tasks takes 15.3 processor seconds against 10
+S2991|CLOSE|mended: look-processor-s is 15.5, 6.7 and 15.3 in the last three looks against 25
+S2804|CLOSE|mended: look-processor-s is 15.5, 6.7 and 15.3 in the last three looks against 25
+S3165|KEEP minor|A builder's own scripts and its file reads are told one for the other, so the report of where minutes go is wrong for them: 2 of 20 one way
+S3166|JOIN S3165|the same sorting of calls, wrong the other way in 8 of 30
+S2600|JOIN S2608|the same check, process-idents, over the whole tree in place of a change: A check of the whole tree takes about 18 processor seconds on a slow machine in two of three runs, against 8
+S2384|KEEP minor|Dear steps of a finished task are asked about and get no task: steps-asked-no-task is 2, 1 and 0 in the last three looks and 1 to 5 before, against none
+S2339|KEEP minor|A note that comes too late becomes a task with no kind, so it is ranked and sent without one
+S2776|CLOSE|chance: 3 of 10 (error 1.4) against 2, by one reader's judgment of what the plan reviews had passed
+S3138|KEEP minor|The GM was twice told the times of tasks without the table he asked for
+S2499|CLOSE|look 2 read 3.0, and make test-starts on 2026-12-31 gives 2.7 against 5.1
+S2500|KEEP minor|land_hand_in's tests start real git 1934 times a run against 1300, some 11 processor seconds each run
+S2847|KEEP minor|One test of the lane starts 124 programs against 100, a little time in every run of it
+S2573|CLOSE|mended: look 2 could not tell, and compiled-crates is 22.6, 16.5 and 14.6 in the last three looks, 26.5 before
+S3030|CLOSE|chance: 5 of 32 (15.6%, error 6.4) against a line of 10%
+S2958|CLOSE|chance: 4 of 10 (error 1.5) against 2
+S2563|KEEP minor|A builder's tree builds a tool its task did not change: 2 builds from 2026-12-29 to 2026-12-31, 95 seconds in all
+S2579|KEEP minor|A hand-in stops on a conflict in a task's file, which its builder mends by hand: 9 in a day
+S2862|CLOSE|look 2 read 0
+S3164|KEEP minor|A tree started at develop though its task needed a hand-in that staging alone held: one case
