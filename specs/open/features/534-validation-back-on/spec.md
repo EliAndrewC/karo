@@ -136,3 +136,4 @@ Neither the GM's words nor a point they agreed; the simpler route each time.
 
 - 2026-12-30, round 1: CHANGES REQUIRED, 11 items (S3160's list, close-out check, fixer's cost, unread fixes, records and names), applied.
 - 2026-12-30, round 2: FAITHFUL, 5 mended (S3160's path, fixer's cost row, counts' method, message-check's places, a line break).
+- 2026-12-30, round 1 of the shape line: FAITHFUL on 97ffceedc8d.
