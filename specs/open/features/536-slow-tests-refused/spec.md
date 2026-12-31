@@ -48,7 +48,8 @@ A test timed beside others on a busy machine read up to 8.0 times too long (the 
 - **FR-006**: The first time is taken from the run made anyway. No unchanged test is timed for this check, and a test under its bar there costs nothing more.
 - **FR-007**: No test is refused on that first time, however long. One past a bar is run again alone, after the crate's other tests have
   ended, up to three times (GUESS), stopping at the first time under the bar. The least time counts.
-  A lone run past ten times (GUESS) the raised bar is stopped there and not repeated.
+  A lone run past ten times (GUESS) the raised upper bar, and for a listed test also past twice its row's raised time, is stopped there and not
+  repeated.
 - **FR-008**: The machine's load is taken out of the lone time too, since other builders' work goes on beside it. A fixed piece of work, whose time on a calm machine is
   recorded, is timed just before and just after each lone run. Where it runs slower than its calm time, both bars rise by the same ratio, the larger of the two.
 - **FR-009**: Where that ratio is over 3 (GUESS), a test is refused only if its lone time is over twice (GUESS) its bar as raised by the ratio. Where
@@ -75,12 +76,13 @@ make it fast" (2026-12-31).
 
 - **FR-014**: The first task lists every Rust unit test, those in `e2e` modules among them, that takes 10 ms or more, timed alone as in Point 2, by crate
   and name, with its time and the bar it is past. Those of 10 ms or more and less than 100 whose reason already stands in feature 491's lists
-  (`specs/closed/features/491-fast-tests/kept-slow`) are left out; those of 100 ms or more are listed.
+  (`specs/closed/features/491-fast-tests/kept-slow`) are listed too, marked as having a reason, and are left out of the counts.
 - **FR-015**: The list has a count for each bar. A change that adds a row or raises a count is refused; a test made fast, removed, or passed by its tag or
-  checklist loses its row. The list is timed again by the same command on FR-018's day. A test found slow then is added with that date, the
-  one way a row is added, and the growth is reported with FR-018's figure.
+  checklist loses its row. The list is timed again by the same command on FR-018's day. A test found slow then, with no tag or signed
+  checklist that passes it, is added with that date, the one way a row is added, and the growth is reported with FR-018's figure.
 - **FR-016**: A listed test that is changed is named, not refused, unless the change made it slower: it passes a bar it was not past before, or its lone
-  time is over twice (GUESS) the time its row holds. Then Point 1 holds it.
+  time is over twice (GUESS) the time its row holds, that time raised by FR-008's ratio as the bars are. Where the ratio is over 3 or cannot be had, a
+  listed test is named only. Otherwise Point 1 holds it.
 
 ## Point 5: when the heavier step would be needed
 
@@ -112,3 +114,4 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 
 - 2026-12-31, round 1: CHANGES REQUIRED, 6 items (listed tests named not refused; two checklist lines reworded; loaded machine still refuses; list timed
   again later; kept rows past 100 listed; S972 left to the GM), and 2 mended, applied.
+- 2026-12-31, round 2: CHANGES REQUIRED, 2 items (row's time raised by load; feature 491's reasoned tests listed), and 2 mended, applied.
