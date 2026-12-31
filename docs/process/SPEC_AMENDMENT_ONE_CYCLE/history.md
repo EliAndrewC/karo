@@ -130,3 +130,15 @@
 - **Measurements**: `measurements/2026-12-30/s3184-bounded-look/results.md`.
 - **Reopens**: a reviewer or builder stopped by an earlier decision or a reader left out in 2 of the next 5 first plans (a GUESS), or a first plan's
   draft over 5 minutes (a GUESS; 2.3 and 1.1 before).
+
+## The runner's start of a cycle asks for no make above it (2026-12-31, S3319, `one_agent_runs_loop`)
+
+- **Weighed**: a further attempt after S2616, not enough because a plain bug: the refusal of a command run without make read the runner's
+  `lane spec-cycle run <feature>` as the session's ask, so both cycles ever started, 535 and 536, ended in 7 seconds. **The cause**: one verb
+  has a form that make starts and one that the runner starts, and S2616's tests put a program of their own in the cycle's place, so none
+  passed its command line through the refusal.
+- **Taken**: the `run` form exempt by name in `via_make.rs`, and a test that gives the refusal the very words the sweep starts a cycle by.
+- **Rejected**: the row taken out: the ask itself would then run without make.
+- **Rejected**: the runner starting the cycle through a make target: one more target for a form no person runs.
+- **Measurements**: `measurements/2026-12-31/s3319-cycle-refused/results.md`.
+- **Reopens**: a cycle that ends with no line of report.

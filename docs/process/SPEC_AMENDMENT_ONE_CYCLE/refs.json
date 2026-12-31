@@ -74,6 +74,10 @@
       "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
     },
     {
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
       "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE"
     },
@@ -148,6 +152,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "rust/gate/crates/core/src/via_make.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs",
@@ -209,6 +214,10 @@
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": "S3184"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S3319"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
@@ -283,6 +292,10 @@
       "name": "S3184"
     },
     {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "S3319"
+    },
+    {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
       "name": "docs/process"
     },
@@ -309,6 +322,14 @@
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
       "name": "533 T08"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-31/s3319-cycle-refused/results.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-31/s3319-cycle-refused/results.md",
+      "name": "S3319"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/CLAUDE.md",
@@ -451,6 +472,10 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/cycles.sh",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",

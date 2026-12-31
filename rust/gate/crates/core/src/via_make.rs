@@ -311,6 +311,11 @@ fn asks() -> impl Iterator<Item = &'static str> {
     ASKS.iter().chain(&*PROJECT).copied()
 }
 
+// The forms of an operation that write, and that the lane's runner starts with no make above it, each read as a row of [`operations`] is:
+// `make spec-cycle` asks for a cycle, and the runner's sweep starts it by its `run` form.
+// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop
+const RUNNER_STARTS: [&str; 1] = ["lane spec-cycle run"];
+
 // The words of `args` that say which command it is: the repository it is asked for left out (`--root <dir>`, shortened as `claims` takes
 // it, or `--root=<dir>`), which some recipes give before the form.
 fn said(args: &[String]) -> Vec<&str> {
@@ -340,7 +345,7 @@ fn starts(said: &[&str], form: &str) -> bool {
 // The row of [`operations`] that the command line `args` starts, None for any other command.
 fn operation(args: &[String]) -> Option<(&'static str, &'static str)> {
     let said = said(args);
-    if asks().any(|form| starts(&said, form)) {
+    if asks().chain(RUNNER_STARTS).any(|form| starts(&said, form)) {
         return None;
     }
     operations().find(|(form, _)| starts(&said, form))

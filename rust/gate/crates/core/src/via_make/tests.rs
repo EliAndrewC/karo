@@ -140,8 +140,8 @@ fn a_project_s_own_operations_are_its_settings() {
     assert_eq!(operation(&site), None);
 }
 
-// What stands close to an operation and is none: a question of the same verb, a check, a filing the lane's runner makes with no make
-// above it, a longer word, no word at all.
+// What stands close to an operation and is none: a question of the same verb, a check, a filing or a spec cycle the lane's runner starts
+// with no make above it, a longer word, no word at all.
 #[test]
 fn a_question_and_a_command_started_without_make_pass() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
@@ -157,6 +157,7 @@ fn a_question_and_a_command_started_without_make_pass() {
         "rust hamlet",
         "lane segment",
         "lane tiers",
+        "lane spec-cycle run 498",
         "lane review state 461-1",
         "claims --root . gate",
         "claims --root . coverage --rust",

@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use karo_gate_core::via_make::{refused, Live};
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
@@ -229,6 +230,39 @@ fn an_ask_is_laid_down_once_a_feature() {
     let held = World::new("cycle-ask-held", "");
     std::fs::write(held.common().join("karo-spec-cycle"), "").unwrap();
     assert_eq!(ask::cli(&held.common(), &vars(&ASKED), NOW).code, 1);
+}
+
+// Would catch a cycle refused as not run through make at the command line the sweep starts it by, which ended 535 and 536 in 7 seconds.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop.
+#[test]
+fn the_command_line_the_sweep_builds_is_not_refused() {
+    let w = World::new("cycle-line", "");
+    let (common, env) = (w.common(), w.env());
+    let home = karo_text::layout::Layout::from_common(&common).coordinator();
+    std::fs::create_dir_all(&home).unwrap();
+    let words = w.at("words");
+    let does = format!(
+        "printf '%s\\n' \"$@\" > '{0}.new'; mv '{0}.new' '{0}'",
+        words.display()
+    );
+    executable(&w.at("cycle"), &does);
+    let at = At {
+        common: &common,
+        env: &env,
+        now: NOW,
+    };
+    assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
+    assert_eq!(sweep::sweep(at, Path::new("/proc")).len(), 1);
+    while !words.exists() {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let args: Vec<String> = w.read("words").lines().map(str::to_owned).collect();
+    assert_eq!(args.join(" "), "lane spec-cycle run 900");
+    // no make can stand in this repository, so the make above this test counts for none
+    let nowhere = Path::new("/no/such/repo");
+    assert_eq!(refused(&args, &Live, nowhere), None);
+    // the ask itself still wants make
+    assert!(refused(&args[..2], &Live, nowhere).is_some());
 }
 
 // The runner starts an ask once and says its end, whether or not the cycle left a line.
