@@ -7,6 +7,7 @@
 #   scripts/container/setup-dev-env.sh --git-config  the main checkout's git config alone (no install; the test seam, 475 T02)
 #   scripts/container/setup-dev-env.sh --private-programs  the links to the programs kept beside the keys alone (no install; a test seam)
 #   scripts/container/setup-dev-env.sh --make-anywhere  the line that lets make find our targets in a project with no Makefile (a test seam)
+#   scripts/container/setup-dev-env.sh --key    the key --ensure knows this container by, printed (a test seam)
 #
 # Run this on a fresh container, and any time something that used to work stops working with a
 # "command not found" / "No module named" / "resvg not found" error. A container rebuild does NOT
@@ -223,6 +224,10 @@ env_key() {
     for at in $(project_programs) "$REPO/scripts/container/install-sccache.sh"; do files+=("${at%/*}/$(own_name "$at").pin" "$at"); done
     cat "${BASH_SOURCE[0]}" "${files[@]}" "$REPO/scripts/container/keep-commands.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
 }
+if [ "${1:-}" = "--key" ]; then
+    env_key
+    exit 0
+fi
 if [ "$ENSURE" = 1 ]; then
     in_container || exit 0
     KEY=$(env_key)
