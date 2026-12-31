@@ -9,6 +9,8 @@
 // does the processors' mean speed: whether it makes the figure go closer could not be told from its first samples (speed-beside-load/ there).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
+pub mod ran;
+
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
@@ -85,11 +87,14 @@ impl Load {
     }
 }
 
-// The load over `spans` together, each its two ends in UTC seconds; none where no sample falls in them.
+// The load over `spans` together, each its two ends in UTC seconds, read only in the hours of them in which steps ran ([`ran`]), or in all of
+// them where no event log tells of a step; none where no sample falls in those.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 #[must_use]
 pub fn over(common: &Path, spans: &[(f64, f64)]) -> Option<Load> {
     let first = spans.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
     let mut load = Load::default();
+    let ran = ran::since(common, first);
     for e in std::fs::read_dir(common.join(DIR)).ok()?.flatten() {
         let written = e.metadata().ok().and_then(|m| m.modified().ok());
         let written = written.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
@@ -106,7 +111,8 @@ pub fn over(common: &Path, spans: &[(f64, f64)]) -> Option<Load> {
             let Some(at) = at.and_then(iso::parse) else {
                 continue;
             };
-            if !spans.iter().any(|(from, to)| *from <= at && at < *to) {
+            let asked = spans.iter().any(|(from, to)| *from <= at && at < *to);
+            if !asked || ran.as_ref().is_some_and(|r| !ran::within(r, at)) {
                 continue;
             }
             let own = line.split_once("\"own\":").map(|(_, rest)| rest);

@@ -88,3 +88,60 @@ fn a_span_s_mean_speed_is_said_beside_its_load() {
     assert!(words(Some(&none)).ends_with("for memory 0.0%"));
     assert_eq!(none.kept().get("ghz"), None);
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch the quiet hours of a window lowering its load, a line of no step taken for one, a step begun before the window dropped, and
+// hours counted where no log tells when steps ran.
+#[test]
+fn only_the_hours_in_which_steps_ran_are_read() {
+    let d = karo_os::testkit::dir("machine-load-ran");
+    let dir = d.join("karo-events/samples");
+    std::fs::create_dir_all(&dir).unwrap();
+    let sample = |at: &str, cpu: f64| {
+        format!("{{\"utc\":\"2026-12-28T{at}Z\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n")
+    };
+    let text = sample("02:00:00", 40.0) + &sample("03:00:00", 20.0) + &sample("05:00:00", 0.0);
+    std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
+    let at = |t: &str| iso::epoch(&format!("2026-12-28T{t}Z"));
+    let window = (at("02:00:00"), at("06:00:00"));
+    let cpu = || over(&d, &[window]).map(|l| l.cpu);
+    // no log tells of a step: every hour
+    assert_eq!(cpu(), Some(20.0));
+    let line = |src: &str, step: &str, make: &str, from: &str, to: &str| {
+        format!("{{\"src\":\"{src}\",\"step\":\"{step}\",\"t0\":\"2026-12-28T{from}Z\",\"t1\":\"2026-12-28T{to}Z\",\"t\":\"2026-12-28T{to}Z\",\"make\":\"{make}\"}}\n")
+    };
+    let text = line("rust", "build", "land", "01:00:00", "02:30:00")
+        + &line("gate", "end", "land", "02:00:00", "06:00:00")
+        + &line("hand-in", "end", "builder-done", "04:00:00", "06:00:00")
+        + "{\"src\":\"rust\",\"step\":\"test\",\"t0\":\"never\"}\nno line\n";
+    let log = d.join("karo-events/451-a.jsonl");
+    std::fs::write(&log, text).unwrap();
+    std::fs::create_dir_all(d.join("karo-events/dir.jsonl")).unwrap();
+    assert_eq!(cpu(), Some(40.0));
+    // a suite and a lint are work too
+    let checks = line("hooks", "suite", "hooks-test", "02:59:00", "03:01:00")
+        + &line("rust", "lint", "static", "02:59:00", "03:00:00");
+    std::fs::write(d.join("karo-events/452-b.jsonl"), checks).unwrap();
+    assert_eq!(cpu(), Some(30.0));
+    // a log untouched since the window began is not opened, so none tells of a step
+    let later = (iso::now() + 1e6, iso::now() + 2e6);
+    assert_eq!(super::ran::since(&d, later.0), None);
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch hours counted twice where steps ran together, and a span of no length.
+#[test]
+fn spans_that_meet_are_one() {
+    let spans = vec![
+        (5.0, 7.0),
+        (0.0, 2.0),
+        (1.0, 3.0),
+        (3.0, 4.0),
+        (1.5, 2.0),
+        (9.0, 9.0),
+    ];
+    let merged = super::ran::merged(spans);
+    assert_eq!(merged, [(0.0, 4.0), (5.0, 7.0)]);
+    let within = |at| super::ran::within(&merged, at);
+    assert!(within(0.0) && within(6.9) && !within(4.0) && !within(-1.0) && !within(8.0));
+}

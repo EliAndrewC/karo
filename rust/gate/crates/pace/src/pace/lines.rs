@@ -2,9 +2,10 @@
 // compiler, each tool built and each test run.
 
 use std::fs::File;
-use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
+use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use karo_lane_facts::machine_load::ran::start;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -260,33 +261,6 @@ fn wanted(line: &[u8], day: &str) -> bool {
     let hand_in = (src, step) == (Some(HAND_IN), Some("end"));
     (built || checks || hand_in)
         && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
-}
-
-// How far back from a log's end the start of a reading is sought at a time: some sixty logs are read a look, and up to this much of each is read past need.
-// PROCESS: GUESS
-const STEP: u64 = 512 << 10;
-// How much is read there to tell its age.
-// PROCESS: GUESS
-const PROBE: u64 = 64 << 10;
-
-// Where in `log` to begin, so that no line written at `day` or later is missed: a log is written in order of time, so what stands before a
-// stretch of older lines is older still. The whole stretch is asked, since one old line may be put in late.
-pub(super) fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
-    let mut at = log.metadata()?.len();
-    while at > 0 {
-        at = at.saturating_sub(STEP);
-        log.seek(SeekFrom::Start(at))?;
-        let mut bytes = Vec::new();
-        log.by_ref().take(PROBE).read_to_end(&mut bytes)?;
-        let text = String::from_utf8_lossy(&bytes);
-        // the first line is cut
-        let whole = text.lines().skip(1);
-        let mut times = whole.filter_map(|l| Some(l.split_once("\"t\":\"")?.1));
-        if times.next().is_some_and(|t| t < day) && times.all(|t| t < day) {
-            return Ok(at);
-        }
-    }
-    Ok(0)
 }
 
 // The lines of `at` that began from `since` to `until`, added to `out`.

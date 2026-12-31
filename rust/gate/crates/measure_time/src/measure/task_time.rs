@@ -603,7 +603,7 @@ pub fn render(
         m(d.landings.min),
         m(d.landings.block)
     );
-    let _ = writeln!(out, "The machine in the window: {}. A minute here is a clock minute: held against another window's, it wants that window's load beside it (make measure-compare).\n", machine_load::words(more.load.as_ref()));
+    let _ = writeln!(out, "The machine while steps ran in the window: {}. A minute here is a clock minute: held against another window's, it wants that window's load beside it (make measure-compare).\n", machine_load::words(more.load.as_ref()));
     beside(&mut out, l);
     top::window_table(&mut out, l, &d, cross);
     top::task_lines(&mut out, whole, landed, batches);

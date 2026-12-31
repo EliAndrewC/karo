@@ -602,7 +602,9 @@ fn a_long_log_is_read_from_where_its_lines_are_old() {
     let w = World::new("pace-long");
     let day = "2026-12-25T08:00:00Z";
     let (at, before) = long_log(&w, &[]);
-    let from = lines::start(&mut std::fs::File::open(&at).unwrap(), day).unwrap();
+    let from =
+        karo_lane_facts::machine_load::ran::start(&mut std::fs::File::open(&at).unwrap(), day)
+            .unwrap();
     assert!(from > 1 << 20 && from < before, "{from} of {before}");
     let window = (time(day), time(T0));
     let read = lines::read(&w.place.common, window);
@@ -610,7 +612,9 @@ fn a_long_log_is_read_from_where_its_lines_are_old() {
     // an old line put in late, or a stretch whose first whole line is one, is no reason to stop there
     let late = ["2026-12-26T06:00:00.000Z", "2026-12-20T00:00:00.000Z"].repeat(4500);
     let (at, before) = long_log(&w, &late);
-    let from = lines::start(&mut std::fs::File::open(&at).unwrap(), day).unwrap();
+    let from =
+        karo_lane_facts::machine_load::ran::start(&mut std::fs::File::open(&at).unwrap(), day)
+            .unwrap();
     assert!(from < before, "{from} of {before}");
     assert_eq!(lines::read(&w.place.common, window).len(), 4501);
 }

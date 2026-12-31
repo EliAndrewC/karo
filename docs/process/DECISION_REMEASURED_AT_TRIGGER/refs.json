@@ -150,6 +150,14 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "scripts/make/process.mk",
       "citation": "# PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     }
@@ -229,6 +237,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/guard/shared/lane_facts/src/machine_load.rs",
+    "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
     "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
     "scripts/make/process.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -425,6 +434,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3209"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3210"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -853,6 +866,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3209"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3210"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -1958,6 +1975,10 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {

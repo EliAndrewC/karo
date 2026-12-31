@@ -5,23 +5,9 @@
 
 use std::path::Path;
 
-use karo_lane_facts::machine_load;
+use karo_lane_facts::machine_load::{self, ran::merged};
 
 use super::lines::{Line, BACK_S};
-
-// Spans in UTC seconds, none meeting another, the oldest first.
-pub(super) fn merged(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
-    spans.retain(|(from, to)| from < to);
-    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut out: Vec<(f64, f64)> = Vec::new();
-    for (from, to) in spans {
-        match out.last_mut() {
-            Some(last) if from <= last.1 => last.1 = last.1.max(to),
-            _ => out.push((from, to)),
-        }
-    }
-    out
-}
 
 fn hours(spans: &[(f64, f64)]) -> f64 {
     spans.iter().map(|(from, to)| to - from).sum::<f64>() / 3600.0
@@ -56,24 +42,4 @@ pub(super) fn beside<'a>(
         hours(&before),
         BACK_S / 3600.0,
     )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::merged;
-
-    // Catches: hours counted twice where steps ran together, and a span of no length.
-    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
-    #[test]
-    fn spans_that_meet_are_one() {
-        let spans = vec![
-            (5.0, 7.0),
-            (0.0, 2.0),
-            (1.0, 3.0),
-            (3.0, 4.0),
-            (1.5, 2.0),
-            (9.0, 9.0),
-        ];
-        assert_eq!(merged(spans), [(0.0, 4.0), (5.0, 7.0)]);
-    }
 }

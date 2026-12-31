@@ -54,8 +54,9 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
     later change's own `works` is the same figure; the record keeps both numbers under `mended`. A miss that goes on after the mend stands.
   - A figure over a sample that takes no more cases has nothing left to count once a later change mended its miss. That change takes the
     trigger out, where its own three figures ask the same of what it mended.
-- `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
-  of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is said and judges nothing. A figure
+- `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines over the
+  hours in which steps ran: how much of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is
+  said and judges nothing. A figure
   of a `looks` trigger that is a clock time says `"clock": true`;
   one that only reads like one says `false`, and a hand-in with neither is refused. A look compares the load since the change with that of
   as long before it. Where an unchanged step would take 1.1 times as long, or as short, a miss that a busier machine could

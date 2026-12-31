@@ -124,3 +124,13 @@
 - **Rejected**: a check that refuses such a trigger: that a sample is full stands in the code that draws it. Of the 869 triggers standing on
   2026-12-30, searched for figures over pairs, a first so many or a fixed time, no other had its miss mended by a later change.
 - **Reopens**: a miss filed by a look on cases that an earlier look had read and a landed change had mended.
+
+## Every reader of the load takes it only over the hours in which steps ran (2026-12-30, S3210, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3010, not enough because it mended `make pace` alone. **The cause**: each caller handed
+  `machine_load::over` a whole window, idle hours included.
+- **Taken**: `over` narrows its spans itself to the steps of the event logs (`machine_load/ran.rs`), so no caller has to; where no log
+  tells of a step the whole spans are read. Over one day the processor stall was 4.9% in all hours and 15.1% in the 5.5 h steps ran.
+- **Rejected**: each caller picking its own spans, as S3010 did in `pace/busy.rs`: five callers and the watchdog, and the next one forgets.
+- **Rejected**: a stall floor on the samples: a floor is a guess (S3010).
+- **Reopens**: a load again moved by hours in which nothing it judges ran.

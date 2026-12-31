@@ -1,0 +1,117 @@
+// WHEN STEPS RAN, by the build lines of the event logs (`karo-events/*.jsonl`): the load is read over these hours alone, since a mean over a
+// whole window takes in its idle ones, and told a reader that a slow evening was a quick one (2026-12-30: 18.3% of stall while the builders
+// ran, 0.7% for the hours after).
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+
+use std::fs::File;
+use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
+use std::path::Path;
+
+use karo_os::iso;
+
+// How far before the first span a log is read from: a step that began before it may run into it.
+// PROCESS: GUESS
+const BACK_S: f64 = 86_400.0;
+// How far back from a log's end the start of a reading is sought at a time: some sixty logs are read a look, and up to this much of each is read past need.
+// PROCESS: GUESS
+const STEP: u64 = 512 << 10;
+// How much is read there to tell its age.
+// PROCESS: GUESS
+const PROBE: u64 = 64 << 10;
+// Whose timed steps do the work that is timed: compiling, lint, tests, coverage and their places (`rust`), the guards' suites (`hooks`) and
+// the checks (`check`, `static`). A command's own run (`gate`) and a hand-in's end are not among them: those hold waits.
+const DOING: [&str; 4] = ["rust", "hooks", "check", "static"];
+
+// Where in `log` to begin, so that no line written at `day` or later is missed: a log is written in order of time, so what stands before a
+// stretch of older lines is older still. The whole stretch is asked, since one old line may be put in late.
+pub fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
+    let mut at = log.metadata()?.len();
+    while at > 0 {
+        at = at.saturating_sub(STEP);
+        log.seek(SeekFrom::Start(at))?;
+        let mut bytes = Vec::new();
+        log.by_ref().take(PROBE).read_to_end(&mut bytes)?;
+        let text = String::from_utf8_lossy(&bytes);
+        // the first line is cut
+        let whole = text.lines().skip(1);
+        let mut times = whole.filter_map(|l| Some(l.split_once("\"t\":\"")?.1));
+        if times.next().is_some_and(|t| t < day) && times.all(|t| t < day) {
+            return Ok(at);
+        }
+    }
+    Ok(0)
+}
+
+// Spans in UTC seconds, none meeting another, the oldest first.
+#[must_use]
+pub fn merged(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+    spans.retain(|(from, to)| from < to);
+    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut out: Vec<(f64, f64)> = Vec::new();
+    for (from, to) in spans {
+        match out.last_mut() {
+            Some(last) if from <= last.1 => last.1 = last.1.max(to),
+            _ => out.push((from, to)),
+        }
+    }
+    out
+}
+
+// Whether `at` falls in one of `spans`, which are [`merged`].
+pub(super) fn within(spans: &[(f64, f64)], at: f64) -> bool {
+    let begun = spans.partition_point(|s| s.0 <= at);
+    begun > 0 && at < spans[begun - 1].1
+}
+
+// The span of a line of a step, told by its text: the fields stand first, and a line's tail may be long.
+fn step(line: &[u8]) -> Option<(f64, f64)> {
+    let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+    let word = |key: &str| head.split_once(key)?.1.split('"').next();
+    if !DOING.contains(&word("\"src\":\"")?) {
+        return None;
+    }
+    let time = |key: &str| word(key).and_then(iso::parse);
+    Some((time("\"t0\":\"")?, time("\"t1\":\"")?))
+}
+
+fn one(at: &Path, day: &str, out: &mut Vec<(f64, f64)>) -> std::io::Result<()> {
+    let mut file = File::open(at)?;
+    let from = start(&mut file, day)?;
+    file.seek(SeekFrom::Start(from))?;
+    let mut lines = BufReader::with_capacity(1 << 20, file);
+    let mut line = Vec::new();
+    while lines.read_until(b'\n', &mut line)? > 0 {
+        out.extend(step(&line));
+        line.clear();
+    }
+    Ok(())
+}
+
+// The spans in which steps ran, those that could reach past `since`, [`merged`]; none where no event log of `common` tells of one, so that
+// when steps ran cannot be told.
+pub(super) fn since(common: &Path, since: f64) -> Option<Vec<(f64, f64)>> {
+    let day = since - BACK_S;
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "seconds since the epoch, after it"
+    )]
+    let day_said = iso::utc(day.max(0.0) as u64);
+    let mut out = Vec::new();
+    for file in std::fs::read_dir(common.join("karo-events"))
+        .ok()?
+        .flatten()
+    {
+        let at = file.path();
+        if at.extension().is_none_or(|e| e != "jsonl") {
+            continue;
+        }
+        let moved = file.metadata().and_then(|m| m.modified()).ok();
+        let moved = moved.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+        if moved.is_some_and(|t| t.as_secs_f64() >= since) {
+            // a log that cannot be opened, or read on, gives what was read of it
+            let _ = one(&at, day_said.trim_end_matches('Z'), &mut out);
+        }
+    }
+    (!out.is_empty()).then(|| merged(out))
+}
